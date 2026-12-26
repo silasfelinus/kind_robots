@@ -90,6 +90,7 @@ export class Orchestra<S = unknown> {
   private readonly score: Score<S> | null
   private readonly steps: number
   private readonly mix: Mix
+  private readonly hall: number
   private ear: Ear = { at: [0, 1.6, 0], ahead: [0, 0, 1] }
   /** The beat: the sixteenth that comes next, and when. */
   private i = 0
@@ -115,8 +116,13 @@ export class Orchestra<S = unknown> {
     shelf: Shelf,
     desk: Desk,
     score: Score<S> | null = null,
-    options: { seed?: number; mix?: Partial<Mix> } = {},
+    options: {
+      seed?: number
+      mix?: Partial<Mix>
+      /** How much of the room there is round the music. */ hall?: number
+    } = {},
   ) {
+    this.hall = options.hall ?? 0.1
     this.shelf = shelf
     this.desk = desk
     this.score = score
@@ -202,11 +208,14 @@ export class Orchestra<S = unknown> {
       this.missed++
       return false
     }
+    /* Whatever has a note of its own and was not told one takes the nearest that suits. */
     const loose = how.loose ?? (take.note !== null ? 0 : 0.7),
       bend =
-        how.note !== undefined && take.note !== null
-          ? how.note - take.note
-          : this.dice.between(-loose, loose),
+        take.note !== null && !r.tuned && how.note === undefined
+          ? this.near(take.note) - take.note
+          : how.note !== undefined && take.note !== null
+            ? how.note - take.note
+            : this.dice.between(-loose, loose),
       rate = 2 ** (bend / 12) * (how.speed ?? 1) * this.shelf.speed(id)
     const at =
       Math.max(this.desk.now, this.moment(how.when)) +
@@ -274,7 +283,7 @@ export class Orchestra<S = unknown> {
         how.wet ??
         Math.min(
           0.9,
-          (bus === 'score' ? 0.1 : 0.12) +
+          (bus === 'score' ? this.hall : 0.12) +
             Math.max(0, far - 0.6) * 0.06 +
             off * 0.55 +
             inside * 0.1,
@@ -406,20 +415,27 @@ export class Orchestra<S = unknown> {
       this.missed++
       return
     }
+    /* Nobody plays the same note the same way twice. */
     const loose = how.loose ?? (take.note !== null ? 0 : 0.4),
+      hand = take.note !== null ? this.dice.between(-0.07, 0.07) : 0,
       bend =
         how.note !== undefined && take.note !== null
           ? how.note - take.note
           : this.dice.between(-loose, loose)
     this.send(
       take.id,
-      2 ** (bend / 12) * (how.speed ?? 1) * this.shelf.speed(id),
-      m.at +
+      2 ** ((bend + hand) / 12) * (how.speed ?? 1) * this.shelf.speed(id),
+      m.at -
+        (take.lead ?? 0) +
         (how.after ?? 0) +
         (how.steps ?? 0) * m.long +
-        this.dice.next() * 0.006,
+        this.dice.next() * 0.013,
       r.level,
-      { bus: 'score', ...how, much: (how.much ?? 1) * m.level },
+      {
+        bus: 'score',
+        ...how,
+        much: (how.much ?? 1) * m.level * this.dice.between(0.84, 1.08),
+      },
       layer,
     )
   }

@@ -168,6 +168,11 @@ export class Flat {
     )
     on('blur', () => this.held.clear(), window)
   }
+  /** A stick turns the head: so many radians to the right, and down. */
+  turn(yaw: number, tilt: number) {
+    this.yawTo += yaw
+    this.pitchTo = clamp(this.pitchTo - tilt, -1.15, 0.75)
+  }
   private back = false
   private wheeled = 0
   private fresh = 0

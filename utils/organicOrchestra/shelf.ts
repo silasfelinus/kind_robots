@@ -175,7 +175,7 @@ export class Shelf {
     if (!bag) this.bags.set(name, (bag = new Bag(this.dice)))
     if (note === undefined || (real ? have[0]!.note === null : !r.tuned))
       return have[bag.draw(have.length)] ?? null
-    // Bending a sound a little is nobody's business; a lot makes it somebody else.
+    // Bending a sound a little is nobody's business; a lot makes it somebody else. A recording is bent as little as can be.
     const notes = have.map((t) => t.note ?? 0),
       near = Math.min(...notes.map((n) => Math.abs(n - note))),
       gap =
@@ -185,7 +185,10 @@ export class Shelf {
         have.length,
         (k) =>
           Math.abs(notes[k]! - note) <=
-          Math.max(near + 0.01, Math.min(4.6, Math.max(2.01, gap * 1.05))),
+          Math.max(
+            near + 0.01,
+            real ? 2.01 : Math.min(4.6, Math.max(2.01, gap * 1.05)),
+          ),
       )
     return have[i] ?? null
   }

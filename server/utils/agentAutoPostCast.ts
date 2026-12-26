@@ -388,10 +388,10 @@ export async function agentAutoPostThreads(
       .filter((run) => !seen.has(run.chatId as number))
       .map((run) => run.threadId ?? run.chatId),
   )
-  const ids = posts.map((post) => post.id)
+  const postIds = posts.map((post) => post.id)
   const [agents, bots] = await Promise.all([
-    getForumAgentAuthorMap(ids),
-    getForumBotAuthorMap(ids),
+    getForumAgentAuthorMap(postIds),
+    getForumBotAuthorMap(postIds),
   ])
   return posts.flatMap((post) => {
     const threadId = post.originId ?? post.id

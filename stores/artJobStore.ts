@@ -162,6 +162,7 @@ export type ServerUptime = {
   lastStatus: string
   lastCheckedAt: string | null
   windowHours: number
+  reportSource?: 'relay' | 'all'
   sampleCount: number
   okCount: number
   uptimePct: number | null

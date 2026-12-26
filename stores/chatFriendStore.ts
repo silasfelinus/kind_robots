@@ -26,6 +26,7 @@ import {
   type FreshPartnerInput,
 } from '@/utils/chatFriendPartners'
 import type { ChatResponder } from '@/utils/chatResponder'
+import type { ChatReplyControlsPatch } from '@/utils/chatReplyControls'
 import type {
   ChatScene,
   EncounterKind,
@@ -96,6 +97,8 @@ type ThreadDetail = {
     passed?: boolean
     opening?: boolean
     responder?: string | null
+    replyTokens?: number | null
+    replyTokensDefault?: number
   }
   partner: ChatPartnerCard
   host?: ChatPartnerCard | null
@@ -147,6 +150,10 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
   const avatarBusy = ref(false)
   const avatarNotice = ref('')
   const responders = ref<ChatResponder[]>([])
+  const automaticResponders = ref<{
+    standard: string | null
+    mature?: string | null
+  } | null>(null)
   const dealing = ref<EncounterKind | null>(null)
   let browseGeneration = 0
   let partnerGeneration = 0
@@ -948,14 +955,24 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
   }
 
   async function fetchResponders() {
-    if (!allowed.value || !user.isAdmin) return
+    if (!allowed.value || !user.isAdmin) return false
     const account = user.user?.id
-    const response = await performFetch<{ responders: ChatResponder[] }>(
-      '/api/chat-threads/responders',
-      { cache: 'no-store' },
+    const visit = threadSessionGeneration
+    const response = await performFetch<{
+      responders: ChatResponder[]
+      automatic?: { standard: string | null; mature?: string | null }
+    }>('/api/chat-threads/responders', { cache: 'no-store' })
+    if (
+      account !== user.user?.id ||
+      visit !== threadSessionGeneration ||
+      !user.isAdmin ||
+      !response.success ||
+      !response.data
     )
-    if (account !== user.user?.id || !response.success || !response.data) return
+      return false
     responders.value = response.data.responders
+    automaticResponders.value = response.data.automatic ?? null
+    return true
   }
 
   /** A screenshot sent with one of the viewer's texts, ready for an img. */
@@ -969,19 +986,43 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
       : null
   }
 
-  async function setResponder(responder: string | null) {
-    const thread = active.value
-    if (!thread || !user.isAdmin) return
-    const response = await performFetch<{ responder: string | null }>(
-      `/api/chat-threads/${thread.thread.id}/responder`,
-      { method: 'PATCH', body: JSON.stringify({ responder }) },
+  async function saveReplyControls(patch: ChatReplyControlsPatch) {
+    const threadId = active.value?.thread.id
+    const account = user.user?.id
+    const visit = threadSessionGeneration
+    if (!threadId || !account || !user.isAdmin) return false
+    const response = await performFetch<{
+      id: number
+      responder: string | null
+      replyTokens: number | null
+    }>('/api/chat-threads/' + threadId + '/responder', {
+      method: 'PATCH',
+      body: JSON.stringify(patch),
+    })
+    if (
+      active.value?.thread.id !== threadId ||
+      account !== user.user?.id ||
+      !user.isAdmin ||
+      visit !== threadSessionGeneration
     )
-    if (active.value?.thread.id !== thread.thread.id) return
-    if (!response.success || !response.data) {
-      error.value = response.message || 'Could not change the responder.'
-      return
+      return false
+    if (!response.success || response.data?.id !== threadId) {
+      error.value = response.message || 'Could not save reply settings.'
+      return false
     }
-    active.value.thread.responder = response.data.responder
+    if (patch.responder !== undefined)
+      active.value.thread.responder = response.data.responder
+    if (patch.replyTokens !== undefined)
+      active.value.thread.replyTokens = response.data.replyTokens
+    return true
+  }
+
+  function setResponder(responder: string | null) {
+    return saveReplyControls({ responder })
+  }
+
+  function setReplyTokens(replyTokens: number | null) {
+    return saveReplyControls({ replyTokens })
   }
 
   async function saveAwayLines(lines: string[]): Promise<boolean> {
@@ -1024,6 +1065,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
       presets.value = []
       characters.value = []
       responders.value = []
+      automaticResponders.value = null
     },
     { flush: 'sync' },
   )
@@ -1049,6 +1091,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     avatarBusy,
     avatarNotice,
     responders,
+    automaticResponders,
     dealing,
     active,
     activeMessages,
@@ -1093,6 +1136,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     saveAwayLines,
     fetchResponders,
     setResponder,
+    setReplyTokens,
     loadPicture,
     stopPolling,
   }

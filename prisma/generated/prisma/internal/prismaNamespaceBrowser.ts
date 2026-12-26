@@ -765,7 +765,8 @@ export const ChatThreadScalarFieldEnum = {
   openerJobId: 'openerJobId',
   title: 'title',
   projectId: 'projectId',
-  responder: 'responder'
+  responder: 'responder',
+  replyTokens: 'replyTokens'
 } as const
 
 export type ChatThreadScalarFieldEnum = (typeof ChatThreadScalarFieldEnum)[keyof typeof ChatThreadScalarFieldEnum]

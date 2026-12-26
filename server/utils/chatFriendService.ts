@@ -36,7 +36,6 @@ import {
 import {
   CHAT_FRIEND_REPLY_DEADLINE_MS,
   CHAT_FRIEND_REPLY_PRIORITY,
-  CHAT_FRIEND_REPLY_TOKENS,
   awayLine,
   parseAwayLines,
   serializeAwayLines,
@@ -82,12 +81,12 @@ import {
   type FreshPartnerInput,
 } from '@/utils/chatFriendPartners'
 import { pickedResponder, pictureResponder } from '@/utils/chatResponder'
+import { chatReplyTokens } from '@/utils/chatReplyControls'
 import { pictureInstruction } from '@/utils/chatPicture'
 import { recentChatPicture } from './chatPictures'
 import {
   COMPANION_BOTS,
   VOICE_NOTE_ORIGIN,
-  VOICE_NOTE_REPLY_TOKENS,
   companionOfSlug,
   companionSystem,
   voiceNoteInstruction,
@@ -775,6 +774,7 @@ export async function ensureReplyJob(
     characterId: number | null
     origin?: string
     responder?: string | null
+    replyTokens?: number | null
     title?: string | null
   },
   system: string,
@@ -879,9 +879,7 @@ export async function ensureReplyJob(
       format: 'text',
       maxTokens: replyTokenBudget(
         model,
-        thread.origin === VOICE_NOTE_ORIGIN
-          ? VOICE_NOTE_REPLY_TOKENS
-          : CHAT_FRIEND_REPLY_TOKENS,
+        chatReplyTokens(thread.replyTokens, thread.origin),
       ),
       maxAttempts: 2,
       priority: CHAT_FRIEND_REPLY_PRIORITY,

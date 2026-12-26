@@ -36,6 +36,7 @@ import {
 } from '@/server/utils/chatFriendCallService'
 import { walkIn } from '@/server/utils/chatFriendEncounterService'
 import { originLabel, parseScene } from '@/utils/chatFriendEncounter'
+import { chatReplyTokens } from '@/utils/chatReplyControls'
 import { readChatThreadProject } from '@/server/utils/chatThreadProject'
 
 export default defineEventHandler(async (event) => {
@@ -120,6 +121,10 @@ export default defineEventHandler(async (event) => {
           passed: !!shape.passedAt,
           opening,
           responder: auth.isAdmin ? thread.responder : null,
+          replyTokens: auth.isAdmin ? thread.replyTokens : null,
+          replyTokensDefault: auth.isAdmin
+            ? chatReplyTokens(null, shape.origin)
+            : undefined,
         },
         partner: encounterCard(partner.card, { ...thread, ...shape }),
         host: crossover ? partner.card : null,

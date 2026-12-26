@@ -38,6 +38,7 @@ model ChatThread {
   title          String?       @db.VarChar(120)
   projectId      Int?
   responder      String?       @db.VarChar(191)
+  replyTokens    Int?
   Project        Project?      @relation(fields: [projectId], references: [id], onDelete: SetNull)
   messages       ChatMessage[]
 

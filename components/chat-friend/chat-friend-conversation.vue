@@ -249,7 +249,7 @@
     </div>
 
     <div
-      v-if="isVoiceNote || (!portalLayout && chat.responders.length)"
+      v-if="isVoiceNote || (!portalLayout && user.isAdmin)"
       ref="responderRow"
       class="flex flex-wrap items-center gap-2 rounded-2xl bg-base-300/40 px-3 py-1.5 text-xs"
     >
@@ -263,30 +263,88 @@
       </p>
     </div>
 
-    <Teleport v-if="responderTarget" :to="responderTarget">
-      <label
-        v-if="chat.responders.length"
-        class="ml-auto flex min-w-0 items-center justify-end gap-2 px-2 text-xs"
-        :class="{ 'min-h-11': portalLayout }"
+    <Teleport v-if="responderTarget && user.isAdmin" :to="responderTarget">
+      <div
+        class="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_5.25rem] items-end gap-1.5 px-1 py-1"
+        data-testid="chat-friend-reply-controls"
       >
-        <span class="shrink-0 whitespace-nowrap">Answered by</span>
-        <select
-          class="select select-bordered select-sm min-w-0 max-w-48 truncate"
-          :value="detail.thread.responder ?? ''"
-          data-testid="chat-friend-responder"
-          @change="pickResponder"
-        >
-          <option value="">Automatic</option>
-          <option
-            v-for="choice in chat.responders"
-            :key="choice.model"
-            :value="choice.model"
-            :disabled="!choice.ready"
+        <label class="grid min-w-0 gap-0.5 text-xs font-semibold">
+          <span>Reply model</span>
+          <select
+            class="select select-bordered select-sm min-h-9 w-full min-w-0"
+            :value="detail.thread.responder ?? ''"
+            :title="
+              detail.thread.responder ||
+              automaticResponder ||
+              'No verified local model'
+            "
+            :disabled="replyControlsSaving"
+            data-testid="chat-friend-responder"
+            @change="pickResponder"
           >
-            {{ choice.label }}{{ choice.ready ? '' : ' (not running yet)' }}
-          </option>
-        </select>
-      </label>
+            <option value="">
+              {{
+                automaticResponder ? 'Auto: ' + automaticResponder : 'Automatic'
+              }}
+            </option>
+            <option
+              v-if="missingSelectedResponder"
+              :value="detail.thread.responder"
+              disabled
+            >
+              {{ detail.thread.responder }} (unavailable)
+            </option>
+            <option
+              v-for="choice in chat.responders"
+              :key="choice.model"
+              :value="choice.model"
+              :disabled="!choice.ready"
+            >
+              {{ choice.model }}{{ choice.ready ? '' : ' (not running)' }}
+            </option>
+          </select>
+        </label>
+        <label class="grid min-w-0 gap-0.5 text-xs font-semibold">
+          <span>Max tokens</span>
+          <input
+            v-model="replyTokensDraft"
+            class="input input-bordered input-sm min-h-9 w-full min-w-0 placeholder:text-base-content/65"
+            type="number"
+            :min="CHAT_REPLY_MIN_TOKENS"
+            :max="CHAT_REPLY_MAX_TOKENS"
+            step="1"
+            :placeholder="String(defaultReplyTokens)"
+            :disabled="replyControlsSaving"
+            :title="
+              'Reply limit for this thread. Clear to restore the default of ' +
+              defaultReplyTokens +
+              ' tokens.'
+            "
+            data-testid="chat-friend-reply-tokens"
+            @change="pickReplyTokens"
+            @keydown.enter.prevent="commitReplyTokens"
+          />
+        </label>
+        <span
+          v-if="replyControlsStatus"
+          class="col-span-2 text-xs text-base-content/65"
+          role="status"
+          >{{ replyControlsStatus }}</span
+        >
+        <button
+          v-if="
+            !modelsLoading &&
+            (modelListFailed ||
+              (chat.automaticResponders &&
+                !chat.responders.some((choice) => choice.ready)))
+          "
+          class="btn btn-ghost btn-xs col-span-2 w-fit px-0"
+          type="button"
+          @click="refreshResponders()"
+        >
+          Refresh local models
+        </button>
+      </div>
     </Teleport>
 
     <form
@@ -512,6 +570,13 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
+import { useUserStore } from '@/stores/userStore'
+import {
+  CHAT_REPLY_MIN_TOKENS,
+  CHAT_REPLY_MAX_TOKENS,
+  chatReplyTokens,
+  parseChatReplyControls,
+} from '@/utils/chatReplyControls'
 import { useChatFriendMemoryStore } from '@/stores/chatFriendMemoryStore'
 import { useChatFriendCallStore } from '@/stores/chatFriendCallStore'
 import type { ChatFriendMessage } from '@/stores/chatFriendStore'
@@ -533,6 +598,12 @@ const emit = defineEmits<{ voice: [] }>()
 const mode = computed(() => props.mode)
 
 const chat = useChatFriendStore()
+const user = useUserStore()
+const replyControlsSaving = ref(false)
+const replyControlsError = ref('')
+const replyTokensDraft = ref<number | string>('')
+const modelListFailed = ref(false)
+const modelsLoading = ref(false)
 const draft = ref('')
 watch(
   () => props.initialDraft,
@@ -548,6 +619,59 @@ const responderTarget = computed(() =>
   props.portalLayout ? responderDock.value : responderRow.value,
 )
 const detail = computed(() => chat.active)
+const automaticResponder = computed(() =>
+  detail.value?.partner.isMature
+    ? chat.automaticResponders?.mature || chat.automaticResponders?.standard
+    : chat.automaticResponders?.standard,
+)
+watch(
+  [() => detail.value?.thread.id, () => detail.value?.thread.replyTokens],
+  ([, tokens]) => {
+    replyTokensDraft.value = tokens ?? ''
+  },
+  { immediate: true },
+)
+const defaultReplyTokens = computed(
+  () =>
+    detail.value?.thread.replyTokensDefault ??
+    chatReplyTokens(null, detail.value?.thread.origin),
+)
+const missingSelectedResponder = computed(() => {
+  const selected = detail.value?.thread.responder
+  return (
+    !!selected && !chat.responders.some((choice) => choice.model === selected)
+  )
+})
+const replyControlsStatus = computed(() => {
+  if (replyControlsError.value) return replyControlsError.value
+  if (modelListFailed.value) return 'Could not load local models.'
+  if (replyControlsSaving.value) return 'Saving…'
+  if (!chat.automaticResponders) return ''
+  const pick = detail.value?.thread.responder
+  if (
+    pick &&
+    !chat.responders.some((choice) => choice.model === pick && choice.ready) &&
+    automaticResponder.value
+  )
+    return 'Saved model unavailable. Using ' + automaticResponder.value + '.'
+  if (
+    !automaticResponder.value &&
+    !chat.responders.some((choice) => choice.ready)
+  )
+    return 'No verified local model is ready.'
+  if (
+    !automaticResponder.value &&
+    !chat.responders.some((choice) => choice.model === pick && choice.ready)
+  )
+    return 'Choose a local model; none is set for Automatic.'
+  return ''
+})
+watch(
+  () => detail.value?.thread.id,
+  () => {
+    replyControlsError.value = ''
+  },
+)
 const scene = computed(() => detail.value?.thread.scene ?? null)
 const dealt = computed(() => {
   const origin = detail.value?.thread.origin
@@ -560,11 +684,70 @@ const isVoiceNote = computed(
 const spokenAt = computed(() => momentLabel(detail.value?.thread.createdAt))
 
 onMounted(() => {
-  void chat.fetchResponders()
+  void refreshResponders()
 })
 
-function pickResponder(event: Event) {
-  void chat.setResponder((event.target as HTMLSelectElement).value || null)
+async function refreshResponders() {
+  if (!user.isAdmin || modelsLoading.value) return
+  modelsLoading.value = true
+  modelListFailed.value = false
+  try {
+    modelListFailed.value = !(await chat.fetchResponders())
+  } finally {
+    modelsLoading.value = false
+  }
+}
+
+async function pickResponder(event: Event) {
+  const input = event.target as HTMLSelectElement
+  if (replyControlsSaving.value) return
+  replyControlsSaving.value = true
+  replyControlsError.value = ''
+  const thread = detail.value?.thread.id
+  try {
+    const saved = await chat.setResponder(input.value || null)
+    if (!saved && thread === detail.value?.thread.id) {
+      input.value = detail.value?.thread.responder ?? ''
+      replyControlsError.value = 'Could not save the local model.'
+    }
+  } finally {
+    replyControlsSaving.value = false
+  }
+}
+
+async function pickReplyTokens(event: Event) {
+  const input = event.target as HTMLInputElement
+  if (replyControlsSaving.value) return
+  const restore = () => {
+    replyTokensDraft.value = detail.value?.thread.replyTokens ?? ''
+    input.value = String(replyTokensDraft.value)
+  }
+  const tokens = input.value ? input.valueAsNumber : null
+  if (
+    input.validity.badInput ||
+    !parseChatReplyControls({ replyTokens: tokens })
+  ) {
+    restore()
+    replyControlsError.value = 'Enter 32–2048 tokens, or clear for the default.'
+    return
+  }
+  if (tokens === (detail.value?.thread.replyTokens ?? null)) return
+  const thread = detail.value?.thread.id
+  replyControlsSaving.value = true
+  replyControlsError.value = ''
+  try {
+    const saved = await chat.setReplyTokens(tokens)
+    if (!saved && thread === detail.value?.thread.id) {
+      restore()
+      replyControlsError.value = 'Could not save the reply limit.'
+    }
+  } finally {
+    replyControlsSaving.value = false
+  }
+}
+
+function commitReplyTokens(event: KeyboardEvent) {
+  ;(event.target as HTMLInputElement).blur()
 }
 
 function isWalkIn(message: ChatFriendMessage) {

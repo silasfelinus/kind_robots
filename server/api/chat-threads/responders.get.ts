@@ -5,7 +5,7 @@ import { createError, defineEventHandler, setResponseHeader } from 'h3'
 import { errorHandler } from '@/server/utils/error'
 import { requireChatFriendUser } from '@/server/utils/chatFriendService'
 import { viewerShowsMature } from '@/server/utils/contentAccess'
-import { chatResponders } from '@/server/utils/serendipityChatModels'
+import { chatResponderSettings } from '@/server/utils/serendipityChatModels'
 
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
       })
     return {
       success: true,
-      data: { responders: await chatResponders(viewerShowsMature(auth.user)) },
+      data: await chatResponderSettings(viewerShowsMature(auth.user)),
       statusCode: 200,
     }
   } catch (error) {

@@ -1,7 +1,7 @@
 // /server/api/server/uptime.get.ts
 //
-// Admin uptime report for art- and text-generation servers. Aggregates the
-// ServerHealthCheck time-series into per-server uptime % + a recent sample
+// Admin health-check report for art- and text-generation servers. Aggregates the
+// ServerHealthCheck time-series into per-server check success rate + a recent sample
 // series (for sparklines) over a configurable window. Powers the Uptime panel
 // of the ArtJob admin dashboard.
 //
@@ -54,19 +54,28 @@ export default defineEventHandler(async (event) => {
 
     const reports = await Promise.all(
       servers.map(async (server) => {
+        const relayReport =
+          server.serverType === 'COMFY'
+            ? await prisma.serverHealthCheck.findFirst({
+                where: { serverId: server.id, source: 'relay' },
+                select: { id: true },
+              })
+            : null
+        const reportSource = relayReport ? 'relay' : 'all'
+        const checkWhere: Prisma.ServerHealthCheckWhereInput = {
+          serverId: server.id,
+          checkedAt: { gte: since },
+          ...(relayReport ? { source: 'relay' } : {}),
+        }
         const [total, okCount, samples] = await Promise.all([
           prisma.serverHealthCheck.count({
-            where: { serverId: server.id, checkedAt: { gte: since } },
+            where: checkWhere,
           }),
           prisma.serverHealthCheck.count({
-            where: {
-              serverId: server.id,
-              checkedAt: { gte: since },
-              ok: true,
-            },
+            where: { ...checkWhere, ok: true },
           }),
           prisma.serverHealthCheck.findMany({
-            where: { serverId: server.id, checkedAt: { gte: since } },
+            where: checkWhere,
             select: {
               checkedAt: true,
               ok: true,
@@ -96,6 +105,7 @@ export default defineEventHandler(async (event) => {
           lastStatus: server.lastStatus,
           lastCheckedAt: server.lastCheckedAt,
           windowHours,
+          reportSource,
           sampleCount: total,
           okCount,
           uptimePct,

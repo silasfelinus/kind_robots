@@ -307,12 +307,12 @@
         <label class="grid min-w-0 gap-0.5 text-xs font-semibold">
           <span>Max tokens</span>
           <input
+            v-model="replyTokensDraft"
             class="input input-bordered input-sm min-h-9 w-full min-w-0 placeholder:text-base-content/65"
             type="number"
             :min="CHAT_REPLY_MIN_TOKENS"
             :max="CHAT_REPLY_MAX_TOKENS"
             step="1"
-            v-model="replyTokensDraft"
             :placeholder="String(defaultReplyTokens)"
             :disabled="replyControlsSaving"
             :title="

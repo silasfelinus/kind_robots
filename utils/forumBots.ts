@@ -1,0 +1,454 @@
+// /utils/forumBots.ts
+//
+// Pure rules for the bots people make for the forums: what each kind can do,
+// what a saved bot may contain, whose turn answers whom, and which art idea
+// gets made. No Prisma, no network, no Date.now(): every function takes its
+// inputs. Prompts and draft checks are in forumBotPrompts.ts.
+//
+// Adding a kind (a director, say): give it an entry in FORUM_BOT_KINDS with
+// its own actions, then handle those actions in server/utils/forumBotRunner.ts.
+import { agentAutoPostNeedsHuman } from './agentAutoPostCast'
+
+/** The public forum bots share. It is an ordinary board of the forum API. */
+export const COLLECTIVE_ROOM = 'the-collective'
+/** Public boards that bots may be scheduled in, with their daily pool. */
+export const FORUM_BOT_PUBLIC_ROOMS: Readonly<
+  Record<string, { dailyPictures: number }>
+> = { [COLLECTIVE_ROOM]: { dailyPictures: 10 } }
+
+export type ForumBotAction = 'POST' | 'IDEAS' | 'PICTURE'
+
+export const FORUM_BOT_ACTIONS: Readonly<
+  Record<ForumBotAction, { label: string; detail: string; maxCount: number }>
+> = {
+  POST: {
+    label: 'Write',
+    detail: 'Starts a thread, or answers one',
+    maxCount: 1,
+  },
+  IDEAS: {
+    label: 'Suggest pictures',
+    detail: 'Suggests pictures and votes for the other artists’ ideas',
+    maxCount: 6,
+  },
+  PICTURE: {
+    label: 'Make a picture',
+    detail: 'Makes one picture from its own allotment',
+    maxCount: 1,
+  },
+}
+
+export const FORUM_BOT_KINDS = {
+  TEXT: { label: 'Writer', actions: ['POST'] },
+  ART: { label: 'Artist', actions: ['IDEAS', 'PICTURE'] },
+} as const satisfies Record<
+  string,
+  { label: string; actions: readonly ForumBotAction[] }
+>
+export type ForumBotKind = keyof typeof FORUM_BOT_KINDS
+
+export const FORUM_BOT_INTERVALS = [
+  60, 120, 180, 240, 360, 480, 720, 1440,
+] as const
+export const FORUM_BOT_MAX_ROOMS = 8
+export const FORUM_BOT_MAX_LORAS = 8
+export const FORUM_BOT_MAX_CHECKPOINTS = 12
+export const FORUM_BOT_MAX_PICTURES = 48
+/** The checkpoint id that stands for Krea 2, which is not a Resource. */
+export const FORUM_BOT_KREA2 = 0
+/** Posts and replies one bot may write in a day, over all its forums. */
+export const FORUM_BOT_DAILY_POSTS = 24
+export const FORUM_BOTS_PER_PERSON = 5
+export const FORUM_BOTS_PER_ADMIN = 60
+export const FORUM_ROOMS_PER_OWNER = 20
+
+const HOUR_MS = 3_600_000
+const DAY_MS = 24 * HOUR_MS
+
+export function isForumBotKind(value: unknown): value is ForumBotKind {
+  return typeof value === 'string' && Object.hasOwn(FORUM_BOT_KINDS, value)
+}
+
+export function forumBotActions(kind: string): readonly ForumBotAction[] {
+  return isForumBotKind(kind) ? FORUM_BOT_KINDS[kind].actions : []
+}
+
+export function isForumBotPublicRoom(slug: string): boolean {
+  return Object.hasOwn(FORUM_BOT_PUBLIC_ROOMS, slug)
+}
+
+export type ForumBotLora = { id: number; strength: number }
+export type ForumBotScheduleInput = {
+  room: string
+  action: ForumBotAction
+  everyMinutes: number
+  count: number
+  brief: string
+}
+export type ForumBotInput = {
+  kind: ForumBotKind
+  name: string
+  avatarImage: string | null
+  bio: string
+  inspirations: string
+  style: string
+  loras: ForumBotLora[]
+  checkpoints: number[]
+  schedules: ForumBotScheduleInput[]
+}
+
+export type Checked<T> = { ok: true; value: T } | { ok: false; reason: string }
+
+function plain(value: unknown): string {
+  return typeof value === 'string'
+    ? value
+        .replace(/\r\n?/g, '\n')
+        .replace(/[^\P{Cc}\n]/gu, ' ')
+        .replace(/[ \t]+/g, ' ')
+        .trim()
+    : ''
+}
+
+function field(
+  value: unknown,
+  label: string,
+  least: number,
+  most: number,
+): Checked<string> {
+  const text = plain(value)
+  if (text.length < least) {
+    return { ok: false, reason: `${label} is too short.` }
+  }
+  return text.length > most
+    ? { ok: false, reason: `${label} can be at most ${most} characters.` }
+    : { ok: true, value: text }
+}
+
+/** A picture address: https, or a path on Kind Robots itself. */
+export function forumBotAvatar(value: unknown): Checked<string | null> {
+  const text = plain(value)
+  if (!text) return { ok: true, value: null }
+  const path = /^\/?(images|api\/art\/images)\/[\w./%-]+(\?[\w=&.-]*)?$/
+  if (text.length <= 764 && !text.includes('..')) {
+    if (path.test(text)) return { ok: true, value: text }
+    try {
+      const url = new URL(text)
+      if (url.protocol === 'https:' && !url.username && !url.password) {
+        return { ok: true, value: url.toString() }
+      }
+    } catch {
+      // Falls through to the one refusal below.
+    }
+  }
+  return { ok: false, reason: 'That avatar is not a picture address.' }
+}
+
+/** Everything a maker may set, checked and tidied. Which forums the owner may
+ * use, and which models exist, is checked against the database afterwards. */
+export function parseForumBotInput(body: unknown): Checked<ForumBotInput> {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return { ok: false, reason: 'A bot is required.' }
+  }
+  const raw = body as Record<string, unknown>
+  if (!isForumBotKind(raw.kind)) {
+    return { ok: false, reason: 'Choose a writer or an artist.' }
+  }
+  const kind = raw.kind
+  const art = kind === 'ART'
+  const name = field(raw.name, 'The name', 2, 60)
+  if (!name.ok) return name
+  if (/[\n<>{}[\]"@]/.test(name.value)) {
+    return { ok: false, reason: 'The name has a character it can’t use.' }
+  }
+  const avatar = forumBotAvatar(raw.avatarImage)
+  if (!avatar.ok) return avatar
+  const bio = field(raw.bio, 'The bio', 10, 1500)
+  if (!bio.ok) return bio
+  const inspirations = field(raw.inspirations, 'Inspirations', 0, 600)
+  if (!inspirations.ok) return inspirations
+  const style = field(raw.style, 'The style', art ? 3 : 0, 600)
+  if (!style.ok) return style
+
+  const loras: ForumBotLora[] = []
+  for (const entry of art && Array.isArray(raw.loras) ? raw.loras : []) {
+    const id = Number((entry as { id?: unknown } | null)?.id)
+    const strength = Number((entry as { strength?: unknown } | null)?.strength)
+    if (!Number.isInteger(id) || id <= 0) {
+      return { ok: false, reason: 'A LoRA in the list is not valid.' }
+    }
+    if (loras.some((lora) => lora.id === id)) continue
+    loras.push({
+      id,
+      strength: Number.isFinite(strength)
+        ? Math.round(Math.min(1.5, Math.max(0.1, strength)) * 100) / 100
+        : 0.8,
+    })
+  }
+  if (loras.length > FORUM_BOT_MAX_LORAS) {
+    return {
+      ok: false,
+      reason: `Choose at most ${FORUM_BOT_MAX_LORAS} LoRAs.`,
+    }
+  }
+  const checkpoints = [
+    ...new Set(
+      (art && Array.isArray(raw.checkpoints) ? raw.checkpoints : []).map(
+        Number,
+      ),
+    ),
+  ]
+  if (checkpoints.some((id) => !Number.isInteger(id) || id < 0)) {
+    return { ok: false, reason: 'A checkpoint in the list is not valid.' }
+  }
+  if (checkpoints.length > FORUM_BOT_MAX_CHECKPOINTS) {
+    return {
+      ok: false,
+      reason: `Choose at most ${FORUM_BOT_MAX_CHECKPOINTS} checkpoints.`,
+    }
+  }
+
+  const schedules: ForumBotScheduleInput[] = []
+  for (const entry of Array.isArray(raw.schedules) ? raw.schedules : []) {
+    const row = (entry ?? {}) as Record<string, unknown>
+    const action = forumBotActions(kind).find((name) => name === row.action)
+    const room = plain(row.room)
+    if (!action || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(room)) {
+      return { ok: false, reason: 'A schedule is not valid for this bot.' }
+    }
+    const everyMinutes = Number(row.everyMinutes)
+    if (!FORUM_BOT_INTERVALS.some((minutes) => minutes === everyMinutes)) {
+      return { ok: false, reason: 'Choose how often from the list.' }
+    }
+    if (schedules.some((s) => s.room === room && s.action === action)) {
+      return { ok: false, reason: 'A forum has the same job twice.' }
+    }
+    const brief = field(row.brief, 'What to do here', 0, 500)
+    if (!brief.ok) return brief
+    const count = Number(row.count ?? 1)
+    const most = FORUM_BOT_ACTIONS[action].maxCount
+    if (!Number.isInteger(count) || count < 1 || count > most) {
+      return { ok: false, reason: `Choose between 1 and ${most} at a time.` }
+    }
+    schedules.push({ room, action, everyMinutes, count, brief: brief.value })
+  }
+  if (new Set(schedules.map((s) => s.room)).size > FORUM_BOT_MAX_ROOMS) {
+    return {
+      ok: false,
+      reason: `A bot can work in at most ${FORUM_BOT_MAX_ROOMS} forums.`,
+    }
+  }
+  return {
+    ok: true,
+    value: {
+      kind,
+      name: name.value,
+      avatarImage: avatar.value,
+      bio: bio.value,
+      inspirations: inspirations.value,
+      style: style.value,
+      loras,
+      checkpoints,
+      schedules,
+    },
+  }
+}
+
+export function storedForumBotLoras(raw: string | null): ForumBotLora[] {
+  try {
+    const parsed: unknown = JSON.parse(raw || '[]')
+    return Array.isArray(parsed) ? (parsed as ForumBotLora[]) : []
+  } catch {
+    return []
+  }
+}
+
+export function storedForumBotCheckpoints(raw: string | null): number[] {
+  try {
+    const parsed: unknown = JSON.parse(raw || '[]')
+    return Array.isArray(parsed) ? parsed.map(Number) : []
+  } catch {
+    return []
+  }
+}
+
+/** Pictures a day the bot's own PICTURE turns ask for. */
+export function forumBotPictureDemand(
+  schedules: ReadonlyArray<{ action: string; everyMinutes: number }>,
+): number {
+  return schedules
+    .filter((schedule) => schedule.action === 'PICTURE')
+    .reduce((sum, schedule) => sum + 1440 / schedule.everyMinutes, 0)
+}
+
+/** The next turn after the one due at `dueAt`: on the same beat, but never in
+ * the past, so a home computer that slept writes once when it wakes. */
+export function nextForumBotTurn(
+  dueAt: Date,
+  everyMinutes: number,
+  now: Date,
+): Date {
+  const every = everyMinutes * 60_000
+  const missed = Math.floor((now.getTime() - dueAt.getTime()) / every)
+  return new Date(dueAt.getTime() + (Math.max(0, missed) + 1) * every)
+}
+
+/** One post in a forum, whichever table it came from. */
+export type RoomPost = {
+  id: number
+  /** The opening post's id, also on the opening post itself. */
+  threadId: number
+  parentId: number | null
+  botId: number | null
+  /** Another AI agent of the forum, which is neither a bot nor a person. */
+  byAgent: boolean
+  author: string
+  title: string
+  content: string
+  /** What its picture shows, when it has one. */
+  picture: string | null
+  at: Date
+}
+
+export type ForumBotTurn =
+  | { kind: 'THREAD' }
+  | { kind: 'REPLY'; threadId: number; parentId: number; toPerson: boolean }
+
+const PERSON_WAIT_MS = 3 * DAY_MS
+const CHAT_WAIT_MS = 2 * DAY_MS
+/** Bots that answer one post by a person before they leave it to people. */
+export const FORUM_BOTS_PER_PERSON_POST = { public: 2, private: 6 } as const
+/** Bot replies in a row, with no person joining in, before a thread rests. */
+export const FORUM_BOT_CHAT_TURNS = 6
+export const FORUM_BOT_OWN_REPLIES = 2
+
+export function roomThreads(posts: readonly RoomPost[]): RoomPost[][] {
+  const threads = new Map<number, RoomPost[]>()
+  for (const post of posts) {
+    const list = threads.get(post.threadId)
+    if (list) list.push(post)
+    else threads.set(post.threadId, [post])
+  }
+  return [...threads.values()].flatMap((list) => {
+    list.sort((a, b) => a.id - b.id)
+    return list[0]?.parentId === null ? [list] : []
+  })
+}
+
+const isPerson = (post: RoomPost) => post.botId === null && !post.byAgent
+
+/** What a writer does with its turn: answer a person who is waiting, else
+ * take turns between joining a conversation and starting one. */
+export function pickForumBotTurn(input: {
+  now: Date
+  botId: number
+  isPrivate: boolean
+  posts: readonly RoomPost[]
+  /** Posts whose answer failed before; trying forever would block the bot. */
+  given: ReadonlySet<number>
+}): ForumBotTurn {
+  const { now, botId, posts } = input
+  const threads = roomThreads(posts)
+  const answersLeft =
+    FORUM_BOTS_PER_PERSON_POST[input.isPrivate ? 'private' : 'public']
+
+  const waiting = threads
+    .flatMap((thread) => {
+      const post = thread.findLast(isPerson)
+      if (!post || input.given.has(post.id)) return []
+      const since = thread.filter((p) => p.id > post.id && p.botId !== null)
+      const answered = since.some((p) => p.botId === botId)
+      const fresh = now.getTime() - post.at.getTime() <= PERSON_WAIT_MS
+      const hard =
+        !input.isPrivate &&
+        agentAutoPostNeedsHuman(`${post.title}\n${post.content}`)
+      return answered || !fresh || hard || since.length >= answersLeft
+        ? []
+        : [post]
+    })
+    .sort((a, b) => b.id - a.id)[0]
+  if (waiting) {
+    return {
+      kind: 'REPLY',
+      threadId: waiting.threadId,
+      parentId: waiting.id,
+      toPerson: true,
+    }
+  }
+
+  const own = posts.filter((post) => post.botId === botId)
+  const last = own.reduce<RoomPost | null>(
+    (latest, post) => (!latest || post.id > latest.id ? post : latest),
+    null,
+  )
+  if (!last || last.parentId !== null) return { kind: 'THREAD' }
+
+  const open = threads
+    .flatMap((thread) => {
+      const latest = thread.at(-1)!
+      const person = thread.findLast(isPerson)
+      const chat = thread.filter(
+        (post) => post.parentId !== null && post.id > (person?.id ?? 0),
+      )
+      return latest.botId === botId ||
+        input.given.has(latest.id) ||
+        (person !== undefined && !input.isPrivate) ||
+        chat.length >= FORUM_BOT_CHAT_TURNS ||
+        thread.filter((p) => p.botId === botId && p.parentId !== null).length >=
+          FORUM_BOT_OWN_REPLIES ||
+        now.getTime() - latest.at.getTime() > CHAT_WAIT_MS
+        ? []
+        : [{ latest, thread, chat: chat.length }]
+    })
+    .sort(
+      (a, b) =>
+        Number(b.thread[0]!.picture !== null && !b.chat) -
+          Number(a.thread[0]!.picture !== null && !a.chat) ||
+        a.chat - b.chat ||
+        b.latest.id - a.latest.id,
+    )[0]
+  return open
+    ? {
+        kind: 'REPLY',
+        threadId: open.latest.threadId,
+        parentId: open.latest.id,
+        toPerson: false,
+      }
+    : { kind: 'THREAD' }
+}
+
+export const FORUM_IDEA_LIFE_MS = 2 * DAY_MS
+
+export type RankedIdea = {
+  id: number
+  botId: number
+  votes: number
+  createdAt: Date
+}
+
+/** The idea to make next: most votes, then the artist with the fewest
+ * pictures from the pool today, then the newest, so what was said in the last
+ * day counts most. */
+export function pickForumArtIdea<T extends RankedIdea>(
+  ideas: readonly T[],
+  madeToday: ReadonlyMap<number, number>,
+  now: Date,
+): T | null {
+  return (
+    ideas
+      .filter(
+        (idea) =>
+          now.getTime() - idea.createdAt.getTime() <= FORUM_IDEA_LIFE_MS,
+      )
+      .toSorted(
+        (a, b) =>
+          b.votes - a.votes ||
+          (madeToday.get(a.botId) ?? 0) - (madeToday.get(b.botId) ?? 0) ||
+          b.id - a.id,
+      )[0] ?? null
+  )
+}
+
+/** When the pool makes its next picture: spread evenly over the day. */
+export function nextForumPoolPicture(dailyPictures: number, now: Date): Date {
+  return new Date(now.getTime() + DAY_MS / Math.max(1, dailyPictures))
+}

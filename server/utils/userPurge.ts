@@ -1,5 +1,6 @@
 // /server/utils/userPurge.ts
 import prisma from './prisma'
+import { eraseForumRooms } from './forumRoomStore'
 import type { OnlineMatch } from './onlineMatchService'
 import { removeOnlineMatchMember } from './onlineMatchMemberRemoval'
 import {
@@ -117,6 +118,29 @@ export async function deleteUserWithOwnedData(
         )
       }
       track('challenges', await tx.challenge.deleteMany({ where: { userId } }))
+
+      const forumRooms = await tx.forumRoom.findMany({
+        where: { userId },
+        select: { id: true, slug: true },
+      })
+      if (forumRooms.length > 0) {
+        await eraseForumRooms(tx, forumRooms)
+        counts.forumRooms = forumRooms.length
+      }
+      const forumBots = await tx.forumBot.findMany({
+        where: { userId },
+        select: { id: true },
+      })
+      if (forumBots.length > 0) {
+        const botId = { in: forumBots.map((bot) => bot.id) }
+        await tx.forumBotSchedule.deleteMany({ where: { botId } })
+        await tx.forumBotRun.deleteMany({ where: { botId } })
+        await tx.forumArtIdeaVote.deleteMany({ where: { botId } })
+        await tx.forumArtIdea.deleteMany({ where: { botId } })
+        await tx.forumBotAuthor.deleteMany({ where: { botId } })
+        track('forumBots', await tx.forumBot.deleteMany({ where: { userId } }))
+      }
+      await tx.forumArtIdeaVote.deleteMany({ where: { userId } })
 
       // Delete dependent conversational rows before their bots.
       track('chats', await tx.chat.deleteMany({ where: { userId } }))

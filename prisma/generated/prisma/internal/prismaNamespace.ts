@@ -450,6 +450,16 @@ export const ModelName = {
   RewardFacet: 'RewardFacet',
   FifteenSecondsFilm: 'FifteenSecondsFilm',
   FifteenSecondsSettings: 'FifteenSecondsSettings',
+  ForumBot: 'ForumBot',
+  ForumBotSchedule: 'ForumBotSchedule',
+  ForumBotRun: 'ForumBotRun',
+  ForumArtIdea: 'ForumArtIdea',
+  ForumArtIdeaVote: 'ForumArtIdeaVote',
+  ForumBotAuthor: 'ForumBotAuthor',
+  ForumBotControl: 'ForumBotControl',
+  ForumRoom: 'ForumRoom',
+  ForumRoomPost: 'ForumRoomPost',
+  ForumRoomPicture: 'ForumRoomPicture',
   Fundraiser: 'Fundraiser',
   FundraiserReport: 'FundraiserReport',
   GameAppearance: 'GameAppearance',
@@ -639,7 +649,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "agentAutoPost" | "agentAutoPostRun" | "agentAutoPostCast" | "agentAutoPostMemory" | "forumCharacterAuthor" | "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "plumberCourseTime" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatThread" | "chatMessage" | "chatMessagePicture" | "partnerMemory" | "partnerBond" | "chatCall" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "dailyDreamPreset" | "dailyDreamPresetBatchLine" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fifteenSecondsFilm" | "fifteenSecondsSettings" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "plumberCourse" | "plumberCourseVersion" | "plumberCoursePlay" | "plumberCourseReport" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerRequest" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "globalOverridePreset" | "globalOverrideState" | "globalOverrideAudit" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "holodeckPlayerAvatar" | "holodeckCompanionAvatar" | "holodeckSisterMakeover" | "holodeckWalkthroughAnswer" | "holodeckWalkthroughStage" | "soundWorkshopVerdict" | "soundWorkshopRequest" | "dailyDreamRecipeRun" | "startupLoop" | "startupLoopRequest" | "loadingMessage" | "screenFxSetting" | "serendipityNote" | "serendipityNoteAction" | "serendipityWorkerRun" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
+    modelProps: "agentAutoPost" | "agentAutoPostRun" | "agentAutoPostCast" | "agentAutoPostMemory" | "forumCharacterAuthor" | "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "plumberCourseTime" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatThread" | "chatMessage" | "chatMessagePicture" | "partnerMemory" | "partnerBond" | "chatCall" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "dailyDreamPreset" | "dailyDreamPresetBatchLine" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fifteenSecondsFilm" | "fifteenSecondsSettings" | "forumBot" | "forumBotSchedule" | "forumBotRun" | "forumArtIdea" | "forumArtIdeaVote" | "forumBotAuthor" | "forumBotControl" | "forumRoom" | "forumRoomPost" | "forumRoomPicture" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "plumberCourse" | "plumberCourseVersion" | "plumberCoursePlay" | "plumberCourseReport" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerRequest" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "globalOverridePreset" | "globalOverrideState" | "globalOverrideAudit" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "holodeckPlayerAvatar" | "holodeckCompanionAvatar" | "holodeckSisterMakeover" | "holodeckWalkthroughAnswer" | "holodeckWalkthroughStage" | "soundWorkshopVerdict" | "soundWorkshopRequest" | "dailyDreamRecipeRun" | "startupLoop" | "startupLoopRequest" | "loadingMessage" | "screenFxSetting" | "serendipityNote" | "serendipityNoteAction" | "serendipityWorkerRun" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4138,6 +4148,666 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.FifteenSecondsSettingsCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.FifteenSecondsSettingsCountAggregateOutputType> | number
+        }
+      }
+    }
+    ForumBot: {
+      payload: Prisma.$ForumBotPayload<ExtArgs>
+      fields: Prisma.ForumBotFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ForumBotFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ForumBotFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotPayload>
+        }
+        findFirst: {
+          args: Prisma.ForumBotFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ForumBotFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotPayload>
+        }
+        findMany: {
+          args: Prisma.ForumBotFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotPayload>[]
+        }
+        create: {
+          args: Prisma.ForumBotCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotPayload>
+        }
+        createMany: {
+          args: Prisma.ForumBotCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ForumBotDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotPayload>
+        }
+        update: {
+          args: Prisma.ForumBotUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotPayload>
+        }
+        deleteMany: {
+          args: Prisma.ForumBotDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ForumBotUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ForumBotUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotPayload>
+        }
+        aggregate: {
+          args: Prisma.ForumBotAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateForumBot>
+        }
+        groupBy: {
+          args: Prisma.ForumBotGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumBotGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ForumBotCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumBotCountAggregateOutputType> | number
+        }
+      }
+    }
+    ForumBotSchedule: {
+      payload: Prisma.$ForumBotSchedulePayload<ExtArgs>
+      fields: Prisma.ForumBotScheduleFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ForumBotScheduleFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotSchedulePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ForumBotScheduleFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotSchedulePayload>
+        }
+        findFirst: {
+          args: Prisma.ForumBotScheduleFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotSchedulePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ForumBotScheduleFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotSchedulePayload>
+        }
+        findMany: {
+          args: Prisma.ForumBotScheduleFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotSchedulePayload>[]
+        }
+        create: {
+          args: Prisma.ForumBotScheduleCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotSchedulePayload>
+        }
+        createMany: {
+          args: Prisma.ForumBotScheduleCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ForumBotScheduleDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotSchedulePayload>
+        }
+        update: {
+          args: Prisma.ForumBotScheduleUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotSchedulePayload>
+        }
+        deleteMany: {
+          args: Prisma.ForumBotScheduleDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ForumBotScheduleUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ForumBotScheduleUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotSchedulePayload>
+        }
+        aggregate: {
+          args: Prisma.ForumBotScheduleAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateForumBotSchedule>
+        }
+        groupBy: {
+          args: Prisma.ForumBotScheduleGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumBotScheduleGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ForumBotScheduleCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumBotScheduleCountAggregateOutputType> | number
+        }
+      }
+    }
+    ForumBotRun: {
+      payload: Prisma.$ForumBotRunPayload<ExtArgs>
+      fields: Prisma.ForumBotRunFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ForumBotRunFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotRunPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ForumBotRunFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotRunPayload>
+        }
+        findFirst: {
+          args: Prisma.ForumBotRunFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotRunPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ForumBotRunFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotRunPayload>
+        }
+        findMany: {
+          args: Prisma.ForumBotRunFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotRunPayload>[]
+        }
+        create: {
+          args: Prisma.ForumBotRunCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotRunPayload>
+        }
+        createMany: {
+          args: Prisma.ForumBotRunCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ForumBotRunDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotRunPayload>
+        }
+        update: {
+          args: Prisma.ForumBotRunUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotRunPayload>
+        }
+        deleteMany: {
+          args: Prisma.ForumBotRunDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ForumBotRunUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ForumBotRunUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotRunPayload>
+        }
+        aggregate: {
+          args: Prisma.ForumBotRunAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateForumBotRun>
+        }
+        groupBy: {
+          args: Prisma.ForumBotRunGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumBotRunGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ForumBotRunCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumBotRunCountAggregateOutputType> | number
+        }
+      }
+    }
+    ForumArtIdea: {
+      payload: Prisma.$ForumArtIdeaPayload<ExtArgs>
+      fields: Prisma.ForumArtIdeaFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ForumArtIdeaFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumArtIdeaPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ForumArtIdeaFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumArtIdeaPayload>
+        }
+        findFirst: {
+          args: Prisma.ForumArtIdeaFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumArtIdeaPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ForumArtIdeaFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumArtIdeaPayload>
+        }
+        findMany: {
+          args: Prisma.ForumArtIdeaFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumArtIdeaPayload>[]
+        }
+        create: {
+          args: Prisma.ForumArtIdeaCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumArtIdeaPayload>
+        }
+        createMany: {
+          args: Prisma.ForumArtIdeaCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ForumArtIdeaDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumArtIdeaPayload>
+        }
+        update: {
+          args: Prisma.ForumArtIdeaUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumArtIdeaPayload>
+        }
+        deleteMany: {
+          args: Prisma.ForumArtIdeaDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ForumArtIdeaUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ForumArtIdeaUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumArtIdeaPayload>
+        }
+        aggregate: {
+          args: Prisma.ForumArtIdeaAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateForumArtIdea>
+        }
+        groupBy: {
+          args: Prisma.ForumArtIdeaGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumArtIdeaGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ForumArtIdeaCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumArtIdeaCountAggregateOutputType> | number
+        }
+      }
+    }
+    ForumArtIdeaVote: {
+      payload: Prisma.$ForumArtIdeaVotePayload<ExtArgs>
+      fields: Prisma.ForumArtIdeaVoteFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ForumArtIdeaVoteFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumArtIdeaVotePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ForumArtIdeaVoteFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumArtIdeaVotePayload>
+        }
+        findFirst: {
+          args: Prisma.ForumArtIdeaVoteFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumArtIdeaVotePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ForumArtIdeaVoteFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumArtIdeaVotePayload>
+        }
+        findMany: {
+          args: Prisma.ForumArtIdeaVoteFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumArtIdeaVotePayload>[]
+        }
+        create: {
+          args: Prisma.ForumArtIdeaVoteCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumArtIdeaVotePayload>
+        }
+        createMany: {
+          args: Prisma.ForumArtIdeaVoteCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ForumArtIdeaVoteDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumArtIdeaVotePayload>
+        }
+        update: {
+          args: Prisma.ForumArtIdeaVoteUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumArtIdeaVotePayload>
+        }
+        deleteMany: {
+          args: Prisma.ForumArtIdeaVoteDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ForumArtIdeaVoteUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ForumArtIdeaVoteUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumArtIdeaVotePayload>
+        }
+        aggregate: {
+          args: Prisma.ForumArtIdeaVoteAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateForumArtIdeaVote>
+        }
+        groupBy: {
+          args: Prisma.ForumArtIdeaVoteGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumArtIdeaVoteGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ForumArtIdeaVoteCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumArtIdeaVoteCountAggregateOutputType> | number
+        }
+      }
+    }
+    ForumBotAuthor: {
+      payload: Prisma.$ForumBotAuthorPayload<ExtArgs>
+      fields: Prisma.ForumBotAuthorFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ForumBotAuthorFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotAuthorPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ForumBotAuthorFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotAuthorPayload>
+        }
+        findFirst: {
+          args: Prisma.ForumBotAuthorFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotAuthorPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ForumBotAuthorFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotAuthorPayload>
+        }
+        findMany: {
+          args: Prisma.ForumBotAuthorFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotAuthorPayload>[]
+        }
+        create: {
+          args: Prisma.ForumBotAuthorCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotAuthorPayload>
+        }
+        createMany: {
+          args: Prisma.ForumBotAuthorCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ForumBotAuthorDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotAuthorPayload>
+        }
+        update: {
+          args: Prisma.ForumBotAuthorUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotAuthorPayload>
+        }
+        deleteMany: {
+          args: Prisma.ForumBotAuthorDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ForumBotAuthorUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ForumBotAuthorUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotAuthorPayload>
+        }
+        aggregate: {
+          args: Prisma.ForumBotAuthorAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateForumBotAuthor>
+        }
+        groupBy: {
+          args: Prisma.ForumBotAuthorGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumBotAuthorGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ForumBotAuthorCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumBotAuthorCountAggregateOutputType> | number
+        }
+      }
+    }
+    ForumBotControl: {
+      payload: Prisma.$ForumBotControlPayload<ExtArgs>
+      fields: Prisma.ForumBotControlFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ForumBotControlFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotControlPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ForumBotControlFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotControlPayload>
+        }
+        findFirst: {
+          args: Prisma.ForumBotControlFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotControlPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ForumBotControlFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotControlPayload>
+        }
+        findMany: {
+          args: Prisma.ForumBotControlFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotControlPayload>[]
+        }
+        create: {
+          args: Prisma.ForumBotControlCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotControlPayload>
+        }
+        createMany: {
+          args: Prisma.ForumBotControlCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ForumBotControlDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotControlPayload>
+        }
+        update: {
+          args: Prisma.ForumBotControlUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotControlPayload>
+        }
+        deleteMany: {
+          args: Prisma.ForumBotControlDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ForumBotControlUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ForumBotControlUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumBotControlPayload>
+        }
+        aggregate: {
+          args: Prisma.ForumBotControlAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateForumBotControl>
+        }
+        groupBy: {
+          args: Prisma.ForumBotControlGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumBotControlGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ForumBotControlCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumBotControlCountAggregateOutputType> | number
+        }
+      }
+    }
+    ForumRoom: {
+      payload: Prisma.$ForumRoomPayload<ExtArgs>
+      fields: Prisma.ForumRoomFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ForumRoomFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ForumRoomFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPayload>
+        }
+        findFirst: {
+          args: Prisma.ForumRoomFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ForumRoomFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPayload>
+        }
+        findMany: {
+          args: Prisma.ForumRoomFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPayload>[]
+        }
+        create: {
+          args: Prisma.ForumRoomCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPayload>
+        }
+        createMany: {
+          args: Prisma.ForumRoomCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ForumRoomDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPayload>
+        }
+        update: {
+          args: Prisma.ForumRoomUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPayload>
+        }
+        deleteMany: {
+          args: Prisma.ForumRoomDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ForumRoomUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ForumRoomUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPayload>
+        }
+        aggregate: {
+          args: Prisma.ForumRoomAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateForumRoom>
+        }
+        groupBy: {
+          args: Prisma.ForumRoomGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumRoomGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ForumRoomCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumRoomCountAggregateOutputType> | number
+        }
+      }
+    }
+    ForumRoomPost: {
+      payload: Prisma.$ForumRoomPostPayload<ExtArgs>
+      fields: Prisma.ForumRoomPostFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ForumRoomPostFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPostPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ForumRoomPostFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPostPayload>
+        }
+        findFirst: {
+          args: Prisma.ForumRoomPostFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPostPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ForumRoomPostFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPostPayload>
+        }
+        findMany: {
+          args: Prisma.ForumRoomPostFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPostPayload>[]
+        }
+        create: {
+          args: Prisma.ForumRoomPostCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPostPayload>
+        }
+        createMany: {
+          args: Prisma.ForumRoomPostCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ForumRoomPostDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPostPayload>
+        }
+        update: {
+          args: Prisma.ForumRoomPostUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPostPayload>
+        }
+        deleteMany: {
+          args: Prisma.ForumRoomPostDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ForumRoomPostUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ForumRoomPostUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPostPayload>
+        }
+        aggregate: {
+          args: Prisma.ForumRoomPostAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateForumRoomPost>
+        }
+        groupBy: {
+          args: Prisma.ForumRoomPostGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumRoomPostGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ForumRoomPostCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumRoomPostCountAggregateOutputType> | number
+        }
+      }
+    }
+    ForumRoomPicture: {
+      payload: Prisma.$ForumRoomPicturePayload<ExtArgs>
+      fields: Prisma.ForumRoomPictureFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ForumRoomPictureFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPicturePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ForumRoomPictureFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPicturePayload>
+        }
+        findFirst: {
+          args: Prisma.ForumRoomPictureFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPicturePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ForumRoomPictureFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPicturePayload>
+        }
+        findMany: {
+          args: Prisma.ForumRoomPictureFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPicturePayload>[]
+        }
+        create: {
+          args: Prisma.ForumRoomPictureCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPicturePayload>
+        }
+        createMany: {
+          args: Prisma.ForumRoomPictureCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ForumRoomPictureDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPicturePayload>
+        }
+        update: {
+          args: Prisma.ForumRoomPictureUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPicturePayload>
+        }
+        deleteMany: {
+          args: Prisma.ForumRoomPictureDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ForumRoomPictureUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ForumRoomPictureUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumRoomPicturePayload>
+        }
+        aggregate: {
+          args: Prisma.ForumRoomPictureAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateForumRoomPicture>
+        }
+        groupBy: {
+          args: Prisma.ForumRoomPictureGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumRoomPictureGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ForumRoomPictureCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumRoomPictureCountAggregateOutputType> | number
         }
       }
     }
@@ -16595,6 +17265,167 @@ export const FifteenSecondsSettingsScalarFieldEnum = {
 export type FifteenSecondsSettingsScalarFieldEnum = (typeof FifteenSecondsSettingsScalarFieldEnum)[keyof typeof FifteenSecondsSettingsScalarFieldEnum]
 
 
+export const ForumBotScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId',
+  kind: 'kind',
+  name: 'name',
+  avatarImage: 'avatarImage',
+  bio: 'bio',
+  inspirations: 'inspirations',
+  style: 'style',
+  loras: 'loras',
+  checkpoints: 'checkpoints',
+  dailyPictures: 'dailyPictures',
+  enabled: 'enabled',
+  approvedAt: 'approvedAt',
+  isActive: 'isActive'
+} as const
+
+export type ForumBotScalarFieldEnum = (typeof ForumBotScalarFieldEnum)[keyof typeof ForumBotScalarFieldEnum]
+
+
+export const ForumBotScheduleScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  botId: 'botId',
+  room: 'room',
+  action: 'action',
+  everyMinutes: 'everyMinutes',
+  count: 'count',
+  brief: 'brief',
+  nextRunAt: 'nextRunAt'
+} as const
+
+export type ForumBotScheduleScalarFieldEnum = (typeof ForumBotScheduleScalarFieldEnum)[keyof typeof ForumBotScheduleScalarFieldEnum]
+
+
+export const ForumBotRunScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  botId: 'botId',
+  room: 'room',
+  action: 'action',
+  trigger: 'trigger',
+  scheduleId: 'scheduleId',
+  slotAt: 'slotAt',
+  outcome: 'outcome',
+  textJobId: 'textJobId',
+  artJobId: 'artJobId',
+  ideaId: 'ideaId',
+  threadId: 'threadId',
+  parentId: 'parentId',
+  postId: 'postId',
+  title: 'title',
+  body: 'body',
+  prompt: 'prompt',
+  sources: 'sources',
+  detail: 'detail'
+} as const
+
+export type ForumBotRunScalarFieldEnum = (typeof ForumBotRunScalarFieldEnum)[keyof typeof ForumBotRunScalarFieldEnum]
+
+
+export const ForumArtIdeaScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  room: 'room',
+  botId: 'botId',
+  title: 'title',
+  prompt: 'prompt',
+  inspiredBy: 'inspiredBy',
+  status: 'status'
+} as const
+
+export type ForumArtIdeaScalarFieldEnum = (typeof ForumArtIdeaScalarFieldEnum)[keyof typeof ForumArtIdeaScalarFieldEnum]
+
+
+export const ForumArtIdeaVoteScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  ideaId: 'ideaId',
+  botId: 'botId',
+  userId: 'userId'
+} as const
+
+export type ForumArtIdeaVoteScalarFieldEnum = (typeof ForumArtIdeaVoteScalarFieldEnum)[keyof typeof ForumArtIdeaVoteScalarFieldEnum]
+
+
+export const ForumBotAuthorScalarFieldEnum = {
+  chatId: 'chatId',
+  createdAt: 'createdAt',
+  botId: 'botId',
+  name: 'name'
+} as const
+
+export type ForumBotAuthorScalarFieldEnum = (typeof ForumBotAuthorScalarFieldEnum)[keyof typeof ForumBotAuthorScalarFieldEnum]
+
+
+export const ForumBotControlScalarFieldEnum = {
+  id: 'id',
+  updatedAt: 'updatedAt',
+  paused: 'paused'
+} as const
+
+export type ForumBotControlScalarFieldEnum = (typeof ForumBotControlScalarFieldEnum)[keyof typeof ForumBotControlScalarFieldEnum]
+
+
+export const ForumRoomScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  slug: 'slug',
+  label: 'label',
+  description: 'description',
+  userId: 'userId',
+  isPrivate: 'isPrivate',
+  isMature: 'isMature',
+  isActive: 'isActive',
+  dailyPictures: 'dailyPictures',
+  nextPictureAt: 'nextPictureAt'
+} as const
+
+export type ForumRoomScalarFieldEnum = (typeof ForumRoomScalarFieldEnum)[keyof typeof ForumRoomScalarFieldEnum]
+
+
+export const ForumRoomPostScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  roomId: 'roomId',
+  threadId: 'threadId',
+  parentId: 'parentId',
+  userId: 'userId',
+  botId: 'botId',
+  authorName: 'authorName',
+  title: 'title',
+  content: 'content',
+  pictureId: 'pictureId',
+  isActive: 'isActive'
+} as const
+
+export type ForumRoomPostScalarFieldEnum = (typeof ForumRoomPostScalarFieldEnum)[keyof typeof ForumRoomPostScalarFieldEnum]
+
+
+export const ForumRoomPictureScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  roomId: 'roomId',
+  botId: 'botId',
+  artJobId: 'artJobId',
+  prompt: 'prompt',
+  mimeType: 'mimeType',
+  data: 'data'
+} as const
+
+export type ForumRoomPictureScalarFieldEnum = (typeof ForumRoomPictureScalarFieldEnum)[keyof typeof ForumRoomPictureScalarFieldEnum]
+
+
 export const FundraiserScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -20392,6 +21223,88 @@ export const FifteenSecondsFilmOrderByRelevanceFieldEnum = {
 export type FifteenSecondsFilmOrderByRelevanceFieldEnum = (typeof FifteenSecondsFilmOrderByRelevanceFieldEnum)[keyof typeof FifteenSecondsFilmOrderByRelevanceFieldEnum]
 
 
+export const ForumBotOrderByRelevanceFieldEnum = {
+  kind: 'kind',
+  name: 'name',
+  avatarImage: 'avatarImage',
+  bio: 'bio',
+  inspirations: 'inspirations',
+  style: 'style',
+  loras: 'loras',
+  checkpoints: 'checkpoints'
+} as const
+
+export type ForumBotOrderByRelevanceFieldEnum = (typeof ForumBotOrderByRelevanceFieldEnum)[keyof typeof ForumBotOrderByRelevanceFieldEnum]
+
+
+export const ForumBotScheduleOrderByRelevanceFieldEnum = {
+  room: 'room',
+  action: 'action',
+  brief: 'brief'
+} as const
+
+export type ForumBotScheduleOrderByRelevanceFieldEnum = (typeof ForumBotScheduleOrderByRelevanceFieldEnum)[keyof typeof ForumBotScheduleOrderByRelevanceFieldEnum]
+
+
+export const ForumBotRunOrderByRelevanceFieldEnum = {
+  room: 'room',
+  action: 'action',
+  trigger: 'trigger',
+  outcome: 'outcome',
+  title: 'title',
+  body: 'body',
+  prompt: 'prompt',
+  sources: 'sources',
+  detail: 'detail'
+} as const
+
+export type ForumBotRunOrderByRelevanceFieldEnum = (typeof ForumBotRunOrderByRelevanceFieldEnum)[keyof typeof ForumBotRunOrderByRelevanceFieldEnum]
+
+
+export const ForumArtIdeaOrderByRelevanceFieldEnum = {
+  room: 'room',
+  title: 'title',
+  prompt: 'prompt',
+  inspiredBy: 'inspiredBy',
+  status: 'status'
+} as const
+
+export type ForumArtIdeaOrderByRelevanceFieldEnum = (typeof ForumArtIdeaOrderByRelevanceFieldEnum)[keyof typeof ForumArtIdeaOrderByRelevanceFieldEnum]
+
+
+export const ForumBotAuthorOrderByRelevanceFieldEnum = {
+  name: 'name'
+} as const
+
+export type ForumBotAuthorOrderByRelevanceFieldEnum = (typeof ForumBotAuthorOrderByRelevanceFieldEnum)[keyof typeof ForumBotAuthorOrderByRelevanceFieldEnum]
+
+
+export const ForumRoomOrderByRelevanceFieldEnum = {
+  slug: 'slug',
+  label: 'label',
+  description: 'description'
+} as const
+
+export type ForumRoomOrderByRelevanceFieldEnum = (typeof ForumRoomOrderByRelevanceFieldEnum)[keyof typeof ForumRoomOrderByRelevanceFieldEnum]
+
+
+export const ForumRoomPostOrderByRelevanceFieldEnum = {
+  authorName: 'authorName',
+  title: 'title',
+  content: 'content'
+} as const
+
+export type ForumRoomPostOrderByRelevanceFieldEnum = (typeof ForumRoomPostOrderByRelevanceFieldEnum)[keyof typeof ForumRoomPostOrderByRelevanceFieldEnum]
+
+
+export const ForumRoomPictureOrderByRelevanceFieldEnum = {
+  prompt: 'prompt',
+  mimeType: 'mimeType'
+} as const
+
+export type ForumRoomPictureOrderByRelevanceFieldEnum = (typeof ForumRoomPictureOrderByRelevanceFieldEnum)[keyof typeof ForumRoomPictureOrderByRelevanceFieldEnum]
+
+
 export const FundraiserOrderByRelevanceFieldEnum = {
   status: 'status',
   title: 'title',
@@ -23031,6 +23944,16 @@ export type GlobalOmitConfig = {
   rewardFacet?: Prisma.RewardFacetOmit
   fifteenSecondsFilm?: Prisma.FifteenSecondsFilmOmit
   fifteenSecondsSettings?: Prisma.FifteenSecondsSettingsOmit
+  forumBot?: Prisma.ForumBotOmit
+  forumBotSchedule?: Prisma.ForumBotScheduleOmit
+  forumBotRun?: Prisma.ForumBotRunOmit
+  forumArtIdea?: Prisma.ForumArtIdeaOmit
+  forumArtIdeaVote?: Prisma.ForumArtIdeaVoteOmit
+  forumBotAuthor?: Prisma.ForumBotAuthorOmit
+  forumBotControl?: Prisma.ForumBotControlOmit
+  forumRoom?: Prisma.ForumRoomOmit
+  forumRoomPost?: Prisma.ForumRoomPostOmit
+  forumRoomPicture?: Prisma.ForumRoomPictureOmit
   fundraiser?: Prisma.FundraiserOmit
   fundraiserReport?: Prisma.FundraiserReportOmit
   gameAppearance?: Prisma.GameAppearanceOmit

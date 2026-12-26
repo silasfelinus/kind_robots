@@ -27,6 +27,7 @@ import {
   type TextJobClaimFilter,
   type TextJobEnqueueInput,
 } from './textJobContract'
+import { openTextJobRequest, sealTextJobResult } from './sealedJob'
 import { TEXT_JOB_SUMMARY_ROW_LIMIT, summarizeTextJobs } from './textJobSummary'
 
 function leaseLost(): never {
@@ -206,7 +207,7 @@ export async function claimTextJob(filter: TextJobClaimFilter) {
       continue
     }
     const { pictureId, ...request } = parseStoredTextJobRequest(
-      candidate.request,
+      openTextJobRequest(candidate.request),
     )
     const picture = pictureId
       ? await chatPictureForJob(pictureId, candidate.userId)
@@ -339,7 +340,7 @@ export async function completeTextJob(
     },
     data: {
       status: 'DONE',
-      result: JSON.stringify(result),
+      result: sealTextJobResult(job.request, JSON.stringify(result)),
       provenance: JSON.stringify(provenance),
       leaseToken: null,
       leaseExpiresAt: null,

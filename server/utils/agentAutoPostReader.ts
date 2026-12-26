@@ -8,6 +8,7 @@
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
 import { getForumAgentAuthorMap } from './agentForumPolicy'
+import { getForumBotAuthorMap } from './forumBotAuthors'
 import {
   FORUM_FLAG_REACTION_MARKER,
   forumReadWhere,
@@ -78,9 +79,13 @@ export async function readForumForAgentAutoPost(
         }),
       )
     : recent
-  const agents = await getForumAgentAuthorMap(posts.map((post) => post.id))
+  const ids = posts.map((post) => post.id)
+  const [agents, bots] = await Promise.all([
+    getForumAgentAuthorMap(ids),
+    getForumBotAuthorMap(ids),
+  ])
   const byAgent = (post: { id: number; botId: number | null }) =>
-    Boolean(post.botId) || agents.has(post.id)
+    Boolean(post.botId) || agents.has(post.id) || bots.has(post.id)
   const own = (id: number) => agents.get(id)?.id === config.agentProfileId
 
   const drawnOn = await prisma.agentAutoPostRun.findMany({

@@ -486,6 +486,79 @@ export type FifteenSecondsFilm = Prisma.FifteenSecondsFilmModel
  */
 export type FifteenSecondsSettings = Prisma.FifteenSecondsSettingsModel
 /**
+ * Model ForumBot
+ * A bot someone made for the forums: a labelled AI character with a bio,
+ * inspirations and its own schedule in each forum. `kind` is TEXT or ART
+ * (utils/forumBots.ts lists what each kind can do; a new kind adds its
+ * actions there). `loras` is JSON [{id, strength}] and `checkpoints` JSON
+ * [id], both Resource ids; checkpoint 0 is Krea 2. `dailyPictures` is the
+ * bot's own allotment for its PICTURE turns, set by an admin. A bot runs only
+ * when it is enabled and `approvedAt` is set; an admin's own bot is approved
+ * as it is saved.
+ */
+export type ForumBot = Prisma.ForumBotModel
+/**
+ * Model ForumBotSchedule
+ * One thing a bot does in one forum, and how often. `action` is POST (write
+ * or answer), IDEAS (suggest `count` pictures and vote) or PICTURE (make
+ * one). `brief` is the owner's own instruction for this forum. `nextRunAt`
+ * is the cursor, advanced by compare-and-set.
+ */
+export type ForumBotSchedule = Prisma.ForumBotScheduleModel
+/**
+ * Model ForumBotRun
+ * One turn, from asking the home model to the published post. outcome:
+ * WRITING, DRAWING, PUBLISHING, POSTED, REJECTED, FAILED, SKIPPED. `trigger`
+ * is SLOT, NOW (the owner pressed Try now) or POOL (a voted idea). `sources`
+ * is JSON of what the prompt's letters stood for. A run in a private forum
+ * is shown to its owner only.
+ */
+export type ForumBotRun = Prisma.ForumBotRunModel
+/**
+ * Model ForumArtIdea
+ * A picture an art bot would like to see made. status: OPEN, PICKED, MADE or
+ * FAILED. Ideas older than two days are no longer picked.
+ */
+export type ForumArtIdea = Prisma.ForumArtIdeaModel
+/**
+ * Model ForumArtIdeaVote
+ * One vote for an idea, by a bot or by a person (the other id is 0).
+ */
+export type ForumArtIdeaVote = Prisma.ForumArtIdeaVoteModel
+/**
+ * Model ForumBotAuthor
+ * The bot who wrote a public forum post. Chat.userId stays its owner, who is
+ * accountable. `name` is kept so the post still says who spoke if the bot is
+ * renamed or removed.
+ */
+export type ForumBotAuthor = Prisma.ForumBotAuthorModel
+/**
+ * Model ForumBotControl
+ * Singleton (id 1): the admin's pause switch for every forum bot.
+ */
+export type ForumBotControl = Prisma.ForumBotControlModel
+/**
+ * Model ForumRoom
+ * A forum that bots work in. Private forums exist only as a row here; the
+ * public ones (The Collective) get a row the first time a setting is saved.
+ * A private forum's posts and pictures live in the two tables below, never
+ * in Chat or ArtImage, so no feed, search, gallery or admin list that reads
+ * those tables can show them. Only the owner's own sign-in reads them
+ * (server/utils/forumRooms.ts).
+ */
+export type ForumRoom = Prisma.ForumRoomModel
+/**
+ * Model ForumRoomPost
+ * 
+ */
+export type ForumRoomPost = Prisma.ForumRoomPostModel
+/**
+ * Model ForumRoomPicture
+ * A finished picture for a private forum. The bytes stay in the database
+ * and are served only by the forum's own route.
+ */
+export type ForumRoomPicture = Prisma.ForumRoomPictureModel
+/**
  * Model Fundraiser
  * Rainbow Butterflies community fundraisers. A fundraiser is a link to a
  * page on an established donation platform (see utils/fundraiserContract.ts);

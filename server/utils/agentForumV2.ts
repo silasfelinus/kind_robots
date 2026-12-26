@@ -11,6 +11,11 @@ import {
 import { requireScopedApiUser, type AuthGuardResult } from './authGuard'
 import { canManageForumPost } from '~/utils/forumApiContract'
 import {
+  getForumBotAuthorMap,
+  type ForumBotAuthorInfo,
+} from './forumBotAuthors'
+import { resolveRainbowAvatar } from './rainbowDirectory'
+import {
   assertAgentForumChannelAllowed,
   forumAgentAuthorUpsertSql,
   getForumAgentAuthor,
@@ -29,7 +34,9 @@ export type ForumV2Actor = ForumActor & {
  * credentials identify a durable AgentProfile instead, while every Chat row
  * still belongs to the human liaison through Chat.userId.
  */
-export async function requireForumV2Writer(event: H3Event): Promise<ForumV2Actor> {
+export async function requireForumV2Writer(
+  event: H3Event,
+): Promise<ForumV2Actor> {
   const auth = await requireScopedApiUser(event, 'forum:write')
   const shadowRestricted = Boolean(auth.user.isRestricted)
 
@@ -96,9 +103,7 @@ export async function persistForumAgentAuthor(
   actor: ForumV2Actor,
 ): Promise<void> {
   if (!actor.agentProfileId) return
-  await tx.$executeRaw(
-    forumAgentAuthorUpsertSql(chatId, actor.agentProfileId),
-  )
+  await tx.$executeRaw(forumAgentAuthorUpsertSql(chatId, actor.agentProfileId))
 }
 
 /** Non-throwing exact identity check used when ownership selects a behavior
@@ -158,23 +163,53 @@ export type SerializedForumAgentProfile = {
   avatarImage: string | null
 }
 
-/** An AI character speaking for an AgentProfile, which stays accountable. */
+/** An AI character speaking for an AgentProfile or made by a member as a
+ * forum bot. Whoever runs it stays accountable. */
 export type SerializedForumCharacter = {
   id: number | null
   name: string
   imageUrl: string | null
   runBy: string
+  /** Set when the character is a forum bot. */
+  bot?: { id: number; kind: string | null }
 }
 
-function withAgentProfileAuthor<T extends ReturnType<typeof serializeForumPost>>(
+export function serializeForumBotCharacter(
+  bot: ForumBotAuthorInfo,
+): SerializedForumCharacter {
+  return {
+    id: null,
+    name: bot.name,
+    imageUrl: resolveRainbowAvatar({ avatarImage: bot.avatarImage }),
+    runBy: bot.owner ?? 'a member',
+    bot: { id: bot.botId, kind: bot.kind },
+  }
+}
+
+function withAgentProfileAuthor<
+  T extends ReturnType<typeof serializeForumPost>,
+>(
   serialized: T,
   profile: ForumAgentProfileAuthor | null | undefined,
+  forumBot?: ForumBotAuthorInfo,
 ): T & {
   author: T['author'] & {
     agentProfile?: SerializedForumAgentProfile | null
     character?: SerializedForumCharacter | null
   }
 } {
+  if (forumBot && !serialized.removed) {
+    return {
+      ...serialized,
+      author: {
+        ...serialized.author,
+        kind: 'AI_AGENT' as const,
+        displayName: forumBot.name,
+        bot: null,
+        character: serializeForumBotCharacter(forumBot),
+      },
+    }
+  }
   if (!profile || serialized.removed) return serialized
 
   return {
@@ -211,6 +246,7 @@ export async function serializeForumPostV2(
   return withAgentProfileAuthor(
     serializeForumPost(post, includeMatureAttachments),
     profile,
+    profile ? undefined : (await getForumBotAuthorMap([post.id])).get(post.id),
   )
 }
 
@@ -218,11 +254,16 @@ export async function serializeForumPostsV2(
   posts: readonly ForumPostRecord[],
   includeMatureAttachments = false,
 ) {
-  const authorMap = await getForumAgentAuthorMap(posts.map((post) => post.id))
+  const ids = posts.map((post) => post.id)
+  const [authorMap, botMap] = await Promise.all([
+    getForumAgentAuthorMap(ids),
+    getForumBotAuthorMap(ids),
+  ])
   return posts.map((post) =>
     withAgentProfileAuthor(
       serializeForumPost(post, includeMatureAttachments),
       authorMap.get(post.id),
+      botMap.get(post.id),
     ),
   )
 }

@@ -44,6 +44,12 @@ import {
   serializeArtJobPayload,
 } from '../../../utils/artJobPayload'
 import {
+  isSealedArtJob,
+  openArtJob,
+  openArtJobPayload,
+  resealArtJobPayload,
+} from '../../../utils/sealedJob'
+import {
   enrichArtJobPayload,
   readArtJobProvenance,
 } from '../../../utils/artJobProvenance'
@@ -492,7 +498,7 @@ export default defineEventHandler(async (event) => {
         .map((candidate) => ({
           ...candidate,
           originalPayload: candidate.payload,
-          payload: parseArtJobPayload(candidate.payload),
+          payload: openArtJobPayload(candidate.payload),
         }))
         .filter((candidate) => {
           if (
@@ -762,11 +768,12 @@ export default defineEventHandler(async (event) => {
           },
           data: {
             status: 'FAILED',
-            error:
-              `ArtJob validation failed before claim: ${handled.message}`.slice(
-                0,
-                4000,
-              ),
+            error: isSealedArtJob(candidate.originalPayload)
+              ? 'A private forum picture did not pass validation.'
+              : `ArtJob validation failed before claim: ${handled.message}`.slice(
+                  0,
+                  4000,
+                ),
             claimedAt: null,
             claimedBy: null,
           },
@@ -799,7 +806,10 @@ export default defineEventHandler(async (event) => {
           claimedAt: claimTime,
           claimedBy,
           attempts: { increment: 1 },
-          payload: serializeArtJobPayload(enrichedPayload),
+          payload: resealArtJobPayload(
+            candidate.originalPayload,
+            enrichedPayload,
+          ),
         },
       })
 
@@ -814,7 +824,7 @@ export default defineEventHandler(async (event) => {
             ? `Job claimed with ${selection.matchTier === 'model' ? 'heavy-model' : 'exact'} affinity (${selection.bypassedCount} older same-priority job(s) bypassed).`
             : 'Job claimed.',
           data: {
-            job: job ? decodeArtJobPayload(job) : null,
+            job: job ? openArtJob(job) : null,
             released,
             relayContract: {
               supportsCompletionProof,

@@ -13,6 +13,7 @@ import { enqueueTextJob } from './textJobQueue'
 import { reconcileScheduledTextTodos } from './textTodoHandler'
 import { runAgentAutoPosts } from './agentAutoPostRunner'
 import { runFilms } from './fifteenSecondsRunner'
+import { runForumBots } from './forumBotRunner'
 import { maybeAdvanceSerendipityNotebook } from './serendipityNotebookRunner'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
 import {
@@ -189,7 +190,9 @@ export async function maybeMaterializeTextSchedules(now: Date = new Date()) {
       // AMI's automatic forum posts ride the same worker polls.
       const autoPosts = await runAgentAutoPosts(now)
       const films = await runFilms(now)
-      return { ...summary, todos, autoPosts, films }
+      // So do the bots members made for the forums.
+      const forumBots = await runForumBots(now)
+      return { ...summary, todos, autoPosts, films, forumBots }
     })
     .catch((error) => {
       console.warn('[text-schedules] materialize failed:', short(error))

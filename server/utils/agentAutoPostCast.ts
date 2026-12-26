@@ -11,6 +11,7 @@ import { createError } from 'h3'
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
 import { getForumAgentAuthorMap } from './agentForumPolicy'
+import { getForumBotAuthorMap } from './forumBotAuthors'
 import { FORUM_FLAG_REACTION_MARKER, forumReadWhere } from './forumApi'
 import { agentAutoPostBareTitle } from '~/utils/agentAutoPostRules'
 import {
@@ -387,7 +388,11 @@ export async function agentAutoPostThreads(
       .filter((run) => !seen.has(run.chatId as number))
       .map((run) => run.threadId ?? run.chatId),
   )
-  const agents = await getForumAgentAuthorMap(posts.map((post) => post.id))
+  const postIds = posts.map((post) => post.id)
+  const [agents, bots] = await Promise.all([
+    getForumAgentAuthorMap(postIds),
+    getForumBotAuthorMap(postIds),
+  ])
   return posts.flatMap((post) => {
     const threadId = post.originId ?? post.id
     if (closed.has(threadId)) return []
@@ -401,9 +406,11 @@ export async function agentAutoPostThreads(
         parentId: post.previousEntryId,
         characterId: run?.characterId ?? null,
         authorKey:
-          run || own ? null : `${agent?.id ?? post.botId ?? 0}:${post.userId}`,
+          run || own
+            ? null
+            : `${agent?.id ?? post.botId ?? bots.get(post.id)?.name ?? 0}:${post.userId}`,
         userId: post.userId,
-        byAgent: Boolean(agent || post.botId),
+        byAgent: Boolean(agent || post.botId || bots.has(post.id)),
         title: agentAutoPostBareTitle(post.title ?? ''),
         content: post.content,
         channel: post.channel ?? '',

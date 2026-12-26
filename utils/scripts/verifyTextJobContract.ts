@@ -773,10 +773,7 @@ assert.doesNotMatch(
   /releaseAbandonedTextJobs|reapTextJobs|claimTextJob|maybeMaterializeTextSchedules|heartbeatTextJob/,
 )
 const queueSource = readFileSync('server/utils/textJobQueue.ts', 'utf8')
-assert.match(
-  queueSource,
-  /status: 'CLAIMED',\s+leaseOwner: workerId,\s+leaseExpiresAt: \{ gte: now \},/,
-)
+assert.match(queueSource, /where: textJobAbandonedWhere\(workerId, now\)/)
 const queueControl = readFileSync('server/utils/queueControl.ts', 'utf8')
 assert.match(queueControl, /ART_QUEUE_CONTROL_ID = 1/)
 assert.match(queueControl, /TEXT_LANE_CONTROL_ID = 2/)

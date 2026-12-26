@@ -16,16 +16,43 @@ export type Kit = {
 }
 /** Which recording to use in place of a recipe, and how much faster. */
 export type Instead = Record<string, string | readonly [string, number]>
+/** How long a breath or a bow takes to be half as loud as it is going to be in its first sixth of a second: whoever plays it on the beat has to start that much sooner. */
+export function leadOf(x: Float32Array, rate: number): number {
+  const step = Math.max(1, Math.round(rate / 200)),
+    loud: number[] = []
+  for (let i = 0; i + step <= x.length && i < rate / 6; i += step) {
+    let e = 0
+    for (let j = i; j < i + step; j++) e += x[j]! ** 2
+    loud.push(e)
+  }
+  const most = Math.max(0, ...loud)
+  return Math.min(
+    0.1,
+    (Math.max(
+      0,
+      loud.findIndex((e) => e >= most / 4),
+    ) *
+      step) /
+      rate,
+  )
+}
 /** Cuts the long file up. It may have been decoded at another rate than it was made at. */
 export function unpack(kit: Kit, long: Float32Array, rate = kit.rate): Take[] {
   const k = rate / kit.rate
-  return kit.takes.map((t) => ({
-    id: `${t.recipe}.r${t.take + 1}`,
-    recipe: t.recipe,
-    take: t.take,
-    note: t.note,
-    samples: long.slice(Math.round(t.at * k), Math.round((t.at + t.long) * k)),
-  }))
+  return kit.takes.map((t) => {
+    const samples = long.slice(
+      Math.round(t.at * k),
+      Math.round((t.at + t.long) * k),
+    )
+    return {
+      id: `${t.recipe}.r${t.take + 1}`,
+      recipe: t.recipe,
+      take: t.take,
+      note: t.note,
+      samples,
+      lead: leadOf(samples, rate),
+    }
+  })
 }
 export const originsOf = (kit: Kit): Origin[] =>
   kit.takes.map((t) => ({

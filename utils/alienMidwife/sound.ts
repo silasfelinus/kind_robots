@@ -36,13 +36,19 @@ export const FIRST = [
   'drip',
   'tick-wet',
   'airs',
+  'breath-bass',
+  'sigh-horn',
   'mum-in',
-  'mum-hoo',
+  'mum-out',
   'mum-hee',
   'dad-in',
-  'dad-hoo',
+  'dad-out',
   'dad-hee',
-  'belly',
+  'gulp-pizz',
+  'kiss-pizz',
+  'squelch-piano',
+  'nose-flute',
+  'drip-triangle',
   'squish',
   'inhale',
   'exhale',
@@ -109,7 +115,7 @@ export const serveKitchen = (
   rate = kit.rate,
 ) => shelf.stock(unpack(kit, long, rate), originsOf(kit), INSTEAD)
 /** The recordings, by the name the files are kept under. */
-export const KIT = 'kitchen-orchestra'
+export const KIT = 'squish-band'
 export type Larder = {
   shelf: Shelf
   close: () => void
@@ -202,7 +208,9 @@ export class Sound {
         ...(options.head ? { head: true } : {}),
         ...(options.to ? { to: options.to } : {}),
       })
-    this.orchestra = new Orchestra<Ward>(this.shelf, this.desk, SCORE)
+    this.orchestra = new Orchestra<Ward>(this.shelf, this.desk, SCORE, {
+      hall: 0.3,
+    })
     this.offstage = new Offstage(
       this.orchestra as unknown as Orchestra<never>,
       MISHAPS,

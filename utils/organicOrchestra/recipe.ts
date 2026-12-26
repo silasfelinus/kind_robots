@@ -34,6 +34,7 @@ export type Take = {
   take: number
   /** The note it sounds, if it has one. */ note: number | null
   samples: Float32Array
+  /** Seconds before it can properly be heard, if that is long enough to matter. */ lead?: number
 }
 export type Origin = {
   id: string

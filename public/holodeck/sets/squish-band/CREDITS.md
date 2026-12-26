@@ -1,0 +1,213 @@
+# The squish band
+
+What Alien Midwife is played by: the thirty-two sounds kept in the squish workshop, two people
+breathing, and the noises of the ward. Every one is cut from a recording that its maker gave away under
+CC0 1.0 on freesound.org. Thank you, all of you.
+
+- [Yawns_ses2.wav](https://freesound.org/s/25278/) by freesound
+- [lid08.wav](https://freesound.org/s/33925/) by Necrosensual
+- [lid09.wav](https://freesound.org/s/33926/) by Necrosensual
+- [throatslashadd.wav](https://freesound.org/s/35214/) by Abyssmal
+- [pot_crash.wav](https://freesound.org/s/50048/) by dADDoiT
+- [Coughing Young Man (me).wav](https://freesound.org/s/51136/) by RutgerMuller
+- [kissPop3](https://freesound.org/s/74515/) by MagnificentMood
+- [steves burp 1](https://freesound.org/s/90219/) by graciarae
+- [Drinking Water and refreshing sigh.wav](https://freesound.org/s/94774/) by taylorsyoung@gmail.com
+- [Idunno.wav](https://freesound.org/s/100426/) by nfrae
+- [Big Snore.wav](https://freesound.org/s/108517/) by bsmacbride
+- [Slow Snore.wav](https://freesound.org/s/108522/) by bsmacbride
+- [sigh, groan](https://freesound.org/s/114725/) by Flash_Shumway
+- [empty_the_sink.wav](https://freesound.org/s/117295/) by swiftoid
+- [Vinyl Needle Skip.wav](https://freesound.org/s/117512/) by ZeSoundResearchInc.
+- [Man Yawning.wav](https://freesound.org/s/125419/) by jyoung20
+- [squeaky-wet-bathtub](https://freesound.org/s/125789/) by alienistcog
+- [plastic-cup-straw-squeak](https://freesound.org/s/127948/) by alienistcog
+- [child laughing.wav](https://freesound.org/s/135387/) by ashjenx
+- [Vocal squish noises](https://freesound.org/s/137240/) by xenognosis
+- [bubbles 3 plastic cup.wav](https://freesound.org/s/139767/) by cognito perceptu
+- [Sneeze.wav](https://freesound.org/s/144692/) by tekgnosis
+- [Isaac_26m_no_thank_you.wav](https://freesound.org/s/146291/) by Andrew5DMII
+- [paprika_crush.wav](https://freesound.org/s/147341/) by fuzzpapi
+- [Gulp (1)](https://freesound.org/s/151234/) by OwlStorm
+- [Clearing throat.aif](https://freesound.org/s/151921/) by carroll27
+- [Guy retching water and gasping for air.wav](https://freesound.org/s/157835/) by Tonsofpaperbrokenpen
+- [HUGE fart](https://freesound.org/s/158739/) by taliasauce
+- [Whiskey Jug Whistle](https://freesound.org/s/161348/) by husky70
+- [Heavy Breathing](https://freesound.org/s/163383/) by Under7dude
+- [Water drop 6](https://freesound.org/s/166320/) by deleted_user_2104797
+- [Toddler hey.WAV](https://freesound.org/s/170786/) by esperar
+- [002.wav](https://freesound.org/s/173559/) by gevaroy
+- [024.wav](https://freesound.org/s/173600/) by gevaroy
+- [021.wav](https://freesound.org/s/173601/) by gevaroy
+- [015.wav](https://freesound.org/s/173608/) by gevaroy
+- [013.wav](https://freesound.org/s/173611/) by gevaroy
+- [030.wav](https://freesound.org/s/173622/) by gevaroy
+- [Snapping Carrot.wav](https://freesound.org/s/174941/) by ABouch
+- [stop tickle giggle.mp3](https://freesound.org/s/179672/) by AlucardsBride
+- [Emptying the Bath Gurgle](https://freesound.org/s/184304/) by swiftoid
+- [Badewanne_TB.wav](https://freesound.org/s/188510/) by Thomas Bruderer
+- [gulp (male)](https://freesound.org/s/189566/) by brookmorgan
+- [gurgle.wav](https://freesound.org/s/190580/) by conradts
+- [Faint applause](https://freesound.org/s/194460/) by Mafon2
+- [sleeping snoring breathing](https://freesound.org/s/195794/) by ondondvo
+- [Snoring Cat](https://freesound.org/s/196255/) by lolamadeus
+- [Blender4.wav](https://freesound.org/s/198024/) by marinsound
+- [Breaking Glass Stereo](https://freesound.org/s/199906/) by GN2013
+- [child giggle](https://freesound.org/s/203230/) by RaspberryTickle
+- [Groaning Gurgle](https://freesound.org/s/204362/) by SoundsExciting
+- [Cough.wav](https://freesound.org/s/208761/) by Harris85
+- [burp3.wav](https://freesound.org/s/215325/) by Reitanna
+- [01 catsnoring](https://freesound.org/s/217577/) by pushkin
+- [Girl, female, laughing, giggling.wav](https://freesound.org/s/218308/) by SpliceSound
+- [Bath With Gurgle 02.wav](https://freesound.org/s/219473/) by JarredGibb
+- [Cup_spoon_hotwater.wav](https://freesound.org/s/220959/) by Islabonita
+- [woman sneeze](https://freesound.org/s/221518/) by Danieka
+- [Water Going Down the Drain and Drips.wav](https://freesound.org/s/223050/) by ProductionNow
+- [Paul _Koh-Burp.WAV](https://freesound.org/s/223726/) by soundatADM
+- [Breath](https://freesound.org/s/234335/) by mcroce
+- [Coughing_sleeping.wav](https://freesound.org/s/234858/) by mlsulli
+- [Snoring.wav](https://freesound.org/s/234867/) by mlsulli
+- [Yawn.wav](https://freesound.org/s/238399/) by amorralteixe
+- [girl laughing.wav](https://freesound.org/s/240324/) by squashy555
+- [ruelps-12.wav](https://freesound.org/s/245732/) by 2mbst1
+- [ruelps-17.wav](https://freesound.org/s/245741/) by 2mbst1
+- [ruelps-6.wav](https://freesound.org/s/245745/) by 2mbst1
+- [long yawn2.wav](https://freesound.org/s/252239/) by Reitanna
+- [Pop and Suck 1](https://freesound.org/s/253328/) by mickdow
+- [Wine bottles clinking on a concrete floor](https://freesound.org/s/253337/) by jmayoff
+- [TWO tones Water Drops clean](https://freesound.org/s/259499/) by Spring_Tide
+- [Baby laughs.wav](https://freesound.org/s/260774/) by iccleste
+- [It_s_You.wav](https://freesound.org/s/260983/) by iccleste
+- [Opening a small bottle filled with liquid and shaking it](https://freesound.org/s/264121/) by kessir
+- [Cracking Celery 01](https://freesound.org/s/264480/) by aglinder
+- [Human crunching on crackers](https://freesound.org/s/265636/) by mewpudding101
+- [Male breathing](https://freesound.org/s/268869/) by Iwiploppenisse
+- [ASTHMA INHALER.wav](https://freesound.org/s/269423/) by beautifuldaymonster1968
+- [sips and gulps](https://freesound.org/s/272228/) by spanrucker
+- [Hysterical Laughter](https://freesound.org/s/274153/) by Sirkoto51
+- [Water pour into glass_far.wav](https://freesound.org/s/316687/) by theneedle.tv
+- [Male Yawn Yawning Stretch Stretching Lifting Grunt](https://freesound.org/s/317845/) by benniknop
+- [Drink Sip and Swallow](https://freesound.org/s/320139/) by OwlStorm
+- [Breaking glass](https://freesound.org/s/321139/) by jsbarrett
+- [Long Gross Belch](https://freesound.org/s/321581/) by MisterDerp
+- [clear throat8.wav](https://freesound.org/s/323696/) by Reitanna
+- [great giggle laugh!.wav](https://freesound.org/s/323702/) by Reitanna
+- [cutie laugh.wav](https://freesound.org/s/323704/) by Reitanna
+- [Game Eat Sound](https://freesound.org/s/332256/) by Christopherderp
+- [Blowing in water Bottle Manipulation](https://freesound.org/s/339011/) by ROBAMOS
+- [weirdwhistle](https://freesound.org/s/340925/) by depaz33
+- [Male Burp](https://freesound.org/s/341391/) by Shinplaster
+- [giggle9.wav](https://freesound.org/s/343992/) by Reitanna
+- [Blender.mp3](https://freesound.org/s/344652/) by daymonjlong
+- [Male_Slow_Breathing_01](https://freesound.org/s/345459/) by Artmasterrich
+- [Deep Exhale Echo](https://freesound.org/s/345729/) by noahpardo
+- [eating and clucking a tasty meal](https://freesound.org/s/346639/) by frosthardr
+- [filling a glass with water.wav](https://freesound.org/s/347918/) by NickOxytocin
+- [063015 Hydrophone water bubbles 1](https://freesound.org/s/349878/) by thaighaudio
+- [Toddler breathing sleeping.MP3](https://freesound.org/s/352627/) by macdaddyno1
+- [Appel eten en smakken origineel 1.wav](https://freesound.org/s/353612/) by studentje72
+- [161001_0056 beer burp.wav](https://freesound.org/s/361420/) by toiletrolltube
+- [breathing.wav](https://freesound.org/s/361869/) by Unstoppable0
+- [Cute scared little girl gasp](https://freesound.org/s/363586/) by SkyRaeVoicing
+- [Yawn Male](https://freesound.org/s/364695/) by alegemaate
+- [MASCAR_MANZANA.wav](https://freesound.org/s/365009/) by SAUL92
+- [VSH-02-fist-slam-concrete wall-long.wav](https://freesound.org/s/369075/) by newagesoup
+- [VSH-06-fist-slam-concrete wall-dry.wav](https://freesound.org/s/369079/) by newagesoup
+- [VSH-09-fist-thump-metal pipe-med.wav](https://freesound.org/s/369082/) by newagesoup
+- [VSH-22-fist-slam-concrete wall-long.wav](https://freesound.org/s/369096/) by newagesoup
+- [VSH-44-fist-kick-short.wav](https://freesound.org/s/369104/) by newagesoup
+- [VSH-39-knuckle-thump-concrete wall-short.wav](https://freesound.org/s/369123/) by newagesoup
+- [Coughing.wav](https://freesound.org/s/369295/) by georgisound
+- [Man_Yawning.wav](https://freesound.org/s/369298/) by georgisound
+- [Caleb gurgle2](https://freesound.org/s/369801/) by 4187appaloosa
+- [B9_yawning.mp3](https://freesound.org/s/371301/) by Iamgiorgio
+- [sfx snoring](https://freesound.org/s/378050/) by bajko
+- [20170101 Big Wine Bottle on Ceramic Floor 14](https://freesound.org/s/378867/) by kijjaz
+- [cinkani lzickou o sklenicku.wav](https://freesound.org/s/379137/) by 13GPanska_Novakova_Klara
+- [spadnuti lzicky na zem.wav](https://freesound.org/s/379144/) by 13GPanska_Novakova_Klara
+- [Carrot Crunching Intense.wav](https://freesound.org/s/379344/) by Leafs67
+- [Wine.wav](https://freesound.org/s/381399/) by BeeProductive
+- [Cracks & Crunches -of Celery.wav](https://freesound.org/s/382258/) by GJOS
+- [Wet Sloppy Eating 2](https://freesound.org/s/382671/) by bbrocer
+- [pukesplash.wav](https://freesound.org/s/383334/) by DeezSoundzTho
+- [FxBubble](https://freesound.org/s/385889/) by Jrcard
+- [Baby Giggles.wav](https://freesound.org/s/388407/) by amccoy711
+- [straw](https://freesound.org/s/392336/) by guichegancas
+- [eating chips.wav](https://freesound.org/s/392340/) by guichegancas
+- [Natural Male Cough](https://freesound.org/s/393733/) by jacklmurr27
+- [MULTI.wav](https://freesound.org/s/393768/) by nektaria909
+- [mmkiss](https://freesound.org/s/393932/) by DeLiteMia
+- [chuveiro.wav](https://freesound.org/s/394377/) by leinad123
+- [Smokey Joe Scotch New Bottle - Opening and Pouring into Glencairn Glass.wav](https://freesound.org/s/395639/) by Maxqb1
+- [Young male gasping, surprised/startled](https://freesound.org/s/397982/) by dbbaker01
+- [chips - crunch - short.wav](https://freesound.org/s/398764/) by Anthousai
+- [Bottle clink](https://freesound.org/s/401620/) by Roxis_Boy
+- [wash-the-dishes.wav](https://freesound.org/s/402166/) by Mickael_Leroi
+- [Water Bubbles Various](https://freesound.org/s/403499/) by LamaMakesMusic
+- [crunch crispy breadbun](https://freesound.org/s/406336/) by Slowmote
+- [3 risas.wav](https://freesound.org/s/409197/) by rosmerypillcofarfan
+- [Eating.aif](https://freesound.org/s/411170/) by SilverIllusionist
+- [Water Bubbles and Gurgles](https://freesound.org/s/411761/) by Jamsponge
+- [Farts](https://freesound.org/s/414764/) by michorvath
+- [Baby Gibberish 4.wav](https://freesound.org/s/416639/) by FunWithSound
+- [Baby Gibberish 34.wav](https://freesound.org/s/416641/) by FunWithSound
+- [Baby Gibberish 17.wav](https://freesound.org/s/416648/) by FunWithSound
+- [Baby Gibberish 18.wav](https://freesound.org/s/416649/) by FunWithSound
+- [Baby Gibberish 21.wav](https://freesound.org/s/416653/) by FunWithSound
+- [Baby Gibberish 2.wav](https://freesound.org/s/416655/) by FunWithSound
+- [Baby Gibberish - Wee-Ooh.wav](https://freesound.org/s/416657/) by FunWithSound
+- [Baby Gibberish - Ooh.wav](https://freesound.org/s/416659/) by FunWithSound
+- [Baby Gibberish 12.wav](https://freesound.org/s/416661/) by FunWithSound
+- [Baby Gibberish 11.wav](https://freesound.org/s/416662/) by FunWithSound
+- [Baby Gibberish 1.wav](https://freesound.org/s/416664/) by FunWithSound
+- [Baby Gibberish 13.wav](https://freesound.org/s/416666/) by FunWithSound
+- [Baby Gibberish 32 (Excited).wav](https://freesound.org/s/416667/) by FunWithSound
+- [Baby Gibberish 31.wav](https://freesound.org/s/416668/) by FunWithSound
+- [Baby Gibberish 25.wav](https://freesound.org/s/416669/) by FunWithSound
+- [Baby Gibberish 29.wav](https://freesound.org/s/416673/) by FunWithSound
+- [Baby Gibberish 28.wav](https://freesound.org/s/416674/) by FunWithSound
+- [Baby Gibberish 30.wav](https://freesound.org/s/416675/) by FunWithSound
+- [Baby Gibberish - Gee-Gee.wav](https://freesound.org/s/416681/) by FunWithSound
+- [Baby Gibberish - Cah-cheese.wav](https://freesound.org/s/416682/) by FunWithSound
+- [Drinking water from a glass](https://freesound.org/s/422263/) by seenms
+- [SFX Player Action: Yawn One](https://freesound.org/s/422653/) by trullilulli
+- [Hydrophone drain sink metal kitchen suck.wav](https://freesound.org/s/422655/) by JavierZumer
+- [Hydrophone bubbles mug thick](https://freesound.org/s/422656/) by JavierZumer
+- [zombie breath](https://freesound.org/s/426229/) by derjuli
+- [DROPLETS](https://freesound.org/s/426335/) by MootMcnoodles
+- [Glass Tap](https://freesound.org/s/427389/) by zembacraftworks
+- [BOLACHA](https://freesound.org/s/428931/) by PauloSilva1
+- [1 chupito inicia.wav](https://freesound.org/s/429873/) by Julalvr
+- [27-Respiracion#2](https://freesound.org/s/430611/) by SansArt
+- [Voice 017.m4a](https://freesound.org/s/432193/) by PringlesCan
+- [Squishy Gore](https://freesound.org/s/432653/) by DigPro120
+- [Male Snore 2.wav](https://freesound.org/s/432996/) by mattyharm
+- [Cork pop.wav](https://freesound.org/s/434143/) by mfearnley
+- [raspberry](https://freesound.org/s/437644/) by BelFernando610
+- [G53-16-Water Drip](https://freesound.org/s/438826/) by craigsmith
+- [Dogs Drinking Water](https://freesound.org/s/443324/) by karinalarasart
+- [glass - blowing over glass bottle 13](https://freesound.org/s/447757/) by Anthousai
+- [My Tummy's Intensive Moans & Hunger Rumbles](https://freesound.org/s/455556/) by bbonaparte1993
+- [My Stomach's Low Hunger Growls](https://freesound.org/s/455560/) by bbonaparte1993
+- [Male long groan](https://freesound.org/s/457449/) by Ivan_Bjorkman
+- [fart human](https://freesound.org/s/462017/) by 15F_Panska_Vokulic_Vaclav
+- [BlowingRaspberry](https://freesound.org/s/466900/) by flowerdove2168
+- [Monster breathing](https://freesound.org/s/470900/) by Zrte
+- [4. Straw](https://freesound.org/s/498997/) by 16GHajekP
+- [pop mouth sounds](https://freesound.org/s/500354/) by ty66kill
+- [Liquor Bottle open 2](https://freesound.org/s/506143/) by mitchanary
+- [Bottle opening Water Drops Open](https://freesound.org/s/520218/) by Madigman
+- [Kali, Breath Heavy, Wheeze 2](https://freesound.org/s/520280/) by hisoul
+- [TheQueezer](https://freesound.org/s/537616/) by soundfreek1987
+- [Tentacle Slime Sounds](https://freesound.org/s/540301/) by bicyclemark
+- [Burps compilations 3](https://freesound.org/s/543880/) by Alexadiaz12
+- [wet squish 1](https://freesound.org/s/546086/) by 45t
+- [Blowing into a very big bottle](https://freesound.org/s/554447/) by Walking.With.Microphones
+- [20180214 Pouring water from a glass bottle](https://freesound.org/s/563982/) by cabled_mess
+- [Finger Kiss](https://freesound.org/s/577780/) by bowlingballout
+- [single yawn](https://freesound.org/s/579666/) by sherby168
+- [cork](https://freesound.org/s/582971/) by macohibs
+- [long spooky exhale](https://freesound.org/s/602897/) by buzzatsea
+- [Stomach Growl](https://freesound.org/s/615774/) by oldrascal
+- [Snore, B](https://freesound.org/s/620483/) by Moulaythami
+- [Water - Drip 01](https://freesound.org/s/625270/) by cottonguy

@@ -33,8 +33,8 @@
         <h2 class="text-2xl font-bold">Tune the living music worlds</h2>
         <p class="text-sm opacity-80">
           Open Holodeck's live Studio to listen to a track and adjust effects
-          while you see the world respond. It uses the same engine, settings
-          and saved profiles as your headset.
+          while you see the world respond. It uses the same engine, settings and
+          saved profiles as your headset.
         </p>
         <a
           class="btn btn-primary w-full"

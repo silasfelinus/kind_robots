@@ -18,6 +18,7 @@ import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
 import { replyTokenBudget } from '@/utils/serendipityChatPreset'
 import { companionOfSlug } from '@/utils/voiceNote'
 import { chatFriendEnabled, chatFriendModel } from './chatFriendService'
+import { answerCompanionToolQuestion } from './serendipityChatTools'
 import { historyMessages } from '@/utils/chatFriend'
 import {
   CHAT_CALL_HISTORY,
@@ -342,9 +343,11 @@ export async function ensureCallReplyJob(
       createdAt: { gte: call.createdAt },
     },
     orderBy: { id: 'desc' },
-    select: { id: true },
+    select: { id: true, content: true, kind: true },
   })
   if (!target) return false
+  if (await answerCompanionToolQuestion(auth, thread.id, target, call.id))
+    return false
   const model = await chatFriendModel(auth, thread)
   if (!model) {
     await prisma.chatMessage.updateMany({

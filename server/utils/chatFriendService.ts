@@ -23,6 +23,7 @@ import { chatResponders, serendipityChatModels } from './serendipityChatModels'
 import { chatWaitReason } from './serendipityChatTurn'
 import { chatFailureLine, chatWaitLine } from '@/utils/serendipityChatReceipt'
 import { recallForPrompt } from './chatFriendMemoryService'
+import { answerCompanionToolQuestion } from './serendipityChatTools'
 import {
   belongsToCompanionThread,
   readCompanionProgress,
@@ -797,9 +798,11 @@ export async function ensureReplyJob(
       textJobId: null,
     },
     orderBy: { id: 'desc' },
-    select: { id: true },
+    select: { id: true, content: true, kind: true },
   })
   if (!target) return { queued: false, issue: null }
+  if (await answerCompanionToolQuestion(auth, thread.id, target))
+    return { queued: false, issue: null }
   const eligible = viewerShowsMature(auth.user)
   const pictureId = await recentChatPicture(thread.id, eligible)
   const seeing = pictureId

@@ -2,11 +2,7 @@
  * server/host lookups, not request JSON or model output. No filesystem paths,
  * credentials, shell commands or browser claims are accepted or returned. */
 export type HostScopeAction =
-  | 'media-read'
-  | 'asset-read'
-  | 'repo-review'
-  | 'repo-write'
-  | 'routine-run'
+  'media-read' | 'asset-read' | 'repo-review' | 'repo-write' | 'routine-run'
 
 type ScopeKind = 'media' | 'asset' | 'repository' | 'routine'
 type ScopeAction = { scopeId: string; action: HostScopeAction }
@@ -64,12 +60,7 @@ export type HostScopeRequest = ScopeAction & {
 }
 
 export type HostScopeState =
-  | 'available'
-  | 'proposed'
-  | 'effective'
-  | 'stale'
-  | 'revoked'
-  | 'denied'
+  'available' | 'proposed' | 'effective' | 'stale' | 'revoked' | 'denied'
 
 const opaqueId = /^[a-zA-Z0-9_-]{1,100}$/
 const ACK_MAX_MS = 5 * 60_000
@@ -148,8 +139,7 @@ export function hostScopeState(
   )
     return 'denied'
 
-  if (request.policyRevision !== policy.revision || !host.online)
-    return 'stale'
+  if (request.policyRevision !== policy.revision || !host.online) return 'stale'
   if (!ack) return 'proposed'
   if (
     ack.hostId !== host.id ||

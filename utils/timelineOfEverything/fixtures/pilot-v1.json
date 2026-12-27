@@ -9,12 +9,8 @@
     {
       "id": "toe-big-bang",
       "title": "The universe begins to expand",
-      "categories": [
-        "cosmos"
-      ],
-      "regions": [
-        "beyond Earth"
-      ],
+      "categories": ["cosmos"],
+      "regions": ["beyond Earth"],
       "time": {
         "start": -13786998050,
         "end": -13786998050,
@@ -60,13 +56,8 @@
     {
       "id": "toe-first-solids",
       "title": "The Solar System's first solids form",
-      "categories": [
-        "cosmos",
-        "earth formation"
-      ],
-      "regions": [
-        "beyond Earth"
-      ],
+      "categories": ["cosmos", "earth formation"],
+      "regions": ["beyond Earth"],
       "time": {
         "start": -4567298050,
         "end": -4567298050,
@@ -118,13 +109,8 @@
     {
       "id": "toe-moon",
       "title": "The Moon is in place",
-      "categories": [
-        "cosmos",
-        "earth formation"
-      ],
-      "regions": [
-        "beyond Earth"
-      ],
+      "categories": ["cosmos", "earth formation"],
+      "regions": ["beyond Earth"],
       "time": {
         "start": -4509998050,
         "end": -4349998050,
@@ -170,13 +156,8 @@
     {
       "id": "toe-jack-hills-zircon",
       "title": "A crystal hints at oceans",
-      "categories": [
-        "earth formation",
-        "water"
-      ],
-      "regions": [
-        "Oceania"
-      ],
+      "categories": ["earth formation", "water"],
+      "regions": ["Oceania"],
       "time": {
         "start": -4403998050,
         "end": -4403998050,
@@ -189,10 +170,7 @@
         "kind": "region",
         "label": "Jack Hills, Western Australia",
         "body": "earth",
-        "point": [
-          117.1,
-          -26.1
-        ],
+        "point": [117.1, -26.1],
         "basis": "read off the graticule of the linked satellite image",
         "meaning": "where the evidence is today"
       },
@@ -228,15 +206,8 @@
     {
       "id": "toe-great-oxidation",
       "title": "Oxygen comes and goes, then stays",
-      "categories": [
-        "earth formation",
-        "climate",
-        "evolution"
-      ],
-      "regions": [
-        "global",
-        "Africa"
-      ],
+      "categories": ["earth formation", "climate", "evolution"],
+      "regions": ["global", "Africa"],
       "time": {
         "start": -2429998050,
         "end": -2219998050,
@@ -273,13 +244,8 @@
     {
       "id": "toe-tiktaalik",
       "title": "Tiktaalik, a fish with ideas",
-      "categories": [
-        "evolution"
-      ],
-      "regions": [
-        "polar",
-        "North America"
-      ],
+      "categories": ["evolution"],
+      "regions": ["polar", "North America"],
       "time": {
         "start": -374998050,
         "end": -374998050,
@@ -291,10 +257,7 @@
         "kind": "point",
         "label": "Ellesmere Island, Nunavut",
         "body": "earth",
-        "point": [
-          -86.269,
-          77.165
-        ],
+        "point": [-86.269, 77.165],
         "basis": "coordinates printed in the paper",
         "needsPlateReconstruction": true
       },
@@ -342,14 +305,8 @@
     {
       "id": "toe-end-permian",
       "title": "The worst extinction known",
-      "categories": [
-        "extinction",
-        "climate"
-      ],
-      "regions": [
-        "global",
-        "East Asia"
-      ],
+      "categories": ["extinction", "climate"],
+      "regions": ["global", "East Asia"],
       "time": {
         "start": -251939050,
         "end": -251878050,
@@ -362,10 +319,7 @@
         "kind": "global",
         "label": "Worldwide; dated at Meishan, China",
         "body": "earth",
-        "point": [
-          119.7058,
-          31.0798
-        ],
+        "point": [119.7058, 31.0798],
         "basis": "stratotype coordinates published by the stratigraphy commission",
         "needsPlateReconstruction": true
       },
@@ -407,14 +361,8 @@
     {
       "id": "toe-chicxulub",
       "title": "An asteroid hits Yucatán",
-      "categories": [
-        "extinction",
-        "disaster"
-      ],
-      "regions": [
-        "North America",
-        "global"
-      ],
+      "categories": ["extinction", "disaster"],
+      "regions": ["North America", "global"],
       "time": {
         "start": -66041050,
         "end": -66041050,
@@ -427,10 +375,7 @@
         "kind": "point",
         "label": "Chicxulub, Yucatán, Mexico",
         "body": "earth",
-        "point": [
-          -89.5,
-          21.4
-        ],
+        "point": [-89.5, 21.4],
         "basis": "reference article",
         "needsPlateReconstruction": true
       },
@@ -478,13 +423,8 @@
     {
       "id": "toe-india-asia",
       "title": "India begins to run into Asia",
-      "categories": [
-        "tectonics"
-      ],
-      "regions": [
-        "South Asia",
-        "East Asia"
-      ],
+      "categories": ["tectonics"],
+      "regions": ["South Asia", "East Asia"],
       "time": {
         "start": -58998050,
         "end": -58998050,
@@ -531,13 +471,8 @@
     {
       "id": "toe-jebel-irhoud",
       "title": "Early Homo sapiens at Jebel Irhoud",
-      "categories": [
-        "human evolution"
-      ],
-      "regions": [
-        "North Africa",
-        "Africa"
-      ],
+      "categories": ["human evolution"],
+      "regions": ["North Africa", "Africa"],
       "time": {
         "start": -313050,
         "end": -313050,
@@ -550,10 +485,7 @@
         "kind": "point",
         "label": "Jebel Irhoud, Morocco",
         "body": "earth",
-        "point": [
-          -8.87,
-          31.853
-        ],
+        "point": [-8.87, 31.853],
         "basis": "reference chapter"
       },
       "summary": "Homo sapiens fossils and stone tools at Jebel Irhoud are dated to 315,000 plus or minus 34,000 years by heated flint.",
@@ -600,12 +532,8 @@
     {
       "id": "toe-madjedbebe",
       "title": "People at Madjedbebe",
-      "categories": [
-        "migration"
-      ],
-      "regions": [
-        "Oceania"
-      ],
+      "categories": ["migration"],
+      "regions": ["Oceania"],
       "time": {
         "start": -63050,
         "end": -48050,
@@ -618,10 +546,7 @@
         "kind": "point",
         "label": "Madjedbebe, Mirarr Country, northern Australia",
         "body": "earth",
-        "point": [
-          132.883,
-          -12.5
-        ],
+        "point": [132.883, -12.5],
         "basis": "coordinates printed in the paper"
       },
       "summary": "Excavators date the first people at Madjedbebe to about 65,000 years ago; critics argue that anything over 50,000 is unlikely to be valid.",
@@ -662,12 +587,8 @@
     {
       "id": "toe-sulawesi-story",
       "title": "A picture that tells a story",
-      "categories": [
-        "culture"
-      ],
-      "regions": [
-        "Southeast Asia"
-      ],
+      "categories": ["culture"],
+      "regions": ["Southeast Asia"],
       "time": {
         "start": -49250,
         "end": -49250,
@@ -680,10 +601,7 @@
         "kind": "region",
         "label": "Leang Karampuang, Maros-Pangkep, Sulawesi",
         "body": "earth",
-        "point": [
-          119.694,
-          -5.003
-        ],
+        "point": [119.694, -5.003],
         "basis": "reference article, for the karst area and not the cave"
       },
       "summary": "A painted scene of three human-like figures around a pig at Leang Karampuang is at least 51,200 years old.",
@@ -724,12 +642,8 @@
     {
       "id": "toe-white-sands",
       "title": "Footprints at White Sands",
-      "categories": [
-        "migration"
-      ],
-      "regions": [
-        "North America"
-      ],
+      "categories": ["migration"],
+      "regions": ["North America"],
       "time": {
         "start": -21050,
         "end": -19050,
@@ -741,10 +655,7 @@
         "kind": "region",
         "label": "White Sands National Park, New Mexico",
         "body": "earth",
-        "point": [
-          -106.172,
-          32.779
-        ],
+        "point": [-106.172, 32.779],
         "basis": "park coordinates, not the trackway"
       },
       "summary": "Human footprints at White Sands date to between about 23,000 and 21,000 years ago, supported by seeds, pollen and luminescence.",
@@ -791,13 +702,8 @@
     {
       "id": "toe-gobekli-tepe",
       "title": "Carved pillars at Göbekli Tepe",
-      "categories": [
-        "culture",
-        "civilization"
-      ],
-      "regions": [
-        "West Asia"
-      ],
+      "categories": ["culture", "civilization"],
+      "regions": ["West Asia"],
       "time": {
         "start": -9599,
         "end": -8199,
@@ -809,10 +715,7 @@
         "kind": "point",
         "label": "Göbekli Tepe, Türkiye",
         "body": "earth",
-        "point": [
-          38.9224,
-          37.2232
-        ],
+        "point": [38.9224, 37.2232],
         "basis": "World Heritage listing"
       },
       "summary": "Hunter-gatherers built monuments with T-shaped limestone pillars, many carved with wild animals, between about 9600 and 8200 BCE.",
@@ -847,12 +750,8 @@
     {
       "id": "toe-caral",
       "title": "Caral builds pyramids without pottery",
-      "categories": [
-        "civilization"
-      ],
-      "regions": [
-        "South America"
-      ],
+      "categories": ["civilization"],
+      "regions": ["South America"],
       "time": {
         "start": -2626,
         "end": -1976,
@@ -864,10 +763,7 @@
         "kind": "point",
         "label": "Caral, Supe Valley, Peru",
         "body": "earth",
-        "point": [
-          -77.5214,
-          -10.8917
-        ],
+        "point": [-77.5214, -10.8917],
         "basis": "World Heritage listing"
       },
       "summary": "Radiocarbon dates place monumental building, urban settlement and irrigation at Caral between 2627 and 1977 BCE, calibrated.",
@@ -908,12 +804,8 @@
     {
       "id": "toe-moenjodaro",
       "title": "Moenjodaro, a city with drains",
-      "categories": [
-        "civilization"
-      ],
-      "regions": [
-        "South Asia"
-      ],
+      "categories": ["civilization"],
+      "regions": ["South Asia"],
       "time": {
         "start": -2499,
         "end": -1499,
@@ -925,10 +817,7 @@
         "kind": "point",
         "label": "Moenjodaro, Sindh, Pakistan",
         "body": "earth",
-        "point": [
-          68.1389,
-          27.3292
-        ],
+        "point": [68.1389, 27.3292],
         "basis": "World Heritage listing"
       },
       "summary": "Moenjodaro, a city of the Indus civilization, had a street grid, public baths and an elaborate drainage system.",
@@ -963,12 +852,8 @@
     {
       "id": "toe-brahmagupta-zero",
       "title": "Rules for zero",
-      "categories": [
-        "discovery"
-      ],
-      "regions": [
-        "South Asia"
-      ],
+      "categories": ["discovery"],
+      "regions": ["South Asia"],
       "time": {
         "start": 628,
         "end": 628,
@@ -980,10 +865,7 @@
         "kind": "region",
         "label": "Bhillamala, now Bhinmal, Rajasthan",
         "body": "earth",
-        "point": [
-          72.27,
-          25
-        ],
+        "point": [72.27, 25],
         "basis": "approximate town location, no source opened for it"
       },
       "summary": "In 628 Brahmagupta set out rules for arithmetic with zero and with negative numbers in the Brahmasphutasiddhanta.",
@@ -1019,14 +901,8 @@
     {
       "id": "toe-supernova-1054",
       "title": "A new star in broad daylight",
-      "categories": [
-        "cosmos",
-        "discovery"
-      ],
-      "regions": [
-        "East Asia",
-        "West Asia"
-      ],
+      "categories": ["cosmos", "discovery"],
+      "regions": ["East Asia", "West Asia"],
       "time": {
         "start": 1054.5205,
         "end": 1056.2787,
@@ -1044,10 +920,7 @@
         "kind": "point",
         "label": "Kaifeng, Song China, where it was recorded",
         "body": "earth",
-        "point": [
-          114.355,
-          34.794
-        ],
+        "point": [114.355, 34.794],
         "basis": "modern city, Natural Earth"
       },
       "summary": "Song astronomers recorded a guest star first seen on 4 July 1054 and visible for about 21 months. Its remnant is the Crab Nebula.",
@@ -1088,13 +961,8 @@
     {
       "id": "toe-great-zimbabwe",
       "title": "Great Zimbabwe",
-      "categories": [
-        "civilization"
-      ],
-      "regions": [
-        "Southern Africa",
-        "Africa"
-      ],
+      "categories": ["civilization"],
+      "regions": ["Southern Africa", "Africa"],
       "time": {
         "start": 1100,
         "end": 1450,
@@ -1106,10 +974,7 @@
         "kind": "point",
         "label": "Great Zimbabwe, near Masvingo",
         "body": "earth",
-        "point": [
-          30.9333,
-          -20.2712
-        ],
+        "point": [30.9333, -20.2712],
         "basis": "World Heritage listing"
       },
       "summary": "Shona builders raised the stone city of Great Zimbabwe between about 1100 and 1450; finds include glass beads and porcelain from China and Persia.",
@@ -1144,13 +1009,8 @@
     {
       "id": "toe-aotearoa",
       "title": "Voyagers settle Aotearoa",
-      "categories": [
-        "migration",
-        "exchange"
-      ],
-      "regions": [
-        "Oceania"
-      ],
+      "categories": ["migration", "exchange"],
+      "regions": ["Oceania"],
       "time": {
         "start": 1230,
         "end": 1282,
@@ -1163,10 +1023,7 @@
         "label": "East Polynesia to Aotearoa New Zealand",
         "body": "earth",
         "pathCertainty": "direction only, no route is known",
-        "representativePoint": [
-          175,
-          -39
-        ]
+        "representativePoint": [175, -39]
       },
       "summary": "Radiocarbon dates place the first settlement of Aotearoa New Zealand between about 1230 and 1282, close in time to Hawaii and Rapa Nui.",
       "caption": "Voyagers from East Polynesia settle Aotearoa within decades of Hawaiʻi and Rapa Nui, thousands of kilometres apart. The Pacific was large, and they were good at it.",
@@ -1200,15 +1057,8 @@
     {
       "id": "toe-mansa-musa",
       "title": "Mansa Musa in Cairo",
-      "categories": [
-        "exchange",
-        "people"
-      ],
-      "regions": [
-        "West Africa",
-        "North Africa",
-        "Africa"
-      ],
+      "categories": ["exchange", "people"],
+      "regions": ["West Africa", "North Africa", "Africa"],
       "time": {
         "start": 1324,
         "end": 1324,
@@ -1221,10 +1071,7 @@
         "label": "Mali to Mecca, through Cairo",
         "body": "earth",
         "pathCertainty": "Cairo attested, the rest of the route not checked",
-        "representativePoint": [
-          31.248,
-          30.052
-        ]
+        "representativePoint": [31.248, 30.052]
       },
       "summary": "Mansa Musa, ruler of Mali, visited Cairo in 1324 on pilgrimage. Al-Umari wrote that his gold lowered the price of gold in Egypt.",
       "caption": "Mansa Musa of Mali passes through Cairo on pilgrimage, so generous with gold that its price falls. Economists would later need graphs for this.",
@@ -1264,13 +1111,8 @@
     {
       "id": "toe-ibn-khaldun",
       "title": "Ibn Khaldun is born",
-      "categories": [
-        "people"
-      ],
-      "regions": [
-        "North Africa",
-        "Africa"
-      ],
+      "categories": ["people"],
+      "regions": ["North Africa", "Africa"],
       "time": {
         "start": 1332.4235,
         "end": 1332.4235,
@@ -1288,10 +1130,7 @@
         "kind": "point",
         "label": "Tunis",
         "body": "earth",
-        "point": [
-          10.18,
-          36.803
-        ],
+        "point": [10.18, 36.803],
         "basis": "modern city, Natural Earth"
       },
       "summary": "Ibn Khaldun, author of the Muqaddimah, an early general theory of how societies rise and decline, was born in Tunis.",
@@ -1332,13 +1171,8 @@
     {
       "id": "toe-jikji",
       "title": "Jikji, printed in metal type",
-      "categories": [
-        "discovery",
-        "culture"
-      ],
-      "regions": [
-        "East Asia"
-      ],
+      "categories": ["discovery", "culture"],
+      "regions": ["East Asia"],
       "time": {
         "start": 1377.59,
         "end": 1377.68,
@@ -1355,10 +1189,7 @@
         "kind": "point",
         "label": "Heungdeok-sa temple, Cheongju, Korea",
         "body": "earth",
-        "point": [
-          127.501,
-          36.644
-        ],
+        "point": [127.501, 36.644],
         "basis": "modern city, Natural Earth"
       },
       "summary": "The second volume of Jikji, printed at Heungdeok-sa in 1377, is described by UNESCO as the oldest surviving book made with movable metal type.",
@@ -1393,12 +1224,8 @@
     {
       "id": "toe-ulugh-beg",
       "title": "Ulugh Beg’s observatory",
-      "categories": [
-        "discovery"
-      ],
-      "regions": [
-        "Central Asia"
-      ],
+      "categories": ["discovery"],
+      "regions": ["Central Asia"],
       "time": {
         "start": 1420,
         "end": 1437,
@@ -1410,10 +1237,7 @@
         "kind": "point",
         "label": "Samarkand",
         "body": "earth",
-        "point": [
-          66.945,
-          39.67
-        ],
+        "point": [66.945, 39.67],
         "basis": "modern city, Natural Earth"
       },
       "summary": "Ulugh Beg founded an observatory at Samarkand in 1420. His catalogue, set for the year 1437, corrected the positions of more than 1,000 stars.",
@@ -1448,14 +1272,8 @@
     {
       "id": "toe-cascadia",
       "title": "The Cascadia earthquake",
-      "categories": [
-        "disaster",
-        "tectonics"
-      ],
-      "regions": [
-        "North America",
-        "East Asia"
-      ],
+      "categories": ["disaster", "tectonics"],
+      "regions": ["North America", "East Asia"],
       "time": {
         "start": 1700.0685,
         "end": 1700.0685,
@@ -1472,10 +1290,7 @@
         "kind": "region",
         "label": "Cascadia subduction zone, Pacific Northwest",
         "body": "earth",
-        "point": [
-          -125,
-          45
-        ],
+        "point": [-125, 45],
         "basis": "NOAA hazard database",
         "representative": true
       },
@@ -1530,13 +1345,8 @@
     {
       "id": "toe-lisbon",
       "title": "The Lisbon earthquake",
-      "categories": [
-        "disaster"
-      ],
-      "regions": [
-        "Europe",
-        "North Africa"
-      ],
+      "categories": ["disaster"],
+      "regions": ["Europe", "North Africa"],
       "time": {
         "start": 1755.8329,
         "end": 1755.8329,
@@ -1549,10 +1359,7 @@
         "kind": "point",
         "label": "Off south-west Portugal",
         "body": "earth",
-        "point": [
-          -10,
-          37
-        ],
+        "point": [-10, 37],
         "basis": "NOAA hazard database"
       },
       "summary": "An earthquake and tsunami on All Saints’ Day killed tens of thousands of people in Lisbon, with damage as far as Morocco.",
@@ -1593,13 +1400,8 @@
     {
       "id": "toe-haiti",
       "title": "Haiti declares independence",
-      "categories": [
-        "states"
-      ],
-      "regions": [
-        "Caribbean",
-        "North America"
-      ],
+      "categories": ["states"],
+      "regions": ["Caribbean", "North America"],
       "time": {
         "start": 1804,
         "end": 1804,
@@ -1612,10 +1414,7 @@
         "kind": "point",
         "label": "Gonaïves, Haiti",
         "body": "earth",
-        "point": [
-          -72.683,
-          19.45
-        ],
+        "point": [-72.683, 19.45],
         "basis": "modern city, Natural Earth; named in the printed declaration"
       },
       "summary": "Haiti declared its independence from France at Gonaïves on 1 January 1804.",
@@ -1656,14 +1455,8 @@
     {
       "id": "toe-tambora",
       "title": "Mount Tambora erupts",
-      "categories": [
-        "disaster",
-        "climate"
-      ],
-      "regions": [
-        "Southeast Asia",
-        "global"
-      ],
+      "categories": ["disaster", "climate"],
+      "regions": ["Southeast Asia", "global"],
       "time": {
         "start": 1815.2712,
         "end": 1815.2712,
@@ -1676,10 +1469,7 @@
         "kind": "point",
         "label": "Mount Tambora, Sumbawa, Indonesia",
         "body": "earth",
-        "point": [
-          118,
-          -8.25
-        ],
+        "point": [118, -8.25],
         "basis": "Smithsonian volcano database"
       },
       "summary": "The eruption of Tambora peaked on 10 April 1815. Its dust cooled the Northern Hemisphere, and 1816 became known as the year without a summer.",
@@ -1720,14 +1510,8 @@
     {
       "id": "toe-adwa",
       "title": "The Battle of Adwa",
-      "categories": [
-        "conflict",
-        "states"
-      ],
-      "regions": [
-        "East Africa",
-        "Africa"
-      ],
+      "categories": ["conflict", "states"],
+      "regions": ["East Africa", "Africa"],
       "time": {
         "start": 1896.1639,
         "end": 1896.1639,
@@ -1744,10 +1528,7 @@
         "kind": "point",
         "label": "Adwa, Tigray, Ethiopia",
         "body": "earth",
-        "point": [
-          38.8992,
-          14.1635
-        ],
+        "point": [38.8992, 14.1635],
         "basis": "gazetteer"
       },
       "summary": "Ethiopian forces under Menelik II defeated an invading Italian army at Adwa. Italy then recognised Ethiopian independence unconditionally.",
@@ -1794,14 +1575,8 @@
     {
       "id": "toe-apollo-11",
       "title": "People land on the Moon",
-      "categories": [
-        "discovery",
-        "cosmos"
-      ],
-      "regions": [
-        "beyond Earth",
-        "North America"
-      ],
+      "categories": ["discovery", "cosmos"],
+      "regions": ["beyond Earth", "North America"],
       "time": {
         "start": 1969.5479,
         "end": 1969.5479,
@@ -1814,10 +1589,7 @@
         "kind": "point",
         "label": "Tranquility Base, Moon",
         "body": "moon",
-        "point": [
-          23.47298,
-          0.67409
-        ],
+        "point": [23.47298, 0.67409],
         "basis": "NASA mission overview"
       },
       "summary": "Apollo 11’s lunar module landed at 20:17:39 UTC on 20 July 1969. The first step came at 02:56:15 UTC on 21 July.",
@@ -1858,15 +1630,8 @@
     {
       "id": "toe-last-smallpox",
       "title": "The last natural case of smallpox",
-      "categories": [
-        "discovery",
-        "medicine"
-      ],
-      "regions": [
-        "East Africa",
-        "Africa",
-        "global"
-      ],
+      "categories": ["discovery", "medicine"],
+      "regions": ["East Africa", "Africa", "global"],
       "time": {
         "start": 1977.75,
         "end": 1977.83,
@@ -1878,10 +1643,7 @@
         "kind": "point",
         "label": "Merca, Somalia",
         "body": "earth",
-        "point": [
-          44.769,
-          1.72
-        ],
+        "point": [44.769, 1.72],
         "basis": "modern city, Natural Earth"
       },
       "summary": "Ali Maow Maalin of Merca, Somalia, was the last person to catch smallpox naturally. The World Health Assembly declared it eradicated on 8 May 1980.",
@@ -1908,14 +1670,8 @@
     {
       "id": "toe-ozone-hole",
       "title": "The ozone hole is reported",
-      "categories": [
-        "discovery",
-        "climate"
-      ],
-      "regions": [
-        "polar",
-        "global"
-      ],
+      "categories": ["discovery", "climate"],
+      "regions": ["polar", "global"],
       "time": {
         "start": 1985.3699,
         "end": 1985.3699,
@@ -1928,10 +1684,7 @@
         "kind": "point",
         "label": "Halley station, Antarctica",
         "body": "earth",
-        "point": [
-          -26.2,
-          -75.58
-        ],
+        "point": [-26.2, -75.58],
         "basis": "station page; the ice shelf moves"
       },
       "summary": "Farman, Gardiner and Shanklin reported that spring ozone over Halley had fallen by about a third.",
@@ -1978,14 +1731,8 @@
     {
       "id": "toe-chandrayaan-3",
       "title": "Chandrayaan-3 lands near the lunar south pole",
-      "categories": [
-        "discovery",
-        "cosmos"
-      ],
-      "regions": [
-        "beyond Earth",
-        "South Asia"
-      ],
+      "categories": ["discovery", "cosmos"],
+      "regions": ["beyond Earth", "South Asia"],
       "time": {
         "start": 2023.6411,
         "end": 2023.6411,
@@ -1998,10 +1745,7 @@
         "kind": "point",
         "label": "South polar region, Moon",
         "body": "moon",
-        "point": [
-          32.3481,
-          -69.3676
-        ],
+        "point": [32.3481, -69.3676],
         "basis": "mission reference page"
       },
       "summary": "India’s Chandrayaan-3 landed in the Moon’s south polar region on 23 August 2023 and released a rover.",

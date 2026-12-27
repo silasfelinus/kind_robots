@@ -1,10 +1,7 @@
 export type LonLat = [number, number]
 
 export type AtlasConfidence =
-  | 'established'
-  | 'approximate'
-  | 'debated'
-  | 'contested'
+  'established' | 'approximate' | 'debated' | 'contested'
 
 export const ATLAS_PRECISIONS = [
   'eon',
@@ -177,11 +174,7 @@ function optionalText(
 export function validateGeometry(value: unknown, path = 'geometry') {
   const g = object(value, path)
   choice(g.type, ['Point', 'LineString', 'Polygon'], `${path}.type`)
-  choice(
-    g.frame,
-    ['earth-present', 'paleogeographic', 'moon'],
-    `${path}.frame`,
-  )
+  choice(g.frame, ['earth-present', 'paleogeographic', 'moon'], `${path}.frame`)
   for (const key of ['source', 'version', 'license', 'credit']) {
     nonempty(g[key], `${path}.${key}`)
   }

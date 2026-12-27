@@ -96,7 +96,10 @@ test('geometry validates coordinate bounds, shape and provenance', () => {
     validateGeometry({
       ...provenance,
       type: 'LineString',
-      coordinates: [[179, 12], [-179, 12]],
+      coordinates: [
+        [179, 12],
+        [-179, 12],
+      ],
     }),
   )
   assert.throws(() =>
@@ -106,7 +109,14 @@ test('geometry validates coordinate bounds, shape and provenance', () => {
     validateGeometry({
       ...provenance,
       type: 'Polygon',
-      coordinates: [[[0, 0], [1, 0], [1, 1], [0, 1]]],
+      coordinates: [
+        [
+          [0, 0],
+          [1, 0],
+          [1, 1],
+          [0, 1],
+        ],
+      ],
     }),
   )
   assert.throws(() =>

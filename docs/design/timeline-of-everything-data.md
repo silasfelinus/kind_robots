@@ -1,15 +1,36 @@
 # Atlas event schema and versioned pilot
 
+## Source rule (owner decision, 2026-12-27)
+
+Wikipedia is the single source of truth for the atlas. This replaces the earlier
+mix of papers and institutions, and it replaces human editorial review.
+
+- Every record cites one or more English Wikipedia articles, each with the
+  revision that was checked. The validator rejects any other source.
+- The agent that writes a record checks it against the article: date, place and
+  every claim in the summary and caption. `review.result` says whether the record
+  already agreed or was corrected. A claim the article does not make is removed.
+- Where the article reports a live disagreement, `dispute` says so in one short
+  line and the card shows it as "Not settled". Do not pick a side. Records marked debated or
+  contested must have one. Disputed borders follow the same rule.
+- Use the article for facts and write the words fresh. Do not paste its text.
+- Check map positions against the place name. The Maotianshan Shales article gives
+  a position in the Pacific, so that one was not used.
+
+All 64 events were checked this way on 2026-12-27: 22 agreed, 42 were corrected
+and 24 carry a dispute line. Sections below that mention other sources or pending
+editorial review describe earlier versions.
+
 Conductor timeline-of-everything/t-003. Source: conductor research/trial-events.json
-and FEASIBILITY.md (33 source-checked records). This is private research, not a
-historian-approved or production-published atlas. The admin atlas now uses the 33-record validated dataset, retaining the five distinct
+and FEASIBILITY.md (33 source-checked records). This is a private atlas and is not
+published. The admin atlas now uses the 33-record validated dataset, retaining the five distinct
 illustrated prototype drafts. All remain private, with review status visible.
 
 - `schema.ts` validates untrusted JSON, rejects duplicate IDs and exact duplicate
   title/time/place fingerprints, sorts by start/end/ID, and exports stable JSON.
-- `fixtures/pilot-v1.json` preserves the pilot's original dates, coordinates, source
-  evidence, image credit/license/subject, confidence, and editorial flags. Each
-  event has an explicit onward-reading link. No source images are downloaded.
+- `fixtures/pilot-v1.json` holds dates, coordinates, Wikipedia sources, image
+  credit/license/subject, confidence and check results. Each event has an
+  explicit onward-reading link. No source images are downloaded.
 - A source-checked record may enter an internal editorial preview only if its
   picture was viewed and no editorial decision is pending. Rejected, missing,
   or unresolved rights are never silently promoted. Tupaia's chart credit is

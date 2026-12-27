@@ -67,7 +67,8 @@ export type AtlasSource = {
   title: string
   url: string
   supports: string
-  kind: 'peer-reviewed' | 'institution' | 'reference' | 'primary'
+  kind: 'wikipedia'
+  revision: number
 }
 
 export type AtlasImage = {
@@ -97,7 +98,13 @@ export type AtlasRecord = {
   sources: AtlasSource[]
   moreInfo: string
   image: AtlasImage
-  review: { needsDecision: boolean; note: string }
+  dispute?: string
+  review: {
+    needsDecision: boolean
+    note: string
+    checkedOn: string
+    result: 'agrees' | 'corrected'
+  }
 }
 
 export type AtlasDataset = {
@@ -342,10 +349,14 @@ function validateEvent(value: unknown, path: string): AtlasRecord {
     nonempty(source.title, `${path}.source.title`)
     nonempty(source.supports, `${path}.source.supports`)
     https(source.url, `${path}.source.url`)
-    choice(
-      source.kind,
-      ['peer-reviewed', 'institution', 'reference', 'primary'],
-      `${path}.source.kind`,
+    choice(source.kind, ['wikipedia'], `${path}.source.kind`)
+    expect(
+      String(source.url).startsWith('https://en.wikipedia.org/wiki/'),
+      `${path}.source.url (Wikipedia article required)`,
+    )
+    expect(
+      Number.isSafeInteger(source.revision) && Number(source.revision) > 0,
+      `${path}.source.revision`,
     )
   }
   https(e.moreInfo, `${path}.moreInfo`)
@@ -356,6 +367,19 @@ function validateEvent(value: unknown, path: string): AtlasRecord {
     `${path}.review.needsDecision`,
   )
   nonempty(review.note, `${path}.review.note`)
+  choice(review.result, ['agrees', 'corrected'], `${path}.review.result`)
+  expect(
+    typeof review.checkedOn === 'string' &&
+      /^\d{4}-\d{2}-\d{2}$/.test(review.checkedOn),
+    `${path}.review.checkedOn`,
+  )
+  optionalText(e, 'dispute', path)
+  const { confidence } = e.time as AtlasTime
+  expect(
+    (confidence !== 'debated' && confidence !== 'contested') ||
+      e.dispute !== undefined,
+    `${path}.dispute`,
+  )
   return e as AtlasRecord
 }
 

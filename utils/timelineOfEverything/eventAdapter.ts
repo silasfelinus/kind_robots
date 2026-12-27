@@ -1,10 +1,6 @@
 import type { AtlasEvent, AtlasLayerId, LonLat } from './events'
 import { mapFor } from './maps'
-import {
-  eligibleForEditorialPreview,
-  type AtlasDataset,
-  type AtlasRecord,
-} from './schema'
+import type { AtlasDataset, AtlasRecord } from './schema'
 
 export const LEGACY_EVENT_IDS: Record<string, string> = {
   'first-light': 'toe-recombination',
@@ -22,6 +18,8 @@ export const LEGACY_EVENT_IDS: Record<string, string> = {
   haiti: 'toe-haiti',
   tambora: 'toe-tambora',
   smallpox: 'toe-last-smallpox',
+  lapita: 'toe-lapita',
+  curie: 'toe-marie-curie',
 }
 
 export function migrateAtlasBookmarks(ids: string[]): string[] {
@@ -100,9 +98,10 @@ export function atlasEventsFromDataset(
       source: { name: source.title, url: source.url },
       moreInfo: record.moreInfo,
       record,
-      reviewLabel: eligibleForEditorialPreview(record)
-        ? 'Source-checked draft'
-        : 'Editorial review pending',
+      dispute: record.dispute,
+      reviewLabel: record.review.needsDecision
+        ? 'Not yet checked against Wikipedia'
+        : 'Checked against Wikipedia',
       locationHint: locationHint(record),
     }
   })

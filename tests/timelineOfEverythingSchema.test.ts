@@ -21,14 +21,14 @@ const fixture = readFileSync(
 
 test('private pilot keeps source and rights provenance', () => {
   const dataset = importAtlasDataset(fixture)
-  assert.equal(dataset.events.length, 33)
+  assert.equal(dataset.events.length, 35)
   assert.equal(dataset.status, 'private-research')
   assert.equal(dataset.events[0]?.id, 'toe-big-bang')
   assert.equal(dataset.events.at(-1)?.id, 'toe-chandrayaan-3')
   const preview = dataset.events.filter(eligibleForEditorialPreview)
   assert.ok(preview.length >= 10)
   assert.ok(preview.every((event) => event.image.credit && event.image.license))
-  for (const id of ['toe-brahmagupta-zero', 'toe-adwa', 'toe-aotearoa']) {
+  for (const id of ['toe-brahmagupta-zero', 'toe-adwa', 'toe-cascadia']) {
     assert.ok(!preview.some((event) => event.id === id))
   }
   assert.equal(
@@ -79,6 +79,15 @@ test('invalid metadata and duplicates are rejected', () => {
   const unsafe = initial()
   unsafe.events[0]!.sources[0]!.url = 'javascript:alert(1)'
   assert.throws(() => validateAtlasDataset(unsafe), /HTTPS URL/)
+  const elsewhere = initial()
+  elsewhere.events[0]!.sources[0]!.url = 'https://example.org/wiki/Moon'
+  assert.throws(() => validateAtlasDataset(elsewhere), /Wikipedia article/)
+  const unpinned = initial()
+  unpinned.events[0]!.sources[0]!.revision = 0
+  assert.throws(() => validateAtlasDataset(unpinned), /revision/)
+  const silent = initial()
+  delete silent.events.find((event) => event.id === 'toe-madjedbebe')!.dispute
+  assert.throws(() => validateAtlasDataset(silent), /dispute/)
   const reviewed = initial()
   reviewed.status = 'reviewed'
   assert.throws(() => validateAtlasDataset(reviewed), /review pending/)

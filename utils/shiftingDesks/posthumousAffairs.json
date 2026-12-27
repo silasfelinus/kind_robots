@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "id": "posthumous-affairs-expansion",
+  "title": "Department of Posthumous Affairs: The Exit Interview",
+  "source_pitch": "pitches/2026-11-14-shifting-desks-posthumous-affairs.md",
+  "entry_ending": "position-eliminated",
+  "preserved_secret_ending": "posthumous-affairs",
+  "initial": {
+    "composure": 5,
+    "clearance": 1,
+    "suspicion": 0,
+    "successors": 0,
+    "forms": 2
+  },
+  "callbacks": [
+    {
+      "flag": "forged-form-zero",
+      "scene": "waiting-room",
+      "text": "The receptionist holds your forged Form Zero against the light. 'The signature is genuine enough to terminate you,' she says. 'Just not genuine enough to let you leave.'"
+    },
+    {
+      "flag": "successor-pre-retired",
+      "scene": "probate-copier",
+      "text": "One of the copier's copies belongs to the Successor you pre-retired. The date of their dismissal is written in your handwriting. They have left the space for an appeal blank."
+    },
+    {
+      "flag": "turned-away-the-roach-delegate",
+      "scene": "exit-interview",
+      "text": "Delegate Six puts the grievance you refused on the table, right next to your certificate. 'We have room for one more signature,' they tell you. 'Not one more victim.'"
+    },
+    {
+      "flag": "witnessed-union-grievance",
+      "scene": "exit-interview",
+      "text": "A carbon copy of the grievance you witnessed is passed around the room. Local 9 has kept your signature, even though Payroll has not."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "waiting-room",
+      "title": "The Waiting Room",
+      "art": {
+        "slot": "posthumous-affairs/waiting-room",
+        "candidate": "ending:posthumous-affairs (existing ArtImage 270388, inspect before reuse)",
+        "prompt": "Vertical 2:3 mid-century office safety-manual illustration, pale ghostly adult workers seated in rows of bolted beige chairs; weary receptionist under a cheerful fluorescent lamp, a desk calendar with blank pages; a carbon-copy certificate and waiting hands, bureaucratic dark comedy, screen-printed gouache halftone, manila, carbon-paper blue, safety orange, ghostly green, no readable text or logos."
+      },
+      "body": "The elevator has not stopped. It has reached a floor which does not count as a floor. The receptionist is sorting name badges into two trays, AWAITING and AWAITING LONGER. Behind her, a clock hand goes around without moving.\n\n'Proof of cessation?' she asks. You explain that your desk was repurposed this morning. She shakes her head. 'A desk is an asset. A person is an outstanding claim.' The chairs are occupied by people clutching identical certificates. One of them has been waiting since the company picnic in 1973.\n\nShe offers you a form with two boxes: CERTIFY YOURSELF and CERTIFY SOMEONE ELSE. Neither is marked optional.",
+      "choices": [
+        {
+          "id": "certify-memory",
+          "label": "Sign your own cessation",
+          "intent": "Give up one specific memory so the file can be honestly closed.",
+          "effect": {
+            "composure": -1
+          },
+          "burden": "memory-surrendered",
+          "result": "She asks for one memory that has no commercial value. You choose the sound of someone calling you home. The clerk stamps the space where it used to be. At least the person in the next chair keeps their own name.",
+          "next": "probate-copier"
+        },
+        {
+          "id": "borrow-certificate",
+          "label": "Borrow the predecessor’s certificate",
+          "intent": "Keep your memory, but accept the obligations of an employee who has been waiting longer.",
+          "effect": {
+            "suspicion": 2,
+            "forms": 1
+          },
+          "burden": "inherited-grievance",
+          "result": "An old employee slides their certificate under your sleeve. With the stamp comes a grievance against a supervisor who has died three times and been reinstated twice. 'You can go first,' they say. 'Tell them I was here.'",
+          "next": "probate-copier"
+        }
+      ]
+    },
+    {
+      "id": "probate-copier",
+      "title": "The Probate Copier",
+      "art": {
+        "slot": "posthumous-affairs/probate-copier",
+        "prompt": "Vertical 2:3 gouache safety-manual illustration of an enormous cream-colored 1960s office photocopier, three sheets emerging into separate metal trays, three adult employee silhouettes reflected behind frosted glass, thin ghostly hands and pneumatic tubes, slightly grotesque but playful, palette manila, carbon-paper blue, fluorescent green and oxblood, no readable text."
+      },
+      "body": "The copier produces three versions of the same personnel file. In one, you are dead. In one, the next Successor is dead. In one, your supervisor has acquired a new title: EXECUTIVE IN CHARGE OF THE DECEASED.\n\nAll three bear an authentic signature. The original is jammed between two rollers. A maintenance notice says that a person may be considered an original only if no copies exist. The machine congratulates you on your redundancy.\n\nYou cannot take all three. Someone will have to explain the missing copy.",
+      "choices": [
+        {
+          "id": "surrender-original",
+          "label": "Hand over the clean copy",
+          "intent": "Trade a Form for the copy that resolves your identity, but let Payroll retain its leverage.",
+          "effect": {
+            "forms": -1,
+            "clearance": 1
+          },
+          "burden": "company-holds-original",
+          "result": "The machine eats your Form and produces a receipt for the return of the receipt. The clerk keeps the paper that could prove which version is you. You are allowed to continue, provisionally.",
+          "next": "exit-interview"
+        },
+        {
+          "id": "copy-by-hand",
+          "label": "Copy the jammed page by hand",
+          "intent": "Keep the paperwork but accept the suspicion of making an unofficial record.",
+          "effect": {
+            "suspicion": 2,
+            "composure": -1
+          },
+          "burden": "unofficial-original",
+          "result": "You copy each line through the glass until the rollers move. The result is exact, except for the box marked handwriting. A security camera leans closer. For the first time, two copies agree about what happened.",
+          "next": "exit-interview"
+        },
+        {
+          "id": "call-favor",
+          "label": "Call in the society’s last favor",
+          "requires": "unused-society-favor",
+          "intent": "Ask an unbetrayed society to retrieve the original; give it a claim on your future.",
+          "effect": {
+            "clearance": -1
+          },
+          "consume": "unused-society-favor",
+          "burden": "society-debt",
+          "result": "A society courier walks in through a door that was not there. They deliver the original with an envelope of their own. 'We know you're dead,' they say. 'That means you're finally free for committee work.' You owe them a hearing.",
+          "next": "exit-interview"
+        },
+        {
+          "id": "reach-with-mutation",
+          "label": "Reach between the rollers",
+          "requires": "unused-mutation",
+          "intent": "Use the recorded mutation as a one-time impossible reach, exhausting it and alarming the clerk.",
+          "effect": {
+            "composure": -1,
+            "suspicion": 1
+          },
+          "consume": "unused-mutation",
+          "burden": "exposed-mutation",
+          "result": "Your hand reaches a space the machine insists does not exist. You pull out the original. The clerk files a note that the hand is not standard office equipment. Its owner must now attend a demonstration.",
+          "next": "exit-interview"
+        }
+      ]
+    },
+    {
+      "id": "exit-interview",
+      "title": "The Exit Interview",
+      "art": {
+        "slot": "posthumous-affairs/exit-interview",
+        "prompt": "Vertical 2:3 mid-century screen-printed gouache scene, adult company supervisor in ill-fitting suit seated at a small desk behind a glowing pneumatic tube, tired ghost employees gathered in a crescent, three folders and a visibly exhausted stamped-out badge, one large fluorescent lamp, dark absurd bureaucratic comedy, limited manila blue orange green oxblood palette, no legible words."
+      },
+      "body": "The manager has three trays, and the conveyor belt connects each to a different department. One is marked DELETION. One is marked APPEAL. The last is marked MANAGEMENT, which is how you know it is dangerous.\n\n'We can make your record legally deceased,' the manager says. 'The outstanding balance would migrate to the next employee. That is a service, not a punishment.' Through the window you can see the long line from the waiting room. A clerk adjusts the queue numbering so that nobody has moved.\n\nThe manager looks at the clock. 'Would you like to be remembered, absolved, or promoted? We can provide one.'",
+      "choices": [
+        {
+          "id": "accept-deletion",
+          "label": "Sign the clean-desk transfer",
+          "intent": "Get the record closed by passing its outstanding liability to the next named successor; no new successor is spawned.",
+          "effect": {
+            "composure": -1,
+            "clearance": -1
+          },
+          "burden": "successor-inherits-liability",
+          "result": "The manager shakes your hand and transfers the file. On tomorrow's desk is a new badge, a clean blotter, and a debt with your handwriting on it. Your name disappears. The debt does not.",
+          "outcome": "clean-desk"
+        },
+        {
+          "id": "refuse-transfer",
+          "label": "Refuse and organize the waiting room",
+          "intent": "Keep responsibility for the debt; give up institutional standing to organize the waiting employees.",
+          "effect": {
+            "suspicion": 3
+          },
+          "burden": "permanent-blacklist",
+          "result": "You put the transfer in the appeal tray, unsigned. The waiting room forms a committee that declines to stop existing. For one night the lifts stand still. The Company puts your name on a permanent list, which finally proves you were here.",
+          "outcome": "one-night-strike"
+        },
+        {
+          "id": "falsify-manager",
+          "label": "File the manager as deceased",
+          "intent": "Escape by assuming responsibility for everyone behind you, not by erasing their claims.",
+          "effect": {
+            "composure": -2,
+            "suspicion": 1
+          },
+          "burden": "responsible-for-arrivals",
+          "result": "The manager's signature is accepted on their own certificate. You are issued their keys. The exit opens, then the bell rings. Someone is at your desk asking for proof that they have stopped working. The Company has found you a successor: you.",
+          "outcome": "next-manager"
+        }
+      ]
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "clean-desk",
+      "title": "Clean Desk, Dirty Ledger",
+      "art_slot": "posthumous-affairs/clean-desk",
+      "text": "Your desk is clear. The employee who replaces you inherits the blank space where your name belonged, and the liability beneath it. You have escaped Payroll at somebody else's expense.",
+      "art_prompt": "Vertical 2:3 mid-century ink-and-gouache safety illustration, newly scrubbed empty desk in morning fluorescent light, a new name badge lying beside a thick carbon-paper liability folder with one unseen adult employee's reaching hand, faint ghost of outgoing employee outside glass; cool manila and office blue, safety orange accent, no legible text."
+    },
+    {
+      "id": "one-night-strike",
+      "title": "The Night the Elevators Stopped",
+      "art_slot": "posthumous-affairs/one-night-strike",
+      "text": "At midnight, the call buttons all go dark. The dead sit together, exchange names, and make the one thing the Company cannot audit: a night off. In the morning your record remains on the blacklist. The waiting room remembers who refused to sign.",
+      "art_prompt": "Vertical 2:3 mid-century office gouache, a warm circle of weary ghostly adults and a large dignified roach delegate sitting together on the floor in front of dark stopped elevator doors, two tea cups, quiet solidarity, black carbon-paper silhouettes, fluorescent green and safety orange, no readable text."
+    },
+    {
+      "id": "next-manager",
+      "title": "Acting Manager of the Deceased",
+      "art_slot": "posthumous-affairs/next-manager",
+      "text": "The manager is gone, and you can leave whenever you like—once you've processed the remaining claims. At every bell you must decide whether this office can be kinder than the one that put you here.",
+      "art_prompt": "Vertical 2:3 mid-century ink-and-gouache, new ghost manager holding a ring of office keys behind an overflowing but orderly reception desk, waiting adults visible past frosted glass, tiny exit lamp still lit behind new manager, humor and moral responsibility, manila blue green orange palette, legible shapes, no text."
+    }
+  ]
+}

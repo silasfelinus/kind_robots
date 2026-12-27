@@ -73,13 +73,15 @@ const RANK: Record<Bus, number> = {
   toon: 5,
   score: 3,
 }
+/** How far the music leans back for a voice or a crash. */
+const LEAN = 0.64
 /** Ears are not even: this is how loud each bus is when nobody minds. */
 export type Mix = Record<Bus, number>
 export const EVEN: Mix = {
   clue: 1,
-  foley: 0.85,
-  voice: 0.85,
-  toon: 0.8,
+  foley: 0.9,
+  voice: 1.1,
+  toon: 1.05,
   score: 0.95,
 }
 
@@ -298,6 +300,20 @@ export class Orchestra<S = unknown> {
       ...(how.out ? { out: how.out } : {}),
       ...(how.stop ? { stop: how.stop } : {}),
     }
+    // Somebody speaks, or something falls down: the music leans back for as long as it takes, and nobody notices.
+    if ((bus === 'voice' || bus === 'toon') && this.score && loud > 0.12)
+      this.dips.push({
+        from: at - 0.05,
+        until:
+          at +
+          Math.min(
+            1.1,
+            v.stop ?? 99,
+            take.samples.length / this.shelf.rate / rate,
+          ) *
+            0.8,
+        to: LEAN,
+      })
     return this.desk.play(v)
   }
   /** A note of the chord that is on now, near this one. */
@@ -317,14 +333,25 @@ export class Orchestra<S = unknown> {
     this.back = Math.max(this.back, at + seconds)
   }
   private back = 0
-  private dips: { until: number; to: number }[] = []
+  private dips: { from: number; until: number; to: number }[] = []
   get hushed() {
     return this.desk.now < this.quietTill
   }
   /** The music stands back while something is said. */
   bow(to: number, seconds: number) {
-    this.dips.push({ until: this.desk.now + seconds, to })
+    this.dips.push({ from: this.desk.now, until: this.desk.now + seconds, to })
   }
+
+  /** Something that has to be heard: for so many seconds nobody talks over it, and nothing falls down very loudly. */
+  clear(seconds: number) {
+    this.bow(0.2, seconds)
+    const now = this.desk.now
+    if (!this.clearTill)
+      for (const b of ['voice', 'toon', 'foley'] as const)
+        this.desk.level(b, 0.6, now, 0.03)
+    this.clearTill = Math.max(this.clearTill, now + seconds)
+  }
+  private clearTill = 0
 
   // ---- What is going on
   update(state: S, ear: Ear, dt: number) {
@@ -334,12 +361,20 @@ export class Orchestra<S = unknown> {
       this.next = -1
       return
     }
+    if (this.clearTill && now >= this.clearTill) {
+      this.clearTill = 0
+      for (const b of ['voice', 'toon', 'foley'] as const)
+        this.desk.level(b, 1, now, 0.3)
+    }
     if (this.back && now >= this.back) {
       this.back = 0
       this.bowed = -1
     }
     this.dips = this.dips.filter((d) => d.until > now)
-    const bow = this.dips.reduce((m, d) => Math.min(m, d.to), 1)
+    const bow = this.dips.reduce(
+      (m, d) => (d.from <= now ? Math.min(m, d.to) : m),
+      1,
+    )
     if (!this.back && bow !== this.bowed) {
       this.desk.level('score', bow, now, bow < this.bowed ? 0.06 : 0.5)
       this.bowed = bow

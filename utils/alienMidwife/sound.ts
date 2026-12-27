@@ -298,7 +298,7 @@ export class Sound {
         this.answer.hear(h.note ?? 0, now)
       }
       this.clue = Math.max(this.clue, 1.4)
-      o.bow(0.2, 1.1)
+      o.clear(1.1)
     }
     const from = h.at,
       play =

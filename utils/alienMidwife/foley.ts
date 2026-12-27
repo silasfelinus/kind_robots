@@ -65,7 +65,8 @@ export const FOLEY: Record<string, Say> = {
   rib: (q) => {
     q.p('dad-rib', { note: q.h.note ?? 0, bus: 'clue', much: 1.1 })
   },
-  listen: (q) => q.p('reso-breath', { note: q.h.note ?? 0, bus: 'clue' }),
+  listen: (q) =>
+    q.p('reso-breath', { note: q.h.note ?? 0, bus: 'clue', much: 1.9 }),
   'horn-hums': (q) =>
     q.o.play('reso-breath', {
       note: q.h.note ?? 0,

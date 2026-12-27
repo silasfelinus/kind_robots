@@ -141,9 +141,9 @@ export const MISHAPS: readonly Gag[] = [
   gag('lid', 'riot', 0.3, [['lid-spin', 0, 1]]),
   gag('all-the-spoons', 'riot', 0.45, [
     ['toolbox', 0, 1],
-    ['clink', 9, 0.6],
-    ['clink', 11, 0.5],
-    ['clink', 16, 0.5],
+    ['last-tinkle', 9, 1],
+    ['last-tinkle', 11, 0.9],
+    ['last-tinkle', 16, 0.9],
   ]),
   // Any other day on this corridor.
   gag('trolley-far', 'corridor', 0.2, [
@@ -153,8 +153,8 @@ export const MISHAPS: readonly Gag[] = [
   gag('goose-far', 'corridor', 0.1, [['goose', 0, 0.45]]),
   gag('page-dr', 'corridor', 0.1, [['skronk', 0, 0.35]]),
   gag('one-dish', 'corridor', 0.1, [
-    ['plate', 0, 0.4],
-    ['dad-hm', 6, 0.3],
+    ['plate', 0, 0.8],
+    ['dad-hm', 6, 0.7],
   ]),
   gag('footsteps', 'corridor', 0.1, [
     ['tiptoe', 0, 0.4, { note: -5 }],

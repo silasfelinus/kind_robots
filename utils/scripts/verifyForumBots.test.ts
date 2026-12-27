@@ -4,9 +4,13 @@
 // utils/forumBotPrompts, utils/forumAdultCheck, server/utils/sealedJob).
 //   npx tsx utils/scripts/verifyForumBots.test.ts
 import assert from 'node:assert/strict'
-import { forumAdultProblem } from '../forumAdultCheck'
+import { checkArtPromptContract } from '../../server/utils/artPromptContract'
+import { forumAdultProblem, forumAgeProblem } from '../forumAdultCheck'
+import { suggestForumBotLook } from '../forumBotLooks'
+import { FORUM_BOT_PRESETS, type ForumBotPreset } from '../forumBotPresets'
 import {
   FORUM_BOT_CHAT_TURNS,
+  forumBotRoomProblem,
   nextForumBotTurn,
   parseForumBotInput,
   pickForumArtIdea,
@@ -216,6 +220,106 @@ assert.equal(
 // The label comes off again for readers of the thread, whatever the names.
 const footer = forumBotFooter({ name: 'Bar_naby', owner: 'a_b', picture: true })
 assert.equal(withoutForumBotFooter(`Hello there.\n\n${footer}`), 'Hello there.')
+
+// The ready-made bots: 12 shared and 3 private mature ones of each kind, each
+// of them valid, and no two alike.
+const krea = {
+  id: 0,
+  label: 'Krea 2',
+  family: 'krea2' as const,
+  isMature: false,
+}
+const library = {
+  checkpoints: [
+    krea,
+    {
+      ...krea,
+      id: 5,
+      family: 'sdxl' as const,
+      file: 'SDXL/dreamshaperXL_v21TurboDPMSDE.safetensors',
+    },
+  ],
+  loras: [
+    { ...krea, id: 11, label: 'Ukiyo-e Style [Krea 2]', isStyle: true },
+    { ...krea, id: 12, label: 'Ukiyo-e geisha', isStyle: false },
+    {
+      ...krea,
+      id: 13,
+      label: 'Woodblock_Print XL',
+      family: 'sdxl' as const,
+      isStyle: true,
+    },
+    {
+      ...krea,
+      id: 14,
+      label: 'Woodblock pony',
+      family: 'pony' as const,
+      isStyle: true,
+    },
+    { ...krea, id: 15, label: 'Hokusai', isStyle: true, isMature: true },
+  ],
+}
+for (const kind of ['TEXT', 'ART', 'DIRECTOR'] as const) {
+  const own = FORUM_BOT_PRESETS.filter((preset) => preset.kind === kind)
+  assert.equal(own.filter((preset) => !preset.isMature).length, 12)
+  assert.equal(own.filter((preset) => preset.isMature).length, 3)
+}
+const different = (pick: (preset: ForumBotPreset) => string) =>
+  assert.equal(
+    new Set(FORUM_BOT_PRESETS.map(pick)).size,
+    FORUM_BOT_PRESETS.length,
+  )
+different((preset) => preset.key)
+different((preset) => preset.name)
+different((preset) => preset.inspirations)
+different((preset) => preset.style)
+for (const preset of FORUM_BOT_PRESETS) {
+  const input = parseForumBotInput({
+    ...preset,
+    isPublic: !preset.isMature,
+    checkpoints: [],
+  })
+  assert.ok(input.ok, `${preset.key}: ${input.ok || input.reason}`)
+  assert.ok(preset.statement && preset.inspirations.split(', ').length >= 2)
+  assert.equal(Boolean(preset.role), preset.kind === 'TEXT', preset.key)
+  assert.deepEqual(
+    checkArtPromptContract({
+      prompt: preset.avatar,
+      engine: 'krea2',
+      steps: null,
+      cfg: null,
+    }),
+    [],
+    preset.key,
+  )
+  if (preset.isMature) {
+    assert.equal(forumAgeProblem(preset.avatar), null, preset.key)
+    assert.equal(
+      forumAdultProblem(preset.style, `${preset.style} ${preset.inspirations}`),
+      null,
+      preset.key,
+    )
+  }
+}
+const ume = FORUM_BOT_PRESETS.find((preset) => preset.key.startsWith('ume'))!
+assert.deepEqual(suggestForumBotLook(ume, library, false), {
+  loras: [
+    { id: 11, strength: 0.7 },
+    { id: 13, strength: 0.7 },
+  ],
+  checkpoints: [0, 5],
+})
+
+// Private and mature bots stay out of public forums, one by one or together.
+const evie = { ...evelyn, isPublic: true }
+assert.ok(parseForumBotInput(evie).ok)
+refused({ ...evie, isPublic: false })
+refused({ ...evie, isMature: true })
+refused({ ...evie, isMature: true, schedules: [], bio: 'She is a schoolgirl.' })
+assert.equal(
+  forumBotRoomProblem({ isPublic: false, isMature: true }, 'p-1'),
+  null,
+)
 
 // Private work is unreadable in the queue and comes back whole.
 Object.assign(globalThis, {

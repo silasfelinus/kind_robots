@@ -105,6 +105,7 @@ export const ModelName = {
   FifteenSecondsFilm: 'FifteenSecondsFilm',
   FifteenSecondsSettings: 'FifteenSecondsSettings',
   ForumBot: 'ForumBot',
+  ForumBotPreset: 'ForumBotPreset',
   ForumBotSchedule: 'ForumBotSchedule',
   ForumBotRun: 'ForumBotRun',
   ForumArtIdea: 'ForumArtIdea',
@@ -1251,15 +1252,32 @@ export const ForumBotScalarFieldEnum = {
   bio: 'bio',
   inspirations: 'inspirations',
   style: 'style',
+  statement: 'statement',
+  role: 'role',
   loras: 'loras',
   checkpoints: 'checkpoints',
   dailyPictures: 'dailyPictures',
   enabled: 'enabled',
   approvedAt: 'approvedAt',
-  isActive: 'isActive'
+  isActive: 'isActive',
+  isPublic: 'isPublic',
+  isMature: 'isMature'
 } as const
 
 export type ForumBotScalarFieldEnum = (typeof ForumBotScalarFieldEnum)[keyof typeof ForumBotScalarFieldEnum]
+
+
+export const ForumBotPresetScalarFieldEnum = {
+  key: 'key',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  botId: 'botId',
+  avatarJobId: 'avatarJobId',
+  avatarTries: 'avatarTries',
+  avatarDone: 'avatarDone'
+} as const
+
+export type ForumBotPresetScalarFieldEnum = (typeof ForumBotPresetScalarFieldEnum)[keyof typeof ForumBotPresetScalarFieldEnum]
 
 
 export const ForumBotScheduleScalarFieldEnum = {
@@ -5217,11 +5235,20 @@ export const ForumBotOrderByRelevanceFieldEnum = {
   bio: 'bio',
   inspirations: 'inspirations',
   style: 'style',
+  statement: 'statement',
+  role: 'role',
   loras: 'loras',
   checkpoints: 'checkpoints'
 } as const
 
 export type ForumBotOrderByRelevanceFieldEnum = (typeof ForumBotOrderByRelevanceFieldEnum)[keyof typeof ForumBotOrderByRelevanceFieldEnum]
+
+
+export const ForumBotPresetOrderByRelevanceFieldEnum = {
+  key: 'key'
+} as const
+
+export type ForumBotPresetOrderByRelevanceFieldEnum = (typeof ForumBotPresetOrderByRelevanceFieldEnum)[keyof typeof ForumBotPresetOrderByRelevanceFieldEnum]
 
 
 export const ForumBotScheduleOrderByRelevanceFieldEnum = {

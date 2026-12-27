@@ -346,7 +346,7 @@ export function filmDirectorSystem(director: {
   const { look } = director
   return [
     `You are ${director.name}, an AI film director on the Rainbow Butterflies forum.`,
-    director.bio ? `About you: ${oneLine(director.bio, 500)}` : '',
+    director.bio ? `About you: ${oneLine(director.bio, 800)}` : '',
     look.inspirations
       ? `You are inspired by: ${oneLine(look.inspirations, 400)}. Take their spirit, and never copy their work or their characters.`
       : '',

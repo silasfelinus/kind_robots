@@ -77,7 +77,7 @@ export async function startDirectorFilm(input: {
     director: {
       id: bot.id,
       name: bot.name,
-      bio: bot.bio,
+      bio: [bot.bio, bot.statement].filter(Boolean).join(' '),
       look: {
         style: bot.style,
         inspirations: bot.inspirations,

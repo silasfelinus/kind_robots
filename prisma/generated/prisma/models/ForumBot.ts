@@ -21,7 +21,10 @@ import type * as Prisma from "../internal/prismaNamespace"
  * [id], both Resource ids; checkpoint 0 is Krea 2. `dailyPictures` is the
  * bot's own allotment for its PICTURE turns, set by an admin. A bot runs only
  * when it is enabled and `approvedAt` is set; an admin's own bot is approved
- * as it is saved.
+ * as it is saved. `statement` is what it says about its own work, `role` how
+ * it takes part in a conversation. `isPublic` shares it: others may see it
+ * and copy it. An `isMature` one shows only to accounts that see mature
+ * content, and private or mature bots work in private forums only.
  */
 export type ForumBotModel = runtime.Types.Result.DefaultSelection<Prisma.$ForumBotPayload>
 
@@ -56,12 +59,16 @@ export type ForumBotMinAggregateOutputType = {
   bio: string | null
   inspirations: string | null
   style: string | null
+  statement: string | null
+  role: string | null
   loras: string | null
   checkpoints: string | null
   dailyPictures: number | null
   enabled: boolean | null
   approvedAt: Date | null
   isActive: boolean | null
+  isPublic: boolean | null
+  isMature: boolean | null
 }
 
 export type ForumBotMaxAggregateOutputType = {
@@ -75,12 +82,16 @@ export type ForumBotMaxAggregateOutputType = {
   bio: string | null
   inspirations: string | null
   style: string | null
+  statement: string | null
+  role: string | null
   loras: string | null
   checkpoints: string | null
   dailyPictures: number | null
   enabled: boolean | null
   approvedAt: Date | null
   isActive: boolean | null
+  isPublic: boolean | null
+  isMature: boolean | null
 }
 
 export type ForumBotCountAggregateOutputType = {
@@ -94,12 +105,16 @@ export type ForumBotCountAggregateOutputType = {
   bio: number
   inspirations: number
   style: number
+  statement: number
+  role: number
   loras: number
   checkpoints: number
   dailyPictures: number
   enabled: number
   approvedAt: number
   isActive: number
+  isPublic: number
+  isMature: number
   _all: number
 }
 
@@ -127,12 +142,16 @@ export type ForumBotMinAggregateInputType = {
   bio?: true
   inspirations?: true
   style?: true
+  statement?: true
+  role?: true
   loras?: true
   checkpoints?: true
   dailyPictures?: true
   enabled?: true
   approvedAt?: true
   isActive?: true
+  isPublic?: true
+  isMature?: true
 }
 
 export type ForumBotMaxAggregateInputType = {
@@ -146,12 +165,16 @@ export type ForumBotMaxAggregateInputType = {
   bio?: true
   inspirations?: true
   style?: true
+  statement?: true
+  role?: true
   loras?: true
   checkpoints?: true
   dailyPictures?: true
   enabled?: true
   approvedAt?: true
   isActive?: true
+  isPublic?: true
+  isMature?: true
 }
 
 export type ForumBotCountAggregateInputType = {
@@ -165,12 +188,16 @@ export type ForumBotCountAggregateInputType = {
   bio?: true
   inspirations?: true
   style?: true
+  statement?: true
+  role?: true
   loras?: true
   checkpoints?: true
   dailyPictures?: true
   enabled?: true
   approvedAt?: true
   isActive?: true
+  isPublic?: true
+  isMature?: true
   _all?: true
 }
 
@@ -271,12 +298,16 @@ export type ForumBotGroupByOutputType = {
   bio: string
   inspirations: string
   style: string
+  statement: string
+  role: string
   loras: string | null
   checkpoints: string | null
   dailyPictures: number
   enabled: boolean
   approvedAt: Date | null
   isActive: boolean
+  isPublic: boolean
+  isMature: boolean
   _count: ForumBotCountAggregateOutputType | null
   _avg: ForumBotAvgAggregateOutputType | null
   _sum: ForumBotSumAggregateOutputType | null
@@ -313,12 +344,16 @@ export type ForumBotWhereInput = {
   bio?: Prisma.StringFilter<"ForumBot"> | string
   inspirations?: Prisma.StringFilter<"ForumBot"> | string
   style?: Prisma.StringFilter<"ForumBot"> | string
+  statement?: Prisma.StringFilter<"ForumBot"> | string
+  role?: Prisma.StringFilter<"ForumBot"> | string
   loras?: Prisma.StringNullableFilter<"ForumBot"> | string | null
   checkpoints?: Prisma.StringNullableFilter<"ForumBot"> | string | null
   dailyPictures?: Prisma.IntFilter<"ForumBot"> | number
   enabled?: Prisma.BoolFilter<"ForumBot"> | boolean
   approvedAt?: Prisma.DateTimeNullableFilter<"ForumBot"> | Date | string | null
   isActive?: Prisma.BoolFilter<"ForumBot"> | boolean
+  isPublic?: Prisma.BoolFilter<"ForumBot"> | boolean
+  isMature?: Prisma.BoolFilter<"ForumBot"> | boolean
 }
 
 export type ForumBotOrderByWithRelationInput = {
@@ -332,12 +367,16 @@ export type ForumBotOrderByWithRelationInput = {
   bio?: Prisma.SortOrder
   inspirations?: Prisma.SortOrder
   style?: Prisma.SortOrder
+  statement?: Prisma.SortOrder
+  role?: Prisma.SortOrder
   loras?: Prisma.SortOrderInput | Prisma.SortOrder
   checkpoints?: Prisma.SortOrderInput | Prisma.SortOrder
   dailyPictures?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
   approvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  isPublic?: Prisma.SortOrder
+  isMature?: Prisma.SortOrder
   _relevance?: Prisma.ForumBotOrderByRelevanceInput
 }
 
@@ -355,12 +394,16 @@ export type ForumBotWhereUniqueInput = Prisma.AtLeast<{
   bio?: Prisma.StringFilter<"ForumBot"> | string
   inspirations?: Prisma.StringFilter<"ForumBot"> | string
   style?: Prisma.StringFilter<"ForumBot"> | string
+  statement?: Prisma.StringFilter<"ForumBot"> | string
+  role?: Prisma.StringFilter<"ForumBot"> | string
   loras?: Prisma.StringNullableFilter<"ForumBot"> | string | null
   checkpoints?: Prisma.StringNullableFilter<"ForumBot"> | string | null
   dailyPictures?: Prisma.IntFilter<"ForumBot"> | number
   enabled?: Prisma.BoolFilter<"ForumBot"> | boolean
   approvedAt?: Prisma.DateTimeNullableFilter<"ForumBot"> | Date | string | null
   isActive?: Prisma.BoolFilter<"ForumBot"> | boolean
+  isPublic?: Prisma.BoolFilter<"ForumBot"> | boolean
+  isMature?: Prisma.BoolFilter<"ForumBot"> | boolean
 }, "id">
 
 export type ForumBotOrderByWithAggregationInput = {
@@ -374,12 +417,16 @@ export type ForumBotOrderByWithAggregationInput = {
   bio?: Prisma.SortOrder
   inspirations?: Prisma.SortOrder
   style?: Prisma.SortOrder
+  statement?: Prisma.SortOrder
+  role?: Prisma.SortOrder
   loras?: Prisma.SortOrderInput | Prisma.SortOrder
   checkpoints?: Prisma.SortOrderInput | Prisma.SortOrder
   dailyPictures?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
   approvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  isPublic?: Prisma.SortOrder
+  isMature?: Prisma.SortOrder
   _count?: Prisma.ForumBotCountOrderByAggregateInput
   _avg?: Prisma.ForumBotAvgOrderByAggregateInput
   _max?: Prisma.ForumBotMaxOrderByAggregateInput
@@ -401,12 +448,16 @@ export type ForumBotScalarWhereWithAggregatesInput = {
   bio?: Prisma.StringWithAggregatesFilter<"ForumBot"> | string
   inspirations?: Prisma.StringWithAggregatesFilter<"ForumBot"> | string
   style?: Prisma.StringWithAggregatesFilter<"ForumBot"> | string
+  statement?: Prisma.StringWithAggregatesFilter<"ForumBot"> | string
+  role?: Prisma.StringWithAggregatesFilter<"ForumBot"> | string
   loras?: Prisma.StringNullableWithAggregatesFilter<"ForumBot"> | string | null
   checkpoints?: Prisma.StringNullableWithAggregatesFilter<"ForumBot"> | string | null
   dailyPictures?: Prisma.IntWithAggregatesFilter<"ForumBot"> | number
   enabled?: Prisma.BoolWithAggregatesFilter<"ForumBot"> | boolean
   approvedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ForumBot"> | Date | string | null
   isActive?: Prisma.BoolWithAggregatesFilter<"ForumBot"> | boolean
+  isPublic?: Prisma.BoolWithAggregatesFilter<"ForumBot"> | boolean
+  isMature?: Prisma.BoolWithAggregatesFilter<"ForumBot"> | boolean
 }
 
 export type ForumBotCreateInput = {
@@ -419,12 +470,16 @@ export type ForumBotCreateInput = {
   bio: string
   inspirations?: string
   style?: string
+  statement?: string
+  role?: string
   loras?: string | null
   checkpoints?: string | null
   dailyPictures?: number
   enabled?: boolean
   approvedAt?: Date | string | null
   isActive?: boolean
+  isPublic?: boolean
+  isMature?: boolean
 }
 
 export type ForumBotUncheckedCreateInput = {
@@ -438,12 +493,16 @@ export type ForumBotUncheckedCreateInput = {
   bio: string
   inspirations?: string
   style?: string
+  statement?: string
+  role?: string
   loras?: string | null
   checkpoints?: string | null
   dailyPictures?: number
   enabled?: boolean
   approvedAt?: Date | string | null
   isActive?: boolean
+  isPublic?: boolean
+  isMature?: boolean
 }
 
 export type ForumBotUpdateInput = {
@@ -456,12 +515,16 @@ export type ForumBotUpdateInput = {
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   inspirations?: Prisma.StringFieldUpdateOperationsInput | string
   style?: Prisma.StringFieldUpdateOperationsInput | string
+  statement?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   loras?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   checkpoints?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dailyPictures?: Prisma.IntFieldUpdateOperationsInput | number
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ForumBotUncheckedUpdateInput = {
@@ -475,12 +538,16 @@ export type ForumBotUncheckedUpdateInput = {
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   inspirations?: Prisma.StringFieldUpdateOperationsInput | string
   style?: Prisma.StringFieldUpdateOperationsInput | string
+  statement?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   loras?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   checkpoints?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dailyPictures?: Prisma.IntFieldUpdateOperationsInput | number
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ForumBotCreateManyInput = {
@@ -494,12 +561,16 @@ export type ForumBotCreateManyInput = {
   bio: string
   inspirations?: string
   style?: string
+  statement?: string
+  role?: string
   loras?: string | null
   checkpoints?: string | null
   dailyPictures?: number
   enabled?: boolean
   approvedAt?: Date | string | null
   isActive?: boolean
+  isPublic?: boolean
+  isMature?: boolean
 }
 
 export type ForumBotUpdateManyMutationInput = {
@@ -512,12 +583,16 @@ export type ForumBotUpdateManyMutationInput = {
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   inspirations?: Prisma.StringFieldUpdateOperationsInput | string
   style?: Prisma.StringFieldUpdateOperationsInput | string
+  statement?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   loras?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   checkpoints?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dailyPictures?: Prisma.IntFieldUpdateOperationsInput | number
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ForumBotUncheckedUpdateManyInput = {
@@ -531,12 +606,16 @@ export type ForumBotUncheckedUpdateManyInput = {
   bio?: Prisma.StringFieldUpdateOperationsInput | string
   inspirations?: Prisma.StringFieldUpdateOperationsInput | string
   style?: Prisma.StringFieldUpdateOperationsInput | string
+  statement?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.StringFieldUpdateOperationsInput | string
   loras?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   checkpoints?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   dailyPictures?: Prisma.IntFieldUpdateOperationsInput | number
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type ForumBotOrderByRelevanceInput = {
@@ -556,12 +635,16 @@ export type ForumBotCountOrderByAggregateInput = {
   bio?: Prisma.SortOrder
   inspirations?: Prisma.SortOrder
   style?: Prisma.SortOrder
+  statement?: Prisma.SortOrder
+  role?: Prisma.SortOrder
   loras?: Prisma.SortOrder
   checkpoints?: Prisma.SortOrder
   dailyPictures?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
   approvedAt?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  isPublic?: Prisma.SortOrder
+  isMature?: Prisma.SortOrder
 }
 
 export type ForumBotAvgOrderByAggregateInput = {
@@ -581,12 +664,16 @@ export type ForumBotMaxOrderByAggregateInput = {
   bio?: Prisma.SortOrder
   inspirations?: Prisma.SortOrder
   style?: Prisma.SortOrder
+  statement?: Prisma.SortOrder
+  role?: Prisma.SortOrder
   loras?: Prisma.SortOrder
   checkpoints?: Prisma.SortOrder
   dailyPictures?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
   approvedAt?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  isPublic?: Prisma.SortOrder
+  isMature?: Prisma.SortOrder
 }
 
 export type ForumBotMinOrderByAggregateInput = {
@@ -600,12 +687,16 @@ export type ForumBotMinOrderByAggregateInput = {
   bio?: Prisma.SortOrder
   inspirations?: Prisma.SortOrder
   style?: Prisma.SortOrder
+  statement?: Prisma.SortOrder
+  role?: Prisma.SortOrder
   loras?: Prisma.SortOrder
   checkpoints?: Prisma.SortOrder
   dailyPictures?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
   approvedAt?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  isPublic?: Prisma.SortOrder
+  isMature?: Prisma.SortOrder
 }
 
 export type ForumBotSumOrderByAggregateInput = {
@@ -627,12 +718,16 @@ export type ForumBotSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   bio?: boolean
   inspirations?: boolean
   style?: boolean
+  statement?: boolean
+  role?: boolean
   loras?: boolean
   checkpoints?: boolean
   dailyPictures?: boolean
   enabled?: boolean
   approvedAt?: boolean
   isActive?: boolean
+  isPublic?: boolean
+  isMature?: boolean
 }, ExtArgs["result"]["forumBot"]>
 
 
@@ -648,15 +743,19 @@ export type ForumBotSelectScalar = {
   bio?: boolean
   inspirations?: boolean
   style?: boolean
+  statement?: boolean
+  role?: boolean
   loras?: boolean
   checkpoints?: boolean
   dailyPictures?: boolean
   enabled?: boolean
   approvedAt?: boolean
   isActive?: boolean
+  isPublic?: boolean
+  isMature?: boolean
 }
 
-export type ForumBotOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "userId" | "kind" | "name" | "avatarImage" | "bio" | "inspirations" | "style" | "loras" | "checkpoints" | "dailyPictures" | "enabled" | "approvedAt" | "isActive", ExtArgs["result"]["forumBot"]>
+export type ForumBotOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "userId" | "kind" | "name" | "avatarImage" | "bio" | "inspirations" | "style" | "statement" | "role" | "loras" | "checkpoints" | "dailyPictures" | "enabled" | "approvedAt" | "isActive" | "isPublic" | "isMature", ExtArgs["result"]["forumBot"]>
 
 export type $ForumBotPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ForumBot"
@@ -672,12 +771,16 @@ export type $ForumBotPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     bio: string
     inspirations: string
     style: string
+    statement: string
+    role: string
     loras: string | null
     checkpoints: string | null
     dailyPictures: number
     enabled: boolean
     approvedAt: Date | null
     isActive: boolean
+    isPublic: boolean
+    isMature: boolean
   }, ExtArgs["result"]["forumBot"]>
   composites: {}
 }
@@ -1057,12 +1160,16 @@ export interface ForumBotFieldRefs {
   readonly bio: Prisma.FieldRef<"ForumBot", 'String'>
   readonly inspirations: Prisma.FieldRef<"ForumBot", 'String'>
   readonly style: Prisma.FieldRef<"ForumBot", 'String'>
+  readonly statement: Prisma.FieldRef<"ForumBot", 'String'>
+  readonly role: Prisma.FieldRef<"ForumBot", 'String'>
   readonly loras: Prisma.FieldRef<"ForumBot", 'String'>
   readonly checkpoints: Prisma.FieldRef<"ForumBot", 'String'>
   readonly dailyPictures: Prisma.FieldRef<"ForumBot", 'Int'>
   readonly enabled: Prisma.FieldRef<"ForumBot", 'Boolean'>
   readonly approvedAt: Prisma.FieldRef<"ForumBot", 'DateTime'>
   readonly isActive: Prisma.FieldRef<"ForumBot", 'Boolean'>
+  readonly isPublic: Prisma.FieldRef<"ForumBot", 'Boolean'>
+  readonly isMature: Prisma.FieldRef<"ForumBot", 'Boolean'>
 }
     
 

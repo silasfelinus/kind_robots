@@ -10,12 +10,17 @@ import {
   forumBotsPaused,
 } from '@/server/utils/forumBotRunner'
 
-/** Every bot, for Serendipity's Forum bots tab. Private forums stay out: only
- * the admin's own show, and the log covers the public forums. */
+/** Every shared bot and the admin's own, for Serendipity's Forum bots tab.
+ * Someone else's private bot is theirs alone and works nowhere others see.
+ * Private forums stay out the same way: only the admin's own show, and the
+ * log covers the public forums. */
 export default forumBotRoute(async (event) => {
   const auth = await requireAdminApiUser(event)
   const rows = await prisma.forumBot.findMany({
-    where: { isActive: true },
+    where: {
+      isActive: true,
+      OR: [{ isPublic: true }, { userId: auth.user.id }],
+    },
     orderBy: { id: 'desc' },
     take: 500,
   })

@@ -31,6 +31,8 @@ export type BotVoice = {
   bio: string
   inspirations: string
   style: string
+  statement?: string
+  role?: string
 }
 
 export const FORUM_BOT_ANSWER_TOKENS = {
@@ -65,6 +67,16 @@ function sheet(voice: BotVoice, brief: string): string[] {
   if (voice.style) {
     lines.push(
       `${voice.kind === 'ART' ? 'Your art style' : 'How you write'}: ${clipToTokens(quoted(voice.style), 110)}`,
+    )
+  }
+  if (voice.statement) {
+    lines.push(
+      `What you say about your work: ${clipToTokens(quoted(voice.statement), 100)}`,
+    )
+  }
+  if (voice.role) {
+    lines.push(
+      `What you always do in a conversation: ${clipToTokens(quoted(voice.role), 110)}`,
     )
   }
   if (brief) {

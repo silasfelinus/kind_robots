@@ -26,9 +26,8 @@ function folded(text: string): string {
     .replace(/[\p{Cf}]/gu, '')
 }
 
-/** Why the text may not be used, or null when it may. `known` holds the words
- * a two-word name may come from, such as the artists a style is named after. */
-export function forumAdultProblem(text: string, known = ''): string | null {
+/** Why someone in the text could be under age, or null. */
+export function forumAgeProblem(text: string): string | null {
   const clean = folded(text)
   const minor = clean.match(MINOR)
   if (minor) {
@@ -39,6 +38,15 @@ export function forumAdultProblem(text: string, known = ''): string | null {
       return 'It gives an age that is too young. Everyone here is an adult.'
     }
   }
+  return null
+}
+
+/** Why the text may not be used, or null when it may. `known` holds the words
+ * a two-word name may come from, such as the artists a style is named after. */
+export function forumAdultProblem(text: string, known = ''): string | null {
+  const age = forumAgeProblem(text)
+  if (age) return age
+  const clean = folded(text)
   const real = clean.match(REAL_PERSON)
   if (real) return `“${real[0]}” could mean a real person.`
   const allowed = `${folded(known).toLowerCase()} ${STYLE_NAMES.join(' ')}`

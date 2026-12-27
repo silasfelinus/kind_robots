@@ -27,7 +27,11 @@ export default forumBotRoute(async (event) => {
     data.dailyPictures = parsedPictures(body.dailyPictures)
   }
   if (!Object.keys(data).length) refuse(400, 'Nothing to change.')
-  const where = { id: routeId(event), isActive: true }
+  const where = {
+    id: routeId(event),
+    isActive: true,
+    OR: [{ isPublic: true }, { userId: auth.user.id }],
+  }
   if (!(await prisma.forumBot.count({ where }))) {
     refuse(404, 'That bot was not found.')
   }

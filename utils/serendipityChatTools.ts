@@ -17,8 +17,8 @@ const services: readonly [RegExp, string][] = [
   [/\b(?:my tasks?|my to-do list|my todo list)\b/i, 'my_tasks'],
 ]
 
-/** Only explicit, single-service reads. General and compound requests stay in
- * chat or the notebook; a read never stands in for a requested mutation. */
+/** Parse a single explicit read clause. A read never stands in for a
+ * requested mutation. Compound plans are validated separately below. */
 export function chatToolQuestion(input: string): ChatToolQuestion | null {
   const text = input
     .trim()
@@ -72,6 +72,38 @@ export function chatToolQuestion(input: string): ChatToolQuestion | null {
   return { name, arg: repo?.[1] ?? null }
 }
 
+export type ChatToolRead = ChatToolQuestion & { text: string }
+
+// Only allow exact service aliases as shorthand after an explicit first read.
+// Never guess what a fragment of a write request or conversational sentence means.
+const bareServices =
+  /^(?:art\s*queue|picture generator|ferngrotto|home computer|local text worker|sonarr|radarr|kapowarr|plex|pull requests?|prs?|github issues?|open issues?|unread notices?|kind robots inbox|my inbox|agent work orders?|agent tasks?|my tasks?|my to-do list|my todo list)$/i
+
+/** A bounded, all-or-nothing parser for independent, explicit read clauses. */
+export function chatToolReadPlan(input: string): ChatToolRead[] | null {
+  const single = chatToolQuestion(input)
+  if (single) return [{ ...single, text: input }]
+  if (input.length > 600 || /\b(?:or|but)\b/i.test(input)) return null
+  const clauses = input.split(/\s*(?:;|\n|\band(?:\s+also)?\b|\bthen\b)\s*/i)
+  if (clauses.length < 2 || clauses.length > 4) return null
+  const plan: ChatToolRead[] = []
+  for (const [index, clause] of clauses.entries()) {
+    const text = clause.trim()
+    const shorthand = text.replace(/[?.!]+$/, '').trim()
+    const question = chatToolQuestion(
+      index > 0 && bareServices.test(shorthand) ? 'Check ' + shorthand : text,
+    )
+    if (!question) return null
+    if (
+      !plan.some(
+        (read) => read.name === question.name && read.arg === question.arg,
+      )
+    )
+      plan.push({ ...question, text })
+  }
+  return plan
+}
+
 type ChatToolReceipt =
   | {
       state: 'ok'
@@ -101,4 +133,15 @@ export function chatToolReceiptText(outcome: ChatToolReceipt): string {
   ]
     .filter(Boolean)
     .join('\n')
+}
+
+/** Keep each source and failure separate; one check cannot mask another. */
+export function chatToolReadReceipt(
+  read: ChatToolRead,
+  outcome: ChatToolReceipt,
+): string {
+  return [
+    'Source: ' + read.name.replace(/_/g, ' '),
+    chatToolReceiptText(outcome),
+  ].join('\n')
 }

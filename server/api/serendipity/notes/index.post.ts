@@ -7,20 +7,31 @@ import {
 import { requireVoiceSettingUser } from '@/server/utils/characterVoiceSettings'
 import { errorHandler } from '@/server/utils/error'
 import { maybeAdvanceSerendipityNotebook } from '@/server/utils/serendipityNotebookRunner'
-import { createNote } from '@/server/utils/serendipityNotes'
-import { parseNoteRequest } from '@/utils/serendipityNotebook'
+import {
+  createNote,
+  importNotebookVoiceNote,
+} from '@/server/utils/serendipityNotes'
+import {
+  parseNoteRequest,
+  parseNotebookVoiceImport,
+} from '@/utils/serendipityNotebook'
 
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
   try {
-    const { user } = await requireVoiceSettingUser(event)
-    const input = parseNoteRequest(await readBody(event))
-    if (!input)
+    const auth = await requireVoiceSettingUser(event)
+    const { user } = auth
+    const body = await readBody(event)
+    const voiceThreadId = parseNotebookVoiceImport(body)
+    const input = parseNoteRequest(body)
+    if (!input && voiceThreadId === null)
       throw createError({
         statusCode: 400,
         message: 'Write a note of up to 80 lines first.',
       })
-    const { note, created } = await createNote(user.id, input)
+    const { note, created } = input
+      ? await createNote(user.id, input)
+      : await importNotebookVoiceNote(auth, voiceThreadId!)
     void maybeAdvanceSerendipityNotebook()
     event.node.res.statusCode = created ? 201 : 200
     return { success: true, data: { userId: user.id, note } }

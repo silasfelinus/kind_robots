@@ -4,6 +4,7 @@ import { useUserStore } from '@/stores/userStore'
 import { performFetch } from '@/stores/utils'
 import {
   parseNoteRequest,
+  parseNotebookVoiceImport,
   type NoteActionCommand,
   type NoteActionKind,
   type NoteActionResult,
@@ -207,6 +208,24 @@ export const useSerendipityNotebookStore = defineStore(
       }
     }
 
+    async function importVoiceNote(voiceThreadId: number) {
+      if (saving.value || !allowed.value || !user.isAdmin) return false
+      const body = { voiceThreadId }
+      if (parseNotebookVoiceImport(body) === null) return false
+      const { current } = session()
+      saving.value = true
+      try {
+        return await send(
+          '/api/serendipity/notes',
+          'POST',
+          body,
+          'Could not add your voice note to the notebook.',
+        )
+      } finally {
+        if (current()) saving.value = false
+      }
+    }
+
     async function act(id: number, command: NoteActionCommand) {
       if (busyAction.value !== null) return false
       const { current } = session()
@@ -260,6 +279,7 @@ export const useSerendipityNotebookStore = defineStore(
       busyAction,
       load,
       save,
+      importVoiceNote,
       act,
       changeNote,
       watchNotebook,

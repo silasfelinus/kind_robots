@@ -323,6 +323,53 @@
 }
 
 /*
+ * ── DEEP ATLAS — A Timeline of Everything ─────────────────────────────
+ *
+ * Applied to the whole shell while the atlas is mounted, via
+ * `<header-page-bar console-theme="deep-atlas">`. An observatory at night:
+ * plum-black room, parchment lettering, brass for the main action. The colour
+ * of the era on screen comes from the page (`--era`), not from this theme.
+ */
+@plugin "daisyui/theme" {
+  name: 'deep-atlas';
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+
+  --color-base-100: oklch(24% 0.032 292); /* the instrument deck */
+  --color-base-200: oklch(17% 0.028 288); /* the dark room */
+  --color-base-300: oklch(34% 0.04 294); /* wells and dividers */
+  --color-base-content: oklch(94% 0.03 88); /* parchment */
+
+  --color-primary: oklch(83% 0.13 82); /* brass */
+  --color-primary-content: oklch(23% 0.04 60);
+  --color-secondary: oklch(66% 0.18 34); /* vermilion pin */
+  --color-secondary-content: oklch(98% 0.01 60);
+  --color-accent: oklch(78% 0.08 195); /* shallow sea */
+  --color-accent-content: oklch(20% 0.03 210);
+  --color-neutral: oklch(28% 0.035 292);
+  --color-neutral-content: oklch(94% 0.03 88);
+
+  --color-info: oklch(80% 0.08 220);
+  --color-info-content: oklch(19% 0.03 230);
+  --color-success: oklch(82% 0.13 150);
+  --color-success-content: oklch(20% 0.04 150);
+  --color-warning: oklch(86% 0.14 85);
+  --color-warning-content: oklch(22% 0.04 85);
+  --color-error: oklch(68% 0.19 28);
+  --color-error-content: oklch(98% 0.01 28);
+
+  --radius-selector: 0.6rem;
+  --radius-field: 0.7rem;
+  --radius-box: 1rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 1;
+  --noise: 0;
+}
+
+/*
  * ── CTHULHUQUARIUM — the curiosity-shop tank console ──────────────────
  *
  * Applied to the whole shell while /play/aquarium is mounted, via

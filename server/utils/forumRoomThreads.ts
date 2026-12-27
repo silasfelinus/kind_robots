@@ -14,6 +14,7 @@ import {
 import { getForumAgentAuthorMap } from './agentForumPolicy'
 import { getForumBotAuthorMap } from './forumBotAuthors'
 import { getForumUpvoteStats } from './forumUpvotes'
+import { forumBotPortraitUrls } from './forumBotPortraits'
 import { resolveRainbowAvatar } from './rainbowDirectory'
 import type { ForumRoomInfo } from './forumRooms'
 import { withoutForumBotFooter } from '~/utils/forumBotPrompts'
@@ -129,6 +130,7 @@ export async function privatePostViews(
       select: { username: true, avatarImage: true, artImageId: true },
     }),
   ])
+  const portraits = await forumBotPortraitUrls(bots)
   return posts.map((post) => {
     const bot = bots.find((entry) => entry.id === post.botId)
     const picture = pictures.find((entry) => entry.id === post.pictureId)
@@ -141,9 +143,9 @@ export async function privatePostViews(
       content: post.content,
       author: {
         name: post.authorName,
-        imageUrl: resolveRainbowAvatar(
-          post.botId ? { avatarImage: bot?.avatarImage } : (owner ?? {}),
-        ),
+        imageUrl: post.botId
+          ? (portraits.get(post.botId) ?? null)
+          : resolveRainbowAvatar(owner ?? {}),
         kind: post.botId ? 'BOT' : 'PERSON',
         botId: post.botId,
         botKind: bot?.kind ?? null,

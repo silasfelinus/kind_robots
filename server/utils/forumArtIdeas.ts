@@ -7,7 +7,7 @@ import type { AuthGuardResult } from './authGuard'
 import { userIsAdmin } from './authUser'
 import { refuse } from './forumBotRoute'
 import type { ForumRoomInfo } from './forumRooms'
-import { resolveRainbowAvatar } from './rainbowDirectory'
+import { forumBotPortraitUrls } from './forumBotPortraits'
 import { FORUM_IDEA_LIFE_MS } from '~/utils/forumBots'
 
 export type ForumArtIdeaView = {
@@ -50,6 +50,7 @@ export async function forumArtIdeas(
       select: { id: true, name: true, avatarImage: true, userId: true },
     }),
   ])
+  const portraits = await forumBotPortraitUrls(bots)
   const viewer = auth?.user.id ?? 0
   return ideas
     .flatMap((idea) => {
@@ -70,7 +71,7 @@ export async function forumArtIdeas(
           bot: {
             id: bot.id,
             name: bot.name,
-            imageUrl: resolveRainbowAvatar({ avatarImage: bot.avatarImage }),
+            imageUrl: portraits.get(bot.id) ?? null,
           },
         },
       ]

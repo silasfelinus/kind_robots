@@ -23,7 +23,7 @@ import {
   publicForumRooms,
   type ForumRoomInfo,
 } from './forumRooms'
-import { resolveRainbowAvatar } from './rainbowDirectory'
+import { forumBotPortraitUrls } from './forumBotPortraits'
 import {
   FORUM_BOT_MAX_PICTURES,
   FORUM_BOT_MAX_ROOMS,
@@ -121,7 +121,8 @@ export async function forumBotDetails(
   bots: readonly BotRow[],
   auth: AuthGuardResult | null,
 ): Promise<ForumBotDetail[]> {
-  const [films, rooms, schedules, owners] = await Promise.all([
+  const [portraits, films, rooms, schedules, owners] = await Promise.all([
+    forumBotPortraitUrls(bots),
     forumBotFilmLooks(bots.map((bot) => bot.id)),
     visibleRooms(auth),
     prisma.forumBotSchedule.findMany({
@@ -140,7 +141,7 @@ export async function forumBotDetails(
       id: bot.id,
       kind: bot.kind,
       name: bot.name,
-      imageUrl: resolveRainbowAvatar({ avatarImage: bot.avatarImage }),
+      imageUrl: portraits.get(bot.id) ?? null,
       avatarImage: bot.avatarImage,
       bio: bot.bio,
       inspirations: bot.inspirations,

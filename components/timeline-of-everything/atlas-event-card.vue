@@ -13,8 +13,13 @@
         <span>{{ event.certainty }}</span>
       </p>
       <div class="atlas-card-actions">
-        <a :href="event.source.url" target="_blank" rel="noopener">
-          <span class="truncate">{{ event.source.name }}</span>
+        <a
+          :href="event.source.url"
+          target="_blank"
+          rel="noopener"
+          :aria-label="`Source: ${event.source.name}`"
+        >
+          <span class="is-label truncate">{{ event.source.name }}</span>
           <Icon name="kind-icon:external-link" class="size-3.5 shrink-0" />
         </a>
         <button
@@ -24,7 +29,7 @@
           @click="emit('save')"
         >
           <Icon name="kind-icon:star" class="size-4" />
-          {{ saved ? 'Saved' : 'Save' }}
+          <span class="is-label">{{ saved ? 'Saved' : 'Save' }}</span>
         </button>
       </div>
     </div>
@@ -191,6 +196,27 @@ h2 {
   }
   .atlas-card-actions > * {
     min-height: 2.25rem;
+  }
+}
+@container atlas ((max-width: 639px) and (max-height: 599px)) or (max-height: 479px) {
+  .atlas-card-art {
+    width: 24%;
+  }
+  .atlas-card-body {
+    display: grid;
+    align-items: center;
+    column-gap: 0.4rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .atlas-card-body > :nth-child(-n + 3) {
+    grid-column: 1 / -1;
+  }
+  .atlas-card-actions {
+    gap: 0.35rem;
+    margin: 0;
+  }
+  .atlas-card-actions .is-label {
+    display: none;
   }
 }
 </style>

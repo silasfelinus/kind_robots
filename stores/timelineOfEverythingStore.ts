@@ -11,26 +11,44 @@ import {
   ATLAS_LAYERS,
   type AtlasLayerId,
 } from '~/utils/timelineOfEverything/events'
+import {
+  migrateAtlasBookmarks,
+  neighboringAtlasEvent,
+  nearestAtlasEvent,
+} from '~/utils/timelineOfEverything/eventAdapter'
 import { mapFor } from '~/utils/timelineOfEverything/maps'
 import type { AtlasProjection } from '~/utils/timelineOfEverything/projection'
 import {
+  BIG_BANG,
+  PRESENT,
+  CHAPTERS,
   chapterAt,
   clampMoment,
   clampSpan,
   spanAround,
+  niceStep,
 } from '~/utils/timelineOfEverything/time'
 
 const SAVED_KEY = 'timeline-of-everything:saved'
 const VIEW_KEY = 'timeline-of-everything:view'
 const DWELL_MS = 7000
 
-export type AtlasFocus = 'story' | 'pacific' | 'africa' | 'americas' | 'asia'
+export type AtlasFocus =
+  | 'story'
+  | 'pacific'
+  | 'africa'
+  | 'americas'
+  | 'asia'
+  | 'europe'
+  | 'oceania'
+  | 'antarctica'
 export type AtlasPanel = 'search' | 'layers' | 'view' | 'saved'
 
 type SavedView = {
   projection: AtlasProjection | 'auto'
   southUp: boolean
   focus: AtlasFocus
+  zoom: number
 }
 
 export const useTimelineOfEverythingStore = defineStore(
@@ -41,6 +59,7 @@ export const useTimelineOfEverythingStore = defineStore(
     const query = ref('')
     const panel = ref<AtlasPanel | null>(null)
     const playing = ref(false)
+    const speed = ref(1)
     const selectedId = ref<string | null>(null)
     const moment = ref(0)
     const span = ref(1000)
@@ -48,6 +67,7 @@ export const useTimelineOfEverythingStore = defineStore(
       projection: 'auto',
       southUp: false,
       focus: 'story',
+      zoom: 1,
     })
     let timer: ReturnType<typeof setTimeout> | null = null
     let ready = false
@@ -59,15 +79,15 @@ export const useTimelineOfEverythingStore = defineStore(
       () => ATLAS_EVENTS.find((event) => event.id === selectedId.value) ?? null,
     )
     const chapter = computed(() => chapterAt(moment.value))
-    const map = computed(() => mapFor(moment.value))
-    const previous = computed(() => {
-      const at = selected.value?.moment ?? moment.value
-      return events.value.filter((event) => event.moment < at).at(-1) ?? null
-    })
-    const next = computed(() => {
-      const at = selected.value?.moment ?? moment.value
-      return events.value.find((event) => event.moment > at) ?? null
-    })
+    const map = computed(() =>
+      selected.value?.record?.place.body === 'moon' ? null : mapFor(moment.value),
+    )
+    const previous = computed(() =>
+      neighboringAtlasEvent(events.value, selectedId.value, moment.value, -1),
+    )
+    const next = computed(() =>
+      neighboringAtlasEvent(events.value, selectedId.value, moment.value, 1),
+    )
     const nearby = computed(() =>
       events.value.filter(
         (event) => Math.abs(event.moment - moment.value) <= span.value / 2,
@@ -75,7 +95,7 @@ export const useTimelineOfEverythingStore = defineStore(
     )
     const pinned = computed(() =>
       nearby.value.filter(
-        (event) => mapFor(event.moment)?.id === map.value?.id,
+        (event) => event.at && mapFor(event.moment)?.id === map.value?.id,
       ),
     )
     const savedEvents = computed(() =>
@@ -90,6 +110,8 @@ export const useTimelineOfEverythingStore = defineStore(
           event.place,
           event.when,
           event.text,
+          ...(event.record?.regions ?? []),
+          ...(event.record?.categories ?? []),
           chapterAt(event.moment).name,
           ATLAS_LAYERS.find((layer) => layer.id === event.layer)?.name ?? '',
         ]
@@ -102,7 +124,10 @@ export const useTimelineOfEverythingStore = defineStore(
     function initialize() {
       if (ready) return
       ready = true
-      saved.value = safeParseArray<string>(safeGetLocalStorage(SAVED_KEY))
+      saved.value = migrateAtlasBookmarks(
+        safeParseArray<string>(safeGetLocalStorage(SAVED_KEY)),
+      )
+      safeSetLocalStorage(SAVED_KEY, JSON.stringify(saved.value))
       view.value = {
         ...view.value,
         ...safeParseObject<Partial<SavedView>>(
@@ -110,7 +135,15 @@ export const useTimelineOfEverythingStore = defineStore(
           {},
         ),
       }
-      select('great-dying')
+      if (!['auto', 'globe', 'equal-earth'].includes(view.value.projection))
+        view.value.projection = 'auto'
+      if (!['story', 'pacific', 'africa', 'americas', 'asia', 'europe', 'oceania', 'antarctica'].includes(view.value.focus))
+        view.value.focus = 'story'
+      view.value.southUp = view.value.southUp === true
+      view.value.zoom = Number.isFinite(view.value.zoom)
+        ? Math.min(4, Math.max(1, view.value.zoom))
+        : 1
+      jumpStart()
     }
 
     function select(id: string) {
@@ -130,14 +163,52 @@ export const useTimelineOfEverythingStore = defineStore(
     function scrub(to: number) {
       stop()
       moment.value = clampMoment(to)
-      const close = events.value.find(
-        (event) => Math.abs(event.moment - moment.value) < span.value * 0.012,
-      )
+      const close = nearestAtlasEvent(events.value, moment.value, span.value * 0.012)
       selectedId.value = close?.id ?? null
     }
 
     function zoom(factor: number) {
       span.value = clampSpan(span.value * factor)
+    }
+
+    function stepTime(direction: 1 | -1) {
+      scrub(moment.value + direction * niceStep(span.value))
+    }
+
+    function jumpTo(to: number) {
+      const chapter = chapterAt(to)
+      span.value = clampSpan((chapter.to - chapter.from) * 0.12)
+      scrub(to)
+    }
+
+    function jumpEra(id: string) {
+      const era = CHAPTERS.find((chapter) => chapter.id === id)
+      if (era) jumpTo(era.from)
+    }
+
+    function jumpStart() {
+      stop()
+      const first = events.value[0]
+      if (first && first.moment - BIG_BANG < 1e6) select(first.id)
+      else selectedId.value = null
+      moment.value = BIG_BANG
+      span.value = clampSpan((CHAPTERS[0]!.to - BIG_BANG) * 0.1)
+    }
+
+    function jumpEnd() {
+      stop()
+      moment.value = PRESENT
+      selectedId.value = null
+      span.value = clampSpan(100)
+    }
+
+    function setSpeed(value: number) {
+      if (![0.5, 1, 2, 4].includes(value)) return
+      speed.value = value
+      if (playing.value) {
+        if (timer) clearTimeout(timer)
+        queueNext()
+      }
     }
 
     function step(direction: 1 | -1) {
@@ -149,12 +220,14 @@ export const useTimelineOfEverythingStore = defineStore(
     function queueNext() {
       timer = setTimeout(() => {
         if (step(1)) queueNext()
-        else stop()
-      }, DWELL_MS)
+        else jumpEnd()
+      }, DWELL_MS / speed.value)
     }
 
     function play() {
-      if (!next.value && ATLAS_EVENTS[0]) select(ATLAS_EVENTS[0].id)
+      if (playing.value || !events.value.length) return
+      if (!next.value) jumpStart()
+      if (!selectedId.value) step(1)
       playing.value = true
       queueNext()
     }
@@ -180,6 +253,9 @@ export const useTimelineOfEverythingStore = defineStore(
 
     function setView(change: Partial<SavedView>) {
       view.value = { ...view.value, ...change }
+      view.value.zoom = Number.isFinite(view.value.zoom)
+        ? Math.min(4, Math.max(1, view.value.zoom))
+        : 1
       safeSetLocalStorage(VIEW_KEY, JSON.stringify(view.value))
     }
 
@@ -193,6 +269,7 @@ export const useTimelineOfEverythingStore = defineStore(
       query,
       panel,
       playing,
+      speed,
       selectedId,
       moment,
       span,
@@ -211,6 +288,12 @@ export const useTimelineOfEverythingStore = defineStore(
       select,
       scrub,
       zoom,
+      stepTime,
+      jumpTo,
+      jumpEra,
+      jumpStart,
+      jumpEnd,
+      setSpeed,
       step,
       play,
       stop,

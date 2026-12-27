@@ -20,9 +20,14 @@
       </div>
 
       <header class="atlas-headline">
-        <p class="atlas-date">
+        <button
+          type="button"
+          class="atlas-date"
+          aria-label="Jump to a date or era"
+          @click="store.togglePanel('search')"
+        >
           <strong>{{ label.value }}</strong> {{ label.unit }}
-        </p>
+        </button>
         <p class="atlas-chapter">
           <b>{{ store.chapter.name }}</b>
           <button type="button" @click="store.togglePanel('view')">
@@ -52,6 +57,8 @@
           :events="store.pinned"
           :selected="store.selected"
           @select="choose"
+          @zoom="store.setView({ zoom: store.view.zoom * $event })"
+          @center="centerMap"
         />
       </div>
 
@@ -65,7 +72,7 @@
             @save="store.toggleSaved(store.selected.id)"
           />
           <p v-else class="atlas-quiet">
-            <span>Nothing marked here yet.</span>
+            <span>{{ store.moment >= PRESENT ? 'You are here.' : 'Nothing marked here yet.' }}</span>
             <button v-if="closest" type="button" @click="choose(closest.id)">
               Go to {{ closest.title }}
             </button>
@@ -98,13 +105,16 @@ import type {
   AtlasProjection,
   AtlasView,
 } from '~/utils/timelineOfEverything/projection'
-import { formatMoment } from '~/utils/timelineOfEverything/time'
+import { formatMoment, PRESENT } from '~/utils/timelineOfEverything/time'
 
 const CENTERS: Record<Exclude<AtlasFocus, 'story'>, [number, number]> = {
   pacific: [170, -8],
   africa: [20, 4],
   americas: [-80, 5],
   asia: [95, 22],
+  europe: [20, 49],
+  oceania: [150, -25],
+  antarctica: [0, -78],
 }
 const SMALL = 640
 
@@ -127,16 +137,23 @@ const target = computed<AtlasView | null>(() => {
   return {
     projection: projection.value,
     lon,
-    lat: projection.value === 'globe' ? lat * 0.75 : 0,
+    lat,
+    zoom: store.view.zoom,
     southUp: store.view.southUp,
   }
 })
 const scene = computed(() => {
+  if (store.selected?.record?.place.body === 'moon') return store.selected
+  if (store.selected?.scene && store.selected.image) return store.selected
+  if (store.chapter.id === 'cosmos')
+    return ATLAS_EVENTS.find((event) => event.id === 'first-light') ?? null
   if (store.selected?.scene) return store.selected
   return (
     ATLAS_EVENTS.filter(
-      (event) => event.scene && event.moment <= store.moment,
-    ).at(-1) ?? ATLAS_EVENTS[0]!
+      (event) =>
+        event.scene && event.image && event.moment <= store.moment &&
+        event.record?.place.body !== 'moon',
+    ).at(-1) ?? null
   )
 })
 const closest = computed(() => {
@@ -146,13 +163,21 @@ const closest = computed(() => {
 })
 const provenance = computed(() => {
   const { map, moment } = store
-  if (!map) return 'No map survives. Illustration.'
+  if (store.selected?.record?.place.body === 'moon')
+    return 'Moon · lunar map not yet attached'
+  if (!map)
+    return scene.value?.image ? 'Illustration · no sourced map' : 'No sourced map for this date'
   if (map.id === 'ice-age') return 'Sea drawn 125 m lower'
   if (map.kind === 'surveyed')
-    return moment < -5000 ? "Today's coast" : 'Surveyed coast'
+    return moment < -5000 ? "Today's coast, reference only" : 'Surveyed coast'
   const at = formatMoment(map.moment)
   return `Reconstructed map, ${at.value} ${at.unit.replace(' years ago', '')}`
 })
+
+function centerMap(point: [number, number]) {
+  resting.value = point
+  store.setView({ focus: 'story' })
+}
 
 function choose(id: string) {
   store.stop()
@@ -161,12 +186,14 @@ function choose(id: string) {
 
 function key(event: KeyboardEvent) {
   const on = event.target as HTMLElement
-  if (event.defaultPrevented || on.closest('input, button, a, [role=slider]'))
+  if (event.defaultPrevented || on.closest('input, select, textarea, button, a, [role=slider]'))
     return
   if (event.key === 'ArrowLeft') store.step(-1)
   else if (event.key === 'ArrowRight') store.step(1)
   else if (event.key === ' ' && store.playing) store.stop()
   else if (event.key === ' ') store.play()
+  else if (event.key === 'Home') store.jumpStart()
+  else if (event.key === 'End') store.jumpEnd()
   else if (event.key === 'Escape') store.panel = null
   else return
   event.preventDefault()
@@ -237,6 +264,7 @@ onBeforeUnmount(() => {
 }
 .atlas-date {
   font-family: Besley, Georgia, serif;
+  text-align: left;
   font-size: 1.5rem;
   font-weight: 600;
   line-height: 1;
@@ -265,6 +293,9 @@ onBeforeUnmount(() => {
   text-decoration: underline;
   text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
   text-underline-offset: 0.2em;
+}
+.atlas-headline .atlas-date {
+  text-decoration: none;
 }
 .atlas-compass {
   position: absolute;

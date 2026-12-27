@@ -5,6 +5,7 @@ export type AtlasView = {
   lon: number
   lat: number
   southUp: boolean
+  zoom?: number
 }
 
 export type ScreenPoint = { x: number; y: number; visible: boolean }
@@ -70,6 +71,13 @@ export function mapScale(
       ) * pad
 }
 
+export function mapCenterY(view: AtlasView): number {
+  const zoom = view.zoom ?? 1
+  return view.projection === 'equal-earth'
+    ? equalEarth(0, view.lat)[1] * (1 - 1 / zoom)
+    : 0
+}
+
 export function projectPoint(
   view: AtlasView,
   width: number,
@@ -77,7 +85,7 @@ export function projectPoint(
   lon: number,
   lat: number,
 ): ScreenPoint {
-  const scale = mapScale(view.projection, width, height)
+  const scale = mapScale(view.projection, width, height) * (view.zoom ?? 1)
   const turn = wrap(lon - view.lon)
   let x: number
   let y: number
@@ -96,12 +104,16 @@ export function projectPoint(
       0.04
   } else {
     ;[x, y] = equalEarth(turn, lat)
+    y -= mapCenterY(view)
   }
   const flip = view.southUp ? -1 : 1
+  const screenX = width / 2 + x * scale * flip
+  const screenY = height / 2 - y * scale * flip
   return {
-    x: width / 2 + x * scale * flip,
-    y: height / 2 - y * scale * flip,
-    visible,
+    x: screenX,
+    y: screenY,
+    visible:
+      visible && screenX >= 0 && screenX <= width && screenY >= 0 && screenY <= height,
   }
 }
 

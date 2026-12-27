@@ -2,9 +2,8 @@
 
 Conductor timeline-of-everything/t-003. Source: conductor research/trial-events.json
 and FEASIBILITY.md (33 source-checked records). This is private research, not a
-historian-approved or production-published atlas. The 17 illustrated admin preview
-events stay intact until t-004 can render the canonical dataset, including missing
-pictures, uncertain ranges, the Moon, nonlocal events and unrotated fossil coordinates.
+historian-approved or production-published atlas. The admin atlas now uses the 33-record validated dataset, retaining the five distinct
+illustrated prototype drafts. All remain private, with review status visible.
 
 - `schema.ts` validates untrusted JSON, rejects duplicate IDs and exact duplicate
   title/time/place fingerprints, sorts by start/end/ID, and exports stable JSON.
@@ -28,3 +27,25 @@ pictures, uncertain ranges, the Moon, nonlocal events and unrotated fossil coord
   not recalculated by guessing. Precision and bounds are retained.
 - Run `npx tsx --test tests/timelineOfEverythingSchema.test.ts` to exercise
   the schema and pilot data. Expansion and public approval are separate tasks.
+
+## t-004 vertical slice
+
+The adapter preserves the 33 pilot IDs, remaps 12 prior illustration/bookmark IDs,
+and retains five distinct illustrated prototype drafts rather than dropping their
+work. Art from Kind Robots is labeled illustration; links to externally sourced
+media are separate and shown only for viewed source-image candidates. Draft and
+pending records are explicitly labeled; no final editorial approval is implied.
+
+Moon observations suppress Earth basemaps. Early dates without sourced maps use
+a labeled scene or neutral backdrop. Modern evidence coordinates are not drawn
+as ancient positions on plate-model maps; approximate regional and migration
+points are marked as such. Historical borders are not drawn.
+
+Time navigation now opens at the beginning, supports absolute start/today,
+date and era jumps (BCE, CE, BP, YYYY-MM-DD), distinct adaptive time steps and
+event steps, and configurable playback speed. Earth map zoom is independent
+from time zoom and uses the same projection scale/offset in pins, WebGL and
+software fallback. Compass direction and regional focus remain adjustable.
+
+Lunar textures, full historical borders, reconstructed positions, licensed
+picture delivery and comprehensive real-device browser QA are later tasks.

@@ -1,4 +1,7 @@
 import { BIG_BANG, bce, yearsAgo } from './time'
+import { atlasEventsFromDataset } from './eventAdapter'
+import pilot from './fixtures/pilot-v1.json'
+import { validateAtlasDataset, type AtlasRecord } from './schema'
 
 export type AtlasLayerId =
   | 'cosmos'
@@ -41,12 +44,16 @@ export type AtlasEvent = {
   at?: LonLat
   route?: LonLat[]
   source: { name: string; url: string }
+  record?: AtlasRecord
+  reviewLabel?: string
+  locationHint?: string
+  moreInfo?: string
 }
 
 const event = (id: string) => `/images/timeline-of-everything/events/${id}.webp`
 const scene = (id: string) => `/images/timeline-of-everything/scenes/${id}.webp`
 
-export const ATLAS_EVENTS: AtlasEvent[] = [
+export const ATLAS_PROTOTYPE_EVENTS: AtlasEvent[] = [
   {
     id: 'first-light',
     layer: 'cosmos',
@@ -353,3 +360,8 @@ export const ATLAS_EVENTS: AtlasEvent[] = [
     },
   },
 ]
+
+export const ATLAS_EVENTS = atlasEventsFromDataset(
+  validateAtlasDataset(pilot),
+  ATLAS_PROTOTYPE_EVENTS,
+)

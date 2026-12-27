@@ -150,7 +150,9 @@ const scene = computed(() => {
   if (store.selected?.record?.place.body === 'moon') return store.selected
   if (store.selected?.scene && store.selected.image) return store.selected
   if (store.chapter.id === 'cosmos')
-    return ATLAS_EVENTS.find((event) => event.id === 'first-light') ?? null
+    return (
+      ATLAS_EVENTS.find((event) => event.id === 'toe-recombination') ?? null
+    )
   if (store.selected?.scene) return store.selected
   return (
     ATLAS_EVENTS.filter(
@@ -179,7 +181,7 @@ const provenance = computed(() => {
   if (map.kind === 'surveyed')
     return moment < -5000 ? "Today's coast, reference only" : 'Surveyed coast'
   const at = formatMoment(map.moment)
-  return `Reconstructed map, ${at.value} ${at.unit.replace(' years ago', '')}`
+  return `Nearest model snapshot · ${at.value} ${at.unit}`
 })
 
 function centerMap(point: [number, number]) {

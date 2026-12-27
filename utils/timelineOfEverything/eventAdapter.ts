@@ -7,6 +7,9 @@ import {
 } from './schema'
 
 export const LEGACY_EVENT_IDS: Record<string, string> = {
+  'first-light': 'toe-recombination',
+  stromatolites: 'toe-dresser-stromatolites',
+  chengjiang: 'toe-chengjiang-fauna',
   moon: 'toe-moon',
   'first-water': 'toe-jack-hills-zircon',
   'great-dying': 'toe-end-permian',

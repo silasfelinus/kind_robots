@@ -49,3 +49,26 @@ software fallback. Compass direction and regional focus remain adjustable.
 
 Lunar textures, full historical borders, reconstructed positions, licensed
 picture delivery and comprehensive real-device browser QA are later tasks.
+
+## t-005 deep-time expansion, private draft
+
+The immutable 33-record pilot is joined with `fixtures/deep-time-v1.json`
+(29 source-backed records, three of which replace illustrated prototype drafts).
+The combined atlas contains 62 canonical records plus two remaining prototype
+drafts. Dates use the same fixed 1950 BP epoch. Fossil occurrence ranges are
+evidence bounds, not exact speciation or extinction dates. Source links and
+caption wording were checked against institutional and research references;
+independent editorial review and individual image rights/delivery are pending.
+Three illustrations and their bookmark aliases carry forward; no new source
+image is claimed as viewed or cleared. In particular, the unsupported
+Chengjiang reconstructed pin is removed.
+
+The existing PALEOMAP-derived 540–10 Ma raster samples carry explicit local
+sample IDs and source/credit; upstream exact rotation model revision is not
+known. We label the nearest discrete sample and distance in time, not a
+simulated or interpolated coast. The ice-age layer is a fixed sea-level
+scenario, not an ice-sheet model. Modern coastlines from older dates are
+orientation only; no map before coverage. These are not new geological
+reconstructions, nor are their uncertainty labels quantitative error bars.
+Historical plate interpolation, pre-540 Ma coverage and individual licensed
+pictures remain outstanding; avoid fabricated locations to fill gaps.

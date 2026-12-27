@@ -10,6 +10,7 @@ import {
   ATLAS_MAPS,
   RELIEF_FILE,
   mapFor,
+  mapCaption,
 } from '../utils/timelineOfEverything/maps'
 import {
   EQUAL_EARTH_HALF_WIDTH,
@@ -161,10 +162,10 @@ test('every prototype event is sourced, dated in order and placed honestly', () 
   })
 })
 
-test('canonical atlas retains all 33 pilot records and five distinct drafts', () => {
-  assert.equal(ATLAS_EVENTS.filter((event) => event.record).length, 33)
-  assert.equal(ATLAS_EVENTS.length, 38)
-  assert.equal(new Set(ATLAS_EVENTS.map((event) => event.id)).size, 38)
+test('canonical atlas retains all pilot and deep-time records and remaining drafts', () => {
+  assert.equal(ATLAS_EVENTS.filter((event) => event.record).length, 62)
+  assert.equal(ATLAS_EVENTS.length, 64)
+  assert.equal(new Set(ATLAS_EVENTS.map((event) => event.id)).size, 64)
   assert.equal(ATLAS_EVENTS[0]?.id, 'toe-big-bang')
   assert.ok(ATLAS_EVENTS.every((event) => event.reviewLabel))
   assert.ok(
@@ -249,5 +250,52 @@ test('map zoom preserves the projection and hides offscreen pins', () => {
   assert.equal(
     projectPoint({ ...view, zoom: 4 }, 1000, 500, 170, 0).visible,
     false,
+  )
+})
+
+test('deep-time extension preserves prototype bookmarks without misleading pins', () => {
+  const canonical = [
+    'toe-recombination',
+    'toe-dresser-stromatolites',
+    'toe-chengjiang-fauna',
+  ]
+  assert.deepEqual(
+    migrateAtlasBookmarks(['first-light', 'stromatolites', 'chengjiang']),
+    canonical,
+  )
+  for (const id of canonical) {
+    const event = ATLAS_EVENTS.find((item) => item.id === id)!
+    assert.ok(event.record)
+    assert.ok(event.image)
+    assert.equal(event.at, undefined)
+  }
+  assert.ok(
+    !ATLAS_EVENTS.some((event) =>
+      ['first-light', 'stromatolites', 'chengjiang'].includes(event.id),
+    ),
+  )
+  assert.ok(ATLAS_EVENTS.find((event) => event.id === 'toe-antarctic-ice'))
+  assert.ok(
+    ATLAS_EVENTS.find((event) => event.id === 'toe-ordovician-extinction'),
+  )
+})
+
+test('map snapshots disclose dated provenance and non-interpolation', () => {
+  for (const map of ATLAS_MAPS) {
+    assert.match(map.source, /^https:\/\//)
+    assert.ok(map.sampleVersion)
+    assert.ok(map.method)
+  }
+  const paleo = mapFor(yearsAgo(370e6))!
+  assert.equal(paleo.id, '360ma')
+  assert.match(mapCaption(paleo, yearsAgo(370e6)), /10 million years/)
+  assert.match(mapCaption(paleo, yearsAgo(370e6)), /no interpolation/)
+  assert.match(
+    mapCaption(mapFor(yearsAgo(3e6))!, yearsAgo(3e6)),
+    /orientation only/,
+  )
+  assert.match(
+    mapCaption(mapFor(yearsAgo(21_000))!, yearsAgo(21_000)),
+    /fixed scenario/,
   )
 })

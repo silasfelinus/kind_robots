@@ -1,6 +1,6 @@
 <template>
   <article class="atlas-card" :class="{ 'is-scene': event.scene }">
-    <figure v-if="!event.scene" class="atlas-card-art">
+    <figure v-if="event.image && !event.scene" class="atlas-card-art">
       <atlas-picture :key="event.id" :src="event.image" :alt="event.alt" />
       <figcaption>Illustration</figcaption>
     </figure>
@@ -9,7 +9,8 @@
       <h2>{{ event.title }}</h2>
       <p class="atlas-card-text">{{ event.text }}</p>
       <p class="atlas-card-place">
-        {{ event.place }}<span>{{ event.certainty }}</span>
+        <span class="is-where">{{ event.place }}</span>
+        <span>{{ event.certainty }}</span>
       </p>
       <div class="atlas-card-actions">
         <a :href="event.source.url" target="_blank" rel="noopener">
@@ -165,12 +166,16 @@ h2 {
     line-height: 1.4;
   }
   .atlas-card-place {
+    font-size: 0.75rem;
+    line-height: 1.25;
+  }
+  .atlas-card-place .is-where {
     display: none;
   }
 }
 @container atlas (max-height: 479px) and (min-width: 560px) {
   .atlas-card-art,
-  .atlas-card-place {
+  .atlas-card-place .is-where {
     display: none;
   }
   .atlas-card-body {

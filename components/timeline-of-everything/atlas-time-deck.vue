@@ -55,6 +55,14 @@
           :style="{ left: `${50 + tick.offset * 100}%` }"
           >{{ tick.label }}</span
         >
+        <span
+          v-for="bar in bars"
+          :key="`span-${bar.id}`"
+          class="atlas-span"
+          :class="{ 'is-selected': bar.id === store.selectedId }"
+          :style="{ left: `${bar.left}%`, width: `${bar.width}%` }"
+          aria-hidden="true"
+        />
         <button
           v-for="mark in marks"
           :key="mark.event.id"
@@ -66,7 +74,7 @@
           @click="chooseMark(mark.event.id)"
         >
           <atlas-picture
-            v-if="!mark.dot"
+            v-if="!mark.dot && mark.event.image"
             :src="mark.event.image"
             alt=""
             class="pointer-events-none"
@@ -224,6 +232,20 @@ const marks = computed(() => {
   }
   return shown
 })
+
+const bars = computed(() =>
+  store.events.flatMap(({ id, moment, until }) => {
+    if (until === undefined) return []
+    const at = (value: number) =>
+      Math.min(
+        100,
+        Math.max(0, 50 + ((value - store.moment) / store.span) * 100),
+      )
+    const left = at(moment)
+    const width = at(until) - left
+    return width > 0 ? [{ id, left, width }] : []
+  }),
+)
 
 const gapTo = (moment: number) => formatGap(moment - store.moment)
 
@@ -435,6 +457,17 @@ button:focus-visible,
   background: currentColor;
   content: '';
   opacity: 0.7;
+}
+.atlas-span {
+  position: absolute;
+  top: 1.3rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: rgb(244 233 207 / 0.45);
+  pointer-events: none;
+}
+.atlas-span.is-selected {
+  background: #e8472b;
 }
 .atlas-mark {
   position: absolute;

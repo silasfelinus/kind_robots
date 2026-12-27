@@ -10,7 +10,7 @@
       <div v-if="!store.map" class="atlas-scene">
         <Transition name="atlas-fade">
           <img
-            v-if="scene && !lostScenes.includes(scene.id)"
+            v-if="scene?.image && !lostScenes.includes(scene.id)"
             :key="scene.id"
             :src="scene.image"
             :alt="scene.alt"

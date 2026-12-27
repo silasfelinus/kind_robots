@@ -29,12 +29,13 @@ export type AtlasEvent = {
   id: string
   layer: AtlasLayerId
   moment: number
+  until?: number
   when: string
   certainty: string
   title: string
   place: string
   text: string
-  image: string
+  image?: string
   alt: string
   scene?: boolean
   at?: LonLat
@@ -203,8 +204,9 @@ export const ATLAS_EVENTS: AtlasEvent[] = [
     id: 'caral',
     layer: 'society',
     moment: bce(3000),
-    when: 'From about 3000 BCE',
-    certainty: 'Radiocarbon dates, 3000 to 1800 BCE',
+    until: bce(1800),
+    when: 'About 3000 to 1800 BCE',
+    certainty: 'Radiocarbon dated, start and end approximate',
     title: 'Caral builds in the desert',
     place: 'Supe Valley, Peru',
     text: 'Six large pyramids, sunken plazas and a record kept in knotted string. Little gold or silver turned up, so looters mostly left it alone.',

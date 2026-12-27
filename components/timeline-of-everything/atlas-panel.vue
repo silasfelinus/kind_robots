@@ -25,7 +25,12 @@
           <li v-for="event in list" :key="event.id">
             <button type="button" @click="open(event.id)">
               <span class="atlas-thumb">
-                <atlas-picture :src="event.image" alt="" />
+                <atlas-picture v-if="event.image" :src="event.image" alt="" />
+                <Icon
+                  v-else
+                  :name="layerIcon(event.layer)"
+                  class="m-auto size-8"
+                />
               </span>
               <strong>{{ event.title }}</strong>
               <small>{{ event.when }}</small>
@@ -109,7 +114,10 @@ import {
   type AtlasFocus,
   type AtlasPanel,
 } from '~/stores/timelineOfEverythingStore'
-import { ATLAS_LAYERS } from '~/utils/timelineOfEverything/events'
+import {
+  ATLAS_LAYERS,
+  type AtlasLayerId,
+} from '~/utils/timelineOfEverything/events'
 import { mapCaption } from '~/utils/timelineOfEverything/maps'
 import type { AtlasProjection } from '~/utils/timelineOfEverything/projection'
 
@@ -141,6 +149,9 @@ const store = useTimelineOfEverythingStore()
 const list = computed(() =>
   props.panel === 'saved' ? store.savedEvents : store.found,
 )
+
+const layerIcon = (id: AtlasLayerId) =>
+  ATLAS_LAYERS.find((layer) => layer.id === id)?.icon ?? ''
 
 function open(id: string) {
   store.stop()

@@ -143,6 +143,7 @@ test('every sample event is sourced, dated in order and placed honestly', () => 
     assert.match(event.source.url, /^https:\/\//, event.id)
     assert.ok(ATLAS_LAYERS.some((layer) => layer.id === event.layer))
     if (index) assert.ok(event.moment > ATLAS_EVENTS[index - 1]!.moment)
+    if (event.until) assert.ok(event.until > event.moment, event.id)
     assert.equal(Boolean(event.at), Boolean(mapFor(event.moment)), event.id)
     assert.equal(Boolean(event.scene), !mapFor(event.moment), event.id)
     assert.ok(event.text.length <= 170, `${event.id}: ${event.text.length}`)

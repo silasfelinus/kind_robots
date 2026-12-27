@@ -63,10 +63,7 @@ export async function answerCompanionToolQuestion(
     plan.map(async (read) => {
       // Recheck before each dispatch, not just before creating the plan.
       const current = await freshCaller(auth)
-      if (
-        !current ||
-        (companion === 'sabrina' && !viewerShowsMature(current))
-      )
+      if (!current || (companion === 'sabrina' && !viewerShowsMature(current)))
         return null
       const outcome = await runSerendipityTool(
         read.name,

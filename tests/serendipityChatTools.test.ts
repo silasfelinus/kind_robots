@@ -80,11 +80,10 @@ test('receipts retain honest state and omit upstream text from chat history', ()
 
 test('a bounded plan supports service lists and explicit independent reads', () => {
   const plan = chatToolReadPlan('Sabrina, check Sonarr and Radarr and Plex')
-  assert.deepEqual(plan?.map((read) => read.name), [
-    'sonarr_queue',
-    'radarr_queue',
-    'plex_sessions',
-  ])
+  assert.deepEqual(
+    plan?.map((read) => read.name),
+    ['sonarr_queue', 'radarr_queue', 'plex_sessions'],
+  )
   assert.deepEqual(
     chatToolReadPlan('List PRs in holodeck; list PRs in conductor')?.map(
       (read) => [read.arg, read.text],

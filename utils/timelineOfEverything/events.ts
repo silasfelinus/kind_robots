@@ -159,7 +159,7 @@ export const ATLAS_EVENTS: AtlasEvent[] = [
     place: 'Chicxulub, now in Yucatán, Mexico',
     text: 'An asteroid nearly ten kilometres across came down in a shallow sea. Most species did not survive it. The small, furry and overlooked did fairly well.',
     image: event('chicxulub'),
-    alt: 'Illustration of an asteroid low over a shallow sea',
+    alt: 'Illustration of a vast burning asteroid above a shallow sea',
     at: [-71.1, 25.5],
     source: {
       name: 'US Science Foundation',
@@ -176,7 +176,7 @@ export const ATLAS_EVENTS: AtlasEvent[] = [
     place: 'Jebel Irhoud, Morocco',
     text: 'The oldest known Homo sapiens fossils so far. The face would pass unnoticed on a bus. The braincase was still being worked on.',
     image: event('jebel-irhoud'),
-    alt: 'Illustration of a small group around a fire at a cave mouth',
+    alt: 'Illustration of stone tools beside a small hearth at a cave mouth',
     at: [-8.87, 31.85],
     source: {
       name: 'Nature, via PubMed',
@@ -328,7 +328,7 @@ export const ATLAS_EVENTS: AtlasEvent[] = [
     place: 'Warsaw, Poland',
     text: 'Later known as Marie Curie. She won the Nobel Prize in Physics, then the one in Chemistry, as if to be thorough.',
     image: event('curie'),
-    alt: 'Illustration of a lamplit room with a cradle and glass flasks',
+    alt: 'Illustration of a cradle by a snowy window and a shelf of glass flasks',
     at: [21.01, 52.25],
     source: {
       name: 'The Nobel Prize',

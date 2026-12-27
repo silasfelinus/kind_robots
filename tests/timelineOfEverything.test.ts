@@ -162,12 +162,18 @@ test('every prototype event is sourced, dated in order and placed honestly', () 
   })
 })
 
-test('canonical atlas retains all pilot and deep-time records and remaining drafts', () => {
-  assert.equal(ATLAS_EVENTS.filter((event) => event.record).length, 62)
+test('every atlas event is a record checked against Wikipedia', () => {
+  assert.equal(ATLAS_EVENTS.filter((event) => event.record).length, 64)
   assert.equal(ATLAS_EVENTS.length, 64)
   assert.equal(new Set(ATLAS_EVENTS.map((event) => event.id)).size, 64)
   assert.equal(ATLAS_EVENTS[0]?.id, 'toe-big-bang')
   assert.ok(ATLAS_EVENTS.every((event) => event.reviewLabel))
+  assert.ok(
+    ATLAS_EVENTS.every((event) =>
+      event.moreInfo?.startsWith('https://en.wikipedia.org/wiki/'),
+    ),
+  )
+  assert.ok(ATLAS_EVENTS.every((event) => (event.dispute?.length ?? 0) <= 110))
   assert.ok(
     ATLAS_EVENTS.every(
       (event, index) =>
@@ -185,10 +191,10 @@ test('canonical atlas retains all pilot and deep-time records and remaining draf
   const caral = ATLAS_EVENTS.find((event) => event.id === 'toe-caral')!
   assert.ok(caral.at)
   assert.ok(caral.record?.sources.length)
-  assert.equal(caral.record?.review.needsDecision, true)
+  assert.equal(caral.record?.review.needsDecision, false)
   assert.deepEqual(migrateAtlasBookmarks(['caral', 'toe-caral', 'curie']), [
     'toe-caral',
-    'curie',
+    'toe-marie-curie',
   ])
 })
 

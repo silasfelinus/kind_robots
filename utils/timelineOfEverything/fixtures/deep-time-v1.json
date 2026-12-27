@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "dataset": "timeline-of-everything-deep-time",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "generated": "2026-12-27",
   "status": "private-research",
   "timeScale": "Signed astronomical year; deep time ages use the fixed 1950 BP epoch, rounded to evidence precision.",
@@ -12,10 +12,10 @@
       "categories": ["cosmos"],
       "regions": ["beyond Earth"],
       "time": {
-        "start": -13786618050,
-        "end": -13786618050,
+        "start": -13786620050,
+        "end": -13786620050,
         "precision": "100,000 years",
-        "display": "About 380,000 years after the Big Bang",
+        "display": "about 378,000 years after the Big Bang",
         "confidence": "approximate"
       },
       "place": {
@@ -28,20 +28,23 @@
       "tone": "dry",
       "sources": [
         {
-          "title": "NASA — First Stars: Timeline of the Universe",
-          "url": "https://science.nasa.gov/asset/webb/first-stars-timeline-of-the-universe/",
-          "supports": "Approximate date and factual summary",
-          "kind": "institution"
+          "title": "Recombination (cosmology), Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Recombination_(cosmology)",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1354779919
         }
       ],
-      "moreInfo": "https://science.nasa.gov/asset/webb/first-stars-timeline-of-the-universe/",
+      "moreInfo": "https://en.wikipedia.org/wiki/Recombination_(cosmology)",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Timing relative to the Big Bang; absolute age inherits uncertainty from the pilot cosmology."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Date changed from 380,000 to 378,000 years."
       }
     },
     {
@@ -50,10 +53,10 @@
       "categories": ["cosmos"],
       "regions": ["beyond Earth"],
       "time": {
-        "start": -13686998050,
+        "start": -13486998050,
         "end": -13386998050,
-        "precision": "1 million years",
-        "display": "Perhaps 100–400 million years after the Big Bang",
+        "precision": "100 million years",
+        "display": "from around 300 million years after the Big Bang",
         "confidence": "debated"
       },
       "place": {
@@ -61,26 +64,30 @@
         "label": "Early universe",
         "body": "earth"
       },
-      "summary": "The first stars formed after neutral atoms appeared and before the oldest known galaxies; an onset near 100 million years is an estimate.",
+      "summary": "The first generation of stars formed within a few hundred million years, perhaps from around 300 million.",
       "caption": "Gravity makes the first stars out of mostly hydrogen and helium. The recipe will eventually become more complicated.",
       "tone": "dry",
       "sources": [
         {
-          "title": "NASA — What Were the First Stars Like?",
-          "url": "https://science.nasa.gov/mission/webb/science-overview/science-explainers/what-were-the-first-stars-like/",
-          "supports": "Approximate date and factual summary",
-          "kind": "institution"
+          "title": "Chronology of the universe, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Chronology_of_the_universe",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1391198218
         }
       ],
-      "moreInfo": "https://science.nasa.gov/mission/webb/science-overview/science-explainers/what-were-the-first-stars-like/",
+      "moreInfo": "https://en.wikipedia.org/wiki/Chronology_of_the_universe",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Unobserved onset; interval is illustrative and not an exact first-star date."
-      }
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Dates narrowed from 100 to 400 million years."
+      },
+      "dispute": "The timing is an estimate. Galaxies are already seen at 280 million years, so it may move."
     },
     {
       "id": "toe-earth-accretion",
@@ -88,10 +95,10 @@
       "categories": ["earth formation"],
       "regions": ["global"],
       "time": {
-        "start": -4499998050,
-        "end": -4499998050,
+        "start": -4539998050,
+        "end": -4539998050,
         "precision": "1 million years",
-        "display": "About 4.5 billion years ago",
+        "display": "about 4.54 billion years ago",
         "confidence": "approximate"
       },
       "place": {
@@ -99,25 +106,28 @@
         "label": "Young Solar System",
         "body": "earth"
       },
-      "summary": "Planetary material accreted into Earth during the early Solar System.",
+      "summary": "Earth formed around 4.54 billion years ago, by accretion from the cloud around the young Sun.",
       "caption": "Dust and rock accumulate into a planet. Its later inhabitants will complain about dust.",
       "tone": "dry",
       "sources": [
         {
-          "title": "NASA — Facts About Earth",
-          "url": "https://science.nasa.gov/earth/facts/",
-          "supports": "Earth formation and approximate age",
-          "kind": "institution"
+          "title": "History of Earth, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/History_of_Earth",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1393098918
         }
       ],
-      "moreInfo": "https://science.nasa.gov/earth/facts/",
+      "moreInfo": "https://en.wikipedia.org/wiki/History_of_Earth",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Formation was gradual; no exact instant or coastline."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Date changed from 4.5 to 4.54 billion years."
       }
     },
     {
@@ -144,21 +154,32 @@
       "tone": "dry",
       "sources": [
         {
-          "title": "Natural History Museum — Oldest evidence of life",
-          "url": "https://www.nhm.ac.uk/discover/news/2022/november/oldest-evidence-life-earth-could-help-discover-ancient-life-mars.html",
-          "supports": "Approximate date and factual summary",
-          "kind": "institution"
+          "title": "Earliest known life forms, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Earliest_known_life_forms",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1392440914
+        },
+        {
+          "title": "Dresser Formation, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Dresser_Formation",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1388065309
         }
       ],
-      "moreInfo": "https://www.nhm.ac.uk/discover/news/2022/november/oldest-evidence-life-earth-could-help-discover-ancient-life-mars.html",
+      "moreInfo": "https://en.wikipedia.org/wiki/Earliest_known_life_forms",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Evidence of life, not a date for life's origin; ancient position unmodeled."
-      }
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "agrees",
+        "note": "Dates, place and claims match the article."
+      },
+      "dispute": "Older signs of life are claimed, up to 4.3 billion years, but they are not certain."
     },
     {
       "id": "toe-early-eukaryotes",
@@ -166,37 +187,41 @@
       "categories": ["evolution"],
       "regions": ["global"],
       "time": {
-        "start": -1999998050,
-        "end": -1999998050,
-        "precision": "1 million years",
-        "display": "About 2 billion years ago",
-        "confidence": "approximate"
+        "start": -1799998050,
+        "end": -1599998050,
+        "precision": "100 million years",
+        "display": "about 1.8 to 1.6 billion years ago",
+        "confidence": "debated"
       },
       "place": {
         "kind": "global",
         "label": "Ancient Earth",
         "body": "earth"
       },
-      "summary": "Eukaryotic cells emerged with internal organization, including a nucleus; early fossil chronology remains uncertain.",
+      "summary": "Cells with a nucleus emerged during the Paleoproterozoic. Fossils from the Ruyang Group in China may be the oldest known.",
       "caption": "Some cells develop internal compartments. Life discovers that not everything belongs in one room.",
       "tone": "dry",
       "sources": [
         {
-          "title": "Smithsonian Ocean — The Archean Eon",
-          "url": "https://ocean.si.edu/through-time/ancient-seas/archean-eon-4600-2500-million-years-ago",
-          "supports": "Approximate date and factual summary",
-          "kind": "institution"
+          "title": "Eukaryote, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Eukaryote",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1390202890
         }
       ],
-      "moreInfo": "https://ocean.si.edu/through-time/ancient-seas/archean-eon-4600-2500-million-years-ago",
+      "moreInfo": "https://en.wikipedia.org/wiki/Eukaryote",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Broad approximate milestone, not the exact origin of eukaryotes."
-      }
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Date changed from about 2 billion years."
+      },
+      "dispute": "Older fossils have been claimed, up to 2.2 billion years, and are contested."
     },
     {
       "id": "toe-rodinia-rifting",
@@ -205,9 +230,9 @@
       "regions": ["global"],
       "time": {
         "start": -749998050,
-        "end": -634998050,
+        "end": -632998050,
         "precision": "1 million years",
-        "display": "Late Neoproterozoic, roughly 750–635 million years ago",
+        "display": "about 750 to 633 million years ago",
         "confidence": "approximate"
       },
       "place": {
@@ -220,20 +245,23 @@
       "tone": "dry",
       "sources": [
         {
-          "title": "Earth and Planetary Science Letters — Tonian basins and Sturtian glaciation",
-          "url": "https://www.sciencedirect.com/science/article/pii/S0012821X23004855",
-          "supports": "Approximate date and factual summary",
-          "kind": "peer-reviewed"
+          "title": "Rodinia, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Rodinia",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1392580982
         }
       ],
-      "moreInfo": "https://www.sciencedirect.com/science/article/pii/S0012821X23004855",
+      "moreInfo": "https://en.wikipedia.org/wiki/Rodinia",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Broad interval around the breakup, not a global instantaneous rift; no licensed pre-540 Ma reconstruction here."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "End changed from 635 to 633 million years."
       }
     },
     {
@@ -243,9 +271,9 @@
       "regions": ["global"],
       "time": {
         "start": -716998050,
-        "end": -660998050,
+        "end": -659998050,
         "precision": "1 million years",
-        "display": "About 717–661 million years ago",
+        "display": "about 717 to 660 million years ago",
         "confidence": "approximate"
       },
       "place": {
@@ -258,21 +286,25 @@
       "tone": "dry",
       "sources": [
         {
-          "title": "Geology — Duration of Sturtian Snowball Earth",
-          "url": "https://pubs.geoscienceworld.org/gsa/geology/article/52/4/292/633748/Duration-of-Sturtian-Snowball-Earth-glaciation",
-          "supports": "Approximate date and factual summary",
-          "kind": "peer-reviewed"
+          "title": "Sturtian glaciation, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Sturtian_glaciation",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1385829892
         }
       ],
-      "moreInfo": "https://pubs.geoscienceworld.org/gsa/geology/article/52/4/292/633748/Duration-of-Sturtian-Snowball-Earth-glaciation",
+      "moreInfo": "https://en.wikipedia.org/wiki/Sturtian_glaciation",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Degree of complete ocean ice coverage remains uncertain."
-      }
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "End changed from 661 to 660 million years."
+      },
+      "dispute": "It may have been a Snowball Earth, or several regional ice ages."
     },
     {
       "id": "toe-marinoan",
@@ -296,20 +328,23 @@
       "tone": "dry",
       "sources": [
         {
-          "title": "Earth and Planetary Science Letters — Tonian basins and Sturtian glaciation",
-          "url": "https://www.sciencedirect.com/science/article/pii/S0012821X23004855",
-          "supports": "Approximate date and factual summary",
-          "kind": "peer-reviewed"
+          "title": "Marinoan glaciation, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Marinoan_glaciation",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1373644298
         }
       ],
-      "moreInfo": "https://www.sciencedirect.com/science/article/pii/S0012821X23004855",
+      "moreInfo": "https://en.wikipedia.org/wiki/Marinoan_glaciation",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Approximate termination; no reconstructed ice extent attached."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "agrees",
+        "note": "Dates, place and claims match the article."
       }
     },
     {
@@ -318,10 +353,10 @@
       "categories": ["evolution"],
       "regions": ["global"],
       "time": {
-        "start": -579998050,
-        "end": -540998050,
+        "start": -599998050,
+        "end": -538798050,
         "precision": "1 million years",
-        "display": "From about 580 million years ago",
+        "display": "about 600 to 539 million years ago",
         "confidence": "approximate"
       },
       "place": {
@@ -334,20 +369,23 @@
       "tone": "dry",
       "sources": [
         {
-          "title": "Smithsonian — Early Life on Earth: Animal Origins",
-          "url": "https://naturalhistory.si.edu/education/teaching-resources/life-science/early-life-earth-animal-origins",
-          "supports": "Approximate date and factual summary",
-          "kind": "institution"
+          "title": "Ediacaran biota, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Ediacaran_biota",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1389410587
         }
       ],
-      "moreInfo": "https://naturalhistory.si.edu/education/teaching-resources/life-science/early-life-earth-animal-origins",
+      "moreInfo": "https://en.wikipedia.org/wiki/Ediacaran_biota",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Do not imply all Ediacaran forms are direct ancestors of living animals."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Dates changed from about 580 to 541 million years."
       }
     },
     {
@@ -374,20 +412,23 @@
       "tone": "dry",
       "sources": [
         {
-          "title": "IUGS — Cambrian Chengjiang Fossil Site and Lagerstätte",
-          "url": "https://iugs-geoheritage.org/geoheritage_sites/cambrian-chengjiang-fossil-site-chengjiang-lagerstatte/",
-          "supports": "Approximate date and factual summary",
-          "kind": "institution"
+          "title": "Maotianshan Shales, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Maotianshan_Shales",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1387976668
         }
       ],
-      "moreInfo": "https://iugs-geoheritage.org/geoheritage_sites/cambrian-chengjiang-fossil-site-chengjiang-lagerstatte/",
+      "moreInfo": "https://en.wikipedia.org/wiki/Maotianshan_Shales",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Findspot only; no unverified reconstruction coordinate."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "agrees",
+        "note": "The article's map position falls in the Pacific, so it was not used."
       }
     },
     {
@@ -396,10 +437,10 @@
       "categories": ["evolution"],
       "regions": ["global"],
       "time": {
-        "start": -484998050,
-        "end": -442998050,
+        "start": -469998050,
+        "end": -469998050,
         "precision": "1 million years",
-        "display": "During the Ordovician, about 485–443 million years ago",
+        "display": "about 470 million years ago",
         "confidence": "approximate"
       },
       "place": {
@@ -407,63 +448,69 @@
         "label": "Emerging terrestrial ecosystems",
         "body": "earth"
       },
-      "summary": "Evidence indicates plants began colonizing terrestrial habitats during the Ordovician.",
+      "summary": "The first evidence of land plants comes from the middle of the Ordovician, about 470 million years ago.",
       "caption": "Plants begin moving onto land, making it considerably less brown.",
       "tone": "dry",
       "sources": [
         {
-          "title": "Smithsonian — Ocean Through Time",
-          "url": "https://ocean.si.edu/through-time/ocean-through-time",
-          "supports": "Approximate date and factual summary",
-          "kind": "institution"
+          "title": "Evolutionary history of plants, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Evolutionary_history_of_plants",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1390574631
         }
       ],
-      "moreInfo": "https://ocean.si.edu/through-time/ocean-through-time",
+      "moreInfo": "https://en.wikipedia.org/wiki/Evolutionary_history_of_plants",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Broad interval, not a date for the first individual plant."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Date narrowed from the whole Ordovician."
       }
     },
     {
       "id": "toe-euramerica",
-      "title": "Baltica collides with Laurentia",
+      "title": "An ocean closes and continents collide",
       "categories": ["tectonics"],
       "regions": ["global"],
       "time": {
-        "start": -443998050,
-        "end": -418998050,
+        "start": -489998050,
+        "end": -389998050,
         "precision": "1 million years",
-        "display": "During the Silurian, roughly 444–419 million years ago",
+        "display": "about 490 to 390 million years ago",
         "confidence": "approximate"
       },
       "place": {
         "kind": "global",
-        "label": "Ancient Euramerica",
+        "label": "Laurentia, Baltica and Avalonia",
         "body": "earth"
       },
-      "summary": "Continental collision brought Baltica and Laurentia together as Euramerica, contributing to mountain building.",
-      "caption": "Two continents become one. Their collision leaves a rather mountainous seam.",
+      "summary": "The Iapetus Ocean closed as Laurentia, Baltica and Avalonia collided, raising mountains from Scotland to Scandinavia and Greenland.",
+      "caption": "Three pieces of continent close an ocean and run into each other. Scotland and Scandinavia still have the creases.",
       "tone": "dry",
       "sources": [
         {
-          "title": "Smithsonian — Ocean Through Time",
-          "url": "https://ocean.si.edu/through-time/ocean-through-time",
-          "supports": "Approximate date and factual summary",
-          "kind": "institution"
+          "title": "Caledonian orogeny, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Caledonian_orogeny",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1378430645
         }
       ],
-      "moreInfo": "https://ocean.si.edu/through-time/ocean-through-time",
+      "moreInfo": "https://en.wikipedia.org/wiki/Caledonian_orogeny",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Broad period and schematic reconstruction only."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Dates widened from 444 to 419 million years."
       }
     },
     {
@@ -472,10 +519,10 @@
       "categories": ["extinction"],
       "regions": ["global"],
       "time": {
-        "start": -443998050,
-        "end": -442998050,
+        "start": -444998050,
+        "end": -444998050,
         "precision": "1 million years",
-        "display": "Around 444 million years ago",
+        "display": "about 445 million years ago",
         "confidence": "approximate"
       },
       "place": {
@@ -488,26 +535,23 @@
       "tone": "plain",
       "sources": [
         {
-          "title": "Kansas Geological Survey — Mass Extinctions",
-          "url": "https://geokansas.ku.edu/mass-extinctions",
-          "supports": "Geological interval and mass extinction context",
-          "kind": "institution"
-        },
-        {
-          "title": "National Park Service — Mass Extinctions Through Geologic Time",
-          "url": "https://home.nps.gov/subjects/fossils/mass-extinctions-through-geologic-time.htm",
-          "supports": "Extinction context and chronology",
-          "kind": "institution"
+          "title": "Late Ordovician mass extinction, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Late_Ordovician_mass_extinction",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1389451548
         }
       ],
-      "moreInfo": "https://geokansas.ku.edu/mass-extinctions",
+      "moreInfo": "https://en.wikipedia.org/wiki/Late_Ordovician_mass_extinction",
       "image": {
         "status": "missing",
         "reason": "No independently cleared image attached."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Approximate geological dates, not one observed instant."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Date changed from 444 to 445 million years."
       }
     },
     {
@@ -532,27 +576,25 @@
       "tone": "plain",
       "sources": [
         {
-          "title": "Kansas Geological Survey — Mass Extinctions",
-          "url": "https://geokansas.ku.edu/mass-extinctions",
-          "supports": "Geological interval and mass extinction context",
-          "kind": "institution"
-        },
-        {
-          "title": "National Park Service — Mass Extinctions Through Geologic Time",
-          "url": "https://home.nps.gov/subjects/fossils/mass-extinctions-through-geologic-time.htm",
-          "supports": "Extinction context and chronology",
-          "kind": "institution"
+          "title": "Late Devonian mass extinction, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Late_Devonian_mass_extinction",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1392667243
         }
       ],
-      "moreInfo": "https://geokansas.ku.edu/mass-extinctions",
+      "moreInfo": "https://en.wikipedia.org/wiki/Late_Devonian_mass_extinction",
       "image": {
         "status": "missing",
         "reason": "No independently cleared image attached."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Approximate geological dates, not one observed instant."
-      }
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "agrees",
+        "note": "Dates, place and claims match the article."
+      },
+      "dispute": "How long it lasted is uncertain, with estimates from 500,000 to 25 million years."
     },
     {
       "id": "toe-pangaea",
@@ -560,10 +602,10 @@
       "categories": ["tectonics"],
       "regions": ["global"],
       "time": {
-        "start": -299998050,
-        "end": -299998050,
+        "start": -334998050,
+        "end": -334998050,
         "precision": "1 million years",
-        "display": "About 300 million years ago",
+        "display": "about 335 million years ago",
         "confidence": "approximate"
       },
       "place": {
@@ -571,25 +613,28 @@
         "label": "Pangaea",
         "body": "earth"
       },
-      "summary": "By around 300 million years ago the landmasses had assembled into Pangaea.",
+      "summary": "Gondwana, Euramerica and Siberia joined to form Pangaea about 335 million years ago.",
       "caption": "Nearly all the continental land is joined. Ocean travel is about to have fewer useful destinations.",
       "tone": "dry",
       "sources": [
         {
-          "title": "USGS — What was Pangea?",
-          "url": "https://www.usgs.gov/faqs/what-was-pangea",
-          "supports": "Approximate date and factual summary",
-          "kind": "institution"
+          "title": "Pangaea, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Pangaea",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1393573841
         }
       ],
-      "moreInfo": "https://www.usgs.gov/faqs/what-was-pangea",
+      "moreInfo": "https://en.wikipedia.org/wiki/Pangaea",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Approximate assembly milestone; model snapshot, not exact shore."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Date changed from 300 to 335 million years."
       }
     },
     {
@@ -598,10 +643,10 @@
       "categories": ["evolution"],
       "regions": ["South America"],
       "time": {
-        "start": -229998050,
-        "end": -229998050,
+        "start": -233228050,
+        "end": -231398050,
         "precision": "1 million years",
-        "display": "About 230 million years ago",
+        "display": "about 233 to 231 million years ago",
         "confidence": "approximate"
       },
       "place": {
@@ -611,26 +656,37 @@
         "needsPlateReconstruction": true,
         "meaning": "Modern evidence locality or broad region; no reconstructed point supplied."
       },
-      "summary": "Early dinosaurs diversified in the Late Triassic; older candidate fossils leave their exact origin uncertain.",
+      "summary": "Early dinosaurs are known from Brazil and Argentina, about 233 to 231 million years ago. The group may have appeared by 243 million.",
       "caption": "The dinosaurs begin as modest members of a crowded ecosystem, well before becoming the main exhibition.",
       "tone": "dry",
       "sources": [
         {
-          "title": "Natural History Museum — Where did dinosaurs come from?",
-          "url": "https://www.nhm.ac.uk/discover/where-did-dinosaurs-come-from.html",
-          "supports": "Approximate date and factual summary",
-          "kind": "institution"
+          "title": "Dinosaur, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Dinosaur",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1393581379
+        },
+        {
+          "title": "Nyasasaurus, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Nyasasaurus",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1375019539
         }
       ],
-      "moreInfo": "https://www.nhm.ac.uk/discover/where-did-dinosaurs-come-from.html",
+      "moreInfo": "https://en.wikipedia.org/wiki/Dinosaur",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Approximate first fossil interval; not a single ancestral species."
-      }
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Date changed from about 230 million years."
+      },
+      "dispute": "A fossil from Tanzania may be about 12 million years older. Its age is disputed."
     },
     {
       "id": "toe-brasilodon",
@@ -638,10 +694,10 @@
       "categories": ["evolution"],
       "regions": ["South America"],
       "time": {
-        "start": -224998050,
-        "end": -224998050,
+        "start": -225418050,
+        "end": -225418050,
         "precision": "1 million years",
-        "display": "About 225 million years ago",
+        "display": "about 225 million years ago",
         "confidence": "approximate"
       },
       "place": {
@@ -656,21 +712,25 @@
       "tone": "dry",
       "sources": [
         {
-          "title": "Natural History Museum — Mammalian-like teeth in Brazil",
-          "url": "https://www.nhm.ac.uk/discover/news/2022/september/the-oldest-known-animal-with-mammalian-like-teeth-unearthed.html",
-          "supports": "Approximate date and factual summary",
-          "kind": "institution"
+          "title": "Brasilodon, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Brasilodon",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1378593105
         }
       ],
-      "moreInfo": "https://www.nhm.ac.uk/discover/news/2022/september/the-oldest-known-animal-with-mammalian-like-teeth-unearthed.html",
+      "moreInfo": "https://en.wikipedia.org/wiki/Brasilodon",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Do not label it universally accepted as the first true mammal."
-      }
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "agrees",
+        "note": "Dates, place and claims match the article."
+      },
+      "dispute": "An earlier study found that its teeth were replaced more than once."
     },
     {
       "id": "toe-pangaea-rifting",
@@ -678,10 +738,10 @@
       "categories": ["tectonics"],
       "regions": ["global"],
       "time": {
-        "start": -224998050,
-        "end": -199998050,
+        "start": -174998050,
+        "end": -174998050,
         "precision": "1 million years",
-        "display": "About 225–200 million years ago",
+        "display": "about 175 million years ago",
         "confidence": "approximate"
       },
       "place": {
@@ -694,20 +754,23 @@
       "tone": "dry",
       "sources": [
         {
-          "title": "USGS — This Dynamic Earth",
-          "url": "https://pubs.usgs.gov/gip/dynamic/historical.html",
-          "supports": "Approximate date and factual summary",
-          "kind": "institution"
+          "title": "Pangaea, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Pangaea",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1393573841
         }
       ],
-      "moreInfo": "https://pubs.usgs.gov/gip/dynamic/historical.html",
+      "moreInfo": "https://en.wikipedia.org/wiki/Pangaea",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Broad start interval, no claim of smooth interpolation between model samples."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Date changed from 225 to 200 million years."
       }
     },
     {
@@ -716,10 +779,10 @@
       "categories": ["extinction"],
       "regions": ["global"],
       "time": {
-        "start": -200998050,
-        "end": -200998050,
+        "start": -201398050,
+        "end": -201398050,
         "precision": "1 million years",
-        "display": "Around 201 million years ago",
+        "display": "about 201.4 million years ago",
         "confidence": "approximate"
       },
       "place": {
@@ -732,26 +795,23 @@
       "tone": "plain",
       "sources": [
         {
-          "title": "Kansas Geological Survey — Mass Extinctions",
-          "url": "https://geokansas.ku.edu/mass-extinctions",
-          "supports": "Geological interval and mass extinction context",
-          "kind": "institution"
-        },
-        {
-          "title": "National Park Service — Mass Extinctions Through Geologic Time",
-          "url": "https://home.nps.gov/subjects/fossils/mass-extinctions-through-geologic-time.htm",
-          "supports": "Extinction context and chronology",
-          "kind": "institution"
+          "title": "Triassic–Jurassic extinction, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Triassic%E2%80%93Jurassic_extinction",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1392495266
         }
       ],
-      "moreInfo": "https://geokansas.ku.edu/mass-extinctions",
+      "moreInfo": "https://en.wikipedia.org/wiki/Triassic%E2%80%93Jurassic_extinction",
       "image": {
         "status": "missing",
         "reason": "No independently cleared image attached."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Approximate geological dates, not one observed instant."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "agrees",
+        "note": "Dates, place and claims match the article."
       }
     },
     {
@@ -760,10 +820,10 @@
       "categories": ["evolution"],
       "regions": ["Europe"],
       "time": {
-        "start": -148998050,
-        "end": -144998050,
+        "start": -149998050,
+        "end": -149998050,
         "precision": "1 million years",
-        "display": "About 149–145 million years ago",
+        "display": "about 150 million years ago",
         "confidence": "approximate"
       },
       "place": {
@@ -778,58 +838,65 @@
       "tone": "dry",
       "sources": [
         {
-          "title": "Natural History Museum — Archaeopteryx",
-          "url": "https://www.nhm.ac.uk/discover/dino-directory/archaeopteryx",
-          "supports": "Approximate date and factual summary",
-          "kind": "institution"
+          "title": "Archaeopteryx, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Archaeopteryx",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1391665370
         }
       ],
-      "moreInfo": "https://www.nhm.ac.uk/discover/dino-directory/archaeopteryx",
+      "moreInfo": "https://en.wikipedia.org/wiki/Archaeopteryx",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Evidence of a branch, not necessarily the direct ancestor of living birds."
-      }
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Date changed from 149 to 145 million years."
+      },
+      "dispute": "Older bird-like fossils have since been found, so it may not be the oldest known bird."
     },
     {
       "id": "toe-early-flowers",
       "title": "Early flowering plants leave fossils",
       "categories": ["evolution"],
-      "regions": ["global"],
+      "regions": ["East Asia"],
       "time": {
         "start": -124998050,
-        "end": -114998050,
+        "end": -124998050,
         "precision": "1 million years",
-        "display": "Early Cretaceous, roughly 125–115 million years ago",
+        "display": "about 125 million years ago",
         "confidence": "approximate"
       },
       "place": {
-        "kind": "global",
-        "label": "Cretaceous terrestrial habitats",
+        "kind": "region",
+        "label": "Yixian Formation, north-east China (modern findspot)",
         "body": "earth"
       },
-      "summary": "Fossils document early angiosperms in China and North America; the true origin may be older.",
+      "summary": "Archaefructus, from north-east China, is one of the earliest known flowering plants.",
       "caption": "Flowers appear in the fossil record. The planet is quietly inventing an enormous future industry in pollination.",
       "tone": "dry",
       "sources": [
         {
-          "title": "Smithsonian Magazine — Oldest known flowers",
-          "url": "https://www.smithsonianmag.com/science-nature/oldest-known-flowers-world-180956962/",
-          "supports": "Approximate date and factual summary",
-          "kind": "reference"
+          "title": "Archaefructus, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Archaefructus",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1369352723
         }
       ],
-      "moreInfo": "https://www.smithsonianmag.com/science-nature/oldest-known-flowers-world-180956962/",
+      "moreInfo": "https://en.wikipedia.org/wiki/Archaefructus",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Examples of early fossils, not earliest flower proven."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Date narrowed from 125 to 115 million years."
       }
     },
     {
@@ -839,9 +906,9 @@
       "regions": ["global"],
       "time": {
         "start": -55998050,
-        "end": -55848050,
+        "end": -55798050,
         "precision": "100,000 years",
-        "display": "About 56 million years ago, lasting roughly 150,000 years",
+        "display": "about 56 million years ago, for about 200,000 years",
         "confidence": "approximate"
       },
       "place": {
@@ -854,20 +921,23 @@
       "tone": "dry",
       "sources": [
         {
-          "title": "Smithsonian — Fossil Atmospheres",
-          "url": "https://www.si.edu/volunteer/participatory-science/fossil-atmospheres",
-          "supports": "Approximate date and factual summary",
-          "kind": "institution"
+          "title": "Paleocene–Eocene thermal maximum, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Paleocene%E2%80%93Eocene_thermal_maximum",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1388805834
         }
       ],
-      "moreInfo": "https://www.si.edu/volunteer/participatory-science/fossil-atmospheres",
+      "moreInfo": "https://en.wikipedia.org/wiki/Paleocene%E2%80%93Eocene_thermal_maximum",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Approximate duration; magnitude varies with reconstruction."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Length changed from 150,000 to 200,000 years."
       }
     },
     {
@@ -876,38 +946,41 @@
       "categories": ["evolution"],
       "regions": ["Asia"],
       "time": {
-        "start": -49998050,
-        "end": -39998050,
+        "start": -55998050,
+        "end": -33998050,
         "precision": "100,000 years",
-        "display": "Roughly 50–40 million years ago",
+        "display": "from about 56 million years ago",
         "confidence": "approximate"
       },
       "place": {
         "kind": "region",
-        "label": "Early whale fossil record",
+        "label": "What is now Pakistan",
         "body": "earth",
         "needsPlateReconstruction": true,
         "meaning": "Modern evidence locality or broad region; no reconstructed point supplied."
       },
-      "summary": "Early cetaceans with terrestrial traits diversified into increasingly aquatic lineages during the Eocene.",
-      "caption": "Some mammals take to the water. Their descendants will need to come up for air for the rest of evolutionary history.",
+      "summary": "Whales began moving from land to water about 56 million years ago, in what is now Pakistan. Hippos are their closest living relatives.",
+      "caption": "Some hoofed mammals take to the water and stay. Their closest living relatives are hippos, who chose a compromise.",
       "tone": "dry",
       "sources": [
         {
-          "title": "Smithsonian Ocean — Whales and Dolphins",
-          "url": "https://ocean.si.edu/ocean-life/marine-mammals/whales",
-          "supports": "Approximate date and factual summary",
-          "kind": "institution"
+          "title": "Evolution of cetaceans, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Evolution_of_cetaceans",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1387910903
         }
       ],
-      "moreInfo": "https://ocean.si.edu/ocean-life/marine-mammals/whales",
+      "moreInfo": "https://en.wikipedia.org/wiki/Evolution_of_cetaceans",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Branching transition, not one animal turning directly into a modern whale."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Dates changed from 50 to 40 million years."
       }
     },
     {
@@ -930,24 +1003,27 @@
         "meaning": "Modern evidence locality or broad region; no reconstructed point supplied."
       },
       "summary": "Permanent Antarctic glaciation began around 34 Ma, initially concentrated in East Antarctica.",
-      "caption": "Antarctica starts accumulating enduring ice. West Antarctica takes several million more years to join in.",
+      "caption": "Antarctica starts building an ice sheet, and it is still there. Parts of it are now over four kilometres thick.",
       "tone": "dry",
       "sources": [
         {
-          "title": "British Antarctic Survey — Dawn of the Antarctic ice sheets",
-          "url": "https://www.bas.ac.uk/news/the-dawn-of-the-antarctic-ice-sheets/",
-          "supports": "Approximate date and factual summary",
-          "kind": "institution"
+          "title": "East Antarctic Ice Sheet, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/East_Antarctic_Ice_Sheet",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1385822732
         }
       ],
-      "moreInfo": "https://www.bas.ac.uk/news/the-dawn-of-the-antarctic-ice-sheets/",
+      "moreInfo": "https://en.wikipedia.org/wiki/East_Antarctic_Ice_Sheet",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Regional timing differs; the current map layer does not reconstruct ice extent."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "agrees",
+        "note": "Dates, place and claims match the article."
       }
     },
     {
@@ -957,9 +1033,9 @@
       "regions": ["Africa"],
       "time": {
         "start": -6998050,
-        "end": -5998050,
+        "end": -6998050,
         "precision": "100,000 years",
-        "display": "About 7–6 million years ago",
+        "display": "about 7 million years ago",
         "confidence": "debated"
       },
       "place": {
@@ -974,21 +1050,25 @@
       "tone": "dry",
       "sources": [
         {
-          "title": "Smithsonian Human Origins — Sahelanthropus tchadensis",
-          "url": "https://humanorigins.si.edu/evidence/human-fossils/species/sahelanthropus-tchadensis",
-          "supports": "Approximate date and factual summary",
-          "kind": "institution"
+          "title": "Sahelanthropus, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Sahelanthropus",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1392376821
         }
       ],
-      "moreInfo": "https://humanorigins.si.edu/evidence/human-fossils/species/sahelanthropus-tchadensis",
+      "moreInfo": "https://en.wikipedia.org/wiki/Sahelanthropus",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Classification and locomotion remain debated; not a confirmed direct ancestor."
-      }
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Date changed from 7 to 6 million years."
+      },
+      "dispute": "It may be an early human relative, or closer to gorillas. Whether it walked upright is also argued."
     },
     {
       "id": "toe-afarensis",
@@ -996,10 +1076,10 @@
       "categories": ["human evolution"],
       "regions": ["Africa"],
       "time": {
-        "start": -3848050,
-        "end": -2948050,
+        "start": -3898050,
+        "end": -2898050,
         "precision": "100,000 years",
-        "display": "About 3.85–2.95 million years ago",
+        "display": "about 3.9 to 2.9 million years ago",
         "confidence": "approximate"
       },
       "place": {
@@ -1014,20 +1094,23 @@
       "tone": "dry",
       "sources": [
         {
-          "title": "Smithsonian Human Origins — Australopithecus afarensis",
-          "url": "https://humanorigins.si.edu/evidence/human-fossils/species/australopithecus-afarensis",
-          "supports": "Approximate date and factual summary",
-          "kind": "institution"
+          "title": "Australopithecus afarensis, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Australopithecus_afarensis",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1385819967
         }
       ],
-      "moreInfo": "https://humanorigins.si.edu/evidence/human-fossils/species/australopithecus-afarensis",
+      "moreInfo": "https://en.wikipedia.org/wiki/Australopithecus_afarensis",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Known fossil occurrence range, not exact appearance or extinction."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Dates changed from 3.85 to 2.95 million years."
       }
     },
     {
@@ -1036,10 +1119,10 @@
       "categories": ["tectonics"],
       "regions": ["Americas"],
       "time": {
-        "start": -2798050,
-        "end": -2798050,
+        "start": -2998050,
+        "end": -2998050,
         "precision": "100,000 years",
-        "display": "About 2.8 million years ago",
+        "display": "about 3 million years ago",
         "confidence": "approximate"
       },
       "place": {
@@ -1049,26 +1132,30 @@
         "needsPlateReconstruction": true,
         "meaning": "Modern evidence locality or broad region; no reconstructed point supplied."
       },
-      "summary": "Geological and biological evidence supports the final formation of the land bridge around 2.8 Ma after gradual emergence.",
+      "summary": "The land bridge between the Americas is thought to have formed around 3 million years ago, separating the Atlantic from the Pacific.",
       "caption": "The Americas acquire a land connection while the oceans lose one. This is a very consequential exchange.",
       "tone": "dry",
       "sources": [
         {
-          "title": "USGS — Formation of the Isthmus of Panama",
-          "url": "https://www.usgs.gov/publications/formation-isthmus-panama",
-          "supports": "Approximate date and factual summary",
-          "kind": "institution"
+          "title": "Isthmus of Panama, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Isthmus_of_Panama",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1385825120
         }
       ],
-      "moreInfo": "https://www.usgs.gov/publications/formation-isthmus-panama",
+      "moreInfo": "https://en.wikipedia.org/wiki/Isthmus_of_Panama",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Date is final closure estimate; earlier land emergence debated."
-      }
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Date changed from 2.8 to about 3 million years."
+      },
+      "dispute": "Some recent studies say the land bridge is older, perhaps 4 million years."
     },
     {
       "id": "toe-erectus-range",
@@ -1076,10 +1163,10 @@
       "categories": ["human evolution"],
       "regions": ["Africa", "Asia"],
       "time": {
-        "start": -1888050,
-        "end": -108050,
+        "start": -1998050,
+        "end": -106050,
         "precision": "100,000 years",
-        "display": "About 1.89 million–110,000 years ago",
+        "display": "about 2 million to 108,000 years ago",
         "confidence": "approximate"
       },
       "place": {
@@ -1094,20 +1181,30 @@
       "tone": "dry",
       "sources": [
         {
-          "title": "Smithsonian Human Origins — Homo erectus",
-          "url": "https://humanorigins.si.edu/evidence/human-fossils/species/homo-erectus",
-          "supports": "Approximate date and factual summary",
-          "kind": "institution"
+          "title": "Homo erectus, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Homo_erectus",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1393601640
+        },
+        {
+          "title": "Solo Man, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Solo_Man",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1387653361
         }
       ],
-      "moreInfo": "https://humanorigins.si.edu/evidence/human-fossils/species/homo-erectus",
+      "moreInfo": "https://en.wikipedia.org/wiki/Homo_erectus",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Fossil range, not exact biological origin/end; include Asia as a region."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Start changed from 1.89 to about 2 million years."
       }
     },
     {
@@ -1134,20 +1231,23 @@
       "tone": "dry",
       "sources": [
         {
-          "title": "Smithsonian Human Origins — Extinction of Homo erectus",
-          "url": "https://humanorigins.si.edu/research/whats-hot-human-origins/extinction-homo-erectus",
-          "supports": "Approximate date and factual summary",
-          "kind": "institution"
+          "title": "Solo Man, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Solo_Man",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1387653361
         }
       ],
-      "moreInfo": "https://humanorigins.si.edu/research/whats-hot-human-origins/extinction-homo-erectus",
+      "moreInfo": "https://en.wikipedia.org/wiki/Solo_Man",
       "image": {
         "status": "missing",
         "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
       },
       "review": {
-        "needsDecision": true,
-        "note": "Last known evidence is not a precisely dated extinction."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "agrees",
+        "note": "Dates, place and claims match the article."
       }
     }
   ]

@@ -8,8 +8,14 @@
       <p class="atlas-card-when">{{ event.when }}</p>
       <h2>{{ event.title }}</h2>
       <p class="atlas-card-text">{{ event.text }}</p>
-      <p v-if="event.reviewLabel" class="atlas-card-review">
-        {{ event.reviewLabel }}
+      <p
+        v-if="event.dispute || event.reviewLabel"
+        class="atlas-card-review"
+        :title="event.dispute"
+      >
+        {{
+          event.dispute ? `Not settled: ${event.dispute}` : event.reviewLabel
+        }}
       </p>
       <p class="atlas-card-place">
         <span class="is-where">{{ event.place }}</span>
@@ -198,6 +204,13 @@ h2 {
   .atlas-card-text {
     font-size: 0.8125rem;
     line-height: 1.4;
+  }
+  .atlas-card-review {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
   .atlas-card-place {
     font-size: 0.75rem;

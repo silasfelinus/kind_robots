@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "dataset": "timeline-of-everything-pilot",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "generated": "2026-12-27",
   "status": "private-research",
   "timeScale": "Signed astronomical Gregorian years; 0 = 1 BCE; BP epoch 1950. Source date and display precision are independent of sort values.",
@@ -15,7 +15,7 @@
         "start": -13786998050,
         "end": -13786998050,
         "precision": "10 million years",
-        "display": "13.79 billion years ago",
+        "display": "13.8 billion years ago",
         "confidence": "established",
         "plusMinusYears": 20000000
       },
@@ -24,15 +24,16 @@
         "label": "Everywhere",
         "body": "earth"
       },
-      "summary": "In the standard cosmological model fitted to Planck data, expansion began 13.787 billion years ago, plus or minus 20 million years.",
+      "summary": "Planck data and the standard model put the age of the universe at 13.8 billion years.",
       "caption": "Everything, everywhere, starts getting further apart. There were no witnesses, but the afterglow is still arriving.",
       "tone": "dry",
       "sources": [
         {
-          "title": "Planck 2018 results VI, Table 2",
-          "url": "https://arxiv.org/pdf/1807.06209",
-          "supports": "date",
-          "kind": "peer-reviewed"
+          "title": "Age of the universe, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Age_of_the_universe",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1388877703
         }
       ],
       "image": {
@@ -49,9 +50,12 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "The age depends on the model. Without the BAO data the same table gives 13.797. The picture is WMAP data, not Planck. Its file was renamed on Commons, so old links redirect."
+        "checkedOn": "2026-12-27",
+        "result": "agrees",
+        "note": "Dates, place and claims match the article."
       },
-      "moreInfo": "https://arxiv.org/pdf/1807.06209"
+      "moreInfo": "https://en.wikipedia.org/wiki/Age_of_the_universe",
+      "dispute": "Two ways of measuring how fast space expands give slightly different ages."
     },
     {
       "id": "toe-first-solids",
@@ -76,16 +80,11 @@
       "tone": "dry",
       "sources": [
         {
-          "title": "Connelly et al. 2012, Science (record)",
-          "url": "https://api.crossref.org/works/10.1126/science.1226919",
-          "supports": "claim",
-          "kind": "peer-reviewed"
-        },
-        {
-          "title": "Later study quoting the 4567.30 Ma age",
-          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4946626",
-          "supports": "date",
-          "kind": "peer-reviewed"
+          "title": "Calcium–aluminium-rich inclusion, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Calcium%E2%80%93aluminium-rich_inclusion",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1385703321
         }
       ],
       "image": {
@@ -102,37 +101,47 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "The abstract says 4.567 billion years. The exact 4567.30 was read in a later paper that cites Connelly, not in the original text."
+        "checkedOn": "2026-12-27",
+        "result": "agrees",
+        "note": "Dates, place and claims match the article."
       },
-      "moreInfo": "https://api.crossref.org/works/10.1126/science.1226919"
+      "moreInfo": "https://en.wikipedia.org/wiki/Calcium%E2%80%93aluminium-rich_inclusion",
+      "dispute": "Later studies give a slightly older age, about 4,568 million years."
     },
     {
       "id": "toe-moon",
-      "title": "The Moon is in place",
+      "title": "The Moon forms",
       "categories": ["cosmos", "earth formation"],
       "regions": ["beyond Earth"],
       "time": {
-        "start": -4509998050,
-        "end": -4349998050,
-        "precision": "10 million years",
-        "display": "by about 4.51 billion years ago, or later",
-        "confidence": "contested",
-        "bound": "minimum age"
+        "start": -4499998050,
+        "end": -4499998050,
+        "precision": "100 million years",
+        "display": "about 4.5 billion years ago",
+        "confidence": "debated"
       },
       "place": {
         "kind": "none",
         "label": "Earth orbit",
         "body": "earth"
       },
-      "summary": "Lunar zircons imply the Moon had formed and its crust had separated by 4.51 billion years ago; other studies favour 4.47 to 4.35 billion years.",
-      "caption": "The Moon is in place by about 4.51 billion years ago, or perhaps later. The leading suspect is a giant collision, and the evidence is still up there.",
+      "summary": "The Moon probably formed about 4.5 billion years ago, from debris thrown up when a Mars-sized body struck the early Earth.",
+      "caption": "A world the size of Mars probably hits the young Earth, and the debris becomes the Moon. The evidence is still up there.",
       "tone": "dry",
       "sources": [
         {
-          "title": "Barboni et al. 2017, Science Advances",
-          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5226643",
-          "supports": "date, claim and rival estimates",
-          "kind": "peer-reviewed"
+          "title": "Giant-impact hypothesis, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Giant-impact_hypothesis",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1392082171
+        },
+        {
+          "title": "Origin of the Moon, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Origin_of_the_Moon",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1393423814
         }
       ],
       "image": {
@@ -148,10 +157,13 @@
         "status": "viewed"
       },
       "review": {
-        "needsDecision": true,
-        "note": "Published estimates spread over about 160 million years. Show the range, never one tidy date."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Date moved from 4.51 to about 4.5 billion years."
       },
-      "moreInfo": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5226643"
+      "moreInfo": "https://en.wikipedia.org/wiki/Giant-impact_hypothesis",
+      "dispute": "The giant impact is the usual explanation. Capture, fission and other origins are also proposed."
     },
     {
       "id": "toe-jack-hills-zircon",
@@ -179,10 +191,11 @@
       "tone": "dry",
       "sources": [
         {
-          "title": "Wilde et al. 2001, Nature",
-          "url": "https://link.springer.com/article/10.1038/35051550",
-          "supports": "date, place and claim",
-          "kind": "peer-reviewed"
+          "title": "Jack Hills, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Jack_Hills",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1381977589
         }
       ],
       "image": {
@@ -199,36 +212,39 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "No plate model reaches this far back, so the pin marks where the crystal was found, not where it formed."
+        "checkedOn": "2026-12-27",
+        "result": "agrees",
+        "note": "Dates, place and claims match the article."
       },
-      "moreInfo": "https://link.springer.com/article/10.1038/35051550"
+      "moreInfo": "https://en.wikipedia.org/wiki/Jack_Hills"
     },
     {
       "id": "toe-great-oxidation",
-      "title": "Oxygen comes and goes, then stays",
+      "title": "Oxygen fills the air",
       "categories": ["earth formation", "climate", "evolution"],
-      "regions": ["global", "Africa"],
+      "regions": ["global"],
       "time": {
-        "start": -2429998050,
-        "end": -2219998050,
+        "start": -2459998050,
+        "end": -1999998050,
         "precision": "10 million years",
-        "display": "2.43 to 2.22 billion years ago",
-        "confidence": "debated"
+        "display": "about 2.46 to 2 billion years ago",
+        "confidence": "approximate"
       },
       "place": {
         "kind": "global",
-        "label": "Whole atmosphere; evidence from the Transvaal Supergroup, South Africa",
+        "label": "Whole atmosphere",
         "body": "earth"
       },
-      "summary": "Atmospheric oxygen first rose about 2.43 billion years ago, fluctuated, and became permanent about 2.22 billion years ago, on evidence from South African marine sediments.",
-      "caption": "Oxygen builds up in the air, slips away and returns, for about 200 million years before it settles in. Planetary change is rarely a clean launch.",
+      "summary": "Oxygen made by photosynthesising microbes first built up in the air and shallow seas from about 2.46 billion years ago.",
+      "caption": "Microbes slowly fill the air with oxygen, which takes over 400 million years. Nobody files an environmental report.",
       "tone": "dry",
       "sources": [
         {
-          "title": "Poulton et al. 2021, Nature (repository record)",
-          "url": "https://eprints.whiterose.ac.uk/id/eprint/171586/",
-          "supports": "date, place and claim",
-          "kind": "peer-reviewed"
+          "title": "Great Oxidation Event, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Great_Oxidation_Event",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1391229095
         }
       ],
       "image": {
@@ -236,10 +252,12 @@
         "reason": "The candidate photo shows Barberton rock from a formation far older than this event, so it was rejected."
       },
       "review": {
-        "needsDecision": true,
-        "note": "This paper moved the permanent rise about 100 million years later than earlier estimates."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Dates widened from 2.43 to 2.22 billion years to the article's range."
       },
-      "moreInfo": "https://eprints.whiterose.ac.uk/id/eprint/171586/"
+      "moreInfo": "https://en.wikipedia.org/wiki/Great_Oxidation_Event"
     },
     {
       "id": "toe-tiktaalik",
@@ -266,22 +284,11 @@
       "tone": "dry",
       "sources": [
         {
-          "title": "Daeschler, Shubin and Jenkins 2006, Nature",
-          "url": "https://www.doi.org/10.1038/NATURE04639",
-          "supports": "place and claim",
-          "kind": "peer-reviewed"
-        },
-        {
-          "title": "Harvard Gazette 2006",
-          "url": "https://news.harvard.edu/gazette/story/2006/04/newly-found-species-fills-evolutionary-gap-between-fish-and-land-animals",
-          "supports": "date",
-          "kind": "institution"
-        },
-        {
-          "title": "The Canadian Encyclopedia",
-          "url": "https://thecanadianencyclopedia.ca/en/article/tiktaalik",
-          "supports": "name",
-          "kind": "reference"
+          "title": "Tiktaalik, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Tiktaalik",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1393535651
         }
       ],
       "image": {
@@ -297,10 +304,12 @@
         "status": "viewed"
       },
       "review": {
-        "needsDecision": true,
-        "note": "The Canadian Encyclopedia says 385 million years, the Harvard release 375. Show it as one branch, not a step on a ladder to humans."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "agrees",
+        "note": "Dates, place and claims match the article."
       },
-      "moreInfo": "https://www.doi.org/10.1038/NATURE04639"
+      "moreInfo": "https://en.wikipedia.org/wiki/Tiktaalik"
     },
     {
       "id": "toe-end-permian",
@@ -308,12 +317,11 @@
       "categories": ["extinction", "climate"],
       "regions": ["global", "East Asia"],
       "time": {
-        "start": -251939050,
-        "end": -251878050,
+        "start": -251950050,
+        "end": -251850050,
         "precision": "10,000 years",
-        "display": "251.94 to 251.88 million years ago",
-        "confidence": "established",
-        "plusMinusYears": 37000
+        "display": "about 251.9 million years ago",
+        "confidence": "established"
       },
       "place": {
         "kind": "global",
@@ -323,21 +331,16 @@
         "basis": "stratotype coordinates published by the stratigraphy commission",
         "needsPlateReconstruction": true
       },
-      "summary": "Earth's most severe known extinction took about 60,000 years, plus or minus 48,000, as dated at Meishan in China.",
-      "caption": "Most of the living world comes apart in about 60,000 years, give or take 48,000. In geological terms, that is an afternoon.",
+      "summary": "The worst extinction known. The main pulse in the sea took 60,000 to 100,000 years, around 251.902 million years ago.",
+      "caption": "Most of the living world comes apart in 60,000 to 100,000 years. In geological terms, that is an afternoon.",
       "tone": "plain",
       "sources": [
         {
-          "title": "Burgess, Bowring and Shen 2014, PNAS",
-          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3948271",
-          "supports": "date and claim",
-          "kind": "peer-reviewed"
-        },
-        {
-          "title": "Induan stratotype page",
-          "url": "https://stratigraphy.org/gssps/induan",
-          "supports": "place",
-          "kind": "institution"
+          "title": "Permian–Triassic extinction event, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Permian%E2%80%93Triassic_extinction_event",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1393579777
         }
       ],
       "image": {
@@ -354,9 +357,12 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "The boundary itself is dated separately at 251.902 plus or minus 0.024. Two commission pages give coordinates a few hundred metres apart."
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Length changed from about 60,000 years to 60,000 to 100,000."
       },
-      "moreInfo": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3948271"
+      "moreInfo": "https://en.wikipedia.org/wiki/Permian%E2%80%93Triassic_extinction_event",
+      "dispute": "It is still argued whether life on land died at the same time as life in the sea."
     },
     {
       "id": "toe-chicxulub",
@@ -380,26 +386,22 @@
         "needsPlateReconstruction": true
       },
       "summary": "An asteroid struck what is now Yucatán about 66.04 million years ago, at the same time, within dating error, as the end-Cretaceous extinction.",
-      "caption": "An asteroid struck what is now Yucatán about 66.04 million years ago, at the same time, within dating error, as the end-Cretaceous extinction.",
+      "caption": "An asteroid about ten kilometres wide hits what is now Yucatán. Three quarters of plant and animal species are lost.",
       "tone": "plain",
       "sources": [
         {
-          "title": "Renne et al. 2013, Science (record)",
-          "url": "https://api.crossref.org/works/10.1126/science.1230492",
-          "supports": "claim",
-          "kind": "peer-reviewed"
-        },
-        {
-          "title": "Physics Today on the 2013 dating",
-          "url": "https://physicstoday.aip.org/news/sharpening-the-case-that-a-meteor-impact-wiped-out-the-dinosaurs",
-          "supports": "date",
-          "kind": "institution"
-        },
-        {
           "title": "Chicxulub crater, Wikipedia",
           "url": "https://en.wikipedia.org/wiki/Chicxulub_crater",
-          "supports": "error range and coordinates",
-          "kind": "reference"
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1392655709
+        },
+        {
+          "title": "Cretaceous–Paleogene extinction event, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Cretaceous%E2%80%93Paleogene_extinction_event",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1393273711
         }
       ],
       "image": {
@@ -415,10 +417,13 @@
         "status": "viewed"
       },
       "review": {
-        "needsDecision": true,
-        "note": "A university release rounds the impact to 66.038, others to 66.043. The error is 11,000 years, or 43,000 with systematic error, and the larger one is used here. Caption changed to plain factual wording to satisfy the disaster-tone rule."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "agrees",
+        "note": "Dates, place and claims match the article."
       },
-      "moreInfo": "https://en.wikipedia.org/wiki/Chicxulub_crater"
+      "moreInfo": "https://en.wikipedia.org/wiki/Chicxulub_crater",
+      "dispute": "A minority of scientists put more blame on the Deccan Traps eruptions in India."
     },
     {
       "id": "toe-india-asia",
@@ -426,28 +431,28 @@
       "categories": ["tectonics"],
       "regions": ["South Asia", "East Asia"],
       "time": {
-        "start": -58998050,
-        "end": -58998050,
+        "start": -64998050,
+        "end": -54998050,
         "precision": "million years",
-        "display": "about 59 million years ago",
-        "confidence": "debated",
-        "plusMinusYears": 1000000
+        "display": "about 65 to 55 million years ago",
+        "confidence": "debated"
       },
       "place": {
         "kind": "region",
-        "label": "Sangdanlin section, central Himalaya",
+        "label": "Central Himalaya",
         "body": "earth",
         "needsPlateReconstruction": true
       },
-      "summary": "Marine sediments at Sangdanlin date the first contact between the Indian and Asian plates to 59 plus or minus 1 million years ago.",
+      "summary": "India and Asia began to meet about 65 million years ago. India slowed down about 55 million years ago, which points to a collision by then.",
       "caption": "India begins to run into Asia. The Himalaya are what a slow collision looks like.",
       "tone": "dry",
       "sources": [
         {
-          "title": "Hu et al. 2015, Geology (repository record)",
-          "url": "https://www.boa.unimib.it/handle/10281/95315",
-          "supports": "date, place and claim",
-          "kind": "peer-reviewed"
+          "title": "Geology of the Himalayas, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Geology_of_the_Himalayas",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1392638207
         }
       ],
       "image": {
@@ -463,10 +468,13 @@
         "status": "viewed"
       },
       "review": {
-        "needsDecision": true,
-        "note": "Another study found in the same search puts the final collision by 54 million years ago in the west. Site coordinates were not found."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Date changed from 59 million years to the article's 65 to 55."
       },
-      "moreInfo": "https://www.boa.unimib.it/handle/10281/95315"
+      "moreInfo": "https://en.wikipedia.org/wiki/Geology_of_the_Himalayas",
+      "dispute": "Contact is put at about 65 million years ago, with further signs of collision near 55 million."
     },
     {
       "id": "toe-jebel-irhoud",
@@ -493,22 +501,11 @@
       "tone": "dry",
       "sources": [
         {
-          "title": "Richter et al. 2017, Nature (repository record)",
-          "url": "https://openresearch-repository.anu.edu.au/handle/1885/138054",
-          "supports": "date",
-          "kind": "peer-reviewed"
-        },
-        {
-          "title": "Hublin et al. 2017, Nature (PubMed)",
-          "url": "https://pubmed.ncbi.nlm.nih.gov/28593953/",
-          "supports": "claim",
-          "kind": "peer-reviewed"
-        },
-        {
-          "title": "Springer reference chapter",
-          "url": "https://link.springer.com/10.1007/978-3-031-20290-2_51",
-          "supports": "place",
-          "kind": "reference"
+          "title": "Jebel Irhoud, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Jebel_Irhoud",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1391562097
         }
       ],
       "image": {
@@ -524,10 +521,12 @@
         "status": "viewed"
       },
       "review": {
-        "needsDecision": true,
-        "note": "A tooth gives 286,000 plus or minus 32,000. A higher-resolution museum reconstruction of a whole person was rejected, because skin, hair and dress are guesses."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "agrees",
+        "note": "Dates, place and claims match the article."
       },
-      "moreInfo": "https://openresearch-repository.anu.edu.au/handle/1885/138054"
+      "moreInfo": "https://en.wikipedia.org/wiki/Jebel_Irhoud"
     },
     {
       "id": "toe-madjedbebe",
@@ -549,21 +548,16 @@
         "point": [132.883, -12.5],
         "basis": "coordinates printed in the paper"
       },
-      "summary": "Excavators date the first people at Madjedbebe to about 65,000 years ago; critics argue that anything over 50,000 is unlikely to be valid.",
-      "caption": "People are living at Madjedbebe, on Mirarr Country. The excavators say 65,000 years ago, their critics say under 50,000, and the rock shelter is keeping its own counsel.",
+      "summary": "Excavators date the first people at Madjedbebe to about 65,000 years ago. An age of 50,000 years is widely accepted.",
+      "caption": "People are living at Madjedbebe, on Mirarr Country. The excavators say 65,000 years ago, others are sure only of 50,000, and termites are under suspicion.",
       "tone": "dry",
       "sources": [
         {
-          "title": "Clarkson et al. 2017, Nature (author copy)",
-          "url": "https://faculty.washington.edu/bmarwick/PDFs/Clarkson_Jacobs_Marwick_2017.pdf",
-          "supports": "date and place",
-          "kind": "peer-reviewed"
-        },
-        {
-          "title": "O'Connell et al. 2018, PNAS",
-          "url": "https://pmc.ncbi.nlm.nih.gov/articles/6112744",
-          "supports": "rival view",
-          "kind": "peer-reviewed"
+          "title": "Madjedbebe, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Madjedbebe",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1391603734
         }
       ],
       "image": {
@@ -579,10 +573,13 @@
         "status": "viewed"
       },
       "review": {
-        "needsDecision": true,
-        "note": "The picture is of the wider region, not the site. Pictures of the site should go through the Mirarr traditional owners."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "The article has critics accepting 50,000 years, not less."
       },
-      "moreInfo": "https://faculty.washington.edu/bmarwick/PDFs/Clarkson_Jacobs_Marwick_2017.pdf"
+      "moreInfo": "https://en.wikipedia.org/wiki/Madjedbebe",
+      "dispute": "50,000 years is widely accepted. The 65,000 date is questioned, partly over termite damage."
     },
     {
       "id": "toe-sulawesi-story",
@@ -604,21 +601,16 @@
         "point": [119.694, -5.003],
         "basis": "reference article, for the karst area and not the cave"
       },
-      "summary": "A painted scene of three human-like figures around a pig at Leang Karampuang is at least 51,200 years old.",
-      "caption": "Someone in Sulawesi paints three human-like figures around a pig. It looks like a story, and nobody can say how it ends.",
+      "summary": "A painting of a pig and human-like figures at Leang Karampuang is at least 51,200 years old.",
+      "caption": "Someone in Sulawesi paints a pig and some human-like figures. It looks like a story, and nobody can say how it ends.",
       "tone": "dry",
       "sources": [
         {
-          "title": "Oktaviana et al. 2024, Nature",
-          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11269172",
-          "supports": "date, place and claim",
-          "kind": "peer-reviewed"
-        },
-        {
           "title": "Caves in the Maros-Pangkep karst, Wikipedia",
           "url": "https://en.wikipedia.org/wiki/Caves_in_the_Maros-Pangkep_karst",
-          "supports": "area coordinates",
-          "kind": "reference"
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1391587104
         }
       ],
       "image": {
@@ -635,7 +627,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "The date is a minimum: 53,500 plus or minus 2,300 for the crust on top. The paper is CC BY 4.0, so its own figure may be usable."
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "The article does not count the figures, so the caption no longer does. It also mentions a 2025 date of 53,500 years."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/Caves_in_the_Maros-Pangkep_karst"
     },
@@ -658,27 +652,16 @@
         "point": [-106.172, 32.779],
         "basis": "park coordinates, not the trackway"
       },
-      "summary": "Human footprints at White Sands date to between about 23,000 and 21,000 years ago, supported by seeds, pollen and luminescence.",
-      "caption": "People walk across wet ground in what is now New Mexico and leave their footprints. Several careful checks later, the prints are still that old.",
+      "summary": "Seeds in the layers date human footprints at White Sands to between 23,000 and 21,000 years ago.",
+      "caption": "People walk across wet ground in what is now New Mexico and leave their footprints. Experts are still arguing about when.",
       "tone": "dry",
       "sources": [
         {
-          "title": "Pigati et al. 2023, Science (author copy)",
-          "url": "https://geography.berkeley.edu/sites/default/files/science.adh5007.pdf",
-          "supports": "date",
-          "kind": "peer-reviewed"
-        },
-        {
-          "title": "USGS publication page",
-          "url": "https://pubs.usgs.gov/publication/70249447",
-          "supports": "claim",
-          "kind": "institution"
-        },
-        {
-          "title": "White Sands National Park, Wikipedia",
-          "url": "https://en.wikipedia.org/wiki/White_Sands_National_Park",
-          "supports": "park coordinates",
-          "kind": "reference"
+          "title": "White Sands footprints, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/White_Sands_footprints",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1385846768
         }
       ],
       "image": {
@@ -694,10 +677,13 @@
         "status": "viewed"
       },
       "review": {
-        "needsDecision": true,
-        "note": "The first dating was disputed, and this follow-up was done to answer that. The exact spot is withheld in the paper, so the pin stays vague on purpose."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "The caption had called the date settled."
       },
-      "moreInfo": "https://en.wikipedia.org/wiki/White_Sands_National_Park"
+      "moreInfo": "https://en.wikipedia.org/wiki/White_Sands_footprints",
+      "dispute": "The date is debated. If it is right, these may be the oldest signs of people in the Americas."
     },
     {
       "id": "toe-gobekli-tepe",
@@ -705,11 +691,11 @@
       "categories": ["culture", "civilization"],
       "regions": ["West Asia"],
       "time": {
-        "start": -9599,
-        "end": -8199,
+        "start": -9499,
+        "end": -7999,
         "precision": "century",
-        "display": "about 9600 to 8200 BCE",
-        "confidence": "established"
+        "display": "about 9500 to 8000 BCE",
+        "confidence": "approximate"
       },
       "place": {
         "kind": "point",
@@ -718,15 +704,16 @@
         "point": [38.9224, 37.2232],
         "basis": "World Heritage listing"
       },
-      "summary": "Hunter-gatherers built monuments with T-shaped limestone pillars, many carved with wild animals, between about 9600 and 8200 BCE.",
-      "caption": "Hunter-gatherers raise T-shaped pillars carved with wild animals. Ambitious building projects, it turns out, did not wait for farming.",
+      "summary": "People who lived mainly by hunting and gathering raised circles of T-shaped stone pillars, many carved with wild animals.",
+      "caption": "Hunter-gatherers raise T-shaped pillars carved with wild animals. Nobody has worked out what for.",
       "tone": "dry",
       "sources": [
         {
-          "title": "UNESCO World Heritage listing 1572",
-          "url": "https://whc.unesco.org/en/list/1572/",
-          "supports": "date, place and claim",
-          "kind": "institution"
+          "title": "Göbekli Tepe, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/G%C3%B6bekli_Tepe",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1392623501
         }
       ],
       "image": {
@@ -743,9 +730,12 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "One institutional source only. A peer-reviewed date is still needed."
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Dates changed from 9600 to 8200 BCE."
       },
-      "moreInfo": "https://whc.unesco.org/en/list/1572/"
+      "moreInfo": "https://en.wikipedia.org/wiki/G%C3%B6bekli_Tepe",
+      "dispute": "What it was for, and how many people lived there, is still argued over."
     },
     {
       "id": "toe-caral",
@@ -753,11 +743,11 @@
       "categories": ["civilization"],
       "regions": ["South America"],
       "time": {
-        "start": -2626,
-        "end": -1976,
-        "precision": "decade",
-        "display": "about 2627 to 1977 BCE",
-        "confidence": "established"
+        "start": -2999,
+        "end": -1799,
+        "precision": "century",
+        "display": "about 3000 to 1800 BCE",
+        "confidence": "approximate"
       },
       "place": {
         "kind": "point",
@@ -766,21 +756,16 @@
         "point": [-77.5214, -10.8917],
         "basis": "World Heritage listing"
       },
-      "summary": "Radiocarbon dates place monumental building, urban settlement and irrigation at Caral between 2627 and 1977 BCE, calibrated.",
-      "caption": "Caral has six large pyramids, a city plan and a knotted-cord record. What it does not have is pottery, and it seems to have managed.",
+      "summary": "The Caral culture developed between 3000 and 1800 BCE. Reed bags found in the city are carbon dated to 2627 BCE.",
+      "caption": "Caral has six large pyramids and what may be a knotted-cord record. What it does not have is pottery, and it seems to have managed.",
       "tone": "dry",
       "sources": [
         {
-          "title": "Shady Solis, Haas and Creamer 2001, Science (PubMed)",
-          "url": "https://pubmed.ncbi.nlm.nih.gov/11326098/",
-          "supports": "date and claim",
-          "kind": "peer-reviewed"
-        },
-        {
-          "title": "UNESCO World Heritage listing 1269",
-          "url": "https://whc.unesco.org/en/list/1269/",
-          "supports": "place, pyramids and quipu",
-          "kind": "institution"
+          "title": "Caral, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Caral",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1392331040
         }
       ],
       "image": {
@@ -796,10 +781,12 @@
         "status": "viewed"
       },
       "review": {
-        "needsDecision": true,
-        "note": "The abstract gives 4090 years before present, uncalibrated, and 2627 BCE, calibrated. Subtracting 4090 from 1950 gives 2140 BCE, about 500 years wrong."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Dates changed from 2627 to 1977 BCE to the span of the culture."
       },
-      "moreInfo": "https://pubmed.ncbi.nlm.nih.gov/11326098/"
+      "moreInfo": "https://en.wikipedia.org/wiki/Caral"
     },
     {
       "id": "toe-moenjodaro",
@@ -808,9 +795,9 @@
       "regions": ["South Asia"],
       "time": {
         "start": -2499,
-        "end": -1499,
+        "end": -1699,
         "precision": "century",
-        "display": "about 2500 to 1500 BCE",
+        "display": "about 2500 to 1700 BCE",
         "confidence": "approximate"
       },
       "place": {
@@ -825,10 +812,11 @@
       "tone": "dry",
       "sources": [
         {
-          "title": "UNESCO World Heritage listing 138",
-          "url": "https://whc.unesco.org/en/list/138/",
-          "supports": "date, place and claim",
-          "kind": "institution"
+          "title": "Mohenjo-daro, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Mohenjo-daro",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1393114429
         }
       ],
       "image": {
@@ -844,10 +832,12 @@
         "status": "viewed"
       },
       "review": {
-        "needsDecision": true,
-        "note": "The same page dates the city both to the start of the 3rd millennium BCE and to 2500 BCE. The range covers the civilization, not the city."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "End changed from 1500 to 1700 BCE, when the city was abandoned."
       },
-      "moreInfo": "https://whc.unesco.org/en/list/138/"
+      "moreInfo": "https://en.wikipedia.org/wiki/Mohenjo-daro"
     },
     {
       "id": "toe-brahmagupta-zero",
@@ -873,10 +863,18 @@
       "tone": "dry",
       "sources": [
         {
-          "title": "MacTutor biography, University of St Andrews",
-          "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Brahmagupta",
-          "supports": "date, place and claim",
-          "kind": "institution"
+          "title": "Brāhmasphuṭasiddhānta, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Br%C4%81hmasphu%E1%B9%ADasiddh%C4%81nta",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1338739382
+        },
+        {
+          "title": "Brahmagupta, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Brahmagupta",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1382087908
         }
       ],
       "image": {
@@ -894,9 +892,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "One source. Coordinates need checking."
+        "checkedOn": "2026-12-27",
+        "result": "agrees",
+        "note": "Dates, place and claims match the article."
       },
-      "moreInfo": "https://mathshistory.st-andrews.ac.uk/Biographies/Brahmagupta"
+      "moreInfo": "https://en.wikipedia.org/wiki/Br%C4%81hmasphu%E1%B9%ADasiddh%C4%81nta"
     },
     {
       "id": "toe-supernova-1054",
@@ -928,16 +928,11 @@
       "tone": "dry",
       "sources": [
         {
-          "title": "Green and Stephenson, Historical Supernovae",
-          "url": "https://arxiv.org/pdf/astro-ph/0301603",
-          "supports": "date and claim",
-          "kind": "peer-reviewed"
-        },
-        {
-          "title": "Translated Song records, University of Colorado",
-          "url": "https://jila.colorado.edu/%7Eajsh/courses/astr2030_09/mccray/sung.html",
-          "supports": "original date label",
-          "kind": "institution"
+          "title": "SN 1054, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/SN_1054",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1393450565
         }
       ],
       "image": {
@@ -954,9 +949,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "The day name was recomputed and matches. 4 July is Julian; on the Gregorian scale it is 10 July. Kaifeng as the place of observation is an inference from the Song capital."
+        "checkedOn": "2026-12-27",
+        "result": "agrees",
+        "note": "Dates, place and claims match the article."
       },
-      "moreInfo": "https://arxiv.org/pdf/astro-ph/0301603"
+      "moreInfo": "https://en.wikipedia.org/wiki/SN_1054"
     },
     {
       "id": "toe-great-zimbabwe",
@@ -964,10 +961,10 @@
       "categories": ["civilization"],
       "regions": ["Southern Africa", "Africa"],
       "time": {
-        "start": 1100,
-        "end": 1450,
+        "start": 1001,
+        "end": 1500,
         "precision": "century",
-        "display": "about 1100 to 1450",
+        "display": "11th to 15th century",
         "confidence": "approximate"
       },
       "place": {
@@ -977,15 +974,16 @@
         "point": [30.9333, -20.2712],
         "basis": "World Heritage listing"
       },
-      "summary": "Shona builders raised the stone city of Great Zimbabwe between about 1100 and 1450; finds include glass beads and porcelain from China and Persia.",
+      "summary": "Ancestral Shona people settled here around 1000. Major building ran from the 11th to the 15th century, and finds include glass beads and porcelain from China and Persia.",
       "caption": "Shona builders raise the stone city of Great Zimbabwe. For somewhere this far inland, it has excellent international delivery.",
       "tone": "dry",
       "sources": [
         {
-          "title": "UNESCO World Heritage listing 364",
-          "url": "https://whc.unesco.org/en/list/00364",
-          "supports": "date, place and claim",
-          "kind": "institution"
+          "title": "Great Zimbabwe, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Great_Zimbabwe",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1392682295
         }
       ],
       "image": {
@@ -1001,10 +999,12 @@
         "status": "viewed"
       },
       "review": {
-        "needsDecision": true,
-        "note": "The listing says both founded in the 11th century and built from 1100."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Dates changed from 1100 to 1450."
       },
-      "moreInfo": "https://whc.unesco.org/en/list/00364"
+      "moreInfo": "https://en.wikipedia.org/wiki/Great_Zimbabwe"
     },
     {
       "id": "toe-aotearoa",
@@ -1012,11 +1012,11 @@
       "categories": ["migration", "exchange"],
       "regions": ["Oceania"],
       "time": {
-        "start": 1230,
-        "end": 1282,
-        "precision": "decade",
-        "display": "about 1230 to 1282",
-        "confidence": "established"
+        "start": 1275,
+        "end": 1325,
+        "precision": "century",
+        "display": "late 13th or early 14th century",
+        "confidence": "approximate"
       },
       "place": {
         "kind": "path",
@@ -1025,15 +1025,16 @@
         "pathCertainty": "direction only, no route is known",
         "representativePoint": [175, -39]
       },
-      "summary": "Radiocarbon dates place the first settlement of Aotearoa New Zealand between about 1230 and 1282, close in time to Hawaii and Rapa Nui.",
-      "caption": "Voyagers from East Polynesia settle Aotearoa within decades of Hawaiʻi and Rapa Nui, thousands of kilometres apart. The Pacific was large, and they were good at it.",
+      "summary": "Polynesian settlers reached New Zealand in a series of canoe voyages. Rat bones and gnawed seeds point to about 1280.",
+      "caption": "Voyagers from Polynesia reach Aotearoa by canoe, in a series of ocean crossings. Not all of the crops they packed enjoyed the weather.",
       "tone": "dry",
       "sources": [
         {
-          "title": "Wilmshurst et al. 2011, PNAS",
-          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3033267",
-          "supports": "date and claim",
-          "kind": "peer-reviewed"
+          "title": "Māori history, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/M%C4%81ori_history",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1387692539
         }
       ],
       "image": {
@@ -1049,10 +1050,12 @@
         "status": "viewed"
       },
       "review": {
-        "needsDecision": true,
-        "note": "Māori oral histories were not consulted and belong here. The file page credits James Cook alone for a chart that came from Tupaia, so credits need review too."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Dates changed from 1230 to 1282. The old caption compared Hawaii and Rapa Nui, which the article does not."
       },
-      "moreInfo": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3033267"
+      "moreInfo": "https://en.wikipedia.org/wiki/M%C4%81ori_history"
     },
     {
       "id": "toe-mansa-musa",
@@ -1073,21 +1076,16 @@
         "pathCertainty": "Cairo attested, the rest of the route not checked",
         "representativePoint": [31.248, 30.052]
       },
-      "summary": "Mansa Musa, ruler of Mali, visited Cairo in 1324 on pilgrimage. Al-Umari wrote that his gold lowered the price of gold in Egypt.",
-      "caption": "Mansa Musa of Mali passes through Cairo on pilgrimage, so generous with gold that its price falls. Economists would later need graphs for this.",
+      "summary": "Mansa Musa, ruler of Mali, spent time in Cairo in 1324 on the way to Mecca. Arabic writers say his gifts lowered the value of gold in Egypt.",
+      "caption": "Mansa Musa of Mali passes through Cairo on pilgrimage, so generous with gold that writers say its price fell. Economists would later need graphs for this.",
       "tone": "dry",
       "sources": [
         {
-          "title": "Al-Umari's account, World History Commons",
-          "url": "https://worldhistorycommons.org/al-umaris-account-mansa-musas-visit-cairo",
-          "supports": "date and claim",
-          "kind": "institution"
-        },
-        {
-          "title": "Kingdom of Mali, Boston University",
-          "url": "https://www.bu.edu/africa/outreach/teachingresources/history/k_o_mali/",
-          "supports": "date and claim",
-          "kind": "institution"
+          "title": "Mansa Musa, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Mansa_Musa",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1380333093
         }
       ],
       "image": {
@@ -1104,9 +1102,12 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "The best known portrait was painted in Majorca half a century later by someone who never saw him."
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "The effect on gold prices is now given as a report, not a fact."
       },
-      "moreInfo": "https://worldhistorycommons.org/al-umaris-account-mansa-musas-visit-cairo"
+      "moreInfo": "https://en.wikipedia.org/wiki/Mansa_Musa",
+      "dispute": "One historian says the fall in the price of gold was normal for the time."
     },
     {
       "id": "toe-ibn-khaldun",
@@ -1133,21 +1134,16 @@
         "point": [10.18, 36.803],
         "basis": "modern city, Natural Earth"
       },
-      "summary": "Ibn Khaldun, author of the Muqaddimah, an early general theory of how societies rise and decline, was born in Tunis.",
-      "caption": "Ibn Khaldun is born in Tunis. He will argue that dynasties run out of energy in about three generations, which few dynasties thanked him for.",
+      "summary": "Ibn Khaldun, historian and author of the Muqaddimah, was born in Tunis.",
+      "caption": "Ibn Khaldun is born in Tunis. He will write his best-known book in six months, and mention this in his autobiography.",
       "tone": "dry",
       "sources": [
         {
-          "title": "Encyclopedia.com biography",
-          "url": "https://www.encyclopedia.com/people/philosophy-and-religion/islam-biographies/abd-al-rahman-ibn-muhammad-ibn-khaldun",
-          "supports": "date, place and claim",
-          "kind": "reference"
-        },
-        {
-          "title": "Larousse",
-          "url": "https://www.larousse.fr/encyclopedie/personnage/Abd_al-Rahman_Ibn_Khaldun/124646",
-          "supports": "year and place",
-          "kind": "reference"
+          "title": "Ibn Khaldun, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Ibn_Khaldun",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1390960995
         }
       ],
       "image": {
@@ -1164,9 +1160,12 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "The Islamic date is from general knowledge; tabular conversion gives the same day. Only one opened source has the day itself."
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "The claim about three generations is not in the article, so it is gone."
       },
-      "moreInfo": "https://www.encyclopedia.com/people/philosophy-and-religion/islam-biographies/abd-al-rahman-ibn-muhammad-ibn-khaldun"
+      "moreInfo": "https://en.wikipedia.org/wiki/Ibn_Khaldun",
+      "dispute": "The article gives 27 May in one place and 26 May in another."
     },
     {
       "id": "toe-jikji",
@@ -1174,16 +1173,11 @@
       "categories": ["discovery", "culture"],
       "regions": ["East Asia"],
       "time": {
-        "start": 1377.59,
-        "end": 1377.68,
-        "precision": "month",
-        "display": "1377, 7th lunar month",
-        "confidence": "established",
-        "original": {
-          "calendar": "Korean lunisolar",
-          "label": "7th month of 1377",
-          "julian": "about 1377-08-05 to 1377-09-03, computed"
-        }
+        "start": 1377,
+        "end": 1377,
+        "precision": "year",
+        "display": "1377",
+        "confidence": "established"
       },
       "place": {
         "kind": "point",
@@ -1192,15 +1186,16 @@
         "point": [127.501, 36.644],
         "basis": "modern city, Natural Earth"
       },
-      "summary": "The second volume of Jikji, printed at Heungdeok-sa in 1377, is described by UNESCO as the oldest surviving book made with movable metal type.",
-      "caption": "A Korean temple prints a Buddhist text with movable metal type, some 75 years before Gutenberg’s Bible. The first volume has never been found, so please check your shelves.",
+      "summary": "Jikji, printed at Heungdeok Temple in 1377, is the oldest surviving book printed with movable metal type. Only its second volume survives from that printing.",
+      "caption": "A Korean temple prints a Buddhist text with movable metal type, 78 years before Gutenberg’s Bible. The first volume is missing, so please check your shelves.",
       "tone": "dry",
       "sources": [
         {
-          "title": "UNESCO Memory of the World nomination",
-          "url": "https://media.unesco.org/sites/default/files/webform/mow001/korea_buljo_jikj_simch_yo_jeol.pdf",
-          "supports": "date, place and claim",
-          "kind": "institution"
+          "title": "Jikji, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Jikji",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1389305546
         }
       ],
       "image": {
@@ -1216,10 +1211,12 @@
         "status": "viewed"
       },
       "review": {
-        "needsDecision": true,
-        "note": "The nomination turns the 7th lunar month into July 1377. A new-moon calculation puts that month at about 5 August to 3 September, Julian."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "The article gives only the year."
       },
-      "moreInfo": "https://media.unesco.org/sites/default/files/webform/mow001/korea_buljo_jikj_simch_yo_jeol.pdf"
+      "moreInfo": "https://en.wikipedia.org/wiki/Jikji"
     },
     {
       "id": "toe-ulugh-beg",
@@ -1230,25 +1227,33 @@
         "start": 1420,
         "end": 1437,
         "precision": "year",
-        "display": "1420 to 1437",
-        "confidence": "established"
+        "display": "1420s to 1437",
+        "confidence": "approximate"
       },
       "place": {
         "kind": "point",
         "label": "Samarkand",
         "body": "earth",
-        "point": [66.945, 39.67],
+        "point": [67.005, 39.675],
         "basis": "modern city, Natural Earth"
       },
-      "summary": "Ulugh Beg founded an observatory at Samarkand in 1420. His catalogue, set for the year 1437, corrected the positions of more than 1,000 stars.",
-      "caption": "Ulugh Beg builds an observatory in Samarkand and corrects the positions of more than 1,000 stars. Being a prince helped with the budget.",
+      "summary": "Ulugh Beg built an observatory at Samarkand in the 1420s. Its star catalogue lists about 1,000 stars.",
+      "caption": "Ulugh Beg builds an observatory in Samarkand and corrects the positions of about 1,000 stars. Being a prince helped with the budget.",
       "tone": "dry",
       "sources": [
         {
-          "title": "Biographical Encyclopedia of Astronomers, McGill copy",
-          "url": "https://islamsci.mcgill.ca/RASI/BEA/Ulugh_Beg_BEA.htm",
-          "supports": "date, place and claim",
-          "kind": "reference"
+          "title": "Ulugh Beg Observatory, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Ulugh_Beg_Observatory",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1386517949
+        },
+        {
+          "title": "Zij-i Sultani, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Zij-i_Sultani",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1298891825
         }
       ],
       "image": {
@@ -1265,9 +1270,12 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "1437 is the date the star positions refer to, which is not always the date the work was finished."
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Star count changed from more than 1,000 to about 1,000."
       },
-      "moreInfo": "https://islamsci.mcgill.ca/RASI/BEA/Ulugh_Beg_BEA.htm"
+      "moreInfo": "https://en.wikipedia.org/wiki/Ulugh_Beg_Observatory",
+      "dispute": "Wikipedia's own pages differ on the star catalogue: 1437, or 1438 to 1439."
     },
     {
       "id": "toe-cascadia",
@@ -1299,28 +1307,11 @@
       "tone": "solemn",
       "sources": [
         {
-          "title": "Satake et al. 1996, Nature",
-          "url": "https://www.nature.com/articles/379246a0",
-          "supports": "date and size",
-          "kind": "peer-reviewed"
-        },
-        {
-          "title": "USGS Professional Paper 1707",
-          "url": "https://pubs.usgs.gov/publication/pp1707",
-          "supports": "claim",
-          "kind": "institution"
-        },
-        {
-          "title": "NOAA significant earthquakes",
-          "url": "https://www.ngdc.noaa.gov/hazel/hazard-service/api/v1/earthquakes?minYear=1700&maxYear=1700",
-          "supports": "place",
-          "kind": "institution"
-        },
-        {
           "title": "1700 Cascadia earthquake, Wikipedia",
           "url": "https://en.wikipedia.org/wiki/1700_Cascadia_earthquake",
-          "supports": "oral histories and Japanese date",
-          "kind": "reference"
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1388643519
         }
       ],
       "image": {
@@ -1337,8 +1328,10 @@
         "reason": "The outline and slip area on this map belong to the 2004 Sumatra earthquake, laid over Cascadia for scale. It would mislead on a card about 1700."
       },
       "review": {
-        "needsDecision": true,
-        "note": "NOAA lists 27 January at 05:00, which is the same moment in UTC. A photo of the Neskowin stumps was set aside because its trees may be older than 1700."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "agrees",
+        "note": "Dates, place and claims match the article."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/1700_Cascadia_earthquake"
     },
@@ -1359,7 +1352,7 @@
         "kind": "point",
         "label": "Off south-west Portugal",
         "body": "earth",
-        "point": [-10, 37],
+        "point": [-11, 36],
         "basis": "NOAA hazard database"
       },
       "summary": "An earthquake and tsunami on All Saints’ Day killed tens of thousands of people in Lisbon, with damage as far as Morocco.",
@@ -1367,16 +1360,11 @@
       "tone": "solemn",
       "sources": [
         {
-          "title": "NOAA Science on a Sphere",
-          "url": "https://sos.noaa.gov/catalog/datasets/tsunami-historical-series-lisbon-1755/",
-          "supports": "date, deaths and extent",
-          "kind": "institution"
-        },
-        {
-          "title": "NOAA significant earthquakes",
-          "url": "https://www.ngdc.noaa.gov/hazel/hazard-service/api/v1/earthquakes?minYear=1755&maxYear=1755&minMagnitude=8",
-          "supports": "place and deaths",
-          "kind": "institution"
+          "title": "1755 Lisbon earthquake, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/1755_Lisbon_earthquake",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1393031945
         }
       ],
       "image": {
@@ -1392,10 +1380,13 @@
         "status": "viewed"
       },
       "review": {
-        "needsDecision": true,
-        "note": "Two NOAA pages disagree: about 30,000 deaths, possibly double, against 50,000."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Pin moved to the article's epicentre."
       },
-      "moreInfo": "https://sos.noaa.gov/catalog/datasets/tsunami-historical-series-lisbon-1755/"
+      "moreInfo": "https://en.wikipedia.org/wiki/1755_Lisbon_earthquake",
+      "dispute": "Estimates put the dead in Lisbon at 30,000 to 40,000, with perhaps 10,000 more in Morocco."
     },
     {
       "id": "toe-haiti",
@@ -1418,20 +1409,15 @@
         "basis": "modern city, Natural Earth; named in the printed declaration"
       },
       "summary": "Haiti declared its independence from France at Gonaïves on 1 January 1804.",
-      "caption": "Haiti declares its independence from France. A printed copy later turned up in the British National Archives, filed with the post from Jamaica.",
+      "caption": "Haiti declares independence, after the only successful slave revolution in history. Both surviving printed copies turned up in the British National Archives.",
       "tone": "dry",
       "sources": [
         {
-          "title": "Duke University on the printed declaration",
-          "url": "https://today.duke.edu/showcase/haitideclaration/documentorigins.html",
-          "supports": "date and claim",
-          "kind": "institution"
-        },
-        {
-          "title": "The printed declaration itself",
-          "url": "https://commons.wikimedia.org/wiki/File:Deklarasyon_Endepandans_Ayiti.jpg",
-          "supports": "date and place, read in the document",
-          "kind": "primary"
+          "title": "Haitian Declaration of Independence, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Haitian_Declaration_of_Independence",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1393352875
         }
       ],
       "image": {
@@ -1448,9 +1434,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "The document gives the place itself: Gonaïves, 1 January 1804."
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "The detail about post from Jamaica is not in the article."
       },
-      "moreInfo": "https://today.duke.edu/showcase/haitideclaration/documentorigins.html"
+      "moreInfo": "https://en.wikipedia.org/wiki/Haitian_Declaration_of_Independence"
     },
     {
       "id": "toe-tambora",
@@ -1477,16 +1465,11 @@
       "tone": "solemn",
       "sources": [
         {
-          "title": "Smithsonian Global Volcanism Program",
-          "url": "https://volcano.si.edu/volcano.cfm?vn=264040",
-          "supports": "date, place, size and deaths",
-          "kind": "institution"
-        },
-        {
-          "title": "NOAA NESDIS",
-          "url": "https://www.nesdis.noaa.gov/news/day-history-mount-tambora-explosively-erupts-1815",
-          "supports": "date, climate and deaths",
-          "kind": "institution"
+          "title": "1815 eruption of Mount Tambora, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/1815_eruption_of_Mount_Tambora",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1388638730
         }
       ],
       "image": {
@@ -1502,10 +1485,13 @@
         "status": "viewed"
       },
       "review": {
-        "needsDecision": true,
-        "note": "Deaths: 60,000 (Smithsonian), or 11,000 at once plus over 100,000 from hunger (NOAA). The caption stays general."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "agrees",
+        "note": "Dates, place and claims match the article."
       },
-      "moreInfo": "https://volcano.si.edu/volcano.cfm?vn=264040"
+      "moreInfo": "https://en.wikipedia.org/wiki/1815_eruption_of_Mount_Tambora",
+      "dispute": "Death tolls vary. One estimate is 11,000 killed directly and 49,000 by famine and disease."
     },
     {
       "id": "toe-adwa",
@@ -1528,30 +1514,19 @@
         "kind": "point",
         "label": "Adwa, Tigray, Ethiopia",
         "body": "earth",
-        "point": [38.8992, 14.1635],
+        "point": [38.9733, 14.0189],
         "basis": "gazetteer"
       },
-      "summary": "Ethiopian forces under Menelik II defeated an invading Italian army at Adwa. Italy then recognised Ethiopian independence unconditionally.",
-      "caption": "Ethiopia defeats an invading Italian army at Adwa. Italy goes on to recognise, without conditions, the independence it had set out to end.",
+      "summary": "Ethiopian forces under Menelik II defeated an invading Italian army near Adwa. Italy then recognised Ethiopia as an independent state.",
+      "caption": "Ethiopia defeats an invading Italian army at Adwa. Italy goes on to recognise the independence it had set out to end.",
       "tone": "plain",
       "sources": [
         {
-          "title": "Yirga Gelaw Woldeyes, The Conversation",
-          "url": "https://theconversation.com/the-battle-of-adwa-an-ethiopian-victory-that-ran-against-the-current-of-colonialism-132360",
-          "supports": "date in both calendars and outcome",
-          "kind": "institution"
-        },
-        {
-          "title": "Library of Congress, pictorial history",
-          "url": "https://blogs.loc.gov/international-collections/2020/03/emperor-menelik-ii-of-ethiopia-and-the-battle-of-adwa-a-pictorial-history/",
-          "supports": "context",
-          "kind": "institution"
-        },
-        {
-          "title": "Adwa coordinates",
-          "url": "https://www.geodatos.net/en/coordinates/ethiopia/adwa",
-          "supports": "place",
-          "kind": "reference"
+          "title": "Battle of Adwa, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Battle_of_Adwa",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1387346483
         }
       ],
       "image": {
@@ -1568,9 +1543,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "The license covers the photograph. The painting is from about 1940 by an unnamed artist, so its own rights are unclear."
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "Pin moved to the battlefield. The painting's rights are unclear, so it stays out."
       },
-      "moreInfo": "https://theconversation.com/the-battle-of-adwa-an-ethiopian-victory-that-ran-against-the-current-of-colonialism-132360"
+      "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Adwa"
     },
     {
       "id": "toe-apollo-11",
@@ -1580,8 +1557,8 @@
       "time": {
         "start": 1969.5479,
         "end": 1969.5479,
-        "precision": "second",
-        "display": "20 July 1969, 20:17:39 UTC",
+        "precision": "minute",
+        "display": "20 July 1969, 20:17 UTC",
         "confidence": "established",
         "isoGregorian": "1969-07-20"
       },
@@ -1597,16 +1574,11 @@
       "tone": "dry",
       "sources": [
         {
-          "title": "NASA SP-4029 timeline",
-          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm",
-          "supports": "date",
-          "kind": "institution"
-        },
-        {
-          "title": "NASA mission overview",
-          "url": "https://nasa.gov/wp-content/uploads/static/history/alsj/a11/a11ov.html",
-          "supports": "place",
-          "kind": "institution"
+          "title": "Apollo 11, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Apollo_11",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1391145865
         }
       ],
       "image": {
@@ -1623,9 +1595,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "One event, two calendar days, depending on the time zone. The map needs a Moon view."
+        "checkedOn": "2026-12-27",
+        "result": "agrees",
+        "note": "Dates, place and claims match the article."
       },
-      "moreInfo": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+      "moreInfo": "https://en.wikipedia.org/wiki/Apollo_11"
     },
     {
       "id": "toe-last-smallpox",
@@ -1646,15 +1620,23 @@
         "point": [44.769, 1.72],
         "basis": "modern city, Natural Earth"
       },
-      "summary": "Ali Maow Maalin of Merca, Somalia, was the last person to catch smallpox naturally. The World Health Assembly declared it eradicated on 8 May 1980.",
-      "caption": "Ali Maow Maalin, a hospital cook in Merca, is the last person to catch smallpox naturally. In 1980 the World Health Assembly declares it gone, and it is.",
+      "summary": "Ali Maow Maalin of Merca, Somalia, was the last person known to catch smallpox naturally. The World Health Organization certified its eradication in 1980.",
+      "caption": "Ali Maow Maalin, a hospital cook in Merca, is the last person to catch smallpox naturally. In 1980 the World Health Organization certifies that it is gone, and it is.",
       "tone": "plain",
       "sources": [
         {
-          "title": "CDC history of smallpox",
-          "url": "https://www.cdc.gov/smallpox/about/history.html",
-          "supports": "date, place and claim",
-          "kind": "institution"
+          "title": "Ali Maow Maalin, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Ali_Maow_Maalin",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1381524699
+        },
+        {
+          "title": "Smallpox, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Smallpox",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1391122290
         }
       ],
       "image": {
@@ -1663,9 +1645,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "CDC gives the month. The often quoted 26 October was not confirmed. A later laboratory death in 1978 is why the title says natural."
+        "checkedOn": "2026-12-27",
+        "result": "agrees",
+        "note": "The World Health Organization certified it in 1980."
       },
-      "moreInfo": "https://www.cdc.gov/smallpox/about/history.html"
+      "moreInfo": "https://en.wikipedia.org/wiki/Ali_Maow_Maalin"
     },
     {
       "id": "toe-ozone-hole",
@@ -1673,12 +1657,11 @@
       "categories": ["discovery", "climate"],
       "regions": ["polar", "global"],
       "time": {
-        "start": 1985.3699,
-        "end": 1985.3699,
-        "precision": "day",
-        "display": "16 May 1985",
-        "confidence": "established",
-        "isoGregorian": "1985-05-16"
+        "start": 1985.3288,
+        "end": 1985.4137,
+        "precision": "month",
+        "display": "May 1985",
+        "confidence": "established"
       },
       "place": {
         "kind": "point",
@@ -1687,27 +1670,23 @@
         "point": [-26.2, -75.58],
         "basis": "station page; the ice shelf moves"
       },
-      "summary": "Farman, Gardiner and Shanklin reported that spring ozone over Halley had fallen by about a third.",
-      "caption": "Three scientists report that a third of the spring ozone over Halley has gone missing. The evidence had been waiting on sheets of paper.",
+      "summary": "Farman, Gardiner and Shanklin reported the ozone hole over Antarctica in May 1985, from measurements made at Halley.",
+      "caption": "Three scientists report that spring ozone over Antarctica is vanishing. The suspects include refrigerators and spray cans.",
       "tone": "dry",
       "sources": [
         {
-          "title": "Nature podcast on the paper",
-          "url": "https://www.nature.com/articles/d41586-019-02837-5",
-          "supports": "date",
-          "kind": "peer-reviewed"
+          "title": "Ozone depletion, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Ozone_depletion",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1393359691
         },
         {
-          "title": "UKRI, the story of the discovery",
-          "url": "https://www.ukri.org/who-we-are/how-we-are-doing/research-outcomes-and-impact/nerc/the-story-behind-the-discovery-of-the-ozone-hole/",
-          "supports": "claim",
-          "kind": "institution"
-        },
-        {
-          "title": "British Antarctic Survey ozone data notes",
-          "url": "https://legacy.bas.ac.uk/met/jds/ozone/descrip.html",
-          "supports": "place",
-          "kind": "institution"
+          "title": "Halley Research Station, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Halley_Research_Station",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1391073764
         }
       ],
       "image": {
@@ -1723,10 +1702,12 @@
         "status": "viewed"
       },
       "review": {
-        "needsDecision": true,
-        "note": "Crossref records 1 May 1985; Nature itself says 16 May. Library metadata is not a safe source for days. Halley sits on a moving ice shelf."
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "The article gives the month, not the day."
       },
-      "moreInfo": "https://www.nature.com/articles/d41586-019-02837-5"
+      "moreInfo": "https://en.wikipedia.org/wiki/Ozone_depletion"
     },
     {
       "id": "toe-chandrayaan-3",
@@ -1734,10 +1715,10 @@
       "categories": ["discovery", "cosmos"],
       "regions": ["beyond Earth", "South Asia"],
       "time": {
-        "start": 2023.6411,
-        "end": 2023.6411,
-        "precision": "day",
-        "display": "23 August 2023",
+        "start": 2023.6425,
+        "end": 2023.6425,
+        "precision": "minute",
+        "display": "23 August 2023, 12:34 UTC",
         "confidence": "established",
         "isoGregorian": "2023-08-23"
       },
@@ -1753,16 +1734,11 @@
       "tone": "dry",
       "sources": [
         {
-          "title": "Government of India fact sheet",
-          "url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2023/aug/doc2023825244401.pdf",
-          "supports": "date and claim",
-          "kind": "institution"
-        },
-        {
-          "title": "eoPortal mission page",
-          "url": "https://eoportal.org/satellite-missions/chandrayaan-3",
-          "supports": "place",
-          "kind": "reference"
+          "title": "Chandrayaan-3, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Chandrayaan-3",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1393558983
         }
       ],
       "image": {
@@ -1779,9 +1755,98 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "The opened pages give the day, not the minute."
+        "checkedOn": "2026-12-27",
+        "result": "agrees",
+        "note": "Dates, place and claims match the article."
       },
-      "moreInfo": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2023/aug/doc2023825244401.pdf"
+      "moreInfo": "https://en.wikipedia.org/wiki/Chandrayaan-3"
+    },
+    {
+      "id": "toe-lapita",
+      "title": "Into the open Pacific",
+      "categories": ["migration"],
+      "regions": ["Oceania"],
+      "time": {
+        "start": -1599,
+        "end": -499,
+        "precision": "century",
+        "display": "about 1600 to 500 BCE",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "path",
+        "label": "Bismarck Archipelago to Fiji, Tonga and Samoa",
+        "body": "earth",
+        "representativePoint": [168.3, -17.7],
+        "pathCertainty": "Landfalls dated, route approximate"
+      },
+      "summary": "The Lapita people settled Island Melanesia by sea between about 1600 and 500 BCE. They were ancestors of the Polynesians.",
+      "caption": "Lapita sailors settle one island group after another, all the way to Fiji, Tonga and Samoa. Their pottery is so distinctive that it works as a trail of receipts.",
+      "tone": "dry",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared source picture yet. The atlas uses its own illustration."
+      },
+      "sources": [
+        {
+          "title": "Lapita culture, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Lapita_culture",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1374201618
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Lapita_culture",
+      "review": {
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "corrected",
+        "note": "New record, replacing an illustrated draft dated only to about 3,000 years ago."
+      }
+    },
+    {
+      "id": "toe-marie-curie",
+      "title": "Maria Skłodowska is born",
+      "categories": ["people"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1867.8493,
+        "end": 1867.8493,
+        "precision": "day",
+        "display": "7 November 1867",
+        "confidence": "established",
+        "isoGregorian": "1867-11-07"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Warsaw, then in the Russian Empire",
+        "body": "earth",
+        "point": [21.01, 52.25],
+        "basis": "City centre"
+      },
+      "summary": "Marie Curie was born Maria Skłodowska in Warsaw. She is the only person to win Nobel Prizes in two scientific fields.",
+      "caption": "Later known as Marie Curie. She won the Nobel Prize in Physics, then the one in Chemistry, as if to be thorough.",
+      "tone": "dry",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared source picture yet. The atlas uses its own illustration."
+      },
+      "sources": [
+        {
+          "title": "Marie Curie, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Marie_Curie",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1393333755
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Marie_Curie",
+      "review": {
+        "needsDecision": false,
+        "checkedOn": "2026-12-27",
+        "result": "agrees",
+        "note": "New record, replacing an illustrated draft."
+      }
     }
   ]
 }

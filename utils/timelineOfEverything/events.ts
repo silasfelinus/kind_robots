@@ -46,6 +46,7 @@ export type AtlasEvent = {
   route?: LonLat[]
   source: { name: string; url: string }
   record?: AtlasRecord
+  dispute?: string
   reviewLabel?: string
   locationHint?: string
   moreInfo?: string
@@ -366,7 +367,7 @@ export const ATLAS_EVENTS = atlasEventsFromDataset(
   validateAtlasDataset({
     ...pilot,
     dataset: 'timeline-of-everything-private-atlas',
-    version: '2.0.0',
+    version: '2.1.0',
     events: [...pilot.events, ...validateAtlasDataset(deepTime).events],
   }),
   ATLAS_PROTOTYPE_EVENTS,

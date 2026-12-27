@@ -3,8 +3,8 @@ import { userHasRole, withAdminFlag } from './authUser'
 import { viewerShowsMature } from './contentAccess'
 import { runSerendipityTool } from './serendipityTools'
 import {
-  chatToolQuestion,
-  chatToolReceiptText,
+  chatToolReadPlan,
+  chatToolReadReceipt,
 } from '@/utils/serendipityChatTools'
 import { companionOfSlug } from '@/utils/voiceNote'
 import { defaultThreadTitle } from '@/utils/chatPartnerThreadHistory'
@@ -41,8 +41,8 @@ export async function answerCompanionToolQuestion(
 ): Promise<boolean> {
   const kind = callId === undefined ? 'TEXT' : CHAT_CALL_TURN_KIND
   if (target.kind !== kind) return false
-  const question = chatToolQuestion(target.content)
-  if (!question) return false
+  const plan = chatToolReadPlan(target.content)
+  if (!plan) return false
   const thread = await prisma.chatThread.findFirst({
     where: { id: threadId, userId: auth.user.id },
     select: { botId: true, origin: true },
@@ -59,13 +59,26 @@ export async function answerCompanionToolQuestion(
   const caller = await freshCaller(auth)
   if (!caller || (companion === 'sabrina' && !viewerShowsMature(caller)))
     return true
-  const outcome = await runSerendipityTool(
-    question.name,
-    question.arg,
-    { userId: caller.id, isAdmin: caller.isAdmin },
-    target.content,
+  const receipts = await Promise.all(
+    plan.map(async (read) => {
+      // Recheck before each dispatch, not just before creating the plan.
+      const current = await freshCaller(auth)
+      if (
+        !current ||
+        (companion === 'sabrina' && !viewerShowsMature(current))
+      )
+        return null
+      const outcome = await runSerendipityTool(
+        read.name,
+        read.arg,
+        { userId: current.id, isAdmin: current.isAdmin },
+        read.text,
+      )
+      return chatToolReadReceipt(read, outcome)
+    }),
   )
-  const content = chatToolReceiptText(outcome)
+  if (receipts.some((receipt) => receipt === null)) return true
+  const content = receipts.join('\n\n')
 
   await prisma.$transaction(async (tx) => {
     const row = await tx.user.findUnique({

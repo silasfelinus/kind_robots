@@ -9,7 +9,10 @@ import type {
   NoteActionCommand,
   NoteActionResult,
 } from '@/utils/serendipityNotebook'
-import { NOTE_ANSWER_LIMIT, parseNoteRequest } from '@/utils/serendipityNotebook'
+import {
+  NOTE_ANSWER_LIMIT,
+  parseNoteRequest,
+} from '@/utils/serendipityNotebook'
 import { namedChatThreadKey } from '@/utils/chatThreadProject'
 import {
   VOICE_NOTE_ORIGIN,
@@ -159,7 +162,11 @@ export async function importNotebookVoiceNote(
   if (
     !original ||
     thread.partnerKey !==
-      namedChatThreadKey('BOT', thread.botId, voiceNoteNonce(original.requestId))
+      namedChatThreadKey(
+        'BOT',
+        thread.botId,
+        voiceNoteNonce(original.requestId),
+      )
   )
     throw missing()
 

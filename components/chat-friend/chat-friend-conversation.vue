@@ -268,9 +268,17 @@
         :disabled="notebook.saving || voiceImportStatus === 'added'"
         @click="importVoiceTranscript"
       >
-        {{ voiceImportStatus === 'added' ? 'Added to notebook' : 'Add text to notebook' }}
+        {{
+          voiceImportStatus === 'added'
+            ? 'Added to notebook'
+            : 'Add text to notebook'
+        }}
       </button>
-      <p v-if="isVoiceNote && voiceImportStatus === 'failed'" role="alert" class="text-error">
+      <p
+        v-if="isVoiceNote && voiceImportStatus === 'failed'"
+        role="alert"
+        class="text-error"
+      >
         Could not add this voice note. Try again.
       </p>
     </div>

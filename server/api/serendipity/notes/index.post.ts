@@ -7,8 +7,14 @@ import {
 import { requireVoiceSettingUser } from '@/server/utils/characterVoiceSettings'
 import { errorHandler } from '@/server/utils/error'
 import { maybeAdvanceSerendipityNotebook } from '@/server/utils/serendipityNotebookRunner'
-import { createNote, importNotebookVoiceNote } from '@/server/utils/serendipityNotes'
-import { parseNoteRequest, parseNotebookVoiceImport } from '@/utils/serendipityNotebook'
+import {
+  createNote,
+  importNotebookVoiceNote,
+} from '@/server/utils/serendipityNotes'
+import {
+  parseNoteRequest,
+  parseNotebookVoiceImport,
+} from '@/utils/serendipityNotebook'
 
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')

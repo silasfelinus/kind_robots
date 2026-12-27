@@ -151,9 +151,23 @@
         <template v-if="store.map">
           <h3>Map zoom</h3>
           <div class="atlas-choices">
-            <button type="button" aria-label="Zoom map out" @click="store.setView({ zoom: store.view.zoom / 1.4 })">−</button>
-            <button type="button" aria-label="Zoom map in" @click="store.setView({ zoom: store.view.zoom * 1.4 })">+</button>
-            <button type="button" @click="store.setView({ zoom: 1 })">Reset</button>
+            <button
+              type="button"
+              aria-label="Zoom map out"
+              @click="store.setView({ zoom: store.view.zoom / 1.4 })"
+            >
+              −
+            </button>
+            <button
+              type="button"
+              aria-label="Zoom map in"
+              @click="store.setView({ zoom: store.view.zoom * 1.4 })"
+            >
+              +
+            </button>
+            <button type="button" @click="store.setView({ zoom: 1 })">
+              Reset
+            </button>
           </div>
           <h3>This map</h3>
           <p>{{ mapCaption(store.map, store.moment) }}</p>

@@ -27,7 +27,9 @@
           <Icon name="kind-icon:external-link" class="size-3.5 shrink-0" />
         </a>
         <a
-          v-if="event.record?.image.status === 'viewed' && event.record.image.page"
+          v-if="
+            event.record?.image.status === 'viewed' && event.record.image.page
+          "
           :href="event.record.image.page"
           target="_blank"
           rel="noopener"

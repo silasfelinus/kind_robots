@@ -212,11 +212,7 @@ export function parseAtlasMoment(input: string): number | null {
     try {
       const year = Number(iso[1])
       if (year < 1) return null
-      const moment = gregorianYearFraction(
-        year,
-        Number(iso[2]),
-        Number(iso[3]),
-      )
+      const moment = gregorianYearFraction(year, Number(iso[2]), Number(iso[3]))
       return moment <= PRESENT ? moment : null
     } catch {
       return null
@@ -231,7 +227,13 @@ export function parseAtlasMoment(input: string): number | null {
   const unit = match[2]
   const suffix = match[3]
   const multiplier =
-    unit === 'billion' ? 1e9 : unit === 'million' ? 1e6 : unit === 'thousand' ? 1e3 : 1
+    unit === 'billion'
+      ? 1e9
+      : unit === 'million'
+        ? 1e6
+        : unit === 'thousand'
+          ? 1e3
+          : 1
   let moment: number
   if (suffix === 'years ago' || suffix === 'year ago' || suffix === 'bp') {
     moment = yearsAgo(value * multiplier)

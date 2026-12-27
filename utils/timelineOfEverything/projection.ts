@@ -113,7 +113,11 @@ export function projectPoint(
     x: screenX,
     y: screenY,
     visible:
-      visible && screenX >= 0 && screenX <= width && screenY >= 0 && screenY <= height,
+      visible &&
+      screenX >= 0 &&
+      screenX <= width &&
+      screenY >= 0 &&
+      screenY <= height,
   }
 }
 

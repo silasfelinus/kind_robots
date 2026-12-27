@@ -304,10 +304,8 @@ function endCore() {
 
 function key(event: KeyboardEvent) {
   const actions: Record<string, () => void> = {
-    ArrowLeft: () =>
-      event.shiftKey ? stepBy(-1) : store.stepTime(-1),
-    ArrowRight: () =>
-      event.shiftKey ? stepBy(1) : store.stepTime(1),
+    ArrowLeft: () => (event.shiftKey ? stepBy(-1) : store.stepTime(-1)),
+    ArrowRight: () => (event.shiftKey ? stepBy(1) : store.stepTime(1)),
     PageUp: () => stepBy(-1),
     PageDown: () => stepBy(1),
     Home: () => store.jumpStart(),

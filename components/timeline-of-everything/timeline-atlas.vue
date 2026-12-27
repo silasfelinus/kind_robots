@@ -72,7 +72,11 @@
             @save="store.toggleSaved(store.selected.id)"
           />
           <p v-else class="atlas-quiet">
-            <span>{{ store.moment >= PRESENT ? 'You are here.' : 'Nothing marked here yet.' }}</span>
+            <span>{{
+              store.moment >= PRESENT
+                ? 'You are here.'
+                : 'Nothing marked here yet.'
+            }}</span>
             <button v-if="closest" type="button" @click="choose(closest.id)">
               Go to {{ closest.title }}
             </button>
@@ -151,7 +155,9 @@ const scene = computed(() => {
   return (
     ATLAS_EVENTS.filter(
       (event) =>
-        event.scene && event.image && event.moment <= store.moment &&
+        event.scene &&
+        event.image &&
+        event.moment <= store.moment &&
         event.record?.place.body !== 'moon',
     ).at(-1) ?? null
   )
@@ -166,7 +172,9 @@ const provenance = computed(() => {
   if (store.selected?.record?.place.body === 'moon')
     return 'Moon · lunar map not yet attached'
   if (!map)
-    return scene.value?.image ? 'Illustration · no sourced map' : 'No sourced map for this date'
+    return scene.value?.image
+      ? 'Illustration · no sourced map'
+      : 'No sourced map for this date'
   if (map.id === 'ice-age') return 'Sea drawn 125 m lower'
   if (map.kind === 'surveyed')
     return moment < -5000 ? "Today's coast, reference only" : 'Surveyed coast'
@@ -186,7 +194,10 @@ function choose(id: string) {
 
 function key(event: KeyboardEvent) {
   const on = event.target as HTMLElement
-  if (event.defaultPrevented || on.closest('input, select, textarea, button, a, [role=slider]'))
+  if (
+    event.defaultPrevented ||
+    on.closest('input, select, textarea, button, a, [role=slider]')
+  )
     return
   if (event.key === 'ArrowLeft') store.step(-1)
   else if (event.key === 'ArrowRight') store.step(1)

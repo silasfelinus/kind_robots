@@ -205,7 +205,8 @@ function startDrag(event: PointerEvent) {
 function drag(event: PointerEvent) {
   if (!dragFrom) return
   const scale =
-    mapScale(view.value.projection, width.value, height.value) * (view.value.zoom ?? 1)
+    mapScale(view.value.projection, width.value, height.value) *
+    (view.value.zoom ?? 1)
   const perPx = (180 / Math.PI / scale) * (view.value.southUp ? -1 : 1)
   const from = dragFrom.view
   const lat = from.lat + (event.clientY - dragFrom.y) * perPx
@@ -222,7 +223,11 @@ function zoomMap(event: WheelEvent) {
 }
 
 function endDrag() {
-  if (dragFrom && (dragFrom.view.lon !== view.value.lon || dragFrom.view.lat !== view.value.lat)) {
+  if (
+    dragFrom &&
+    (dragFrom.view.lon !== view.value.lon ||
+      dragFrom.view.lat !== view.value.lat)
+  ) {
     emit('center', [view.value.lon, view.value.lat])
   }
   dragging.value = false

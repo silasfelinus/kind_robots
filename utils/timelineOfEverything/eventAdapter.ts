@@ -26,7 +26,9 @@ export function migrateAtlasBookmarks(ids: string[]): string[] {
     ...new Set(
       ids
         .filter((id) => typeof id === 'string')
-        .map((id) => Object.hasOwn(LEGACY_EVENT_IDS, id) ? LEGACY_EVENT_IDS[id]! : id),
+        .map((id) =>
+          Object.hasOwn(LEGACY_EVENT_IDS, id) ? LEGACY_EVENT_IDS[id]! : id,
+        ),
     ),
   ]
 }
@@ -63,7 +65,8 @@ function locationHint(record: AtlasRecord): string | undefined {
   if (record.place.needsPlateReconstruction)
     return 'Ancient position not yet reconstructed'
   if (record.place.kind === 'path') return record.place.pathCertainty
-  if (record.place.kind === 'region') return 'Representative area, not exact site'
+  if (record.place.kind === 'region')
+    return 'Representative area, not exact site'
   return record.place.meaning
 }
 
@@ -76,8 +79,7 @@ export function atlasEventsFromDataset(
       (event) => LEGACY_EVENT_IDS[event.id] === record.id,
     )
     const source = record.sources[0]!
-    const scene =
-      record.place.body === 'moon' || !mapFor(record.time.start)
+    const scene = record.place.body === 'moon' || !mapFor(record.time.start)
     return {
       id: record.id,
       layer: layerOf(record),
@@ -122,8 +124,8 @@ export function neighboringAtlasEvent(
   const index = events.findIndex((event) => event.id === selectedId)
   if (index >= 0) return events[index + direction] ?? null
   return direction === 1
-    ? events.find((event) => event.moment >= moment) ?? null
-    : events.filter((event) => event.moment < moment).at(-1) ?? null
+    ? (events.find((event) => event.moment >= moment) ?? null)
+    : (events.filter((event) => event.moment < moment).at(-1) ?? null)
 }
 
 export function nearestAtlasEvent(
@@ -135,7 +137,8 @@ export function nearestAtlasEvent(
     .filter((event) => Math.abs(event.moment - moment) <= tolerance)
     .reduce<AtlasEvent | null>(
       (nearest, event) =>
-        !nearest || Math.abs(event.moment - moment) < Math.abs(nearest.moment - moment)
+        !nearest ||
+        Math.abs(event.moment - moment) < Math.abs(nearest.moment - moment)
           ? event
           : nearest,
       null,

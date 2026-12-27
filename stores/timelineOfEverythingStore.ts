@@ -80,7 +80,9 @@ export const useTimelineOfEverythingStore = defineStore(
     )
     const chapter = computed(() => chapterAt(moment.value))
     const map = computed(() =>
-      selected.value?.record?.place.body === 'moon' ? null : mapFor(moment.value),
+      selected.value?.record?.place.body === 'moon'
+        ? null
+        : mapFor(moment.value),
     )
     const previous = computed(() =>
       neighboringAtlasEvent(events.value, selectedId.value, moment.value, -1),
@@ -137,7 +139,18 @@ export const useTimelineOfEverythingStore = defineStore(
       }
       if (!['auto', 'globe', 'equal-earth'].includes(view.value.projection))
         view.value.projection = 'auto'
-      if (!['story', 'pacific', 'africa', 'americas', 'asia', 'europe', 'oceania', 'antarctica'].includes(view.value.focus))
+      if (
+        ![
+          'story',
+          'pacific',
+          'africa',
+          'americas',
+          'asia',
+          'europe',
+          'oceania',
+          'antarctica',
+        ].includes(view.value.focus)
+      )
         view.value.focus = 'story'
       view.value.southUp = view.value.southUp === true
       view.value.zoom = Number.isFinite(view.value.zoom)
@@ -163,7 +176,11 @@ export const useTimelineOfEverythingStore = defineStore(
     function scrub(to: number) {
       stop()
       moment.value = clampMoment(to)
-      const close = nearestAtlasEvent(events.value, moment.value, span.value * 0.012)
+      const close = nearestAtlasEvent(
+        events.value,
+        moment.value,
+        span.value * 0.012,
+      )
       selectedId.value = close?.id ?? null
     }
 

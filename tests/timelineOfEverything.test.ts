@@ -152,7 +152,8 @@ test('every prototype event is sourced, dated in order and placed honestly', () 
   ATLAS_PROTOTYPE_EVENTS.forEach((event, index) => {
     assert.match(event.source.url, /^https:\/\//, event.id)
     assert.ok(ATLAS_LAYERS.some((layer) => layer.id === event.layer))
-    if (index) assert.ok(event.moment > ATLAS_PROTOTYPE_EVENTS[index - 1]!.moment)
+    if (index)
+      assert.ok(event.moment > ATLAS_PROTOTYPE_EVENTS[index - 1]!.moment)
     if (event.until) assert.ok(event.until > event.moment, event.id)
     assert.equal(Boolean(event.at), Boolean(mapFor(event.moment)), event.id)
     assert.equal(Boolean(event.scene), !mapFor(event.moment), event.id)
@@ -166,21 +167,34 @@ test('canonical atlas retains all 33 pilot records and five distinct drafts', ()
   assert.equal(new Set(ATLAS_EVENTS.map((event) => event.id)).size, 38)
   assert.equal(ATLAS_EVENTS[0]?.id, 'toe-big-bang')
   assert.ok(ATLAS_EVENTS.every((event) => event.reviewLabel))
-  assert.ok(ATLAS_EVENTS.every((event, index) => !index || event.moment >= ATLAS_EVENTS[index - 1]!.moment))
+  assert.ok(
+    ATLAS_EVENTS.every(
+      (event, index) =>
+        !index || event.moment >= ATLAS_EVENTS[index - 1]!.moment,
+    ),
+  )
   const moon = ATLAS_EVENTS.find((event) => event.id === 'toe-apollo-11')!
   assert.equal(moon.scene, true)
   assert.equal(moon.at, undefined)
   assert.equal(moon.record?.place.body, 'moon')
-  assert.equal(ATLAS_EVENTS.find((event) => event.id === 'toe-chicxulub')?.at, undefined)
+  assert.equal(
+    ATLAS_EVENTS.find((event) => event.id === 'toe-chicxulub')?.at,
+    undefined,
+  )
   const caral = ATLAS_EVENTS.find((event) => event.id === 'toe-caral')!
   assert.ok(caral.at)
   assert.ok(caral.record?.sources.length)
   assert.equal(caral.record?.review.needsDecision, true)
-  assert.deepEqual(migrateAtlasBookmarks(['caral', 'toe-caral', 'curie']), ['toe-caral', 'curie'])
+  assert.deepEqual(migrateAtlasBookmarks(['caral', 'toe-caral', 'curie']), [
+    'toe-caral',
+    'curie',
+  ])
 })
 
 test('unrotated ancient evidence is not drawn on a palaeogeographic map', () => {
-  const record = ATLAS_EVENTS.find((event) => event.id === 'toe-chicxulub')!.record!
+  const record = ATLAS_EVENTS.find(
+    (event) => event.id === 'toe-chicxulub',
+  )!.record!
   assert.equal(atlasMapPoint(record), undefined)
   const point = ATLAS_EVENTS.find((event) => event.id === 'toe-white-sands')!
   assert.ok(point.at)
@@ -205,9 +219,18 @@ test('event navigation handles equal dates and exact search jumps', () => {
   const second = { ...first, id: 'same-date' }
   const third = ATLAS_EVENTS[1]!
   const events = [first, second, third]
-  assert.equal(neighboringAtlasEvent(events, first.id, first.moment, 1)?.id, second.id)
-  assert.equal(neighboringAtlasEvent(events, second.id, second.moment, -1)?.id, first.id)
-  assert.equal(neighboringAtlasEvent(events, null, first.moment, 1)?.id, first.id)
+  assert.equal(
+    neighboringAtlasEvent(events, first.id, first.moment, 1)?.id,
+    second.id,
+  )
+  assert.equal(
+    neighboringAtlasEvent(events, second.id, second.moment, -1)?.id,
+    first.id,
+  )
+  assert.equal(
+    neighboringAtlasEvent(events, null, first.moment, 1)?.id,
+    first.id,
+  )
   assert.equal(nearestAtlasEvent(events, third.moment + 1, 2)?.id, third.id)
   assert.equal(nearestAtlasEvent(events, third.moment + 100, 2), null)
 })
@@ -223,5 +246,8 @@ test('map zoom preserves the projection and hides offscreen pins', () => {
   const zoomed = projectPoint({ ...view, zoom: 2 }, 1000, 500, 50, 0)
   close(zoomed.x - 500, (plain.x - 500) * 2)
   assert.ok(mapCenterY({ ...view, zoom: 2 }) > 0)
-  assert.equal(projectPoint({ ...view, zoom: 4 }, 1000, 500, 170, 0).visible, false)
+  assert.equal(
+    projectPoint({ ...view, zoom: 4 }, 1000, 500, 170, 0).visible,
+    false,
+  )
 })

@@ -1,6 +1,11 @@
 import { RELIEF_FILE, TODAY_FILE, type AtlasMap } from './maps'
 import type { AtlasRenderer } from './mapRenderer'
-import { equalEarthInverse, mapCenterY, mapScale, type AtlasView } from './projection'
+import {
+  equalEarthInverse,
+  mapCenterY,
+  mapScale,
+  type AtlasView,
+} from './projection'
 
 type Sheet = {
   width: number

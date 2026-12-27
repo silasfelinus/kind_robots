@@ -14,13 +14,14 @@ requiredRole: ADMIN
 tutorial:
   title: Startup Manager
   body: >-
-    Loading loops lists every game. Sync from Conductor reads the art ledgers
-    and adds each rendered scene for review. Tap a loop to play its A to B and
-    B to A clips. Approve puts it in that game's pool, and each load picks one
-    approved loop at random; a game with none shows the default launch
-    animation. Approving also makes the loop's clips public so visitors can see
-    them. Retire takes a loop out of the pool, and Request a loop saves a
-    request here and posts it to the Conductor inbox for the art agents.
+    Loading loops lists every game. The page reads the art ledgers when it
+    opens, and Sync from Conductor reads them again. Tap a loop to play its A
+    to B and B to A clips. Approve puts it in that game's pool, and each load
+    picks one approved loop at random; a game with none shows the default
+    launch animation. Approving also makes the loop's clips public so visitors
+    can see them. Retire takes a loop out of the pool. Pitch me loops reads the
+    game's own notes and offers three ideas, and Make this one sends it to the
+    art agents. Request a loop takes your own idea, or none at all.
     Messages edits each game's loading message deck and the site default; a
     deck you never saved keeps its written messages. Screensavers turns Screen
     FX effects on or off for the launch screen and Pause and explore, with a

@@ -9,6 +9,7 @@ import {
   DEFAULT_DECK_KEY,
   type LoadingMessageView,
   type ScreenFxSettingView,
+  type StartupLoopPitch,
   type StartupLoopRequestView,
   type StartupLoopStatus,
   type StartupLoopView,
@@ -63,6 +64,8 @@ export const useStartupManagerStore = defineStore('startupManagerStore', () => {
   const loading = ref(false)
   const syncing = ref(false)
   const saving = ref(false)
+  const pitching = ref(false)
+  const pitches = ref<StartupLoopPitch[]>([])
   const error = ref<string | null>(null)
   const notice = ref<string | null>(null)
   const lastSync = ref<StartupLoopSyncSummary | null>(null)
@@ -153,21 +156,24 @@ export const useStartupManagerStore = defineStore('startupManagerStore', () => {
     }
   }
 
-  async function syncLoops(): Promise<boolean> {
+  async function syncLoops(quiet = false): Promise<boolean> {
+    if (syncing.value) return false
     syncing.value = true
-    error.value = null
+    if (!quiet) error.value = null
     try {
       const response = await performFetch<{
         sync: StartupLoopSyncSummary
         snapshot: StartupManagerSnapshot
       }>('/api/startup/loops/sync', { method: 'POST' }, 1, 120_000)
       if (!response.success || !response.data) {
-        error.value = response.message || 'Sync failed.'
+        if (!quiet) error.value = response.message || 'Sync failed.'
         return false
       }
       applySnapshot(response.data.snapshot)
       lastSync.value = response.data.sync
-      notice.value = `Read ${response.data.sync.ledgers} ledgers: ${response.data.sync.created} new loops, ${response.data.sync.rendering} still rendering.`
+      if (!quiet) {
+        notice.value = `Read ${response.data.sync.ledgers} ledgers: ${response.data.sync.created} new loops, ${response.data.sync.rendering} still rendering.`
+      }
       return true
     } finally {
       syncing.value = false
@@ -202,7 +208,7 @@ export const useStartupManagerStore = defineStore('startupManagerStore', () => {
     try {
       const response = await performFetch<{
         request: StartupLoopRequestView
-        inboxPosted: boolean
+        agentQueued: boolean
       }>('/api/startup/requests', {
         method: 'POST',
         body: JSON.stringify({ gameKey, note }),
@@ -212,12 +218,34 @@ export const useStartupManagerStore = defineStore('startupManagerStore', () => {
         return false
       }
       requests.value = [response.data.request, ...requests.value]
-      notice.value = response.data.inboxPosted
-        ? 'Request saved and posted to the Conductor inbox.'
-        : 'Request saved here. The Conductor inbox could not be reached, so it is not there yet.'
+      notice.value = response.data.agentQueued
+        ? 'Request saved and sent to the art agents.'
+        : 'Request saved here, but it could not be sent to the art agents.'
       return true
     } finally {
       saving.value = false
+    }
+  }
+
+  async function pitchLoops(gameKey: string): Promise<void> {
+    pitching.value = true
+    pitches.value = []
+    error.value = null
+    try {
+      const response = await performFetch<{ pitches: StartupLoopPitch[] }>(
+        '/api/startup/pitches',
+        { method: 'POST', body: JSON.stringify({ gameKey }) },
+        1,
+        60_000,
+      )
+      if (gameKey !== selectedGameKey.value) return
+      if (!response.success || !response.data) {
+        error.value = response.message || 'Could not pitch loops.'
+        return
+      }
+      pitches.value = response.data.pitches
+    } finally {
+      pitching.value = false
     }
   }
 
@@ -351,6 +379,7 @@ export const useStartupManagerStore = defineStore('startupManagerStore', () => {
   }
 
   function selectGame(key: string): void {
+    if (key !== selectedGameKey.value) pitches.value = []
     selectedGameKey.value = key
   }
 
@@ -372,6 +401,8 @@ export const useStartupManagerStore = defineStore('startupManagerStore', () => {
     loading,
     syncing,
     saving,
+    pitching,
+    pitches,
     error,
     notice,
     lastSync,
@@ -387,6 +418,7 @@ export const useStartupManagerStore = defineStore('startupManagerStore', () => {
     syncLoops,
     updateLoop,
     requestLoop,
+    pitchLoops,
     updateRequest,
     hasCustomDeck,
     codeDeck,

@@ -16,6 +16,9 @@ export type AtlasMap = {
   moment: number
   caption: string
   credit: string
+  source: string
+  sampleVersion: string
+  method: 'nearest-snapshot' | 'sea-level-scenario' | 'modern-reference'
   palette: AtlasPalette
 }
 
@@ -99,8 +102,11 @@ export const ATLAS_MAPS: AtlasMap[] = [
     kind: 'reconstructed',
     file: `${ROOT}/land-${ma}ma.webp`,
     moment: yearsAgo(ma * 1e6),
-    caption: `Continents as reconstructed for ${ma} million years ago. The thin lines are today's coasts, carried along so you can find home. The real shores are not drawn.`,
+    caption: `Continents as reconstructed for ${ma} million years ago. The thin lines are rotated modern outlines for orientation, not the ancient coastline.`,
     credit: 'PALEOMAP plate model, C. R. Scotese, via GPlates (CC BY 3.0)',
+    source: 'https://github.com/GPlates/pygplates-tutorials',
+    sampleVersion: `atlas-v1-${ma}ma`,
+    method: 'nearest-snapshot',
     palette: deepPalette(ma),
   })),
   {
@@ -111,6 +117,9 @@ export const ATLAS_MAPS: AtlasMap[] = [
     caption:
       'Coast drawn with the sea 125 m lower, as at the height of the last ice age. Ice sheets are not drawn.',
     credit: 'Computed from ETOPO20 sea-floor depths; relief by Natural Earth',
+    source: 'https://www.ncei.noaa.gov/products/etopo-global-relief-model',
+    sampleVersion: 'atlas-v1-21ka-sea-level',
+    method: 'sea-level-scenario',
     palette: ICE,
   },
   {
@@ -120,6 +129,9 @@ export const ATLAS_MAPS: AtlasMap[] = [
     moment: PRESENT_EPOCH,
     caption: "Today's coastline and relief. No borders.",
     credit: 'Natural Earth (public domain); depths from ETOPO20',
+    source: 'https://www.naturalearthdata.com/',
+    sampleVersion: 'atlas-v1-modern',
+    method: 'modern-reference',
     palette: TODAY,
   },
 ]
@@ -131,7 +143,8 @@ export function mapFor(moment: number): AtlasMap | null {
   if (ago > 545e6) return null
   if (ago <= 14_000) return byId.get('today')!
   if (ago <= 30_000) return byId.get('ice-age')!
-  if (ago < 4e6) return byId.get('today')!
+  // The youngest plate-model sample is 10 Ma. Do not extrapolate it.
+  if (ago < 5e6) return byId.get('today')!
   return ATLAS_MAPS.filter((map) => map.id.endsWith('ma')).reduce(
     (best, map) =>
       Math.abs(map.moment - moment) < Math.abs(best.moment - moment)
@@ -142,7 +155,14 @@ export function mapFor(moment: number): AtlasMap | null {
 
 export function mapCaption(map: AtlasMap, moment: number): string {
   const ago = PRESENT_EPOCH - moment
-  return map.id === 'today' && ago > 7_000
-    ? "Today's coastline. The sea has risen and fallen since."
-    : map.caption
+  if (map.method === 'modern-reference' && ago > 7_000)
+    return "Today's coastline for orientation only; no dated reconstruction at this time."
+  if (map.method === 'sea-level-scenario')
+    return `${map.caption} A fixed scenario, not an interpolated coastline.`
+  if (map.method === 'nearest-snapshot') {
+    const delta = Math.abs(map.moment - moment) / 1e6
+    const offset = delta < 0.05 ? '' : ` The model date differs by about ${Number(delta.toFixed(1))} million years.`
+    return `${map.caption} Nearest discrete model sample; no interpolation.${offset}`
+  }
+  return map.caption
 }

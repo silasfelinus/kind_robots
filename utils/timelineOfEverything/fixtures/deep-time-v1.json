@@ -1,0 +1,1271 @@
+{
+  "schemaVersion": 1,
+  "dataset": "timeline-of-everything-deep-time",
+  "version": "1.0.0",
+  "generated": "2026-12-27",
+  "status": "private-research",
+  "timeScale": "Signed astronomical year; deep time ages use the fixed 1950 BP epoch, rounded to evidence precision.",
+  "events": [
+    {
+      "id": "toe-recombination",
+      "title": "The universe becomes transparent",
+      "categories": [
+        "cosmos"
+      ],
+      "regions": [
+        "beyond Earth"
+      ],
+      "time": {
+        "start": -13786618050,
+        "end": -13786618050,
+        "precision": "100,000 years",
+        "display": "About 380,000 years after the Big Bang",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "none",
+        "label": "Everywhere",
+        "body": "earth"
+      },
+      "summary": "Electrons combined with nuclei, allowing photons to travel much more freely; their relic radiation is the cosmic microwave background.",
+      "caption": "The universe finally clears the fog. The light from that moment is still reaching us.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "NASA — First Stars: Timeline of the Universe",
+          "url": "https://science.nasa.gov/asset/webb/first-stars-timeline-of-the-universe/",
+          "supports": "Approximate date and factual summary",
+          "kind": "institution"
+        }
+      ],
+      "moreInfo": "https://science.nasa.gov/asset/webb/first-stars-timeline-of-the-universe/",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Timing relative to the Big Bang; absolute age inherits uncertainty from the pilot cosmology."
+      }
+    },
+    {
+      "id": "toe-first-stars",
+      "title": "The first stars ignite",
+      "categories": [
+        "cosmos"
+      ],
+      "regions": [
+        "beyond Earth"
+      ],
+      "time": {
+        "start": -13686998050,
+        "end": -13386998050,
+        "precision": "1 million years",
+        "display": "Perhaps 100–400 million years after the Big Bang",
+        "confidence": "debated"
+      },
+      "place": {
+        "kind": "none",
+        "label": "Early universe",
+        "body": "earth"
+      },
+      "summary": "The first stars formed after neutral atoms appeared and before the oldest known galaxies; an onset near 100 million years is an estimate.",
+      "caption": "Gravity makes the first stars out of mostly hydrogen and helium. The recipe will eventually become more complicated.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "NASA — What Were the First Stars Like?",
+          "url": "https://science.nasa.gov/mission/webb/science-overview/science-explainers/what-were-the-first-stars-like/",
+          "supports": "Approximate date and factual summary",
+          "kind": "institution"
+        }
+      ],
+      "moreInfo": "https://science.nasa.gov/mission/webb/science-overview/science-explainers/what-were-the-first-stars-like/",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Unobserved onset; interval is illustrative and not an exact first-star date."
+      }
+    },
+    {
+      "id": "toe-earth-accretion",
+      "title": "Earth takes shape",
+      "categories": [
+        "earth formation"
+      ],
+      "regions": [
+        "global"
+      ],
+      "time": {
+        "start": -4499998050,
+        "end": -4499998050,
+        "precision": "1 million years",
+        "display": "About 4.5 billion years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "global",
+        "label": "Young Solar System",
+        "body": "earth"
+      },
+      "summary": "Planetary material accreted into Earth during the early Solar System.",
+      "caption": "Dust and rock accumulate into a planet. Its later inhabitants will complain about dust.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "NASA — Facts About Earth",
+          "url": "https://science.nasa.gov/earth/facts/",
+          "supports": "Earth formation and approximate age",
+          "kind": "institution"
+        }
+      ],
+      "moreInfo": "https://science.nasa.gov/earth/facts/",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Formation was gradual; no exact instant or coastline."
+      }
+    },
+    {
+      "id": "toe-dresser-stromatolites",
+      "title": "Microbes build layered reefs",
+      "categories": [
+        "evolution"
+      ],
+      "regions": [
+        "Oceania"
+      ],
+      "time": {
+        "start": -3479998050,
+        "end": -3479998050,
+        "precision": "1 million years",
+        "display": "About 3.48 billion years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "region",
+        "label": "Dresser Formation, Western Australia (modern findspot)",
+        "body": "earth",
+        "needsPlateReconstruction": true,
+        "meaning": "Modern evidence locality or broad region; no reconstructed point supplied."
+      },
+      "summary": "Layered structures in ancient Dresser Formation rocks provide strong evidence of early microbial life.",
+      "caption": "Tiny organisms leave stone layers behind. Architectural ambition arrives long before architects.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Natural History Museum — Oldest evidence of life",
+          "url": "https://www.nhm.ac.uk/discover/news/2022/november/oldest-evidence-life-earth-could-help-discover-ancient-life-mars.html",
+          "supports": "Approximate date and factual summary",
+          "kind": "institution"
+        }
+      ],
+      "moreInfo": "https://www.nhm.ac.uk/discover/news/2022/november/oldest-evidence-life-earth-could-help-discover-ancient-life-mars.html",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Evidence of life, not a date for life's origin; ancient position unmodeled."
+      }
+    },
+    {
+      "id": "toe-early-eukaryotes",
+      "title": "Cells with nuclei appear",
+      "categories": [
+        "evolution"
+      ],
+      "regions": [
+        "global"
+      ],
+      "time": {
+        "start": -1999998050,
+        "end": -1999998050,
+        "precision": "1 million years",
+        "display": "About 2 billion years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "global",
+        "label": "Ancient Earth",
+        "body": "earth"
+      },
+      "summary": "Eukaryotic cells emerged with internal organization, including a nucleus; early fossil chronology remains uncertain.",
+      "caption": "Some cells develop internal compartments. Life discovers that not everything belongs in one room.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Smithsonian Ocean — The Archean Eon",
+          "url": "https://ocean.si.edu/through-time/ancient-seas/archean-eon-4600-2500-million-years-ago",
+          "supports": "Approximate date and factual summary",
+          "kind": "institution"
+        }
+      ],
+      "moreInfo": "https://ocean.si.edu/through-time/ancient-seas/archean-eon-4600-2500-million-years-ago",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Broad approximate milestone, not the exact origin of eukaryotes."
+      }
+    },
+    {
+      "id": "toe-rodinia-rifting",
+      "title": "Rodinia begins to come apart",
+      "categories": [
+        "tectonics"
+      ],
+      "regions": [
+        "global"
+      ],
+      "time": {
+        "start": -749998050,
+        "end": -634998050,
+        "precision": "1 million years",
+        "display": "Late Neoproterozoic, roughly 750–635 million years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "global",
+        "label": "Rodinia",
+        "body": "earth"
+      },
+      "summary": "Evidence from ancient sedimentary basins links continental rifting to the breakup of the supercontinent Rodinia around the Cryogenian.",
+      "caption": "A supercontinent starts separating. Earth is not especially committed to the one-continent arrangement.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Earth and Planetary Science Letters — Tonian basins and Sturtian glaciation",
+          "url": "https://www.sciencedirect.com/science/article/pii/S0012821X23004855",
+          "supports": "Approximate date and factual summary",
+          "kind": "peer-reviewed"
+        }
+      ],
+      "moreInfo": "https://www.sciencedirect.com/science/article/pii/S0012821X23004855",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Broad interval around the breakup, not a global instantaneous rift; no licensed pre-540 Ma reconstruction here."
+      }
+    },
+    {
+      "id": "toe-sturtian",
+      "title": "The Sturtian glaciation",
+      "categories": [
+        "climate"
+      ],
+      "regions": [
+        "global"
+      ],
+      "time": {
+        "start": -716998050,
+        "end": -660998050,
+        "precision": "1 million years",
+        "display": "About 717–661 million years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "global",
+        "label": "Earth",
+        "body": "earth"
+      },
+      "summary": "Geological evidence records prolonged glaciation reaching very low latitudes.",
+      "caption": "Ice advances toward the equator. Latitude is no longer a reliable plan for a warm holiday.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Geology — Duration of Sturtian Snowball Earth",
+          "url": "https://pubs.geoscienceworld.org/gsa/geology/article/52/4/292/633748/Duration-of-Sturtian-Snowball-Earth-glaciation",
+          "supports": "Approximate date and factual summary",
+          "kind": "peer-reviewed"
+        }
+      ],
+      "moreInfo": "https://pubs.geoscienceworld.org/gsa/geology/article/52/4/292/633748/Duration-of-Sturtian-Snowball-Earth-glaciation",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Degree of complete ocean ice coverage remains uncertain."
+      }
+    },
+    {
+      "id": "toe-marinoan",
+      "title": "The Marinoan glaciation ends",
+      "categories": [
+        "climate"
+      ],
+      "regions": [
+        "global"
+      ],
+      "time": {
+        "start": -634998050,
+        "end": -634998050,
+        "precision": "1 million years",
+        "display": "About 635 million years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "global",
+        "label": "Earth",
+        "body": "earth"
+      },
+      "summary": "The second major Cryogenian glaciation ended around 635 million years ago.",
+      "caption": "After another vast freeze, Earth warms again. The geological thermostat has no small adjustments.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Earth and Planetary Science Letters — Tonian basins and Sturtian glaciation",
+          "url": "https://www.sciencedirect.com/science/article/pii/S0012821X23004855",
+          "supports": "Approximate date and factual summary",
+          "kind": "peer-reviewed"
+        }
+      ],
+      "moreInfo": "https://www.sciencedirect.com/science/article/pii/S0012821X23004855",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Approximate termination; no reconstructed ice extent attached."
+      }
+    },
+    {
+      "id": "toe-ediacaran-biota",
+      "title": "Strange soft-bodied seafloor life",
+      "categories": [
+        "evolution"
+      ],
+      "regions": [
+        "global"
+      ],
+      "time": {
+        "start": -579998050,
+        "end": -540998050,
+        "precision": "1 million years",
+        "display": "From about 580 million years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "global",
+        "label": "Ancient seas",
+        "body": "earth"
+      },
+      "summary": "Ediacaran organisms included frond-shaped and quilt-like forms; many have uncertain relationships to living animal groups.",
+      "caption": "The seafloor fills with organisms that look like leaves, ribbons and quilts. Animals haven't settled on a dress code.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Smithsonian — Early Life on Earth: Animal Origins",
+          "url": "https://naturalhistory.si.edu/education/teaching-resources/life-science/early-life-earth-animal-origins",
+          "supports": "Approximate date and factual summary",
+          "kind": "institution"
+        }
+      ],
+      "moreInfo": "https://naturalhistory.si.edu/education/teaching-resources/life-science/early-life-earth-animal-origins",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Do not imply all Ediacaran forms are direct ancestors of living animals."
+      }
+    },
+    {
+      "id": "toe-chengjiang-fauna",
+      "title": "The Chengjiang fossil community",
+      "categories": [
+        "evolution"
+      ],
+      "regions": [
+        "Asia"
+      ],
+      "time": {
+        "start": -517998050,
+        "end": -517998050,
+        "precision": "1 million years",
+        "display": "About 518 million years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "region",
+        "label": "Chengjiang, Yunnan, China (modern findspot)",
+        "body": "earth",
+        "needsPlateReconstruction": true,
+        "meaning": "Modern evidence locality or broad region; no reconstructed point supplied."
+      },
+      "summary": "Exceptional fossils in Yunnan preserve a complex early Cambrian marine ecosystem, including soft-bodied animals.",
+      "caption": "Mud preserves a whole neighbourhood of marine animals, including the distant company of our vertebrate relatives.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "IUGS — Cambrian Chengjiang Fossil Site and Lagerstätte",
+          "url": "https://iugs-geoheritage.org/geoheritage_sites/cambrian-chengjiang-fossil-site-chengjiang-lagerstatte/",
+          "supports": "Approximate date and factual summary",
+          "kind": "institution"
+        }
+      ],
+      "moreInfo": "https://iugs-geoheritage.org/geoheritage_sites/cambrian-chengjiang-fossil-site-chengjiang-lagerstatte/",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Findspot only; no unverified reconstruction coordinate."
+      }
+    },
+    {
+      "id": "toe-plants-on-land",
+      "title": "Plants colonize land",
+      "categories": [
+        "evolution"
+      ],
+      "regions": [
+        "global"
+      ],
+      "time": {
+        "start": -484998050,
+        "end": -442998050,
+        "precision": "1 million years",
+        "display": "During the Ordovician, about 485–443 million years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "global",
+        "label": "Emerging terrestrial ecosystems",
+        "body": "earth"
+      },
+      "summary": "Evidence indicates plants began colonizing terrestrial habitats during the Ordovician.",
+      "caption": "Plants begin moving onto land, making it considerably less brown.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Smithsonian — Ocean Through Time",
+          "url": "https://ocean.si.edu/through-time/ocean-through-time",
+          "supports": "Approximate date and factual summary",
+          "kind": "institution"
+        }
+      ],
+      "moreInfo": "https://ocean.si.edu/through-time/ocean-through-time",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Broad interval, not a date for the first individual plant."
+      }
+    },
+    {
+      "id": "toe-euramerica",
+      "title": "Baltica collides with Laurentia",
+      "categories": [
+        "tectonics"
+      ],
+      "regions": [
+        "global"
+      ],
+      "time": {
+        "start": -443998050,
+        "end": -418998050,
+        "precision": "1 million years",
+        "display": "During the Silurian, roughly 444–419 million years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "global",
+        "label": "Ancient Euramerica",
+        "body": "earth"
+      },
+      "summary": "Continental collision brought Baltica and Laurentia together as Euramerica, contributing to mountain building.",
+      "caption": "Two continents become one. Their collision leaves a rather mountainous seam.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Smithsonian — Ocean Through Time",
+          "url": "https://ocean.si.edu/through-time/ocean-through-time",
+          "supports": "Approximate date and factual summary",
+          "kind": "institution"
+        }
+      ],
+      "moreInfo": "https://ocean.si.edu/through-time/ocean-through-time",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Broad period and schematic reconstruction only."
+      }
+    },
+    {
+      "id": "toe-ordovician-extinction",
+      "title": "The end-Ordovician extinction",
+      "categories": [
+        "extinction"
+      ],
+      "regions": [
+        "global"
+      ],
+      "time": {
+        "start": -443998050,
+        "end": -442998050,
+        "precision": "1 million years",
+        "display": "Around 444 million years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "global",
+        "label": "Earth",
+        "body": "earth"
+      },
+      "summary": "A major extinction eliminated many marine species as climate and sea levels shifted.",
+      "caption": "The shallow seas lose much of their biodiversity. Whole ecosystems will take millions of years to recover.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Kansas Geological Survey — Mass Extinctions",
+          "url": "https://geokansas.ku.edu/mass-extinctions",
+          "supports": "Geological interval and mass extinction context",
+          "kind": "institution"
+        },
+        {
+          "title": "National Park Service — Mass Extinctions Through Geologic Time",
+          "url": "https://home.nps.gov/subjects/fossils/mass-extinctions-through-geologic-time.htm",
+          "supports": "Extinction context and chronology",
+          "kind": "institution"
+        }
+      ],
+      "moreInfo": "https://geokansas.ku.edu/mass-extinctions",
+      "image": {
+        "status": "missing",
+        "reason": "No independently cleared image attached."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Approximate geological dates, not one observed instant."
+      }
+    },
+    {
+      "id": "toe-devonian-extinctions",
+      "title": "Late Devonian extinction crises",
+      "categories": [
+        "extinction"
+      ],
+      "regions": [
+        "global"
+      ],
+      "time": {
+        "start": -371998050,
+        "end": -358998050,
+        "precision": "1 million years",
+        "display": "Late Devonian, roughly 372–359 million years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "global",
+        "label": "Earth",
+        "body": "earth"
+      },
+      "summary": "Several extinction pulses affected marine ecosystems in the Late Devonian.",
+      "caption": "Marine ecosystems suffer repeated losses rather than a single clean ending.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Kansas Geological Survey — Mass Extinctions",
+          "url": "https://geokansas.ku.edu/mass-extinctions",
+          "supports": "Geological interval and mass extinction context",
+          "kind": "institution"
+        },
+        {
+          "title": "National Park Service — Mass Extinctions Through Geologic Time",
+          "url": "https://home.nps.gov/subjects/fossils/mass-extinctions-through-geologic-time.htm",
+          "supports": "Extinction context and chronology",
+          "kind": "institution"
+        }
+      ],
+      "moreInfo": "https://geokansas.ku.edu/mass-extinctions",
+      "image": {
+        "status": "missing",
+        "reason": "No independently cleared image attached."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Approximate geological dates, not one observed instant."
+      }
+    },
+    {
+      "id": "toe-pangaea",
+      "title": "Pangaea assembles",
+      "categories": [
+        "tectonics"
+      ],
+      "regions": [
+        "global"
+      ],
+      "time": {
+        "start": -299998050,
+        "end": -299998050,
+        "precision": "1 million years",
+        "display": "About 300 million years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "global",
+        "label": "Pangaea",
+        "body": "earth"
+      },
+      "summary": "By around 300 million years ago the landmasses had assembled into Pangaea.",
+      "caption": "Nearly all the continental land is joined. Ocean travel is about to have fewer useful destinations.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "USGS — What was Pangea?",
+          "url": "https://www.usgs.gov/faqs/what-was-pangea",
+          "supports": "Approximate date and factual summary",
+          "kind": "institution"
+        }
+      ],
+      "moreInfo": "https://www.usgs.gov/faqs/what-was-pangea",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Approximate assembly milestone; model snapshot, not exact shore."
+      }
+    },
+    {
+      "id": "toe-early-dinosaurs",
+      "title": "Dinosaurs enter the fossil record",
+      "categories": [
+        "evolution"
+      ],
+      "regions": [
+        "South America"
+      ],
+      "time": {
+        "start": -229998050,
+        "end": -229998050,
+        "precision": "1 million years",
+        "display": "About 230 million years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "region",
+        "label": "Late Triassic Pangaea",
+        "body": "earth",
+        "needsPlateReconstruction": true,
+        "meaning": "Modern evidence locality or broad region; no reconstructed point supplied."
+      },
+      "summary": "Early dinosaurs diversified in the Late Triassic; older candidate fossils leave their exact origin uncertain.",
+      "caption": "The dinosaurs begin as modest members of a crowded ecosystem, well before becoming the main exhibition.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Natural History Museum — Where did dinosaurs come from?",
+          "url": "https://www.nhm.ac.uk/discover/where-did-dinosaurs-come-from.html",
+          "supports": "Approximate date and factual summary",
+          "kind": "institution"
+        }
+      ],
+      "moreInfo": "https://www.nhm.ac.uk/discover/where-did-dinosaurs-come-from.html",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Approximate first fossil interval; not a single ancestral species."
+      }
+    },
+    {
+      "id": "toe-brasilodon",
+      "title": "A mammal relative with replacement teeth",
+      "categories": [
+        "evolution"
+      ],
+      "regions": [
+        "South America"
+      ],
+      "time": {
+        "start": -224998050,
+        "end": -224998050,
+        "precision": "1 million years",
+        "display": "About 225 million years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "region",
+        "label": "Southern Brazil (modern findspot)",
+        "body": "earth",
+        "needsPlateReconstruction": true,
+        "meaning": "Modern evidence locality or broad region; no reconstructed point supplied."
+      },
+      "summary": "Brasilodon fossils show mammal-like dental replacement; the exact boundary of Mammalia is debated.",
+      "caption": "A small animal grows two sets of teeth. Mammalian dentistry gets an unusually early start.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Natural History Museum — Mammalian-like teeth in Brazil",
+          "url": "https://www.nhm.ac.uk/discover/news/2022/september/the-oldest-known-animal-with-mammalian-like-teeth-unearthed.html",
+          "supports": "Approximate date and factual summary",
+          "kind": "institution"
+        }
+      ],
+      "moreInfo": "https://www.nhm.ac.uk/discover/news/2022/september/the-oldest-known-animal-with-mammalian-like-teeth-unearthed.html",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Do not label it universally accepted as the first true mammal."
+      }
+    },
+    {
+      "id": "toe-pangaea-rifting",
+      "title": "Pangaea begins to fragment",
+      "categories": [
+        "tectonics"
+      ],
+      "regions": [
+        "global"
+      ],
+      "time": {
+        "start": -224998050,
+        "end": -199998050,
+        "precision": "1 million years",
+        "display": "About 225–200 million years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "global",
+        "label": "Pangaea",
+        "body": "earth"
+      },
+      "summary": "Continental rifting separated Pangaea; the subsequent evolution of the Atlantic continued over millions of years.",
+      "caption": "Pangaea breaks up, eventually creating an ocean between neighbours.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "USGS — This Dynamic Earth",
+          "url": "https://pubs.usgs.gov/gip/dynamic/historical.html",
+          "supports": "Approximate date and factual summary",
+          "kind": "institution"
+        }
+      ],
+      "moreInfo": "https://pubs.usgs.gov/gip/dynamic/historical.html",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Broad start interval, no claim of smooth interpolation between model samples."
+      }
+    },
+    {
+      "id": "toe-triassic-extinction",
+      "title": "The end-Triassic extinction",
+      "categories": [
+        "extinction"
+      ],
+      "regions": [
+        "global"
+      ],
+      "time": {
+        "start": -200998050,
+        "end": -200998050,
+        "precision": "1 million years",
+        "display": "Around 201 million years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "global",
+        "label": "Earth",
+        "body": "earth"
+      },
+      "summary": "A major extinction near the Triassic–Jurassic boundary reorganized ecosystems; surviving dinosaur groups diversified afterwards.",
+      "caption": "The end of the Triassic clears ecological space for surviving groups, including dinosaurs.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Kansas Geological Survey — Mass Extinctions",
+          "url": "https://geokansas.ku.edu/mass-extinctions",
+          "supports": "Geological interval and mass extinction context",
+          "kind": "institution"
+        },
+        {
+          "title": "National Park Service — Mass Extinctions Through Geologic Time",
+          "url": "https://home.nps.gov/subjects/fossils/mass-extinctions-through-geologic-time.htm",
+          "supports": "Extinction context and chronology",
+          "kind": "institution"
+        }
+      ],
+      "moreInfo": "https://geokansas.ku.edu/mass-extinctions",
+      "image": {
+        "status": "missing",
+        "reason": "No independently cleared image attached."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Approximate geological dates, not one observed instant."
+      }
+    },
+    {
+      "id": "toe-archaeopteryx",
+      "title": "Archaeopteryx leaves feathered fossils",
+      "categories": [
+        "evolution"
+      ],
+      "regions": [
+        "Europe"
+      ],
+      "time": {
+        "start": -148998050,
+        "end": -144998050,
+        "precision": "1 million years",
+        "display": "About 149–145 million years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "region",
+        "label": "Germany (modern findspot)",
+        "body": "earth",
+        "needsPlateReconstruction": true,
+        "meaning": "Modern evidence locality or broad region; no reconstructed point supplied."
+      },
+      "summary": "Archaeopteryx was a feathered bird-like dinosaur; its flight abilities remain debated.",
+      "caption": "A dinosaur acquires very convincing feathers. Whether it used them for proper flying is still in dispute.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Natural History Museum — Archaeopteryx",
+          "url": "https://www.nhm.ac.uk/discover/dino-directory/archaeopteryx",
+          "supports": "Approximate date and factual summary",
+          "kind": "institution"
+        }
+      ],
+      "moreInfo": "https://www.nhm.ac.uk/discover/dino-directory/archaeopteryx",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Evidence of a branch, not necessarily the direct ancestor of living birds."
+      }
+    },
+    {
+      "id": "toe-early-flowers",
+      "title": "Early flowering plants leave fossils",
+      "categories": [
+        "evolution"
+      ],
+      "regions": [
+        "global"
+      ],
+      "time": {
+        "start": -124998050,
+        "end": -114998050,
+        "precision": "1 million years",
+        "display": "Early Cretaceous, roughly 125–115 million years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "global",
+        "label": "Cretaceous terrestrial habitats",
+        "body": "earth"
+      },
+      "summary": "Fossils document early angiosperms in China and North America; the true origin may be older.",
+      "caption": "Flowers appear in the fossil record. The planet is quietly inventing an enormous future industry in pollination.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Smithsonian Magazine — Oldest known flowers",
+          "url": "https://www.smithsonianmag.com/science-nature/oldest-known-flowers-world-180956962/",
+          "supports": "Approximate date and factual summary",
+          "kind": "reference"
+        }
+      ],
+      "moreInfo": "https://www.smithsonianmag.com/science-nature/oldest-known-flowers-world-180956962/",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Examples of early fossils, not earliest flower proven."
+      }
+    },
+    {
+      "id": "toe-petm",
+      "title": "A sudden greenhouse warming",
+      "categories": [
+        "climate"
+      ],
+      "regions": [
+        "global"
+      ],
+      "time": {
+        "start": -55998050,
+        "end": -55848050,
+        "precision": "100,000 years",
+        "display": "About 56 million years ago, lasting roughly 150,000 years",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "global",
+        "label": "Earth",
+        "body": "earth"
+      },
+      "summary": "The Paleocene–Eocene Thermal Maximum involved large carbon release and rapid global warming.",
+      "caption": "Carbon enters the atmosphere in quantity. The planet provides a rather large experiment in greenhouse warming.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Smithsonian — Fossil Atmospheres",
+          "url": "https://www.si.edu/volunteer/participatory-science/fossil-atmospheres",
+          "supports": "Approximate date and factual summary",
+          "kind": "institution"
+        }
+      ],
+      "moreInfo": "https://www.si.edu/volunteer/participatory-science/fossil-atmospheres",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Approximate duration; magnitude varies with reconstruction."
+      }
+    },
+    {
+      "id": "toe-early-whales",
+      "title": "Whales begin their transition to water",
+      "categories": [
+        "evolution"
+      ],
+      "regions": [
+        "Asia"
+      ],
+      "time": {
+        "start": -49998050,
+        "end": -39998050,
+        "precision": "100,000 years",
+        "display": "Roughly 50–40 million years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "region",
+        "label": "Early whale fossil record",
+        "body": "earth",
+        "needsPlateReconstruction": true,
+        "meaning": "Modern evidence locality or broad region; no reconstructed point supplied."
+      },
+      "summary": "Early cetaceans with terrestrial traits diversified into increasingly aquatic lineages during the Eocene.",
+      "caption": "Some mammals take to the water. Their descendants will need to come up for air for the rest of evolutionary history.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Smithsonian Ocean — Whales and Dolphins",
+          "url": "https://ocean.si.edu/ocean-life/marine-mammals/whales",
+          "supports": "Approximate date and factual summary",
+          "kind": "institution"
+        }
+      ],
+      "moreInfo": "https://ocean.si.edu/ocean-life/marine-mammals/whales",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Branching transition, not one animal turning directly into a modern whale."
+      }
+    },
+    {
+      "id": "toe-antarctic-ice",
+      "title": "East Antarctica develops persistent ice",
+      "categories": [
+        "climate"
+      ],
+      "regions": [
+        "Antarctica"
+      ],
+      "time": {
+        "start": -33998050,
+        "end": -33998050,
+        "precision": "100,000 years",
+        "display": "About 34 million years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "region",
+        "label": "East Antarctica",
+        "body": "earth",
+        "needsPlateReconstruction": true,
+        "meaning": "Modern evidence locality or broad region; no reconstructed point supplied."
+      },
+      "summary": "Permanent Antarctic glaciation began around 34 Ma, initially concentrated in East Antarctica.",
+      "caption": "Antarctica starts accumulating enduring ice. West Antarctica takes several million more years to join in.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "British Antarctic Survey — Dawn of the Antarctic ice sheets",
+          "url": "https://www.bas.ac.uk/news/the-dawn-of-the-antarctic-ice-sheets/",
+          "supports": "Approximate date and factual summary",
+          "kind": "institution"
+        }
+      ],
+      "moreInfo": "https://www.bas.ac.uk/news/the-dawn-of-the-antarctic-ice-sheets/",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Regional timing differs; the current map layer does not reconstruct ice extent."
+      }
+    },
+    {
+      "id": "toe-sahelanthropus",
+      "title": "Sahelanthropus in the human family tree",
+      "categories": [
+        "human evolution"
+      ],
+      "regions": [
+        "Africa"
+      ],
+      "time": {
+        "start": -6998050,
+        "end": -5998050,
+        "precision": "100,000 years",
+        "display": "About 7–6 million years ago",
+        "confidence": "debated"
+      },
+      "place": {
+        "kind": "region",
+        "label": "Chad (modern findspot)",
+        "body": "earth",
+        "needsPlateReconstruction": true,
+        "meaning": "Modern evidence locality or broad region; no reconstructed point supplied."
+      },
+      "summary": "Sahelanthropus is among the earliest known potential hominins; fossil anatomy provides evidence discussed in relation to upright posture.",
+      "caption": "A skull from Chad gives us an early glimpse of our family tree. Its exact branch is still being argued over.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Smithsonian Human Origins — Sahelanthropus tchadensis",
+          "url": "https://humanorigins.si.edu/evidence/human-fossils/species/sahelanthropus-tchadensis",
+          "supports": "Approximate date and factual summary",
+          "kind": "institution"
+        }
+      ],
+      "moreInfo": "https://humanorigins.si.edu/evidence/human-fossils/species/sahelanthropus-tchadensis",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Classification and locomotion remain debated; not a confirmed direct ancestor."
+      }
+    },
+    {
+      "id": "toe-afarensis",
+      "title": "Australopithecus afarensis lives in East Africa",
+      "categories": [
+        "human evolution"
+      ],
+      "regions": [
+        "Africa"
+      ],
+      "time": {
+        "start": -3848050,
+        "end": -2948050,
+        "precision": "100,000 years",
+        "display": "About 3.85–2.95 million years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "region",
+        "label": "Ethiopia, Kenya and Tanzania (modern findspots)",
+        "body": "earth",
+        "needsPlateReconstruction": true,
+        "meaning": "Modern evidence locality or broad region; no reconstructed point supplied."
+      },
+      "summary": "Fossils including Lucy and the Laetoli trackways document this long-lived bipedal hominin species.",
+      "caption": "Lucy belongs to a species that walks upright and retains climbing adaptations. The family tree has many branches.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Smithsonian Human Origins — Australopithecus afarensis",
+          "url": "https://humanorigins.si.edu/evidence/human-fossils/species/australopithecus-afarensis",
+          "supports": "Approximate date and factual summary",
+          "kind": "institution"
+        }
+      ],
+      "moreInfo": "https://humanorigins.si.edu/evidence/human-fossils/species/australopithecus-afarensis",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Known fossil occurrence range, not exact appearance or extinction."
+      }
+    },
+    {
+      "id": "toe-panama",
+      "title": "The Isthmus of Panama closes the seaway",
+      "categories": [
+        "tectonics"
+      ],
+      "regions": [
+        "Americas"
+      ],
+      "time": {
+        "start": -2798050,
+        "end": -2798050,
+        "precision": "100,000 years",
+        "display": "About 2.8 million years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "region",
+        "label": "Isthmus of Panama",
+        "body": "earth",
+        "needsPlateReconstruction": true,
+        "meaning": "Modern evidence locality or broad region; no reconstructed point supplied."
+      },
+      "summary": "Geological and biological evidence supports the final formation of the land bridge around 2.8 Ma after gradual emergence.",
+      "caption": "The Americas acquire a land connection while the oceans lose one. This is a very consequential exchange.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "USGS — Formation of the Isthmus of Panama",
+          "url": "https://www.usgs.gov/publications/formation-isthmus-panama",
+          "supports": "Approximate date and factual summary",
+          "kind": "institution"
+        }
+      ],
+      "moreInfo": "https://www.usgs.gov/publications/formation-isthmus-panama",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Date is final closure estimate; earlier land emergence debated."
+      }
+    },
+    {
+      "id": "toe-erectus-range",
+      "title": "Homo erectus spans Africa and Asia",
+      "categories": [
+        "human evolution"
+      ],
+      "regions": [
+        "Africa",
+        "Asia"
+      ],
+      "time": {
+        "start": -1888050,
+        "end": -108050,
+        "precision": "100,000 years",
+        "display": "About 1.89 million–110,000 years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "region",
+        "label": "Africa and Asia (fossil localities)",
+        "body": "earth",
+        "needsPlateReconstruction": true,
+        "meaning": "Modern evidence locality or broad region; no reconstructed point supplied."
+      },
+      "summary": "Homo erectus is recorded over a long interval and wide range in Africa and Eurasia, with late fossils on Java.",
+      "caption": "A remarkably long-lived human relative ranges across continents. The evolutionary family does not travel in single file.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Smithsonian Human Origins — Homo erectus",
+          "url": "https://humanorigins.si.edu/evidence/human-fossils/species/homo-erectus",
+          "supports": "Approximate date and factual summary",
+          "kind": "institution"
+        }
+      ],
+      "moreInfo": "https://humanorigins.si.edu/evidence/human-fossils/species/homo-erectus",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Fossil range, not exact biological origin/end; include Asia as a region."
+      }
+    },
+    {
+      "id": "toe-erectus-last",
+      "title": "The latest known Homo erectus fossils",
+      "categories": [
+        "human evolution"
+      ],
+      "regions": [
+        "Asia"
+      ],
+      "time": {
+        "start": -115050,
+        "end": -106050,
+        "precision": "thousand years",
+        "display": "Roughly 117,000–108,000 years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "region",
+        "label": "Java, Indonesia (modern findspot)",
+        "body": "earth",
+        "needsPlateReconstruction": true,
+        "meaning": "Modern evidence locality or broad region; no reconstructed point supplied."
+      },
+      "summary": "Late dated fossils at Ngandong represent the youngest currently recognized Homo erectus populations.",
+      "caption": "The fossil record of Homo erectus ends in Java. Whether any later populations existed is unknown.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Smithsonian Human Origins — Extinction of Homo erectus",
+          "url": "https://humanorigins.si.edu/research/whats-hot-human-origins/extinction-homo-erectus",
+          "supports": "Approximate date and factual summary",
+          "kind": "institution"
+        }
+      ],
+      "moreInfo": "https://humanorigins.si.edu/research/whats-hot-human-origins/extinction-homo-erectus",
+      "image": {
+        "status": "missing",
+        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Last known evidence is not a precisely dated extinction."
+      }
+    }
+  ]
+}

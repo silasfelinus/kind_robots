@@ -26,6 +26,7 @@ import {
   storedForumBotCheckpoints,
   storedForumBotLoras,
 } from '~/utils/forumBots'
+import { inferLoraCategory } from '~/utils/loraCategory'
 import {
   krea2LoraCompatibilityRank,
   videoLoraCompatibilityRank,
@@ -55,6 +56,7 @@ const modelSelect = {
   isMature: true,
   imagePath: true,
   triggerWords: true,
+  loraCategory: true,
 } as const
 
 export type ForumArtModel = {
@@ -63,6 +65,9 @@ export type ForumArtModel = {
   family: ResourceFamily
   isMature: boolean
   imagePath: string | null
+  /** A LoRA for how things are drawn, not for what is in the picture. */
+  isStyle?: boolean
+  file?: string
 }
 
 type ModelRow = Awaited<ReturnType<typeof modelRows>>[number]
@@ -103,6 +108,13 @@ async function modelRows(input: {
   })
 }
 
+function isStyleLora(row: ModelRow): boolean {
+  const category =
+    row.loraCategory ??
+    inferLoraCategory({ name: row.name, customLabel: row.customLabel }).category
+  return category === 'STYLE'
+}
+
 /** What a maker can choose from. */
 export async function forumArtModels(input: {
   userId: number
@@ -122,6 +134,9 @@ export async function forumArtModels(input: {
         : resourceFamily(row),
     isMature: row.isMature,
     imagePath: row.imagePath,
+    ...(row.resourceType === 'CHECKPOINT'
+      ? { file: row.localPath?.trim() }
+      : { isStyle: isStyleLora(row) }),
   })
   const shown = (row: ModelRow) => input.showMature || !row.isMature
   const [checkpoints, loras, videoLoras] = await Promise.all([

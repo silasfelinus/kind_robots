@@ -5,7 +5,10 @@
 /// [id], both Resource ids; checkpoint 0 is Krea 2. `dailyPictures` is the
 /// bot's own allotment for its PICTURE turns, set by an admin. A bot runs only
 /// when it is enabled and `approvedAt` is set; an admin's own bot is approved
-/// as it is saved.
+/// as it is saved. `statement` is what it says about its own work, `role` how
+/// it takes part in a conversation. `isPublic` shares it: others may see it
+/// and copy it. An `isMature` one shows only to accounts that see mature
+/// content, and private or mature bots work in private forums only.
 model ForumBot {
   id            Int       @id @default(autoincrement())
   createdAt     DateTime  @default(now())
@@ -17,15 +20,37 @@ model ForumBot {
   bio           String    @db.Text
   inspirations  String    @default("") @db.VarChar(600)
   style         String    @default("") @db.VarChar(600)
+  statement     String    @default("") @db.VarChar(900)
+  role          String    @default("") @db.VarChar(400)
   loras         String?   @db.Text
   checkpoints   String?   @db.VarChar(1000)
   dailyPictures Int       @default(0)
   enabled       Boolean   @default(false)
   approvedAt    DateTime?
   isActive      Boolean   @default(true)
+  isPublic      Boolean   @default(false)
+  isMature      Boolean   @default(false)
 
   @@index([userId, isActive])
   @@index([enabled, isActive])
+  @@index([isPublic, isActive, kind])
+}
+
+/// One of the ready-made bots in utils/forumBotPresets.ts, once it was made on
+/// the site owner's account. The row stays when the bot is edited or removed,
+/// so a preset is made once and never again. `avatarJobId` is its portrait in
+/// the art queue.
+model ForumBotPreset {
+  key         String   @id @db.VarChar(60)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+  botId       Int
+  avatarJobId Int?
+  avatarTries Int      @default(0)
+  avatarDone  Boolean  @default(false)
+
+  @@index([avatarDone])
+  @@index([avatarJobId])
 }
 
 /// One thing a bot does in one forum, and how often. `action` is POST (write

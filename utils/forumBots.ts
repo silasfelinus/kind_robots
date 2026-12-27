@@ -8,6 +8,7 @@
 // Adding a kind (a director, say): give it an entry in FORUM_BOT_KINDS with
 // its own actions, then handle those actions in server/utils/forumBotRunner.ts.
 import { agentAutoPostNeedsHuman } from './agentAutoPostCast'
+import { forumAgeProblem } from './forumAdultCheck'
 import {
   FIFTEEN_SECONDS_BOARD,
   FILM_DEFAULT_SHOTS,
@@ -72,8 +73,10 @@ export const FORUM_BOT_MAX_PICTURES = 48
 export const FORUM_BOT_KREA2 = 0
 /** Posts and replies one bot may write in a day, over all its forums. */
 export const FORUM_BOT_DAILY_POSTS = 24
-export const FORUM_BOTS_PER_PERSON = 5
-export const FORUM_BOTS_PER_ADMIN = 60
+export const FORUM_BOTS_PER_PERSON = 12
+export const FORUM_BOTS_PER_ADMIN = 200
+/** Bots one press may copy, or give a job. */
+export const FORUM_BOTS_AT_ONCE = 60
 export const FORUM_ROOMS_PER_OWNER = 20
 
 const HOUR_MS = 3_600_000
@@ -86,10 +89,6 @@ export function isForumBotKind(value: unknown): value is ForumBotKind {
 export function forumBotActions(kind: string): readonly ForumBotAction[] {
   return isForumBotKind(kind) ? FORUM_BOT_KINDS[kind].actions : []
 }
-
-/** Kinds only an admin may make: a film keeps the home computer busy for the
- * better part of an hour. */
-export const FORUM_BOT_ADMIN_KINDS: readonly ForumBotKind[] = ['DIRECTOR']
 
 /** The film forum holds ideas and films; no other forum is filmed from. */
 export function forumRoomTakes(slug: string, action: ForumBotAction): boolean {
@@ -110,6 +109,20 @@ export type ForumBotScheduleInput = {
   count: number
   brief: string
 }
+/** Who a bot belongs with. A shared one can be seen and copied, a mature one
+ * only by people who see mature content. */
+export type ForumBotSharing = { isPublic: boolean; isMature: boolean }
+
+/** Why a bot can't take a job in this forum, or null. */
+export function forumBotRoomProblem(
+  bot: ForumBotSharing,
+  room: string,
+): string | null {
+  if (!isForumBotPublicRoom(room)) return null
+  if (bot.isMature) return 'A mature bot works in private forums only.'
+  return bot.isPublic ? null : 'A private bot works in private forums only.'
+}
+
 /** What a director's films add to its look: how many shots, the music, and
  * LoRAs for the moving clips. */
 export type ForumBotFilm = {
@@ -124,11 +137,13 @@ export type ForumBotInput = {
   bio: string
   inspirations: string
   style: string
+  statement: string
+  role: string
   loras: ForumBotLora[]
   checkpoints: number[]
   film: ForumBotFilm | null
   schedules: ForumBotScheduleInput[]
-}
+} & ForumBotSharing
 
 export type Checked<T> = { ok: true; value: T } | { ok: false; reason: string }
 
@@ -213,6 +228,55 @@ function filmPart(value: unknown): Checked<ForumBotFilm> {
   }
 }
 
+/** One job in one forum, for one bot or for several at once. */
+export function parseForumBotJob(
+  value: unknown,
+  kind: string,
+): Checked<ForumBotScheduleInput> {
+  const row = (value ?? {}) as Record<string, unknown>
+  const action = forumBotActions(kind).find((name) => name === row.action)
+  const room = plain(row.room)
+  if (!action || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(room)) {
+    return { ok: false, reason: 'A schedule is not valid for this bot.' }
+  }
+  if (!forumRoomTakes(room, action)) {
+    return {
+      ok: false,
+      reason:
+        action === 'FILM'
+          ? 'Directors work in We Gave AI 15 Seconds.'
+          : 'We Gave AI 15 Seconds takes writers and directors.',
+    }
+  }
+  const everyMinutes = Number(row.everyMinutes)
+  if (!FORUM_BOT_INTERVALS.some((minutes) => minutes === everyMinutes)) {
+    return { ok: false, reason: 'Choose how often from the list.' }
+  }
+  const brief = field(row.brief, 'What to do here', 0, 500)
+  if (!brief.ok) return brief
+  const count = Number(row.count ?? 1)
+  const most = FORUM_BOT_ACTIONS[action].maxCount
+  if (!Number.isInteger(count) || count < 1 || count > most) {
+    return { ok: false, reason: `Choose between 1 and ${most} at a time.` }
+  }
+  return {
+    ok: true,
+    value: { room, action, everyMinutes, count, brief: brief.value },
+  }
+}
+
+/** Bot ids a press named, without repeats. */
+export function parseForumBotIds(value: unknown): Checked<number[]> {
+  const ids = [...new Set((Array.isArray(value) ? value : []).map(Number))]
+  if (!ids.length) return { ok: false, reason: 'Choose at least one bot.' }
+  if (ids.some((id) => !Number.isInteger(id) || id <= 0)) {
+    return { ok: false, reason: 'A bot in the list is not valid.' }
+  }
+  return ids.length > FORUM_BOTS_AT_ONCE
+    ? { ok: false, reason: `Choose at most ${FORUM_BOTS_AT_ONCE} at once.` }
+    : { ok: true, value: ids }
+}
+
 /** Everything a maker may set, checked and tidied. Which forums the owner may
  * use, and which models exist, is checked against the database afterwards. */
 export function parseForumBotInput(body: unknown): Checked<ForumBotInput> {
@@ -238,6 +302,17 @@ export function parseForumBotInput(body: unknown): Checked<ForumBotInput> {
   if (!inspirations.ok) return inspirations
   const style = field(raw.style, 'The style', art ? 3 : 0, 600)
   if (!style.ok) return style
+  const statement = field(raw.statement, 'The statement', 0, 900)
+  if (!statement.ok) return statement
+  const role = field(art ? '' : raw.role, 'How they take part', 0, 400)
+  if (!role.ok) return role
+  const isMature = raw.isMature === true
+  if (isMature) {
+    const problem = forumAgeProblem(
+      [bio, style, statement, role].map((part) => part.value).join('\n'),
+    )
+    if (problem) return { ok: false, reason: problem }
+  }
 
   const loraChoice = loraList(art ? raw.loras : [])
   if (!loraChoice.ok) return loraChoice
@@ -263,36 +338,21 @@ export function parseForumBotInput(body: unknown): Checked<ForumBotInput> {
 
   const schedules: ForumBotScheduleInput[] = []
   for (const entry of Array.isArray(raw.schedules) ? raw.schedules : []) {
-    const row = (entry ?? {}) as Record<string, unknown>
-    const action = forumBotActions(kind).find((name) => name === row.action)
-    const room = plain(row.room)
-    if (!action || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(room)) {
-      return { ok: false, reason: 'A schedule is not valid for this bot.' }
-    }
-    if (!forumRoomTakes(room, action)) {
-      return {
-        ok: false,
-        reason:
-          action === 'FILM'
-            ? 'Directors work in We Gave AI 15 Seconds.'
-            : 'We Gave AI 15 Seconds takes writers and directors.',
-      }
-    }
-    const everyMinutes = Number(row.everyMinutes)
-    if (!FORUM_BOT_INTERVALS.some((minutes) => minutes === everyMinutes)) {
-      return { ok: false, reason: 'Choose how often from the list.' }
-    }
+    const job = parseForumBotJob(entry, kind)
+    if (!job.ok) return job
+    const { room, action } = job.value
     if (schedules.some((s) => s.room === room && s.action === action)) {
       return { ok: false, reason: 'A forum has the same job twice.' }
     }
-    const brief = field(row.brief, 'What to do here', 0, 500)
-    if (!brief.ok) return brief
-    const count = Number(row.count ?? 1)
-    const most = FORUM_BOT_ACTIONS[action].maxCount
-    if (!Number.isInteger(count) || count < 1 || count > most) {
-      return { ok: false, reason: `Choose between 1 and ${most} at a time.` }
-    }
-    schedules.push({ room, action, everyMinutes, count, brief: brief.value })
+    schedules.push(job.value)
+  }
+  const isPublic =
+    typeof raw.isPublic === 'boolean'
+      ? raw.isPublic
+      : schedules.some((job) => isForumBotPublicRoom(job.room))
+  for (const { room } of schedules) {
+    const problem = forumBotRoomProblem({ isPublic, isMature }, room)
+    if (problem) return { ok: false, reason: problem }
   }
   if (new Set(schedules.map((s) => s.room)).size > FORUM_BOT_MAX_ROOMS) {
     return {
@@ -309,6 +369,10 @@ export function parseForumBotInput(body: unknown): Checked<ForumBotInput> {
       bio: bio.value,
       inspirations: inspirations.value,
       style: style.value,
+      statement: statement.value,
+      role: role.value,
+      isPublic,
+      isMature,
       loras,
       checkpoints,
       film: film?.value ?? null,

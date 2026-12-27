@@ -176,6 +176,18 @@
             <p v-if="bot.style" class="break-words">
               <strong>Style:</strong> {{ bot.style }}
             </p>
+            <p v-if="bot.role" class="break-words">
+              <strong>In a conversation:</strong> {{ bot.role }}
+            </p>
+            <p v-if="bot.statement" class="break-words">
+              <strong>Statement:</strong> {{ bot.statement }}
+            </p>
+            <p v-if="!bot.isPublic || bot.isMature" class="flex gap-2">
+              <span v-if="!bot.isPublic" class="badge">Private</span>
+              <span v-if="bot.isMature" class="badge badge-warning"
+                >Mature</span
+              >
+            </p>
             <ul class="grid gap-1">
               <li v-for="job in bot.schedules" :key="job.id">
                 <strong>{{ job.roomLabel }}:</strong>

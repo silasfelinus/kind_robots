@@ -68,6 +68,7 @@ import {
   openArtJobPayload,
 } from '../../../../utils/sealedJob'
 import { keepPrivateForumPicture } from '../../../../utils/forumRoomPictures'
+import { tendForumBotPortraits } from '../../../../utils/forumBotPresets'
 import { finishForumBotPictures } from '../../../../utils/forumBotRunner'
 
 const MAX_ATTEMPTS = 3
@@ -702,6 +703,7 @@ export default defineEventHandler(async (event) => {
     await notifyDailyDreamDelivery(updated)
     await settleHybridizerArtJob(updated)
     await finishForumBotPictures(updated.id)
+    await tendForumBotPortraits(updated.id)
 
     return {
       success: true,

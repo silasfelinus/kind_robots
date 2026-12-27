@@ -5,11 +5,16 @@
 // as it is saved, and someone else's edit asks again. A bot's place in a
 // private forum is shown to that forum's owner and to nobody else, an admin's
 // list included.
+//
+// WHO MAY SEE A BOT is decided in one place, forumBotsShownTo(): its maker
+// always, everyone else once it is shared and approved, and a mature one only
+// when they see mature content. Copying goes through the same gate.
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
 import type { AuthGuardResult } from './authGuard'
 import { userIsAdmin } from './authUser'
-import { effectiveShowMature } from './contentAccess'
+import { effectiveShowMature, viewerShowsMature } from './contentAccess'
+import { notInRestricted } from './restriction'
 import { forumArtModels } from './forumBotArt'
 import { forumBotFilmLooks } from './forumBotFilms'
 import { refuse } from './forumBotRoute'
@@ -20,16 +25,19 @@ import {
 } from './forumRooms'
 import { resolveRainbowAvatar } from './rainbowDirectory'
 import {
-  FORUM_BOT_ADMIN_KINDS,
   FORUM_BOT_MAX_PICTURES,
+  FORUM_BOT_MAX_ROOMS,
   FORUM_BOTS_PER_ADMIN,
   FORUM_BOTS_PER_PERSON,
+  forumBotActions,
   forumBotPictureDemand,
+  forumBotRoomProblem,
   parseForumBotInput,
   storedForumBotCheckpoints,
   storedForumBotLoras,
   type ForumBotFilm,
   type ForumBotInput,
+  type ForumBotScheduleInput,
 } from '~/utils/forumBots'
 
 /** Pictures a day a new artist may make on its own turns. */
@@ -60,6 +68,12 @@ export type ForumBotCard = {
   bio: string
   inspirations: string
   style: string
+  statement: string
+  role: string
+  isPublic: boolean
+  isMature: boolean
+  /** How many LoRAs it may use; which ones is its maker's business. */
+  loraCount: number
   madeBy: string
   mine: boolean
   enabled: boolean
@@ -77,6 +91,22 @@ export type ForumBotDetail = ForumBotCard & {
   dailyPictures: number
   /** Pictures a day its own schedules ask for. */
   picturesAsked: number
+}
+
+/** Bots this viewer may see, their own included. */
+export async function forumBotsShownTo(
+  auth: AuthGuardResult | null,
+): Promise<Prisma.ForumBotWhereInput> {
+  const shared: Prisma.ForumBotWhereInput = {
+    isPublic: true,
+    approvedAt: { not: null },
+    ...(auth && viewerShowsMature(auth.user) ? {} : { isMature: false }),
+    ...(await notInRestricted('userId')),
+  }
+  return {
+    isActive: true,
+    OR: auth ? [{ userId: auth.user.id }, shared] : [shared],
+  }
 }
 
 /** Rooms whose schedules this viewer may be told about. */
@@ -115,6 +145,11 @@ export async function forumBotDetails(
       bio: bot.bio,
       inspirations: bot.inspirations,
       style: bot.style,
+      statement: bot.statement,
+      role: bot.role,
+      isPublic: bot.isPublic,
+      isMature: bot.isMature,
+      loraCount: storedForumBotLoras(bot.loras).length,
       madeBy:
         owners.find((owner) => owner.id === bot.userId)?.username ?? 'a member',
       mine,
@@ -157,6 +192,11 @@ export function forumBotCard(bot: ForumBotDetail): ForumBotCard {
     bio: bot.bio,
     inspirations: bot.inspirations,
     style: bot.style,
+    statement: bot.statement,
+    role: bot.role,
+    isPublic: bot.isPublic,
+    isMature: bot.isMature,
+    loraCount: bot.loraCount,
     madeBy: bot.madeBy,
     mine: bot.mine,
     enabled: bot.enabled,
@@ -238,8 +278,11 @@ export async function saveForumBot(
   if (existing && existing.kind !== input.kind) {
     refuse(400, 'A writer can’t become an artist. Make a new bot instead.')
   }
-  if (!userIsAdmin(auth.user) && FORUM_BOT_ADMIN_KINDS.includes(input.kind)) {
-    refuse(403, 'Only an admin can make a director for now.')
+  if (input.isMature && !effectiveShowMature(auth.user)) {
+    refuse(
+      403,
+      'Turn mature content on in your Kind Robots settings to make a mature bot.',
+    )
   }
   await checkRooms(auth, input)
   await checkModels(auth, input)
@@ -252,6 +295,10 @@ export async function saveForumBot(
     bio: input.bio,
     inspirations: input.inspirations,
     style: input.style,
+    statement: input.statement,
+    role: input.role,
+    isPublic: input.isPublic,
+    isMature: input.isMature,
     loras: JSON.stringify(input.loras),
     checkpoints: JSON.stringify(input.checkpoints),
     approvedAt: isAdmin ? (existing?.approvedAt ?? now) : null,
@@ -261,15 +308,7 @@ export async function saveForumBot(
       : {}),
   }
   return prisma.$transaction(async (tx) => {
-    if (!existing) {
-      // Lock the maker's row, so two saves at once can't pass the limit.
-      await tx.$queryRaw`SELECT id FROM User WHERE id = ${auth.user.id} FOR UPDATE`
-      const most = isAdmin ? FORUM_BOTS_PER_ADMIN : FORUM_BOTS_PER_PERSON
-      const have = await tx.forumBot.count({
-        where: { userId: auth.user.id, isActive: true },
-      })
-      if (have >= most) refuse(409, `You can have at most ${most} bots.`)
-    }
+    if (!existing) await makeRoomForBots(tx, auth.user.id, isAdmin, 1)
     const bot = existing
       ? await tx.forumBot.update({ where: { id: existing.id }, data })
       : await tx.forumBot.create({
@@ -298,6 +337,173 @@ export async function saveForumBot(
     }
     return bot
   })
+}
+
+/** Lock the maker's row, so two saves at once can't pass the limit. */
+async function makeRoomForBots(
+  tx: Tx,
+  userId: number,
+  isAdmin: boolean,
+  more: number,
+): Promise<void> {
+  await tx.$queryRaw`SELECT id FROM User WHERE id = ${userId} FOR UPDATE`
+  const most = isAdmin ? FORUM_BOTS_PER_ADMIN : FORUM_BOTS_PER_PERSON
+  const have = await tx.forumBot.count({ where: { userId, isActive: true } })
+  if (have + more > most) {
+    refuse(409, `You can have at most ${most} bots, and you have ${have}.`)
+  }
+}
+
+/** Make private copies of bots this person may see, for them to change. A
+ * copy has no jobs yet, and keeps only the models its new maker may use. */
+export async function copyForumBots(
+  auth: AuthGuardResult,
+  ids: readonly number[],
+): Promise<BotRow[]> {
+  if (auth.user.isRestricted) refuse(403, 'This account can’t make bots.')
+  const found = await prisma.forumBot.findMany({
+    where: { AND: [{ id: { in: [...ids] } }, await forumBotsShownTo(auth)] },
+    orderBy: { id: 'asc' },
+  })
+  if (found.length !== ids.length) refuse(404, 'That bot was not found.')
+  const access = artAccess(auth)
+  const [models, films] = await Promise.all([
+    forumArtModels(access),
+    forumBotFilmLooks(ids),
+  ])
+  const usable = (list: Array<{ id: number }>) => {
+    const known = new Set(list.map((model) => model.id))
+    return (id: number) => known.has(id)
+  }
+  const loraOk = usable(models.loras)
+  const checkpointOk = usable(models.checkpoints)
+  const videoLoraOk = usable(models.videoLoras)
+  const isAdmin = access.isAdmin
+  return prisma.$transaction(async (tx) => {
+    await makeRoomForBots(tx, auth.user.id, isAdmin, found.length)
+    const copies: BotRow[] = []
+    for (const bot of found) {
+      const copy = await tx.forumBot.create({
+        data: {
+          userId: auth.user.id,
+          kind: bot.kind,
+          name: bot.name,
+          avatarImage: bot.avatarImage,
+          bio: bot.bio,
+          inspirations: bot.inspirations,
+          style: bot.style,
+          statement: bot.statement,
+          role: bot.role,
+          isPublic: false,
+          isMature: bot.isMature,
+          loras: JSON.stringify(
+            storedForumBotLoras(bot.loras).filter(({ id }) => loraOk(id)),
+          ),
+          checkpoints: JSON.stringify(
+            storedForumBotCheckpoints(bot.checkpoints).filter(checkpointOk),
+          ),
+          dailyPictures:
+            bot.kind === 'ART' ? OWN_PICTURES[isAdmin ? 'admin' : 'person'] : 0,
+          enabled: true,
+          approvedAt: isAdmin ? new Date() : null,
+        },
+      })
+      const film = films.get(bot.id)
+      if (film) {
+        await tx.forumBotFilmLook.create({
+          data: {
+            botId: copy.id,
+            shots: film.shots,
+            music: film.music,
+            videoLoras: JSON.stringify(
+              film.videoLoras.filter(({ id }) => videoLoraOk(id)),
+            ),
+          },
+        })
+      }
+      copies.push(copy)
+    }
+    return copies
+  })
+}
+
+export type ForumBotJobResult = {
+  changed: number
+  skipped: Array<{ name: string; reason: string }>
+}
+
+/** Give several of one's own bots the same job. Their first turns are spread
+ * over one round, so they don't all want the home computer at once. */
+export async function giveForumBotsJob(
+  auth: AuthGuardResult,
+  ids: readonly number[],
+  job: ForumBotScheduleInput,
+): Promise<ForumBotJobResult> {
+  if (!(await visibleRooms(auth)).has(job.room)) {
+    refuse(400, 'Choose forums from the list.')
+  }
+  const bots = await ownForumBots(auth, ids)
+  const isAdmin = userIsAdmin(auth.user)
+  const skipped: ForumBotJobResult['skipped'] = []
+  const able = bots.filter((bot) => {
+    const reason = forumBotActions(bot.kind).includes(job.action)
+      ? forumBotRoomProblem(bot, job.room)
+      : 'That job is for another kind of bot.'
+    if (reason) skipped.push({ name: bot.name, reason })
+    return !reason
+  })
+  const busy = await prisma.forumBotSchedule.findMany({
+    where: { botId: { in: able.map((bot) => bot.id) } },
+    select: { botId: true, room: true },
+  })
+  const ready = able.filter((bot) => {
+    const rooms = new Set(
+      busy.filter((row) => row.botId === bot.id).map((row) => row.room),
+    )
+    if (rooms.add(job.room).size <= FORUM_BOT_MAX_ROOMS) return true
+    skipped.push({
+      name: bot.name,
+      reason: `It already works in ${FORUM_BOT_MAX_ROOMS} forums.`,
+    })
+    return false
+  })
+  const now = Date.now()
+  const step = (job.everyMinutes * 60_000) / Math.max(1, ready.length)
+  const { room, action, everyMinutes, count, brief } = job
+  await prisma.$transaction(
+    ready.flatMap((bot, index) => {
+      const data = {
+        everyMinutes,
+        count,
+        brief,
+        nextRunAt: new Date(now + Math.round(index * step)),
+      }
+      return [
+        prisma.forumBotSchedule.upsert({
+          where: { botId_room_action: { botId: bot.id, room, action } },
+          create: { ...data, botId: bot.id, room, action },
+          update: data,
+        }),
+        prisma.forumBot.update({
+          where: { id: bot.id },
+          data: { enabled: true, ...(isAdmin ? {} : { approvedAt: null }) },
+        }),
+      ]
+    }),
+  )
+  return { changed: ready.length, skipped }
+}
+
+/** Take every job away from several of one's own bots. */
+export async function restForumBots(
+  auth: AuthGuardResult,
+  ids: readonly number[],
+): Promise<ForumBotJobResult> {
+  const bots = await ownForumBots(auth, ids)
+  await prisma.forumBotSchedule.deleteMany({
+    where: { botId: { in: bots.map((bot) => bot.id) } },
+  })
+  return { changed: bots.length, skipped: [] }
 }
 
 /** Keep the beat of a job that didn't change; start new ones right away. */
@@ -366,6 +572,18 @@ export async function ownForumBot(
     where: { id, userId: auth.user.id, isActive: true },
   })
   return bot ?? refuse(404, 'That bot was not found.')
+}
+
+async function ownForumBots(
+  auth: AuthGuardResult,
+  ids: readonly number[],
+): Promise<BotRow[]> {
+  const bots = await prisma.forumBot.findMany({
+    where: { id: { in: [...ids] }, userId: auth.user.id, isActive: true },
+    orderBy: { id: 'asc' },
+  })
+  if (bots.length !== ids.length) refuse(404, 'That bot was not found.')
+  return bots
 }
 
 export type ForumBotRunView = {

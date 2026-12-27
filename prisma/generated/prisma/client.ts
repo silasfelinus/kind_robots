@@ -496,9 +496,20 @@ export type FifteenSecondsSettings = Prisma.FifteenSecondsSettingsModel
  * [id], both Resource ids; checkpoint 0 is Krea 2. `dailyPictures` is the
  * bot's own allotment for its PICTURE turns, set by an admin. A bot runs only
  * when it is enabled and `approvedAt` is set; an admin's own bot is approved
- * as it is saved.
+ * as it is saved. `statement` is what it says about its own work, `role` how
+ * it takes part in a conversation. `isPublic` shares it: others may see it
+ * and copy it. An `isMature` one shows only to accounts that see mature
+ * content, and private or mature bots work in private forums only.
  */
 export type ForumBot = Prisma.ForumBotModel
+/**
+ * Model ForumBotPreset
+ * One of the ready-made bots in utils/forumBotPresets.ts, once it was made on
+ * the site owner's account. The row stays when the bot is edited or removed,
+ * so a preset is made once and never again. `avatarJobId` is its portrait in
+ * the art queue.
+ */
+export type ForumBotPreset = Prisma.ForumBotPresetModel
 /**
  * Model ForumBotSchedule
  * One thing a bot does in one forum, and how often. `action` is POST (write

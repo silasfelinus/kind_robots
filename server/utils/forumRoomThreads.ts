@@ -3,7 +3,7 @@
 // A forum's conversation as the pages show it, in one shape for The
 // Collective (Chat rows) and private forums (their own table). Callers pass a
 // room that readableRoom() already let the viewer into.
-import type { Prisma } from '~/prisma/generated/prisma/client'
+import type { ForumRoomPost } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
 import type { AuthGuardResult } from './authGuard'
 import {
@@ -101,17 +101,27 @@ async function privatePage(
     where: { ...base, threadId: { in: roots.map((root) => root.id) } },
     orderBy: { id: 'asc' },
   })
-  const all = [...roots, ...replies]
+  const views = await privatePostViews(room, [...roots, ...replies])
+  return {
+    roots: views.slice(0, roots.length),
+    replies: views.slice(roots.length),
+  }
+}
+
+export async function privatePostViews(
+  room: ForumRoomInfo,
+  posts: readonly ForumRoomPost[],
+): Promise<RoomPostView[]> {
   const [pictures, bots, owner] = await Promise.all([
     prisma.forumRoomPicture.findMany({
       where: {
-        roomId: base.roomId,
-        id: { in: all.flatMap((post) => post.pictureId ?? []) },
+        roomId: room.id ?? 0,
+        id: { in: posts.flatMap((post) => post.pictureId ?? []) },
       },
       select: { id: true, prompt: true },
     }),
     prisma.forumBot.findMany({
-      where: { id: { in: all.flatMap((post) => post.botId ?? []) } },
+      where: { id: { in: posts.flatMap((post) => post.botId ?? []) } },
       select: { id: true, kind: true, avatarImage: true },
     }),
     prisma.user.findUnique({
@@ -119,7 +129,7 @@ async function privatePage(
       select: { username: true, avatarImage: true, artImageId: true },
     }),
   ])
-  const view = (post: (typeof all)[number]): RoomPostView => {
+  return posts.map((post) => {
     const bot = bots.find((entry) => entry.id === post.botId)
     const picture = pictures.find((entry) => entry.id === post.pictureId)
     return {
@@ -144,8 +154,7 @@ async function privatePage(
         : null,
       canRemove: true,
     }
-  }
-  return { roots: roots.map(view), replies: replies.map(view) }
+  })
 }
 
 async function publicPage(
@@ -177,12 +186,12 @@ async function publicPage(
     select: forumPostSelect,
   })
   return {
-    roots: await publicViews(roots, auth),
-    replies: await publicViews(replies, auth),
+    roots: await publicPostViews(roots, auth),
+    replies: await publicPostViews(replies, auth),
   }
 }
 
-async function publicViews(
+export async function publicPostViews(
   posts: readonly ForumPostRecord[],
   auth: AuthGuardResult | null,
 ): Promise<RoomPostView[]> {
@@ -232,36 +241,4 @@ async function publicViews(
         auth?.kind !== 'agent-credential' && post.userId === auth?.user.id,
     }
   })
-}
-
-/** What one bot has lately posted in public. */
-export async function publicPostsByBot(
-  botId: number,
-  rooms: readonly string[],
-  auth: AuthGuardResult | null,
-): Promise<RoomPostView[]> {
-  const written = await prisma.forumBotAuthor.findMany({
-    where: { botId },
-    orderBy: { chatId: 'desc' },
-    take: 40,
-    select: { chatId: true },
-  })
-  const where: Prisma.ChatWhereInput = {
-    AND: [
-      await forumReadWhere({}),
-      {
-        id: { in: written.map((row) => row.chatId) },
-        channel: { in: [...rooms] },
-      },
-    ],
-  }
-  return publicViews(
-    await prisma.chat.findMany({
-      where,
-      orderBy: { id: 'desc' },
-      take: 12,
-      select: forumPostSelect,
-    }),
-    auth,
-  )
 }

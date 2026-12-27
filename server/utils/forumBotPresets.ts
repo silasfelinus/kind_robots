@@ -1,0 +1,202 @@
+// /server/utils/forumBotPresets.ts
+//
+// Makes the ready-made bots of utils/forumBotPresets on the site owner's
+// account, and has their portraits drawn through his own art queue.
+//
+// Safe to run any number of times. A preset is made once: its ForumBotPreset
+// row outlives the bot, so an edited bot is never touched and a removed one
+// never comes back. A portrait is set only on a bot that still has none.
+import prisma from './prisma'
+import { userIsAdmin } from './authUser'
+import { enqueueArtForUser } from './artEnqueueForUser'
+import { forumArtModels } from './forumBotArt'
+import { parseForumBotInput, type ForumBotInput } from '~/utils/forumBots'
+import { suggestForumBotLook } from '~/utils/forumBotLooks'
+import { FORUM_BOT_PRESETS, type ForumBotPreset } from '~/utils/forumBotPresets'
+
+const SITE_OWNER = 1
+/** Pictures a day an artist may make on its own turns, once it has any. */
+const OWN_PICTURES = 12
+const PORTRAIT_TRIES = 3
+/** Ahead of the ordinary backlog, behind the films. */
+const PORTRAIT_PRIORITY = 105
+const PORTRAITS_AT_ONCE = 60
+const TEND_EVERY_MS = 10 * 60_000
+
+type Models = Awaited<ReturnType<typeof forumArtModels>>
+
+function presetInput(preset: ForumBotPreset, models: Models): ForumBotInput {
+  const mature = preset.isMature === true
+  const look =
+    preset.kind === 'TEXT'
+      ? { loras: [], checkpoints: [] }
+      : suggestForumBotLook(preset, models, mature)
+  const parsed = parseForumBotInput({
+    ...preset,
+    ...look,
+    isPublic: !mature,
+    schedules: [],
+  })
+  if (!parsed.ok) throw new Error(`${preset.key}: ${parsed.reason}`)
+  return parsed.value
+}
+
+/** Make the presets that were never made. Returns how many were new. */
+export async function plantForumBotPresets(): Promise<number> {
+  const made = new Set(
+    (await prisma.forumBotPreset.findMany({ select: { key: true } })).map(
+      (row) => row.key,
+    ),
+  )
+  const missing = FORUM_BOT_PRESETS.filter((preset) => !made.has(preset.key))
+  if (!missing.length) return 0
+  const owner = await prisma.user.findUnique({
+    where: { id: SITE_OWNER },
+    include: { UserRoles: { select: { role: true } } },
+  })
+  if (!owner?.isActive || !userIsAdmin(owner)) return 0
+  const models = await forumArtModels({
+    userId: owner.id,
+    isAdmin: true,
+    showMature: true,
+  })
+  let planted = 0
+  for (const preset of missing) {
+    const input = presetInput(preset, models)
+    const { film, schedules: _none, loras, checkpoints, ...bot } = input
+    try {
+      await prisma.$transaction(async (tx) => {
+        const { id } = await tx.forumBot.create({
+          data: {
+            ...bot,
+            userId: owner.id,
+            loras: JSON.stringify(loras),
+            checkpoints: JSON.stringify(checkpoints),
+            dailyPictures: preset.kind === 'ART' ? OWN_PICTURES : 0,
+            enabled: true,
+            approvedAt: new Date(),
+          },
+          select: { id: true },
+        })
+        if (film) {
+          await tx.forumBotFilmLook.create({
+            data: {
+              botId: id,
+              shots: film.shots,
+              music: film.music,
+              videoLoras: JSON.stringify(film.videoLoras),
+            },
+          })
+        }
+        // The key is unique: a second server making the same bot rolls back.
+        await tx.forumBotPreset.create({ data: { key: preset.key, botId: id } })
+      })
+      planted += 1
+    } catch (error) {
+      if ((error as { code?: unknown } | null)?.code !== 'P2002') throw error
+    }
+  }
+  return planted
+}
+
+let tending: Promise<void> | null = null
+
+/** Take in the portrait of one finished ArtJob, or without an id queue every
+ * portrait still missing. Never throws. */
+export function tendForumBotPortraits(artJobId?: number): Promise<void> {
+  if (artJobId) return tendPortraits(artJobId)
+  // One round at a time, so no portrait is queued twice.
+  tending ??= tendPortraits().finally(() => {
+    tending = null
+  })
+  return tending
+}
+
+async function tendPortraits(artJobId?: number): Promise<void> {
+  try {
+    const rows = await prisma.forumBotPreset.findMany({
+      where: {
+        avatarDone: false,
+        ...(artJobId ? { avatarJobId: artJobId } : {}),
+      },
+      orderBy: { createdAt: 'asc' },
+      take: PORTRAITS_AT_ONCE,
+    })
+    for (const row of rows) await tendPortrait(row)
+  } catch (error) {
+    console.warn('[forum-bots] portraits:', error)
+  }
+}
+
+async function tendPortrait(row: {
+  key: string
+  botId: number
+  avatarJobId: number | null
+  avatarTries: number
+}): Promise<void> {
+  const settle = (data: {
+    avatarDone?: boolean
+    avatarJobId?: number | null
+    avatarTries?: number
+  }) =>
+    prisma.forumBotPreset.updateMany({
+      where: { key: row.key, avatarJobId: row.avatarJobId, avatarDone: false },
+      data,
+    })
+  const bot = await prisma.forumBot.findUnique({ where: { id: row.botId } })
+  const preset = FORUM_BOT_PRESETS.find((entry) => entry.key === row.key)
+  if (!bot?.isActive || bot.avatarImage || !preset) {
+    await settle({ avatarDone: true })
+    return
+  }
+  if (row.avatarJobId) {
+    const job = await prisma.artJob.findUnique({
+      where: { id: row.avatarJobId },
+      select: { status: true, artImageId: true },
+    })
+    if (job?.status === 'PENDING' || job?.status === 'RUNNING') return
+    const image = job?.artImageId
+      ? await prisma.artImage.findUnique({
+          where: { id: job.artImageId },
+          select: { id: true, imagePath: true },
+        })
+      : null
+    if (!image) return void (await settle({ avatarJobId: null }))
+    await prisma.forumBot.updateMany({
+      where: { id: bot.id, avatarImage: null },
+      data: {
+        avatarImage: image.imagePath || `/api/art/images/${image.id}/file`,
+      },
+    })
+    await settle({ avatarDone: true })
+    return
+  }
+  if (row.avatarTries >= PORTRAIT_TRIES) return
+  await settle({ avatarTries: row.avatarTries + 1 })
+  const { jobId } = await enqueueArtForUser(bot.userId, {
+    engine: 'krea2',
+    promptString: preset.avatar,
+    width: 1024,
+    height: 1024,
+    isPublic: bot.isPublic,
+    isMature: false,
+    designer: 'Bot portraits',
+    priority: PORTRAIT_PRIORITY,
+    projectSlug: 'rainbow-butterflies',
+    requestKey: `forum-bot-portrait:${row.key}:${row.avatarTries + 1}`,
+  })
+  await prisma.forumBotPreset.update({
+    where: { key: row.key },
+    data: { avatarJobId: jobId },
+  })
+}
+
+let tendedAt = 0
+
+/** From the home computer's polls: catches portraits whose completion or
+ * queueing was missed. */
+export async function tendForumBotPortraitsSometimes(now: Date): Promise<void> {
+  if (now.getTime() - tendedAt < TEND_EVERY_MS) return
+  tendedAt = now.getTime()
+  await tendForumBotPortraits()
+}

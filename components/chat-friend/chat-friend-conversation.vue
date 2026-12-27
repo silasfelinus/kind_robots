@@ -261,6 +261,18 @@
         <icon name="kind-icon:microphone" class="size-4 shrink-0" />
         Voice note from the Holodeck{{ spokenAt ? ' · ' + spokenAt : '' }}
       </p>
+      <button
+        v-if="isVoiceNote && user.isAdmin"
+        type="button"
+        class="btn btn-sm btn-outline min-h-9"
+        :disabled="notebook.saving || voiceImportStatus === 'added'"
+        @click="importVoiceTranscript"
+      >
+        {{ voiceImportStatus === 'added' ? 'Added to notebook' : 'Add text to notebook' }}
+      </button>
+      <p v-if="isVoiceNote && voiceImportStatus === 'failed'" role="alert" class="text-error">
+        Could not add this voice note. Try again.
+      </p>
     </div>
 
     <Teleport v-if="responderTarget && user.isAdmin" :to="responderTarget">
@@ -571,6 +583,7 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
 import { useUserStore } from '@/stores/userStore'
+import { useSerendipityNotebookStore } from '@/stores/serendipityNotebookStore'
 import {
   CHAT_REPLY_MIN_TOKENS,
   CHAT_REPLY_MAX_TOKENS,
@@ -599,6 +612,8 @@ const mode = computed(() => props.mode)
 
 const chat = useChatFriendStore()
 const user = useUserStore()
+const notebook = useSerendipityNotebookStore()
+const voiceImportStatus = ref<'idle' | 'added' | 'failed'>('idle')
 const replyControlsSaving = ref(false)
 const replyControlsError = ref('')
 const replyTokensDraft = ref<number | string>('')
@@ -682,6 +697,24 @@ const isVoiceNote = computed(
   () => detail.value?.thread.origin === VOICE_NOTE_ORIGIN,
 )
 const spokenAt = computed(() => momentLabel(detail.value?.thread.createdAt))
+let voiceImportGeneration = 0
+watch(
+  () => [user.user?.id, user.isAdmin, detail.value?.thread.id],
+  () => {
+    voiceImportGeneration++
+    voiceImportStatus.value = 'idle'
+  },
+  { flush: 'sync' },
+)
+
+async function importVoiceTranscript() {
+  const threadId = detail.value?.thread.id
+  if (!threadId || !isVoiceNote.value || !user.isAdmin) return
+  const turn = ++voiceImportGeneration
+  const saved = await notebook.importVoiceNote(threadId)
+  if (turn === voiceImportGeneration)
+    voiceImportStatus.value = saved ? 'added' : 'failed'
+}
 
 onMounted(() => {
   void refreshResponders()

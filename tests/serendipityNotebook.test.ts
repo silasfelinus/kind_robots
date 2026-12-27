@@ -9,6 +9,7 @@ import {
   parseNoteActionCommand,
   parseNotePlan,
   parseNoteRequest,
+  parseNotebookVoiceImport,
 } from '../utils/serendipityNotebook'
 
 const offers = [
@@ -182,4 +183,20 @@ test('requests carry only what the owner chose', () => {
   })
   assert.equal(parseNoteActionCommand({ action: 'approve', status: 'x' }), null)
   assert.equal(parseNoteActionCommand({ action: 'answer', answer: ' ' }), null)
+})
+
+test('voice import accepts only an exact positive thread reference', () => {
+  assert.equal(parseNotebookVoiceImport({ voiceThreadId: 123 }), 123)
+  for (const input of [
+    { voiceThreadId: 0 },
+    { voiceThreadId: -1 },
+    { voiceThreadId: 1.5 },
+    { voiceThreadId: 0x80000000 },
+    { voiceThreadId: '1' },
+    { voiceThreadId: 1, allowDelegate: true },
+    { voiceThreadId: 1, body: 'replace the original' },
+    { voiceThreadId: 1, userId: 2 },
+  ])
+    assert.equal(parseNotebookVoiceImport(input), null)
+  assert.equal(parseNoteRequest({ voiceThreadId: 123 }), null)
 })

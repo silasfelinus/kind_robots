@@ -3,12 +3,21 @@
 // What the notebook routes read and write (serendipity/t-068). Every query is
 // scoped to the signed-in owner; the runner does the work itself.
 import { createError } from 'h3'
+import { createHash } from 'node:crypto'
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import type {
   NoteActionCommand,
   NoteActionResult,
 } from '@/utils/serendipityNotebook'
-import { NOTE_ANSWER_LIMIT } from '@/utils/serendipityNotebook'
+import { NOTE_ANSWER_LIMIT, parseNoteRequest } from '@/utils/serendipityNotebook'
+import { namedChatThreadKey } from '@/utils/chatThreadProject'
+import {
+  VOICE_NOTE_ORIGIN,
+  companionOfSlug,
+  parseVoiceNote,
+  voiceNoteNonce,
+} from '@/utils/voiceNote'
+import { viewerShowsMature, type MaturityUser } from './contentAccess'
 import { chatProblemLine } from '@/utils/serendipityChatReceipt'
 import prisma from './prisma'
 import { getTextLaneControl } from './queueControl'
@@ -104,6 +113,79 @@ async function ownNote(userId: number, id: number) {
   })
   if (!note) throw createError({ statusCode: 404, message: 'Note not found.' })
   return publicNote(note)
+}
+
+/** Import the original voice transcript only. A later reply, assistant text,
+ * deleted original, or picture must never silently become a new instruction. */
+export async function importNotebookVoiceNote(
+  auth: { user: MaturityUser & { id: number }; isAdmin: boolean },
+  threadId: number,
+) {
+  if (!auth.isAdmin)
+    throw createError({ statusCode: 403, message: 'Administrator required.' })
+  const missing = () =>
+    createError({ statusCode: 404, message: 'Voice note not available.' })
+  const thread = await prisma.chatThread.findFirst({
+    where: { id: threadId, userId: auth.user.id, origin: VOICE_NOTE_ORIGIN },
+    select: {
+      botId: true,
+      partnerKey: true,
+      messages: {
+        where: { sender: 'USER', kind: 'TEXT' },
+        orderBy: { id: 'asc' },
+        take: 1,
+        select: { content: true, clientId: true },
+      },
+    },
+  })
+  if (!thread?.botId) throw missing()
+  const bot = await prisma.bot.findUnique({
+    where: { id: thread.botId },
+    select: { slug: true, isActive: true, isMature: true },
+  })
+  const companion = companionOfSlug(bot?.slug)
+  if (
+    !bot?.isActive ||
+    !companion ||
+    ((bot.isMature || companion === 'sabrina') && !viewerShowsMature(auth.user))
+  )
+    throw missing()
+  const first = thread.messages[0]
+  const original = parseVoiceNote({
+    companion,
+    content: first?.content,
+    requestId: first?.clientId,
+  })
+  if (
+    !original ||
+    thread.partnerKey !==
+      namedChatThreadKey('BOT', thread.botId, voiceNoteNonce(original.requestId))
+  )
+    throw missing()
+
+  // Stable, domain-separated receipt ID; retries or repeated clicks use the
+  // same private note. The original conversation remains unchanged.
+  const hex = createHash('sha256')
+    .update('notebook-voice:' + auth.user.id + ':' + threadId)
+    .digest('hex')
+  const requestId = [
+    hex.slice(0, 8),
+    hex.slice(8, 12),
+    hex.slice(12, 16),
+    hex.slice(16, 20),
+    hex.slice(20, 32),
+  ].join('-')
+  const input = parseNoteRequest({
+    requestId,
+    body: original.content,
+    allowDelegate: false,
+  })
+  if (!input)
+    throw createError({
+      statusCode: 400,
+      message: 'Voice note is too long to plan. Split it into smaller notes.',
+    })
+  return createNote(auth.user.id, input)
 }
 
 /** Saves a note once per request ID, so a retried save never doubles it. */

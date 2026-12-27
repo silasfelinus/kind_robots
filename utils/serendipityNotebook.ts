@@ -136,6 +136,22 @@ export function parseNoteRequest(value: unknown) {
   }
 }
 
+/** A voice import is a reference to server-owned text, never a client rewrite
+ * or an implicit authorization to delegate software work. */
+export function parseNotebookVoiceImport(value: unknown): number | null {
+  const row = record(value)
+  if (
+    !row ||
+    Object.keys(row).join() !== 'voiceThreadId' ||
+    typeof row.voiceThreadId !== 'number' ||
+    !Number.isSafeInteger(row.voiceThreadId) ||
+    row.voiceThreadId < 1 ||
+    row.voiceThreadId > 0x7fffffff
+  )
+    return null
+  return row.voiceThreadId
+}
+
 export type NoteActionCommand =
   | { action: 'approve' | 'retry' | 'skip' }
   | { action: 'answer'; answer: string }

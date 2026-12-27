@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { chatToolQuestion, chatToolReceiptText } from '../utils/serendipityChatTools'
+import {
+  chatToolQuestion,
+  chatToolReceiptText,
+} from '../utils/serendipityChatTools'
 
 test('explicit operational questions choose a single registered read', () => {
   const examples = [

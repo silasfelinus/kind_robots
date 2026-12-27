@@ -10,7 +10,10 @@ const services: readonly [RegExp, string][] = [
   [/\b(?:pull requests?|prs?)\b/i, 'github_pull_requests'],
   [/\b(?:github issues?|open issues?)\b/i, 'github_issues'],
   [/\b(?:unread notices?|kind robots inbox|my inbox)\b/i, 'inbox'],
-  [/\b(?:agent work orders?|agent tasks?|work with agents)\b/i, 'agent_work_orders'],
+  [
+    /\b(?:agent work orders?|agent tasks?|work with agents)\b/i,
+    'agent_work_orders',
+  ],
   [/\b(?:my tasks?|my to-do list|my todo list)\b/i, 'my_tasks'],
 ]
 
@@ -28,7 +31,9 @@ export function chatToolQuestion(input: string): ChatToolQuestion | null {
     !text ||
     text.length > 200 ||
     /[;\n!?]/.test(text) ||
-    /\b(?:and|also|then|or|but|fix|repair|restart|stop|cancel|delete|remove|merge|close|edit|change|start|pause|resume|add|download|install|write|send|approve|create|execute|run|ignore)\b/i.test(text)
+    /\b(?:and|also|then|or|but|fix|repair|restart|stop|cancel|delete|remove|merge|close|edit|change|start|pause|resume|add|download|install|write|send|approve|create|execute|run|ignore)\b/i.test(
+      text,
+    )
   )
     return null
 
@@ -44,7 +49,9 @@ export function chatToolQuestion(input: string): ChatToolQuestion | null {
     )
   if (project) return { name: 'project_status', arg: project[1]! }
   if (
-    /^(?:check|show(?: me)?|list) (?:my |the )?(?:active )?projects$/i.test(text)
+    /^(?:check|show(?: me)?|list) (?:my |the )?(?:active )?projects$/i.test(
+      text,
+    )
   )
     return { name: 'project_status', arg: null }
 

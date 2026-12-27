@@ -47,10 +47,7 @@ export async function answerCompanionToolQuestion(
     where: { id: threadId, userId: auth.user.id },
     select: { botId: true, origin: true },
   })
-  if (
-    !thread?.botId ||
-    !['DIRECT', 'VOICE_NOTE'].includes(thread.origin)
-  )
+  if (!thread?.botId || !['DIRECT', 'VOICE_NOTE'].includes(thread.origin))
     return false
   const bot = await prisma.bot.findUnique({
     where: { id: thread.botId },

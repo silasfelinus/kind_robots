@@ -351,10 +351,11 @@ export async function syncStartupLoopsFromConductor(): Promise<StartupLoopSyncRe
         select: { id: true },
       })
       if (existing) {
-        await prisma.startupLoop.update({
+        const synced = await prisma.startupLoop.update({
           where: { id: existing.id },
           data,
         })
+        if (synced.status === 'APPROVED') await publishLoopArt(synced)
         result.updated += 1
       } else {
         await prisma.startupLoop.create({

@@ -50,31 +50,42 @@ const visualReady = ref(false)
 
 let settledEmitted = false
 let clipSwaps = 0
-let clipTimer: ReturnType<typeof setInterval> | null = null
+let clipTimer: ReturnType<typeof setTimeout> | null = null
+let nextClip: HTMLImageElement | null = null
 
 function stopClipSwaps(): void {
-  if (!clipTimer) return
-  clearInterval(clipTimer)
+  if (nextClip) nextClip.onload = null
+  if (clipTimer) clearTimeout(clipTimer)
   clipTimer = null
 }
 
-function swapClip(): void {
-  if (!RETURN_SRC || visualSrc.value === LOGO_SRC) {
-    stopClipSwaps()
-    return
+function clipSrcAt(swap: number): string {
+  const base = swap % 2 ? RETURN_SRC! : ANIMATION_SRC
+  return swap < 2 ? base : `${base}?cycle=${swap}`
+}
+
+function queueNextClip(): void {
+  const swap = clipSwaps + 1
+  if (swap > MAX_CLIP_SWAPS) return
+  const startedAt = performance.now()
+  nextClip = new Image()
+  nextClip.onload = () => {
+    const intoClip = (performance.now() - startedAt) % CLIP_MS
+    clipTimer = setTimeout(() => showClip(swap), CLIP_MS - intoClip)
   }
-  clipSwaps += 1
-  if (clipSwaps > MAX_CLIP_SWAPS) {
-    stopClipSwaps()
-    return
-  }
-  const base = clipSwaps % 2 ? RETURN_SRC : ANIMATION_SRC
-  visualSrc.value = clipSwaps < 2 ? base : `${base}?cycle=${clipSwaps}`
+  nextClip.src = clipSrcAt(swap)
+}
+
+function showClip(swap: number): void {
+  if (visualSrc.value === LOGO_SRC) return
+  clipSwaps = swap
+  visualSrc.value = clipSrcAt(swap)
+  queueNextClip()
 }
 
 function startClipSwaps(): void {
-  if (!RETURN_SRC || clipTimer) return
-  clipTimer = setInterval(swapClip, CLIP_MS)
+  if (!RETURN_SRC || nextClip) return
+  queueNextClip()
 }
 
 function emitSettled(kind: IntroVisualKind): void {

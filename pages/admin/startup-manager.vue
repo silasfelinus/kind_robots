@@ -147,6 +147,7 @@ onMounted(async () => {
   await userStore.initialize()
   if (userStore.isAdmin && !store.loaded) await store.fetchSnapshot()
   ready.value = true
+  if (userStore.isAdmin) void store.syncLoops(true)
 })
 </script>
 
@@ -157,7 +158,10 @@ onMounted(async () => {
   min-width: 0;
   align-items: center;
   gap: 0.375rem;
-  padding-inline: 0.25rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 1rem;
+  background: var(--color-base-100);
+  color: var(--color-base-content);
   overflow-x: auto;
   scrollbar-width: none;
 }

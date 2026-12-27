@@ -75,6 +75,55 @@ export const STARTUP_BOOT_DECK_ID = 'kr-startup-deck'
 export const LOADING_MESSAGE_MAX = 512
 export const LOOP_COMMENT_MAX = 4000
 export const LOOP_REQUEST_MAX = 2000
+export const LOOP_REQUEST_ANY =
+  "Your choice: pick a scene from the game's own characters, places and jokes that none of its loops show yet."
+export const LOOP_PITCH_COUNT = 3
+
+export interface StartupLoopPitch {
+  title: string
+  frameA: string
+  frameB: string
+  motion: string
+}
+
+const PITCH_LIMITS: Readonly<Record<keyof StartupLoopPitch, number>> = {
+  title: 80,
+  frameA: 500,
+  frameB: 500,
+  motion: 400,
+}
+
+export function cleanLoopPitches(value: unknown): StartupLoopPitch[] {
+  const list = (value as { pitches?: unknown } | null)?.pitches
+  if (!Array.isArray(list)) return []
+  return list
+    .map((entry) => {
+      const source = (entry ?? {}) as Record<string, unknown>
+      const field = (key: keyof StartupLoopPitch) =>
+        typeof source[key] === 'string'
+          ? source[key].replace(/\s+/g, ' ').trim().slice(0, PITCH_LIMITS[key])
+          : ''
+      return {
+        title: field('title'),
+        frameA: field('frameA'),
+        frameB: field('frameB'),
+        motion: field('motion'),
+      }
+    })
+    .filter((pitch) => pitch.title && pitch.frameA && pitch.frameB)
+    .slice(0, LOOP_PITCH_COUNT)
+}
+
+export function loopPitchNote(pitch: StartupLoopPitch): string {
+  return [
+    pitch.title,
+    `Frame A: ${pitch.frameA}`,
+    `Frame B: ${pitch.frameB}`,
+    pitch.motion ? `Between them: ${pitch.motion}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
 
 export const ART_IMAGE_FILE_PATTERN = /^\/api\/art\/images\/\d+\/file$/
 

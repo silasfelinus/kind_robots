@@ -2,33 +2,38 @@
 import { createError, defineEventHandler, readBody } from 'h3'
 import prisma from '@/server/utils/prisma'
 import { requireAdminApiUser } from '@/server/utils/authGuard'
-import { conductorGet, conductorPut } from '@/server/utils/conductor-github'
 import { GAME_KEYS, startupFailure } from '@/server/utils/startupManager'
 import { gameExperienceByKey } from '@/utils/gameExperience/registry'
 import {
+  LOOP_REQUEST_ANY,
   LOOP_REQUEST_MAX,
   conductorProjectForGame,
 } from '@/utils/startupManager'
 
-const INBOX_PATH = 'INBOX.md'
-
-async function postToConductorInbox(entry: string): Promise<boolean> {
+/*
+ * Same path as the Superfamous and Slime City reviews: Conductor's
+ * fetch_todos.py reads the bootstrap account's open AGENT todos first.
+ */
+async function queueAgentTodo(
+  title: string,
+  description: string,
+): Promise<boolean> {
   try {
-    const file = await conductorGet(INBOX_PATH)
-    const current =
-      file?.content ??
-      '# Conductor Inbox\n\nMessages from the Workspace UI, newest first.\n\n---'
-    const insertAt = current.indexOf('\n---')
-    const updated =
-      insertAt === -1
-        ? current + entry
-        : current.slice(0, insertAt) + entry + current.slice(insertAt + 4)
-    await conductorPut(
-      INBOX_PATH,
-      updated,
-      'inbox: startup loop request',
-      file?.sha,
-    )
+    const owner = await prisma.user.findUnique({
+      where: { id: 1 },
+      select: { id: true, isActive: true },
+    })
+    if (!owner?.isActive) return false
+    await prisma.todo.create({
+      data: {
+        title: title.slice(0, 512),
+        description,
+        userId: owner.id,
+        category: 'AGENT',
+        priority: 'NORMAL',
+        status: 'OPEN',
+      },
+    })
     return true
   } catch {
     return false
@@ -43,14 +48,16 @@ export default defineEventHandler(async (event) => {
       note?: unknown
     }
     const gameKey = typeof body.gameKey === 'string' ? body.gameKey : ''
-    const note = typeof body.note === 'string' ? body.note.trim() : ''
+    const note =
+      (typeof body.note === 'string' ? body.note.trim() : '') ||
+      LOOP_REQUEST_ANY
     if (!GAME_KEYS.has(gameKey)) {
       throw createError({ statusCode: 400, message: 'Unknown game.' })
     }
-    if (!note || note.length > LOOP_REQUEST_MAX) {
+    if (note.length > LOOP_REQUEST_MAX) {
       throw createError({
         statusCode: 400,
-        message: `Describe the loop you want in 1 to ${LOOP_REQUEST_MAX} characters.`,
+        message: `Keep the request under ${LOOP_REQUEST_MAX} characters.`,
       })
     }
 
@@ -60,12 +67,14 @@ export default defineEventHandler(async (event) => {
 
     const title = gameExperienceByKey(gameKey)?.title ?? gameKey
     const project = conductorProjectForGame(gameKey)
-    const inboxPosted = await postToConductorInbox(
-      `\n**[${request.createdAt.toISOString()}]** (startup-loop-request)\n\n` +
-        `Startup Manager request #${request.id}: a new loading loop for ` +
-        `${title} (Conductor project \`${project}\`). Follow that project's ` +
-        `art/LOADING-LOOPS ledgers: frame A, a Kontext frame B, then A-to-B ` +
-        `and B-to-A clips.\n\n> ${note.replace(/\n+/g, '\n> ')}\n\n---`,
+    const agentQueued = await queueAgentTodo(
+      `New loading loop for ${title}`,
+      `Startup Manager request #${request.id}, Conductor project \`${project}\`.\n\n` +
+        `${note}\n\n` +
+        `Read projects/${project}/DESIGN-BRIEF.md and the project's art first so the scene is on model. ` +
+        `Add it to projects/${project}/art/LOADING-LOOPS-*.yaml the way the other games do: ` +
+        `frame A, a Kontext frame B, then A-to-B and B-to-A clips keyed <scene>-a-to-b and <scene>-b-to-a. ` +
+        `It shows up for review in the Startup Manager once both clips are DONE.`,
     )
 
     return {
@@ -78,7 +87,7 @@ export default defineEventHandler(async (event) => {
           status: request.status,
           createdAt: request.createdAt.toISOString(),
         },
-        inboxPosted,
+        agentQueued,
       },
     }
   } catch (error) {

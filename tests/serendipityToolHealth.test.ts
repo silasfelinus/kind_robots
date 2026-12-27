@@ -19,7 +19,10 @@ test('failure, degradation and recovery preserve the last full success', () => {
   tracker.finish(tracker.begin('a'), 'ok', 10)
   tracker.finish(tracker.begin('a'), 'unauthorized', 20)
   assert.equal(tracker.read('a', 20, true).state, 'unauthorized')
-  assert.equal(tracker.read('a', 20, true).lastSuccessfulAt, new Date(10).toISOString())
+  assert.equal(
+    tracker.read('a', 20, true).lastSuccessfulAt,
+    new Date(10).toISOString(),
+  )
   tracker.finish(tracker.begin('a'), 'degraded', 30)
   assert.equal(tracker.read('a', 30, true).state, 'degraded')
   tracker.finish(tracker.begin('a'), 'ok', 40)
@@ -50,4 +53,3 @@ test('observations are bounded and scoped by account and role', () => {
   tracker.finish(tracker.begin(other), 'ok', 30)
   assert.equal(tracker.read(admin, 30, true).state, 'never_checked')
 })
-

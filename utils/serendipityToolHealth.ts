@@ -1,9 +1,5 @@
 export type ToolReadState =
-  | 'ok'
-  | 'degraded'
-  | 'unconfigured'
-  | 'unauthorized'
-  | 'unavailable'
+  'ok' | 'degraded' | 'unconfigured' | 'unauthorized' | 'unavailable'
 
 export type ToolHealth = {
   state: ToolReadState | 'never_checked'
@@ -60,7 +56,9 @@ export function createToolHealthTracker(limit = 1024) {
     const entry = entries.get(key)
     return {
       state:
-        configured === false ? 'unconfigured' : (entry?.state ?? 'never_checked'),
+        configured === false
+          ? 'unconfigured'
+          : (entry?.state ?? 'never_checked'),
       checkedAt: entry ? new Date(entry.checkedAt).toISOString() : null,
       lastSuccessfulAt:
         entry?.lastSuccessfulAt != null
@@ -98,4 +96,3 @@ export function toolHealthMessage(health: ToolHealth): string {
       return 'No read has been observed in this server process.'
   }
 }
-

@@ -20,10 +20,7 @@ export default defineEventHandler(async (event) => {
     if (!tool)
       throw createError({ statusCode: 404, message: 'Tool not available.' })
     const current = await requireVoiceSettingUser(event)
-    if (
-      current.user.id !== auth.user.id ||
-      current.isAdmin !== auth.isAdmin
-    )
+    if (current.user.id !== auth.user.id || current.isAdmin !== auth.isAdmin)
       throw createError({ statusCode: 403, message: 'Access changed.' })
     return { success: true, data: { userId: auth.user.id, tool } }
   } catch (error) {
@@ -32,4 +29,3 @@ export default defineEventHandler(async (event) => {
     return { success: false, message: 'Connection check is unavailable.' }
   }
 })
-

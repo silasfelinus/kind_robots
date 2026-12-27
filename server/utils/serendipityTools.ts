@@ -211,19 +211,23 @@ async function homeComputer(): Promise<SerendipityToolOutcome> {
       detail:
         'The server restarted a few minutes ago and the home computer hasn’t checked in yet.',
     }
-  return ok({
-    summary: wait
-      ? chatProblemLine(wait, 'Serendipity')
-      : 'The home computer is checking in and taking text work.',
-    lines: live
-      ? [
-          live.models.length
-            ? `Models it offers: ${live.models.slice(0, 6).join(', ')}.`
-            : '',
-          live.gpu ? `Graphics card: ${live.gpu.state}.` : '',
-        ].filter(Boolean)
-      : [],
-  }, undefined, !live)
+  return ok(
+    {
+      summary: wait
+        ? chatProblemLine(wait, 'Serendipity')
+        : 'The home computer is checking in and taking text work.',
+      lines: live
+        ? [
+            live.models.length
+              ? `Models it offers: ${live.models.slice(0, 6).join(', ')}.`
+              : '',
+            live.gpu ? `Graphics card: ${live.gpu.state}.` : '',
+          ].filter(Boolean)
+        : [],
+    },
+    undefined,
+    !live,
+  )
 }
 
 function arrTool(service: ArrService, label: string, what: string): Tool {
@@ -248,24 +252,28 @@ function arrTool(service: ArrService, label: string, what: string): Tool {
         )
       const attention = queue.items.filter((item) => item.needsAttention)
       const shown = attention.length ? attention : queue.items
-      return ok({
-        summary: !queue.totalRecords
-          ? `${label} has nothing in its download queue.`
-          : attention.length
-            ? `${label} has ${plural(attention.length, 'download')} needing attention, out of ${queue.totalRecords}.`
-            : `${label} has ${plural(queue.totalRecords, 'download')} and none is stalled.`,
-        lines: [
-          ...shown
-            .slice(0, LINES)
-            .map(
-              (item) =>
-                `${item.title}: ${item.status}${item.progress === null ? '' : `, ${item.progress}%`}`,
-            ),
-          ...(queue.state === 'partial'
-            ? ['The queue changed while it was read, so this may miss some.']
-            : []),
-        ],
-      }, undefined, queue.state === 'partial')
+      return ok(
+        {
+          summary: !queue.totalRecords
+            ? `${label} has nothing in its download queue.`
+            : attention.length
+              ? `${label} has ${plural(attention.length, 'download')} needing attention, out of ${queue.totalRecords}.`
+              : `${label} has ${plural(queue.totalRecords, 'download')} and none is stalled.`,
+          lines: [
+            ...shown
+              .slice(0, LINES)
+              .map(
+                (item) =>
+                  `${item.title}: ${item.status}${item.progress === null ? '' : `, ${item.progress}%`}`,
+              ),
+            ...(queue.state === 'partial'
+              ? ['The queue changed while it was read, so this may miss some.']
+              : []),
+          ],
+        },
+        undefined,
+        queue.state === 'partial',
+      )
     },
   }
 }
@@ -369,28 +377,32 @@ function githubTool(kind: 'pulls' | 'issues'): Tool {
         }
       const total = pages.reduce((sum, page) => sum + page.rows.length, 0)
       const more = pages.some((page) => page.more)
-      return ok({
-        summary: total
-          ? `${more ? 'At least ' : ''}${plural(total, `open ${noun}`)} in ${pages.map((page) => page.repo.split('/')[1]).join(', ')}.`
-          : `No open ${noun}s in ${pages.map((page) => page.repo.split('/')[1]).join(', ')}.`,
-        lines: [
-          ...pages.flatMap((page) =>
-            page.rows
-              .slice(0, Math.max(2, Math.floor(LINES / pages.length)))
-              .map(
-                (row) =>
-                  `${page.repo.split('/')[1]} #${row.number}: ${row.title.slice(0, 140)}`,
-              ),
-          ),
-          ...(pages.length < Math.min(repos.length, 4)
-            ? ['One repository didn’t answer, so this list is incomplete.']
-            : []),
-        ],
-        links: pages.map((page) => ({
-          label: `${page.repo.split('/')[1]} on GitHub`,
-          url: `https://github.com/${page.repo}/${kind}`,
-        })),
-      }, undefined, pages.length < Math.min(repos.length, 4))
+      return ok(
+        {
+          summary: total
+            ? `${more ? 'At least ' : ''}${plural(total, `open ${noun}`)} in ${pages.map((page) => page.repo.split('/')[1]).join(', ')}.`
+            : `No open ${noun}s in ${pages.map((page) => page.repo.split('/')[1]).join(', ')}.`,
+          lines: [
+            ...pages.flatMap((page) =>
+              page.rows
+                .slice(0, Math.max(2, Math.floor(LINES / pages.length)))
+                .map(
+                  (row) =>
+                    `${page.repo.split('/')[1]} #${row.number}: ${row.title.slice(0, 140)}`,
+                ),
+            ),
+            ...(pages.length < Math.min(repos.length, 4)
+              ? ['One repository didn’t answer, so this list is incomplete.']
+              : []),
+          ],
+          links: pages.map((page) => ({
+            label: `${page.repo.split('/')[1]} on GitHub`,
+            url: `https://github.com/${page.repo}/${kind}`,
+          })),
+        },
+        undefined,
+        pages.length < Math.min(repos.length, 4),
+      )
     },
   }
 }
@@ -595,7 +607,10 @@ const TOOLS: readonly Tool[] = [
     change: 'media_control',
     adminOnly: true,
     configuration: () =>
-      requiredSettings('SERENDIPITY_KAPOWARR_URL', 'SERENDIPITY_KAPOWARR_API_KEY'),
+      requiredSettings(
+        'SERENDIPITY_KAPOWARR_URL',
+        'SERENDIPITY_KAPOWARR_API_KEY',
+      ),
     run: kapowarr,
   },
   {
@@ -759,4 +774,3 @@ export async function runSerendipityTool(
     )
   return outcome
 }
-

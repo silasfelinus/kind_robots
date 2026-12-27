@@ -23,4 +23,3 @@ export default defineEventHandler(async (event) => {
     return { success: false, message: 'Connection status is unavailable.' }
   }
 })
-

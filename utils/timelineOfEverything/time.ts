@@ -1,5 +1,12 @@
+import { gregorianYearFraction } from './schema'
+
 export const BIG_BANG = -13_787_000_000
-export const PRESENT = 2026
+const now = new Date()
+export const PRESENT = gregorianYearFraction(
+  now.getUTCFullYear(),
+  now.getUTCMonth() + 1,
+  now.getUTCDate(),
+)
 export const PRESENT_EPOCH = 1950
 
 export type Chapter = {
@@ -91,7 +98,7 @@ export const clampMoment = (moment: number) =>
 
 export function chapterAt(moment: number): Chapter {
   return (
-    CHAPTERS.find((chapter) => moment <= chapter.to) ??
+    CHAPTERS.find((chapter) => moment < chapter.to) ??
     CHAPTERS[CHAPTERS.length - 1]!
   )
 }
@@ -132,14 +139,19 @@ export function formatMoment(moment: number, digits = 3): MomentLabel {
 
 export function formatGap(years: number): string {
   const gap = Math.abs(years)
+  if (gap === 0) return '0 years'
   if (gap >= 1e9) return `${trim(gap / 1e9, 2)} billion years`
   if (gap >= 1e6) return `${trim(gap / 1e6, 2)} million years`
   if (gap >= 1e4) return `${trim(gap, 2)} years`
+  if (gap < 1) {
+    const days = Math.max(1, Math.round(gap * 365.25))
+    return days === 1 ? '1 day' : `${days} days`
+  }
   const whole = Math.round(gap)
   return whole === 1 ? '1 year' : `${whole.toLocaleString('en-US')} years`
 }
 
-export const MIN_SPAN = 20
+export const MIN_SPAN = 2
 export const MAX_SPAN = 2 * (PRESENT - BIG_BANG)
 
 export const clampSpan = (span: number) =>
@@ -191,4 +203,43 @@ export function spanAround(moments: number[], index: number): number {
     .filter((other): other is number => other !== undefined)
     .map((other) => Math.abs(other - at))
   return clampSpan((gaps.length ? Math.min(...gaps) : MAX_SPAN) * 2.6)
+}
+
+export function parseAtlasMoment(input: string): number | null {
+  const text = input.trim().toLowerCase().replaceAll(',', '')
+  const iso = /^(\d{1,4})-(\d{2})-(\d{2})$/.exec(text)
+  if (iso) {
+    try {
+      const year = Number(iso[1])
+      if (year < 1) return null
+      const moment = gregorianYearFraction(year, Number(iso[2]), Number(iso[3]))
+      return moment <= PRESENT ? moment : null
+    } catch {
+      return null
+    }
+  }
+  const match =
+    /^(\d+(?:\.\d+)?)\s*(billion|million|thousand)?\s*(years? ago|bp|bce|bc|ce|ad)?$/.exec(
+      text,
+    )
+  if (!match) return null
+  const value = Number(match[1])
+  const unit = match[2]
+  const suffix = match[3]
+  const multiplier =
+    unit === 'billion'
+      ? 1e9
+      : unit === 'million'
+        ? 1e6
+        : unit === 'thousand'
+          ? 1e3
+          : 1
+  let moment: number
+  if (suffix === 'years ago' || suffix === 'year ago' || suffix === 'bp') {
+    moment = yearsAgo(value * multiplier)
+  } else {
+    if (unit || !Number.isInteger(value) || value < 1) return null
+    moment = suffix === 'bce' || suffix === 'bc' ? bce(value) : value
+  }
+  return moment >= BIG_BANG && moment <= PRESENT ? moment : null
 }

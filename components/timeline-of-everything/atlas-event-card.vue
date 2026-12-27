@@ -2,24 +2,42 @@
   <article class="atlas-card" :class="{ 'is-scene': event.scene }">
     <figure v-if="event.image && !event.scene" class="atlas-card-art">
       <atlas-picture :key="event.id" :src="event.image" :alt="event.alt" />
-      <figcaption>Illustration</figcaption>
+      <figcaption>Kind Robots illustration</figcaption>
     </figure>
     <div class="atlas-card-body">
       <p class="atlas-card-when">{{ event.when }}</p>
       <h2>{{ event.title }}</h2>
       <p class="atlas-card-text">{{ event.text }}</p>
+      <p v-if="event.reviewLabel" class="atlas-card-review">
+        {{ event.reviewLabel }}
+      </p>
       <p class="atlas-card-place">
         <span class="is-where">{{ event.place }}</span>
         <span>{{ event.certainty }}</span>
+        <span v-if="event.locationHint">{{ event.locationHint }}</span>
       </p>
       <div class="atlas-card-actions">
         <a
-          :href="event.source.url"
+          :href="event.moreInfo ?? event.source.url"
           target="_blank"
           rel="noopener"
-          :aria-label="`Source: ${event.source.name}`"
+          :aria-label="`Read more: ${event.title}`"
         >
-          <span class="is-label truncate">{{ event.source.name }}</span>
+          <span class="is-label truncate">Read more</span>
+          <Icon name="kind-icon:external-link" class="size-3.5 shrink-0" />
+        </a>
+        <a
+          v-if="
+            event.record?.image.status === 'viewed' && event.record.image.page
+          "
+          :href="event.record.image.page"
+          target="_blank"
+          rel="noopener"
+          :title="`${event.record.image.credit} · ${event.record.image.license}`"
+          aria-label="View the credited source image"
+          class="atlas-source-image"
+        >
+          <span class="is-label">Source image</span>
           <Icon name="kind-icon:external-link" class="size-3.5 shrink-0" />
         </a>
         <button
@@ -92,6 +110,11 @@ h2 {
   font-size: 0.9375rem;
   line-height: 1.45;
 }
+.atlas-card-review {
+  color: #8d3a1d;
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
 .atlas-card-place {
   color: #5c4735;
   font-size: 0.8125rem;
@@ -150,6 +173,12 @@ h2 {
   .atlas-card-art {
     width: 30%;
   }
+  .atlas-card-actions > * {
+    padding: 0 0.45rem;
+  }
+  .atlas-source-image .is-label {
+    display: none;
+  }
   .atlas-card-art figcaption {
     right: auto;
     left: 0.35rem;
@@ -176,6 +205,11 @@ h2 {
   }
   .atlas-card-place .is-where {
     display: none;
+  }
+  .atlas-card-place span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 @container atlas (max-height: 479px) and (min-width: 560px) {
@@ -208,7 +242,7 @@ h2 {
     column-gap: 0.4rem;
     grid-template-columns: minmax(0, 1fr) auto;
   }
-  .atlas-card-body > :nth-child(-n + 3) {
+  .atlas-card-body > :nth-child(-n + 4) {
     grid-column: 1 / -1;
   }
   .atlas-card-actions {

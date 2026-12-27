@@ -227,7 +227,7 @@ const marks = computed(() => {
       continue
     }
     const selected = event.id === store.selectedId
-    const dot = !selected && Boolean(neighbour)
+    const dot = !selected && (Boolean(neighbour) || !event.image)
     shown.push({ event, left, px, selected, dot, more: 0 })
   }
   return shown
@@ -304,12 +304,12 @@ function endCore() {
 
 function key(event: KeyboardEvent) {
   const actions: Record<string, () => void> = {
-    ArrowLeft: () =>
-      event.shiftKey ? stepBy(-1) : store.scrub(store.moment - store.span / 50),
-    ArrowRight: () =>
-      event.shiftKey ? stepBy(1) : store.scrub(store.moment + store.span / 50),
+    ArrowLeft: () => (event.shiftKey ? stepBy(-1) : store.stepTime(-1)),
+    ArrowRight: () => (event.shiftKey ? stepBy(1) : store.stepTime(1)),
     PageUp: () => stepBy(-1),
     PageDown: () => stepBy(1),
+    Home: () => store.jumpStart(),
+    End: () => store.jumpEnd(),
     '+': () => store.zoom(0.4),
     '=': () => store.zoom(0.4),
     '-': () => store.zoom(2.5),

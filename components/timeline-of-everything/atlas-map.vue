@@ -10,6 +10,7 @@
       @pointermove="drag"
       @pointerup="endDrag"
       @pointercancel="endDrag"
+      @wheel.prevent="zoomMap"
     />
     <p
       v-if="failed"
@@ -65,7 +66,11 @@ const props = defineProps<{
   events: AtlasEvent[]
   selected: AtlasEvent | null
 }>()
-const emit = defineEmits<{ select: [id: string] }>()
+const emit = defineEmits<{
+  select: [id: string]
+  zoom: [factor: number]
+  center: [point: [number, number]]
+}>()
 
 const TURN_MS = 1100
 const FADE_MS = 700
@@ -199,19 +204,32 @@ function startDrag(event: PointerEvent) {
 
 function drag(event: PointerEvent) {
   if (!dragFrom) return
-  const scale = mapScale(view.value.projection, width.value, height.value)
+  const scale =
+    mapScale(view.value.projection, width.value, height.value) *
+    (view.value.zoom ?? 1)
   const perPx = (180 / Math.PI / scale) * (view.value.southUp ? -1 : 1)
   const from = dragFrom.view
   const lat = from.lat + (event.clientY - dragFrom.y) * perPx
   view.value = {
     ...from,
     lon: from.lon - (event.clientX - dragFrom.x) * perPx,
-    lat: from.projection === 'globe' ? Math.min(80, Math.max(-80, lat)) : 0,
+    lat: Math.min(80, Math.max(-80, lat)),
   }
   requestRender()
 }
 
+function zoomMap(event: WheelEvent) {
+  emit('zoom', Math.exp(-event.deltaY * 0.002))
+}
+
 function endDrag() {
+  if (
+    dragFrom &&
+    (dragFrom.view.lon !== view.value.lon ||
+      dragFrom.view.lat !== view.value.lat)
+  ) {
+    emit('center', [view.value.lon, view.value.lat])
+  }
   dragging.value = false
   dragFrom = null
   requestRender()
@@ -223,7 +241,8 @@ watch(
     const jump =
       calm() ||
       target.projection !== before.projection ||
-      target.southUp !== before.southUp
+      target.southUp !== before.southUp ||
+      target.zoom !== before.zoom
     turn = jump ? null : { from: { ...view.value }, started: performance.now() }
     if (jump) view.value = { ...target }
     requestRender()

@@ -1,6 +1,11 @@
 import { RELIEF_FILE, TODAY_FILE, type AtlasMap } from './maps'
 import type { AtlasRenderer } from './mapRenderer'
-import { equalEarthInverse, mapScale, type AtlasView } from './projection'
+import {
+  equalEarthInverse,
+  mapCenterY,
+  mapScale,
+  type AtlasView,
+} from './projection'
 
 type Sheet = {
   width: number
@@ -212,7 +217,7 @@ export function createSoftwareAtlasRenderer(
         : 1
       const width = Math.max(1, Math.ceil(canvas.width / cell))
       const height = Math.max(1, Math.ceil(canvas.height / cell))
-      const scale = mapScale(view.projection, width, height)
+      const scale = mapScale(view.projection, width, height) * (view.zoom ?? 1)
       const degPerPx = 1 / scale / RAD
       const paintFrom = blend < 1 ? painter(from, degPerPx) : null
       const paintTo = painter(to, degPerPx)
@@ -227,7 +232,7 @@ export function createSoftwareAtlasRenderer(
       const first = [0, 0, 0]
       const second = [0, 0, 0]
       for (let row = 0; row < height; row += 1) {
-        const y = ((height / 2 - row - 0.5) / scale) * flip
+        const y = ((height / 2 - row - 0.5) / scale) * flip + mapCenterY(view)
         const middle = globe ? null : equalEarthInverse(0, y)
         if (!globe && !middle) continue
         const lat = middle?.[1] ?? 0

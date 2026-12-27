@@ -20,6 +20,57 @@
     />
 
     <div class="kr-scroll atlas-panel-body">
+      <template v-if="panel === 'search'">
+        <h3>Jump through time</h3>
+        <form class="flex gap-2" @submit.prevent="jumpDate">
+          <input
+            v-model="dateInput"
+            aria-label="Date, BCE, CE or years ago"
+            placeholder="3000 BCE or 66 million years ago"
+            class="input input-bordered input-sm min-w-0 flex-1"
+          />
+          <button type="submit" class="btn btn-sm">Go</button>
+        </form>
+        <p v-if="dateError" role="alert">{{ dateError }}</p>
+        <select
+          aria-label="Jump to an era"
+          class="select select-bordered w-full"
+          @change="jumpEra"
+        >
+          <option value="">Choose an era</option>
+          <option v-for="era in CHAPTERS" :key="era.id" :value="era.id">
+            {{ era.name }}
+          </option>
+        </select>
+        <div class="atlas-choices">
+          <button type="button" @click="jumpBoundary('start')">
+            <strong>Beginning</strong>
+          </button>
+          <button type="button" @click="jumpBoundary('end')">
+            <strong>Today</strong>
+          </button>
+          <button type="button" @click="store.stepTime(-1)">
+            <strong>Step back by time</strong>
+          </button>
+          <button type="button" @click="store.stepTime(1)">
+            <strong>Step forward by time</strong>
+          </button>
+        </div>
+        <h3>Playback speed</h3>
+        <div class="atlas-choices">
+          <button
+            v-for="rate in SPEEDS"
+            :key="rate"
+            type="button"
+            :aria-pressed="store.speed === rate"
+            @click="store.setSpeed(rate)"
+          >
+            <strong>{{ rate }}×</strong>
+          </button>
+        </div>
+        <h3>Events</h3>
+      </template>
+
       <template v-if="panel === 'search' || panel === 'saved'">
         <ul v-if="list.length" class="atlas-cards">
           <li v-for="event in list" :key="event.id">
@@ -98,6 +149,26 @@
           </button>
         </div>
         <template v-if="store.map">
+          <h3>Map zoom</h3>
+          <div class="atlas-choices">
+            <button
+              type="button"
+              aria-label="Zoom map out"
+              @click="store.setView({ zoom: store.view.zoom / 1.4 })"
+            >
+              −
+            </button>
+            <button
+              type="button"
+              aria-label="Zoom map in"
+              @click="store.setView({ zoom: store.view.zoom * 1.4 })"
+            >
+              +
+            </button>
+            <button type="button" @click="store.setView({ zoom: 1 })">
+              Reset
+            </button>
+          </div>
           <h3>This map</h3>
           <p>{{ mapCaption(store.map, store.moment) }}</p>
           <p class="atlas-credit">{{ store.map.credit }}</p>
@@ -108,7 +179,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import {
   useTimelineOfEverythingStore,
   type AtlasFocus,
@@ -120,6 +191,7 @@ import {
 } from '~/utils/timelineOfEverything/events'
 import { mapCaption } from '~/utils/timelineOfEverything/maps'
 import type { AtlasProjection } from '~/utils/timelineOfEverything/projection'
+import { CHAPTERS, parseAtlasMoment } from '~/utils/timelineOfEverything/time'
 
 const props = defineProps<{ panel: AtlasPanel; projection: AtlasProjection }>()
 
@@ -143,15 +215,44 @@ const FOCUSES: { id: AtlasFocus; name: string }[] = [
   { id: 'africa', name: 'Africa' },
   { id: 'americas', name: 'Americas' },
   { id: 'asia', name: 'Asia' },
+  { id: 'europe', name: 'Europe' },
+  { id: 'oceania', name: 'Oceania' },
+  { id: 'antarctica', name: 'Antarctica' },
 ]
 
 const store = useTimelineOfEverythingStore()
+const SPEEDS = [0.5, 1, 2, 4]
+const dateInput = ref('')
+const dateError = ref('')
 const list = computed(() =>
   props.panel === 'saved' ? store.savedEvents : store.found,
 )
 
 const layerIcon = (id: AtlasLayerId) =>
   ATLAS_LAYERS.find((layer) => layer.id === id)?.icon ?? ''
+
+function jumpDate() {
+  const moment = parseAtlasMoment(dateInput.value)
+  if (moment === null) {
+    dateError.value = 'Enter a date between the Big Bang and today.'
+    return
+  }
+  store.jumpTo(moment)
+  store.panel = null
+}
+
+function jumpEra(event: Event) {
+  const id = (event.target as HTMLSelectElement).value
+  if (!id) return
+  store.jumpEra(id)
+  store.panel = null
+}
+
+function jumpBoundary(boundary: 'start' | 'end') {
+  if (boundary === 'start') store.jumpStart()
+  else store.jumpEnd()
+  store.panel = null
+}
 
 function open(id: string) {
   store.stop()

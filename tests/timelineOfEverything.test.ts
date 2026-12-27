@@ -4,6 +4,7 @@ import test from 'node:test'
 import {
   ATLAS_EVENTS,
   ATLAS_LAYERS,
+  ATLAS_PROTOTYPE_EVENTS,
 } from '../utils/timelineOfEverything/events'
 import {
   ATLAS_MAPS,
@@ -14,6 +15,7 @@ import {
   EQUAL_EARTH_HALF_WIDTH,
   equalEarth,
   equalEarthInverse,
+  mapCenterY,
   greatCircle,
   projectPoint,
 } from '../utils/timelineOfEverything/projection'
@@ -26,10 +28,18 @@ import {
   formatMoment,
   momentAtOverview,
   overviewFraction,
+  parseAtlasMoment,
   spanAround,
   ticksFor,
   yearsAgo,
 } from '../utils/timelineOfEverything/time'
+
+import {
+  atlasMapPoint,
+  migrateAtlasBookmarks,
+  neighboringAtlasEvent,
+  nearestAtlasEvent,
+} from '../utils/timelineOfEverything/eventAdapter'
 
 const close = (a: number, b: number, within = 1e-6) =>
   assert.ok(Math.abs(a - b) <= within, `${a} is not close to ${b}`)
@@ -136,16 +146,108 @@ test('no map is drawn for times that have none, and every map file exists', () =
     assert.ok(existsSync(new URL(`../public${file}`, import.meta.url)), file)
 })
 
-test('every sample event is sourced, dated in order and placed honestly', () => {
-  const ids = new Set(ATLAS_EVENTS.map((event) => event.id))
-  assert.equal(ids.size, ATLAS_EVENTS.length)
-  ATLAS_EVENTS.forEach((event, index) => {
+test('every prototype event is sourced, dated in order and placed honestly', () => {
+  const ids = new Set(ATLAS_PROTOTYPE_EVENTS.map((event) => event.id))
+  assert.equal(ids.size, ATLAS_PROTOTYPE_EVENTS.length)
+  ATLAS_PROTOTYPE_EVENTS.forEach((event, index) => {
     assert.match(event.source.url, /^https:\/\//, event.id)
     assert.ok(ATLAS_LAYERS.some((layer) => layer.id === event.layer))
-    if (index) assert.ok(event.moment > ATLAS_EVENTS[index - 1]!.moment)
+    if (index)
+      assert.ok(event.moment > ATLAS_PROTOTYPE_EVENTS[index - 1]!.moment)
     if (event.until) assert.ok(event.until > event.moment, event.id)
     assert.equal(Boolean(event.at), Boolean(mapFor(event.moment)), event.id)
     assert.equal(Boolean(event.scene), !mapFor(event.moment), event.id)
     assert.ok(event.text.length <= 170, `${event.id}: ${event.text.length}`)
   })
+})
+
+test('canonical atlas retains all 33 pilot records and five distinct drafts', () => {
+  assert.equal(ATLAS_EVENTS.filter((event) => event.record).length, 33)
+  assert.equal(ATLAS_EVENTS.length, 38)
+  assert.equal(new Set(ATLAS_EVENTS.map((event) => event.id)).size, 38)
+  assert.equal(ATLAS_EVENTS[0]?.id, 'toe-big-bang')
+  assert.ok(ATLAS_EVENTS.every((event) => event.reviewLabel))
+  assert.ok(
+    ATLAS_EVENTS.every(
+      (event, index) =>
+        !index || event.moment >= ATLAS_EVENTS[index - 1]!.moment,
+    ),
+  )
+  const moon = ATLAS_EVENTS.find((event) => event.id === 'toe-apollo-11')!
+  assert.equal(moon.scene, true)
+  assert.equal(moon.at, undefined)
+  assert.equal(moon.record?.place.body, 'moon')
+  assert.equal(
+    ATLAS_EVENTS.find((event) => event.id === 'toe-chicxulub')?.at,
+    undefined,
+  )
+  const caral = ATLAS_EVENTS.find((event) => event.id === 'toe-caral')!
+  assert.ok(caral.at)
+  assert.ok(caral.record?.sources.length)
+  assert.equal(caral.record?.review.needsDecision, true)
+  assert.deepEqual(migrateAtlasBookmarks(['caral', 'toe-caral', 'curie']), [
+    'toe-caral',
+    'curie',
+  ])
+})
+
+test('unrotated ancient evidence is not drawn on a palaeogeographic map', () => {
+  const record = ATLAS_EVENTS.find(
+    (event) => event.id === 'toe-chicxulub',
+  )!.record!
+  assert.equal(atlasMapPoint(record), undefined)
+  const point = ATLAS_EVENTS.find((event) => event.id === 'toe-white-sands')!
+  assert.ok(point.at)
+  assert.ok(point.locationHint)
+})
+
+test('date jumps respect BCE, BP, civil dates and the absolute bounds', () => {
+  assert.equal(parseAtlasMoment('3000 BCE'), bce(3000))
+  assert.equal(parseAtlasMoment('66 million years ago'), yearsAgo(66e6))
+  assert.equal(parseAtlasMoment('1950 BP'), 0)
+  assert.equal(parseAtlasMoment('2023-01-01'), 2023)
+  assert.equal(parseAtlasMoment('2023-02-29'), null)
+  assert.equal(parseAtlasMoment('0 CE'), null)
+  assert.equal(parseAtlasMoment('100 billion years ago'), null)
+  assert.equal(parseAtlasMoment('9000 CE'), null)
+  assert.equal(chapterAt(CHAPTERS[1]!.from).id, CHAPTERS[1]!.id)
+  assert.ok(PRESENT >= new Date().getUTCFullYear())
+})
+
+test('event navigation handles equal dates and exact search jumps', () => {
+  const first = ATLAS_EVENTS[0]!
+  const second = { ...first, id: 'same-date' }
+  const third = ATLAS_EVENTS[1]!
+  const events = [first, second, third]
+  assert.equal(
+    neighboringAtlasEvent(events, first.id, first.moment, 1)?.id,
+    second.id,
+  )
+  assert.equal(
+    neighboringAtlasEvent(events, second.id, second.moment, -1)?.id,
+    first.id,
+  )
+  assert.equal(
+    neighboringAtlasEvent(events, null, first.moment, 1)?.id,
+    first.id,
+  )
+  assert.equal(nearestAtlasEvent(events, third.moment + 1, 2)?.id, third.id)
+  assert.equal(nearestAtlasEvent(events, third.moment + 100, 2), null)
+})
+
+test('map zoom preserves the projection and hides offscreen pins', () => {
+  const view = {
+    projection: 'equal-earth' as const,
+    lon: 0,
+    lat: 45,
+    southUp: false,
+  }
+  const plain = projectPoint(view, 1000, 500, 50, 0)
+  const zoomed = projectPoint({ ...view, zoom: 2 }, 1000, 500, 50, 0)
+  close(zoomed.x - 500, (plain.x - 500) * 2)
+  assert.ok(mapCenterY({ ...view, zoom: 2 }) > 0)
+  assert.equal(
+    projectPoint({ ...view, zoom: 4 }, 1000, 500, 170, 0).visible,
+    false,
+  )
 })

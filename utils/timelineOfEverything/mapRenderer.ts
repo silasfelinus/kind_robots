@@ -1,5 +1,5 @@
 import { RELIEF_FILE, TODAY_FILE, type AtlasMap } from './maps'
-import { mapScale, type AtlasView } from './projection'
+import { mapCenterY, mapScale, type AtlasView } from './projection'
 
 const VERTEX = `#version 300 es
 in vec2 corner;
@@ -104,6 +104,7 @@ void main() {
     degPerPx /= max(z, 0.35);
     cover = smoothstep(0.0, 1.6, (1.0 - r) * scale);
   } else {
+    p.y += center.y;
     float t = p.y / 1.2;
     float t2;
     float t6;
@@ -302,11 +303,16 @@ export function createAtlasRenderer(
       gl.clearColor(0, 0, 0, 0)
       gl.clear(gl.COLOR_BUFFER_BIT)
       gl.uniform2f(uniforms.size, width, height)
-      gl.uniform1f(uniforms.scale, mapScale(view.projection, width, height))
+      gl.uniform1f(
+        uniforms.scale,
+        mapScale(view.projection, width, height) * (view.zoom ?? 1),
+      )
       gl.uniform2f(
         uniforms.center,
         (view.lon * Math.PI) / 180,
-        (view.lat * Math.PI) / 180,
+        view.projection === 'globe'
+          ? (view.lat * Math.PI) / 180
+          : mapCenterY(view),
       )
       gl.uniform1f(uniforms.flip, view.southUp ? -1 : 1)
       gl.uniform1i(uniforms.globe, view.projection === 'globe' ? 1 : 0)

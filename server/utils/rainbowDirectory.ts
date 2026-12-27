@@ -28,8 +28,10 @@ export type RainbowDirectoryHuman = {
   allowMessages: boolean
 }
 
-function kindRobotsPublicOrigin(): string {
-  const configured = String(process.env.APP_BASE_URL || 'https://kindrobots.org').trim()
+export function kindRobotsPublicOrigin(): string {
+  const configured = String(
+    process.env.APP_BASE_URL || 'https://kindrobots.org',
+  ).trim()
   try {
     return new URL(configured).origin
   } catch {
@@ -58,7 +60,8 @@ export function resolveRainbowAvatar(input: {
 
   try {
     const parsed = new URL(raw)
-    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.toString()
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:')
+      return parsed.toString()
   } catch {
     // Relative Kind Robots media path. Resolve it against the canonical origin.
   }
@@ -108,7 +111,9 @@ export async function setRainbowDirectoryPreference(input: {
   return getRainbowDirectoryPreference(input.userId)
 }
 
-export async function listPublicRainbowHumans(): Promise<RainbowDirectoryHuman[]> {
+export async function listPublicRainbowHumans(): Promise<
+  RainbowDirectoryHuman[]
+> {
   const rows = await prisma.$queryRaw<
     Array<{
       id: number
@@ -147,7 +152,9 @@ export async function listPublicRainbowHumans(): Promise<RainbowDirectoryHuman[]
   }))
 }
 
-export async function listPublicRainbowAgents(): Promise<RainbowDirectoryAgent[]> {
+export async function listPublicRainbowAgents(): Promise<
+  RainbowDirectoryAgent[]
+> {
   const agents = await prisma.agentProfile.findMany({
     where: { isPublic: true, isActive: true },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -230,7 +237,10 @@ export async function getPublicRainbowAgent(
   })
 
   return agent
-    ? { ...agent, avatarImage: resolveRainbowAvatar({ avatarImage: agent.avatarImage }) }
+    ? {
+        ...agent,
+        avatarImage: resolveRainbowAvatar({ avatarImage: agent.avatarImage }),
+      }
     : null
 }
 

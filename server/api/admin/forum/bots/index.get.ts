@@ -4,6 +4,7 @@ import { forumBotRoute } from '@/server/utils/forumBotRoute'
 import { isOwnSignIn, publicForumRooms } from '@/server/utils/forumRooms'
 import { forumBotDetails, forumBotRuns } from '@/server/utils/forumBotStore'
 import { forumRoomViews } from '@/server/utils/forumRoomStore'
+import { resolveRainbowAvatar } from '@/server/utils/rainbowDirectory'
 import {
   forumBotKillSwitch,
   forumBotModel,
@@ -27,7 +28,11 @@ export default forumBotRoute(async (event) => {
   const rooms = await publicForumRooms()
   const now = new Date()
   return {
-    bots: await forumBotDetails(rows, isOwnSignIn(auth) ? auth : null),
+    // Kind Robots' own page sends the admin's cookie with every picture, so a
+    // private portrait opens at its plain address there.
+    bots: (await forumBotDetails(rows, isOwnSignIn(auth) ? auth : null)).map(
+      (bot) => ({ ...bot, imageUrl: resolveRainbowAvatar(bot) }),
+    ),
     rooms: await forumRoomViews(rooms),
     runs: await forumBotRuns({
       botIds: rows.map((row) => row.id),

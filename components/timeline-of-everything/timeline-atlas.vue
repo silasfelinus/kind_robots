@@ -1,0 +1,476 @@
+<template>
+  <section
+    ref="root"
+    class="atlas"
+    :style="{ '--era': store.chapter.color }"
+    data-testid="timeline-atlas"
+    aria-label="A Timeline of Everything"
+  >
+    <div class="atlas-stage" :class="{ 'has-map': store.map }">
+      <div v-if="!store.map" class="atlas-scene">
+        <Transition name="atlas-fade">
+          <img
+            v-if="scene?.image && !lostScenes.includes(scene.id)"
+            :key="scene.id"
+            :src="scene.image"
+            :alt="scene.alt"
+            @error="lostScenes.push(scene.id)"
+          />
+        </Transition>
+      </div>
+
+      <header class="atlas-headline">
+        <p class="atlas-date">
+          <strong>{{ label.value }}</strong> {{ label.unit }}
+        </p>
+        <p class="atlas-chapter">
+          <b>{{ store.chapter.name }}</b>
+          <button type="button" @click="store.togglePanel('view')">
+            {{ provenance }}
+          </button>
+        </p>
+      </header>
+
+      <button
+        v-if="store.map"
+        type="button"
+        class="atlas-compass"
+        :aria-label="`${store.view.southUp ? 'South' : 'North'} is up. Turn the map over`"
+        @click="store.setView({ southUp: !store.view.southUp })"
+      >
+        <span :class="{ 'is-turned': store.view.southUp }">
+          <Icon name="kind-icon:compass" class="size-6" />
+        </span>
+        {{ store.view.southUp ? 'South up' : 'North up' }}
+      </button>
+
+      <div class="atlas-world">
+        <atlas-map
+          v-if="store.map && target"
+          :map="store.map"
+          :target="target"
+          :events="store.pinned"
+          :selected="store.selected"
+          @select="choose"
+        />
+      </div>
+
+      <div class="atlas-story" aria-live="polite">
+        <Transition name="atlas-card" mode="out-in">
+          <atlas-event-card
+            v-if="store.selected"
+            :key="store.selected.id"
+            :event="store.selected"
+            :saved="store.saved.includes(store.selected.id)"
+            @save="store.toggleSaved(store.selected.id)"
+          />
+          <p v-else class="atlas-quiet">
+            <span>Nothing marked here yet.</span>
+            <button v-if="closest" type="button" @click="choose(closest.id)">
+              Go to {{ closest.title }}
+            </button>
+          </p>
+        </Transition>
+      </div>
+
+      <Transition name="atlas-fade">
+        <atlas-panel
+          v-if="store.panel"
+          :panel="store.panel"
+          :projection="projection"
+          class="atlas-sheet"
+        />
+      </Transition>
+    </div>
+
+    <atlas-time-deck />
+  </section>
+</template>
+
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import {
+  useTimelineOfEverythingStore,
+  type AtlasFocus,
+} from '~/stores/timelineOfEverythingStore'
+import { ATLAS_EVENTS } from '~/utils/timelineOfEverything/events'
+import type {
+  AtlasProjection,
+  AtlasView,
+} from '~/utils/timelineOfEverything/projection'
+import { formatMoment } from '~/utils/timelineOfEverything/time'
+
+const CENTERS: Record<Exclude<AtlasFocus, 'story'>, [number, number]> = {
+  pacific: [170, -8],
+  africa: [20, 4],
+  americas: [-80, 5],
+  asia: [95, 22],
+}
+const SMALL = 640
+
+const store = useTimelineOfEverythingStore()
+const root = ref<HTMLElement | null>(null)
+const width = ref(0)
+const lostScenes = ref<string[]>([])
+const resting = ref<[number, number]>([150, 0])
+let observer: ResizeObserver | null = null
+
+const label = computed(() => formatMoment(store.moment))
+const projection = computed<AtlasProjection>(() => {
+  if (store.view.projection !== 'auto') return store.view.projection
+  return width.value < SMALL ? 'globe' : 'equal-earth'
+})
+const target = computed<AtlasView | null>(() => {
+  if (!width.value) return null
+  const [lon, lat] =
+    store.view.focus === 'story' ? resting.value : CENTERS[store.view.focus]
+  return {
+    projection: projection.value,
+    lon,
+    lat: projection.value === 'globe' ? lat * 0.75 : 0,
+    southUp: store.view.southUp,
+  }
+})
+const scene = computed(() => {
+  if (store.selected?.scene) return store.selected
+  return (
+    ATLAS_EVENTS.filter(
+      (event) => event.scene && event.moment <= store.moment,
+    ).at(-1) ?? ATLAS_EVENTS[0]!
+  )
+})
+const closest = computed(() => {
+  const { previous, next, moment } = store
+  if (!previous || !next) return previous ?? next
+  return moment - previous.moment < next.moment - moment ? previous : next
+})
+const provenance = computed(() => {
+  const { map, moment } = store
+  if (!map) return 'No map survives. Illustration.'
+  if (map.id === 'ice-age') return 'Sea drawn 125 m lower'
+  if (map.kind === 'surveyed')
+    return moment < -5000 ? "Today's coast" : 'Surveyed coast'
+  const at = formatMoment(map.moment)
+  return `Reconstructed map, ${at.value} ${at.unit.replace(' years ago', '')}`
+})
+
+function choose(id: string) {
+  store.stop()
+  store.select(id)
+}
+
+function key(event: KeyboardEvent) {
+  const on = event.target as HTMLElement
+  if (event.defaultPrevented || on.closest('input, button, a, [role=slider]'))
+    return
+  if (event.key === 'ArrowLeft') store.step(-1)
+  else if (event.key === 'ArrowRight') store.step(1)
+  else if (event.key === ' ' && store.playing) store.stop()
+  else if (event.key === ' ') store.play()
+  else if (event.key === 'Escape') store.panel = null
+  else return
+  event.preventDefault()
+}
+
+watch(
+  () => store.selected,
+  (event) => {
+    if (event?.at) resting.value = event.at
+  },
+  { immediate: true },
+)
+
+onMounted(() => {
+  store.initialize()
+  observer = new ResizeObserver(([entry]) => {
+    if (entry) width.value = entry.contentRect.width
+  })
+  if (root.value) observer.observe(root.value)
+  window.addEventListener('keydown', key)
+})
+onBeforeUnmount(() => {
+  store.stop()
+  observer?.disconnect()
+  window.removeEventListener('keydown', key)
+})
+</script>
+
+<style scoped>
+@font-face {
+  font-family: Besley;
+  font-display: swap;
+  font-weight: 400 900;
+  src: url('/timeline-of-everything/fonts/besley.woff2') format('woff2');
+}
+.atlas {
+  container: atlas / size;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--color-base-200);
+  color: var(--color-base-content);
+}
+.atlas-stage {
+  position: relative;
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  padding: 1rem;
+  background: radial-gradient(
+    ellipse 70% 80% at 40% 55%,
+    color-mix(in oklab, var(--era) 26%, var(--color-base-200)),
+    var(--color-base-200)
+  );
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.atlas-headline {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: start;
+}
+.atlas-date {
+  font-family: Besley, Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.atlas-date strong {
+  font-size: 4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.atlas-chapter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.6rem;
+  margin-top: 0.45rem;
+  font-size: 0.8125rem;
+}
+.atlas-chapter b {
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: var(--era);
+  color: #1a1410;
+  font-weight: 700;
+}
+.atlas-headline button {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+  text-underline-offset: 0.2em;
+}
+.atlas-compass {
+  position: absolute;
+  top: 1rem;
+  right: 23rem;
+  z-index: 3;
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0 0.9rem 0 0.6rem;
+  border-radius: 999px;
+  background: rgb(16 15 30 / 0.6);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.atlas-compass span {
+  display: grid;
+  transition: rotate 500ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.atlas-compass .is-turned {
+  rotate: 180deg;
+}
+.atlas-world {
+  min-width: 0;
+  min-height: 0;
+}
+.atlas-story {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  min-height: 0;
+  align-content: center;
+  grid-column: 2;
+  grid-row: 1 / -1;
+}
+.atlas-quiet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: 0.5rem 1rem;
+  border-radius: 1rem;
+  background: var(--color-base-100);
+}
+.atlas-quiet button {
+  min-height: 2.75rem;
+  color: var(--color-primary);
+  font-weight: 700;
+  text-align: left;
+}
+.atlas-scene {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 45% 45%,
+    color-mix(in oklab, var(--era) 60%, #0c0a18),
+    #0c0a18 75%
+  );
+}
+.atlas-scene img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.atlas-scene::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    rgb(12 10 24 / 0.72),
+    transparent 32%,
+    transparent 70%,
+    rgb(12 10 24 / 0.5)
+  );
+  content: '';
+}
+.atlas-sheet {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 5;
+  width: 23rem;
+  max-height: calc(100% - 2rem);
+}
+.atlas button:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.atlas-fade-enter-active,
+.atlas-fade-leave-active {
+  transition: opacity 260ms ease-out;
+}
+.atlas-fade-enter-from,
+.atlas-fade-leave-to {
+  opacity: 0;
+}
+.atlas-card-enter-active {
+  transition:
+    opacity 240ms ease-out,
+    translate 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.atlas-card-leave-active {
+  transition: opacity 120ms ease-in;
+}
+.atlas-card-enter-from {
+  opacity: 0;
+  translate: 0 0.75rem;
+}
+.atlas-card-leave-to {
+  opacity: 0;
+}
+
+@container atlas (max-width: 1023px) {
+  .atlas-stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .atlas-story {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .atlas-compass {
+    right: 1rem;
+  }
+}
+@container atlas (max-width: 639px) {
+  .atlas-stage {
+    padding: 0.6rem;
+    gap: 0.35rem;
+  }
+  .atlas-date {
+    font-size: 1rem;
+  }
+  .atlas-date strong {
+    font-size: 2.4rem;
+  }
+  .atlas-chapter {
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+  }
+  .atlas-compass {
+    top: 0.5rem;
+    right: 0.5rem;
+    width: 2.75rem;
+    justify-content: center;
+    padding: 0;
+    font-size: 0;
+    gap: 0;
+  }
+  .atlas-sheet {
+    inset: 0.5rem;
+    width: auto;
+    max-height: none;
+  }
+}
+@container atlas (max-height: 479px) and (min-width: 560px) {
+  .atlas-stage {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    grid-template-rows: minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 0.5rem;
+  }
+  .atlas-headline {
+    position: absolute;
+    top: 0.5rem;
+    left: 0.7rem;
+  }
+  .atlas-chapter button {
+    display: none;
+  }
+  .atlas-date {
+    font-size: 1rem;
+  }
+  .atlas-date strong {
+    font-size: 1.9rem;
+  }
+  .atlas-world {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .atlas-story {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .atlas-compass {
+    top: 0.5rem;
+    right: 20rem;
+    width: 2.75rem;
+    justify-content: center;
+    padding: 0;
+    font-size: 0;
+    gap: 0;
+  }
+  .atlas-sheet {
+    bottom: 0.5rem;
+    left: 0.5rem;
+    max-height: calc(100% - 1rem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas * {
+    transition-duration: 1ms !important;
+  }
+}
+</style>

@@ -1,0 +1,25 @@
+<template>
+  <img
+    v-if="!missing"
+    :src="src"
+    :alt="alt"
+    class="h-full w-full object-cover"
+    decoding="async"
+    @error="missing = true"
+  />
+  <span
+    v-else
+    class="grid h-full w-full place-items-center p-3 text-center text-xs"
+    role="img"
+    :aria-label="alt"
+  >
+    Picture on its way
+  </span>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+
+defineProps<{ src: string; alt: string }>()
+const missing = ref(false)
+</script>

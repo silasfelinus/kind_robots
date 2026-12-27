@@ -1,0 +1,303 @@
+<template>
+  <div ref="frame" class="atlas-map relative h-full w-full">
+    <canvas
+      ref="canvas"
+      class="absolute inset-0 h-full w-full touch-none"
+      :class="dragging ? 'cursor-grabbing' : 'cursor-grab'"
+      role="img"
+      :aria-label="description"
+      @pointerdown="startDrag"
+      @pointermove="drag"
+      @pointerup="endDrag"
+      @pointercancel="endDrag"
+    />
+    <p
+      v-if="failed"
+      class="absolute inset-x-6 top-1/2 -translate-y-1/2 text-center text-sm"
+      role="status"
+    >
+      {{ failed }}
+    </p>
+    <svg
+      v-if="routePath"
+      class="pointer-events-none absolute inset-0 h-full w-full"
+      aria-hidden="true"
+    >
+      <path :d="routePath" class="atlas-route-shadow" />
+      <path :d="routePath" class="atlas-route" />
+    </svg>
+    <button
+      v-for="pin in pins"
+      :key="pin.event.id"
+      type="button"
+      class="atlas-pin"
+      :class="{ 'is-selected': pin.selected }"
+      :style="{ left: `${pin.x}px`, top: `${pin.y}px` }"
+      :aria-label="`${pin.event.title}, ${pin.event.when}`"
+      :aria-current="pin.selected ? 'true' : undefined"
+      @click="emit('select', pin.event.id)"
+    >
+      <span class="atlas-pin-mark" />
+    </button>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import type { AtlasEvent } from '~/utils/timelineOfEverything/events'
+import {
+  createAtlasRenderer,
+  type AtlasRenderer,
+} from '~/utils/timelineOfEverything/mapRenderer'
+import { createSoftwareAtlasRenderer } from '~/utils/timelineOfEverything/mapSoftwareRenderer'
+import type { AtlasMap } from '~/utils/timelineOfEverything/maps'
+import {
+  greatCircle,
+  mapScale,
+  projectPoint,
+  shortestTurn,
+  type AtlasView,
+} from '~/utils/timelineOfEverything/projection'
+
+const props = defineProps<{
+  map: AtlasMap
+  target: AtlasView
+  events: AtlasEvent[]
+  selected: AtlasEvent | null
+}>()
+const emit = defineEmits<{ select: [id: string] }>()
+
+const TURN_MS = 1100
+const FADE_MS = 700
+
+const frame = ref<HTMLElement | null>(null)
+const canvas = ref<HTMLCanvasElement | null>(null)
+const width = ref(0)
+const height = ref(0)
+const view = ref<AtlasView>({ ...props.target })
+const dragging = ref(false)
+const failed = ref('')
+
+let renderer: AtlasRenderer | null = null
+let observer: ResizeObserver | null = null
+let shown = props.map
+let coming = props.map
+let blend = 1
+let frameId = 0
+let turn: { from: AtlasView; started: number } | null = null
+let fadeStarted = 0
+let dragFrom: { x: number; y: number; view: AtlasView } | null = null
+
+const description = computed(() => `World map. ${props.map.caption}`)
+
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
+
+const place = (lon: number, lat: number) =>
+  projectPoint(view.value, width.value, height.value, lon, lat)
+
+const pins = computed(() => {
+  if (!width.value) return []
+  return props.events.flatMap((event) => {
+    if (!event.at) return []
+    const point = place(...event.at)
+    if (!point.visible) return []
+    return [{ event, ...point, selected: event.id === props.selected?.id }]
+  })
+})
+
+const routePath = computed(() => {
+  const stops = props.selected?.route
+  if (!stops || !width.value) return ''
+  const points = stops
+    .slice(1)
+    .flatMap((stop, index) => greatCircle(stops[index]!, stop))
+  let path = ''
+  let last: { x: number; y: number } | null = null
+  for (const [lon, lat] of points) {
+    const point = place(lon, lat)
+    const broken =
+      !last || !point.visible || Math.abs(point.x - last.x) > width.value / 3
+    if (point.visible)
+      path += `${broken ? 'M' : 'L'}${point.x.toFixed(1)} ${point.y.toFixed(1)}`
+    last = point.visible ? point : null
+  }
+  return path
+})
+
+function render(now: number) {
+  frameId = 0
+  let busy = false
+  if (turn) {
+    const t = Math.min(1, (now - turn.started) / TURN_MS)
+    const k = ease(t)
+    const { from } = turn
+    view.value = {
+      ...props.target,
+      lon: from.lon + shortestTurn(from.lon, props.target.lon) * k,
+      lat: from.lat + (props.target.lat - from.lat) * k,
+    }
+    if (t < 1) busy = true
+    else turn = null
+  }
+  if (fadeStarted) {
+    blend = Math.min(1, (now - fadeStarted) / FADE_MS)
+    if (blend < 1) busy = true
+    else {
+      shown = coming
+      fadeStarted = 0
+    }
+  }
+  renderer?.draw(
+    view.value,
+    shown,
+    coming,
+    fadeStarted ? blend : 1,
+    busy || dragging.value,
+  )
+  if (busy) requestRender()
+}
+
+function requestRender() {
+  if (!frameId) frameId = requestAnimationFrame(render)
+}
+
+async function changeMap(map: AtlasMap) {
+  if (!renderer) return
+  try {
+    await renderer.load(map)
+    failed.value = ''
+  } catch {
+    failed.value = 'This map did not load. The events still work.'
+    return
+  }
+  if (map !== props.map || map === coming) return requestRender()
+  shown = coming
+  coming = map
+  fadeStarted = calm() ? 0 : performance.now()
+  if (!fadeStarted) shown = map
+  requestRender()
+}
+
+function resize() {
+  if (!frame.value || !canvas.value) return
+  const box = frame.value.getBoundingClientRect()
+  const density = Math.min(window.devicePixelRatio || 1, 2)
+  width.value = box.width
+  height.value = box.height
+  canvas.value.width = Math.max(1, Math.round(box.width * density))
+  canvas.value.height = Math.max(1, Math.round(box.height * density))
+  requestRender()
+}
+
+function startDrag(event: PointerEvent) {
+  dragging.value = true
+  turn = null
+  dragFrom = { x: event.clientX, y: event.clientY, view: { ...view.value } }
+  canvas.value?.setPointerCapture(event.pointerId)
+}
+
+function drag(event: PointerEvent) {
+  if (!dragFrom) return
+  const scale = mapScale(view.value.projection, width.value, height.value)
+  const perPx = (180 / Math.PI / scale) * (view.value.southUp ? -1 : 1)
+  const from = dragFrom.view
+  const lat = from.lat + (event.clientY - dragFrom.y) * perPx
+  view.value = {
+    ...from,
+    lon: from.lon - (event.clientX - dragFrom.x) * perPx,
+    lat: from.projection === 'globe' ? Math.min(80, Math.max(-80, lat)) : 0,
+  }
+  requestRender()
+}
+
+function endDrag() {
+  dragging.value = false
+  dragFrom = null
+  requestRender()
+}
+
+watch(
+  () => props.target,
+  (target, before) => {
+    const jump =
+      calm() ||
+      target.projection !== before.projection ||
+      target.southUp !== before.southUp
+    turn = jump ? null : { from: { ...view.value }, started: performance.now() }
+    if (jump) view.value = { ...target }
+    requestRender()
+  },
+)
+watch(
+  () => props.map,
+  (map) => void changeMap(map),
+)
+
+onMounted(async () => {
+  if (!canvas.value || !frame.value) return
+  renderer =
+    createAtlasRenderer(canvas.value) ??
+    createSoftwareAtlasRenderer(canvas.value)
+  if (!renderer)
+    failed.value = 'This browser cannot draw the map. The events still work.'
+  observer = new ResizeObserver(resize)
+  observer.observe(frame.value)
+  resize()
+  await changeMap(props.map)
+})
+onBeforeUnmount(() => {
+  cancelAnimationFrame(frameId)
+  observer?.disconnect()
+  renderer?.dispose()
+})
+</script>
+
+<style scoped>
+.atlas-route,
+.atlas-route-shadow {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.atlas-route {
+  stroke: #ffe9b0;
+  stroke-width: 2.5;
+  stroke-dasharray: 1 7;
+}
+.atlas-route-shadow {
+  stroke: rgb(20 12 8 / 0.55);
+  stroke-width: 6;
+}
+.atlas-pin {
+  position: absolute;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  translate: -50% -50%;
+  border-radius: 999px;
+}
+.atlas-pin-mark {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid #20130c;
+  border-radius: 999px;
+  background: #ffe9b0;
+  box-shadow: 0 0 0 1.5px rgb(255 233 176 / 0.55);
+}
+.atlas-pin.is-selected {
+  z-index: 2;
+}
+.atlas-pin.is-selected .atlas-pin-mark {
+  width: 1.15rem;
+  height: 1.15rem;
+  background: #e8472b;
+  box-shadow:
+    0 0 0 3px #ffe9b0,
+    0 0 0 5px rgb(32 19 12 / 0.7);
+}
+.atlas-pin:focus-visible {
+  outline: 3px solid #ffe9b0;
+}
+</style>

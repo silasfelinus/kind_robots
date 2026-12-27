@@ -1,0 +1,2043 @@
+{
+  "schemaVersion": 1,
+  "dataset": "timeline-of-everything-pilot",
+  "version": "1.0.0",
+  "generated": "2026-12-27",
+  "status": "private-research",
+  "timeScale": "Signed astronomical Gregorian years; 0 = 1 BCE; BP epoch 1950. Source date and display precision are independent of sort values.",
+  "events": [
+    {
+      "id": "toe-big-bang",
+      "title": "The universe begins to expand",
+      "categories": [
+        "cosmos"
+      ],
+      "regions": [
+        "beyond Earth"
+      ],
+      "time": {
+        "start": -13786998050,
+        "end": -13786998050,
+        "precision": "10 million years",
+        "display": "13.79 billion years ago",
+        "confidence": "established",
+        "plusMinusYears": 20000000
+      },
+      "place": {
+        "kind": "none",
+        "label": "Everywhere",
+        "body": "earth"
+      },
+      "summary": "In the standard cosmological model fitted to Planck data, expansion began 13.787 billion years ago, plus or minus 20 million years.",
+      "caption": "Everything, everywhere, starts getting further apart. There were no witnesses, but the afterglow is still arriving.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Planck 2018 results VI, Table 2",
+          "url": "https://arxiv.org/pdf/1807.06209",
+          "supports": "date",
+          "kind": "peer-reviewed"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:WMAP_2012.png",
+        "license": "Public domain",
+        "licenseUrl": null,
+        "credit": "NASA / WMAP Science Team",
+        "alt": "Oval all-sky map of the cosmic microwave background in blue, green and red speckles.",
+        "shows": "related evidence",
+        "width": 4096,
+        "height": 2048,
+        "originalKB": 4673,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "The age depends on the model. Without the BAO data the same table gives 13.797. The picture is WMAP data, not Planck. Its file was renamed on Commons, so old links redirect."
+      },
+      "moreInfo": "https://arxiv.org/pdf/1807.06209"
+    },
+    {
+      "id": "toe-first-solids",
+      "title": "The Solar System's first solids form",
+      "categories": [
+        "cosmos",
+        "earth formation"
+      ],
+      "regions": [
+        "beyond Earth"
+      ],
+      "time": {
+        "start": -4567298050,
+        "end": -4567298050,
+        "precision": "100,000 years",
+        "display": "4.567 billion years ago",
+        "confidence": "established",
+        "plusMinusYears": 160000
+      },
+      "place": {
+        "kind": "none",
+        "label": "The disk around the young Sun",
+        "body": "earth"
+      },
+      "summary": "Calcium-aluminium-rich inclusions in meteorites, the oldest dated solids of the Solar System, are 4567.30 plus or minus 0.16 million years old.",
+      "caption": "Tiny calcium-rich grains become the Solar System's oldest known solids. Some have since reached Earth inside meteorites, only four and a half billion years late.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Connelly et al. 2012, Science (record)",
+          "url": "https://api.crossref.org/works/10.1126/science.1226919",
+          "supports": "claim",
+          "kind": "peer-reviewed"
+        },
+        {
+          "title": "Later study quoting the 4567.30 Ma age",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4946626",
+          "supports": "date",
+          "kind": "peer-reviewed"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:CAI-in-chondrite.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "credit": "Dmadeo",
+        "alt": "Grey meteorite slab flecked with pale inclusions, lying on bubble wrap.",
+        "shows": "subject",
+        "width": 4320,
+        "height": 3240,
+        "originalKB": 4104,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "The abstract says 4.567 billion years. The exact 4567.30 was read in a later paper that cites Connelly, not in the original text."
+      },
+      "moreInfo": "https://api.crossref.org/works/10.1126/science.1226919"
+    },
+    {
+      "id": "toe-moon",
+      "title": "The Moon is in place",
+      "categories": [
+        "cosmos",
+        "earth formation"
+      ],
+      "regions": [
+        "beyond Earth"
+      ],
+      "time": {
+        "start": -4509998050,
+        "end": -4349998050,
+        "precision": "10 million years",
+        "display": "by about 4.51 billion years ago, or later",
+        "confidence": "contested",
+        "bound": "minimum age"
+      },
+      "place": {
+        "kind": "none",
+        "label": "Earth orbit",
+        "body": "earth"
+      },
+      "summary": "Lunar zircons imply the Moon had formed and its crust had separated by 4.51 billion years ago; other studies favour 4.47 to 4.35 billion years.",
+      "caption": "The Moon is in place by about 4.51 billion years ago, or perhaps later. The leading suspect is a giant collision, and the evidence is still up there.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Barboni et al. 2017, Science Advances",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5226643",
+          "supports": "date, claim and rival estimates",
+          "kind": "peer-reviewed"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Apollo_15_Genesis_Rock.jpg",
+        "license": "Public domain",
+        "licenseUrl": null,
+        "credit": "NASA",
+        "alt": "Pale, partly dust-covered rock on a laboratory turntable, with a sample number above and a small black cube beside it.",
+        "shows": "related evidence",
+        "width": 1024,
+        "height": 1024,
+        "originalKB": 187,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Published estimates spread over about 160 million years. Show the range, never one tidy date."
+      },
+      "moreInfo": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5226643"
+    },
+    {
+      "id": "toe-jack-hills-zircon",
+      "title": "A crystal hints at oceans",
+      "categories": [
+        "earth formation",
+        "water"
+      ],
+      "regions": [
+        "Oceania"
+      ],
+      "time": {
+        "start": -4403998050,
+        "end": -4403998050,
+        "precision": "1 million years",
+        "display": "4.40 billion years ago",
+        "confidence": "established",
+        "plusMinusYears": 8000000
+      },
+      "place": {
+        "kind": "region",
+        "label": "Jack Hills, Western Australia",
+        "body": "earth",
+        "point": [
+          117.1,
+          -26.1
+        ],
+        "basis": "read off the graticule of the linked satellite image",
+        "meaning": "where the evidence is today"
+      },
+      "summary": "A zircon from Jack Hills is 4,404 plus or minus 8 million years old, and its oxygen isotopes suggest contact with liquid water.",
+      "caption": "A zircon crystal grows in what is now Western Australia, carrying chemical hints of liquid water. That is a lot of ocean to rest on one crystal.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Wilde et al. 2001, Nature",
+          "url": "https://link.springer.com/article/10.1038/35051550",
+          "supports": "date, place and claim",
+          "kind": "peer-reviewed"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Jack_Hills,_Western_Australia_(Landsat_5_TM,_2009-07-14,_detail).jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+        "credit": "Gretarsson, from Landsat 5 data",
+        "alt": "Satellite view of a dark ridge crossing pale pink desert, with a scale bar.",
+        "shows": "place today",
+        "width": 1772,
+        "height": 1253,
+        "originalKB": 2888,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "No plate model reaches this far back, so the pin marks where the crystal was found, not where it formed."
+      },
+      "moreInfo": "https://link.springer.com/article/10.1038/35051550"
+    },
+    {
+      "id": "toe-great-oxidation",
+      "title": "Oxygen comes and goes, then stays",
+      "categories": [
+        "earth formation",
+        "climate",
+        "evolution"
+      ],
+      "regions": [
+        "global",
+        "Africa"
+      ],
+      "time": {
+        "start": -2429998050,
+        "end": -2219998050,
+        "precision": "10 million years",
+        "display": "2.43 to 2.22 billion years ago",
+        "confidence": "debated"
+      },
+      "place": {
+        "kind": "global",
+        "label": "Whole atmosphere; evidence from the Transvaal Supergroup, South Africa",
+        "body": "earth"
+      },
+      "summary": "Atmospheric oxygen first rose about 2.43 billion years ago, fluctuated, and became permanent about 2.22 billion years ago, on evidence from South African marine sediments.",
+      "caption": "Oxygen builds up in the air, slips away and returns, for about 200 million years before it settles in. Planetary change is rarely a clean launch.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Poulton et al. 2021, Nature (repository record)",
+          "url": "https://eprints.whiterose.ac.uk/id/eprint/171586/",
+          "supports": "date, place and claim",
+          "kind": "peer-reviewed"
+        }
+      ],
+      "image": {
+        "status": "missing",
+        "reason": "The candidate photo shows Barberton rock from a formation far older than this event, so it was rejected."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "This paper moved the permanent rise about 100 million years later than earlier estimates."
+      },
+      "moreInfo": "https://eprints.whiterose.ac.uk/id/eprint/171586/"
+    },
+    {
+      "id": "toe-tiktaalik",
+      "title": "Tiktaalik, a fish with ideas",
+      "categories": [
+        "evolution"
+      ],
+      "regions": [
+        "polar",
+        "North America"
+      ],
+      "time": {
+        "start": -374998050,
+        "end": -374998050,
+        "precision": "million years",
+        "display": "about 375 million years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Ellesmere Island, Nunavut",
+        "body": "earth",
+        "point": [
+          -86.269,
+          77.165
+        ],
+        "basis": "coordinates printed in the paper",
+        "needsPlateReconstruction": true
+      },
+      "summary": "Tiktaalik roseae, a Late Devonian fish from the Fram Formation, combines features of lobe-finned fish and limbed vertebrates.",
+      "caption": "A fish with some of the body plan of a land animal lives in what is now Arctic Canada. Its name is an Inuktitut word for a large freshwater fish, which is also fair.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Daeschler, Shubin and Jenkins 2006, Nature",
+          "url": "https://www.doi.org/10.1038/NATURE04639",
+          "supports": "place and claim",
+          "kind": "peer-reviewed"
+        },
+        {
+          "title": "Harvard Gazette 2006",
+          "url": "https://news.harvard.edu/gazette/story/2006/04/newly-found-species-fills-evolutionary-gap-between-fish-and-land-animals",
+          "supports": "date",
+          "kind": "institution"
+        },
+        {
+          "title": "The Canadian Encyclopedia",
+          "url": "https://thecanadianencyclopedia.ca/en/article/tiktaalik",
+          "supports": "name",
+          "kind": "reference"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Tiktaalik_roseae_(fish_to_amphibian_transitional_fossil)_(Fram_Formation,_Upper_Devonian%3B_Ellesmere_Island,_Arctic_Canada)_1_(49755118288).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+        "credit": "James St. John",
+        "alt": "Fossil of a fish with a flat triangular skull, parts of its front fins and rows of scales, mounted on a wall.",
+        "shows": "subject",
+        "width": 2834,
+        "height": 1288,
+        "originalKB": 2998,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "The Canadian Encyclopedia says 385 million years, the Harvard release 375. Show it as one branch, not a step on a ladder to humans."
+      },
+      "moreInfo": "https://www.doi.org/10.1038/NATURE04639"
+    },
+    {
+      "id": "toe-end-permian",
+      "title": "The worst extinction known",
+      "categories": [
+        "extinction",
+        "climate"
+      ],
+      "regions": [
+        "global",
+        "East Asia"
+      ],
+      "time": {
+        "start": -251939050,
+        "end": -251878050,
+        "precision": "10,000 years",
+        "display": "251.94 to 251.88 million years ago",
+        "confidence": "established",
+        "plusMinusYears": 37000
+      },
+      "place": {
+        "kind": "global",
+        "label": "Worldwide; dated at Meishan, China",
+        "body": "earth",
+        "point": [
+          119.7058,
+          31.0798
+        ],
+        "basis": "stratotype coordinates published by the stratigraphy commission",
+        "needsPlateReconstruction": true
+      },
+      "summary": "Earth's most severe known extinction took about 60,000 years, plus or minus 48,000, as dated at Meishan in China.",
+      "caption": "Most of the living world comes apart in about 60,000 years, give or take 48,000. In geological terms, that is an afternoon.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Burgess, Bowring and Shen 2014, PNAS",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3948271",
+          "supports": "date and claim",
+          "kind": "peer-reviewed"
+        },
+        {
+          "title": "Induan stratotype page",
+          "url": "https://stratigraphy.org/gssps/induan",
+          "supports": "place",
+          "kind": "institution"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Native_iron_in_basalt_(Siberian_Traps_Flood_Basalt,_Permian-Triassic_boundary_times,_251_Ma%3B_Putoran_Plateau,_Siberia,_Russia)_2_(17338266745).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+        "credit": "James St. John",
+        "alt": "Cut face of dark basalt speckled all over with bright metallic iron.",
+        "shows": "related evidence",
+        "width": 2197,
+        "height": 1266,
+        "originalKB": 2935,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "The boundary itself is dated separately at 251.902 plus or minus 0.024. Two commission pages give coordinates a few hundred metres apart."
+      },
+      "moreInfo": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3948271"
+    },
+    {
+      "id": "toe-chicxulub",
+      "title": "An asteroid hits Yucatán",
+      "categories": [
+        "extinction",
+        "disaster"
+      ],
+      "regions": [
+        "North America",
+        "global"
+      ],
+      "time": {
+        "start": -66041050,
+        "end": -66041050,
+        "precision": "10,000 years",
+        "display": "66.04 million years ago",
+        "confidence": "established",
+        "plusMinusYears": 43000
+      },
+      "place": {
+        "kind": "point",
+        "label": "Chicxulub, Yucatán, Mexico",
+        "body": "earth",
+        "point": [
+          -89.5,
+          21.4
+        ],
+        "basis": "reference article",
+        "needsPlateReconstruction": true
+      },
+      "summary": "An asteroid struck what is now Yucatán about 66.04 million years ago, at the same time, within dating error, as the end-Cretaceous extinction.",
+      "caption": "An asteroid struck what is now Yucatán about 66.04 million years ago, at the same time, within dating error, as the end-Cretaceous extinction.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Renne et al. 2013, Science (record)",
+          "url": "https://api.crossref.org/works/10.1126/science.1230492",
+          "supports": "claim",
+          "kind": "peer-reviewed"
+        },
+        {
+          "title": "Physics Today on the 2013 dating",
+          "url": "https://physicstoday.aip.org/news/sharpening-the-case-that-a-meteor-impact-wiped-out-the-dinosaurs",
+          "supports": "date",
+          "kind": "institution"
+        },
+        {
+          "title": "Chicxulub crater, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Chicxulub_crater",
+          "supports": "error range and coordinates",
+          "kind": "reference"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Chicxulub_radar_topography.jpg",
+        "license": "Public domain",
+        "licenseUrl": null,
+        "credit": "NASA/JPL-Caltech",
+        "alt": "Two shaded relief maps of northern Yucatán. In the lower one a dashed arc marks the trough along the crater rim.",
+        "shows": "place today",
+        "width": 715,
+        "height": 799,
+        "originalKB": 119,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "A university release rounds the impact to 66.038, others to 66.043. The error is 11,000 years, or 43,000 with systematic error, and the larger one is used here. Caption changed to plain factual wording to satisfy the disaster-tone rule."
+      },
+      "moreInfo": "https://en.wikipedia.org/wiki/Chicxulub_crater"
+    },
+    {
+      "id": "toe-india-asia",
+      "title": "India begins to run into Asia",
+      "categories": [
+        "tectonics"
+      ],
+      "regions": [
+        "South Asia",
+        "East Asia"
+      ],
+      "time": {
+        "start": -58998050,
+        "end": -58998050,
+        "precision": "million years",
+        "display": "about 59 million years ago",
+        "confidence": "debated",
+        "plusMinusYears": 1000000
+      },
+      "place": {
+        "kind": "region",
+        "label": "Sangdanlin section, central Himalaya",
+        "body": "earth",
+        "needsPlateReconstruction": true
+      },
+      "summary": "Marine sediments at Sangdanlin date the first contact between the Indian and Asian plates to 59 plus or minus 1 million years ago.",
+      "caption": "India begins to run into Asia. The Himalaya are what a slow collision looks like.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Hu et al. 2015, Geology (repository record)",
+          "url": "https://www.boa.unimib.it/handle/10281/95315",
+          "supports": "date, place and claim",
+          "kind": "peer-reviewed"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:NASA-Himalaya-Tibet.jpg",
+        "license": "Public domain",
+        "licenseUrl": null,
+        "credit": "NASA",
+        "alt": "View from the Space Shuttle of the snowy Himalaya, with hazy plains on the left and the brown Tibetan Plateau on the right.",
+        "shows": "place today",
+        "width": 686,
+        "height": 524,
+        "originalKB": 432,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Another study found in the same search puts the final collision by 54 million years ago in the west. Site coordinates were not found."
+      },
+      "moreInfo": "https://www.boa.unimib.it/handle/10281/95315"
+    },
+    {
+      "id": "toe-jebel-irhoud",
+      "title": "Early Homo sapiens at Jebel Irhoud",
+      "categories": [
+        "human evolution"
+      ],
+      "regions": [
+        "North Africa",
+        "Africa"
+      ],
+      "time": {
+        "start": -313050,
+        "end": -313050,
+        "precision": "10,000 years",
+        "display": "about 315,000 years ago",
+        "confidence": "established",
+        "plusMinusYears": 34000
+      },
+      "place": {
+        "kind": "point",
+        "label": "Jebel Irhoud, Morocco",
+        "body": "earth",
+        "point": [
+          -8.87,
+          31.853
+        ],
+        "basis": "reference chapter"
+      },
+      "summary": "Homo sapiens fossils and stone tools at Jebel Irhoud are dated to 315,000 plus or minus 34,000 years by heated flint.",
+      "caption": "Early members of our species are making stone tools and lighting fires in Morocco. Their burnt flints now serve as the date stamp.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Richter et al. 2017, Nature (repository record)",
+          "url": "https://openresearch-repository.anu.edu.au/handle/1885/138054",
+          "supports": "date",
+          "kind": "peer-reviewed"
+        },
+        {
+          "title": "Hublin et al. 2017, Nature (PubMed)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/28593953/",
+          "supports": "claim",
+          "kind": "peer-reviewed"
+        },
+        {
+          "title": "Springer reference chapter",
+          "url": "https://link.springer.com/10.1007/978-3-031-20290-2_51",
+          "supports": "place",
+          "kind": "reference"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Jebel_Irhoud_1._Homo_Sapiens.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "credit": "Ryan Somma",
+        "alt": "Front view of a brown fossil human skull with a heavy brow and no lower jaw, in a museum case.",
+        "shows": "subject",
+        "width": 2048,
+        "height": 1360,
+        "originalKB": 1239,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "A tooth gives 286,000 plus or minus 32,000. A higher-resolution museum reconstruction of a whole person was rejected, because skin, hair and dress are guesses."
+      },
+      "moreInfo": "https://openresearch-repository.anu.edu.au/handle/1885/138054"
+    },
+    {
+      "id": "toe-madjedbebe",
+      "title": "People at Madjedbebe",
+      "categories": [
+        "migration"
+      ],
+      "regions": [
+        "Oceania"
+      ],
+      "time": {
+        "start": -63050,
+        "end": -48050,
+        "precision": "thousand years",
+        "display": "about 65,000 years ago, contested",
+        "confidence": "contested",
+        "plusMinusYears": 5700
+      },
+      "place": {
+        "kind": "point",
+        "label": "Madjedbebe, Mirarr Country, northern Australia",
+        "body": "earth",
+        "point": [
+          132.883,
+          -12.5
+        ],
+        "basis": "coordinates printed in the paper"
+      },
+      "summary": "Excavators date the first people at Madjedbebe to about 65,000 years ago; critics argue that anything over 50,000 is unlikely to be valid.",
+      "caption": "People are living at Madjedbebe, on Mirarr Country. The excavators say 65,000 years ago, their critics say under 50,000, and the rock shelter is keeping its own counsel.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Clarkson et al. 2017, Nature (author copy)",
+          "url": "https://faculty.washington.edu/bmarwick/PDFs/Clarkson_Jacobs_Marwick_2017.pdf",
+          "supports": "date and place",
+          "kind": "peer-reviewed"
+        },
+        {
+          "title": "O'Connell et al. 2018, PNAS",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/6112744",
+          "supports": "rival view",
+          "kind": "peer-reviewed"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Kakadu_(AU),_Kakadu_National_Park,_Nadap_Lookout_--_2019_--_4200.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "credit": "Dietmar Rabich",
+        "alt": "Sandstone outcrops above a green floodplain at sunset.",
+        "shows": "region today",
+        "width": 6720,
+        "height": 4480,
+        "originalKB": 18994,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "The picture is of the wider region, not the site. Pictures of the site should go through the Mirarr traditional owners."
+      },
+      "moreInfo": "https://faculty.washington.edu/bmarwick/PDFs/Clarkson_Jacobs_Marwick_2017.pdf"
+    },
+    {
+      "id": "toe-sulawesi-story",
+      "title": "A picture that tells a story",
+      "categories": [
+        "culture"
+      ],
+      "regions": [
+        "Southeast Asia"
+      ],
+      "time": {
+        "start": -49250,
+        "end": -49250,
+        "precision": "thousand years",
+        "display": "at least 51,200 years ago",
+        "confidence": "established",
+        "bound": "minimum age"
+      },
+      "place": {
+        "kind": "region",
+        "label": "Leang Karampuang, Maros-Pangkep, Sulawesi",
+        "body": "earth",
+        "point": [
+          119.694,
+          -5.003
+        ],
+        "basis": "reference article, for the karst area and not the cave"
+      },
+      "summary": "A painted scene of three human-like figures around a pig at Leang Karampuang is at least 51,200 years old.",
+      "caption": "Someone in Sulawesi paints three human-like figures around a pig. It looks like a story, and nobody can say how it ends.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Oktaviana et al. 2024, Nature",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11269172",
+          "supports": "date, place and claim",
+          "kind": "peer-reviewed"
+        },
+        {
+          "title": "Caves in the Maros-Pangkep karst, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Caves_in_the_Maros-Pangkep_karst",
+          "supports": "area coordinates",
+          "kind": "reference"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Karampuang,_a_cave_which_has_world's_oldest_cave_painting.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "credit": "Anhar Karim",
+        "alt": "Overgrown limestone cliff with a cave at its foot.",
+        "shows": "place today",
+        "width": 3840,
+        "height": 2880,
+        "originalKB": 3009,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "The date is a minimum: 53,500 plus or minus 2,300 for the crust on top. The paper is CC BY 4.0, so its own figure may be usable."
+      },
+      "moreInfo": "https://en.wikipedia.org/wiki/Caves_in_the_Maros-Pangkep_karst"
+    },
+    {
+      "id": "toe-white-sands",
+      "title": "Footprints at White Sands",
+      "categories": [
+        "migration"
+      ],
+      "regions": [
+        "North America"
+      ],
+      "time": {
+        "start": -21050,
+        "end": -19050,
+        "precision": "thousand years",
+        "display": "23,000 to 21,000 years ago",
+        "confidence": "debated"
+      },
+      "place": {
+        "kind": "region",
+        "label": "White Sands National Park, New Mexico",
+        "body": "earth",
+        "point": [
+          -106.172,
+          32.779
+        ],
+        "basis": "park coordinates, not the trackway"
+      },
+      "summary": "Human footprints at White Sands date to between about 23,000 and 21,000 years ago, supported by seeds, pollen and luminescence.",
+      "caption": "People walk across wet ground in what is now New Mexico and leave their footprints. Several careful checks later, the prints are still that old.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Pigati et al. 2023, Science (author copy)",
+          "url": "https://geography.berkeley.edu/sites/default/files/science.adh5007.pdf",
+          "supports": "date",
+          "kind": "peer-reviewed"
+        },
+        {
+          "title": "USGS publication page",
+          "url": "https://pubs.usgs.gov/publication/70249447",
+          "supports": "claim",
+          "kind": "institution"
+        },
+        {
+          "title": "White Sands National Park, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/White_Sands_National_Park",
+          "supports": "park coordinates",
+          "kind": "reference"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Human_fossil_tracks_at_White_Sands_New_Mexico.jpg",
+        "license": "Public domain",
+        "licenseUrl": null,
+        "credit": "US Geological Survey",
+        "alt": "Four human footprints pressed into pale ground.",
+        "shows": "subject",
+        "width": 4032,
+        "height": 3024,
+        "originalKB": 3972,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "The first dating was disputed, and this follow-up was done to answer that. The exact spot is withheld in the paper, so the pin stays vague on purpose."
+      },
+      "moreInfo": "https://en.wikipedia.org/wiki/White_Sands_National_Park"
+    },
+    {
+      "id": "toe-gobekli-tepe",
+      "title": "Carved pillars at Göbekli Tepe",
+      "categories": [
+        "culture",
+        "civilization"
+      ],
+      "regions": [
+        "West Asia"
+      ],
+      "time": {
+        "start": -9599,
+        "end": -8199,
+        "precision": "century",
+        "display": "about 9600 to 8200 BCE",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Göbekli Tepe, Türkiye",
+        "body": "earth",
+        "point": [
+          38.9224,
+          37.2232
+        ],
+        "basis": "World Heritage listing"
+      },
+      "summary": "Hunter-gatherers built monuments with T-shaped limestone pillars, many carved with wild animals, between about 9600 and 8200 BCE.",
+      "caption": "Hunter-gatherers raise T-shaped pillars carved with wild animals. Ambitious building projects, it turns out, did not wait for farming.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "UNESCO World Heritage listing 1572",
+          "url": "https://whc.unesco.org/en/list/1572/",
+          "supports": "date, place and claim",
+          "kind": "institution"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:G%C3%B6beklitepe_Building_D_5351.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "credit": "Dosseman",
+        "alt": "Excavated stone enclosures with T-shaped pillars, two of them propped with timber, under a modern shelter and walkway.",
+        "shows": "subject",
+        "width": 1600,
+        "height": 1067,
+        "originalKB": 501,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "One institutional source only. A peer-reviewed date is still needed."
+      },
+      "moreInfo": "https://whc.unesco.org/en/list/1572/"
+    },
+    {
+      "id": "toe-caral",
+      "title": "Caral builds pyramids without pottery",
+      "categories": [
+        "civilization"
+      ],
+      "regions": [
+        "South America"
+      ],
+      "time": {
+        "start": -2626,
+        "end": -1976,
+        "precision": "decade",
+        "display": "about 2627 to 1977 BCE",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Caral, Supe Valley, Peru",
+        "body": "earth",
+        "point": [
+          -77.5214,
+          -10.8917
+        ],
+        "basis": "World Heritage listing"
+      },
+      "summary": "Radiocarbon dates place monumental building, urban settlement and irrigation at Caral between 2627 and 1977 BCE, calibrated.",
+      "caption": "Caral has six large pyramids, a city plan and a knotted-cord record. What it does not have is pottery, and it seems to have managed.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Shady Solis, Haas and Creamer 2001, Science (PubMed)",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/11326098/",
+          "supports": "date and claim",
+          "kind": "peer-reviewed"
+        },
+        {
+          "title": "UNESCO World Heritage listing 1269",
+          "url": "https://whc.unesco.org/en/list/1269/",
+          "supports": "place, pyramids and quipu",
+          "kind": "institution"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Mayor_Pyramid_and_circular_enclosure._Caral,_Peru.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "credit": "Jon Gudorf Photography",
+        "alt": "Round stone-walled court in front of a wide stepped pyramid, with bare hills behind.",
+        "shows": "subject",
+        "width": 5097,
+        "height": 2792,
+        "originalKB": 9865,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "The abstract gives 4090 years before present, uncalibrated, and 2627 BCE, calibrated. Subtracting 4090 from 1950 gives 2140 BCE, about 500 years wrong."
+      },
+      "moreInfo": "https://pubmed.ncbi.nlm.nih.gov/11326098/"
+    },
+    {
+      "id": "toe-moenjodaro",
+      "title": "Moenjodaro, a city with drains",
+      "categories": [
+        "civilization"
+      ],
+      "regions": [
+        "South Asia"
+      ],
+      "time": {
+        "start": -2499,
+        "end": -1499,
+        "precision": "century",
+        "display": "about 2500 to 1500 BCE",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Moenjodaro, Sindh, Pakistan",
+        "body": "earth",
+        "point": [
+          68.1389,
+          27.3292
+        ],
+        "basis": "World Heritage listing"
+      },
+      "summary": "Moenjodaro, a city of the Indus civilization, had a street grid, public baths and an elaborate drainage system.",
+      "caption": "Moenjodaro runs on a street grid, public baths and serious drains. Some modern cities are still working on the drains.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "UNESCO World Heritage listing 138",
+          "url": "https://whc.unesco.org/en/list/138/",
+          "supports": "date, place and claim",
+          "kind": "institution"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Great_bath_view_Mohenjodaro.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+        "credit": "Saqib Qayyum",
+        "alt": "Large rectangular brick-lined pool with steps, seen from above.",
+        "shows": "subject",
+        "width": 3648,
+        "height": 2736,
+        "originalKB": 5074,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "The same page dates the city both to the start of the 3rd millennium BCE and to 2500 BCE. The range covers the civilization, not the city."
+      },
+      "moreInfo": "https://whc.unesco.org/en/list/138/"
+    },
+    {
+      "id": "toe-brahmagupta-zero",
+      "title": "Rules for zero",
+      "categories": [
+        "discovery"
+      ],
+      "regions": [
+        "South Asia"
+      ],
+      "time": {
+        "start": 628,
+        "end": 628,
+        "precision": "year",
+        "display": "628 CE",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "region",
+        "label": "Bhillamala, now Bhinmal, Rajasthan",
+        "body": "earth",
+        "point": [
+          72.27,
+          25
+        ],
+        "basis": "approximate town location, no source opened for it"
+      },
+      "summary": "In 628 Brahmagupta set out rules for arithmetic with zero and with negative numbers in the Brahmasphutasiddhanta.",
+      "caption": "Brahmagupta writes down the rules of arithmetic with zero, and they still work. Then he divides zero by zero and calls it zero, which is braver than most calculators.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "MacTutor biography, University of St Andrews",
+          "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Brahmagupta",
+          "supports": "date, place and claim",
+          "kind": "institution"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:876_CE_monolithic_rock_Chaturbhuj_Hindu_Temple_Gwalior_Fort,_Zero_Inscription_3.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+        "credit": "Varun Shiv Kapur",
+        "alt": "Small carved stone temple against a cliff.",
+        "shows": "wrong subject",
+        "width": 1536,
+        "height": 2048,
+        "originalKB": 1505,
+        "status": "rejected",
+        "reason": "The file is named for a zero inscription but shows only the outside of the temple."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "One source. Coordinates need checking."
+      },
+      "moreInfo": "https://mathshistory.st-andrews.ac.uk/Biographies/Brahmagupta"
+    },
+    {
+      "id": "toe-supernova-1054",
+      "title": "A new star in broad daylight",
+      "categories": [
+        "cosmos",
+        "discovery"
+      ],
+      "regions": [
+        "East Asia",
+        "West Asia"
+      ],
+      "time": {
+        "start": 1054.5205,
+        "end": 1056.2787,
+        "precision": "day",
+        "display": "4 July 1054",
+        "confidence": "established",
+        "original": {
+          "calendar": "Song Chinese",
+          "label": "Zhihe 1, 5th month, ji-chou day",
+          "julian": "1054-07-04"
+        },
+        "isoGregorian": "1054-07-10"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Kaifeng, Song China, where it was recorded",
+        "body": "earth",
+        "point": [
+          114.355,
+          34.794
+        ],
+        "basis": "modern city, Natural Earth"
+      },
+      "summary": "Song astronomers recorded a guest star first seen on 4 July 1054 and visible for about 21 months. Its remnant is the Crab Nebula.",
+      "caption": "A new star appears at daybreak, bright enough to see by day for about 23 days, and Song astronomers keep notes for 21 months. Good notes age well.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Green and Stephenson, Historical Supernovae",
+          "url": "https://arxiv.org/pdf/astro-ph/0301603",
+          "supports": "date and claim",
+          "kind": "peer-reviewed"
+        },
+        {
+          "title": "Translated Song records, University of Colorado",
+          "url": "https://jila.colorado.edu/%7Eajsh/courses/astr2030_09/mccray/sung.html",
+          "supports": "original date label",
+          "kind": "institution"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Crab_Nebula.jpg",
+        "license": "Public domain",
+        "licenseUrl": null,
+        "credit": "NASA, ESA, J. Hester and A. Loll (Arizona State University)",
+        "alt": "Tangled orange and blue gas filaments of the Crab Nebula.",
+        "shows": "related evidence",
+        "width": 3864,
+        "height": 3864,
+        "originalKB": 14169,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "The day name was recomputed and matches. 4 July is Julian; on the Gregorian scale it is 10 July. Kaifeng as the place of observation is an inference from the Song capital."
+      },
+      "moreInfo": "https://arxiv.org/pdf/astro-ph/0301603"
+    },
+    {
+      "id": "toe-great-zimbabwe",
+      "title": "Great Zimbabwe",
+      "categories": [
+        "civilization"
+      ],
+      "regions": [
+        "Southern Africa",
+        "Africa"
+      ],
+      "time": {
+        "start": 1100,
+        "end": 1450,
+        "precision": "century",
+        "display": "about 1100 to 1450",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Great Zimbabwe, near Masvingo",
+        "body": "earth",
+        "point": [
+          30.9333,
+          -20.2712
+        ],
+        "basis": "World Heritage listing"
+      },
+      "summary": "Shona builders raised the stone city of Great Zimbabwe between about 1100 and 1450; finds include glass beads and porcelain from China and Persia.",
+      "caption": "Shona builders raise the stone city of Great Zimbabwe. For somewhere this far inland, it has excellent international delivery.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "UNESCO World Heritage listing 364",
+          "url": "https://whc.unesco.org/en/list/00364",
+          "supports": "date, place and claim",
+          "kind": "institution"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Conical_Tower_-_Great_Enclosure_III_(33736918448).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+        "credit": "Andrew Moore",
+        "alt": "Tapering dry-stone tower among curved stone walls.",
+        "shows": "subject",
+        "width": 5472,
+        "height": 3648,
+        "originalKB": 15921,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "The listing says both founded in the 11th century and built from 1100."
+      },
+      "moreInfo": "https://whc.unesco.org/en/list/00364"
+    },
+    {
+      "id": "toe-aotearoa",
+      "title": "Voyagers settle Aotearoa",
+      "categories": [
+        "migration",
+        "exchange"
+      ],
+      "regions": [
+        "Oceania"
+      ],
+      "time": {
+        "start": 1230,
+        "end": 1282,
+        "precision": "decade",
+        "display": "about 1230 to 1282",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "path",
+        "label": "East Polynesia to Aotearoa New Zealand",
+        "body": "earth",
+        "pathCertainty": "direction only, no route is known",
+        "representativePoint": [
+          175,
+          -39
+        ]
+      },
+      "summary": "Radiocarbon dates place the first settlement of Aotearoa New Zealand between about 1230 and 1282, close in time to Hawaii and Rapa Nui.",
+      "caption": "Voyagers from East Polynesia settle Aotearoa within decades of Hawaiʻi and Rapa Nui, thousands of kilometres apart. The Pacific was large, and they were good at it.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Wilmshurst et al. 2011, PNAS",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3033267",
+          "supports": "date and claim",
+          "kind": "peer-reviewed"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Tupaia's_map,_c._1769.jpg",
+        "license": "Public domain",
+        "licenseUrl": null,
+        "credit": "Copy of a chart by Tupaia, the Raiatean navigator, about 1769",
+        "alt": "Hand-drawn chart of dozens of Pacific islands around Tahiti.",
+        "shows": "related, five centuries later",
+        "width": 7657,
+        "height": 5145,
+        "originalKB": 16047,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Māori oral histories were not consulted and belong here. The file page credits James Cook alone for a chart that came from Tupaia, so credits need review too."
+      },
+      "moreInfo": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3033267"
+    },
+    {
+      "id": "toe-mansa-musa",
+      "title": "Mansa Musa in Cairo",
+      "categories": [
+        "exchange",
+        "people"
+      ],
+      "regions": [
+        "West Africa",
+        "North Africa",
+        "Africa"
+      ],
+      "time": {
+        "start": 1324,
+        "end": 1324,
+        "precision": "year",
+        "display": "1324",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "path",
+        "label": "Mali to Mecca, through Cairo",
+        "body": "earth",
+        "pathCertainty": "Cairo attested, the rest of the route not checked",
+        "representativePoint": [
+          31.248,
+          30.052
+        ]
+      },
+      "summary": "Mansa Musa, ruler of Mali, visited Cairo in 1324 on pilgrimage. Al-Umari wrote that his gold lowered the price of gold in Egypt.",
+      "caption": "Mansa Musa of Mali passes through Cairo on pilgrimage, so generous with gold that its price falls. Economists would later need graphs for this.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Al-Umari's account, World History Commons",
+          "url": "https://worldhistorycommons.org/al-umaris-account-mansa-musas-visit-cairo",
+          "supports": "date and claim",
+          "kind": "institution"
+        },
+        {
+          "title": "Kingdom of Mali, Boston University",
+          "url": "https://www.bu.edu/africa/outreach/teachingresources/history/k_o_mali/",
+          "supports": "date and claim",
+          "kind": "institution"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Catalan_Atlas_BNF_Sheet_6_Mansa_Musa_(cropped).jpg",
+        "license": "Public domain",
+        "licenseUrl": null,
+        "credit": "Attributed to Abraham Cresques, Catalan Atlas, 1375",
+        "alt": "Painted king with a gold crown, seated on a cushioned throne, holding up a gold disc and a sceptre, on a medieval map.",
+        "shows": "a later European image",
+        "width": 1856,
+        "height": 2118,
+        "originalKB": 1283,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "The best known portrait was painted in Majorca half a century later by someone who never saw him."
+      },
+      "moreInfo": "https://worldhistorycommons.org/al-umaris-account-mansa-musas-visit-cairo"
+    },
+    {
+      "id": "toe-ibn-khaldun",
+      "title": "Ibn Khaldun is born",
+      "categories": [
+        "people"
+      ],
+      "regions": [
+        "North Africa",
+        "Africa"
+      ],
+      "time": {
+        "start": 1332.4235,
+        "end": 1332.4235,
+        "precision": "day",
+        "display": "27 May 1332",
+        "confidence": "established",
+        "original": {
+          "calendar": "Islamic",
+          "label": "1 Ramadan 732 AH",
+          "julian": "1332-05-27"
+        },
+        "isoGregorian": "1332-06-04"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Tunis",
+        "body": "earth",
+        "point": [
+          10.18,
+          36.803
+        ],
+        "basis": "modern city, Natural Earth"
+      },
+      "summary": "Ibn Khaldun, author of the Muqaddimah, an early general theory of how societies rise and decline, was born in Tunis.",
+      "caption": "Ibn Khaldun is born in Tunis. He will argue that dynasties run out of energy in about three generations, which few dynasties thanked him for.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Encyclopedia.com biography",
+          "url": "https://www.encyclopedia.com/people/philosophy-and-religion/islam-biographies/abd-al-rahman-ibn-muhammad-ibn-khaldun",
+          "supports": "date, place and claim",
+          "kind": "reference"
+        },
+        {
+          "title": "Larousse",
+          "url": "https://www.larousse.fr/encyclopedie/personnage/Abd_al-Rahman_Ibn_Khaldun/124646",
+          "supports": "year and place",
+          "kind": "reference"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Handwriting_of_Ibn_Khald%C5%ABn,_al-Muqaddima,_MS_At%C4%B1f_Efendi_1936,_f._7a.png",
+        "license": "Public domain",
+        "licenseUrl": null,
+        "credit": "Ibn Khaldūn",
+        "alt": "Seven lines of Arabic handwriting inside a dark frame, with later notes in the margin.",
+        "shows": "subject",
+        "width": 1788,
+        "height": 1282,
+        "originalKB": 3924,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "The Islamic date is from general knowledge; tabular conversion gives the same day. Only one opened source has the day itself."
+      },
+      "moreInfo": "https://www.encyclopedia.com/people/philosophy-and-religion/islam-biographies/abd-al-rahman-ibn-muhammad-ibn-khaldun"
+    },
+    {
+      "id": "toe-jikji",
+      "title": "Jikji, printed in metal type",
+      "categories": [
+        "discovery",
+        "culture"
+      ],
+      "regions": [
+        "East Asia"
+      ],
+      "time": {
+        "start": 1377.59,
+        "end": 1377.68,
+        "precision": "month",
+        "display": "1377, 7th lunar month",
+        "confidence": "established",
+        "original": {
+          "calendar": "Korean lunisolar",
+          "label": "7th month of 1377",
+          "julian": "about 1377-08-05 to 1377-09-03, computed"
+        }
+      },
+      "place": {
+        "kind": "point",
+        "label": "Heungdeok-sa temple, Cheongju, Korea",
+        "body": "earth",
+        "point": [
+          127.501,
+          36.644
+        ],
+        "basis": "modern city, Natural Earth"
+      },
+      "summary": "The second volume of Jikji, printed at Heungdeok-sa in 1377, is described by UNESCO as the oldest surviving book made with movable metal type.",
+      "caption": "A Korean temple prints a Buddhist text with movable metal type, some 75 years before Gutenberg’s Bible. The first volume has never been found, so please check your shelves.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "UNESCO Memory of the World nomination",
+          "url": "https://media.unesco.org/sites/default/files/webform/mow001/korea_buljo_jikj_simch_yo_jeol.pdf",
+          "supports": "date, place and claim",
+          "kind": "institution"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Jikji_pages.jpg",
+        "license": "Public domain",
+        "licenseUrl": null,
+        "credit": "Bibliothèque nationale de France copy",
+        "alt": "Open book with columns of printed Chinese characters and red marks.",
+        "shows": "subject",
+        "width": 1200,
+        "height": 944,
+        "originalKB": 259,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "The nomination turns the 7th lunar month into July 1377. A new-moon calculation puts that month at about 5 August to 3 September, Julian."
+      },
+      "moreInfo": "https://media.unesco.org/sites/default/files/webform/mow001/korea_buljo_jikj_simch_yo_jeol.pdf"
+    },
+    {
+      "id": "toe-ulugh-beg",
+      "title": "Ulugh Beg’s observatory",
+      "categories": [
+        "discovery"
+      ],
+      "regions": [
+        "Central Asia"
+      ],
+      "time": {
+        "start": 1420,
+        "end": 1437,
+        "precision": "year",
+        "display": "1420 to 1437",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Samarkand",
+        "body": "earth",
+        "point": [
+          66.945,
+          39.67
+        ],
+        "basis": "modern city, Natural Earth"
+      },
+      "summary": "Ulugh Beg founded an observatory at Samarkand in 1420. His catalogue, set for the year 1437, corrected the positions of more than 1,000 stars.",
+      "caption": "Ulugh Beg builds an observatory in Samarkand and corrects the positions of more than 1,000 stars. Being a prince helped with the budget.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Biographical Encyclopedia of Astronomers, McGill copy",
+          "url": "https://islamsci.mcgill.ca/RASI/BEA/Ulugh_Beg_BEA.htm",
+          "supports": "date, place and claim",
+          "kind": "reference"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Observatie_Ulugbek_sextant.JPG",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "credit": "Bobyrr",
+        "alt": "Curved stone track of a giant sextant descending into a rock trench.",
+        "shows": "subject",
+        "width": 2304,
+        "height": 3072,
+        "originalKB": 1641,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "1437 is the date the star positions refer to, which is not always the date the work was finished."
+      },
+      "moreInfo": "https://islamsci.mcgill.ca/RASI/BEA/Ulugh_Beg_BEA.htm"
+    },
+    {
+      "id": "toe-cascadia",
+      "title": "The Cascadia earthquake",
+      "categories": [
+        "disaster",
+        "tectonics"
+      ],
+      "regions": [
+        "North America",
+        "East Asia"
+      ],
+      "time": {
+        "start": 1700.0685,
+        "end": 1700.0685,
+        "precision": "hour",
+        "display": "26 January 1700, about 9 pm local time",
+        "confidence": "established",
+        "original": {
+          "calendar": "Japanese lunisolar",
+          "label": "tsunami recorded on the 8th and 9th days of the 12th month, Genroku 12"
+        },
+        "isoGregorian": "1700-01-26"
+      },
+      "place": {
+        "kind": "region",
+        "label": "Cascadia subduction zone, Pacific Northwest",
+        "body": "earth",
+        "point": [
+          -125,
+          45
+        ],
+        "basis": "NOAA hazard database",
+        "representative": true
+      },
+      "summary": "An earthquake of about magnitude 9 struck the Pacific Northwest on the evening of 26 January 1700, timed from tsunami records in Japan.",
+      "caption": "A magnitude 9 earthquake strikes the Pacific Northwest coast. Indigenous oral histories remember it, and a tsunami written down in Japan supplied the hour.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Satake et al. 1996, Nature",
+          "url": "https://www.nature.com/articles/379246a0",
+          "supports": "date and size",
+          "kind": "peer-reviewed"
+        },
+        {
+          "title": "USGS Professional Paper 1707",
+          "url": "https://pubs.usgs.gov/publication/pp1707",
+          "supports": "claim",
+          "kind": "institution"
+        },
+        {
+          "title": "NOAA significant earthquakes",
+          "url": "https://www.ngdc.noaa.gov/hazel/hazard-service/api/v1/earthquakes?minYear=1700&maxYear=1700",
+          "supports": "place",
+          "kind": "institution"
+        },
+        {
+          "title": "1700 Cascadia earthquake, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/1700_Cascadia_earthquake",
+          "supports": "oral histories and Japanese date",
+          "kind": "reference"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Cascadia_subduction_zone_USGS.png",
+        "license": "Public domain",
+        "licenseUrl": null,
+        "credit": "US Geological Survey, redrawn by Wikipedia users",
+        "alt": "Map of the Pacific Northwest with the 2004 Sumatra rupture area drawn over the Cascadia plate boundary.",
+        "shows": "wrong subject",
+        "width": 495,
+        "height": 706,
+        "originalKB": 23,
+        "status": "rejected",
+        "reason": "The outline and slip area on this map belong to the 2004 Sumatra earthquake, laid over Cascadia for scale. It would mislead on a card about 1700."
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "NOAA lists 27 January at 05:00, which is the same moment in UTC. A photo of the Neskowin stumps was set aside because its trees may be older than 1700."
+      },
+      "moreInfo": "https://en.wikipedia.org/wiki/1700_Cascadia_earthquake"
+    },
+    {
+      "id": "toe-lisbon",
+      "title": "The Lisbon earthquake",
+      "categories": [
+        "disaster"
+      ],
+      "regions": [
+        "Europe",
+        "North Africa"
+      ],
+      "time": {
+        "start": 1755.8329,
+        "end": 1755.8329,
+        "precision": "day",
+        "display": "1 November 1755",
+        "confidence": "established",
+        "isoGregorian": "1755-11-01"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Off south-west Portugal",
+        "body": "earth",
+        "point": [
+          -10,
+          37
+        ],
+        "basis": "NOAA hazard database"
+      },
+      "summary": "An earthquake and tsunami on All Saints’ Day killed tens of thousands of people in Lisbon, with damage as far as Morocco.",
+      "caption": "An earthquake and a tsunami destroy much of Lisbon on All Saints’ Day. Tens of thousands of people are killed.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "NOAA Science on a Sphere",
+          "url": "https://sos.noaa.gov/catalog/datasets/tsunami-historical-series-lisbon-1755/",
+          "supports": "date, deaths and extent",
+          "kind": "institution"
+        },
+        {
+          "title": "NOAA significant earthquakes",
+          "url": "https://www.ngdc.noaa.gov/hazel/hazard-service/api/v1/earthquakes?minYear=1755&maxYear=1755&minMagnitude=8",
+          "supports": "place and deaths",
+          "kind": "institution"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:1755_Lisbon_earthquake.jpg",
+        "license": "Public domain",
+        "licenseUrl": null,
+        "credit": "Unknown engraver, 1755",
+        "alt": "Engraving of Lisbon in flames with ships tossed on high waves.",
+        "shows": "imagined scene from the time",
+        "width": 998,
+        "height": 593,
+        "originalKB": 272,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Two NOAA pages disagree: about 30,000 deaths, possibly double, against 50,000."
+      },
+      "moreInfo": "https://sos.noaa.gov/catalog/datasets/tsunami-historical-series-lisbon-1755/"
+    },
+    {
+      "id": "toe-haiti",
+      "title": "Haiti declares independence",
+      "categories": [
+        "states"
+      ],
+      "regions": [
+        "Caribbean",
+        "North America"
+      ],
+      "time": {
+        "start": 1804,
+        "end": 1804,
+        "precision": "day",
+        "display": "1 January 1804",
+        "confidence": "established",
+        "isoGregorian": "1804-01-01"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Gonaïves, Haiti",
+        "body": "earth",
+        "point": [
+          -72.683,
+          19.45
+        ],
+        "basis": "modern city, Natural Earth; named in the printed declaration"
+      },
+      "summary": "Haiti declared its independence from France at Gonaïves on 1 January 1804.",
+      "caption": "Haiti declares its independence from France. A printed copy later turned up in the British National Archives, filed with the post from Jamaica.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Duke University on the printed declaration",
+          "url": "https://today.duke.edu/showcase/haitideclaration/documentorigins.html",
+          "supports": "date and claim",
+          "kind": "institution"
+        },
+        {
+          "title": "The printed declaration itself",
+          "url": "https://commons.wikimedia.org/wiki/File:Deklarasyon_Endepandans_Ayiti.jpg",
+          "supports": "date and place, read in the document",
+          "kind": "primary"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Deklarasyon_Endepandans_Ayiti.jpg",
+        "license": "Public domain",
+        "licenseUrl": null,
+        "credit": "Government printing house, Port-au-Prince, 1804",
+        "alt": "Printed broadside headed Liberté, ou la mort, in three columns.",
+        "shows": "subject",
+        "width": 960,
+        "height": 1201,
+        "originalKB": 1058,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "The document gives the place itself: Gonaïves, 1 January 1804."
+      },
+      "moreInfo": "https://today.duke.edu/showcase/haitideclaration/documentorigins.html"
+    },
+    {
+      "id": "toe-tambora",
+      "title": "Mount Tambora erupts",
+      "categories": [
+        "disaster",
+        "climate"
+      ],
+      "regions": [
+        "Southeast Asia",
+        "global"
+      ],
+      "time": {
+        "start": 1815.2712,
+        "end": 1815.2712,
+        "precision": "day",
+        "display": "10 April 1815, main phase",
+        "confidence": "established",
+        "isoGregorian": "1815-04-10"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Mount Tambora, Sumbawa, Indonesia",
+        "body": "earth",
+        "point": [
+          118,
+          -8.25
+        ],
+        "basis": "Smithsonian volcano database"
+      },
+      "summary": "The eruption of Tambora peaked on 10 April 1815. Its dust cooled the Northern Hemisphere, and 1816 became known as the year without a summer.",
+      "caption": "Mount Tambora erupts on Sumbawa. Tens of thousands of people die, and the next year is remembered far away for its missing summer.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Smithsonian Global Volcanism Program",
+          "url": "https://volcano.si.edu/volcano.cfm?vn=264040",
+          "supports": "date, place, size and deaths",
+          "kind": "institution"
+        },
+        {
+          "title": "NOAA NESDIS",
+          "url": "https://www.nesdis.noaa.gov/news/day-history-mount-tambora-explosively-erupts-1815",
+          "supports": "date, climate and deaths",
+          "kind": "institution"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Mount_Tambora_Volcano,_Sumbawa_Island,_Indonesia.jpg",
+        "license": "Public domain",
+        "licenseUrl": null,
+        "credit": "NASA Expedition 20 crew",
+        "alt": "Volcanic caldera seen from orbit, half in shadow.",
+        "shows": "place today",
+        "width": 4256,
+        "height": 2828,
+        "originalKB": 2345,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Deaths: 60,000 (Smithsonian), or 11,000 at once plus over 100,000 from hunger (NOAA). The caption stays general."
+      },
+      "moreInfo": "https://volcano.si.edu/volcano.cfm?vn=264040"
+    },
+    {
+      "id": "toe-adwa",
+      "title": "The Battle of Adwa",
+      "categories": [
+        "conflict",
+        "states"
+      ],
+      "regions": [
+        "East Africa",
+        "Africa"
+      ],
+      "time": {
+        "start": 1896.1639,
+        "end": 1896.1639,
+        "precision": "day",
+        "display": "1 March 1896",
+        "confidence": "established",
+        "original": {
+          "calendar": "Ethiopian",
+          "label": "Yekatit 23, 1888"
+        },
+        "isoGregorian": "1896-03-01"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Adwa, Tigray, Ethiopia",
+        "body": "earth",
+        "point": [
+          38.8992,
+          14.1635
+        ],
+        "basis": "gazetteer"
+      },
+      "summary": "Ethiopian forces under Menelik II defeated an invading Italian army at Adwa. Italy then recognised Ethiopian independence unconditionally.",
+      "caption": "Ethiopia defeats an invading Italian army at Adwa. Italy goes on to recognise, without conditions, the independence it had set out to end.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Yirga Gelaw Woldeyes, The Conversation",
+          "url": "https://theconversation.com/the-battle-of-adwa-an-ethiopian-victory-that-ran-against-the-current-of-colonialism-132360",
+          "supports": "date in both calendars and outcome",
+          "kind": "institution"
+        },
+        {
+          "title": "Library of Congress, pictorial history",
+          "url": "https://blogs.loc.gov/international-collections/2020/03/emperor-menelik-ii-of-ethiopia-and-the-battle-of-adwa-a-pictorial-history/",
+          "supports": "context",
+          "kind": "institution"
+        },
+        {
+          "title": "Adwa coordinates",
+          "url": "https://www.geodatos.net/en/coordinates/ethiopia/adwa",
+          "supports": "place",
+          "kind": "reference"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Ethiopian_painting,_Battle_of_Adwa,_1896.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "credit": "Unknown Ethiopian artist, about 1940",
+        "alt": "Painted ranks of Ethiopian and Italian soldiers facing each other, with Saint George above.",
+        "shows": "later artwork",
+        "width": 2827,
+        "height": 2037,
+        "originalKB": 9536,
+        "status": "rights-unresolved"
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "The license covers the photograph. The painting is from about 1940 by an unnamed artist, so its own rights are unclear."
+      },
+      "moreInfo": "https://theconversation.com/the-battle-of-adwa-an-ethiopian-victory-that-ran-against-the-current-of-colonialism-132360"
+    },
+    {
+      "id": "toe-apollo-11",
+      "title": "People land on the Moon",
+      "categories": [
+        "discovery",
+        "cosmos"
+      ],
+      "regions": [
+        "beyond Earth",
+        "North America"
+      ],
+      "time": {
+        "start": 1969.5479,
+        "end": 1969.5479,
+        "precision": "second",
+        "display": "20 July 1969, 20:17:39 UTC",
+        "confidence": "established",
+        "isoGregorian": "1969-07-20"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Tranquility Base, Moon",
+        "body": "moon",
+        "point": [
+          23.47298,
+          0.67409
+        ],
+        "basis": "NASA mission overview"
+      },
+      "summary": "Apollo 11’s lunar module landed at 20:17:39 UTC on 20 July 1969. The first step came at 02:56:15 UTC on 21 July.",
+      "caption": "Two people land on the Moon. The first step follows more than six hours later, by which time it is already tomorrow in much of the world.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "NASA SP-4029 timeline",
+          "url": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm",
+          "supports": "date",
+          "kind": "institution"
+        },
+        {
+          "title": "NASA mission overview",
+          "url": "https://nasa.gov/wp-content/uploads/static/history/alsj/a11/a11ov.html",
+          "supports": "place",
+          "kind": "institution"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Aldrin_Apollo_11_original.jpg",
+        "license": "Public domain",
+        "licenseUrl": null,
+        "credit": "Neil Armstrong, NASA",
+        "alt": "Buzz Aldrin in a white spacesuit on the Moon, with the photographer and lander reflected in the gold visor.",
+        "shows": "subject",
+        "width": 3912,
+        "height": 3936,
+        "originalKB": 4703,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "One event, two calendar days, depending on the time zone. The map needs a Moon view."
+      },
+      "moreInfo": "https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_11i_Timeline.htm"
+    },
+    {
+      "id": "toe-last-smallpox",
+      "title": "The last natural case of smallpox",
+      "categories": [
+        "discovery",
+        "medicine"
+      ],
+      "regions": [
+        "East Africa",
+        "Africa",
+        "global"
+      ],
+      "time": {
+        "start": 1977.75,
+        "end": 1977.83,
+        "precision": "month",
+        "display": "October 1977",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Merca, Somalia",
+        "body": "earth",
+        "point": [
+          44.769,
+          1.72
+        ],
+        "basis": "modern city, Natural Earth"
+      },
+      "summary": "Ali Maow Maalin of Merca, Somalia, was the last person to catch smallpox naturally. The World Health Assembly declared it eradicated on 8 May 1980.",
+      "caption": "Ali Maow Maalin, a hospital cook in Merca, is the last person to catch smallpox naturally. In 1980 the World Health Assembly declares it gone, and it is.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "CDC history of smallpox",
+          "url": "https://www.cdc.gov/smallpox/about/history.html",
+          "supports": "date, place and claim",
+          "kind": "institution"
+        }
+      ],
+      "image": {
+        "status": "missing",
+        "reason": "The CDC library photo of the patient is marked copyright protected, and the free photo of a vaccination needle is only 118 pixels wide."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "CDC gives the month. The often quoted 26 October was not confirmed. A later laboratory death in 1978 is why the title says natural."
+      },
+      "moreInfo": "https://www.cdc.gov/smallpox/about/history.html"
+    },
+    {
+      "id": "toe-ozone-hole",
+      "title": "The ozone hole is reported",
+      "categories": [
+        "discovery",
+        "climate"
+      ],
+      "regions": [
+        "polar",
+        "global"
+      ],
+      "time": {
+        "start": 1985.3699,
+        "end": 1985.3699,
+        "precision": "day",
+        "display": "16 May 1985",
+        "confidence": "established",
+        "isoGregorian": "1985-05-16"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Halley station, Antarctica",
+        "body": "earth",
+        "point": [
+          -26.2,
+          -75.58
+        ],
+        "basis": "station page; the ice shelf moves"
+      },
+      "summary": "Farman, Gardiner and Shanklin reported that spring ozone over Halley had fallen by about a third.",
+      "caption": "Three scientists report that a third of the spring ozone over Halley has gone missing. The evidence had been waiting on sheets of paper.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Nature podcast on the paper",
+          "url": "https://www.nature.com/articles/d41586-019-02837-5",
+          "supports": "date",
+          "kind": "peer-reviewed"
+        },
+        {
+          "title": "UKRI, the story of the discovery",
+          "url": "https://www.ukri.org/who-we-are/how-we-are-doing/research-outcomes-and-impact/nerc/the-story-behind-the-discovery-of-the-ozone-hole/",
+          "supports": "claim",
+          "kind": "institution"
+        },
+        {
+          "title": "British Antarctic Survey ozone data notes",
+          "url": "https://legacy.bas.ac.uk/met/jds/ozone/descrip.html",
+          "supports": "place",
+          "kind": "institution"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Antarcitc_ozone_layer_2006_09_24.jpg",
+        "license": "Public domain",
+        "licenseUrl": null,
+        "credit": "NASA",
+        "alt": "False-colour globe with a purple patch of thin ozone over Antarctica.",
+        "shows": "the same thing in 2006",
+        "width": 716,
+        "height": 716,
+        "originalKB": 31,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": true,
+        "note": "Crossref records 1 May 1985; Nature itself says 16 May. Library metadata is not a safe source for days. Halley sits on a moving ice shelf."
+      },
+      "moreInfo": "https://www.nature.com/articles/d41586-019-02837-5"
+    },
+    {
+      "id": "toe-chandrayaan-3",
+      "title": "Chandrayaan-3 lands near the lunar south pole",
+      "categories": [
+        "discovery",
+        "cosmos"
+      ],
+      "regions": [
+        "beyond Earth",
+        "South Asia"
+      ],
+      "time": {
+        "start": 2023.6411,
+        "end": 2023.6411,
+        "precision": "day",
+        "display": "23 August 2023",
+        "confidence": "established",
+        "isoGregorian": "2023-08-23"
+      },
+      "place": {
+        "kind": "point",
+        "label": "South polar region, Moon",
+        "body": "moon",
+        "point": [
+          32.3481,
+          -69.3676
+        ],
+        "basis": "mission reference page"
+      },
+      "summary": "India’s Chandrayaan-3 landed in the Moon’s south polar region on 23 August 2023 and released a rover.",
+      "caption": "India lands Chandrayaan-3 in the Moon’s south polar region, then lets a rover out for a look around.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Government of India fact sheet",
+          "url": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2023/aug/doc2023825244401.pdf",
+          "supports": "date and claim",
+          "kind": "institution"
+        },
+        {
+          "title": "eoPortal mission page",
+          "url": "https://eoportal.org/satellite-missions/chandrayaan-3",
+          "supports": "place",
+          "kind": "reference"
+        }
+      ],
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:NASA%E2%80%99s_LRO_imagery_of_Chandrayaan-3_Landing_Site_(marked).png",
+        "license": "Public domain",
+        "licenseUrl": null,
+        "credit": "NASA Goddard Space Flight Center / Arizona State University",
+        "alt": "Grey, cratered lunar ground seen from orbit, with a white box around the landing site.",
+        "shows": "subject",
+        "width": 1041,
+        "height": 1041,
+        "originalKB": 655,
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "The opened pages give the day, not the minute."
+      },
+      "moreInfo": "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2023/aug/doc2023825244401.pdf"
+    }
+  ]
+}

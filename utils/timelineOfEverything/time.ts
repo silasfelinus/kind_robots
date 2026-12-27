@@ -124,7 +124,7 @@ export function formatMoment(moment: number, digits = 3): MomentLabel {
   if (ago >= 1e6)
     return { value: trim(ago / 1e6, digits), unit: 'million years ago' }
   if (ago >= 12_000) return { value: trim(ago, digits), unit: 'years ago' }
-  const year = Math.round(moment)
+  const year = Math.floor(moment)
   return year <= 0
     ? { value: String(1 - year), unit: 'BCE' }
     : { value: String(year), unit: 'CE' }

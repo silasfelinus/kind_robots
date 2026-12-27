@@ -171,6 +171,7 @@ export function isSafeStartupSource(value: unknown): value is string {
  * Every other Play game uses the same slug in both places.
  */
 export const CONDUCTOR_LOOP_PROJECTS: Readonly<Record<string, string>> = {
+  arcade: 'kr-arcade',
   'sliding-tile-gallery': 'kind-sliding-tile-gallery',
   'zuzu-ghost-trail': 'kr-arcade',
   aquarium: 'cthulhuquarium',
@@ -180,6 +181,14 @@ export const CONDUCTOR_LOOP_PROJECTS: Readonly<Record<string, string>> = {
 
 export function conductorProjectForGame(gameKey: string): string {
   return CONDUCTOR_LOOP_PROJECTS[gameKey] ?? gameKey
+}
+
+/*
+ * The arcade hall shares its Conductor project with Ghost Trail, whose loops
+ * already use the plain ledger name, so the hall keeps its own.
+ */
+export function loopLedgerPrefix(gameKey: string): string {
+  return gameKey === 'arcade' ? 'ARCADE-LOADING-LOOPS' : 'LOADING-LOOPS'
 }
 
 let bootDeck: StartupBootDeck | null | undefined

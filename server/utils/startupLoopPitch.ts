@@ -46,9 +46,7 @@ const SYSTEM_PROMPT = [
 
 async function gameNotes(gameKey: string): Promise<string> {
   const game = gameExperienceByKey(gameKey)
-  const entry = GAME_REGISTRY.find(
-    (candidate) => candidate.conductorSlug === conductorProjectForGame(gameKey),
-  )
+  const entry = GAME_REGISTRY.find((candidate) => candidate.key === gameKey)
   const [brief, loops, requests] = await Promise.all([
     conductorGet(
       `projects/${conductorProjectForGame(gameKey)}/DESIGN-BRIEF.md`,

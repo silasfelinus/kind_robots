@@ -8,6 +8,7 @@ import {
   LOOP_REQUEST_ANY,
   LOOP_REQUEST_MAX,
   conductorProjectForGame,
+  loopLedgerPrefix,
 } from '@/utils/startupManager'
 
 /*
@@ -72,7 +73,7 @@ export default defineEventHandler(async (event) => {
       `Startup Manager request #${request.id}, Conductor project \`${project}\`.\n\n` +
         `${note}\n\n` +
         `Read projects/${project}/DESIGN-BRIEF.md and the project's art first so the scene is on model. ` +
-        `Add it to projects/${project}/art/LOADING-LOOPS-*.yaml the way the other games do: ` +
+        `Add it to projects/${project}/art/${loopLedgerPrefix(gameKey)}-*.yaml the way the other games do: ` +
         `frame A, a Kontext frame B, then A-to-B and B-to-A clips keyed <scene>-a-to-b and <scene>-b-to-a. ` +
         `It shows up for review in the Startup Manager once both clips are DONE.`,
     )

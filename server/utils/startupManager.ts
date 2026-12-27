@@ -8,6 +8,7 @@ import {
   DEFAULT_DECK_KEY,
   artImageFileUrl,
   conductorProjectForGame,
+  loopLedgerPrefix,
   loopIsPlayable,
   loopPlaybackSources,
   type LoadingMessageView,
@@ -18,7 +19,6 @@ import {
 } from '../../utils/startupManager'
 
 const BOOT_CACHE_MS = 30_000
-const LEDGER_FILE = /^LOADING-LOOPS-[0-9]+[A-Z]?\.yaml$/i
 const VIDEO_ENGINES = new Set(['wan', 'ltx'])
 const CLIP_KEY = /^(.+)-(a-to-b|b-to-a)$/
 
@@ -270,11 +270,15 @@ export function clipsFromLedger(source: string, ledger: string): LedgerClip[] {
   return clips
 }
 
-async function ledgerPathsForProject(project: string): Promise<string[]> {
-  const directory = `projects/${project}/art`
+async function ledgerPathsForGame(gameKey: string): Promise<string[]> {
+  const directory = `projects/${conductorProjectForGame(gameKey)}/art`
+  const ledgerFile = new RegExp(
+    `^${loopLedgerPrefix(gameKey)}-[0-9]+[A-Z]?\\.yaml$`,
+    'i',
+  )
   const entries = await conductorList(directory).catch(() => null)
   return (entries ?? [])
-    .filter((entry) => entry.type === 'file' && LEDGER_FILE.test(entry.name))
+    .filter((entry) => entry.type === 'file' && ledgerFile.test(entry.name))
     .map((entry) => `${directory}/${entry.name}`)
     .sort()
 }
@@ -305,8 +309,7 @@ export async function syncStartupLoopsFromConductor(): Promise<StartupLoopSyncRe
   }
 
   for (const game of GAME_EXPERIENCES) {
-    const project = conductorProjectForGame(game.key)
-    const paths = await ledgerPathsForProject(project)
+    const paths = await ledgerPathsForGame(game.key)
     if (!paths.length) continue
     result.games += 1
 

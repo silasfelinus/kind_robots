@@ -48,6 +48,7 @@ export default forumBotRoute(async (event) => {
     })),
     /** An admin's bots need no approval, and an admin sets allotments. */
     isAdmin: access.isAdmin,
+    canMature: access.showMature,
     /** Drawers for a random mix, with LoRAs this person really has. */
     mix: Object.fromEntries(
       (Object.keys(FORUM_BOT_KINDS) as ForumBotKind[]).map((kind) => [

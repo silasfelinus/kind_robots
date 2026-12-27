@@ -278,6 +278,12 @@ export async function saveForumBot(
   if (existing && existing.kind !== input.kind) {
     refuse(400, 'A writer can’t become an artist. Make a new bot instead.')
   }
+  if (input.isMature && !effectiveShowMature(auth.user)) {
+    refuse(
+      403,
+      'Turn mature content on in your Kind Robots settings to make a mature bot.',
+    )
+  }
   await checkRooms(auth, input)
   await checkModels(auth, input)
   const isAdmin = userIsAdmin(auth.user)

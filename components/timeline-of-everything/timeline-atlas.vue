@@ -150,7 +150,9 @@ const scene = computed(() => {
   if (store.selected?.record?.place.body === 'moon') return store.selected
   if (store.selected?.scene && store.selected.image) return store.selected
   if (store.chapter.id === 'cosmos')
-    return ATLAS_EVENTS.find((event) => event.id === 'toe-recombination') ?? null
+    return (
+      ATLAS_EVENTS.find((event) => event.id === 'toe-recombination') ?? null
+    )
   if (store.selected?.scene) return store.selected
   return (
     ATLAS_EVENTS.filter(

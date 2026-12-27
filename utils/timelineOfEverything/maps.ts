@@ -161,7 +161,10 @@ export function mapCaption(map: AtlasMap, moment: number): string {
     return `${map.caption} A fixed scenario, not an interpolated coastline.`
   if (map.method === 'nearest-snapshot') {
     const delta = Math.abs(map.moment - moment) / 1e6
-    const offset = delta < 0.05 ? '' : ` The model date differs by about ${Number(delta.toFixed(1))} million years.`
+    const offset =
+      delta < 0.05
+        ? ''
+        : ` The model date differs by about ${Number(delta.toFixed(1))} million years.`
     return `${map.caption} Nearest discrete model sample; no interpolation.${offset}`
   }
   return map.caption

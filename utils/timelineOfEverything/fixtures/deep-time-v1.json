@@ -9,12 +9,8 @@
     {
       "id": "toe-recombination",
       "title": "The universe becomes transparent",
-      "categories": [
-        "cosmos"
-      ],
-      "regions": [
-        "beyond Earth"
-      ],
+      "categories": ["cosmos"],
+      "regions": ["beyond Earth"],
       "time": {
         "start": -13786618050,
         "end": -13786618050,
@@ -51,12 +47,8 @@
     {
       "id": "toe-first-stars",
       "title": "The first stars ignite",
-      "categories": [
-        "cosmos"
-      ],
-      "regions": [
-        "beyond Earth"
-      ],
+      "categories": ["cosmos"],
+      "regions": ["beyond Earth"],
       "time": {
         "start": -13686998050,
         "end": -13386998050,
@@ -93,12 +85,8 @@
     {
       "id": "toe-earth-accretion",
       "title": "Earth takes shape",
-      "categories": [
-        "earth formation"
-      ],
-      "regions": [
-        "global"
-      ],
+      "categories": ["earth formation"],
+      "regions": ["global"],
       "time": {
         "start": -4499998050,
         "end": -4499998050,
@@ -135,12 +123,8 @@
     {
       "id": "toe-dresser-stromatolites",
       "title": "Microbes build layered reefs",
-      "categories": [
-        "evolution"
-      ],
-      "regions": [
-        "Oceania"
-      ],
+      "categories": ["evolution"],
+      "regions": ["Oceania"],
       "time": {
         "start": -3479998050,
         "end": -3479998050,
@@ -179,12 +163,8 @@
     {
       "id": "toe-early-eukaryotes",
       "title": "Cells with nuclei appear",
-      "categories": [
-        "evolution"
-      ],
-      "regions": [
-        "global"
-      ],
+      "categories": ["evolution"],
+      "regions": ["global"],
       "time": {
         "start": -1999998050,
         "end": -1999998050,
@@ -221,12 +201,8 @@
     {
       "id": "toe-rodinia-rifting",
       "title": "Rodinia begins to come apart",
-      "categories": [
-        "tectonics"
-      ],
-      "regions": [
-        "global"
-      ],
+      "categories": ["tectonics"],
+      "regions": ["global"],
       "time": {
         "start": -749998050,
         "end": -634998050,
@@ -263,12 +239,8 @@
     {
       "id": "toe-sturtian",
       "title": "The Sturtian glaciation",
-      "categories": [
-        "climate"
-      ],
-      "regions": [
-        "global"
-      ],
+      "categories": ["climate"],
+      "regions": ["global"],
       "time": {
         "start": -716998050,
         "end": -660998050,
@@ -305,12 +277,8 @@
     {
       "id": "toe-marinoan",
       "title": "The Marinoan glaciation ends",
-      "categories": [
-        "climate"
-      ],
-      "regions": [
-        "global"
-      ],
+      "categories": ["climate"],
+      "regions": ["global"],
       "time": {
         "start": -634998050,
         "end": -634998050,
@@ -347,12 +315,8 @@
     {
       "id": "toe-ediacaran-biota",
       "title": "Strange soft-bodied seafloor life",
-      "categories": [
-        "evolution"
-      ],
-      "regions": [
-        "global"
-      ],
+      "categories": ["evolution"],
+      "regions": ["global"],
       "time": {
         "start": -579998050,
         "end": -540998050,
@@ -389,12 +353,8 @@
     {
       "id": "toe-chengjiang-fauna",
       "title": "The Chengjiang fossil community",
-      "categories": [
-        "evolution"
-      ],
-      "regions": [
-        "Asia"
-      ],
+      "categories": ["evolution"],
+      "regions": ["Asia"],
       "time": {
         "start": -517998050,
         "end": -517998050,
@@ -433,12 +393,8 @@
     {
       "id": "toe-plants-on-land",
       "title": "Plants colonize land",
-      "categories": [
-        "evolution"
-      ],
-      "regions": [
-        "global"
-      ],
+      "categories": ["evolution"],
+      "regions": ["global"],
       "time": {
         "start": -484998050,
         "end": -442998050,
@@ -475,12 +431,8 @@
     {
       "id": "toe-euramerica",
       "title": "Baltica collides with Laurentia",
-      "categories": [
-        "tectonics"
-      ],
-      "regions": [
-        "global"
-      ],
+      "categories": ["tectonics"],
+      "regions": ["global"],
       "time": {
         "start": -443998050,
         "end": -418998050,
@@ -517,12 +469,8 @@
     {
       "id": "toe-ordovician-extinction",
       "title": "The end-Ordovician extinction",
-      "categories": [
-        "extinction"
-      ],
-      "regions": [
-        "global"
-      ],
+      "categories": ["extinction"],
+      "regions": ["global"],
       "time": {
         "start": -443998050,
         "end": -442998050,
@@ -565,12 +513,8 @@
     {
       "id": "toe-devonian-extinctions",
       "title": "Late Devonian extinction crises",
-      "categories": [
-        "extinction"
-      ],
-      "regions": [
-        "global"
-      ],
+      "categories": ["extinction"],
+      "regions": ["global"],
       "time": {
         "start": -371998050,
         "end": -358998050,
@@ -613,12 +557,8 @@
     {
       "id": "toe-pangaea",
       "title": "Pangaea assembles",
-      "categories": [
-        "tectonics"
-      ],
-      "regions": [
-        "global"
-      ],
+      "categories": ["tectonics"],
+      "regions": ["global"],
       "time": {
         "start": -299998050,
         "end": -299998050,
@@ -655,12 +595,8 @@
     {
       "id": "toe-early-dinosaurs",
       "title": "Dinosaurs enter the fossil record",
-      "categories": [
-        "evolution"
-      ],
-      "regions": [
-        "South America"
-      ],
+      "categories": ["evolution"],
+      "regions": ["South America"],
       "time": {
         "start": -229998050,
         "end": -229998050,
@@ -699,12 +635,8 @@
     {
       "id": "toe-brasilodon",
       "title": "A mammal relative with replacement teeth",
-      "categories": [
-        "evolution"
-      ],
-      "regions": [
-        "South America"
-      ],
+      "categories": ["evolution"],
+      "regions": ["South America"],
       "time": {
         "start": -224998050,
         "end": -224998050,
@@ -743,12 +675,8 @@
     {
       "id": "toe-pangaea-rifting",
       "title": "Pangaea begins to fragment",
-      "categories": [
-        "tectonics"
-      ],
-      "regions": [
-        "global"
-      ],
+      "categories": ["tectonics"],
+      "regions": ["global"],
       "time": {
         "start": -224998050,
         "end": -199998050,
@@ -785,12 +713,8 @@
     {
       "id": "toe-triassic-extinction",
       "title": "The end-Triassic extinction",
-      "categories": [
-        "extinction"
-      ],
-      "regions": [
-        "global"
-      ],
+      "categories": ["extinction"],
+      "regions": ["global"],
       "time": {
         "start": -200998050,
         "end": -200998050,
@@ -833,12 +757,8 @@
     {
       "id": "toe-archaeopteryx",
       "title": "Archaeopteryx leaves feathered fossils",
-      "categories": [
-        "evolution"
-      ],
-      "regions": [
-        "Europe"
-      ],
+      "categories": ["evolution"],
+      "regions": ["Europe"],
       "time": {
         "start": -148998050,
         "end": -144998050,
@@ -877,12 +797,8 @@
     {
       "id": "toe-early-flowers",
       "title": "Early flowering plants leave fossils",
-      "categories": [
-        "evolution"
-      ],
-      "regions": [
-        "global"
-      ],
+      "categories": ["evolution"],
+      "regions": ["global"],
       "time": {
         "start": -124998050,
         "end": -114998050,
@@ -919,12 +835,8 @@
     {
       "id": "toe-petm",
       "title": "A sudden greenhouse warming",
-      "categories": [
-        "climate"
-      ],
-      "regions": [
-        "global"
-      ],
+      "categories": ["climate"],
+      "regions": ["global"],
       "time": {
         "start": -55998050,
         "end": -55848050,
@@ -961,12 +873,8 @@
     {
       "id": "toe-early-whales",
       "title": "Whales begin their transition to water",
-      "categories": [
-        "evolution"
-      ],
-      "regions": [
-        "Asia"
-      ],
+      "categories": ["evolution"],
+      "regions": ["Asia"],
       "time": {
         "start": -49998050,
         "end": -39998050,
@@ -1005,12 +913,8 @@
     {
       "id": "toe-antarctic-ice",
       "title": "East Antarctica develops persistent ice",
-      "categories": [
-        "climate"
-      ],
-      "regions": [
-        "Antarctica"
-      ],
+      "categories": ["climate"],
+      "regions": ["Antarctica"],
       "time": {
         "start": -33998050,
         "end": -33998050,
@@ -1049,12 +953,8 @@
     {
       "id": "toe-sahelanthropus",
       "title": "Sahelanthropus in the human family tree",
-      "categories": [
-        "human evolution"
-      ],
-      "regions": [
-        "Africa"
-      ],
+      "categories": ["human evolution"],
+      "regions": ["Africa"],
       "time": {
         "start": -6998050,
         "end": -5998050,
@@ -1093,12 +993,8 @@
     {
       "id": "toe-afarensis",
       "title": "Australopithecus afarensis lives in East Africa",
-      "categories": [
-        "human evolution"
-      ],
-      "regions": [
-        "Africa"
-      ],
+      "categories": ["human evolution"],
+      "regions": ["Africa"],
       "time": {
         "start": -3848050,
         "end": -2948050,
@@ -1137,12 +1033,8 @@
     {
       "id": "toe-panama",
       "title": "The Isthmus of Panama closes the seaway",
-      "categories": [
-        "tectonics"
-      ],
-      "regions": [
-        "Americas"
-      ],
+      "categories": ["tectonics"],
+      "regions": ["Americas"],
       "time": {
         "start": -2798050,
         "end": -2798050,
@@ -1181,13 +1073,8 @@
     {
       "id": "toe-erectus-range",
       "title": "Homo erectus spans Africa and Asia",
-      "categories": [
-        "human evolution"
-      ],
-      "regions": [
-        "Africa",
-        "Asia"
-      ],
+      "categories": ["human evolution"],
+      "regions": ["Africa", "Asia"],
       "time": {
         "start": -1888050,
         "end": -108050,
@@ -1226,12 +1113,8 @@
     {
       "id": "toe-erectus-last",
       "title": "The latest known Homo erectus fossils",
-      "categories": [
-        "human evolution"
-      ],
-      "regions": [
-        "Asia"
-      ],
+      "categories": ["human evolution"],
+      "regions": ["Asia"],
       "time": {
         "start": -115050,
         "end": -106050,

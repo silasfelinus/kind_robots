@@ -254,17 +254,30 @@ test('map zoom preserves the projection and hides offscreen pins', () => {
 })
 
 test('deep-time extension preserves prototype bookmarks without misleading pins', () => {
-  const canonical = ['toe-recombination', 'toe-dresser-stromatolites', 'toe-chengjiang-fauna']
-  assert.deepEqual(migrateAtlasBookmarks(['first-light', 'stromatolites', 'chengjiang']), canonical)
+  const canonical = [
+    'toe-recombination',
+    'toe-dresser-stromatolites',
+    'toe-chengjiang-fauna',
+  ]
+  assert.deepEqual(
+    migrateAtlasBookmarks(['first-light', 'stromatolites', 'chengjiang']),
+    canonical,
+  )
   for (const id of canonical) {
     const event = ATLAS_EVENTS.find((item) => item.id === id)!
     assert.ok(event.record)
     assert.ok(event.image)
     assert.equal(event.at, undefined)
   }
-  assert.ok(!ATLAS_EVENTS.some((event) => ['first-light', 'stromatolites', 'chengjiang'].includes(event.id)))
+  assert.ok(
+    !ATLAS_EVENTS.some((event) =>
+      ['first-light', 'stromatolites', 'chengjiang'].includes(event.id),
+    ),
+  )
   assert.ok(ATLAS_EVENTS.find((event) => event.id === 'toe-antarctic-ice'))
-  assert.ok(ATLAS_EVENTS.find((event) => event.id === 'toe-ordovician-extinction'))
+  assert.ok(
+    ATLAS_EVENTS.find((event) => event.id === 'toe-ordovician-extinction'),
+  )
 })
 
 test('map snapshots disclose dated provenance and non-interpolation', () => {
@@ -277,6 +290,12 @@ test('map snapshots disclose dated provenance and non-interpolation', () => {
   assert.equal(paleo.id, '360ma')
   assert.match(mapCaption(paleo, yearsAgo(370e6)), /10 million years/)
   assert.match(mapCaption(paleo, yearsAgo(370e6)), /no interpolation/)
-  assert.match(mapCaption(mapFor(yearsAgo(3e6))!, yearsAgo(3e6)), /orientation only/)
-  assert.match(mapCaption(mapFor(yearsAgo(21_000))!, yearsAgo(21_000)), /fixed scenario/)
+  assert.match(
+    mapCaption(mapFor(yearsAgo(3e6))!, yearsAgo(3e6)),
+    /orientation only/,
+  )
+  assert.match(
+    mapCaption(mapFor(yearsAgo(21_000))!, yearsAgo(21_000)),
+    /fixed scenario/,
+  )
 })

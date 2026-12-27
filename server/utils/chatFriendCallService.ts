@@ -12,6 +12,7 @@ import { createError } from 'h3'
 import prisma from './prisma'
 import { userHasRole, userIsAdmin } from './authUser'
 import type { requireVoiceSettingUser } from './characterVoiceSettings'
+import { chatArtDelay } from './chatArtDelay'
 import { chatArtHold } from './chatArtHold'
 import { recallForPrompt, ensureBond } from './chatFriendMemoryService'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
@@ -545,12 +546,13 @@ export async function threadCallVoice(thread: CallThread) {
 
 /** Who holds the GPU for a call, for the art queue page. */
 export async function artHoldSummary() {
-  const [call, protect, chat] = await Promise.all([
+  const [call, protect, chat, delay] = await Promise.all([
     liveCall(),
     protectArtState(),
     chatArtHold(),
+    chatArtDelay(),
   ])
-  if (!call) return { protectArt: protect, chat, call: null }
+  if (!call) return { protectArt: protect, chat, delay, call: null }
   const owner = await prisma.user.findUnique({
     where: { id: call.userId },
     select: { username: true },
@@ -558,6 +560,7 @@ export async function artHoldSummary() {
   return {
     protectArt: protect,
     chat,
+    delay,
     call: {
       id: call.id,
       status: call.status,

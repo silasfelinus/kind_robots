@@ -7,6 +7,8 @@ import { useUserStore } from '@/stores/userStore'
 type ArtStatus = {
   paused: boolean
   held: boolean
+  /** When the art delay after a companion's text ends, while one runs. */
+  delayUntil: string | null
   running: number
   pending: number
   /** Why the home computer can't answer chat right now, if it can't. */
@@ -57,10 +59,11 @@ export const useSerendipityArtStatusStore = defineStore(
       const options = { method: 'GET', cache: 'no-store' } as const
       const [control, hold, stats] = await Promise.all([
         performFetch<{ paused: boolean }>('/api/art/queue/control', options),
-        performFetch<{ held: boolean; chatProblem?: unknown }>(
-          '/api/serendipity/art-hold',
-          options,
-        ),
+        performFetch<{
+          held: boolean
+          delayUntil?: string | null
+          chatProblem?: unknown
+        }>('/api/serendipity/art-hold', options),
         performFetch<Counts>('/api/art/queue/stats?summary=true', options),
       ])
       if (!active(id) || read !== reader || document.hidden) return
@@ -90,7 +93,14 @@ export const useSerendipityArtStatusStore = defineStore(
       unavailable.value = false
       const problem = hold.data?.chatProblem
       const chatProblem = isChatWait(problem) ? problem : null
-      status.value = { paused, held, running, pending, chatProblem }
+      status.value = {
+        paused,
+        held,
+        delayUntil: hold.data?.delayUntil ?? null,
+        running,
+        pending,
+        chatProblem,
+      }
       if (!held) waiting = false
       const now = Date.now()
       if (held && !paused && running === 0 && !chatProblem) idleSince ??= now

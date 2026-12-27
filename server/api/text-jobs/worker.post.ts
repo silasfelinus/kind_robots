@@ -14,6 +14,7 @@ import {
   readBody,
   setResponseHeader,
 } from 'h3'
+import { chatArtDelayConversationHint } from '../../utils/chatArtDelay'
 import { callConversationHint } from '../../utils/chatFriendCallService'
 import { errorHandler } from '../../utils/error'
 import { requireMachineUser } from '../../utils/authGuard'
@@ -79,11 +80,13 @@ export default defineEventHandler(async (event) => {
           models: filter.models ?? [],
           gpu: parseTextWorkerGpuReport(body.gpu),
         })
-        const conversation = await callConversationHint()
         const summary = {
           ...(await summarizeClaimableTextJobs(filter, lane.paused)),
           minPriorityClaims: true,
         }
+        const conversation =
+          (await callConversationHint()) ??
+          (await chatArtDelayConversationHint(summary.groups))
         return {
           success: true,
           data: conversation ? { ...summary, conversation } : summary,

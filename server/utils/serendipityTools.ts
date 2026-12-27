@@ -20,6 +20,12 @@ import {
 import { chatProblemLine } from '@/utils/serendipityChatReceipt'
 import { chatWorkerWait } from '@/utils/serendipityWorkerWait'
 import type { ArrService } from '@/utils/arrQueueSummary'
+import {
+  createToolHealthTracker,
+  TOOL_HEALTH_COOLDOWN_MS,
+  toolHealthKey,
+  toolHealthMessage,
+} from '@/utils/serendipityToolHealth'
 import prisma from './prisma'
 import { conductorGithubToken } from './conductor-github'
 import { buildConductorData } from './conductorProjection'
@@ -40,6 +46,7 @@ export type SerendipityToolOutcome =
   | {
       state: 'ok'
       result: NoteActionResult
+      degraded?: boolean
       /** Something an agent could fix, in our own words only. */
       repair?: { title: string; description: string }
     }
@@ -50,6 +57,8 @@ export type SerendipityToolOutcome =
 
 type Tool = NoteToolOffer & {
   adminOnly: boolean
+  configuration?: () => { name: string; present: boolean }[]
+  probeArg?: string
   /** Names `arg` may take, to find one in the note when none was given. */
   names?: () => Promise<string[]> | string[]
   run: (
@@ -64,17 +73,21 @@ const RELAY_QUIET_MS = 15 * 60_000
 const LINES = 8
 
 const env = (name: string) => process.env[name]?.trim() ?? ''
+const requiredSettings = (...names: string[]) =>
+  names.map((name) => ({ name, present: !!env(name) }))
 const plural = (count: number, one: string, many = one + 's') =>
   `${count} ${count === 1 ? one : many}`
 
 function ok(
   result: Omit<NoteActionResult, 'checkedAt'>,
   repair?: { title: string; description: string },
+  degraded = false,
 ): SerendipityToolOutcome {
   return {
     state: 'ok',
     result: { ...result, checkedAt: new Date().toISOString() },
     ...(repair ? { repair } : {}),
+    ...(degraded ? { degraded: true } : {}),
   }
 }
 
@@ -210,7 +223,7 @@ async function homeComputer(): Promise<SerendipityToolOutcome> {
           live.gpu ? `Graphics card: ${live.gpu.state}.` : '',
         ].filter(Boolean)
       : [],
-  })
+  }, undefined, !live)
 }
 
 function arrTool(service: ArrService, label: string, what: string): Tool {
@@ -220,6 +233,7 @@ function arrTool(service: ArrService, label: string, what: string): Tool {
     use: `see ${what} downloads in ${label}, including stalled or failed ones.`,
     change: 'media_control',
     adminOnly: true,
+    configuration: () => requiredSettings(`${prefix}_URL`, `${prefix}_API_KEY`),
     run: async () => {
       const queue = await readArrQueue(
         service,
@@ -251,7 +265,7 @@ function arrTool(service: ArrService, label: string, what: string): Tool {
             ? ['The queue changed while it was read, so this may miss some.']
             : []),
         ],
-      })
+      }, undefined, queue.state === 'partial')
     },
   }
 }
@@ -313,6 +327,10 @@ function githubTool(kind: 'pulls' | 'issues'): Tool {
     use: `list open ${noun}s in the code repositories.`,
     arg: 'the repository name, only if the note names one',
     adminOnly: true,
+    configuration: () => [
+      { name: 'GitHub token', present: !!conductorGithubToken() },
+      { name: 'Allowed repositories', present: !!allowedRepos().length },
+    ],
     names: () => allowedRepos().map((repo) => repo.split('/')[1] ?? repo),
     run: async (arg) => {
       const token = conductorGithubToken()
@@ -372,7 +390,7 @@ function githubTool(kind: 'pulls' | 'issues'): Tool {
           label: `${page.repo.split('/')[1]} on GitHub`,
           url: `https://github.com/${page.repo}/${kind}`,
         })),
-      })
+      }, undefined, pages.length < Math.min(repos.length, 4))
     },
   }
 }
@@ -576,6 +594,8 @@ const TOOLS: readonly Tool[] = [
     use: 'see comic downloads in Kapowarr.',
     change: 'media_control',
     adminOnly: true,
+    configuration: () =>
+      requiredSettings('SERENDIPITY_KAPOWARR_URL', 'SERENDIPITY_KAPOWARR_API_KEY'),
     run: kapowarr,
   },
   {
@@ -583,6 +603,8 @@ const TOOLS: readonly Tool[] = [
     use: 'see how many people are watching Plex now.',
     change: 'media_control',
     adminOnly: true,
+    configuration: () =>
+      requiredSettings('SERENDIPITY_PLEX_URL', 'SERENDIPITY_PLEX_TOKEN'),
     run: plex,
   },
   githubTool('pulls'),
@@ -608,6 +630,7 @@ const TOOLS: readonly Tool[] = [
     use: 'search collected news stories. Only for notes that ask about news.',
     arg: 'one to four topic words',
     adminOnly: false,
+    probeArg: 'news',
     run: newsSearch,
   },
 ]
@@ -626,6 +649,77 @@ export function serendipityToolOffers(
   )
 }
 
+const health = createToolHealthTracker()
+const probes = new Map<string, Promise<SerendipityToolOutcome>>()
+const MAX_CONCURRENT_PROBES = 16
+
+function toolDescription(tool: Tool, caller: SerendipityToolCaller) {
+  const key = toolHealthKey(caller, tool.name)
+  let requirements: { name: string; present: boolean }[] | null = null
+  try {
+    requirements = tool.configuration?.() ?? null
+  } catch {
+    // A configuration resolver failure is not evidence of a missing key.
+  }
+  const configured = requirements?.every(({ present }) => present) ?? null
+  const receipt = health.read(key, Date.now(), configured)
+  return {
+    name: tool.name,
+    use: tool.use,
+    input: tool.arg ?? null,
+    requiredRole: tool.adminOnly ? 'ADMIN' : 'FAMILY_OR_ADMIN',
+    readOnly: true as const,
+    configured,
+    requirements,
+    ...receipt,
+    checking: probes.has(key),
+    explanation: toolHealthMessage(receipt),
+  }
+}
+
+export function serendipityToolHealth(caller: SerendipityToolCaller) {
+  return TOOLS.filter((tool) => caller.isAdmin || !tool.adminOnly).map((tool) =>
+    toolDescription(tool, caller),
+  )
+}
+
+/** Explicit health checks share the same reader and status receipts as chat.
+ * Callers cannot supply an endpoint, credential, or arbitrary tool argument. */
+export async function checkSerendipityTool(
+  name: string,
+  caller: SerendipityToolCaller,
+) {
+  const tool = TOOLS.find(
+    (entry) => entry.name === name && (caller.isAdmin || !entry.adminOnly),
+  )
+  if (!tool) return null
+  const key = toolHealthKey(caller, tool.name)
+  const current = toolDescription(tool, caller)
+  const running = probes.get(key)
+  if (running) {
+    await running
+    return { ...toolDescription(tool, caller), checking: false }
+  }
+  if (
+    current.checkedAt &&
+    Date.now() - Date.parse(current.checkedAt) < TOOL_HEALTH_COOLDOWN_MS
+  )
+    return current
+  if (probes.size >= MAX_CONCURRENT_PROBES)
+    return {
+      ...current,
+      explanation: 'Connection checks are busy. Try again shortly.',
+    }
+  const promise = runSerendipityTool(name, tool.probeArg ?? null, caller)
+  probes.set(key, promise)
+  try {
+    await promise
+  } finally {
+    probes.delete(key)
+  }
+  return toolDescription(tool, caller)
+}
+
 /** Runs one read-only tool for the account it acts for. Never throws. */
 export async function runSerendipityTool(
   name: string,
@@ -641,18 +735,28 @@ export async function runSerendipityTool(
       state: 'forbidden',
       detail: 'Only an administrator account can use this.',
     }
+  const ticket = health.begin(toolHealthKey(caller, name))
+  let outcome: SerendipityToolOutcome
   try {
     const names = await tool.names?.()
-    return await tool.run(
+    outcome = await tool.run(
       names
         ? (namedInNote(arg ?? '', names) ?? namedInNote(note, names) ?? arg)
         : arg,
       caller,
     )
   } catch {
-    return {
+    outcome = {
       state: 'unavailable',
       detail: 'The check didn’t finish. It will be tried again.',
     }
   }
+  if (outcome.state !== 'forbidden')
+    health.finish(
+      ticket,
+      outcome.state === 'ok' && outcome.degraded ? 'degraded' : outcome.state,
+      Date.now(),
+    )
+  return outcome
 }
+

@@ -17,7 +17,7 @@
         :disabled="store.busy || !store.loaded"
         @click="store.checkAll()"
       >
-        {{ store.checking.length ? 'Checking…' : 'Check all' }}
+        {{ store.checkingAny ? 'Checking…' : 'Check all' }}
       </button>
       <button
         type="button"
@@ -75,7 +75,7 @@
               : connection.explanation
           }}
         </p>
-        <p v-else class="text-sm text-base-content/80">
+        <p v-else class="text-sm text-base-content/80 break-words">
           Ask “{{ connection.asks[0] }}”
         </p>
         <details v-if="connection.steps.length" class="text-sm">
@@ -136,7 +136,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useSerendipityConnectionsStore } from '@/stores/serendipityConnectionsStore'
 import {
   agoLabel,
@@ -160,12 +160,22 @@ const now = ref(Date.now())
 const copied = ref('')
 const manualCopy = ref('')
 let clock: ReturnType<typeof setInterval> | undefined
+let copyGeneration = 0
+watch(
+  () => store.accountScope,
+  () => {
+    copyGeneration++
+    copied.value = ''
+    manualCopy.value = ''
+  },
+  { flush: 'sync' },
+)
 
 const headline = computed(() => {
   if (store.loading && !store.loaded) return 'Loading…'
   if (!store.loaded) return ''
   const total = store.connections.length
-  return store.checking.length
+  return store.checkingAny
     ? `Checking each service now. ${store.working} of ${total} working so far.`
     : `${store.working} of ${total} working. Serendipity, Sabrina and your other companions share these.`
 })
@@ -186,10 +196,15 @@ function seen(connection: Connection) {
 }
 
 async function copy() {
+  const generation = ++copyGeneration
   manualCopy.value = ''
-  if (await store.copyReport()) {
+  const succeeded = await store.copyReport()
+  if (copyGeneration !== generation) return
+  if (succeeded) {
     copied.value = 'Copied'
-    setTimeout(() => (copied.value = ''), 2500)
+    setTimeout(() => {
+      if (copyGeneration === generation) copied.value = ''
+    }, 2500)
   } else manualCopy.value = store.report()
 }
 
@@ -198,6 +213,7 @@ onMounted(() => {
   clock = setInterval(() => (now.value = Date.now()), 30_000)
 })
 onBeforeUnmount(() => {
+  copyGeneration++
   if (clock) clearInterval(clock)
 })
 </script>

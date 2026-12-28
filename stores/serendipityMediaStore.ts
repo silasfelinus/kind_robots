@@ -192,6 +192,27 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     }
   }
 
+  async function probeLibraries(signal: AbortSignal) {
+    const expected = actor()
+    if (!import.meta.client || !origin || !expected || signal.aborted) return
+    const current = () => {
+      const who = actor()
+      return (
+        !signal.aborted &&
+        who?.id === expected.id &&
+        who.token === expected.token
+      )
+    }
+    try {
+      const raw = await request('/media/libraries', expected.token, signal)
+      if (!current()) return
+      parseMediaLibraries(raw, expected.id)
+      return true
+    } catch {
+      if (current()) return false
+    }
+  }
+
   async function loadLibraries(intent?: MediaDiscovery, browse = true) {
     if (!import.meta.client || !origin || !actor()) return
     clearResults()
@@ -1006,6 +1027,7 @@ export const useSerendipityMediaStore = defineStore('serendipityMedia', () => {
     wantLibraryArt,
     libraryPicture,
     loadLibraries,
+    probeLibraries,
     search,
     play,
     findAndPlay,

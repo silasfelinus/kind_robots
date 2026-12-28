@@ -408,6 +408,41 @@ export function textJobAbandonedWhere(workerId: string, now: Date) {
 
 /** Prisma `where` for jobs a worker may claim right now. Expired leases with
  * attempts left are reclaimable; a pending cancellation is never handed out. */
+/**
+ * Observe the queue portion of a first interactive turn on the server clock.
+ * Scheduled starts, retries, and priority-boosted forum drafts are not chat waits.
+ */
+export function firstInteractiveQueueWaitMs(
+  job: {
+    attempts: number
+    priority: number
+    createdAt: Date
+    notBefore: Date | null
+    idempotencyKey: string | null
+  },
+  claimedAt: Date,
+): number | null {
+  if (
+    job.attempts !== 0 ||
+    job.priority < TEXT_JOB_INTERACTIVE_PRIORITY ||
+    job.idempotencyKey?.startsWith('forumbot:')
+  )
+    return null
+  const created = job.createdAt.getTime()
+  const scheduled = job.notBefore?.getTime()
+  if (
+    scheduled !== undefined &&
+    (!Number.isFinite(scheduled) || scheduled > created)
+  )
+    return null
+  const wait = claimedAt.getTime() - created
+  return Number.isSafeInteger(wait) &&
+    wait >= 0 &&
+    wait <= TEXT_JOB_MAX_SCHEDULE_AHEAD_MS
+    ? wait
+    : null
+}
+
 export function textJobClaimableWhere(filter: TextJobClaimFilter, now: Date) {
   return {
     provider: { in: filter.providers },

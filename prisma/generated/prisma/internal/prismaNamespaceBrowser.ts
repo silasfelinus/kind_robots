@@ -281,6 +281,7 @@ export const ModelName = {
   SerendipityNote: 'SerendipityNote',
   SerendipityNoteAction: 'SerendipityNoteAction',
   SerendipityWorkerRun: 'SerendipityWorkerRun',
+  ServiceCheck: 'ServiceCheck',
   SiteStatDaily: 'SiteStatDaily',
   SlimeRadioEntry: 'SlimeRadioEntry',
   SlimeRadioAudio: 'SlimeRadioAudio',
@@ -4490,6 +4491,19 @@ export const SerendipityWorkerRunScalarFieldEnum = {
 export type SerendipityWorkerRunScalarFieldEnum = (typeof SerendipityWorkerRunScalarFieldEnum)[keyof typeof SerendipityWorkerRunScalarFieldEnum]
 
 
+export const ServiceCheckScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  tool: 'tool',
+  state: 'state',
+  detail: 'detail',
+  checkedAt: 'checkedAt',
+  lastSuccessfulAt: 'lastSuccessfulAt'
+} as const
+
+export type ServiceCheckScalarFieldEnum = (typeof ServiceCheckScalarFieldEnum)[keyof typeof ServiceCheckScalarFieldEnum]
+
+
 export const SiteStatDailyScalarFieldEnum = {
   id: 'id',
   day: 'day',
@@ -7061,6 +7075,15 @@ export const SerendipityWorkerRunOrderByRelevanceFieldEnum = {
 } as const
 
 export type SerendipityWorkerRunOrderByRelevanceFieldEnum = (typeof SerendipityWorkerRunOrderByRelevanceFieldEnum)[keyof typeof SerendipityWorkerRunOrderByRelevanceFieldEnum]
+
+
+export const ServiceCheckOrderByRelevanceFieldEnum = {
+  tool: 'tool',
+  state: 'state',
+  detail: 'detail'
+} as const
+
+export type ServiceCheckOrderByRelevanceFieldEnum = (typeof ServiceCheckOrderByRelevanceFieldEnum)[keyof typeof ServiceCheckOrderByRelevanceFieldEnum]
 
 
 export const SiteStatDailyOrderByRelevanceFieldEnum = {

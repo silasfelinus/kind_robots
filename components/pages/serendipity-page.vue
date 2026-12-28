@@ -520,7 +520,15 @@
             </button>
           </div>
           <p class="text-sm" role="status">{{ relayLabel }}</p>
-          <serendipity-tool-connections />
+          <button
+            type="button"
+            class="btn btn-outline min-h-11 w-full justify-between"
+            data-testid="serendipity-open-connections"
+            @click="selectPanel('connections')"
+          >
+            <span>Connections</span>
+            <span class="text-xs font-normal">What works and what’s missing</span>
+          </button>
           <div
             class="flex shrink-0 flex-wrap items-center gap-2"
             data-testid="serendipity-chat-mode"
@@ -1264,6 +1272,7 @@
           </div>
         </aside>
       </div>
+      <serendipity-connections v-else-if="activePanel === 'connections'" />
       <div
         v-else-if="activePanel === 'queue'"
         class="kr-scroll kr-panel-tint-compact min-h-0 flex-1 overflow-y-auto"
@@ -2851,6 +2860,7 @@ const panels = [
   { key: 'media', label: 'Media' },
   { key: 'video', label: 'Create video' },
   { key: 'settings', label: 'Settings' },
+  { key: 'connections', label: 'Connections' },
   { key: 'queue', label: 'Agent queue' },
   { key: 'commands', label: 'Commands' },
   { key: 'feed', label: 'Relay diagnostics' },
@@ -2869,7 +2879,12 @@ const adminPanels: readonly string[] = [
   'bots',
 ]
 /** Panels a link can open with ?panel=. */
-const linkedPanels: readonly string[] = ['ami', 'films', 'bots']
+const linkedPanels: readonly string[] = [
+  'ami',
+  'films',
+  'bots',
+  'connections',
+]
 function linkedPanel() {
   const panel = panels.find((entry) => entry.key === route.query.panel)?.key
   return user.isAdmin && panel && linkedPanels.includes(panel) ? panel : null

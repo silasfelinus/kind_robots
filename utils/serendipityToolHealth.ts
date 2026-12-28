@@ -6,6 +6,8 @@ export type ToolHealth = {
   checkedAt: string | null
   lastSuccessfulAt: string | null
   stale: boolean
+  /** The server's own sentence about the last failure. */
+  detail: string | null
 }
 
 export const TOOL_HEALTH_STALE_MS = 5 * 60_000
@@ -16,12 +18,13 @@ type Entry = {
   state: ToolReadState
   checkedAt: number
   lastSuccessfulAt: number | null
+  detail: string | null
 }
 
 type Ticket = { key: string; sequence: number }
 
-/** Process-local, bounded receipts. No prompts, URLs, credentials, upstream
- * data or error bodies are retained. A restart honestly means never checked. */
+/** Bounded receipts. No prompts, URLs, credentials, upstream data or error
+ * bodies are retained. After a restart the saved last look is restored. */
 export function createToolHealthTracker(limit = 1024) {
   const entries = new Map<string, Entry>()
   let sequence = 0
@@ -30,7 +33,12 @@ export function createToolHealthTracker(limit = 1024) {
     return { key, sequence: ++sequence }
   }
 
-  function finish(ticket: Ticket, state: ToolReadState, at: number) {
+  function finish(
+    ticket: Ticket,
+    state: ToolReadState,
+    at: number,
+    detail: string | null = null,
+  ) {
     const previous = entries.get(ticket.key)
     if (previous && previous.sequence >= ticket.sequence) return
     entries.delete(ticket.key)
@@ -40,12 +48,21 @@ export function createToolHealthTracker(limit = 1024) {
       checkedAt: at,
       lastSuccessfulAt:
         state === 'ok' ? at : (previous?.lastSuccessfulAt ?? null),
+      detail: state === 'ok' ? null : detail,
     })
     while (entries.size > limit) {
       const oldest = entries.keys().next().value
       if (oldest === undefined) break
       entries.delete(oldest)
     }
+  }
+
+  /** A look saved before a restart. A newer one here always wins. */
+  function restore(key: string, saved: Omit<Entry, 'sequence'>) {
+    const known = entries.get(key)
+    if (!known) entries.set(key, { sequence: 0, ...saved })
+    else if (known.lastSuccessfulAt === null)
+      known.lastSuccessfulAt = saved.lastSuccessfulAt
   }
 
   function read(
@@ -65,10 +82,11 @@ export function createToolHealthTracker(limit = 1024) {
           ? new Date(entry.lastSuccessfulAt).toISOString()
           : null,
       stale: !!entry && now - entry.checkedAt >= TOOL_HEALTH_STALE_MS,
+      detail: configured === false ? null : (entry?.detail ?? null),
     }
   }
 
-  return { begin, finish, read }
+  return { begin, finish, read, restore }
 }
 
 export function toolHealthKey(
@@ -80,7 +98,8 @@ export function toolHealthKey(
 
 export function toolHealthMessage(health: ToolHealth): string {
   if (health.state === 'unconfigured')
-    return 'Required server configuration is missing.'
+    return 'A setting it needs is missing on the server.'
+  if (health.detail) return health.detail
   if (health.stale)
     return 'The last observation is stale. Check again for current status.'
   switch (health.state) {
@@ -93,12 +112,14 @@ export function toolHealthMessage(health: ToolHealth): string {
     case 'unavailable':
       return 'The last check did not complete successfully.'
     default:
-      return 'No read has been observed in this server process.'
+      return 'Not checked yet.'
   }
 }
 
 export type ToolConnection = ToolHealth & {
   name: string
+  label: string
+  ask: string
   use: string
   input: string | null
   requiredRole: 'ADMIN' | 'FAMILY_OR_ADMIN'
@@ -107,28 +128,4 @@ export type ToolConnection = ToolHealth & {
   requirements: { name: string; present: boolean }[] | null
   checking: boolean
   explanation: string
-}
-
-/** Only observed success is shown as working; age is re-evaluated in the UI
- * even if the settings panel stays open without another server round trip. */
-export function toolConnectionLabel(tool: ToolHealth, now: number) {
-  if (tool.state === 'unconfigured') return 'Not configured'
-  if (
-    tool.stale ||
-    (tool.checkedAt !== null &&
-      now - Date.parse(tool.checkedAt) >= TOOL_HEALTH_STALE_MS)
-  )
-    return 'Stale — check again'
-  switch (tool.state) {
-    case 'ok':
-      return 'Last read succeeded'
-    case 'degraded':
-      return 'Degraded'
-    case 'unauthorized':
-      return 'Authorization refused'
-    case 'unavailable':
-      return 'Unavailable'
-    default:
-      return 'Never checked'
-  }
 }

@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
       success: true,
       data: {
         userId: auth.user.id,
-        tools: serendipityToolHealth({
+        tools: await serendipityToolHealth({
           userId: auth.user.id,
           isAdmin: auth.isAdmin,
         }),

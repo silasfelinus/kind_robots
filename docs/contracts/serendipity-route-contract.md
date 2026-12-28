@@ -517,6 +517,21 @@ are dropped, and the role is read again when the tool runs. Calls skip that step
   without repeating its address. `alexandria_health` reads only the load, memory,
   uptime and root disk of the machine the site runs on.
 
+## Connections page (t-069)
+
+Workspace → Connections, or `/admin/serendipity?panel=connections`, lists each
+service once from the tool registry, what needs attention first. Opening it runs
+the real read for every configured tool not looked at in the last five minutes,
+four at a time; Check and Check all run them again. The media library is checked
+from the browser, which is where it is used.
+
+- `GET /api/serendipity/tools` reports settings as present or missing, never a
+  value or an address. `POST /api/serendipity/tools/:name/check` takes no input.
+- `ServiceCheck` keeps the last look per account and tool, with the server's own
+  sentence about a failure, so "last worked" survives a restart.
+- Folder scopes (t-067) appear as nothing shared until a host confirms one.
+- Copy results puts the states, in words, on the clipboard.
+
 ## Rainbow bots and creative profiles in chat
 
 A Rainbow Butterflies bot is a chat partner of kind `FORUM_BOT`

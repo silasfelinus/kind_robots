@@ -1869,6 +1869,15 @@ export type SerendipityNoteAction = Prisma.SerendipityNoteActionModel
  */
 export type SerendipityWorkerRun = Prisma.SerendipityWorkerRunModel
 /**
+ * Model ServiceCheck
+ * The last look at one Serendipity connection, kept so that "last worked" is
+ * still true after a restart (serendipity/t-069). `tool` names a server
+ * registry entry; `detail` is the server's own sentence about a failure and
+ * never a service's words, an address or a key. `userId` is an indexed
+ * ownership scalar, like SerendipityNote.
+ */
+export type ServiceCheck = Prisma.ServiceCheckModel
+/**
  * Model SiteStatDaily
  * 
  */

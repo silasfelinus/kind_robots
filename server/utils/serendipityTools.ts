@@ -27,6 +27,7 @@ import {
   TOOL_HEALTH_COOLDOWN_MS,
   toolHealthKey,
   toolHealthMessage,
+  type ToolReadState,
 } from '@/utils/serendipityToolHealth'
 import prisma from './prisma'
 import { conductorGithubToken } from './conductor-github'
@@ -78,6 +79,13 @@ type Tool = NoteToolOffer & {
   ) => Promise<SerendipityToolOutcome>
 }
 
+const TOOL_READ_STATES: readonly ToolReadState[] = [
+  'ok',
+  'degraded',
+  'unconfigured',
+  'unauthorized',
+  'unavailable',
+]
 const DAY_MS = 24 * 60 * 60_000
 const STALE_CLAIM_MS = 15 * 60_000
 const RELAY_QUIET_MS = 15 * 60_000
@@ -124,7 +132,7 @@ async function serviceProblem(
   return {
     state,
     detail: {
-      unconfigured: `${label} isn’t connected on this server. It needs ${settings} set there.`,
+      unconfigured: `${label} isn’t connected on this server. It needs ${settings} set there. Connections on the Serendipity page has the steps.`,
       unauthorized: `${label} refused the saved key. A new ${settings.split(' and ').at(-1)} is needed on the server.`,
       unavailable: `${label} is set up but didn’t answer. It may be off or unreachable from the server.`,
     }[state],
@@ -858,6 +866,7 @@ export function serendipityToolOffers(
 }
 
 const health = createToolHealthTracker()
+const restored = new Map<string, Promise<void>>()
 const probes = new Map<string, Promise<SerendipityToolOutcome>>()
 const MAX_CONCURRENT_PROBES = 16
 
@@ -873,6 +882,8 @@ function toolDescription(tool: Tool, caller: SerendipityToolCaller) {
   const receipt = health.read(key, Date.now(), configured)
   return {
     name: tool.name,
+    label: tool.label,
+    ask: tool.ask,
     use: tool.use,
     input: tool.arg ?? null,
     requiredRole: tool.adminOnly ? 'ADMIN' : 'FAMILY_OR_ADMIN',
@@ -885,10 +896,66 @@ function toolDescription(tool: Tool, caller: SerendipityToolCaller) {
   }
 }
 
-export function serendipityToolHealth(caller: SerendipityToolCaller) {
-  return TOOLS.filter((tool) => caller.isAdmin || !tool.adminOnly).map((tool) =>
-    toolDescription(tool, caller),
-  )
+/** Brings back this account's saved looks, once per server run. */
+function restoreHealth(caller: SerendipityToolCaller) {
+  const account = toolHealthKey(caller, '')
+  let work = restored.get(account)
+  if (!work) {
+    work = prisma.serviceCheck
+      .findMany({ where: { userId: caller.userId }, take: 100 })
+      .then((rows) => {
+        for (const row of rows) {
+          const state = TOOL_READ_STATES.find((known) => known === row.state)
+          if (state)
+            health.restore(toolHealthKey(caller, row.tool), {
+              state,
+              checkedAt: row.checkedAt.getTime(),
+              lastSuccessfulAt: row.lastSuccessfulAt?.getTime() ?? null,
+              detail: row.detail,
+            })
+        }
+      })
+      .catch(() => {
+        restored.delete(account)
+      })
+    restored.set(account, work)
+  }
+  return work
+}
+
+/** Saving a look never holds up or fails the answer it came from. */
+async function saveHealth(
+  caller: SerendipityToolCaller,
+  tool: string,
+  state: ToolReadState,
+  detail: string | null,
+) {
+  const now = new Date()
+  const look = {
+    state,
+    detail: state === 'ok' ? null : (detail?.slice(0, 400) ?? null),
+    checkedAt: now,
+    ...(state === 'ok' ? { lastSuccessfulAt: now } : {}),
+  }
+  try {
+    await prisma.serviceCheck.upsert({
+      where: { userId_tool: { userId: caller.userId, tool } },
+      create: { userId: caller.userId, tool, ...look },
+      update: look,
+    })
+  } catch {
+    // The look still counts in this server run.
+  }
+}
+
+/** Every service connection this account may use, with its last look. The
+ * overview tool is left out: it only repeats the others. */
+export async function serendipityToolHealth(caller: SerendipityToolCaller) {
+  await restoreHealth(caller)
+  return TOOLS.filter(
+    (tool) =>
+      tool.name !== 'connections' && (caller.isAdmin || !tool.adminOnly),
+  ).map((tool) => toolDescription(tool, caller))
 }
 
 /** Explicit health checks share the same reader and status receipts as chat.
@@ -901,6 +968,7 @@ export async function checkSerendipityTool(
     (entry) => entry.name === name && (caller.isAdmin || !entry.adminOnly),
   )
   if (!tool) return null
+  await restoreHealth(caller)
   const key = toolHealthKey(caller, tool.name)
   const current = toolDescription(tool, caller)
   const running = probes.get(key)
@@ -959,11 +1027,12 @@ export async function runSerendipityTool(
       detail: 'The check didn’t finish. It will be tried again.',
     }
   }
-  if (outcome.state !== 'forbidden')
-    health.finish(
-      ticket,
-      outcome.state === 'ok' && outcome.degraded ? 'degraded' : outcome.state,
-      Date.now(),
-    )
+  if (outcome.state !== 'forbidden') {
+    const state =
+      outcome.state === 'ok' && outcome.degraded ? 'degraded' : outcome.state
+    const detail = 'detail' in outcome ? outcome.detail : null
+    health.finish(ticket, state, Date.now(), detail)
+    void saveHealth(caller, name, state, detail)
+  }
   return outcome
 }

@@ -1,0 +1,16 @@
+/// The last look at one Serendipity connection, kept so that "last worked" is
+/// still true after a restart (serendipity/t-069). `tool` names a server
+/// registry entry; `detail` is the server's own sentence about a failure and
+/// never a service's words, an address or a key. `userId` is an indexed
+/// ownership scalar, like SerendipityNote.
+model ServiceCheck {
+  id               Int       @id @default(autoincrement())
+  userId           Int
+  tool             String    @db.VarChar(40)
+  state            String    @db.VarChar(16)
+  detail           String?   @db.VarChar(400)
+  checkedAt        DateTime
+  lastSuccessfulAt DateTime?
+
+  @@unique([userId, tool])
+}

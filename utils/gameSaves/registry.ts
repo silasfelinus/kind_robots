@@ -130,6 +130,7 @@ const specs: GameSaveSpec[] = [
       'shifting-desks-outcomes-v1',
       'shifting-desks-endings-v1',
       'shifting-desks-rewards-v1',
+      'shifting-desks-posthumous-affairs-v1',
       'shifting-desks-settings-v1',
       'shifting-desks-art-style-v3',
       questStorageKey('shifting-desks'),

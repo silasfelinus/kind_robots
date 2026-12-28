@@ -1,5 +1,10 @@
 <template>
-  <dialog ref="sheet" class="modal" aria-labelledby="personnel-archive-heading">
+  <dialog
+    ref="sheet"
+    class="modal"
+    aria-labelledby="personnel-archive-heading"
+    @close="archiveOpen = false"
+  >
     <div
       class="modal-box flex max-h-[94dvh] w-[min(96vw,74rem)] max-w-none flex-col gap-3 bg-base-100 p-3 sm:p-5"
     >
@@ -543,6 +548,11 @@
             </article>
           </section>
 
+          <shifting-desks-posthumous-files
+            v-else-if="tab === 'posthumous'"
+            :active="archiveOpen"
+          />
+
           <section
             v-else
             class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,19rem),1fr))] gap-2"
@@ -637,7 +647,13 @@ import {
 } from '~/utils/shiftingDesks/rewards'
 
 type ArchiveTab =
-  'milestones' | 'endings' | 'art' | 'achievements' | 'personnel' | 'runs'
+  | 'milestones'
+  | 'endings'
+  | 'art'
+  | 'achievements'
+  | 'personnel'
+  | 'runs'
+  | 'posthumous'
 const sections: Array<{ id: ArchiveTab; label: string }> = [
   { id: 'milestones', label: 'Milestones' },
   { id: 'endings', label: 'Endings' },
@@ -645,6 +661,7 @@ const sections: Array<{ id: ArchiveTab; label: string }> = [
   { id: 'personnel', label: 'Personnel' },
   { id: 'achievements', label: 'Distinctions' },
   { id: 'runs', label: 'Runs' },
+  { id: 'posthumous', label: 'Posthumous Files' },
 ]
 const store = useShiftingDesksStore()
 const achievementStore = useAchievementStore()
@@ -659,6 +676,7 @@ const unlockedArtCount = computed(
   () => artEntries.value.filter((item) => item.unlocked).length,
 )
 const sheet = ref<HTMLDialogElement | null>(null)
+const archiveOpen = ref(false)
 const personnel = computed(() => {
   const entries = new Map<
     string,
@@ -774,6 +792,7 @@ function selectTab(section: ArchiveTab): void {
 function open(section: ArchiveTab = 'milestones'): void {
   selectTab(section)
   sheet.value?.showModal()
+  archiveOpen.value = true
 }
 async function printArchivedReceipt(receipt: RunReceipt): Promise<void> {
   close()

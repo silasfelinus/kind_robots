@@ -2,6 +2,10 @@
 
 import { isMesh3dRequest } from '~/utils/mesh3dArtJob'
 
+/** The claim route's own limits, shared with the queue's time estimate. */
+export const ART_JOB_MAX_ATTEMPTS = 3
+export const SMART_QUEUE_MAX_BYPASS = 24
+
 type JsonRecord = Record<string, unknown>
 
 export type ArtJobAffinityCandidate = {
@@ -240,6 +244,24 @@ export function artJobQueueModelKey(
   return `${normalizedEngine}|${heavy.join('|')}`
 }
 
+/** Which of the next jobs keeps the loaded model: an exact match first, then
+ * the same heavy model. A null model key means "no heavy resource identified",
+ * which is not a match - see artJobQueueModelKey. */
+export function keepLoadedModel(
+  next: readonly { affinity: string; modelKey: string | null }[],
+  loaded: { affinity: string | null; modelKey: string | null },
+): { index: number; tier: 'exact' | 'model' } | null {
+  if (loaded.affinity) {
+    const index = next.findIndex((job) => job.affinity === loaded.affinity)
+    if (index >= 0) return { index, tier: 'exact' }
+  }
+  if (loaded.modelKey) {
+    const index = next.findIndex((job) => job.modelKey === loaded.modelKey)
+    if (index >= 0) return { index, tier: 'model' }
+  }
+  return null
+}
+
 /**
  * Pick the next job to claim, preferring one the engine can run with the least
  * reloading.
@@ -325,25 +347,14 @@ export function selectSmartQueueCandidate<T extends ArtJobAffinityCandidate>(
     } satisfies SmartQueueSelection<T>
   }
 
-  if (preferredAffinity) {
-    const exactIndex = samePriority.findIndex(
-      (candidate) =>
-        artJobQueueAffinityKey(candidate.engine, candidate.payload) ===
-        preferredAffinity,
-    )
-    if (exactIndex >= 0 && exactIndex <= cap) return pick(exactIndex, 'exact')
-  }
-
-  // Null means "no heavy resource identified" on one side or the other, which
-  // is not a match - see artJobQueueModelKey.
-  if (preferredModelKey) {
-    const modelIndex = samePriority.findIndex(
-      (candidate) =>
-        artJobQueueModelKey(candidate.engine, candidate.payload) ===
-        preferredModelKey,
-    )
-    if (modelIndex >= 0 && modelIndex <= cap) return pick(modelIndex, 'model')
-  }
+  const kept = keepLoadedModel(
+    samePriority.slice(0, cap + 1).map((candidate) => ({
+      affinity: artJobQueueAffinityKey(candidate.engine, candidate.payload),
+      modelKey: artJobQueueModelKey(candidate.engine, candidate.payload),
+    })),
+    { affinity: preferredAffinity, modelKey: preferredModelKey },
+  )
+  if (kept) return pick(kept.index, kept.tier)
 
   const oldestMatchesExact =
     !!preferredAffinity && oldestAffinity === preferredAffinity

@@ -57,7 +57,9 @@ import {
 import {
   artJobQueueAffinityKey,
   artJobQueueModelKey,
+  ART_JOB_MAX_ATTEMPTS,
   selectSmartQueueCandidate,
+  SMART_QUEUE_MAX_BYPASS,
 } from '../../../utils/artJobQueueAffinity'
 import { repairFramePromptDeep } from '../../../utils/artJobNormalization'
 import { reconcileQueuedArtJobCoverage } from '../../../utils/artJobQueueCoverage'
@@ -85,10 +87,8 @@ import {
 } from '~/utils/mesh3dArtJob'
 
 const STALE_CLAIM_MINUTES = 15
-const MAX_ATTEMPTS = 3
 const CLAIM_CANDIDATE_TRIES = 5
 const CLAIM_LOOKAHEAD = 50
-const SMART_QUEUE_MAX_BYPASS = 24
 
 type ClaimRequestBody = {
   agentId?: string | null
@@ -241,7 +241,7 @@ export default defineEventHandler(async (event) => {
     // released row is new PENDING work (or a fresh FAILED) that the probe
     // below must see either way.
     const released = singleSlot
-      ? await releaseAbandonedRelayClaims(claimedBy, MAX_ATTEMPTS)
+      ? await releaseAbandonedRelayClaims(claimedBy, ART_JOB_MAX_ATTEMPTS)
       : []
 
     // Queue paused (admin toggle): hand out no work so the queue is preserved
@@ -319,7 +319,7 @@ export default defineEventHandler(async (event) => {
           projectSlug: 'coat-dance',
           engine: 'COMFY',
           status: 'PENDING',
-          attempts: { lt: MAX_ATTEMPTS },
+          attempts: { lt: ART_JOB_MAX_ATTEMPTS },
         },
         orderBy: [{ id: 'asc' }],
         take: 20,
@@ -350,7 +350,7 @@ export default defineEventHandler(async (event) => {
             id: pilot.id,
             status: 'PENDING',
             claimedAt: pilot.claimedAt,
-            attempts: { lt: MAX_ATTEMPTS },
+            attempts: { lt: ART_JOB_MAX_ATTEMPTS },
           },
           data: {
             status: 'RUNNING',
@@ -389,7 +389,7 @@ export default defineEventHandler(async (event) => {
       where: {
         engine: { in: engines },
         OR: [
-          { status: 'PENDING', attempts: { lt: MAX_ATTEMPTS } },
+          { status: 'PENDING', attempts: { lt: ART_JOB_MAX_ATTEMPTS } },
           { status: 'RUNNING', claimedAt: { lt: staleBefore } },
         ],
       },
@@ -418,7 +418,7 @@ export default defineEventHandler(async (event) => {
       where: {
         status: 'RUNNING',
         claimedAt: { lt: staleBefore },
-        attempts: { gte: MAX_ATTEMPTS },
+        attempts: { gte: ART_JOB_MAX_ATTEMPTS },
         OR: [
           { attemptFingerprint: null },
           {
@@ -430,7 +430,7 @@ export default defineEventHandler(async (event) => {
       },
       data: {
         status: 'FAILED',
-        error: `Stale claim reaped: relay stopped responding after ${MAX_ATTEMPTS} attempts.`,
+        error: `Stale claim reaped: relay stopped responding after ${ART_JOB_MAX_ATTEMPTS} attempts.`,
         claimedAt: null,
         claimedBy: null,
       },
@@ -470,7 +470,7 @@ export default defineEventHandler(async (event) => {
       const candidates = await prisma.artJob.findMany({
         where: {
           engine: { in: engines },
-          attempts: { lt: MAX_ATTEMPTS },
+          attempts: { lt: ART_JOB_MAX_ATTEMPTS },
           id: { notIn: skippedIds },
           OR: [
             { status: 'PENDING' },

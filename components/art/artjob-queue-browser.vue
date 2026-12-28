@@ -33,6 +33,7 @@
         aria-label="Art queue controls"
       >
         <slot name="art-status" />
+        <art-queue-estimate />
         <div
           v-if="artJobStore.focusedJobId !== null"
           class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-primary/30 bg-base-100 px-3 py-2 text-xs"
@@ -669,6 +670,7 @@ import {
   type ArtJobStatus,
   type UptimeSample,
 } from '@/stores/artJobStore'
+import { useArtQueueEstimateStore } from '@/stores/artQueueEstimateStore'
 import { useLoadStore } from '@/stores/loadStore'
 import { useServerStore } from '@/stores/serverStore'
 import { useUserStore } from '@/stores/userStore'
@@ -678,6 +680,7 @@ import { CHAT_ART_DELAY_CHOICES, chatArtDelayLabel } from '@/utils/chatArtDelay'
 type EditorAction = 'EDIT' | 'NEW_OUTPUT' | 'OVERWRITE'
 
 const artJobStore = useArtJobStore()
+const estimateStore = useArtQueueEstimateStore()
 const route = useRoute()
 const loadStore = useLoadStore()
 const serverStore = useServerStore()
@@ -952,6 +955,16 @@ const artDelayTitle = computed(() =>
     : 'How long art waits after a companion texts you, so your answer finds the text model still loaded',
 )
 
+watch(
+  () => [
+    artJobStore.queuePaused,
+    artJobStore.callHold?.call?.id,
+    artJobStore.callHold?.chat?.held,
+    artDelay.value?.waiting,
+  ],
+  () => void estimateStore.refresh(),
+)
+
 let artDelayTimer: ReturnType<typeof setTimeout> | undefined
 watch(
   () => artDelay.value?.until,
@@ -1018,6 +1031,7 @@ function onWindowChange(): void {
 
 async function refresh(): Promise<void> {
   resetDone()
+  void estimateStore.refresh()
   queueLoadMessage.value = loadStore.randomLoadMessage()
   await artJobStore.refreshAll()
 }

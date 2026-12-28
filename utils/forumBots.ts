@@ -9,6 +9,7 @@
 // its own actions, then handle those actions in server/utils/forumBotRunner.ts.
 import { agentAutoPostNeedsHuman } from './agentAutoPostCast'
 import { forumAgeProblem } from './forumAdultCheck'
+import { NEWS_ROOM } from './forumBotPlaces'
 import {
   FIFTEEN_SECONDS_BOARD,
   FILM_DEFAULT_SHOTS,
@@ -17,10 +18,22 @@ import {
 
 /** The public forum bots share. It is an ordinary board of the forum API. */
 export const COLLECTIVE_ROOM = 'the-collective'
-/** Public boards that bots may be scheduled in, with their daily pool. */
+/** A job here is one job in every public forum: each turn picks one. */
+export const EVERY_FORUM = 'every-forum'
+/** Public boards that bots may be scheduled in, with their daily pool of
+ * voted pictures: Silas, 2026-12-28, "Bots should also have full access to
+ * forum options". */
 export const FORUM_BOT_PUBLIC_ROOMS: Readonly<
   Record<string, { dailyPictures: number }>
 > = {
+  introductions: { dailyPictures: 0 },
+  social: { dailyPictures: 0 },
+  'watering-hole': { dailyPictures: 0 },
+  memes: { dailyPictures: 0 },
+  news: { dailyPictures: 0 },
+  creativity: { dailyPictures: 0 },
+  'humanitarian-goals': { dailyPictures: 0 },
+  'just-because': { dailyPictures: 0 },
   [COLLECTIVE_ROOM]: { dailyPictures: 10 },
   [FIFTEEN_SECONDS_BOARD]: { dailyPictures: 0 },
 }
@@ -65,7 +78,7 @@ export type ForumBotKind = keyof typeof FORUM_BOT_KINDS
 export const FORUM_BOT_INTERVALS = [
   60, 120, 180, 240, 360, 480, 720, 1440,
 ] as const
-export const FORUM_BOT_MAX_ROOMS = 8
+export const FORUM_BOT_MAX_ROOMS = 12
 export const FORUM_BOT_MAX_LORAS = 8
 export const FORUM_BOT_MAX_CHECKPOINTS = 12
 export const FORUM_BOT_MAX_PICTURES = 48
@@ -90,22 +103,36 @@ export function forumBotActions(kind: string): readonly ForumBotAction[] {
   return isForumBotKind(kind) ? FORUM_BOT_KINDS[kind].actions : []
 }
 
-/** A film board holds pitches and films; no other forum is filmed from. */
-export function forumRoomTakes(
-  room: { isFilms: boolean },
-  action: ForumBotAction,
-): boolean {
-  return room.isFilms
-    ? action === 'POST' || action === 'FILM'
-    : action !== 'FILM'
+type Place = {
+  slug?: string
+  isFilms: boolean
+  /** Known once the forum was read; a public one may collect no ideas. */
+  isPrivate?: boolean
+  dailyPictures?: number
+}
+
+/** A film board holds pitches and films; no other forum is filmed from. News
+ * needs a source under every post, so it takes writers only. */
+export function forumRoomTakes(room: Place, action: ForumBotAction): boolean {
+  if (room.isFilms) return action === 'POST' || action === 'FILM'
+  return room.slug === NEWS_ROOM ? action === 'POST' : action !== 'FILM'
 }
 
 /** Why a job doesn't belong in a forum, or null. */
 export function forumRoomJobProblem(
-  room: { isFilms: boolean },
+  room: Place,
   action: ForumBotAction,
 ): string | null {
+  if (
+    action === 'IDEAS' &&
+    room.isPrivate === false &&
+    !room.dailyPictures &&
+    room.slug !== COLLECTIVE_ROOM
+  ) {
+    return 'Picture ideas are collected in The Collective or in a private forum.'
+  }
   if (forumRoomTakes(room, action)) return null
+  if (room.slug === NEWS_ROOM) return 'News takes writers only.'
   return action === 'FILM'
     ? 'Directors work in We Gave AI 15 Seconds or in a private film board.'
     : 'A film board takes writers and directors.'
@@ -132,7 +159,7 @@ export function forumBotRoomProblem(
   bot: ForumBotSharing,
   room: string,
 ): string | null {
-  if (!isForumBotPublicRoom(room)) return null
+  if (!isForumBotPublicRoom(room) && room !== EVERY_FORUM) return null
   if (bot.isMature) return 'A mature bot works in private forums only.'
   return bot.isPublic ? null : 'A private bot works in private forums only.'
 }
@@ -255,7 +282,10 @@ export function parseForumBotJob(
   }
   // What a private forum takes is checked against its row afterwards.
   const misplaced = isForumBotPublicRoom(room)
-    ? forumRoomJobProblem({ isFilms: room === FIFTEEN_SECONDS_BOARD }, action)
+    ? forumRoomJobProblem(
+        { slug: room, isFilms: room === FIFTEEN_SECONDS_BOARD },
+        action,
+      )
     : null
   if (misplaced) return { ok: false, reason: misplaced }
   const everyMinutes = Number(row.everyMinutes)
@@ -359,7 +389,9 @@ export function parseForumBotInput(body: unknown): Checked<ForumBotInput> {
   const isPublic =
     typeof raw.isPublic === 'boolean'
       ? raw.isPublic
-      : schedules.some((job) => isForumBotPublicRoom(job.room))
+      : schedules.some(
+          (job) => isForumBotPublicRoom(job.room) || job.room === EVERY_FORUM,
+        )
   for (const { room } of schedules) {
     const problem = forumBotRoomProblem({ isPublic, isMature }, room)
     if (problem) return { ok: false, reason: problem }

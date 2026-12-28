@@ -22,6 +22,7 @@ import { forumBotFilmLooks } from './forumBotFilms'
 import { refuse } from './forumBotRoute'
 import {
   ownForumRooms,
+  everyForumRoom,
   publicForumRooms,
   type ForumRoomInfo,
 } from './forumRooms'
@@ -35,6 +36,7 @@ import {
   type CreativeLink,
 } from './creativeProfiles'
 import {
+  EVERY_FORUM,
   FORUM_BOT_MAX_PICTURES,
   FORUM_BOT_MAX_ROOMS,
   FORUM_BOTS_PER_ADMIN,
@@ -43,6 +45,7 @@ import {
   forumBotPictureDemand,
   forumBotRoomProblem,
   forumRoomJobProblem,
+  isForumBotPublicRoom,
   parseForumBotInput,
   storedForumBotCheckpoints,
   storedForumBotLoras,
@@ -132,7 +135,11 @@ export async function forumBotsShownTo(
 export async function visibleRooms(
   auth: AuthGuardResult | null,
 ): Promise<Map<string, ForumRoomInfo>> {
-  const rooms = [...(await publicForumRooms()), ...(await ownForumRooms(auth))]
+  const rooms = [
+    everyForumRoom,
+    ...(await publicForumRooms()),
+    ...(await ownForumRooms(auth)),
+  ]
   return new Map(rooms.map((room) => [room.slug, room]))
 }
 
@@ -555,6 +562,8 @@ export async function giveForumBotsJob(
   auth: AuthGuardResult,
   ids: readonly number[],
   job: ForumBotScheduleInput,
+  /** Take the place of the same job in other public forums. */
+  replace = false,
 ): Promise<ForumBotJobResult> {
   checkJob((await visibleRooms(auth)).get(job.room), job.action)
   const bots = await ownForumBots(auth, ids)
@@ -569,11 +578,21 @@ export async function giveForumBotsJob(
   })
   const busy = await prisma.forumBotSchedule.findMany({
     where: { botId: { in: able.map((bot) => bot.id) } },
-    select: { botId: true, room: true },
+    select: { id: true, botId: true, room: true, action: true },
   })
+  const replaced = replace
+    ? busy.filter(
+        (row) =>
+          row.action === job.action &&
+          row.room !== job.room &&
+          (row.room === EVERY_FORUM || isForumBotPublicRoom(row.room)),
+      )
+    : []
   const ready = able.filter((bot) => {
     const rooms = new Set(
-      busy.filter((row) => row.botId === bot.id).map((row) => row.room),
+      busy
+        .filter((row) => row.botId === bot.id && !replaced.includes(row))
+        .map((row) => row.room),
     )
     if (rooms.add(job.room).size <= FORUM_BOT_MAX_ROOMS) return true
     skipped.push({
@@ -585,8 +604,13 @@ export async function giveForumBotsJob(
   const now = Date.now()
   const step = (job.everyMinutes * 60_000) / Math.max(1, ready.length)
   const { room, action, everyMinutes, count, brief } = job
-  await prisma.$transaction(
-    ready.flatMap((bot, index) => {
+  const giving = new Set(ready.map((bot) => bot.id))
+  const gone = replaced.filter((row) => giving.has(row.botId))
+  await prisma.$transaction([
+    prisma.forumBotSchedule.deleteMany({
+      where: { id: { in: gone.map((row) => row.id) } },
+    }),
+    ...ready.flatMap((bot, index) => {
       const data = {
         everyMinutes,
         count,
@@ -607,7 +631,7 @@ export async function giveForumBotsJob(
         }),
       ]
     }),
-  )
+  ])
   return { changed: ready.length, skipped }
 }
 

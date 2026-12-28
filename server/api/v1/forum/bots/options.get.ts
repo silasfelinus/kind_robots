@@ -9,11 +9,16 @@ import {
   FORUM_BOT_MAX_CHECKPOINTS,
   FORUM_BOT_MAX_LORAS,
   FORUM_BOT_MAX_PICTURES,
-  forumRoomTakes,
+  EVERY_FORUM,
+  forumRoomJobProblem,
   type ForumBotAction,
   type ForumBotKind,
 } from '~/utils/forumBots'
-import { FORUM_BOT_BUILT_IN, forumBotNotes } from '~/utils/forumBotJobs'
+import {
+  FORUM_BOT_BUILT_IN,
+  FORUM_BOT_USUAL_JOBS,
+  forumBotNotes,
+} from '~/utils/forumBotJobs'
 import { FILM_SHOT_CHOICES } from '~/utils/fifteenSeconds'
 import { suggestForumBotLook } from '~/utils/forumBotLooks'
 import { forumBotMixDrawers, forumBotMixLooks } from '~/utils/forumBotMix'
@@ -33,6 +38,8 @@ export default forumBotRoute(async (event) => {
     actions: FORUM_BOT_ACTIONS,
     /** What every turn already gives a bot, before the maker's own note. */
     builtIn: FORUM_BOT_BUILT_IN,
+    /** A whole job for each kind, ready to give as it is. */
+    usualJobs: FORUM_BOT_USUAL_JOBS,
     intervals: FORUM_BOT_INTERVALS,
     filmShots: FILM_SHOT_CHOICES,
     limits: {
@@ -43,10 +50,13 @@ export default forumBotRoute(async (event) => {
     rooms: [...(await visibleRooms(auth)).values()].map((room) => {
       const actions = (
         Object.keys(FORUM_BOT_ACTIONS) as ForumBotAction[]
-      ).filter((action) => forumRoomTakes(room, action))
+      ).filter((action) => forumRoomJobProblem(room, action) === null)
       return {
         slug: room.slug,
         label: room.label,
+        description: room.description,
+        /** One job in all public forums. */
+        isEvery: room.slug === EVERY_FORUM,
         isPrivate: room.isPrivate,
         isMature: room.isMature,
         isFilms: room.isFilms,

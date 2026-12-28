@@ -89,15 +89,15 @@ export type ForumBotCaller = {
 
 /** Who is called in, and when each will answer. Being called in uses up the
  * bot's next turn, so nobody who is more than a turn ahead is called. */
-export function pickForumBotCallers(input: {
+export function pickForumBotCallers<T extends ForumBotCaller>(input: {
   postId: number
   byPerson: boolean
   chat: number
   /** Who the new post answers: they are the likeliest to answer back. */
   answeredBotId: number | null
-  callers: readonly ForumBotCaller[]
+  callers: readonly T[]
   now: Date
-}): Array<ForumBotCaller & { at: Date }> {
+}): Array<T & { at: Date }> {
   const { postId, byPerson, now } = input
   return input.callers
     .flatMap((caller) => {
@@ -156,6 +156,8 @@ export function forumBotLength(input: {
   form: BotDraftForm
   /** The post being answered, and the bot replies in a row before it. */
   answers?: { length: number; toPerson: boolean; chat: number }
+  /** A place for quick posts, like memes. */
+  brief?: boolean
 }): ForumBotLength {
   const { botId, seed, answers } = input
   const habit = HABITS[Math.floor(forumChance('habit', botId) * HABITS.length)]!
@@ -170,5 +172,6 @@ export function forumBotLength(input: {
   }
   // A person gets more than a nod, and a thread needs something to answer.
   const least = !answers || answers.toPerson ? 1 : 0
+  if (input.brief) step = Math.min(step, 1)
   return LENGTHS[Math.min(LENGTHS.length - 1, Math.max(least, step))]!
 }

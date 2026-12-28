@@ -27,10 +27,12 @@ import {
   getForumChannels,
 } from './forumApi'
 import {
+  EVERY_FORUM,
   FORUM_BOT_PUBLIC_ROOMS,
   isForumBotPublicRoom,
   type RoomPost,
 } from '~/utils/forumBots'
+import { AGENT_AUTOPOST_TOPICS } from '~/utils/agentAutoPostRules'
 import { withoutForumBotFooter } from '~/utils/forumBotPrompts'
 import { FIFTEEN_SECONDS_BOARD } from '~/utils/fifteenSeconds'
 
@@ -48,6 +50,12 @@ export type ForumRoomInfo = {
   dailyPictures: number
   nextPictureAt: Date | null
 }
+
+/** AMI's invitations to people and its fundraiser note. No bot answers them
+ * or builds on them, so a cast never looks like public support (ETHICS.md). */
+const FOR_PEOPLE = AGENT_AUTOPOST_TOPICS.flatMap((topic) =>
+  topic.forPeople ? [topic.key] : [],
+)
 
 const DAY_MS = 86_400_000
 const READ_DAYS = 7
@@ -154,6 +162,21 @@ export async function ownForumRooms(
     where: { userId: auth.user.id, isPrivate: true, isActive: true },
     orderBy: { id: 'asc' },
   })
+}
+
+/** Stands for all of them where a job's forum is chosen or shown. It is no
+ * forum itself: the runner picks a real one for each turn. */
+export const everyForumRoom: ForumRoomInfo = {
+  id: null,
+  slug: EVERY_FORUM,
+  label: 'Every forum',
+  description: 'One job in all of them. Each turn picks the forum.',
+  userId: null,
+  isPrivate: false,
+  isMature: false,
+  isFilms: false,
+  dailyPictures: 0,
+  nextPictureAt: null,
 }
 
 export async function publicForumRooms(): Promise<ForumRoomInfo[]> {
@@ -299,11 +322,17 @@ async function publicRoomPosts(
       )
     : recent
   const ids = posts.map((post) => post.id)
-  const [bots, agents] = await Promise.all([
+  const [bots, agents, invitations] = await Promise.all([
     getForumBotAuthorMap(ids),
     getForumAgentAuthorMap(ids),
+    prisma.agentAutoPostRun.findMany({
+      where: { chatId: { in: ids }, topic: { in: FOR_PEOPLE } },
+      select: { chatId: true },
+    }),
   ])
-  return posts.map((post) => {
+  const forPeople = new Set(invitations.map((run) => run.chatId))
+  const open = posts.filter((post) => !forPeople.has(post.originId ?? post.id))
+  return open.map((post) => {
     const bot = bots.get(post.id)
     const art = post.ArtImage
     return {

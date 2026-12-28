@@ -5,6 +5,7 @@ import {
   TOOL_HEALTH_STALE_MS,
   toolHealthKey,
   toolHealthMessage,
+  toolConnectionLabel,
 } from '../utils/serendipityToolHealth'
 
 test('configuration presence is not a successful connection', () => {
@@ -52,4 +53,33 @@ test('observations are bounded and scoped by account and role', () => {
   tracker.finish(tracker.begin(family), 'unavailable', 20)
   tracker.finish(tracker.begin(other), 'ok', 30)
   assert.equal(tracker.read(admin, 30, true).state, 'never_checked')
+})
+
+test('connection labels distinguish stale, missing, failed and unchecked', () => {
+  const tracker = createToolHealthTracker()
+  assert.equal(
+    toolConnectionLabel(tracker.read('a', 0, true), 0),
+    'Never checked',
+  )
+  assert.equal(
+    toolConnectionLabel(tracker.read('a', 0, false), 0),
+    'Not configured',
+  )
+  tracker.finish(tracker.begin('a'), 'ok', 1000)
+  const working = tracker.read('a', 1000, true)
+  assert.equal(toolConnectionLabel(working, 1000), 'Last read succeeded')
+  assert.equal(
+    toolConnectionLabel(working, 1000 + TOOL_HEALTH_STALE_MS),
+    'Stale — check again',
+  )
+  tracker.finish(tracker.begin('a'), 'unauthorized', 2000)
+  assert.equal(
+    toolConnectionLabel(tracker.read('a', 2000, true), 2000),
+    'Authorization refused',
+  )
+  tracker.finish(tracker.begin('a'), 'unavailable', 3000)
+  assert.equal(
+    toolConnectionLabel(tracker.read('a', 3000, true), 3000),
+    'Unavailable',
+  )
 })

@@ -96,3 +96,39 @@ export function toolHealthMessage(health: ToolHealth): string {
       return 'No read has been observed in this server process.'
   }
 }
+
+export type ToolConnection = ToolHealth & {
+  name: string
+  use: string
+  input: string | null
+  requiredRole: 'ADMIN' | 'FAMILY_OR_ADMIN'
+  readOnly: true
+  configured: boolean | null
+  requirements: { name: string; present: boolean }[] | null
+  checking: boolean
+  explanation: string
+}
+
+/** Only observed success is shown as working; age is re-evaluated in the UI
+ * even if the settings panel stays open without another server round trip. */
+export function toolConnectionLabel(tool: ToolHealth, now: number) {
+  if (tool.state === 'unconfigured') return 'Not configured'
+  if (
+    tool.stale ||
+    (tool.checkedAt !== null &&
+      now - Date.parse(tool.checkedAt) >= TOOL_HEALTH_STALE_MS)
+  )
+    return 'Stale — check again'
+  switch (tool.state) {
+    case 'ok':
+      return 'Last read succeeded'
+    case 'degraded':
+      return 'Degraded'
+    case 'unauthorized':
+      return 'Authorization refused'
+    case 'unavailable':
+      return 'Unavailable'
+    default:
+      return 'Never checked'
+  }
+}

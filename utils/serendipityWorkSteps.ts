@@ -1,4 +1,5 @@
 import { CHAT_FRIEND_MAX_TEXT } from './chatFriend'
+import type { WorkAnswer } from './serendipityWorkAnswer'
 import { noteText } from './serendipityNotebook'
 
 /** Non-UUID keys are reserved for server-created, thread-owned notebook runs.
@@ -160,6 +161,7 @@ export type WorkRunView = {
   state: 'planning' | 'active' | 'finished' | 'failed'
   detail: string | null
   steps: WorkStepView[]
+  answer: WorkAnswer | null
 }
 export type WorkStepsResponse = {
   userId: number

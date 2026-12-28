@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { createError, type H3Event } from 'h3'
 import type { Prisma } from '~/prisma/generated/prisma/client'
+import { summarizeWork } from '@/utils/serendipityWorkAnswer'
 import { companionOfSlug } from '@/utils/voiceNote'
 import { stripThinkTags } from '@/utils/replyReasoning'
 import {
@@ -118,7 +119,7 @@ function runView(
   row: WorkRow | null,
 ): WorkStepsResponse {
   if (!row) return { userId, threadId, run: null }
-  const steps = row.Actions.map((action) => {
+  const steps = row.Actions.map((action): WorkStepView => {
     const tool = isWorkTool(action.tool) ? WORK_TOOLS[action.tool] : null
     const state = stateLabel[action.status] ?? 'blocked'
     let result: unknown = null
@@ -165,6 +166,10 @@ function runView(
               : 'finished',
       detail: row.planError,
       steps,
+      answer: summarizeWork(
+        steps,
+        row.status === 'ACTIVE' || row.status === 'SETTLED',
+      ),
     },
   }
 }

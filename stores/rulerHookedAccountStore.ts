@@ -2,6 +2,8 @@ import { defineStore } from 'pinia'
 import { performFetch } from '~/stores/utils'
 import { useUserStore } from '~/stores/userStore'
 import { useRulerHookedStore } from '~/stores/rulerHookedStore'
+import { useQuestStore } from '~/stores/questStore'
+import { hasRoyalQuestProgress } from '~/utils/rulerHooked/questProgress'
 import { deviceRoyalBackup } from '~/utils/rulerHooked/save'
 import {
   mergeRoyalBackups,
@@ -21,6 +23,14 @@ export const useRulerHookedAccountStore = defineStore(
   () => {
     const user = useUserStore()
     const game = useRulerHookedStore()
+    const quests = useQuestStore()
+    function deviceArchive(): RoyalBackup {
+      const save = deviceRoyalBackup()
+      const progress = quests.snapshot('ruler-hooked')
+      return hasRoyalQuestProgress(progress)
+        ? { ...save, questProgress: progress }
+        : save
+    }
     const signedIn = computed(() => !!user.authenticatedUserId)
     const archive = ref<AccountArchive | null>(null)
     const busy = ref(false)
@@ -93,7 +103,7 @@ export const useRulerHookedAccountStore = defineStore(
       busy.value = true
       message.value = ''
       try {
-        const local = deviceRoyalBackup()
+        const local = deviceArchive()
         const merged = remote.save
           ? mergeRoyalBackups(remote.save, local)
           : local
@@ -177,7 +187,7 @@ export const useRulerHookedAccountStore = defineStore(
         if (pullNeeded) {
           const incoming = archive.value?.save
           if (incoming) {
-            const local = deviceRoyalBackup()
+            const local = deviceArchive()
             const restored = mergeRoyalBackups(local, incoming)
             if (JSON.stringify(restored) !== JSON.stringify(local)) {
               if (!game.canRestoreAccount || !game.restoreAccount(incoming))
@@ -188,12 +198,13 @@ export const useRulerHookedAccountStore = defineStore(
         }
 
         const remote = archive.value?.save
-        const local = deviceRoyalBackup()
+        const local = deviceArchive()
         const merged = remote ? mergeRoyalBackups(remote, local) : local
         if (
           (!remote &&
             !local.reigns.length &&
-            !Object.keys(local.scrapbook).length) ||
+            !Object.keys(local.scrapbook).length &&
+            !local.questProgress) ||
           (remote && JSON.stringify(merged) === JSON.stringify(remote))
         ) {
           retries = 0
@@ -209,7 +220,7 @@ export const useRulerHookedAccountStore = defineStore(
     }
 
     watch(
-      () => [game.slots, game.scrapbook, game.canRestoreAccount],
+      () => [game.slots, game.scrapbook, game.canRestoreAccount, quests.states],
       () => queueSync(),
       { deep: true },
     )

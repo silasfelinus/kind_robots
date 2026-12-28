@@ -171,8 +171,21 @@ watch(
 )
 
 function summary(key: string, copy: unknown) {
-  if (!isRainbowHangarKey(key))
-    return rainbowSlotSummary(readRainbowSave(copy, isRainbowCheckpoint))
+  if (!isRainbowHangarKey(key)) {
+    const save = readRainbowSave(copy, isRainbowCheckpoint)
+    if (!save) return rainbowSlotSummary(null)
+    const seconds = Math.floor(save.checkpoint.frame / 60)
+    const clock =
+      Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0')
+    return (
+      rainbowSlotSummary(save) +
+      ' · ' +
+      clock +
+      ' · ' +
+      save.checkpoint.score.toLocaleString('en-US') +
+      ' pts'
+    )
+  }
   if (!copy) return 'Empty Hangar'
   const hangar = readRainbowHangar(copy)
   const count = Object.keys(hangar.medals).length

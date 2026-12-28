@@ -74,11 +74,41 @@ const short = script({
   shots: [{ picture }, { picture: '' }, { picture }],
 })
 const kept = readFilmScript(short, FILM_HOUSE_LOOK, 'public', '', {
-  title: 'The Last Banana Stand',
+  titles: ['The Last Banana Stand'],
+  lastTry: true,
 })
 assert.ok(kept.ok && kept.script.shots.length === 2)
 assert.equal(kept.ok && kept.script.title, 'The Last Banana Stand')
 assert.equal(read(short).ok, false)
+
+// A script without a title is called what its idea was, on any try.
+const titles = ['The Last Banana Stand', 'A Very Small Moon']
+const untitled = readFilmScript(
+  script({ title: undefined, idea: 'B' }),
+  FILM_HOUSE_LOOK,
+  'public',
+  '',
+  { titles },
+)
+assert.equal(untitled.ok && untitled.script.title, 'A Very Small Moon')
+assert.deepEqual(read(script({ title: '' })), {
+  ok: false,
+  reason: 'The film has no title.',
+})
+
+// A small model may wrap the film or name its fields differently.
+const wrappedFilm = read(
+  JSON.stringify({
+    idea: 'A',
+    Film: {
+      Title: 'The Sunflower Keeper',
+      Scenes: Array.from({ length: 4 }, () => ({ image: picture })),
+    },
+  }),
+)
+assert.ok(wrappedFilm.ok && wrappedFilm.script.shots.length === 4)
+assert.equal(wrappedFilm.ok && wrappedFilm.script.title, 'The Sunflower Keeper')
+assert.equal(read('{}').ok, false)
 
 // Directors write with the stronger home model where a worker has it.
 assert.equal(pickFilmScriptModel(['qwen3:4b', 'qwen3:8b']), 'qwen3:8b')

@@ -364,7 +364,7 @@ async function plex(): Promise<SerendipityToolOutcome> {
   const { sessions, playing, paused, transcoding } = summary.counts
   return ok({
     summary: sessions
-      ? `Plex has ${plural(sessions, 'stream')}: ${playing} playing and ${paused} paused.`
+      ? `Plex has ${plural(sessions, 'stream')}${paused ? `: ${playing} playing and ${paused} paused` : ' going'}.`
       : 'Nobody is watching Plex right now.',
     lines: transcoding ? [`${transcoding} being converted on the fly.`] : [],
   })
@@ -609,8 +609,12 @@ function todoTool(category: 'AGENT' | 'HONEYDO'): Tool {
       ])
       return ok({
         summary: agent
-          ? `${plural(count, 'open work order')} with agents.`
-          : `${plural(count, 'open task')} on your own list.`,
+          ? count
+            ? `${plural(count, 'open work order')} with agents.`
+            : 'No work orders are open with agents.'
+          : count
+            ? `${plural(count, 'open task')} on your own list.`
+            : 'Your own list has nothing open.',
         lines: rows.map(({ title }) => title.slice(0, 160)),
       })
     },

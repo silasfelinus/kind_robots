@@ -497,3 +497,22 @@ dropped, and a line it skips becomes a question. Then each action either
 Text returned by a service is shown to the owner only. It is never put into a
 prompt or a work order. A sent order reads as started only after a Worker
 receipt, and as done only once its Todo is done.
+
+## Questions that use the tools (t-051)
+
+`utils/serendipityChatTools.ts` decides in code which read-only registry tools a
+text, call turn, voice note or quick chat message asks for. The chat model is
+never asked to pick one inside a reply. A question that sounds like one of the
+services but matches no rule is sorted once by the standard local model
+(`chat-tool:<thread>:<message>`, JSON only): its pick is a request, unknown names
+are dropped, and the role is read again when the tool runs. Calls skip that step.
+
+- A request to change something is refused in fixed words, never run as a look.
+- Serendipity and Sabrina understand ordinary wording. Every other partner acts
+  only on a service called by name.
+- The answer is written by the server. Lines that quote a service start with
+  `▸ `, are shown to the person, and are removed by `withoutServiceDetails`
+  wherever chat history, memory, titles or openers go to a model.
+- A service that is set up but does not answer says why (`serviceAddress.ts`)
+  without repeating its address. `alexandria_health` reads only the load, memory,
+  uptime and root disk of the machine the site runs on.

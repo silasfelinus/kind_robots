@@ -16,6 +16,7 @@ import { getForumBotAuthorMap } from './forumBotAuthors'
 import { getForumUpvoteStats } from './forumUpvotes'
 import { forumBotPortraitUrls } from './forumBotPortraits'
 import { resolveRainbowAvatar } from './rainbowDirectory'
+import { roomFilmViews, type RoomFilmView } from './forumRoomFilms'
 import type { ForumRoomInfo } from './forumRooms'
 import { withoutForumBotFooter } from '~/utils/forumBotPrompts'
 
@@ -37,6 +38,8 @@ export type RoomPostView = {
   }
   /** `id` is a private forum's picture; `url` a public one. */
   picture: { id: number | null; url: string | null; prompt: string } | null
+  /** A private film board's film; a public one is a link in the text. */
+  film: RoomFilmView | null
   canRemove: boolean
 }
 
@@ -113,7 +116,11 @@ export async function privatePostViews(
   room: ForumRoomInfo,
   posts: readonly ForumRoomPost[],
 ): Promise<RoomPostView[]> {
-  const [pictures, bots, owner] = await Promise.all([
+  const [films, pictures, bots, owner] = await Promise.all([
+    roomFilmViews(
+      room.id ?? 0,
+      posts.flatMap((post) => post.filmId ?? []),
+    ),
     prisma.forumRoomPicture.findMany({
       where: {
         roomId: room.id ?? 0,
@@ -154,6 +161,7 @@ export async function privatePostViews(
       picture: picture
         ? { id: picture.id, url: null, prompt: picture.prompt }
         : null,
+      film: films.get(post.filmId ?? 0) ?? null,
       canRemove: true,
     }
   })
@@ -239,6 +247,7 @@ export async function publicPostViews(
               prompt: art.promptString ?? '',
             }
           : null,
+      film: null,
       canRemove:
         auth?.kind !== 'agent-credential' && post.userId === auth?.user.id,
     }

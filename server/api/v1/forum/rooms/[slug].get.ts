@@ -1,7 +1,7 @@
 import { getQuery } from 'h3'
 import { forumBotRoute, refuse, routeSlug } from '@/server/utils/forumBotRoute'
 import { personAsking, readableRoom } from '@/server/utils/forumRooms'
-import { forumRoomViews } from '@/server/utils/forumRoomStore'
+import { forumRoomView } from '@/server/utils/forumRoomStore'
 import { roomThreadPage } from '@/server/utils/forumRoomThreads'
 import { parsePositiveForumInt } from '~/utils/forumApiContract'
 
@@ -18,5 +18,5 @@ export default forumBotRoute(async (event) => {
     thread,
   )
   if (thread && !page.threads.length) refuse(404, 'That thread is gone.')
-  return { room: (await forumRoomViews([room]))[0]!, ...page }
+  return { room: await forumRoomView(room), ...page }
 })

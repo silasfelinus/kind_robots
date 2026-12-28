@@ -67,7 +67,14 @@ import {
   isSealedArtJob,
   openArtJobPayload,
 } from '../../../../utils/sealedJob'
-import { keepPrivateForumPicture } from '../../../../utils/forumRoomPictures'
+import {
+  forgetPrivateUpload,
+  keepPrivateForumPicture,
+} from '../../../../utils/forumRoomPictures'
+import {
+  FORUM_FILM_TAG,
+  keepPrivateFilmFile,
+} from '../../../../utils/forumRoomFilms'
 import { tendForumBotPortraits } from '../../../../utils/forumBotPresets'
 import { finishForumBotPictures } from '../../../../utils/forumBotRunner'
 
@@ -232,7 +239,12 @@ const COMPLETION_TRANSACTION_OPTIONS = {
 } as const
 
 export default defineEventHandler(async (event) => {
-  let sealedUpload: Prisma.ArtImageWhereInput | null = null
+  let sealedUpload: {
+    id: number
+    isPublic: boolean
+    promptString: string
+  } | null = null
+  let sealedClaimedAt: Date | null = null
   try {
     const auth = await requireMachineUser(event)
 
@@ -342,6 +354,7 @@ export default defineEventHandler(async (event) => {
           isPublic: false,
           promptString: String(parsedJobPayload.promptString || '').trim(),
         }
+        sealedClaimedAt = job.claimedAt
       }
 
       const validatedCompletionTrace: Record<string, unknown> =
@@ -538,8 +551,21 @@ export default defineEventHandler(async (event) => {
           )
 
           if (sealed) {
-            await keepPrivateForumPicture(tx, job, uploaded)
-            await tx.artImage.delete({ where: { id: uploadedArtImageId } })
+            const filmId = Number(parsedJobPayload[FORUM_FILM_TAG])
+            if (Number.isInteger(filmId) && filmId > 0) {
+              await keepPrivateFilmFile(
+                tx,
+                { artJobId: job.id, filmId },
+                uploaded,
+              )
+            } else {
+              await keepPrivateForumPicture(tx, job, uploaded)
+            }
+            await forgetPrivateUpload(
+              tx,
+              { id: uploadedArtImageId },
+              job.claimedAt,
+            )
             return {
               completed: await tx.artJob.update({
                 where: { id },
@@ -726,9 +752,9 @@ export default defineEventHandler(async (event) => {
   } catch (error: unknown) {
     // A refused upload for a private forum must not stay behind in ArtImage.
     if (sealedUpload) {
-      await prisma.artImage
-        .deleteMany({ where: sealedUpload })
-        .catch(() => undefined)
+      await forgetPrivateUpload(prisma, sealedUpload, sealedClaimedAt).catch(
+        () => undefined,
+      )
     }
     const handled = errorHandler(error)
     const statusCode = handled.statusCode || 500

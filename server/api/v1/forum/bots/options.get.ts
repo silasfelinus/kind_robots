@@ -42,8 +42,9 @@ export default forumBotRoute(async (event) => {
       label: room.label,
       isPrivate: room.isPrivate,
       isMature: room.isMature,
+      isFilms: room.isFilms,
       actions: (Object.keys(FORUM_BOT_ACTIONS) as ForumBotAction[]).filter(
-        (action) => forumRoomTakes(room.slug, action),
+        (action) => forumRoomTakes(room, action),
       ),
     })),
     /** An admin's bots need no approval, and an admin sets allotments. */

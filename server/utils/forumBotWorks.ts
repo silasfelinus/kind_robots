@@ -136,7 +136,7 @@ async function privateWorks({
   type,
   before,
 }: Parameters<typeof forumBotWorks>[0]): Promise<ForumBotWork[]> {
-  if (type === 'films' || !auth) return []
+  if (!auth) return []
   const mature = viewerShowsMature(auth.user)
   const rooms = (await ownForumRooms(auth)).filter(
     (room) => mature || !room.isMature,
@@ -150,9 +150,11 @@ async function privateWorks({
       ...(before ? { createdAt: { lt: before } } : {}),
       ...(type === 'art'
         ? { pictureId: { not: null } }
-        : type === 'posts'
-          ? { pictureId: null }
-          : {}),
+        : type === 'films'
+          ? { filmId: { not: null } }
+          : type === 'posts'
+            ? { pictureId: null, filmId: null }
+            : {}),
     },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     take: PAGE + 1,
@@ -162,7 +164,7 @@ async function privateWorks({
       const here = posts.filter((post) => post.roomId === room.id)
       return here.length
         ? (await privatePostViews(room, here)).map((post) =>
-            workOf(post, room, null),
+            workOf(post, room, post.film),
           )
         : []
     }),

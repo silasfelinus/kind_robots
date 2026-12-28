@@ -457,7 +457,10 @@ export type RewardFacet = Prisma.RewardFacetModel
  * private ArtImages streamed behind this row's own visibility, and nothing
  * here posts outside the site. `botRunId` is the director's turn in the forum
  * (ForumBotRun), and chatId the post that shows the film there; 0 means it was
- * tried and could not be posted. userId, directorId (ForumBot), ideaChatId,
+ * tried and could not be posted. `roomId` is the private film board it was made
+ * in (ForumRoom), and then ideaChatId and chatId are ForumRoomPost ids, its
+ * files are ForumRoomFilmFile rows, the three ArtImage ids stay empty and
+ * isPublic stays false. userId, directorId (ForumBot), ideaChatId,
  * chatId and botRunId are plain scalars, so the migrations only add.
  */
 export type FifteenSecondsFilm = Prisma.FifteenSecondsFilmModel
@@ -557,6 +560,14 @@ export type ForumRoomPost = Prisma.ForumRoomPostModel
  * and are served only by the forum's own route.
  */
 export type ForumRoomPicture = Prisma.ForumRoomPictureModel
+/**
+ * Model ForumRoomFilmFile
+ * A file of a film made in a private film board. `part` is WORK for a still,
+ * clip or song the film is joined from, which go once it is done, and
+ * UPRIGHT, WIDE or POSTER for the finished film. Served only by the forum's
+ * own route, never through ArtImage.
+ */
+export type ForumRoomFilmFile = Prisma.ForumRoomFilmFileModel
 /**
  * Model Fundraiser
  * Rainbow Butterflies community fundraisers. A fundraiser is a link to a

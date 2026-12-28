@@ -117,10 +117,36 @@ const unsure = read(script({ idea: 'the blue one' }))
 assert.ok(unsure.ok)
 assert.equal(pickedFilmIdea(choosing, unsure.script)?.chatId, 1)
 
+// A mature private board has its own rules: adults only, nobody real, and
+// themes the public films leave out.
+const ghost =
+  'A gentle ghost pours tea for the grown widow who buried him, dead calm.'
+assert.ok(filmTextProblem(ghost))
+assert.equal(filmTextProblem(ghost, 'mature'), null)
+for (const text of [
+  'A teen waits in the rain.',
+  'Jane Doe waits in the rain.',
+]) {
+  assert.ok(filmTextProblem(text, 'mature'), text)
+}
+assert.ok(filmTextProblem('See it at films.com tonight', 'mature'))
+assert.equal(newFilmDoc(offered, FILM_HOUSE_LOOK).board, undefined)
+assert.equal(
+  newFilmDoc(offered, FILM_HOUSE_LOOK, null, 'mature').board,
+  'mature',
+)
+
 const settings = { enabled: true, dailyLimit: 2 as const }
 assert.equal(filmHasRoom({ settings, startedLastDay: 1, open: 0 }), null)
 assert.ok(filmHasRoom({ settings, startedLastDay: 2, open: 0 }))
 assert.ok(filmHasRoom({ settings, startedLastDay: 0, open: 1 }))
+assert.ok(
+  filmHasRoom({
+    settings: { ...settings, dailyLimit: 0 },
+    startedLastDay: 0,
+    open: 0,
+  }),
+)
 assert.ok(
   filmHasRoom({
     settings: { ...settings, enabled: false },

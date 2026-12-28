@@ -116,6 +116,7 @@ export const ModelName = {
   ForumRoom: 'ForumRoom',
   ForumRoomPost: 'ForumRoomPost',
   ForumRoomPicture: 'ForumRoomPicture',
+  ForumRoomFilmFile: 'ForumRoomFilmFile',
   Fundraiser: 'Fundraiser',
   FundraiserReport: 'FundraiserReport',
   GameAppearance: 'GameAppearance',
@@ -1221,6 +1222,7 @@ export const FifteenSecondsFilmScalarFieldEnum = {
   posterArtImageId: 'posterArtImageId',
   chatId: 'chatId',
   botRunId: 'botRunId',
+  roomId: 'roomId',
   error: 'error',
   finishedAt: 'finishedAt',
   isPublic: 'isPublic'
@@ -1393,6 +1395,7 @@ export const ForumRoomScalarFieldEnum = {
   userId: 'userId',
   isPrivate: 'isPrivate',
   isMature: 'isMature',
+  isFilms: 'isFilms',
   isActive: 'isActive',
   dailyPictures: 'dailyPictures',
   nextPictureAt: 'nextPictureAt'
@@ -1414,6 +1417,7 @@ export const ForumRoomPostScalarFieldEnum = {
   title: 'title',
   content: 'content',
   pictureId: 'pictureId',
+  filmId: 'filmId',
   isActive: 'isActive'
 } as const
 
@@ -1432,6 +1436,20 @@ export const ForumRoomPictureScalarFieldEnum = {
 } as const
 
 export type ForumRoomPictureScalarFieldEnum = (typeof ForumRoomPictureScalarFieldEnum)[keyof typeof ForumRoomPictureScalarFieldEnum]
+
+
+export const ForumRoomFilmFileScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  roomId: 'roomId',
+  filmId: 'filmId',
+  part: 'part',
+  artJobId: 'artJobId',
+  fileType: 'fileType',
+  data: 'data'
+} as const
+
+export type ForumRoomFilmFileScalarFieldEnum = (typeof ForumRoomFilmFileScalarFieldEnum)[keyof typeof ForumRoomFilmFileScalarFieldEnum]
 
 
 export const FundraiserScalarFieldEnum = {
@@ -5329,6 +5347,14 @@ export const ForumRoomPictureOrderByRelevanceFieldEnum = {
 } as const
 
 export type ForumRoomPictureOrderByRelevanceFieldEnum = (typeof ForumRoomPictureOrderByRelevanceFieldEnum)[keyof typeof ForumRoomPictureOrderByRelevanceFieldEnum]
+
+
+export const ForumRoomFilmFileOrderByRelevanceFieldEnum = {
+  part: 'part',
+  fileType: 'fileType'
+} as const
+
+export type ForumRoomFilmFileOrderByRelevanceFieldEnum = (typeof ForumRoomFilmFileOrderByRelevanceFieldEnum)[keyof typeof ForumRoomFilmFileOrderByRelevanceFieldEnum]
 
 
 export const FundraiserOrderByRelevanceFieldEnum = {

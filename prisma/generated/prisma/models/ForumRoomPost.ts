@@ -34,6 +34,7 @@ export type ForumRoomPostAvgAggregateOutputType = {
   userId: number | null
   botId: number | null
   pictureId: number | null
+  filmId: number | null
 }
 
 export type ForumRoomPostSumAggregateOutputType = {
@@ -44,6 +45,7 @@ export type ForumRoomPostSumAggregateOutputType = {
   userId: number | null
   botId: number | null
   pictureId: number | null
+  filmId: number | null
 }
 
 export type ForumRoomPostMinAggregateOutputType = {
@@ -59,6 +61,7 @@ export type ForumRoomPostMinAggregateOutputType = {
   title: string | null
   content: string | null
   pictureId: number | null
+  filmId: number | null
   isActive: boolean | null
 }
 
@@ -75,6 +78,7 @@ export type ForumRoomPostMaxAggregateOutputType = {
   title: string | null
   content: string | null
   pictureId: number | null
+  filmId: number | null
   isActive: boolean | null
 }
 
@@ -91,6 +95,7 @@ export type ForumRoomPostCountAggregateOutputType = {
   title: number
   content: number
   pictureId: number
+  filmId: number
   isActive: number
   _all: number
 }
@@ -104,6 +109,7 @@ export type ForumRoomPostAvgAggregateInputType = {
   userId?: true
   botId?: true
   pictureId?: true
+  filmId?: true
 }
 
 export type ForumRoomPostSumAggregateInputType = {
@@ -114,6 +120,7 @@ export type ForumRoomPostSumAggregateInputType = {
   userId?: true
   botId?: true
   pictureId?: true
+  filmId?: true
 }
 
 export type ForumRoomPostMinAggregateInputType = {
@@ -129,6 +136,7 @@ export type ForumRoomPostMinAggregateInputType = {
   title?: true
   content?: true
   pictureId?: true
+  filmId?: true
   isActive?: true
 }
 
@@ -145,6 +153,7 @@ export type ForumRoomPostMaxAggregateInputType = {
   title?: true
   content?: true
   pictureId?: true
+  filmId?: true
   isActive?: true
 }
 
@@ -161,6 +170,7 @@ export type ForumRoomPostCountAggregateInputType = {
   title?: true
   content?: true
   pictureId?: true
+  filmId?: true
   isActive?: true
   _all?: true
 }
@@ -264,6 +274,7 @@ export type ForumRoomPostGroupByOutputType = {
   title: string | null
   content: string
   pictureId: number | null
+  filmId: number | null
   isActive: boolean
   _count: ForumRoomPostCountAggregateOutputType | null
   _avg: ForumRoomPostAvgAggregateOutputType | null
@@ -303,6 +314,7 @@ export type ForumRoomPostWhereInput = {
   title?: Prisma.StringNullableFilter<"ForumRoomPost"> | string | null
   content?: Prisma.StringFilter<"ForumRoomPost"> | string
   pictureId?: Prisma.IntNullableFilter<"ForumRoomPost"> | number | null
+  filmId?: Prisma.IntNullableFilter<"ForumRoomPost"> | number | null
   isActive?: Prisma.BoolFilter<"ForumRoomPost"> | boolean
 }
 
@@ -319,6 +331,7 @@ export type ForumRoomPostOrderByWithRelationInput = {
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   content?: Prisma.SortOrder
   pictureId?: Prisma.SortOrderInput | Prisma.SortOrder
+  filmId?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   _relevance?: Prisma.ForumRoomPostOrderByRelevanceInput
 }
@@ -339,6 +352,7 @@ export type ForumRoomPostWhereUniqueInput = Prisma.AtLeast<{
   title?: Prisma.StringNullableFilter<"ForumRoomPost"> | string | null
   content?: Prisma.StringFilter<"ForumRoomPost"> | string
   pictureId?: Prisma.IntNullableFilter<"ForumRoomPost"> | number | null
+  filmId?: Prisma.IntNullableFilter<"ForumRoomPost"> | number | null
   isActive?: Prisma.BoolFilter<"ForumRoomPost"> | boolean
 }, "id">
 
@@ -355,6 +369,7 @@ export type ForumRoomPostOrderByWithAggregationInput = {
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   content?: Prisma.SortOrder
   pictureId?: Prisma.SortOrderInput | Prisma.SortOrder
+  filmId?: Prisma.SortOrderInput | Prisma.SortOrder
   isActive?: Prisma.SortOrder
   _count?: Prisma.ForumRoomPostCountOrderByAggregateInput
   _avg?: Prisma.ForumRoomPostAvgOrderByAggregateInput
@@ -379,6 +394,7 @@ export type ForumRoomPostScalarWhereWithAggregatesInput = {
   title?: Prisma.StringNullableWithAggregatesFilter<"ForumRoomPost"> | string | null
   content?: Prisma.StringWithAggregatesFilter<"ForumRoomPost"> | string
   pictureId?: Prisma.IntNullableWithAggregatesFilter<"ForumRoomPost"> | number | null
+  filmId?: Prisma.IntNullableWithAggregatesFilter<"ForumRoomPost"> | number | null
   isActive?: Prisma.BoolWithAggregatesFilter<"ForumRoomPost"> | boolean
 }
 
@@ -394,6 +410,7 @@ export type ForumRoomPostCreateInput = {
   title?: string | null
   content: string
   pictureId?: number | null
+  filmId?: number | null
   isActive?: boolean
 }
 
@@ -410,6 +427,7 @@ export type ForumRoomPostUncheckedCreateInput = {
   title?: string | null
   content: string
   pictureId?: number | null
+  filmId?: number | null
   isActive?: boolean
 }
 
@@ -425,6 +443,7 @@ export type ForumRoomPostUpdateInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   pictureId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  filmId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
@@ -441,6 +460,7 @@ export type ForumRoomPostUncheckedUpdateInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   pictureId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  filmId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
@@ -457,6 +477,7 @@ export type ForumRoomPostCreateManyInput = {
   title?: string | null
   content: string
   pictureId?: number | null
+  filmId?: number | null
   isActive?: boolean
 }
 
@@ -472,6 +493,7 @@ export type ForumRoomPostUpdateManyMutationInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   pictureId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  filmId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
@@ -488,6 +510,7 @@ export type ForumRoomPostUncheckedUpdateManyInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   pictureId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  filmId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
@@ -510,6 +533,7 @@ export type ForumRoomPostCountOrderByAggregateInput = {
   title?: Prisma.SortOrder
   content?: Prisma.SortOrder
   pictureId?: Prisma.SortOrder
+  filmId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
 }
 
@@ -521,6 +545,7 @@ export type ForumRoomPostAvgOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   botId?: Prisma.SortOrder
   pictureId?: Prisma.SortOrder
+  filmId?: Prisma.SortOrder
 }
 
 export type ForumRoomPostMaxOrderByAggregateInput = {
@@ -536,6 +561,7 @@ export type ForumRoomPostMaxOrderByAggregateInput = {
   title?: Prisma.SortOrder
   content?: Prisma.SortOrder
   pictureId?: Prisma.SortOrder
+  filmId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
 }
 
@@ -552,6 +578,7 @@ export type ForumRoomPostMinOrderByAggregateInput = {
   title?: Prisma.SortOrder
   content?: Prisma.SortOrder
   pictureId?: Prisma.SortOrder
+  filmId?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
 }
 
@@ -563,6 +590,7 @@ export type ForumRoomPostSumOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   botId?: Prisma.SortOrder
   pictureId?: Prisma.SortOrder
+  filmId?: Prisma.SortOrder
 }
 
 
@@ -580,6 +608,7 @@ export type ForumRoomPostSelect<ExtArgs extends runtime.Types.Extensions.Interna
   title?: boolean
   content?: boolean
   pictureId?: boolean
+  filmId?: boolean
   isActive?: boolean
 }, ExtArgs["result"]["forumRoomPost"]>
 
@@ -598,10 +627,11 @@ export type ForumRoomPostSelectScalar = {
   title?: boolean
   content?: boolean
   pictureId?: boolean
+  filmId?: boolean
   isActive?: boolean
 }
 
-export type ForumRoomPostOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "roomId" | "threadId" | "parentId" | "userId" | "botId" | "authorName" | "title" | "content" | "pictureId" | "isActive", ExtArgs["result"]["forumRoomPost"]>
+export type ForumRoomPostOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "roomId" | "threadId" | "parentId" | "userId" | "botId" | "authorName" | "title" | "content" | "pictureId" | "filmId" | "isActive", ExtArgs["result"]["forumRoomPost"]>
 
 export type $ForumRoomPostPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ForumRoomPost"
@@ -625,6 +655,10 @@ export type $ForumRoomPostPayload<ExtArgs extends runtime.Types.Extensions.Inter
     title: string | null
     content: string
     pictureId: number | null
+    /**
+     * The film it shows (FifteenSecondsFilm).
+     */
+    filmId: number | null
     isActive: boolean
   }, ExtArgs["result"]["forumRoomPost"]>
   composites: {}
@@ -1007,6 +1041,7 @@ export interface ForumRoomPostFieldRefs {
   readonly title: Prisma.FieldRef<"ForumRoomPost", 'String'>
   readonly content: Prisma.FieldRef<"ForumRoomPost", 'String'>
   readonly pictureId: Prisma.FieldRef<"ForumRoomPost", 'Int'>
+  readonly filmId: Prisma.FieldRef<"ForumRoomPost", 'Int'>
   readonly isActive: Prisma.FieldRef<"ForumRoomPost", 'Boolean'>
 }
     

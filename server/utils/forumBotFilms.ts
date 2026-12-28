@@ -8,11 +8,12 @@ import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
 import { chooseFilmModels } from './forumBotArt'
 import { startFilm } from './fifteenSecondsRunner'
-import { findForumRoom, roomPosts } from './forumRooms'
+import { findForumRoom, roomPosts, type ForumRoomInfo } from './forumRooms'
 import {
   FIFTEEN_SECONDS_BOARD,
   FILM_HOUSE_LOOK,
   FILM_IDEAS_SHOWN,
+  filmBoardOf,
   filmShotCount,
   pickFilmIdeas,
   type FilmIdea,
@@ -21,19 +22,29 @@ import { storedForumBotLoras, type ForumBotFilm } from '~/utils/forumBots'
 
 type BotRow = Prisma.ForumBotGetPayload<Record<string, never>>
 
-/** Posts of the last week a director may film, the best offer first. */
-export async function openFilmIdeas(now: Date): Promise<FilmIdea[]> {
-  const room = await findForumRoom(FIFTEEN_SECONDS_BOARD)
-  if (!room) return []
+/** Posts of the last week a director may film, the best offer first: from the
+ * public forum, or from one private film board. */
+export async function openFilmIdeas(
+  now: Date,
+  board: ForumRoomInfo | null = null,
+): Promise<FilmIdea[]> {
+  const room = board ?? (await findForumRoom(FIFTEEN_SECONDS_BOARD))
+  if (!room?.isFilms) return []
   const posts = await roomPosts(room, now)
   const ids = posts.map((post) => post.id)
   const films = await prisma.fifteenSecondsFilm.findMany({
-    where: { OR: [{ ideaChatId: { in: ids } }, { chatId: { in: ids } }] },
+    // A private board counts its posts on its own, so the same id means
+    // another post there.
+    where: {
+      roomId: room.isPrivate ? room.id : null,
+      OR: [{ ideaChatId: { in: ids } }, { chatId: { in: ids } }],
+    },
     select: { ideaChatId: true, chatId: true },
   })
   return pickFilmIdeas(
     posts,
     new Set(films.flatMap((film) => [film.ideaChatId ?? 0, film.chatId ?? 0])),
+    filmBoardOf(room),
   ).slice(0, FILM_IDEAS_SHOWN)
 }
 
@@ -62,18 +73,23 @@ export async function startDirectorFilm(input: {
   ownerIsAdmin: boolean
   ideas: readonly FilmIdea[]
   botRunId: number | null
+  /** The private film board it films in; left out for the public forum. */
+  room?: ForumRoomInfo | null
 }): Promise<{ id: number }> {
   const { bot } = input
+  const room = input.room?.isPrivate ? input.room : null
   const film = (await forumBotFilmLooks([bot.id])).get(bot.id)
   const models = await chooseFilmModels({
     bot,
     ownerIsAdmin: input.ownerIsAdmin,
     videoLoras: film?.videoLoras ?? [],
+    mature: room?.isMature ?? false,
   })
   return startFilm({
     userId: bot.userId,
     ideas: input.ideas,
     botRunId: input.botRunId,
+    room: room?.id ? { ...room, id: room.id } : null,
     director: {
       id: bot.id,
       name: bot.name,

@@ -17,6 +17,7 @@ import {
   normalizeArtRequestKey,
 } from './artRequestKey'
 import { checkArtPromptContract } from './artPromptContract'
+import { sealArtJobPayload } from './sealedJob'
 import {
   AUDIO_ENGINES,
   DEFAULT_ENQUEUE_PRIORITY,
@@ -65,6 +66,13 @@ export async function enqueueArtForUser(
   body: OwnedArtRequest,
   /** Extra payload fields the caller reads back from the finished job. */
   tags: Record<string, unknown> = {},
+  options: {
+    /** A private forum's job: the row shows a stand-in to everyone who lists
+     * the queue (sealedJob.ts). */
+    sealed?: boolean
+    /** Why the finished prompt, LoRA words included, may not be drawn. */
+    refuses?: (prompt: string) => string | null
+  } = {},
 ): Promise<{ jobId: number; reused: boolean }> {
   const engine = normalizeEnqueueEngine(body.engine)
   if (!body.promptString?.trim()) {
@@ -112,6 +120,8 @@ export async function enqueueArtForUser(
   const promptString = String(
     resolved.basePromptString || resolved.promptString || body.promptString,
   ).trim()
+  const refusal = options.refuses?.(promptString)
+  if (refusal) throw createError({ statusCode: 400, message: refusal })
   const { jobEngine, payload } = buildJobPayload(engine, {
     body: resolved,
     promptString,
@@ -147,14 +157,17 @@ export async function enqueueArtForUser(
     payload.resources = resources
   }
 
+  const stored = {
+    ...payload,
+    ...tags,
+    ...(attemptFingerprint ? { attemptFingerprint, requestKey } : {}),
+  }
   const job = await prisma.artJob.create({
     data: {
       engine: jobEngine,
-      payload: JSON.stringify({
-        ...payload,
-        ...tags,
-        ...(attemptFingerprint ? { attemptFingerprint, requestKey } : {}),
-      }),
+      payload: options.sealed
+        ? sealArtJobPayload(stored)
+        : JSON.stringify(stored),
       attemptFingerprint,
       priority: Number.isInteger(resolved.priority)
         ? Number(resolved.priority)

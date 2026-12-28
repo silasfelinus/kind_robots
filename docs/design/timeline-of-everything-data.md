@@ -21,6 +21,9 @@ All 64 events were checked this way on 2026-12-27: 22 agreed, 42 were corrected
 and 24 carry a dispute line. Sections below that mention other sources or pending
 editorial review describe earlier versions.
 
+The invented events of Totally Fake News are outside this rule and outside the
+dataset. See "Totally Fake News" in `timeline-of-everything.md`.
+
 ## Countries and borders (2026-12-28)
 
 `fixtures/countries-v1.json` holds 206 records and `fixtures/borders-v1.json`

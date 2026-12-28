@@ -15,6 +15,7 @@ export type AtlasLayerId =
   | 'society'
   | 'idea'
   | 'birth'
+  | 'fake'
 
 export type AtlasLayer = { id: AtlasLayerId; name: string; icon: string }
 
@@ -46,7 +47,8 @@ export type AtlasEvent = {
   scene?: boolean
   at?: LonLat
   route?: LonLat[]
-  source: { name: string; url: string }
+  source?: { name: string; url: string }
+  fake?: true
   record?: AtlasRecord
   dispute?: string
   reviewLabel?: string

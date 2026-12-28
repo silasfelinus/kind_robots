@@ -1,10 +1,15 @@
 <template>
-  <article class="atlas-card" :class="{ 'is-scene': event.scene }">
+  <article
+    class="atlas-card"
+    :class="{ 'is-scene': event.scene, 'is-fake': event.fake }"
+  >
     <figure v-if="event.image && !event.scene" class="atlas-card-art">
       <atlas-picture :key="event.id" :src="event.image" :alt="event.alt" />
-      <figcaption>Kind Robots illustration</figcaption>
+      <atlas-stamp v-if="event.fake" class="atlas-card-stamp" />
+      <figcaption v-else>Kind Robots illustration</figcaption>
     </figure>
     <div class="atlas-card-body">
+      <p v-if="event.fake" class="atlas-card-masthead">Totally Fake News</p>
       <p class="atlas-card-when">{{ event.when }}</p>
       <h2>{{ event.title }}</h2>
       <p class="atlas-card-text">{{ event.text }}</p>
@@ -23,8 +28,12 @@
         <span v-if="event.locationHint">{{ event.locationHint }}</span>
       </p>
       <div class="atlas-card-actions">
+        <span v-if="event.fake" class="atlas-card-nosource">
+          No source. We made it up.
+        </span>
         <a
-          :href="event.moreInfo ?? event.source.url"
+          v-else
+          :href="event.moreInfo ?? event.source?.url"
           target="_blank"
           rel="noopener"
           :aria-label="`Read more: ${event.title}`"
@@ -146,7 +155,7 @@ h2 {
   font-size: 0.8125rem;
   font-weight: 600;
 }
-.atlas-card-actions > :hover {
+.atlas-card-actions > :not(span):hover {
   background: rgb(42 28 20 / 0.17);
 }
 .atlas-card-actions > :focus-visible {
@@ -159,6 +168,38 @@ h2 {
 .atlas-card-actions button[aria-pressed='true'] {
   background: #8d3a1d;
   color: #f4e9cf;
+}
+
+.is-fake {
+  background: #fff7d1;
+  color: #2a0d1a;
+}
+.is-fake .atlas-card-when {
+  color: #a30f4e;
+}
+.is-fake h2 {
+  font-weight: 800;
+}
+.atlas-card-masthead {
+  padding: 0.1rem 0.5rem 0.2rem;
+  background: #c2155f;
+  color: #fff7d1;
+  font-family: Besley, Georgia, serif;
+  font-size: 0.9375rem;
+  font-weight: 800;
+  text-align: center;
+  text-transform: uppercase;
+}
+.atlas-card-stamp {
+  position: absolute;
+  bottom: 0.9rem;
+  left: 0.8rem;
+  font-size: 1.25rem;
+}
+.atlas-card-actions .atlas-card-nosource {
+  padding-left: 0;
+  background: none;
+  font-style: italic;
 }
 
 @container atlas (max-width: 1023px) {
@@ -181,6 +222,14 @@ h2 {
   }
   .atlas-card-actions > * {
     padding: 0 0.45rem;
+  }
+  .atlas-card-masthead {
+    font-size: 0.75rem;
+  }
+  .atlas-card-stamp {
+    bottom: 0.6rem;
+    left: 0.4rem;
+    font-size: 0.75rem;
   }
   .atlas-source-image .is-label {
     display: none;

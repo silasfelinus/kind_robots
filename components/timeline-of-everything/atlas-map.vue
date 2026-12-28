@@ -32,9 +32,9 @@
       :key="pin.event.id"
       type="button"
       class="atlas-pin"
-      :class="{ 'is-selected': pin.selected }"
+      :class="{ 'is-selected': pin.selected, 'is-fake': pin.event.fake }"
       :style="{ left: `${pin.x}px`, top: `${pin.y}px` }"
-      :aria-label="`${pin.event.title}, ${pin.event.when}`"
+      :aria-label="`${atlasEventName(pin.event)}, ${pin.event.when}`"
       :aria-current="pin.selected ? 'true' : undefined"
       @click="emit('select', pin.event.id)"
     >
@@ -46,6 +46,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { AtlasEvent } from '~/utils/timelineOfEverything/events'
+import { atlasEventName } from '~/utils/timelineOfEverything/fakeNews'
 import {
   createAtlasRenderer,
   type AtlasRenderer,
@@ -318,6 +319,12 @@ onBeforeUnmount(() => {
   box-shadow:
     0 0 0 3px #ffe9b0,
     0 0 0 5px rgb(32 19 12 / 0.7);
+}
+.atlas-pin.is-fake .atlas-pin-mark {
+  rotate: 45deg;
+  border-color: #fff7d1;
+  border-radius: 0.15rem;
+  background: #e01a72;
 }
 .atlas-pin:focus-visible {
   outline: 3px solid #ffe9b0;

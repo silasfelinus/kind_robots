@@ -8,7 +8,6 @@ import {
 } from '~/stores/helpers/safeStorage'
 import {
   ATLAS_EVENTS,
-  ATLAS_LAYERS,
   type AtlasLayerId,
 } from '~/utils/timelineOfEverything/events'
 import {
@@ -16,6 +15,7 @@ import {
   neighboringAtlasEvent,
   nearestAtlasEvent,
 } from '~/utils/timelineOfEverything/eventAdapter'
+import { layerFor, withFakeEvents } from '~/utils/timelineOfEverything/fakeNews'
 import { mapFor } from '~/utils/timelineOfEverything/maps'
 import type { AtlasProjection } from '~/utils/timelineOfEverything/projection'
 import {
@@ -32,6 +32,7 @@ import {
 const SAVED_KEY = 'timeline-of-everything:saved'
 const VIEW_KEY = 'timeline-of-everything:view'
 const DWELL_MS = 7000
+const EVENTS_WITH_FAKES = withFakeEvents(ATLAS_EVENTS)
 
 export type AtlasFocus =
   | 'story'
@@ -49,6 +50,7 @@ type SavedView = {
   southUp: boolean
   focus: AtlasFocus
   zoom: number
+  fakeNews: boolean
 }
 
 export const useTimelineOfEverythingStore = defineStore(
@@ -68,15 +70,20 @@ export const useTimelineOfEverythingStore = defineStore(
       southUp: false,
       focus: 'story',
       zoom: 1,
+      fakeNews: false,
     })
     let timer: ReturnType<typeof setTimeout> | null = null
     let ready = false
 
+    const catalog = computed(() =>
+      view.value.fakeNews ? EVENTS_WITH_FAKES : ATLAS_EVENTS,
+    )
     const events = computed(() =>
-      ATLAS_EVENTS.filter((event) => !hidden.value.includes(event.layer)),
+      catalog.value.filter((event) => !hidden.value.includes(event.layer)),
     )
     const selected = computed(
-      () => ATLAS_EVENTS.find((event) => event.id === selectedId.value) ?? null,
+      () =>
+        catalog.value.find((event) => event.id === selectedId.value) ?? null,
     )
     const chapter = computed(() => chapterAt(moment.value))
     const map = computed(() =>
@@ -101,12 +108,12 @@ export const useTimelineOfEverythingStore = defineStore(
       ),
     )
     const savedEvents = computed(() =>
-      ATLAS_EVENTS.filter((event) => saved.value.includes(event.id)),
+      catalog.value.filter((event) => saved.value.includes(event.id)),
     )
     const found = computed(() => {
       const words = query.value.trim().toLowerCase()
-      if (!words) return ATLAS_EVENTS
-      return ATLAS_EVENTS.filter((event) =>
+      if (!words) return catalog.value
+      return catalog.value.filter((event) =>
         [
           event.title,
           event.place,
@@ -116,7 +123,7 @@ export const useTimelineOfEverythingStore = defineStore(
           ...(event.record?.regions ?? []),
           ...(event.record?.categories ?? []),
           chapterAt(event.moment).name,
-          ATLAS_LAYERS.find((layer) => layer.id === event.layer)?.name ?? '',
+          layerFor(event.layer)?.name ?? '',
         ]
           .join(' ')
           .toLowerCase()
@@ -154,6 +161,7 @@ export const useTimelineOfEverythingStore = defineStore(
       )
         view.value.focus = 'story'
       view.value.southUp = view.value.southUp === true
+      view.value.fakeNews = view.value.fakeNews === true
       view.value.zoom = Number.isFinite(view.value.zoom)
         ? Math.min(4, Math.max(1, view.value.zoom))
         : 1
@@ -161,7 +169,7 @@ export const useTimelineOfEverythingStore = defineStore(
     }
 
     function select(id: string) {
-      const event = ATLAS_EVENTS.find((entry) => entry.id === id)
+      const event = catalog.value.find((entry) => entry.id === id)
       if (!event) return
       const shown = events.value.includes(event)
         ? events.value
@@ -269,6 +277,11 @@ export const useTimelineOfEverythingStore = defineStore(
         : [...hidden.value, id]
     }
 
+    function toggleFakeNews() {
+      if (selected.value?.fake) selectedId.value = null
+      setView({ fakeNews: !view.value.fakeNews })
+    }
+
     function setView(change: Partial<SavedView>) {
       view.value = { ...view.value, ...change }
       view.value.zoom = Number.isFinite(view.value.zoom)
@@ -317,6 +330,7 @@ export const useTimelineOfEverythingStore = defineStore(
       stop,
       toggleSaved,
       toggleLayer,
+      toggleFakeNews,
       setView,
       togglePanel,
     }

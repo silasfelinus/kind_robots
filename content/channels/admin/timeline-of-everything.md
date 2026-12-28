@@ -23,6 +23,9 @@ tutorial:
     the globe, put south at the top, or keep one part of the world in the
     middle. The line under the date says how the map was made. Before 540
     million years ago there is no map, so you see an illustration instead.
+    Layers chooses what to show. At the bottom of it is Totally Fake News, a
+    switch for events that never happened. Everything it adds is pink and says
+    that it is fake.
 ---
 
 Explore the Timeline of Everything atlas prototype.

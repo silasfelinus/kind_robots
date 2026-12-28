@@ -72,22 +72,7 @@
       </template>
 
       <template v-if="panel === 'search' || panel === 'saved'">
-        <ul v-if="list.length" class="atlas-cards">
-          <li v-for="event in list" :key="event.id">
-            <button type="button" @click="open(event.id)">
-              <span class="atlas-thumb">
-                <atlas-picture v-if="event.image" :src="event.image" alt="" />
-                <Icon
-                  v-else
-                  :name="layerIcon(event.layer)"
-                  class="m-auto size-8"
-                />
-              </span>
-              <strong>{{ event.title }}</strong>
-              <small>{{ event.when }}</small>
-            </button>
-          </li>
-        </ul>
+        <atlas-event-list v-if="list.length" :events="list" @open="open" />
         <p v-else-if="panel === 'saved'">
           Nothing saved yet. Press Save on an event and it waits for you here.
         </p>
@@ -96,18 +81,39 @@
         </p>
       </template>
 
-      <ul v-else-if="panel === 'layers'" class="atlas-layers">
-        <li v-for="layer in ATLAS_LAYERS" :key="layer.id">
-          <button
-            type="button"
-            :aria-pressed="!store.hidden.includes(layer.id)"
-            @click="store.toggleLayer(layer.id)"
-          >
-            <Icon :name="layer.icon" class="size-6" />
-            {{ layer.name }}
-          </button>
-        </li>
-      </ul>
+      <template v-else-if="panel === 'layers'">
+        <ul class="atlas-layers">
+          <li v-for="layer in ATLAS_LAYERS" :key="layer.id">
+            <button
+              type="button"
+              :aria-pressed="!store.hidden.includes(layer.id)"
+              @click="store.toggleLayer(layer.id)"
+            >
+              <Icon :name="layer.icon" class="size-6" />
+              {{ layer.name }}
+            </button>
+          </li>
+        </ul>
+        <button
+          type="button"
+          role="switch"
+          class="atlas-fake-switch"
+          :aria-checked="store.view.fakeNews"
+          @click="store.toggleFakeNews()"
+        >
+          <Icon :name="FAKE_LAYER.icon" class="size-8 shrink-0" />
+          <span class="atlas-fake-words">
+            <strong>{{ FAKE_LAYER.name }}</strong>
+            <small>{{ FAKE_EVENTS.length }} things that never happened</small>
+          </span>
+          <i aria-hidden="true" />
+        </button>
+        <atlas-event-list
+          v-if="store.view.fakeNews"
+          :events="FAKE_EVENTS"
+          @open="open"
+        />
+      </template>
 
       <template v-else>
         <h3>Shape</h3>
@@ -185,10 +191,8 @@ import {
   type AtlasFocus,
   type AtlasPanel,
 } from '~/stores/timelineOfEverythingStore'
-import {
-  ATLAS_LAYERS,
-  type AtlasLayerId,
-} from '~/utils/timelineOfEverything/events'
+import { ATLAS_LAYERS } from '~/utils/timelineOfEverything/events'
+import { FAKE_EVENTS, FAKE_LAYER } from '~/utils/timelineOfEverything/fakeNews'
 import { mapCaption } from '~/utils/timelineOfEverything/maps'
 import type { AtlasProjection } from '~/utils/timelineOfEverything/projection'
 import { CHAPTERS, parseAtlasMoment } from '~/utils/timelineOfEverything/time'
@@ -227,9 +231,6 @@ const dateError = ref('')
 const list = computed(() =>
   props.panel === 'saved' ? store.savedEvents : store.found,
 )
-
-const layerIcon = (id: AtlasLayerId) =>
-  ATLAS_LAYERS.find((layer) => layer.id === id)?.icon ?? ''
 
 function jumpDate() {
   const moment = parseAtlasMoment(dateInput.value)
@@ -322,31 +323,11 @@ input::placeholder {
   margin-top: 0.4rem;
   opacity: 0.75;
 }
-.atlas-cards,
 .atlas-layers,
 .atlas-choices {
   display: grid;
   gap: 0.6rem;
   grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
-}
-.atlas-cards button {
-  display: grid;
-  width: 100%;
-  gap: 0.15rem;
-  text-align: left;
-}
-.atlas-thumb {
-  display: block;
-  overflow: hidden;
-  aspect-ratio: 3 / 2;
-  margin-bottom: 0.2rem;
-  border-radius: 0.7rem;
-  background: #d8c79c;
-  color: #2a1c14;
-}
-.atlas-cards strong {
-  font-size: 0.875rem;
-  line-height: 1.25;
 }
 small {
   font-size: 0.75rem;
@@ -378,6 +359,53 @@ small {
 }
 .atlas-layers [aria-pressed='false'] {
   opacity: 0.65;
+}
+.atlas-fake-switch {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.9rem 0;
+  padding: 0.7rem 0.9rem;
+  border: 2px dashed #c2155f;
+  border-radius: 0.8rem;
+  background: #fff7d1;
+  color: #2a0d1a;
+  text-align: left;
+}
+.atlas-fake-words {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.atlas-fake-switch strong {
+  font-family: Besley, Georgia, serif;
+  font-size: 1.0625rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.atlas-fake-switch i {
+  width: 2.9rem;
+  height: 1.7rem;
+  flex-shrink: 0;
+  padding: 0.2rem;
+  border-radius: 999px;
+  background: #6d5a60;
+}
+.atlas-fake-switch i::before {
+  display: block;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  background: #fff;
+  content: '';
+  transition: translate 180ms ease-out;
+}
+.atlas-fake-switch[aria-checked='true'] i {
+  background: #c2155f;
+}
+.atlas-fake-switch[aria-checked='true'] i::before {
+  translate: 1.2rem 0;
 }
 .atlas-choices {
   grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));

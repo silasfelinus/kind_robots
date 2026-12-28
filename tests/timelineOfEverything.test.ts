@@ -170,8 +170,8 @@ test('every prototype event is sourced, dated in order and placed honestly', () 
 
 test('every atlas event is a record checked against Wikipedia', () => {
   assert.ok(ATLAS_EVENTS.every((event) => event.record))
-  assert.equal(ATLAS_EVENTS.length, 1629)
-  assert.equal(new Set(ATLAS_EVENTS.map((event) => event.id)).size, 1629)
+  assert.equal(ATLAS_EVENTS.length, 1952)
+  assert.equal(new Set(ATLAS_EVENTS.map((event) => event.id)).size, 1952)
   assert.equal(ATLAS_EVENTS[0]?.id, 'toe-big-bang')
   assert.ok(ATLAS_EVENTS.every((event) => event.reviewLabel))
   assert.ok(
@@ -278,6 +278,22 @@ test('discoveries sit on the ideas layer, with a source and any rival claim', ()
   const lander = discoveries.find((event) => event.id === 'toe-luna-9')!
   assert.equal(lander.record?.place.body, 'moon')
   assert.equal(lander.at, undefined)
+})
+
+test('cultural events have a layer of their own, with a source and any open question', () => {
+  const culture = ATLAS_EVENTS.filter((event) => event.layer === 'culture')
+  assert.equal(culture.length, 324)
+  for (const event of culture) {
+    const { time, sources, categories } = event.record!
+    assert.equal(categories[0], 'culture', event.id)
+    assert.ok(event.text.length <= 170, event.id)
+    assert.ok(sources[0]!.revision, event.id)
+    if (time.confidence === 'debated') assert.ok(event.dispute, event.id)
+  }
+  for (const id of ['chauvet-cave', 'dome-of-the-rock', 'potala-palace'])
+    assert.ok(culture.find((event) => event.id === `toe-${id}`)?.dispute, id)
+  const jikji = ATLAS_EVENTS.find((event) => event.id === 'toe-jikji')
+  assert.equal(jikji?.layer, 'idea')
 })
 
 test('wars and disasters keep their own layers, a level tone and any open question', () => {

@@ -147,8 +147,30 @@ years ago to Chang'e 6 in 2024. The atlas now has 1,629 checked events.
 - Details that came from a second article name it in `sources`.
 - Europe has 121 of the 275 and North America 54. Oceania, the Americas before 1500
   and Africa outside Egypt are thin.
-- Scientific and cultural events and pictures, the rest of Conductor t-007, are not
-  in here.
+- Cultural events have their own file, described below.
+
+## Cultural events (2026-12-28)
+
+`fixtures/culture-v1.json` holds 323 events in art, architecture, writing, music,
+religion, theatre, dance, film, television, games and sport, from the carved
+figures of about 42,000 years ago to Squid Game in 2021. The atlas now has 1,952
+checked events.
+
+- The first category is `culture` and the second is the field, such as `music` or
+  `religion`. They have a Culture layer of their own. A record whose first category
+  is something else stays on its old layer, so the Jikji is still under Ideas.
+- A book, song or film is dated to its publication or first showing, a building to
+  its building years, and a tradition to the period in which it took shape.
+- A sacred text or founder is dated the way the article dates it. What believers
+  hold is given as what they hold, in the caption or the dispute line. No record
+  decides whether it is true.
+- 30 records carry a dispute line, for dates, authors or live matters such as the
+  status of Tibet and of the hill under the Dome of the Rock.
+- When a work belongs to a whole country or language, `place.meaning` names the
+  town where the pin sits.
+- Europe has 118 of the 323, Asia 89 and North America 67. South America has 18,
+  Oceania 13 and Africa 36.
+- Pictures, the rest of Conductor t-007, are not in here.
 
 Conductor timeline-of-everything/t-003. Source: conductor research/trial-events.json
 and FEASIBILITY.md (33 source-checked records). This is a private atlas and is not

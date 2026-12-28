@@ -666,14 +666,15 @@ onBeforeUnmount(() => {
  */
 .kr-shell {
   width: 100%;
-  height: var(--kr-layout-height, 100vh);
-  min-height: var(--kr-layout-height, 100vh);
+  top: var(--kr-layout-top, 0px);
+  height: min(var(--kr-layout-height, 100vh), 100vh);
+  min-height: min(var(--kr-layout-height, 100vh), 100vh);
 }
 
 @supports (height: 100dvh) {
   .kr-shell {
-    height: var(--kr-layout-height, 100dvh);
-    min-height: var(--kr-layout-height, 100dvh);
+    height: min(var(--kr-layout-height, 100dvh), 100dvh);
+    min-height: min(var(--kr-layout-height, 100dvh), 100dvh);
   }
 }
 

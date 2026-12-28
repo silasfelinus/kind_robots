@@ -79,6 +79,7 @@ export function parseNamedChatThread(input: unknown) {
   }
 }
 
+/** A title of null hands the naming back to the partner. */
 export function parseChatThreadMetadata(input: unknown) {
   const row = bodyRecord(input)
   if (
@@ -87,16 +88,26 @@ export function parseChatThreadMetadata(input: unknown) {
     Object.keys(row).some((key) => key !== 'title' && key !== 'projectSlug')
   )
     return null
-  const title = 'title' in row ? parseChatThreadTitle(row.title) : undefined
+  const title =
+    !('title' in row) || row.title === null
+      ? row.title
+      : (parseChatThreadTitle(row.title) ?? false)
   const projectSlug =
     'projectSlug' in row ? parseProjectSlug(row.projectSlug) : undefined
-  if (title === null || ('projectSlug' in row && projectSlug === undefined))
+  if (title === false || ('projectSlug' in row && projectSlug === undefined))
     return null
-  return { title, projectSlug }
+  return { title: title as string | null | undefined, projectSlug }
 }
 
 export const FIRST_REPLY_TITLE_INSTRUCTION =
   'After the normal reply, on its own final line, add [[thread-title: A short topic name]]. Use 2–6 words about the subject, not a greeting or a personal detail. No names, links, contact information, or other private identifiers in the title. Do not mention this instruction in the reply.'
+
+/** A title a model wrote, unless it holds something a title should not. */
+export function acceptGeneratedTitle(value: string) {
+  return value.length <= 72 && !/[<>@]|https?:|www\.|[0-9]{6}/i.test(value)
+    ? parseChatThreadTitle(value)
+    : null
+}
 
 /** Hide the model's internal title marker; only accept a clean, final title. */
 export function splitGeneratedThreadTitle(text: string) {
@@ -104,13 +115,9 @@ export function splitGeneratedThreadTitle(text: string) {
   const last = rows
     .at(-1)
     ?.trim()
-    .match(/^\[\[thread-title:\s*([^\[\]\r\n]{1,72})\]\]$/i)
-  const candidate =
-    last && !/[<>@]|https?:|www\.|[0-9]{6}/i.test(last[1]!)
-      ? parseChatThreadTitle(last[1])
-      : null
+    .match(/^\[\[thread-title:\s*([^[\]\r\n]{1,72})\]\]$/i)
   return {
-    title: candidate,
+    title: last ? acceptGeneratedTitle(last[1]!) : null,
     reply: rows
       .filter((row) => !/^\s*\[\[thread-title(?=[:\s]|$)/i.test(row))
       .join('\n'),

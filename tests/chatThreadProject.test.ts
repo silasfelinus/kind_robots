@@ -76,7 +76,6 @@ test('moving a conversation changes only optional project metadata', () => {
     {},
     { projectSlug: 5 },
     { projectSlug: 'https://kindrobots.org/kind-band' },
-    { title: null },
     { projectSlug: 'kind-band', partnerKey: 'bot:5' },
     { projectSlug: 'kind-band', userId: 9 },
   ])

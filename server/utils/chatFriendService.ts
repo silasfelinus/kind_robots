@@ -1,4 +1,3 @@
-import { defaultThreadTitle } from '@/utils/chatPartnerThreadHistory'
 // server/utils/chatFriendService.ts
 //
 // Chat Friend texting (chat-friend phase 1). Texts are answered by local
@@ -84,6 +83,8 @@ import {
 } from '@/utils/chatFriendPartners'
 import { pickedResponder, pictureResponder } from '@/utils/chatResponder'
 import { chatReplyTokens } from '@/utils/chatReplyControls'
+import { moodReaction, reactionNote } from '@/utils/chatReactions'
+import { CHAT_TITLE_LINE_TOKENS } from '@/utils/chatThreadTitle'
 import { pictureInstruction } from '@/utils/chatPicture'
 import { recentChatPicture } from './chatPictures'
 import {
@@ -646,12 +647,15 @@ export async function syncThreadReplies(threadId: number) {
         continue
       }
       await prisma.$transaction(async (tx) => {
+        const onCall = message.kind === CALL_KIND
         const claimed = await tx.chatMessage.updateMany({
           where: { id: message.id, status: { in: ['DELIVERED', 'READ'] } },
-          data: { status: 'DONE' },
+          data: {
+            status: 'DONE',
+            ...(onCall ? {} : { reaction: moodReaction(parts[0]!.expression) }),
+          },
         })
         if (claimed.count !== 1) return
-        const onCall = message.kind === CALL_KIND
         await tx.chatMessage.updateMany({
           where: {
             threadId,
@@ -664,19 +668,11 @@ export async function syncThreadReplies(threadId: number) {
           data: { status: 'DONE' },
         })
         const now = new Date()
-        if (!onCall && shape?.origin === 'DIRECT') {
-          const earlier = await tx.chatMessage.findFirst({
-            where: { threadId, sender: 'PARTNER', replyToId: { not: null } },
-            select: { id: true },
+        if (!onCall && shape?.origin === 'DIRECT' && generatedTitle.title)
+          await tx.chatThread.updateMany({
+            where: { id: threadId, title: null, origin: 'DIRECT' },
+            data: { title: generatedTitle.title },
           })
-          if (!earlier)
-            await tx.chatThread.updateMany({
-              where: { id: threadId, title: null, origin: 'DIRECT' },
-              data: {
-                title: generatedTitle.title ?? defaultThreadTitle(threadId),
-              },
-            })
-        }
         for (const [index, part] of parts.entries()) {
           await tx.chatMessage.create({
             data: {
@@ -833,6 +829,7 @@ export async function ensureReplyJob(
       status: true,
       speaker: true,
       replyToId: true,
+      reaction: true,
     },
   })
   const shouldName =
@@ -872,6 +869,7 @@ export async function ensureReplyJob(
             prompt.lead,
             memory,
             seeing ? pictureInstruction(viewerName) : '',
+            reactionNote(viewerName, answered),
             prompt.tail,
             shouldName ? FIRST_REPLY_TITLE_INSTRUCTION : '',
           ]
@@ -883,7 +881,8 @@ export async function ensureReplyJob(
       format: 'text',
       maxTokens: replyTokenBudget(
         model,
-        chatReplyTokens(thread.replyTokens, thread.origin),
+        chatReplyTokens(thread.replyTokens, thread.origin) +
+          (shouldName ? CHAT_TITLE_LINE_TOKENS : 0),
       ),
       maxAttempts: 2,
       priority: CHAT_FRIEND_REPLY_PRIORITY,
@@ -983,7 +982,6 @@ export async function threadActivity(
   const activity = partnerActivity(
     status,
     status === 'DELIVERED' ? await artIsBusy() : false,
-    preview !== null,
   )
   const previewText =
     preview && viewer && viewer.origin !== 'CROSSOVER'
@@ -1016,6 +1014,7 @@ export function publicChatMessage(row: {
   error: string | null
   speaker?: string | null
   linkThreadId?: number | null
+  reaction?: string | null
   picture?: { isMature: boolean } | null
 }) {
   return {
@@ -1029,6 +1028,7 @@ export function publicChatMessage(row: {
     error: row.error,
     speaker: row.speaker ?? null,
     linkThreadId: row.linkThreadId ?? null,
+    reaction: row.reaction ?? null,
     picture: row.picture ? { isMature: row.picture.isMature } : null,
   }
 }

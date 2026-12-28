@@ -187,24 +187,23 @@
               @voice="openVoiceSettings"
             >
               <template #thread-heading>
-                <div class="flex min-w-0 flex-1 items-center gap-1">
-                  <button
-                    type="button"
-                    data-testid="serendipity-open-threads"
-                    class="btn btn-ghost min-h-11 shrink-0 px-2"
-                    @click="showCurrentHistory"
-                  >
-                    Threads
-                  </button>
-                  <span
-                    class="hidden min-w-0 truncate text-sm font-semibold sm:inline"
-                    :title="friend.active?.thread.title || 'New conversation'"
-                    >{{
-                      friend.active?.thread.title || 'New conversation'
-                    }}</span
-                  >
-                </div>
                 <button
+                  v-if="!editingTitle"
+                  type="button"
+                  data-testid="serendipity-open-threads"
+                  class="btn btn-ghost min-h-11 shrink-0 px-2"
+                  @click="showCurrentHistory"
+                >
+                  Threads
+                </button>
+                <chat-friend-thread-title
+                  v-model:editing="editingTitle"
+                  class="text-sm font-semibold"
+                  :project-link="user.isAdmin"
+                  @project="manageConversations(friend.active?.thread.id)"
+                />
+                <button
+                  v-if="!editingTitle"
                   class="btn btn-ghost min-h-11 shrink-0 px-2"
                   type="button"
                   title="Start a fresh conversation with this partner"
@@ -212,18 +211,6 @@
                   @click="newSavedConversation"
                 >
                   New thread
-                </button>
-                <button
-                  class="btn btn-ghost min-h-11 shrink-0 px-2"
-                  type="button"
-                  :title="
-                    user.isAdmin
-                      ? 'Rename this thread or link it to a project'
-                      : 'Rename this thread'
-                  "
-                  @click="manageConversations(friend.active?.thread.id)"
-                >
-                  Edit thread
                 </button>
               </template>
               <template #composer-status
@@ -325,11 +312,11 @@
                 v-if="textReceipt"
                 class="mt-1 rounded-full bg-base-100/90 px-2 py-0.5 text-xs"
                 data-testid="serendipity-text-receipt"
-                >{{ textReceipt === 'Seen' ? '✓ ' : '' }}{{ textReceipt }}</span
+                >{{ textReceipt }}</span
               >
             </div>
             <div
-              v-if="chat.phase === 'typing' && !chat.reply"
+              v-if="textWriting && !chat.reply"
               class="mr-auto max-w-[95%] rounded-xl bg-base-100/95 px-3 py-2"
               data-testid="serendipity-streaming-reply"
             >
@@ -2009,6 +1996,7 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
 import { CHAT_FRIEND_MAX_TEXT } from '@/utils/chatFriend'
+import { CHAT_SEEN_REACTION } from '@/utils/chatReactions'
 import { useConductorStore } from '@/stores/conductorStore'
 import { useChatFriendDockStore } from '@/stores/chatFriendDockStore'
 import { useChatFriendWakeStore } from '@/stores/chatFriendWakeStore'
@@ -2086,6 +2074,7 @@ const startingFirstThread = ref(false)
 const currentPortalThread = () => friend.active
 const firstThreadDraft = ref<{ id: number; text: string } | null>(null)
 const openingFromCenter = ref(false)
+const editingTitle = ref(false)
 const partnerMemory = useChatFriendMemoryStore()
 const projectProposal = useSerendipityProjectProposalStore()
 const artStatus = useSerendipityArtStatusStore()
@@ -2537,16 +2526,19 @@ function openVideoDraft(text: string) {
 const textReceipt = computed(() => {
   if (chat.phase === 'sending') return 'Sending…'
   if (chat.phase === 'delivered') return 'Delivered'
-  if (['seen', 'typing', 'replied'].includes(chat.phase)) return 'Seen'
-  return ''
+  return textSeen.value ? CHAT_SEEN_REACTION : ''
 })
+const textWriting = computed(
+  () => chat.phase === 'seen' || chat.phase === 'typing',
+)
+const textSeen = computed(() => textWriting.value || chat.phase === 'replied')
 const chatWaitText = computed(() =>
   chat.phase === 'delivered'
     ? chatWaitLine(chat.waitingOn, companionName.value, chat.waitedMs)
     : '',
 )
 const textStatus = computed(() => {
-  if (chat.phase === 'typing') return companionName.value + ' is typing.'
+  if (textWriting.value) return companionName.value + ' is typing.'
   if (chat.phase === 'replied')
     return 'Reply from ' + companionName.value + ' received.'
   return textReceipt.value

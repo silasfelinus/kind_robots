@@ -16992,6 +16992,7 @@ export const ChatThreadScalarFieldEnum = {
   driftPending: 'driftPending',
   openerJobId: 'openerJobId',
   title: 'title',
+  titleJobId: 'titleJobId',
   projectId: 'projectId',
   responder: 'responder',
   replyTokens: 'replyTokens'
@@ -17015,7 +17016,9 @@ export const ChatMessageScalarFieldEnum = {
   error: 'error',
   clientId: 'clientId',
   speaker: 'speaker',
-  linkThreadId: 'linkThreadId'
+  linkThreadId: 'linkThreadId',
+  reaction: 'reaction',
+  sourceMessageId: 'sourceMessageId'
 } as const
 
 export type ChatMessageScalarFieldEnum = (typeof ChatMessageScalarFieldEnum)[keyof typeof ChatMessageScalarFieldEnum]
@@ -21213,7 +21216,8 @@ export const ChatMessageOrderByRelevanceFieldEnum = {
   status: 'status',
   error: 'error',
   clientId: 'clientId',
-  speaker: 'speaker'
+  speaker: 'speaker',
+  reaction: 'reaction'
 } as const
 
 export type ChatMessageOrderByRelevanceFieldEnum = (typeof ChatMessageOrderByRelevanceFieldEnum)[keyof typeof ChatMessageOrderByRelevanceFieldEnum]

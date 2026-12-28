@@ -623,9 +623,8 @@ assert.equal(publicTextJob(streamingJob).result, null)
 assert.equal(belongsToCompanionThread(streamingJob, 21, 3), true)
 assert.equal(belongsToCompanionThread(streamingJob, 21, 4), false)
 assert.equal(belongsToCompanionThread(streamingJob, 2, 3), false)
-assert.equal(partnerActivity('READ', false), 'seen')
-assert.equal(partnerActivity('READ', false, true), 'typing')
-assert.equal(partnerActivity('DELIVERED', false, true), 'delivered')
+assert.equal(partnerActivity('READ', false), 'typing')
+assert.equal(partnerActivity('DELIVERED', false), 'delivered')
 
 // Ollama adapter reuses the shared payload/parse dialect.
 const ollamaRequest = buildOllamaTextJobRequest({

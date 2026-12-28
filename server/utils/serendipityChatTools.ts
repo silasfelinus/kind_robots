@@ -7,7 +7,6 @@ import {
   chatToolReadReceipt,
 } from '@/utils/serendipityChatTools'
 import { companionOfSlug } from '@/utils/voiceNote'
-import { defaultThreadTitle } from '@/utils/chatPartnerThreadHistory'
 import { CHAT_CALL_TURN_KIND } from '@/utils/chatFriendCall'
 
 type Caller = { user: { id: number }; isAdmin: boolean }
@@ -139,11 +138,6 @@ export async function answerCompanionToolQuestion(
         ...(callId === undefined ? { unreadCount: { increment: 1 } } : {}),
       },
     })
-    if (callId === undefined && owned.origin === 'DIRECT')
-      await tx.chatThread.updateMany({
-        where: { id: threadId, title: null, origin: 'DIRECT' },
-        data: { title: defaultThreadTitle(threadId) },
-      })
   })
   return true
 }

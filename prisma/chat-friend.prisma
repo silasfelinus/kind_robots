@@ -12,7 +12,8 @@
 /// the subject a reply flagged), and openerJobId is the TextJob writing the
 /// partner's first text. origin VOICE_NOTE is a spoken note from the Holodeck
 /// tablet (utils/voiceNote.ts). responder is the local text model an admin
-/// picked to answer this thread; null picks one automatically.
+/// picked to answer this thread; null picks one automatically. titleJobId is
+/// the TextJob naming a thread nobody named (utils/chatThreadTitle.ts).
 model ChatThread {
   id             Int           @id @default(autoincrement())
   createdAt      DateTime      @default(now())
@@ -36,6 +37,7 @@ model ChatThread {
   driftPending   String?       @db.VarChar(80)
   openerJobId    Int?
   title          String?       @db.VarChar(120)
+  titleJobId     Int?
   projectId      Int?
   responder      String?       @db.VarChar(191)
   replyTokens    Int?
@@ -55,25 +57,30 @@ model ChatThread {
 /// (replyToId points back at the USER text), FAILED when the job did not
 /// finish. clientId is the sender's request id, so a resent text is saved
 /// once. speaker names the guest who sent a crossover text (null is the
-/// host), and linkThreadId points a walk-in note at the new thread.
+/// host), and linkThreadId points a walk-in note at the new thread. reaction is
+/// the other side's emoji on this text (utils/chatReactions.ts). A thread
+/// started from a reply holds copies of the texts before it; sourceMessageId is
+/// the text each was copied from, which still knows how it was written.
 model ChatMessage {
-  id           Int                 @id @default(autoincrement())
-  createdAt    DateTime            @default(now())
-  threadId     Int
-  sender       String              @db.VarChar(16)
-  kind         String              @default("TEXT") @db.VarChar(16)
-  content      String              @db.Text
-  expression   String?             @db.VarChar(24)
-  status       String              @default("DONE") @db.VarChar(16)
-  textJobId    Int?                @unique
-  replyToId    Int?                @unique
-  readByUserAt DateTime?
-  error        String?             @db.VarChar(300)
-  clientId     String?             @db.VarChar(64)
-  speaker      String?             @db.VarChar(40)
-  linkThreadId Int?
-  thread       ChatThread          @relation(fields: [threadId], references: [id], onDelete: Cascade)
-  picture      ChatMessagePicture?
+  id              Int                 @id @default(autoincrement())
+  createdAt       DateTime            @default(now())
+  threadId        Int
+  sender          String              @db.VarChar(16)
+  kind            String              @default("TEXT") @db.VarChar(16)
+  content         String              @db.Text
+  expression      String?             @db.VarChar(24)
+  status          String              @default("DONE") @db.VarChar(16)
+  textJobId       Int?                @unique
+  replyToId       Int?                @unique
+  readByUserAt    DateTime?
+  error           String?             @db.VarChar(300)
+  clientId        String?             @db.VarChar(64)
+  speaker         String?             @db.VarChar(40)
+  linkThreadId    Int?
+  reaction        String?             @db.VarChar(16)
+  sourceMessageId Int?
+  thread          ChatThread          @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  picture         ChatMessagePicture?
 
   @@unique([threadId, clientId])
   @@index([threadId, id])

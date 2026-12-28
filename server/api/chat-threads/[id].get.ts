@@ -37,6 +37,8 @@ import {
 import { walkIn } from '@/server/utils/chatFriendEncounterService'
 import { originLabel, parseScene } from '@/utils/chatFriendEncounter'
 import { chatReplyTokens } from '@/utils/chatReplyControls'
+import { isUnnamedThread } from '@/utils/chatThreadTitle'
+import { syncThreadTitle } from '@/server/utils/chatThreadTitles'
 import { readChatThreadProject } from '@/server/utils/chatThreadProject'
 
 export default defineEventHandler(async (event) => {
@@ -56,10 +58,12 @@ export default defineEventHandler(async (event) => {
     const opening = await landOpener(thread)
     const enabled = await chatFriendEnabled()
     if (enabled) await ensureReplyJob(auth, thread, partner.system)
+    if (enabled) await syncThreadTitle(auth, thread)
     if (enabled) await syncPartnerMemory(auth, thread, partner.card.name)
     const shape = await prisma.chatThread.findUniqueOrThrow({
       where: { id: thread.id },
       select: {
+        title: true,
         origin: true,
         scene: true,
         drift: true,
@@ -106,7 +110,9 @@ export default defineEventHandler(async (event) => {
         enabled,
         thread: {
           id: thread.id,
-          title: thread.title,
+          title: isUnnamedThread({ id: thread.id, title: shape.title })
+            ? null
+            : shape.title,
           createdAt: thread.createdAt,
           project: await readChatThreadProject(auth, thread.projectId),
           projectLinked: auth.isAdmin && thread.projectId !== null,

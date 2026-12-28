@@ -39,7 +39,7 @@ export default defineEventHandler(async (event) => {
         : await projectForChatThread(auth, updates.projectSlug)
     const changes = {
       ...(updates.title !== undefined && updates.title !== thread.title
-        ? { title: updates.title }
+        ? { title: updates.title, titleJobId: null }
         : {}),
       ...(projectId !== undefined && projectId !== thread.projectId
         ? { projectId }

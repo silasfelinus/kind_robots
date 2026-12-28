@@ -33,6 +33,7 @@ test('does not mix scheduled jobs, background work, and retried turns into chat 
     { priority: TEXT_JOB_INTERACTIVE_PRIORITY - 1 },
     { attempts: 1 },
     { idempotencyKey: 'forumbot:123' },
+    { idempotencyKey: 'film-script:4:1' },
     { notBefore: new Date(createdAt.getTime() + 1) },
   ]) {
     assert.equal(

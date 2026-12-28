@@ -61,6 +61,8 @@ assert.equal(read(script({ logline: 'A starving child waits.' })).ok, false)
 assert.equal(read(script({ title: 'Elon Musk dances' })).ok, false)
 assert.equal(read(script({ logline: 'See more at films.com' })).ok, false)
 assert.equal(filmTextProblem('A moth keeps the lighthouse turning.'), null)
+assert.equal(filmTextProblem('A swift lands on the post, wings folded.'), null)
+assert.ok(filmTextProblem('Taylor Swift waves from the balcony.'))
 
 // An image model paints the noun in "no people", so that clause goes.
 assert.ok(!/people/.test(tidyPicture(`${picture}, no people around.`)))

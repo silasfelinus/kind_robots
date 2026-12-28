@@ -425,7 +425,7 @@ export function firstInteractiveQueueWaitMs(
   if (
     job.attempts !== 0 ||
     job.priority < TEXT_JOB_INTERACTIVE_PRIORITY ||
-    job.idempotencyKey?.startsWith('forumbot:')
+    /^(forumbot|film-script):/.test(job.idempotencyKey ?? '')
   )
     return null
   const created = job.createdAt.getTime()

@@ -34,7 +34,7 @@ const STORIES: FakeStory[] = [
     title: 'The Big Bang gets a noise complaint',
     place: 'Next door',
     text: 'A neighbouring universe asked whether it could be kept down. It could not. The complaint is still open.',
-    alt: 'Cartoon of a grumpy cosmic neighbour banging a broom beside the Big Bang',
+    alt: 'Cartoon of a grumpy little planet in a nightcap protesting beside the Big Bang',
   },
   {
     id: 'microbe-day-off',
@@ -87,7 +87,7 @@ const STORIES: FakeStory[] = [
     title: 'Cats agree to be domesticated',
     place: 'A warm step in Mesopotamia',
     text: 'Talks took 900 years, mostly because the cats kept leaving the room. The humans believe they won.',
-    alt: 'Cartoon of a smug cat pressing a paw into a clay treaty before hopeful farmers',
+    alt: 'Cartoon of a smug cat pressing a paw into a clay treaty as two farmers celebrate',
     at: [41, 36.5],
   },
   {
@@ -97,8 +97,8 @@ const STORIES: FakeStory[] = [
     certainty: 'Confidence: low, needs coffee',
     title: 'Monday is invented by accident',
     place: 'Ur, now in Iraq',
-    text: 'A scribe was aiming for a second day of rest and dropped the tablet. By the time anyone noticed, the week had set.',
-    alt: 'Cartoon of a horrified scribe staring at a dropped clay tablet',
+    text: 'A scribe had planned a second day of rest, but a goat ate that tablet. By the time anyone noticed, the week had set.',
+    alt: 'Cartoon of a goat eating a clay tablet while a scribe reaches out too late',
     at: [46.1, 30.96],
   },
   {

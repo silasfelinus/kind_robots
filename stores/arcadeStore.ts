@@ -13,7 +13,13 @@ import { useUserStore } from '@/stores/userStore'
 import { performFetch } from './utils'
 import { useAchievementStore } from './achievementStore'
 import { useQuestStore } from './questStore'
-import { CampaignSlotCloud, type SlotCopy } from './helpers/campaignSlotCloud'
+import {
+  CampaignSlotCloud,
+  type CampaignConflictChoice,
+  type CampaignSlotConflict,
+  type SlotCopy,
+} from './helpers/campaignSlotCloud'
+import type { RainbowFlightBackup } from '~/utils/arcade/games/rainbowFlightBackup'
 import {
   CAMPAIGN_SLOT_COUNT,
   CABINET_PREFERENCE_FIELDS,
@@ -599,6 +605,7 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
   }
 
   const campaignCopies = shallowRef<SaveRecord>({})
+  const campaignConflicts = shallowRef<Record<string, CampaignSlotConflict>>({})
   let campaignOwner: string | null = null
   const campaignCloud = new CampaignSlotCloud({
     read(owner, key) {
@@ -642,6 +649,12 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
       campaignCopies.value = withSave(campaignCopies.value, key, save)
       applyMasteryCopy(key, save)
     },
+    changedConflict(key, conflict) {
+      const next = { ...campaignConflicts.value }
+      if (conflict) next[key] = conflict
+      else delete next[key]
+      campaignConflicts.value = next
+    },
     now: () => Date.now(),
   })
 
@@ -651,6 +664,7 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
       campaignOwner = owner
       campaignCloud.select(owner)
       campaignCopies.value = {}
+      campaignConflicts.value = {}
       mastery.value = owner === 'guest' ? readMastery() : {}
     }
     return owner
@@ -763,6 +777,66 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
     const hangar = readRainbowHangar(campaignCopies.value[key])
     const checkpoint = rainbowSlotKey(rainbowSlot.value)!
     return awardRainbowHangarMedals(hangar, campaignCopies.value[checkpoint])
+  }
+
+  function rainbowFlightConflicts() {
+    if (campaignOwner !== plumberOwner()) return []
+    return [
+      rainbowSlotKey(rainbowSlot.value)!,
+      rainbowHangarKey(rainbowSlot.value)!,
+    ].flatMap((key) => {
+      const conflict = campaignConflicts.value[key]
+      return conflict ? [{ key, conflict }] : []
+    })
+  }
+
+  function resolveRainbowFlightConflict(
+    key: string,
+    choice: CampaignConflictChoice,
+    expectedRevision: number | null,
+  ) {
+    const owner = plumberOwner()
+    if (
+      !import.meta.client ||
+      campaignOwner !== owner ||
+      !rainbowFlightConflicts().some((entry) => entry.key === key)
+    )
+      return Promise.resolve(false)
+    return campaignCloud.resolve(
+      owner,
+      useUserStore().token ?? null,
+      key,
+      choice,
+      expectedRevision,
+    )
+  }
+
+  function restoreRainbowFlight(
+    expectedOwner: number | null,
+    expectedSlot: number,
+    backup: RainbowFlightBackup,
+  ): boolean {
+    const user = useUserStore()
+    const owner = plumberOwner()
+    const slot = rainbowSlot.value
+    const flight = rainbowSlotKey(slot)
+    const hangar = rainbowHangarKey(slot)
+    if (
+      !import.meta.client ||
+      campaignOwner !== owner ||
+      (user.authenticatedUserId ?? null) !== expectedOwner ||
+      slot !== expectedSlot ||
+      !flight ||
+      !hangar ||
+      rainbowFlightConflicts().length
+    )
+      return false
+    const token = user.token ?? null
+    loadCampaignKey(flight)
+    loadCampaignKey(hangar)
+    campaignCloud.record(owner, token, flight, backup.flight)
+    campaignCloud.record(owner, token, hangar, backup.hangar)
+    return true
   }
 
   function rainbowHangarBonuses() {
@@ -1436,6 +1510,9 @@ export const useArcadeStore = defineStore('arcadeStore', () => {
     eraseRainbowFlightLog,
     setRainbowSlot,
     rainbowHangarForSlot,
+    rainbowFlightConflicts,
+    resolveRainbowFlightConflict,
+    restoreRainbowFlight,
     rainbowHangarBonuses,
     rainbowLivery,
     setRainbowCallSign,

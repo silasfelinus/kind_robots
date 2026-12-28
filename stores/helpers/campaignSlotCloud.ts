@@ -1,6 +1,7 @@
 import { MAX_SAVE_BYTES, serializedSaveBytes } from '../../utils/arcade/saves'
 import {
   isCampaignCloudKey,
+  isRainbowFlightProgressKey,
   masteryGameForKey,
 } from '../../utils/arcade/campaignCloudKeys'
 import { unionMasteryCloud } from '../../utils/arcade/mastery'
@@ -11,7 +12,17 @@ import {
 } from '../../utils/chessweeper/accountSave'
 
 export type SlotCopy = { save: unknown; updatedAt: string; revision: number }
-type LocalCopy = { save: unknown; updatedAt: string; dirty: boolean }
+type LocalCopy = {
+  save: unknown
+  updatedAt: string
+  dirty: boolean
+  baseRevision?: number | null
+}
+export type CampaignSlotConflict = {
+  device: unknown
+  account: SlotCopy | null
+}
+export type CampaignConflictChoice = 'device' | 'account'
 type Dependencies = {
   read(owner: string, key: string): unknown
   write(owner: string, key: string, copy: LocalCopy): void
@@ -23,6 +34,7 @@ type Dependencies = {
     expectedRevision: number | null,
   ): Promise<Omit<SlotCopy, 'save'>>
   changed(key: string, save: unknown): void
+  changedConflict?(key: string, conflict: CampaignSlotConflict | null): void
   now(): number
 }
 
@@ -35,13 +47,32 @@ function validDate(value: unknown): value is string {
   return typeof value === 'string' && Number.isFinite(Date.parse(value))
 }
 
+function validSlot(remote: SlotCopy | null): boolean {
+  return (
+    !remote ||
+    (fits(remote.save) &&
+      validDate(remote.updatedAt) &&
+      Number.isSafeInteger(remote.revision) &&
+      remote.revision >= 0)
+  )
+}
+
 function local(raw: unknown): LocalCopy | null {
   if (!raw || typeof raw !== 'object') return null
   const copy = raw as LocalCopy
   return fits(copy.save) &&
     validDate(copy.updatedAt) &&
     typeof copy.dirty === 'boolean'
-    ? copy
+    ? {
+        ...copy,
+        baseRevision:
+          copy.baseRevision === null ||
+          (typeof copy.baseRevision === 'number' &&
+            Number.isSafeInteger(copy.baseRevision) &&
+            copy.baseRevision >= 0)
+            ? copy.baseRevision
+            : undefined,
+      }
     : null
 }
 
@@ -55,6 +86,7 @@ export class CampaignSlotCloud {
   private epoch = 0
   private slots = new Map<string, LocalCopy>()
   private jobs = new Map<string, Promise<void>>()
+  private conflicts = new Map<string, CampaignSlotConflict>()
 
   constructor(private readonly deps: Dependencies) {}
 
@@ -64,6 +96,7 @@ export class CampaignSlotCloud {
     this.epoch++
     this.slots.clear()
     this.jobs.clear()
+    this.conflicts.clear()
   }
 
   load(owner: string, key: string, legacy?: unknown): unknown {
@@ -91,7 +124,12 @@ export class CampaignSlotCloud {
     const updatedAt = new Date(
       Math.max(this.deps.now(), prior ? Date.parse(prior.updatedAt) + 1 : 0),
     ).toISOString()
-    this.set(owner, key, { save, updatedAt, dirty: true })
+    this.set(owner, key, {
+      save,
+      updatedAt,
+      dirty: true,
+      baseRevision: prior?.baseRevision,
+    })
     void this.sync(owner, token, key)
   }
 
@@ -99,6 +137,61 @@ export class CampaignSlotCloud {
     this.slots.set(key, copy)
     this.deps.write(owner, key, copy)
     this.deps.changed(key, copy.save)
+  }
+
+  private setConflict(key: string, conflict: CampaignSlotConflict | null) {
+    if (conflict) this.conflicts.set(key, conflict)
+    else if (!this.conflicts.delete(key)) return
+    this.deps.changedConflict?.(key, conflict)
+  }
+
+  async resolve(
+    owner: string,
+    token: string | null,
+    key: string,
+    choice: CampaignConflictChoice,
+    expectedRevision: number | null,
+  ): Promise<boolean> {
+    if (owner !== this.owner || owner === 'guest' || !token) return false
+    const epoch = this.epoch
+    await this.jobs.get(key)
+    const shown = this.conflicts.get(key)
+    const device = this.slots.get(key)
+    if (
+      epoch !== this.epoch ||
+      !shown ||
+      !device?.dirty ||
+      (shown.account?.revision ?? null) !== expectedRevision
+    )
+      return false
+    try {
+      const latest = await this.deps.get(token, key)
+      if (epoch !== this.epoch || this.slots.get(key) !== device) return false
+      if (
+        !validSlot(latest) ||
+        (latest?.revision ?? null) !== expectedRevision ||
+        !same(latest?.save, shown.account?.save)
+      ) {
+        await this.sync(owner, token, key)
+        return false
+      }
+      if (choice === 'account') {
+        this.set(owner, key, {
+          save: latest?.save ?? null,
+          updatedAt:
+            latest?.updatedAt ?? new Date(this.deps.now()).toISOString(),
+          dirty: false,
+          baseRevision: expectedRevision,
+        })
+        this.setConflict(key, null)
+        return true
+      }
+      this.set(owner, key, { ...device, baseRevision: expectedRevision })
+      await this.sync(owner, token, key)
+      return epoch === this.epoch && this.slots.get(key)?.dirty === false
+    } catch {
+      return false
+    }
   }
 
   async sync(owner: string, token: string | null, key: string) {
@@ -132,15 +225,20 @@ export class CampaignSlotCloud {
         if (epoch !== this.epoch) return
         const remote = await this.deps.get(token, key)
         if (epoch !== this.epoch) return
-        if (
-          remote &&
-          (!fits(remote.save) ||
-            !validDate(remote.updatedAt) ||
-            !Number.isSafeInteger(remote.revision) ||
-            remote.revision < 0)
-        )
-          throw new Error('Invalid account slot')
+        if (!validSlot(remote)) throw new Error('Invalid account slot')
         let device = this.slots.get(key)
+        const protectFlight = isRainbowFlightProgressKey(key)
+        if (protectFlight && device?.dirty) {
+          const changed = remote
+            ? device.baseRevision !== remote.revision &&
+              !same(remote.save, device.save)
+            : typeof device.baseRevision === 'number'
+          if (changed) {
+            this.setConflict(key, { account: remote, device: device.save })
+            return
+          }
+        }
+        this.setConflict(key, null)
         const chessArchive =
           key === CHESSWEEPER_PROFILE || key === CHESSWEEPER_CAMPAIGN
         const permanent = masteryGameForKey(key) !== null || chessArchive
@@ -179,12 +277,14 @@ export class CampaignSlotCloud {
           (!permanent || !device) &&
           (!device ||
             !device.dirty ||
-            Date.parse(remote.updatedAt) >= Date.parse(device.updatedAt))
+            (!protectFlight &&
+              Date.parse(remote.updatedAt) >= Date.parse(device.updatedAt)))
         ) {
           this.set(owner, key, {
             save: remote.save,
             updatedAt: remote.updatedAt,
             dirty: false,
+            ...(protectFlight ? { baseRevision: remote.revision } : {}),
           })
           return
         }
@@ -194,6 +294,7 @@ export class CampaignSlotCloud {
             ...device,
             updatedAt: remote.updatedAt,
             dirty: false,
+            ...(protectFlight ? { baseRevision: remote.revision } : {}),
           })
           return
         }
@@ -218,6 +319,7 @@ export class CampaignSlotCloud {
               ...device,
               updatedAt: ack.updatedAt,
               dirty: false,
+              ...(protectFlight ? { baseRevision: ack.revision } : {}),
             })
             return
           }
@@ -231,6 +333,7 @@ export class CampaignSlotCloud {
                 ),
               ).toISOString(),
               dirty: true,
+              ...(protectFlight ? { baseRevision: ack.revision } : {}),
             })
         } catch (error) {
           const response = error as { status?: number; statusCode?: number }

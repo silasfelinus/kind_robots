@@ -31,6 +31,16 @@
             <span class="sr-only sm:hidden">Fever Dream look</span>
           </button>
           <button
+            v-if="
+              arcadeStore.rainbowFlightConflicts().length && view !== 'quests'
+            "
+            type="button"
+            class="btn btn-warning btn-sm shrink-0"
+            @click="view = 'quests'"
+          >
+            Save conflict
+          </button>
+          <button
             v-if="RAINBOW_OPENING"
             type="button"
             class="btn btn-circle btn-ghost btn-sm shrink-0"
@@ -692,6 +702,7 @@
       >
         <KrQuestBoard :game="rainbowSlug" />
         <KrSavePanel :game="rainbowSlug" />
+        <RainbowFlightSaves @changing="cabinetMounted = !$event" />
       </section>
     </div>
   </main>

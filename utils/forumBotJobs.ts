@@ -9,7 +9,7 @@ export type ForumBotNote = { label: string; text: string }
 type Place = { isFilms: boolean; isPrivate: boolean }
 
 const CHARACTER = 'Who they are: bio, inspirations, style and how they talk'
-const TALK = 'What was said here in the last day, newest first'
+const TALK = 'What was said here in the last day, or a subject of their own'
 const BEFORE = 'What they did here before, so they do something new'
 const RHYTHM =
   'Their own rhythm: busy and quiet stretches, from a few words to a long post'

@@ -75,6 +75,31 @@ People layer has 376.
   a `region`.
 - No pictures have been chosen for these records.
 
+## Animals (2026-12-28)
+
+`fixtures/animals-v1.json` holds 233 animal events, from sponges (about 800
+million years ago) to the release of Spix's macaws in 2022. All sit on the Life
+layer, extinctions included, so the Disasters layer stays for mass extinctions.
+
+- Every record has the category `animals` and one of `evolution` (123),
+  `extinction` (55), `conservation` (27: discoveries, rescues and returns),
+  `domestication` (23) or `human evolution` (5).
+- The set is a chosen spread of well-known animals across eras and continents,
+  not a complete list of anything.
+- A fossil range is written as a range, from the introduction or the fossil range
+  box of the animal's own article. Where the article names only a geological age,
+  such as the Maastrichtian, the age's own article is a second source.
+- Relatives are described as branches. No caption calls one animal a step on the
+  way to another.
+- A fossil older than 5 million years has no pin. The place says where fossils are
+  found today and is marked as needing reconstruction. Younger records may have a
+  representative point, and `place.meaning` says what it shows.
+- 37 records carry a dispute line, such as rival identities for a fossil or a
+  species that may not be gone.
+- Yak, reindeer, Bactrian camel, rabbit, ferret and honey bee domestication were
+  left out, because no usable date was found in their articles.
+- No pictures have been chosen for these records.
+
 Conductor timeline-of-everything/t-003. Source: conductor research/trial-events.json
 and FEASIBILITY.md (33 source-checked records). This is a private atlas and is not
 published. The admin atlas now uses the 33-record validated dataset, retaining the five distinct

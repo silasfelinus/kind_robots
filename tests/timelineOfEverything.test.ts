@@ -170,8 +170,8 @@ test('every prototype event is sourced, dated in order and placed honestly', () 
 
 test('every atlas event is a record checked against Wikipedia', () => {
   assert.ok(ATLAS_EVENTS.every((event) => event.record))
-  assert.equal(ATLAS_EVENTS.length, 744)
-  assert.equal(new Set(ATLAS_EVENTS.map((event) => event.id)).size, 744)
+  assert.equal(ATLAS_EVENTS.length, 977)
+  assert.equal(new Set(ATLAS_EVENTS.map((event) => event.id)).size, 977)
   assert.equal(ATLAS_EVENTS[0]?.id, 'toe-big-bang')
   assert.ok(ATLAS_EVENTS.every((event) => event.reviewLabel))
   assert.ok(
@@ -232,6 +232,28 @@ test('people events sit on one layer, on the map, with a source and an honest da
     assert.ok(event.text.length <= 170, event.id)
     assert.ok(sources[0]!.revision, event.id)
     if (time.confidence === 'debated') assert.ok(event.dispute, event.id)
+  }
+})
+
+test('animal events sit on the life layer, with a source and an honest range', () => {
+  const tagged = (tag: string) =>
+    ATLAS_EVENTS.filter(({ record }) =>
+      ['animals', tag].every((entry) => record!.categories.includes(entry)),
+    )
+  const animals = tagged('animals')
+  assert.equal(animals.length, 233)
+  assert.equal(tagged('domestication').length, 23)
+  assert.equal(tagged('extinction').length, 55)
+  for (const event of animals) {
+    const { time, place, sources } = event.record!
+    assert.equal(event.layer, 'life', event.id)
+    assert.ok(event.text.length <= 170, event.id)
+    assert.ok(sources[0]!.revision, event.id)
+    if (time.confidence === 'debated') assert.ok(event.dispute, event.id)
+    if (time.start < yearsAgo(5_000_000) && place.kind === 'region') {
+      assert.ok(place.needsPlateReconstruction, event.id)
+      assert.equal(event.at, undefined, event.id)
+    }
   }
 })
 

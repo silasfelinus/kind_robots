@@ -33,6 +33,7 @@ assert.ok(
     'lantern-comet',
     'headwater',
     'valveheart',
+    'power-ups',
   ].includes(batch),
 )
 const root =
@@ -148,6 +149,7 @@ const courseAssets = {
     ['headwater-islet', 85172, 291336],
     ['headwater-downstream-coda', 85173, 291337],
   ],
+  'power-ups': [['ballast', 85325, 291495]],
   'lantern-comet': [
     ['lantern-comet-backdrop', 84715, 290871],
     ['lantern-comet-comet', 84716, 290872],

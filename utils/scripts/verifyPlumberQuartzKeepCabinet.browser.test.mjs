@@ -81,6 +81,12 @@ const courseBatches = {
       'headwater-downstream-coda',
     ],
   },
+  // The two powers without a course of their own: each is staged where the
+  // campaign introduces it.
+  'power-ups': {
+    course: 'Ballast Boots',
+    names: ['ballast'],
+  },
   'lantern-comet': {
     course: 'Lantern Comet',
     names: [
@@ -317,7 +323,7 @@ try {
       height,
       routes: [
         [
-          /\/images\/arcade\/save-the-plumber\/(props|tiles)\/(quartz-keep|long-drop|neon-tiles|chimney-chase|teahouse|laundry|clock-spire|bazaar|pagoda|pump-archives|lamplight|reservoir|sky-siphon|curators-gallery|spillway-bastion|orchard-updraft|cloudwell|prism-rain|lantern-comet|headwater|valveheart)-[a-z-]+\.webp$/,
+          /\/images\/arcade\/save-the-plumber\/(props|tiles)\/(ballast|bellows|(?:quartz-keep|long-drop|neon-tiles|chimney-chase|teahouse|laundry|clock-spire|bazaar|pagoda|pump-archives|lamplight|reservoir|sky-siphon|curators-gallery|spillway-bastion|orchard-updraft|cloudwell|prism-rain|lantern-comet|headwater|valveheart)-[a-z-]+)\.webp$/,
           (route) => {
             const name = new URL(route.request().url()).pathname
               .split('/')
@@ -422,7 +428,11 @@ try {
                         ? 'sky-6'
                         : name.startsWith('valveheart-')
                           ? '8-castle'
-                          : null
+                          : name === 'ballast'
+                            ? '4-2'
+                            : name === 'bellows'
+                              ? '5-2'
+                              : null
           if (node) {
             // savePlumberCuratorsGallery.ts: 224-column rooms on floor row 21
             // with the left door painting at column 5, the sculpture hall's
@@ -448,7 +458,11 @@ try {
             // first artery (540, row 57), the heart gate's pennant (486, row
             // 57), the valve hall (1047, row 21), Teo's cell beneath it (1046,
             // row 42) and the outflow (1417, row 57).
-            if (game.stage?.code !== (node === '8-castle' ? '8-4' : node))
+            const code =
+              { '8-castle': '8-4', '4-2': '4-alley', '5-2': '5-windmill' }[
+                node
+              ] ?? node
+            if (game.stage?.code !== code)
               throw new Error('Incorrect course fixture')
             game.mode = 'play'
             game.update = () => {}
@@ -464,6 +478,21 @@ try {
               game.boss.state = name.endsWith('-bow') ? 'recover' : 'wait'
               game.hero.x = game.boss.home - 6 * 16
               game.hero.y = game.boss.floor - 20
+              game.camera = game.cameraTarget()
+              game.cameraY = game.cameraTargetY()
+              window.__quartzDraws = {}
+              window.__quartzLabels.clear()
+              return
+            }
+            if (name === 'ballast' || name === 'bellows') {
+              // Beside the course's first pickup, already carrying the power
+              // with a second in reserve: all three places it is drawn.
+              const pickup = game.pickups.find((entry) => entry.kind === name)
+              if (!pickup) throw new Error('Missing ' + name + ' pickup')
+              game.power = name
+              game.reserve = name
+              game.hero.x = pickup.x - 40
+              game.hero.y = pickup.y - 12
               game.camera = game.cameraTarget()
               game.cameraY = game.cameraTargetY()
               window.__quartzDraws = {}

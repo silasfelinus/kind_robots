@@ -342,9 +342,13 @@ async function stepWriting(film: FilmRow, doc: FilmDoc): Promise<void> {
           doc.look,
           doc.board,
           film.directorName,
-          lastTry
-            ? { title: (doc.ideas?.[0]?.text ?? doc.idea).split('\n')[0] ?? '' }
-            : null,
+          {
+            lastTry,
+            titles: [
+              ...(doc.ideas ?? []).map((idea) => idea.text),
+              doc.idea,
+            ].map((idea) => idea.split('\n')[0] ?? ''),
+          },
         )
       : {
           ok: false,

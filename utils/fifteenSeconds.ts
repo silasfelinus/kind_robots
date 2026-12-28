@@ -296,14 +296,49 @@ export type FilmScript = {
 export type FilmScriptVerdict =
   { ok: true; script: FilmScript } | { ok: false; reason: string }
 
+const FILM_FIELDS: Record<string, readonly string[]> = {
+  title: ['title', 'name'],
+  shots: ['shots', 'scenes'],
+  picture: ['picture', 'image', 'visual', 'description'],
+  motion: ['motion', 'movement', 'camera'],
+}
+
+/** A small model changes the capitals or picks a word of its own. */
+function filmField(record: Record<string, unknown>, field: string): unknown {
+  const keys = Object.keys(record)
+  for (const name of FILM_FIELDS[field] ?? [field]) {
+    const key = keys.find((entry) => entry.trim().toLowerCase() === name)
+    if (key !== undefined && record[key]) return record[key]
+  }
+  return undefined
+}
+
+/** The object with the shots, which a model may wrap in one of its own, like
+ * {"film": {...}}. Fields left outside it still count. */
+function filmRecord(
+  record: Record<string, unknown>,
+  depth = 2,
+): Record<string, unknown> {
+  if (Array.isArray(filmField(record, 'shots')) || depth === 0) return record
+  for (const value of Object.values(record)) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) continue
+    const inner = filmRecord(value as Record<string, unknown>, depth - 1)
+    if (Array.isArray(filmField(inner, 'shots'))) return { ...record, ...inner }
+  }
+  return record
+}
+
 export function readFilmScript(
   raw: string,
   look: FilmLook,
   board: FilmBoard = 'public',
   director = '',
-  /** On the last try a film with a few good shots, or without a title of its
-   * own, is better than no film. */
-  lastTry: { title: string } | null = null,
+  options: {
+    /** What the ideas are called, for a script that forgot its title. */
+    titles?: readonly string[]
+    /** A film with a few good shots is better than no film. */
+    lastTry?: boolean
+  } = {},
 ): FilmScriptVerdict {
   const text = raw
     .replace(/<think>[\s\S]*?<\/think>/gi, '')
@@ -316,15 +351,19 @@ export function readFilmScript(
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
       return { ok: false, reason: 'The script was not a film.' }
     }
-    record = parsed as Record<string, unknown>
+    record = filmRecord(parsed as Record<string, unknown>)
   } catch {
     return { ok: false, reason: 'The script was not readable.' }
   }
-  const named = oneLine(record.title, 90)
-  const title = named.length < 3 && lastTry ? oneLine(lastTry.title, 90) : named
+  const pick = Math.max(0, 'ABCDE'.indexOf(oneLine(record.idea, 1) || 'A'))
+  const named = oneLine(filmField(record, 'title'), 90)
+  const title =
+    named.length < 3
+      ? oneLine(options.titles?.[pick] ?? options.titles?.[0], 90)
+      : named
   const logline = oneLine(record.logline, 300)
-  if (title.length < 3) return { ok: false, reason: 'The film has no title.' }
-  const listed = Array.isArray(record.shots) ? record.shots : []
+  const told = filmField(record, 'shots')
+  const listed: unknown[] = Array.isArray(told) ? told : []
   // Every shot is painted on its own, so each picture carries the star's looks
   // and the place in the same words.
   const same = [record.star, record.place]
@@ -333,8 +372,10 @@ export function readFilmScript(
   const shots = listed
     .slice(0, look.shots)
     .map((entry) => {
-      const shot = (entry ?? {}) as Record<string, unknown>
-      const seen = tidyPicture(oneLine(shot.picture, 600))
+      const shot = (
+        typeof entry === 'string' ? { picture: entry } : (entry ?? {})
+      ) as Record<string, unknown>
+      const seen = tidyPicture(oneLine(filmField(shot, 'picture'), 600))
       return {
         picture:
           seen.length < 20
@@ -342,16 +383,17 @@ export function readFilmScript(
             : [seen, ...same.filter((part) => !seen.includes(part))]
                 .map((part) => part.replace(/[.\s]+$/, ''))
                 .join('. '),
-        motion: oneLine(shot.motion, 300),
+        motion: oneLine(filmField(shot, 'motion'), 300),
       }
     })
     .filter((shot) => shot.picture)
-  if (shots.length < (lastTry ? Math.min(2, look.shots) : look.shots)) {
+  if (shots.length < (options.lastTry ? Math.min(2, look.shots) : look.shots)) {
     return {
       ok: false,
       reason: `Only ${shots.length} of ${look.shots} shots can be painted.`,
     }
   }
+  if (title.length < 3) return { ok: false, reason: 'The film has no title.' }
   const music = oneLine(record.music, 200) || look.music
   const everything = [
     title,
@@ -365,7 +407,6 @@ export function readFilmScript(
     `${director} ${look.inspirations} ${look.style}`,
   )
   if (problem) return { ok: false, reason: problem }
-  const pick = Math.max(0, 'ABCDE'.indexOf(oneLine(record.idea, 1) || 'A'))
   return { ok: true, script: { pick, title, logline, music, shots } }
 }
 

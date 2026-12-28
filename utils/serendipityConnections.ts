@@ -96,10 +96,15 @@ function stateOf(tool: ToolConnection): ConnectionState {
 }
 
 const latest = (values: (string | null)[]) =>
-  values.filter((value) => value !== null).sort().at(-1) ?? null
+  values
+    .filter((value) => value !== null)
+    .sort()
+    .at(-1) ?? null
 
 /** One entry per service, what needs attention first. */
-export function connectionsFrom(tools: readonly ToolConnection[]): Connection[] {
+export function connectionsFrom(
+  tools: readonly ToolConnection[],
+): Connection[] {
   const labels = [...new Set(tools.map(({ label }) => label))]
   return labels
     .map((label) => {
@@ -125,7 +130,9 @@ export function connectionsFrom(tools: readonly ToolConnection[]): Connection[] 
         uses: own.map(({ use }) => use),
         asks: own.map(({ ask }) => ask),
         tools: own.map(({ name }) => name),
-        missing: settings.filter(({ present }) => !present).map(({ name }) => name),
+        missing: settings
+          .filter(({ present }) => !present)
+          .map(({ name }) => name),
         settings,
         steps:
           settings.length && (state === 'missing' || state === 'refused')
@@ -145,7 +152,8 @@ export function connectionsFrom(tools: readonly ToolConnection[]): Connection[] 
 export const NOT_CONNECTED_YET = [
   {
     label: 'Web search',
-    needs: 'A search service you pick. Until then she only searches news collected here.',
+    needs:
+      'A search service you pick. Until then she only searches news collected here.',
   },
   {
     label: 'Alexandria’s drives, containers and logs',
@@ -153,11 +161,13 @@ export const NOT_CONNECTED_YET = [
   },
   {
     label: 'Folders and code on Ferngrotto',
-    needs: 'Nothing is shared. Each folder needs your approval, and then Ferngrotto has to confirm it.',
+    needs:
+      'Nothing is shared. Each folder needs your approval, and then Ferngrotto has to confirm it.',
   },
   {
     label: 'Changing things for you',
-    needs: 'She only looks for now. Merging, downloading and restarting still need you to confirm each one.',
+    needs:
+      'She only looks for now. Merging, downloading and restarting still need you to confirm each one.',
   },
 ] as const
 

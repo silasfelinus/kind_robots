@@ -516,3 +516,26 @@ are dropped, and the role is read again when the tool runs. Calls skip that step
 - A service that is set up but does not answer says why (`serviceAddress.ts`)
   without repeating its address. `alexandria_health` reads only the load, memory,
   uptime and root disk of the machine the site runs on.
+
+## Rainbow bots and creative profiles in chat
+
+A Rainbow Butterflies bot is a chat partner of kind `FORUM_BOT`
+(`ChatThread.forumBotId`, partner key `forum:<id>`), listed under **Rainbow** in
+the partner gallery. `forumBotsShownTo()` decides who may text it: its maker, and
+others once it is shared and approved; a mature one only while mature content is
+on. `/admin/serendipity?partner=forum:<id>` opens the chat, and Rainbow's bot
+pages link there. A chat with a private bot has its text jobs sealed
+(`chatJobRequest()` in `server/utils/chatForumBots.ts`), and no partner is told
+about work it did in a private forum.
+
+A character in Serendipity can have an author, an artist and a director profile,
+each with its own influences: **Creative profiles** in the partner's thread list,
+or the palette button in the chat (`/api/creative-profiles`, one profile of each
+kind for each maker). A profile is a `ForumBot` with `chatBotId` or `characterId`
+set, so its jobs, limits and approval are those of every other forum bot
+(`server/utils/creativeProfiles.ts`). Its name and portrait are the character's.
+The character's owner makes it, or an admin when the character is public. A
+private or mature character's profile is private or mature too, and a shared
+profile is withdrawn when its character stops being public. Texting a profile
+opens the character, whose persona names each profile with its influences. Forum
+turns never read chats, `PartnerMemory` or `PartnerBond`.

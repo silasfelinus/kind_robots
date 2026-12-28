@@ -17045,6 +17045,7 @@ export const ChatThreadScalarFieldEnum = {
   partnerKind: 'partnerKind',
   botId: 'botId',
   characterId: 'characterId',
+  forumBotId: 'forumBotId',
   origin: 'origin',
   scene: 'scene',
   isFavorite: 'isFavorite',
@@ -17559,7 +17560,9 @@ export const ForumBotScalarFieldEnum = {
   approvedAt: 'approvedAt',
   isActive: 'isActive',
   isPublic: 'isPublic',
-  isMature: 'isMature'
+  isMature: 'isMature',
+  chatBotId: 'chatBotId',
+  characterId: 'characterId'
 } as const
 
 export type ForumBotScalarFieldEnum = (typeof ForumBotScalarFieldEnum)[keyof typeof ForumBotScalarFieldEnum]

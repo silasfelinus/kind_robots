@@ -7,6 +7,7 @@ import { useUserStore } from '@/stores/userStore'
 type ArtStatus = {
   paused: boolean
   held: boolean
+  heldUntil: string | null
   /** When the art delay after a companion's text ends, while one runs. */
   delayUntil: string | null
   running: number
@@ -61,6 +62,7 @@ export const useSerendipityArtStatusStore = defineStore(
         performFetch<{ paused: boolean }>('/api/art/queue/control', options),
         performFetch<{
           held: boolean
+          until?: string | null
           delayUntil?: string | null
           chatProblem?: unknown
         }>('/api/serendipity/art-hold', options),
@@ -96,6 +98,7 @@ export const useSerendipityArtStatusStore = defineStore(
       status.value = {
         paused,
         held,
+        heldUntil: hold.data?.until ?? null,
         delayUntil: hold.data?.delayUntil ?? null,
         running,
         pending,

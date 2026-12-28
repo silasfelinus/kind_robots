@@ -76,8 +76,7 @@ export const useSerendipityConnectionsStore = defineStore(
         : [library.value, ...services]
     })
     const working = computed(
-      () =>
-        connections.value.filter(({ state }) => state === 'working').length,
+      () => connections.value.filter(({ state }) => state === 'working').length,
     )
     const busy = computed(() => loading.value || checking.value.length > 0)
 

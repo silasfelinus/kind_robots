@@ -417,6 +417,7 @@ export type PartnerMemoryThreadIdentity = {
   partnerKey: string
   botId: number | null
   characterId: number | null
+  forumBotId?: number | null
 }
 
 function validIdentity(id: number | null): id is number {
@@ -434,6 +435,15 @@ export function ownedPartnerMemoryScope(
   )
     return null
   const scope = { userId: viewerId, partnerKey: thread.partnerKey }
+  if (validIdentity(thread.forumBotId ?? null)) {
+    const id = thread.forumBotId!
+    return thread.botId === null &&
+      thread.characterId === null &&
+      (scope.partnerKey === partnerKey('FORUM_BOT', id) ||
+        namedChatThreadMatches(scope.partnerKey, 'FORUM_BOT', id))
+      ? scope
+      : null
+  }
   if (validIdentity(thread.botId) && thread.characterId === null)
     return scope.partnerKey === partnerKey('BOT', thread.botId) ||
       namedChatThreadMatches(scope.partnerKey, 'BOT', thread.botId)

@@ -4,6 +4,7 @@
 // thread land the naming job and queue it, like replies. The rules are in
 // utils/chatThreadTitle.ts.
 import prisma from './prisma'
+import { chatJobRequest } from './chatForumBots'
 import { chatFriendModel, jobText } from './chatFriendService'
 import type { requireChatFriendUser } from './chatFriendService'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
@@ -57,6 +58,7 @@ export async function syncThreadTitle(
     id: number
     botId: number | null
     characterId: number | null
+    forumBotId?: number | null
     responder: string | null
   },
 ) {
@@ -96,6 +98,7 @@ export async function syncThreadTitle(
     textJobDefaultsFromEnv(process.env),
     now,
   )
+  const request = await chatJobRequest(opened, parsed.request)
   try {
     await prisma.$transaction(async (tx) => {
       const job = await tx.textJob.create({
@@ -107,7 +110,7 @@ export async function syncThreadTitle(
           deadlineAt: parsed.deadlineAt,
           maxAttempts: parsed.maxAttempts,
           idempotencyKey: key,
-          request: JSON.stringify(parsed.request),
+          request,
         },
       })
       const linked = await tx.chatThread.updateMany({

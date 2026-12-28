@@ -1,7 +1,7 @@
 // utils/chatFriendPartners.ts
 //
 // Chat Friend partners inside Serendipity: which shelf a partner comes from
-// (Characters, chat bots, narrators or a fresh design), which partners each
+// (Characters, chat bots, narrators, Rainbow bots or a fresh design), which partners each
 // companion mode shows (Serendipity keeps to all-ages partners, Sabrina
 // Casanova also shows mature ones), and the rules for a fresh partner the
 // viewer designs, including the art request that draws its avatar.
@@ -11,6 +11,7 @@ export const CHAT_PARTNER_SOURCES = [
   'bot',
   'narrator',
   'companion',
+  'rainbow',
 ] as const
 export type ChatPartnerSource = (typeof CHAT_PARTNER_SOURCES)[number]
 

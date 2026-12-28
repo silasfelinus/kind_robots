@@ -19,6 +19,7 @@ import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
 import { replyTokenBudget } from '@/utils/serendipityChatPreset'
 import { companionOfSlug } from '@/utils/voiceNote'
 import { chatFriendEnabled, chatFriendModel } from './chatFriendService'
+import { chatJobRequest } from './chatForumBots'
 import {
   answerCompanionToolQuestion,
   chatToolHonesty,
@@ -56,6 +57,7 @@ type CallThread = {
   partnerKey: string
   botId: number | null
   characterId: number | null
+  forumBotId?: number | null
   callVoice?: string | null
 }
 
@@ -415,6 +417,7 @@ export async function ensureCallReplyJob(
     textJobDefaultsFromEnv(process.env),
     now,
   )
+  const request = await chatJobRequest(thread, parsed.request)
   try {
     await prisma.$transaction(async (tx) => {
       const job = await tx.textJob.create({
@@ -427,7 +430,7 @@ export async function ensureCallReplyJob(
           notBefore: parsed.notBefore,
           maxAttempts: parsed.maxAttempts,
           idempotencyKey: key,
-          request: JSON.stringify(parsed.request),
+          request,
         },
       })
       const linked = await tx.chatMessage.updateMany({
@@ -607,7 +610,7 @@ export async function callConversationHint() {
           userId: call.userId,
           partnerKey: call.partnerKey,
         },
-        select: { botId: true, characterId: true },
+        select: { botId: true, characterId: true, forumBotId: true },
       }),
     ])
     if (

@@ -18,7 +18,9 @@ tutorial:
   body: >-
     Create picks the resources for a new dream, with a shared direction, Facets
     and catalog references from the Resources browser, then asks for text
-    pitches or goes straight to creation. Private and non-mature are the
+    pitches or goes straight to creation. Hybridize resources combines two or
+    more saved resources or Facets through local text generation, then adds art
+    to the new resource. Private and non-mature are the
     defaults. Pitches shows your rounds to choose from and the Family's public
     pitches to react to. Digest lists finished Studio creations by day; they
     also appear in the Daily Dream digest for Family members and admins,

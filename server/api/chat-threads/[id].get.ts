@@ -151,7 +151,7 @@ export default defineEventHandler(async (event) => {
         awayLine,
         problem,
         previewText,
-        canEditAwayLines: auth.isAdmin,
+        canEditAwayLines: auth.isAdmin && ref.kind !== 'FORUM_BOT',
         canDrawAvatar: !!partner.fresh?.canDraw,
         avatarLook: partner.fresh?.canDraw ? partner.fresh.look : '',
         awayLines: auth.isAdmin ? partner.awayLines : [],

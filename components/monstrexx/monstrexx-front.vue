@@ -342,6 +342,25 @@
             <small>Badges earned on the case</small>
           </span>
         </button>
+        <button
+          v-if="publicEdition"
+          type="button"
+          class="mx-choice"
+          data-testid="monstrique-quests"
+          @click="openPanel('quests')"
+        >
+          <span class="mx-choice-icon">
+            <img
+              src="/monstress-convention/ui/menu/scrapbook.webp"
+              alt=""
+              class="mx-choice-art"
+            />
+          </span>
+          <span class="min-w-0 flex-1 text-left">
+            <strong>QUESTS</strong>
+            <small>Today, this week and any time</small>
+          </span>
+        </button>
       </div>
 
       <div
@@ -372,7 +391,9 @@
             ? 'Monstrique settings'
             : panel === 'achievements'
               ? 'Monstrique achievements'
-              : 'Monstrique scrapbook'
+              : panel === 'quests'
+                ? 'Monstrique quests'
+                : 'Monstrique scrapbook'
         "
       >
         <div class="mx-sheet-header flex shrink-0 items-center gap-3">
@@ -402,7 +423,9 @@
                   ? 'Settings'
                   : panel === 'achievements'
                     ? 'Achievements'
-                    : 'Scrapbook'
+                    : panel === 'quests'
+                      ? 'Quests'
+                      : 'Scrapbook'
               }}
             </h2>
           </div>
@@ -544,6 +567,13 @@
               {{ eraseFeedback || story.storageWarning || kit.storageWarning }}
             </p>
           </template>
+          <KrQuestBoard
+            v-else-if="panel === 'quests' && publicEdition"
+            game="monstress-convention"
+            heading="Case Assignments"
+            :progress-state="publicStory.questProgress"
+            :claim-from-state="publicStory.claimCaseQuest"
+          />
           <template v-else-if="panel === 'achievements'">
             <p class="mx-sheet-intro">
               An investigator's reputation outlives a case. Earn badges by
@@ -829,7 +859,7 @@ import {
   type KitSettings,
 } from '~/utils/playbookKit/settings'
 
-type FrontPanel = 'settings' | 'scrapbook' | 'achievements' | null
+type FrontPanel = 'settings' | 'scrapbook' | 'achievements' | 'quests' | null
 const props = defineProps<{ panel: FrontPanel; publicEdition?: boolean }>()
 const emit = defineEmits<{
   new: []

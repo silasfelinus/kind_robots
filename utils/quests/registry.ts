@@ -14,6 +14,7 @@ import { CHECKMATE_CHAOS_QUESTS } from './books/checkmateChaos'
 import { PLUMBER_QUESTS } from './books/savePlumber'
 import { SHIFTING_LANDS_QUESTS } from './books/shiftingLands'
 import { SHIFTING_DESKS_QUESTS } from './books/shiftingDesks'
+import { MONSTRIQUE_QUESTS } from './books/monstrique'
 import { EMPEROR_QUESTS } from './books/emperorOfDust'
 import { CRYSTAL_STREET_QUESTS } from './books/crystalStreet'
 import { CTHULHUQUARIUM_QUESTS } from './books/cthulhuquarium'
@@ -32,6 +33,7 @@ const books: QuestBook[] = [
   PLUMBER_QUESTS,
   SHIFTING_LANDS_QUESTS,
   SHIFTING_DESKS_QUESTS,
+  MONSTRIQUE_QUESTS,
   EMPEROR_QUESTS,
   CRYSTAL_STREET_QUESTS,
   CTHULHUQUARIUM_QUESTS,

@@ -59,7 +59,7 @@ useSeoMeta(
   gameLinkPreviewMeta('monstrique', useRuntimeConfig().public.appBaseUrl) ?? {},
 )
 
-type MenuPanel = 'settings' | 'scrapbook' | 'achievements' | null
+type MenuPanel = 'settings' | 'scrapbook' | 'achievements' | 'quests' | null
 const user = useUserStore()
 const game = useMonstriquePublicStore()
 const kit = usePlaybookKitStore()

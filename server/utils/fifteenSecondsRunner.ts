@@ -40,7 +40,6 @@ import {
   textJobDefaultsFromEnv,
 } from './textJobContract'
 import { listTextWorkers } from './textWorkerRegistry'
-import { pickAgentAutoPostModel } from '~/utils/agentAutoPostRules'
 import { FORUM_ADULT_NEGATIVE, forumAgeProblem } from '~/utils/forumAdultCheck'
 import { clampUploadToPacket } from '~/utils/musicVideoFinal'
 import { clipFrameSize } from '~/utils/musicVideoMotion'
@@ -56,6 +55,7 @@ import {
   FILM_MAX_TRIES,
   FILM_MUSIC_SECONDS,
   FILM_OPEN_STATUSES,
+  FILM_SCRIPT_TOKENS,
   FILM_SETTINGS_DEFAULTS,
   applyFilmScript,
   filmBoardOf,
@@ -70,6 +70,7 @@ import {
   filmTextProblem,
   newFilmDoc,
   parseFilmDoc,
+  pickFilmScriptModel,
   readFilmScript,
   pickedFilmIdea,
   type FilmDoc,
@@ -169,7 +170,7 @@ async function enqueueScript(
   director: Pick<FilmDirector, 'name' | 'bio'>,
   problem: string | null,
 ): Promise<number> {
-  const model = pickAgentAutoPostModel(
+  const model = pickFilmScriptModel(
     listTextWorkers()
       .filter((worker) => worker.live && worker.providers.includes('ollama'))
       .flatMap((worker) => worker.models),
@@ -185,7 +186,7 @@ async function enqueueScript(
       }),
       prompt: filmDirectorPrompt(doc, problem),
       format: 'json',
-      maxTokens: 1200,
+      maxTokens: FILM_SCRIPT_TOKENS,
       temperature: 0.9,
       priority: SCRIPT_PRIORITY,
       maxAttempts: 2,
@@ -341,8 +342,15 @@ async function stepWriting(film: FilmRow, doc: FilmDoc): Promise<void> {
           doc.look,
           doc.board,
           film.directorName,
+          lastTry
+            ? { title: (doc.ideas?.[0]?.text ?? doc.idea).split('\n')[0] ?? '' }
+            : null,
         )
-      : { ok: false, reason: job?.error || 'The director did not answer.' }
+      : {
+          ok: false,
+          reason:
+            `The writing model did not finish. ${job?.error ?? ''}`.trim(),
+        }
   // The art queue refuses a picture with wording it knows paints badly, so
   // the director hears about it now, while there is time to write it again.
   const unpaintable =

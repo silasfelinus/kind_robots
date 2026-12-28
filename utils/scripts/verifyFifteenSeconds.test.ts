@@ -16,7 +16,9 @@ import {
   filmTextProblem,
   newFilmDoc,
   pickFilmIdeas,
+  pickFilmScriptModel,
   pickedFilmIdea,
+  publicFilmTrouble,
   readFilmScript,
   tidyPicture,
 } from '../fifteenSeconds'
@@ -65,6 +67,46 @@ assert.ok(
       ),
     ),
 )
+
+// The last try keeps what can be filmed instead of losing the whole film.
+const short = script({
+  title: '',
+  shots: [{ picture }, { picture: '' }, { picture }],
+})
+const kept = readFilmScript(short, FILM_HOUSE_LOOK, 'public', '', {
+  title: 'The Last Banana Stand',
+})
+assert.ok(kept.ok && kept.script.shots.length === 2)
+assert.equal(kept.ok && kept.script.title, 'The Last Banana Stand')
+assert.equal(read(short).ok, false)
+
+// Directors write with the stronger home model where a worker has it.
+assert.equal(pickFilmScriptModel(['qwen3:4b', 'qwen3:8b']), 'qwen3:8b')
+assert.equal(pickFilmScriptModel(['qwen3:4b']), 'qwen3:4b')
+
+// Anyone may read why a film stopped, in the film maker's own words only.
+for (const [error, shown] of [
+  [
+    'No usable script. Local text generation failed',
+    'No usable script. Local text generation failed',
+  ],
+  [
+    'No usable script. "grave" is not something these films show.',
+    'No usable script. "grave" is not something these films show',
+  ],
+  [
+    'No usable script. The writing model did not finish. Home engine problem: C:\\x',
+    'No usable script. The writing model did not finish',
+  ],
+  ['No usable script. /etc/secret', 'No usable script'],
+  [
+    'Too few pictures could be made for a film. C:\\models\\x',
+    'Too few pictures could be made for a film',
+  ],
+  ['ENOENT /srv/x', 'Something went wrong on the way'],
+] as const) {
+  assert.equal(publicFilmTrouble(error), shown)
+}
 
 // Anything short of a whole film, or outside ETHICS.md, is written again.
 assert.equal(read('here is your film!').ok, false)

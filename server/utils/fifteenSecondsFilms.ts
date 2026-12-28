@@ -10,6 +10,7 @@ import { rainbowForumThreadUrl } from '~/utils/agentAutoPostRules'
 import {
   FILM_OPEN_STATUSES,
   parseFilmDoc,
+  publicFilmTrouble,
   type FilmDoc,
 } from '~/utils/fifteenSeconds'
 
@@ -102,11 +103,6 @@ export function filmProgress(film: FilmRow, doc: FilmDoc): FilmProgress {
   }
 }
 
-/** Endings the film maker words itself. Anything else a film stopped on may
- * hold a path or a prompt, and is for its owner's log only. */
-const OWN_WORDS =
-  /^(No usable script|Too few pictures could be made for a film|None of the clips could be made|The film could not be joined|This idea can't be filmed)\b/
-
 /** What the public forum's directors are up to: the film being made, or how
  * the newest one ended when it never became a film. */
 export async function filmsNow() {
@@ -124,10 +120,7 @@ export async function filmsNow() {
     directorId: film.directorId,
     startedAt: film.createdAt,
     progress: open ? filmProgress(film, parseFilmDoc(film.doc)) : null,
-    reason: open
-      ? null
-      : (film.error?.match(OWN_WORDS)?.[0] ??
-        'Something went wrong on the way'),
+    reason: open ? null : publicFilmTrouble(film.error),
   }
 }
 

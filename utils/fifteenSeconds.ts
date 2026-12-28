@@ -8,6 +8,7 @@
 // projects/rainbow-butterflies) allows no suffering or guilt imagery, no claims
 // about the fundraiser and no real people. A private film board has the rules
 // of its forum instead: in a mature one everyone is an adult and nobody real.
+import { pickAgentAutoPostModel } from './agentAutoPostRules'
 import { forumAdultProblem } from './forumAdultCheck'
 import { checkScenePrompt } from './musicVideoScenes'
 import { FILM_SECONDS, FILM_TOTAL_SECONDS } from './filmJoin'
@@ -300,6 +301,9 @@ export function readFilmScript(
   look: FilmLook,
   board: FilmBoard = 'public',
   director = '',
+  /** On the last try a film with a few good shots, or without a title of its
+   * own, is better than no film. */
+  lastTry: { title: string } | null = null,
 ): FilmScriptVerdict {
   const text = raw
     .replace(/<think>[\s\S]*?<\/think>/gi, '')
@@ -316,7 +320,8 @@ export function readFilmScript(
   } catch {
     return { ok: false, reason: 'The script was not readable.' }
   }
-  const title = oneLine(record.title, 90)
+  const named = oneLine(record.title, 90)
+  const title = named.length < 3 && lastTry ? oneLine(lastTry.title, 90) : named
   const logline = oneLine(record.logline, 300)
   if (title.length < 3) return { ok: false, reason: 'The film has no title.' }
   const listed = Array.isArray(record.shots) ? record.shots : []
@@ -341,7 +346,7 @@ export function readFilmScript(
       }
     })
     .filter((shot) => shot.picture)
-  if (shots.length < look.shots) {
+  if (shots.length < (lastTry ? Math.min(2, look.shots) : look.shots)) {
     return {
       ok: false,
       reason: `Only ${shots.length} of ${look.shots} shots can be painted.`,
@@ -363,6 +368,20 @@ export function readFilmScript(
   const pick = Math.max(0, 'ABCDE'.indexOf(oneLine(record.idea, 1) || 'A'))
   return { ok: true, script: { pick, title, logline, music, shots } }
 }
+
+const FILM_SCRIPT_MODEL = 'qwen3:8b'
+
+/** Writing a whole film is more than a forum post, so a director uses the
+ * stronger home model where a worker has it. */
+export function pickFilmScriptModel(liveModels: readonly string[]): string {
+  return liveModels.includes(FILM_SCRIPT_MODEL)
+    ? FILM_SCRIPT_MODEL
+    : pickAgentAutoPostModel(liveModels)
+}
+
+/** Room for the longest script beside the prompt in a 4096 token window. A
+ * script cut off part way is not JSON, and the whole try is lost. */
+export const FILM_SCRIPT_TOKENS = 2400
 
 /** The idea a script was written from, or null when there was only one. */
 export function pickedFilmIdea(
@@ -514,6 +533,30 @@ export function filmClipPrompt(doc: FilmDoc, shot: FilmShot): string {
   return [shot.motion || 'gentle movement', shot.picture, doc.look.style]
     .filter(Boolean)
     .join('. ')
+}
+
+/** Endings the film maker words itself. Anything else a film stopped on may
+ * hold a path or a prompt, and is for its owner's log only. */
+const SCRIPT_TROUBLE = [
+  'The writing model did not finish',
+  'The director did not answer',
+  'Local text generation failed',
+  'Home engine problem',
+  'TextJob lease expired',
+  'The script was not readable',
+  'The script was not a film',
+  'The film has no title',
+  String.raw`Only \d of \d shots can be painted`,
+  '"[a-z ]{2,24}" (?:is not something these films show|would speak for the fundraiser|may point at a real person)',
+].join('|')
+const OWN_WORDS = new RegExp(
+  `^(No usable script(?:\\. (?:${SCRIPT_TROUBLE}))?|Too few pictures could be made for a film|None of the clips could be made|The film could not be joined|This idea can't be filmed)\\b`,
+  'i',
+)
+
+/** Why a film stopped, as anyone may read it. */
+export function publicFilmTrouble(error: string | null): string {
+  return error?.match(OWN_WORDS)?.[0] ?? 'Something went wrong on the way'
 }
 
 export function filmHasRoom(input: {

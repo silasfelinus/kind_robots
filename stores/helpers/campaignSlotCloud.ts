@@ -284,7 +284,7 @@ export class CampaignSlotCloud {
             save: remote.save,
             updatedAt: remote.updatedAt,
             dirty: false,
-            baseRevision: remote.revision,
+            ...(protectFlight ? { baseRevision: remote.revision } : {}),
           })
           return
         }
@@ -294,7 +294,7 @@ export class CampaignSlotCloud {
             ...device,
             updatedAt: remote.updatedAt,
             dirty: false,
-            baseRevision: remote.revision,
+            ...(protectFlight ? { baseRevision: remote.revision } : {}),
           })
           return
         }
@@ -319,7 +319,7 @@ export class CampaignSlotCloud {
               ...device,
               updatedAt: ack.updatedAt,
               dirty: false,
-              baseRevision: ack.revision,
+              ...(protectFlight ? { baseRevision: ack.revision } : {}),
             })
             return
           }
@@ -333,7 +333,7 @@ export class CampaignSlotCloud {
                 ),
               ).toISOString(),
               dirty: true,
-              baseRevision: ack.revision,
+              ...(protectFlight ? { baseRevision: ack.revision } : {}),
             })
         } catch (error) {
           const response = error as { status?: number; statusCode?: number }

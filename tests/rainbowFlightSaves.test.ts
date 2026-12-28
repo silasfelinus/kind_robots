@@ -319,3 +319,41 @@ test('native campaign sync holds competing flight copies until a fenced choice a
   assert.equal(b.backing.get('51:' + flight)?.dirty, false)
   assert.deepEqual(b.visible.get(hangar), locker)
 })
+
+test('unrelated Arcade saves keep their existing cache format and newest-copy policy', async () => {
+  const key = 'zuzu-ghost-trail'
+  const old = {
+    save: { label: 'device' },
+    updatedAt: '2026-12-27T10:00:00Z',
+    dirty: true,
+  }
+  const remote = {
+    save: { label: 'account' },
+    updatedAt: '2026-12-28T10:00:00Z',
+    revision: 3,
+  }
+  const writes: unknown[] = []
+  const cloud = new CampaignSlotCloud({
+    read: () => old,
+    write: (_owner, _key, copy) => {
+      writes.push(JSON.parse(JSON.stringify(copy)))
+    },
+    get: async () => remote,
+    put: async () => {
+      throw new Error('The older device copy should not upload')
+    },
+    changed() {},
+    changedConflict() {
+      assert.fail('Other Arcade games must not acquire this conflict policy')
+    },
+    now: () => Date.parse(remote.updatedAt),
+  })
+  cloud.select('51')
+  cloud.load('51', key)
+  await cloud.sync('51', 'fixture-account', key)
+  assert.deepEqual(writes.at(-1), {
+    save: remote.save,
+    updatedAt: remote.updatedAt,
+    dirty: false,
+  })
+})

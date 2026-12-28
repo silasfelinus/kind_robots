@@ -23,7 +23,11 @@
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
 import { enqueueSealedTextJob, enqueueTextJob } from './textJobQueue'
-import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
+import {
+  parseTextJobEnqueue,
+  TEXT_JOB_INTERACTIVE_PRIORITY,
+  textJobDefaultsFromEnv,
+} from './textJobContract'
 import { listTextWorkers } from './textWorkerRegistry'
 import { userIsAdmin } from './authUser'
 import { openTextJobRequest, openTextJobResult } from './sealedJob'
@@ -91,6 +95,12 @@ const DAY_MS = 86_400_000
 /** Turns waiting on the home model at once, over all bots. */
 const MAX_WRITING = 4
 const DRAFT_MINUTES = 90
+/** Bots write before waiting pictures: Silas, 2026-12-28, "Write first". The
+ * home computer writes for as long as such jobs wait, so only this many in a
+ * while go first and pictures are never held up for more than about five
+ * minutes. The others wait for a gap between the pictures, as before. */
+const WRITES_FIRST = 8
+const WRITES_FIRST_MS = 30 * 60_000
 const OPEN_IDEAS_SHOWN = 8
 const DONE = ['DRAWING', 'PUBLISHING', 'POSTED']
 
@@ -545,6 +555,22 @@ async function startFilmTurn(input: {
   }
 }
 
+/** How soon the home computer writes this turn. Chat stays ahead of it. */
+async function writingPriority(
+  trigger: 'SLOT' | 'NOW',
+  now: Date,
+): Promise<number> {
+  const lately = await prisma.textJob.count({
+    where: {
+      idempotencyKey: { startsWith: 'forumbot:' },
+      priority: { gte: TEXT_JOB_INTERACTIVE_PRIORITY },
+      createdAt: { gte: new Date(now.getTime() - WRITES_FIRST_MS) },
+    },
+  })
+  if (lately < WRITES_FIRST) return TEXT_JOB_INTERACTIVE_PRIORITY
+  return trigger === 'NOW' ? -5 : -10
+}
+
 /** Ask the home model for one turn. */
 async function startTurn(input: {
   bot: BotRow
@@ -591,7 +617,7 @@ async function startTurn(input: {
         format: 'json',
         maxTokens: forumBotAnswerTokens(turn.form, schedule.count),
         temperature: 0.9,
-        priority: input.trigger === 'NOW' ? -5 : -10,
+        priority: await writingPriority(input.trigger, now),
         maxAttempts: 2,
         deadlineAt: new Date(
           now.getTime() + DRAFT_MINUTES * 60_000,

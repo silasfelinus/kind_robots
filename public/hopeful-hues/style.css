@@ -316,20 +316,57 @@ textarea:focus-visible {
 .title-menu {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  width: min(440px, 100%);
+  gap: clamp(8px, 1.4vw, 14px);
+  width: min(860px, 100%);
 }
 
-.title-menu .wide {
+.title-tile {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 6px;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  background: var(--card-solid);
+  box-shadow: 0 4px 10px #3b2b5c24;
+  font-size: 0.95em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.title-tile:hover {
+  border-color: var(--ink-soft);
+}
+
+.title-tile-art {
+  display: block;
+  width: 100%;
+  height: clamp(54px, 12vw, 104px);
+  object-fit: cover;
+  object-position: center 40%;
+  border-radius: 10px;
+  background: var(--line);
+}
+
+.title-tile-primary {
   grid-column: 1 / -1;
-  font-size: 1.2rem;
-  min-height: 56px;
+  grid-template: auto / auto minmax(0, 1fr);
+  min-height: 62px;
+  width: min(100%, 480px);
+  gap: 12px;
+  justify-self: center;
+  padding: 6px 12px;
+  border-color: var(--ink-soft);
+  font-size: 1.12em;
+  text-align: left;
 }
 
-.kindness {
-  max-width: 440px;
-  padding: 10px 16px;
-  font-size: 0.95rem;
+.title-tile-primary .title-tile-art {
+  width: 52px;
+  height: 52px;
 }
 
 .title-cast .cast-portrait {
@@ -340,7 +377,17 @@ textarea:focus-visible {
 
 @media (max-width: 520px) {
   .title-cast > div {
-    flex-basis: min(76px, calc((100% - 16px) / 5));
+    flex-basis: calc((100% - 32px) / 9);
+  }
+}
+
+@media (min-width: 620px) {
+  .title-menu {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .title-menu-standalone {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
 
@@ -351,7 +398,7 @@ textarea:focus-visible {
   }
 
   .title-screen .hh-logo {
-    width: min(440px, 90%, 55vh);
+    width: min(385px, 90%, 55vh);
   }
 
   .title-sub {
@@ -360,32 +407,24 @@ textarea:focus-visible {
   }
 
   .title-cast {
-    max-width: min(100%, 108vh);
+    max-width: min(100%, 85vh);
   }
 
   .title-menu {
-    gap: 6px;
+    gap: 7px;
   }
 
-  .title-menu .btn {
-    padding: 6px 12px;
+  .title-tile {
+    grid-template: auto / auto minmax(0, 1fr);
+    min-height: 46px;
+    text-align: left;
   }
 
-  .title-menu .wide {
-    min-height: 48px;
+  .title-tile-art,
+  .title-tile-primary .title-tile-art {
+    width: 38px;
+    height: 38px;
   }
-
-  .kindness {
-    padding: 6px 12px;
-    font-size: 0.85rem;
-  }
-}
-
-.kindness b {
-  background: var(--rainbow);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 
 /* Slots and characters */

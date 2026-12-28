@@ -33,7 +33,11 @@ import {
   enqueueSealedTextJob,
   enqueueTextJob,
 } from './textJobQueue'
-import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
+import {
+  TEXT_JOB_INTERACTIVE_PRIORITY,
+  parseTextJobEnqueue,
+  textJobDefaultsFromEnv,
+} from './textJobContract'
 import { listTextWorkers } from './textWorkerRegistry'
 import { pickAgentAutoPostModel } from '~/utils/agentAutoPostRules'
 import { FORUM_ADULT_NEGATIVE, forumAgeProblem } from '~/utils/forumAdultCheck'
@@ -78,6 +82,9 @@ const DAY_MS = 24 * 60 * 60_000
 const CUT_STALE_MS = 25 * 60_000
 /** Just ahead of the ordinary art backlog, so a film is not days in coming. */
 const FILM_PRIORITY = 110
+/** A film waits for its script, so scripts are written before waiting
+ * pictures, like the bots' posts. There are at most a few a day. */
+const SCRIPT_PRIORITY = TEXT_JOB_INTERACTIVE_PRIORITY
 const MAX_FILM_BYTES = 24 * 1024 * 1024
 const CLIP_PRESET = 'ltx-12gb-balanced'
 /** Every step can be repeated safely, so a passing fault gets more chances. */
@@ -177,7 +184,7 @@ async function enqueueScript(
       format: 'json',
       maxTokens: 1200,
       temperature: 0.9,
-      priority: -5,
+      priority: SCRIPT_PRIORITY,
       maxAttempts: 2,
       idempotencyKey: `film-script:${film.id}:${doc.scriptTries}`,
     },
@@ -299,10 +306,19 @@ async function stepWriting(film: FilmRow, doc: FilmDoc): Promise<void> {
   const job = film.textJobId
     ? await prisma.textJob.findUnique({
         where: { id: film.textJobId },
-        select: { status: true, result: true, error: true },
+        select: { status: true, result: true, error: true, priority: true },
       })
     : null
-  if (job && ['PENDING', 'CLAIMED'].includes(job.status)) return
+  if (job && ['PENDING', 'CLAIMED'].includes(job.status)) {
+    // One asked for before scripts went first moves up the line.
+    if (job.status === 'PENDING' && job.priority < SCRIPT_PRIORITY) {
+      await prisma.textJob.updateMany({
+        where: { id: film.textJobId!, status: 'PENDING' },
+        data: { priority: SCRIPT_PRIORITY },
+      })
+    }
+    return
+  }
   const verdict =
     job?.status === 'DONE'
       ? readFilmScript(

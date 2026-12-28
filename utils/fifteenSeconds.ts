@@ -207,7 +207,7 @@ const NEVER_SHOWN =
 const FUNDRAISER_TALK =
   /\b(malaria|mosquito\w*|bed ?nets?|donat\w*|fundrais\w*|charit\w*|save (?:a |the )?li(?:fe|ves))\b/i
 const REAL_PEOPLE =
-  /\b(president|prime minister|senator|pope|celebrit\w*|look-?alike|trump|biden|obama|putin|musk|zuckerberg|bezos|altman|swift|kardashian|beyonc\w*)\b/i
+  /\b(president|prime minister|senator|pope|celebrit\w*|look-?alike|trump|biden|obama|putin|musk|zuckerberg|bezos|altman|taylor swift|kardashian|beyonc\w*)\b/i
 const LINK_OR_TAG =
   /(https?:|www\.|\b[a-z0-9-]+\.(?:com|org|net|io|ai|co)\b|(?:^|\s)[@#]\w)/i
 

@@ -1,0 +1,4655 @@
+{
+  "schemaVersion": 1,
+  "dataset": "timeline-of-everything-borders",
+  "version": "1.0.0",
+  "generated": "2026-12-28",
+  "status": "private-research",
+  "timeScale": "Signed astronomical Gregorian years; 0 = 1 BCE; BP epoch 1950. Source date and display precision are independent of sort values.",
+  "events": [
+    {
+      "id": "toe-egyptianhittite-peace-treaty",
+      "title": "Egypt and the Hittites make peace",
+      "categories": ["states", "border change"],
+      "regions": ["West Asia", "Asia"],
+      "time": {
+        "start": -1258,
+        "end": -1258,
+        "precision": "year",
+        "display": "about 1259 BCE",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Hattusa, Turkey",
+        "body": "earth",
+        "point": [34.6153, 40.0197],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at the Hittite capital"
+      },
+      "summary": "Egypt and the Hittite Empire agreed a peace treaty in about 1259 BC. It is the oldest known surviving peace treaty with both sides' versions.",
+      "caption": "Egypt and the Hittites agree to stop fighting. It is the oldest peace treaty of which both sides' copies survive.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Egyptian–Hittite peace treaty, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Egyptian%E2%80%93Hittite_peace_treaty",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1381652842
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Egyptian%E2%80%93Hittite_peace_treaty",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-hadrians-wall",
+      "title": "Rome draws a line in Britain",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 122,
+        "end": 122,
+        "precision": "year",
+        "display": "122 CE",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Northern England",
+        "body": "earth",
+        "point": [-2.2833, 55.0167],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "Building began on Hadrian's Wall, from Wallsend to Bowness, in AD 122.",
+      "caption": "The Roman Empire starts a wall across the north of Britain, from Wallsend to Bowness, and marks where it has decided to stop.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Hadrian's Wall, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Hadrian's_Wall",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1393497452
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Hadrian's_Wall",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-chanyuan-treaty",
+      "title": "The Song and the Liao make peace",
+      "categories": ["states", "border change"],
+      "regions": ["East Asia", "Asia"],
+      "time": {
+        "start": 1005,
+        "end": 1005,
+        "precision": "year",
+        "display": "1005",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Puyang, China",
+        "body": "earth",
+        "point": [115.0292, 35.7627],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "The Song and Liao dynasties agreed the Chanyuan Treaty in 1005.",
+      "caption": "The Song and Liao dynasties agree a peace. It holds for about a century, which is good going for a treaty.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Chanyuan Treaty, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Chanyuan_Treaty",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1375944830
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Chanyuan_Treaty",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-mongol-empire",
+      "title": "The Mongol Empire begins",
+      "categories": ["states", "border change"],
+      "regions": ["East Asia", "Asia"],
+      "time": {
+        "start": 1206,
+        "end": 1206,
+        "precision": "year",
+        "display": "1206",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "region",
+        "label": "Mongolia",
+        "body": "earth",
+        "representativePoint": [106.9153, 47.9219],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Representative point in Mongolia"
+      },
+      "summary": "The Mongol Empire was founded in 1206 and grew into the largest contiguous empire in history.",
+      "caption": "Genghis Khan founds an empire on the Mongolian steppe. It became the largest joined-up land empire there has been.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Mongol Empire, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Mongol_Empire",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1392463692
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Mongol_Empire",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-kalmar-union",
+      "title": "Three Nordic kingdoms join up",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1397,
+        "end": 1523.4274,
+        "precision": "year",
+        "display": "1397 to 1523",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Kalmar, Sweden",
+        "body": "earth",
+        "point": [16.3628, 56.6614],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at the capital"
+      },
+      "summary": "The Kalmar Union joined Denmark, Norway and Sweden under one monarch from 1397 to 1523.",
+      "caption": "Denmark, Norway and Sweden come under one monarch. Sweden left in 1523.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Kalmar Union, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Kalmar_Union",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1383761091
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Kalmar_Union",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-treaty-of-tordesillas",
+      "title": "Two kingdoms divide the ocean",
+      "categories": ["states", "border change"],
+      "regions": ["Europe", "South America"],
+      "time": {
+        "start": 1494.4301,
+        "end": 1494.4301,
+        "precision": "day",
+        "display": "7 June 1494",
+        "confidence": "established",
+        "isoGregorian": "1494-06-07"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Tordesillas, Spain",
+        "body": "earth",
+        "point": [-5.0, 41.5],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "Portugal and Castile agreed on 7 June 1494 to divide newly reached lands along a line 370 leagues west of the Cape Verde islands.",
+      "caption": "Portugal and Castile divide the lands they are newly reaching along a line in the Atlantic. The people living there were not asked.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Treaty of Tordesillas, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Tordesillas",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1385163437
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Tordesillas",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-treaty-of-zaragoza",
+      "title": "The other half of the line",
+      "categories": ["states", "border change"],
+      "regions": ["Europe", "Southeast Asia", "Asia"],
+      "time": {
+        "start": 1529.3041,
+        "end": 1529.3041,
+        "precision": "day",
+        "display": "22 April 1529",
+        "confidence": "established",
+        "isoGregorian": "1529-04-22"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Zaragoza, Spain",
+        "body": "earth",
+        "point": [-0.8833, 41.65],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "Castile and Portugal signed the Treaty of Zaragoza on 22 April 1529, setting a line in Asia after a dispute over the Moluccas.",
+      "caption": "Castile and Portugal draw a second line, on the far side of the world, to settle who gets the Moluccas.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Treaty of Zaragoza, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Zaragoza",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1380022410
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Zaragoza",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-union-of-lublin",
+      "title": "Poland and Lithuania become one state",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1569.4959,
+        "end": 1569.4959,
+        "precision": "day",
+        "display": "1 July 1569",
+        "confidence": "established",
+        "isoGregorian": "1569-07-01"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Lublin, Poland",
+        "body": "earth",
+        "point": [22.5667, 51.25],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "The Union of Lublin, signed on 1 July 1569, created the Polish–Lithuanian Commonwealth.",
+      "caption": "Poland and Lithuania become a single state, the Polish–Lithuanian Commonwealth.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Union of Lublin, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Union_of_Lublin",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1392321311
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Union_of_Lublin",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-treaty-of-zuhab",
+      "title": "The Ottomans and Safavids set a border",
+      "categories": ["states", "border change"],
+      "regions": ["West Asia", "Asia"],
+      "time": {
+        "start": 1639.3726,
+        "end": 1639.3726,
+        "precision": "day",
+        "display": "17 May 1639",
+        "confidence": "established",
+        "isoGregorian": "1639-05-17"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Qasr-e Shirin, Iran",
+        "body": "earth",
+        "point": [45.5792, 34.5117],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "The Ottoman and Safavid empires signed the Treaty of Zuhab at Qasr-e Shirin on 17 May 1639, ending the war of 1623 to 1639.",
+      "caption": "The Ottoman and Safavid empires end a sixteen-year war and set out the border between them.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Treaty of Zuhab, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Zuhab",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1378868024
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Zuhab",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-peace-of-westphalia",
+      "title": "The Peace of Westphalia",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1648.8115,
+        "end": 1648.8115,
+        "precision": "day",
+        "display": "24 October 1648",
+        "confidence": "established",
+        "isoGregorian": "1648-10-24"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Münster, Germany",
+        "body": "earth",
+        "point": [7.6256, 51.9625],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "The two treaties of the Peace of Westphalia were signed on 24 October 1648 in Osnabrück and Münster.",
+      "caption": "Two treaties in two cities end the Thirty Years' War. 109 delegations had come to argue about it.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Peace of Westphalia, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Peace_of_Westphalia",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1390444372
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Peace_of_Westphalia",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      },
+      "dispute": "Often called the start of modern state sovereignty. Most historians now call that a myth."
+    },
+    {
+      "id": "toe-treaty-of-nerchinsk",
+      "title": "Russia and China agree a border",
+      "categories": ["states", "border change"],
+      "regions": ["North Asia", "Asia", "East Asia"],
+      "time": {
+        "start": 1689.6521,
+        "end": 1689.6521,
+        "precision": "day",
+        "display": "27 August 1689",
+        "confidence": "established",
+        "isoGregorian": "1689-08-27"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Nerchinsk, Russia",
+        "body": "earth",
+        "point": [116.5556, 51.9944],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "Russia and Qing China signed the Treaty of Nerchinsk on 27 August 1689. The authoritative text was in Latin.",
+      "caption": "Russia and Qing China agree a border. The official text was in Latin, which belonged to neither of them.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Treaty of Nerchinsk, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Nerchinsk",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1385984596
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Nerchinsk",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-peace-of-utrecht",
+      "title": "The Peace of Utrecht",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1713.2466,
+        "end": 1715.1589,
+        "precision": "month",
+        "display": "April 1713 to February 1715",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Utrecht, Netherlands",
+        "body": "earth",
+        "point": [5.1217, 52.0908],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "The Peace of Utrecht was a series of treaties signed between April 1713 and February 1715.",
+      "caption": "A string of treaties ends the War of the Spanish Succession. Spain keeps its new king and loses Gibraltar to Britain.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Peace of Utrecht, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Peace_of_Utrecht",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1392839972
+        },
+        {
+          "title": "List of territorial disputes, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/List_of_territorial_disputes",
+          "supports": "the live dispute",
+          "kind": "wikipedia",
+          "revision": 1392874301
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Peace_of_Utrecht",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      },
+      "dispute": "Spain claims Gibraltar, which the United Kingdom governs."
+    },
+    {
+      "id": "toe-treaty-of-paris-1763",
+      "title": "France gives up most of North America",
+      "categories": ["states", "border change"],
+      "regions": ["Europe", "North America"],
+      "time": {
+        "start": 1763.1096,
+        "end": 1763.1096,
+        "precision": "day",
+        "display": "10 February 1763",
+        "confidence": "established",
+        "isoGregorian": "1763-02-10"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Paris, France",
+        "body": "earth",
+        "point": [2.3522, 48.8567],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "Great Britain, France and Spain signed the Treaty of Paris on 10 February 1763. Britain gained much of France's possessions in North America.",
+      "caption": "The Seven Years' War ends. Britain takes over much of what France had held in North America.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Treaty of Paris (1763), Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Paris_(1763)",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1390156174
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Paris_(1763)",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-partitions-of-poland",
+      "title": "Poland is taken apart",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1772.5929,
+        "end": 1795.811,
+        "precision": "day",
+        "display": "1772 to 1795",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "region",
+        "label": "Kraków, Poland",
+        "body": "earth",
+        "representativePoint": [19.9372, 50.0614],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Representative point in Poland"
+      },
+      "summary": "Three partitions, the first on 5 August 1772 and the last in 1795, divided the Polish–Lithuanian Commonwealth between Russia, Prussia and Austria.",
+      "caption": "Russia, Prussia and Austria take the first of three shares of Poland and Lithuania. After the third there was no Poland for 123 years.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Partitions of Poland, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Partitions_of_Poland",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1392873809
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Partitions_of_Poland",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-treaty-of-kucuk-kaynarca",
+      "title": "The Treaty of Küçük Kaynarca",
+      "categories": ["states", "border change"],
+      "regions": ["Europe", "West Asia", "Asia"],
+      "time": {
+        "start": 1774.5507,
+        "end": 1774.5507,
+        "precision": "day",
+        "display": "21 July 1774",
+        "confidence": "established",
+        "isoGregorian": "1774-07-21"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Kaynardzha, Bulgaria",
+        "body": "earth",
+        "point": [27.5, 43.9833],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "Russia and the Ottoman Empire signed the Treaty of Küçük Kaynarca on 21 July 1774, ending a six-year war with major concessions to Russia.",
+      "caption": "The Ottoman Empire makes peace with Russia at a high price, which included its hold over the Crimean Khanate.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Treaty of Küçük Kaynarca, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_K%C3%BC%C3%A7%C3%BCk_Kaynarca",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1375158642
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_K%C3%BC%C3%A7%C3%BCk_Kaynarca",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-louisiana-purchase",
+      "title": "The Louisiana Purchase",
+      "categories": ["states", "border change"],
+      "regions": ["North America"],
+      "time": {
+        "start": 1803,
+        "end": 1803,
+        "precision": "year",
+        "display": "1803",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "point",
+        "label": "New Orleans, United States",
+        "body": "earth",
+        "point": [-90.0783, 29.9761],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "The United States bought the territory of Louisiana from France in 1803 for 15 million dollars.",
+      "caption": "The United States buys Louisiana from France for $15 million. Most of it was Native American land that France did not control.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Louisiana Purchase, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Louisiana_Purchase",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1392523378
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Louisiana_Purchase",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-treaty-of-fredrikshamn",
+      "title": "Sweden loses Finland",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1809.7096,
+        "end": 1809.7096,
+        "precision": "day",
+        "display": "17 September 1809",
+        "confidence": "established",
+        "isoGregorian": "1809-09-17"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Hamina, Finland",
+        "body": "earth",
+        "point": [27.2, 60.5667],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "Sweden ceded Finland to Russia in the Treaty of Fredrikshamn, signed on 17 September 1809.",
+      "caption": "Sweden gives Finland up to Russia, and with it the eastern half of the country.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Treaty of Fredrikshamn, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Fredrikshamn",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1315464883
+        },
+        {
+          "title": "Sweden, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Sweden",
+          "supports": "comparison or detail in the caption",
+          "kind": "wikipedia",
+          "revision": 1392022203
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Fredrikshamn",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-treaty-of-kiel",
+      "title": "Norway changes hands",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1814.0356,
+        "end": 1814.0356,
+        "precision": "day",
+        "display": "14 January 1814",
+        "confidence": "established",
+        "isoGregorian": "1814-01-14"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Kiel, Germany",
+        "body": "earth",
+        "point": [10.1394, 54.3233],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "Under the Treaty of Kiel of 14 January 1814, Denmark ceded Norway to Sweden.",
+      "caption": "Denmark hands Norway over to Sweden. The Norwegians wrote themselves a constitution that May instead.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Treaty of Kiel, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Kiel",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1380995028
+        },
+        {
+          "title": "Norway, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Norway",
+          "supports": "comparison or detail in the caption",
+          "kind": "wikipedia",
+          "revision": 1393292488
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Kiel",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-congress-of-vienna",
+      "title": "The Congress of Vienna",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1814.6658,
+        "end": 1815.4932,
+        "precision": "month",
+        "display": "September 1814 to June 1815",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Vienna, Austria",
+        "body": "earth",
+        "point": [16.3725, 48.2083],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "The Congress of Vienna met from September 1814 to June 1815 to settle Europe after Napoleon.",
+      "caption": "Europe's powers spend nine months in Vienna redrawing the map after Napoleon.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Congress of Vienna, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Congress_of_Vienna",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1390305633
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Congress_of_Vienna",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-gran-colombia",
+      "title": "Gran Colombia",
+      "categories": ["states", "border change"],
+      "regions": ["South America"],
+      "time": {
+        "start": 1819,
+        "end": 1831,
+        "precision": "year",
+        "display": "1819 to 1831",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Bogotá, Colombia",
+        "body": "earth",
+        "point": [-74.0722, 4.7111],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "Gran Colombia existed from 1819 to 1831.",
+      "caption": "One republic covers what is now Colombia, Ecuador, Venezuela and Panama. It lasted twelve years.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Gran Colombia, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Gran_Colombia",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1390192541
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Gran_Colombia",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-adamsonis-treaty",
+      "title": "Florida goes to the United States",
+      "categories": ["states", "border change"],
+      "regions": ["North America"],
+      "time": {
+        "start": 1819.1425,
+        "end": 1819.1425,
+        "precision": "day",
+        "display": "22 February 1819",
+        "confidence": "established",
+        "isoGregorian": "1819-02-22"
+      },
+      "place": {
+        "kind": "point",
+        "label": "St. Augustine, United States",
+        "body": "earth",
+        "point": [-81.3042, 29.8892],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at St. Augustine, in Florida"
+      },
+      "summary": "Under the Adams–Onís Treaty of 22 February 1819 the United States acquired Florida from Spain and renounced its claims to Texas.",
+      "caption": "Spain lets the United States have Florida. In return the United States gave up its claim to Texas, for the time being.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Adams–Onís Treaty, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Adams%E2%80%93On%C3%ADs_Treaty",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1387106449
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Adams%E2%80%93On%C3%ADs_Treaty",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-central-america-leaves-spain",
+      "title": "Central America leaves Spain",
+      "categories": ["states", "border change"],
+      "regions": ["Central America", "North America"],
+      "time": {
+        "start": 1821.7041,
+        "end": 1821.7041,
+        "precision": "day",
+        "display": "15 September 1821",
+        "confidence": "established",
+        "isoGregorian": "1821-09-15"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Guatemala City, Guatemala",
+        "body": "earth",
+        "point": [-90.5133, 14.6417],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Guatemala City"
+      },
+      "summary": "Guatemala, El Salvador, Honduras, Nicaragua and Costa Rica became independent from Spain on 15 September 1821.",
+      "caption": "Five future countries leave Spain on the same day: Guatemala, El Salvador, Honduras, Nicaragua and Costa Rica.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Guatemala, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Guatemala",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1392832850
+        },
+        {
+          "title": "El Salvador, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/El_Salvador",
+          "supports": "comparison or detail in the caption",
+          "kind": "wikipedia",
+          "revision": 1392024974
+        },
+        {
+          "title": "Honduras, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Honduras",
+          "supports": "comparison or detail in the caption",
+          "kind": "wikipedia",
+          "revision": 1391498860
+        },
+        {
+          "title": "Nicaragua, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Nicaragua",
+          "supports": "comparison or detail in the caption",
+          "kind": "wikipedia",
+          "revision": 1392701677
+        },
+        {
+          "title": "Costa Rica, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Costa_Rica",
+          "supports": "comparison or detail in the caption",
+          "kind": "wikipedia",
+          "revision": 1389425696
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Guatemala",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-anglo-dutch-treaty-of-1824",
+      "title": "Britain and the Dutch divide the straits",
+      "categories": ["states", "border change"],
+      "regions": ["Southeast Asia", "Asia"],
+      "time": {
+        "start": 1824.2077,
+        "end": 1824.2077,
+        "precision": "day",
+        "display": "17 March 1824",
+        "confidence": "established",
+        "isoGregorian": "1824-03-17"
+      },
+      "place": {
+        "kind": "region",
+        "label": "Singapore and the Strait of Malacca",
+        "body": "earth",
+        "representativePoint": [103.8333, 1.2833],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Singapore"
+      },
+      "summary": "The United Kingdom and the Netherlands signed a treaty in London on 17 March 1824 to settle their disputes in Southeast Asia.",
+      "caption": "Britain and the Netherlands settle their quarrels over Southeast Asia, in London.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Anglo-Dutch Treaty of 1824, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Anglo-Dutch_Treaty_of_1824",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1384886197
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Anglo-Dutch_Treaty_of_1824",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-treaty-of-turkmenchay",
+      "title": "The Aras becomes a border",
+      "categories": ["states", "border change"],
+      "regions": ["West Asia", "Asia"],
+      "time": {
+        "start": 1828.1421,
+        "end": 1828.1421,
+        "precision": "day",
+        "display": "22 February 1828",
+        "confidence": "established",
+        "isoGregorian": "1828-02-22"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Aras River",
+        "body": "earth",
+        "point": [48.4535, 40.0184],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown on the Aras River"
+      },
+      "summary": "Under the Treaty of Turkmenchay of 22 February 1828, Iran ceded areas of the South Caucasus to Russia. The border was set at the Aras River.",
+      "caption": "Iran loses a war and much of the South Caucasus to Russia. The border was put at the Aras River.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Treaty of Turkmenchay, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Turkmenchay",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1384135321
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Turkmenchay",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-treaty-of-nanking",
+      "title": "Britain takes Hong Kong Island",
+      "categories": ["states", "border change"],
+      "regions": ["East Asia", "Asia"],
+      "time": {
+        "start": 1842.6575,
+        "end": 1842.6575,
+        "precision": "day",
+        "display": "29 August 1842",
+        "confidence": "established",
+        "isoGregorian": "1842-08-29"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Hong Kong",
+        "body": "earth",
+        "point": [114.2, 22.3],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "Under the Treaty of Nanjing, signed on 29 August 1842, Qing China ceded Hong Kong Island to Britain.",
+      "caption": "After losing the First Opium War, China gives Hong Kong Island to Britain. The treaty was signed on a British warship.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Treaty of Nanking, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Nanking",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1391810650
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Nanking",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-texas-annexation",
+      "title": "Texas joins the United States",
+      "categories": ["states", "border change"],
+      "regions": ["North America"],
+      "time": {
+        "start": 1845.9918,
+        "end": 1845.9918,
+        "precision": "day",
+        "display": "29 December 1845",
+        "confidence": "established",
+        "isoGregorian": "1845-12-29"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Austin, United States",
+        "body": "earth",
+        "point": [-97.7431, 30.2672],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Austin"
+      },
+      "summary": "The Republic of Texas was annexed by the United States on 29 December 1845.",
+      "caption": "The United States takes in Texas, which had been a republic of its own.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Texas annexation, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Texas_annexation",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1382192583
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Texas_annexation",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-oregon-treaty",
+      "title": "The 49th parallel",
+      "categories": ["states", "border change"],
+      "regions": ["North America"],
+      "time": {
+        "start": 1846.4521,
+        "end": 1846.4521,
+        "precision": "day",
+        "display": "15 June 1846",
+        "confidence": "established",
+        "isoGregorian": "1846-06-15"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Peace Arch, on the 49th parallel",
+        "body": "earth",
+        "point": [-122.7565, 49.0021],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at the Peace Arch, on the line"
+      },
+      "summary": "The Oregon Treaty of 15 June 1846 set the border between the United States and British North America at the 49th parallel.",
+      "caption": "Britain and the United States settle on a straight line, the 49th parallel. A few islands were missed, and nearly caused a war.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Oregon Treaty, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Oregon_Treaty",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1385303234
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Oregon_Treaty",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-treaty-of-guadalupe-hidalgo",
+      "title": "Mexico loses half its land",
+      "categories": ["states", "border change"],
+      "regions": ["North America"],
+      "time": {
+        "start": 1848.0874,
+        "end": 1848.0874,
+        "precision": "day",
+        "display": "2 February 1848",
+        "confidence": "established",
+        "isoGregorian": "1848-02-02"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Mexico City, Mexico",
+        "body": "earth",
+        "point": [-99.1333, 19.4333],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Mexico City"
+      },
+      "summary": "Under the Treaty of Guadalupe Hidalgo of 2 February 1848, Mexico ceded 55 percent of its territory to the United States.",
+      "caption": "Defeated in war, Mexico gives up more than half of its territory to the United States for $15 million.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Treaty of Guadalupe Hidalgo, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Guadalupe_Hidalgo",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1389472160
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Guadalupe_Hidalgo",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-gadsden-purchase",
+      "title": "The Gadsden Purchase",
+      "categories": ["states", "border change"],
+      "regions": ["North America"],
+      "time": {
+        "start": 1854.4329,
+        "end": 1854.4329,
+        "precision": "day",
+        "display": "8 June 1854",
+        "confidence": "established",
+        "isoGregorian": "1854-06-08"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Tucson, United States",
+        "body": "earth",
+        "point": [-110.9714, 32.2219],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Tucson, inside the area bought"
+      },
+      "summary": "The Gadsden Purchase, by which the United States bought land from Mexico, took effect on 8 June 1854.",
+      "caption": "The United States buys one more strip of Mexico, because it wanted a flatter route for a railroad.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Gadsden Purchase, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Gadsden_Purchase",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1392549646
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Gadsden_Purchase",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-treaty-of-aigun",
+      "title": "The Amur becomes a border",
+      "categories": ["states", "border change"],
+      "regions": ["North Asia", "Asia", "East Asia"],
+      "time": {
+        "start": 1858,
+        "end": 1858,
+        "precision": "year",
+        "display": "1858",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Amur River, at Blagoveshchensk",
+        "body": "earth",
+        "point": [127.5333, 50.25],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Blagoveshchensk"
+      },
+      "summary": "Under the Treaty of Aigun of 1858, Qing China ceded over 600,000 square kilometres to Russia.",
+      "caption": "China gives up more than 600,000 square kilometres to Russia, and the Amur River becomes a border.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Treaty of Aigun, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Aigun",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1365512169
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Aigun",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-paraguayan-war",
+      "title": "Paraguay loses a war and its borders",
+      "categories": ["states", "border change"],
+      "regions": ["South America"],
+      "time": {
+        "start": 1864,
+        "end": 1870,
+        "precision": "year",
+        "display": "1864 to 1870",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Asunción, Paraguay",
+        "body": "earth",
+        "point": [-57.6344, -25.28],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at the capital"
+      },
+      "summary": "The Paraguayan War ran from 1864 to 1870. Paraguay lost, and ceded disputed land to Argentina and Brazil.",
+      "caption": "Paraguay fights Brazil, Argentina and Uruguay, and loses land along with a very large part of its population.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Paraguayan War, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Paraguayan_War",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1390824363
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Paraguayan_War",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      },
+      "dispute": "How many Paraguayans died is disputed."
+    },
+    {
+      "id": "toe-alaska-purchase",
+      "title": "Russia sells Alaska",
+      "categories": ["states", "border change"],
+      "regions": ["North America"],
+      "time": {
+        "start": 1867.7945,
+        "end": 1867.7945,
+        "precision": "day",
+        "display": "18 October 1867",
+        "confidence": "established",
+        "isoGregorian": "1867-10-18"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Sitka, United States",
+        "body": "earth",
+        "point": [-135.3347, 57.0533],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Sitka"
+      },
+      "summary": "The United States bought Alaska from Russia for 7.2 million dollars under a treaty signed on 30 March 1867. It was transferred on 18 October.",
+      "caption": "Russia sells Alaska to the United States for $7.2 million. It came to two cents an acre.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Alaska Purchase, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Alaska_Purchase",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1390498096
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Alaska_Purchase",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-treaty-of-frankfurt-1871",
+      "title": "Alsace changes hands",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1871.3534,
+        "end": 1871.3534,
+        "precision": "day",
+        "display": "10 May 1871",
+        "confidence": "established",
+        "isoGregorian": "1871-05-10"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Strasbourg, France",
+        "body": "earth",
+        "point": [7.7458, 48.5833],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Strasbourg"
+      },
+      "summary": "Under the Treaty of Frankfurt of 10 May 1871, France ceded most of Alsace and part of Lorraine to the German Empire.",
+      "caption": "France loses a war and gives Germany most of Alsace and part of Lorraine, with about 1.6 million people living there.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Treaty of Frankfurt (1871), Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Frankfurt_(1871)",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1358350277
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Frankfurt_(1871)",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-treaty-of-berlin-1878",
+      "title": "The Balkans are redrawn in Berlin",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1878.5288,
+        "end": 1878.5288,
+        "precision": "day",
+        "display": "13 July 1878",
+        "confidence": "established",
+        "isoGregorian": "1878-07-13"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Berlin, Germany",
+        "body": "earth",
+        "point": [13.405, 52.52],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "The Treaty of Berlin of 13 July 1878 restructured the Balkans after the Russo-Turkish War.",
+      "caption": "The great powers redraw the Balkans. The main question was what to do about Bulgaria, which was not allowed in.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Treaty of Berlin (1878), Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Berlin_(1878)",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1380208326
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Berlin_(1878)",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-treaty-of-ancon",
+      "title": "Peru and Chile make peace",
+      "categories": ["states", "border change"],
+      "regions": ["South America"],
+      "time": {
+        "start": 1883.8,
+        "end": 1883.8,
+        "precision": "day",
+        "display": "20 October 1883",
+        "confidence": "established",
+        "isoGregorian": "1883-10-20"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Arica, Chile",
+        "body": "earth",
+        "point": [-70.3212, -18.4784],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Arica, one of the two"
+      },
+      "summary": "Peru and Chile signed the Treaty of Ancón on 20 October 1883. The vote it promised on Tacna and Arica was never held.",
+      "caption": "Peru makes peace with Chile and is promised a vote on two provinces. It was never held, and the matter took until 1929.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Treaty of Ancón, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Anc%C3%B3n",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1381181794
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Anc%C3%B3n",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-berlin-conference",
+      "title": "The Berlin Conference",
+      "categories": ["states", "border change"],
+      "regions": ["Europe", "Africa"],
+      "time": {
+        "start": 1884.8716,
+        "end": 1885.1534,
+        "precision": "day",
+        "display": "November 1884 to February 1885",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Berlin, Germany",
+        "body": "earth",
+        "point": [13.405, 52.52],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "The Berlin Conference ran from 15 November 1884 to 26 February 1885, with fourteen countries, to regulate European colonisation in Africa.",
+      "caption": "Fourteen countries meet in Berlin to agree rules for colonising Africa. Most of Africa's borders took their final form more than twenty years later.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Berlin Conference, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Berlin_Conference",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1393183405
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Berlin_Conference",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      },
+      "dispute": "How much the conference itself shaped the division of Africa is debated."
+    },
+    {
+      "id": "toe-durand-line",
+      "title": "The Durand Line",
+      "categories": ["states", "border change"],
+      "regions": ["South Asia", "Asia", "Central Asia"],
+      "time": {
+        "start": 1893.863,
+        "end": 1893.863,
+        "precision": "day",
+        "display": "12 November 1893",
+        "confidence": "established",
+        "isoGregorian": "1893-11-12"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Torkham, on the Durand Line",
+        "body": "earth",
+        "point": [71.1031, 34.1217],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at the Torkham crossing"
+      },
+      "summary": "The Durand Line between Afghanistan and British India was agreed on 12 November 1893, in a document of one page.",
+      "caption": "Afghanistan and British India agree on a border, on a single page. It is now the border with Pakistan.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Durand Line, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Durand_Line",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1389939302
+        },
+        {
+          "title": "List of territorial disputes, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/List_of_territorial_disputes",
+          "supports": "the live dispute",
+          "kind": "wikipedia",
+          "revision": 1392874301
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Durand_Line",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      },
+      "dispute": "Afghanistan does not accept the Durand Line as its border with Pakistan."
+    },
+    {
+      "id": "toe-treaty-of-shimonoseki",
+      "title": "Japan takes Taiwan",
+      "categories": ["states", "border change"],
+      "regions": ["East Asia", "Asia"],
+      "time": {
+        "start": 1895.2904,
+        "end": 1895.2904,
+        "precision": "day",
+        "display": "17 April 1895",
+        "confidence": "established",
+        "isoGregorian": "1895-04-17"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Shimonoseki, Japan",
+        "body": "earth",
+        "point": [130.9414, 33.9578],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "Under the Treaty of Shimonoseki of 17 April 1895, Qing China ceded Taiwan and the Penghu Islands to Japan and recognised Korea's independence.",
+      "caption": "China loses a war with Japan and gives up Taiwan. It also agrees that Korea is independent, which lasted fifteen years.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Treaty of Shimonoseki, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Shimonoseki",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1380933182
+        },
+        {
+          "title": "Japan–Korea Treaty of 1910, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Japan%E2%80%93Korea_Treaty_of_1910",
+          "supports": "comparison or detail in the caption",
+          "kind": "wikipedia",
+          "revision": 1369552717
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Shimonoseki",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-newlands-resolution",
+      "title": "The United States annexes Hawaii",
+      "categories": ["states", "border change"],
+      "regions": ["Oceania"],
+      "time": {
+        "start": 1898.5123,
+        "end": 1898.5123,
+        "precision": "day",
+        "display": "7 July 1898",
+        "confidence": "established",
+        "isoGregorian": "1898-07-07"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Honolulu, United States",
+        "body": "earth",
+        "point": [-157.85, 21.3],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "The Newlands Resolution of 7 July 1898 annexed the independent Republic of Hawaii to the United States.",
+      "caption": "The United States annexes Hawaii, until then an independent republic.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Newlands Resolution, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Newlands_Resolution",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1392772599
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Newlands_Resolution",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-treaty-of-paris-1898",
+      "title": "Spain gives up its last big colonies",
+      "categories": ["states", "border change"],
+      "regions": ["Caribbean", "North America", "Southeast Asia", "Asia"],
+      "time": {
+        "start": 1898.9397,
+        "end": 1898.9397,
+        "precision": "day",
+        "display": "10 December 1898",
+        "confidence": "established",
+        "isoGregorian": "1898-12-10"
+      },
+      "place": {
+        "kind": "point",
+        "label": "San Juan, Puerto Rico",
+        "body": "earth",
+        "point": [-66.0639, 18.4064],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at San Juan, Puerto Rico"
+      },
+      "summary": "Under the Treaty of Paris of 10 December 1898, Spain gave up Cuba and ceded Puerto Rico, Guam and the Philippines to the United States.",
+      "caption": "Spain gives up Cuba, Puerto Rico, Guam and the Philippines. The United States paid $20 million for the last of these.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Treaty of Paris (1898), Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Paris_(1898)",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1389521179
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Paris_(1898)",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-treaty-of-petropolis",
+      "title": "Brazil gets Acre",
+      "categories": ["states", "border change"],
+      "regions": ["South America"],
+      "time": {
+        "start": 1903.8767,
+        "end": 1903.8767,
+        "precision": "day",
+        "display": "17 November 1903",
+        "confidence": "established",
+        "isoGregorian": "1903-11-17"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Rio Branco, Brazil",
+        "body": "earth",
+        "point": [-67.81, -9.9747],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown in Acre"
+      },
+      "summary": "Under the Treaty of Petrópolis of 17 November 1903, Bolivia gave Acre to Brazil in exchange for land, two million pounds and a railway.",
+      "caption": "Bolivia lets Brazil have Acre, and its rubber, for some land, two million pounds and the promise of a railway.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Treaty of Petrópolis, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Petr%C3%B3polis",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1370155152
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Petr%C3%B3polis",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-treaty-of-peace-and-friendship-1904",
+      "title": "Bolivia and Chile fix their border",
+      "categories": ["states", "border change"],
+      "regions": ["South America"],
+      "time": {
+        "start": 1904.8005,
+        "end": 1904.8005,
+        "precision": "day",
+        "display": "20 October 1904",
+        "confidence": "established",
+        "isoGregorian": "1904-10-20"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Antofagasta, Chile",
+        "body": "earth",
+        "point": [-70.4, -23.65],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Antofagasta, in Chile"
+      },
+      "summary": "Chile and Bolivia signed a treaty on 20 October 1904 that set their boundary through 96 specified points.",
+      "caption": "Bolivia and Chile fix their border at 96 named points, twenty years after the War of the Pacific.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Treaty of Peace and Friendship (1904), Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Peace_and_Friendship_(1904)",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1330528430
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Peace_and_Friendship_(1904)",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-treaty-of-portsmouth",
+      "title": "Sakhalin is cut in half",
+      "categories": ["states", "border change"],
+      "regions": ["East Asia", "Asia", "North Asia"],
+      "time": {
+        "start": 1905.6767,
+        "end": 1905.6767,
+        "precision": "day",
+        "display": "5 September 1905",
+        "confidence": "established",
+        "isoGregorian": "1905-09-05"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Yuzhno-Sakhalinsk, Sakhalin",
+        "body": "earth",
+        "point": [142.7333, 46.9667],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown in the southern half of Sakhalin"
+      },
+      "summary": "The Treaty of Portsmouth, signed on 5 September 1905, ended the Russo-Japanese War and gave Japan the southern half of Sakhalin.",
+      "caption": "Russia loses a war to Japan, and half of Sakhalin. The Treaty of Portsmouth was signed next door, in Kittery, Maine.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Treaty of Portsmouth, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Portsmouth",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1384428984
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Portsmouth",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-bosnian-crisis",
+      "title": "Austria-Hungary annexes Bosnia",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1908.7596,
+        "end": 1908.7596,
+        "precision": "day",
+        "display": "5 October 1908",
+        "confidence": "established",
+        "isoGregorian": "1908-10-05"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Sarajevo, Bosnia and Herzegovina",
+        "body": "earth",
+        "point": [18.4131, 43.8564],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "Austria-Hungary announced the annexation of Bosnia and Herzegovina on 5 October 1908, setting off the Bosnian Crisis.",
+      "caption": "Austria-Hungary announces that Bosnia and Herzegovina now belongs to it. Bulgaria declared independence the same day.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Bosnian Crisis, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Bosnian_Crisis",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1385870159
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Bosnian_Crisis",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-anglo-siamese-treaty-of-1909",
+      "title": "A border across the Malay Peninsula",
+      "categories": ["states", "border change"],
+      "regions": ["Southeast Asia", "Asia"],
+      "time": {
+        "start": 1909.1863,
+        "end": 1909.1863,
+        "precision": "day",
+        "display": "10 March 1909",
+        "confidence": "established",
+        "isoGregorian": "1909-03-10"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Kota Bharu, Malaysia",
+        "body": "earth",
+        "point": [102.25, 6.1333],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Kota Bharu, near the border"
+      },
+      "summary": "The Anglo-Siamese Treaty was signed on 10 March 1909. It set what is now the border between Malaysia and Thailand.",
+      "caption": "Britain and Siam agree a line across the Malay Peninsula. It is still the border between Malaysia and Thailand.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Anglo-Siamese Treaty of 1909, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Anglo-Siamese_Treaty_of_1909",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1392561687
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Anglo-Siamese_Treaty_of_1909",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-japankorea-treaty-of-1910",
+      "title": "Japan annexes Korea",
+      "categories": ["states", "border change"],
+      "regions": ["East Asia", "Asia"],
+      "time": {
+        "start": 1910.6384,
+        "end": 1910.6384,
+        "precision": "day",
+        "display": "22 August 1910",
+        "confidence": "established",
+        "isoGregorian": "1910-08-22"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Seoul, South Korea",
+        "body": "earth",
+        "point": [126.99, 37.56],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "Japan annexed Korea under a treaty signed on 22 August 1910.",
+      "caption": "Japan annexes Korea. In 1965 the two sides agreed that the treaty was already null and void.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Japan–Korea Treaty of 1910, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Japan%E2%80%93Korea_Treaty_of_1910",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1369552717
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Japan%E2%80%93Korea_Treaty_of_1910",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-mcmahon-line",
+      "title": "The McMahon Line",
+      "categories": ["states", "border change"],
+      "regions": ["South Asia", "Asia", "East Asia"],
+      "time": {
+        "start": 1914.2247,
+        "end": 1914.2274,
+        "precision": "day",
+        "display": "24 to 25 March 1914",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Tawang, India",
+        "body": "earth",
+        "point": [91.8653, 27.5883],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Tawang, near the line"
+      },
+      "summary": "The McMahon Line was agreed by British India and Tibet on 24 and 25 March 1914.",
+      "caption": "British India and Tibet agree a border along the Himalayas. China took no part in it.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "McMahon Line, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/McMahon_Line",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1389140942
+        },
+        {
+          "title": "List of territorial disputes, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/List_of_territorial_disputes",
+          "supports": "the live dispute",
+          "kind": "wikipedia",
+          "revision": 1392874301
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/McMahon_Line",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      },
+      "dispute": "China does not accept the line, and claims Arunachal Pradesh to the south of it."
+    },
+    {
+      "id": "toe-sykespicot-agreement",
+      "title": "The Sykes–Picot Agreement",
+      "categories": ["states", "border change"],
+      "regions": ["West Asia", "Asia"],
+      "time": {
+        "start": 1916.0055,
+        "end": 1916.0055,
+        "precision": "day",
+        "display": "3 January 1916",
+        "confidence": "established",
+        "isoGregorian": "1916-01-03"
+      },
+      "place": {
+        "kind": "region",
+        "label": "Damascus, Syria",
+        "body": "earth",
+        "representativePoint": [36.3094, 33.5131],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Representative point in the divided area"
+      },
+      "summary": "Britain and France initialled the Sykes–Picot memorandum on 3 January 1916, dividing Ottoman lands into areas of control.",
+      "caption": "Two diplomats, one British and one French, secretly divide the Ottoman lands of the Middle East between their countries.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Sykes–Picot Agreement, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Sykes%E2%80%93Picot_Agreement",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1392217180
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Sykes%E2%80%93Picot_Agreement",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-treaty-of-versailles",
+      "title": "The Treaty of Versailles",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1919.4877,
+        "end": 1919.4877,
+        "precision": "day",
+        "display": "28 June 1919",
+        "confidence": "established",
+        "isoGregorian": "1919-06-28"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Palace of Versailles, France",
+        "body": "earth",
+        "point": [2.1203, 48.8047],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "The Treaty of Versailles, signed on 28 June 1919, took about 65,000 square kilometres and 7 million people from Germany.",
+      "caption": "Germany signs away about 65,000 square kilometres and 7 million people. Alsace-Lorraine goes back to France.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Treaty of Versailles, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Versailles",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1392838493
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Versailles",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-1920-schleswig-plebiscites",
+      "title": "Schleswig votes on its border",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1920.1093,
+        "end": 1920.1995,
+        "precision": "day",
+        "display": "10 February and 14 March 1920",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Flensburg, Germany",
+        "body": "earth",
+        "point": [9.4367, 54.7819],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Flensburg, close to the line"
+      },
+      "summary": "Two votes, on 10 February and 14 March 1920, set the border between Denmark and Germany. The north joined Denmark on 15 June.",
+      "caption": "People in Schleswig are asked which country they would like to live in. The north picks Denmark, and gets it.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "1920 Schleswig plebiscites, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/1920_Schleswig_plebiscites",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1383084914
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/1920_Schleswig_plebiscites",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-treaty-of-trianon",
+      "title": "The Treaty of Trianon",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1920.4235,
+        "end": 1920.4235,
+        "precision": "day",
+        "display": "4 June 1920",
+        "confidence": "established",
+        "isoGregorian": "1920-06-04"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Budapest, Hungary",
+        "body": "earth",
+        "point": [19.0514, 47.4925],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Budapest"
+      },
+      "summary": "The Treaty of Trianon was signed on 4 June 1920. Hungary lost about 72 percent of its territory and 64 percent of its population.",
+      "caption": "Hungary loses about 72 percent of its territory and 64 percent of its people to its neighbours.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Treaty of Trianon, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Trianon",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1392879304
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Trianon",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-treaty-of-riga",
+      "title": "The Peace of Riga",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1921.2082,
+        "end": 1921.2082,
+        "precision": "day",
+        "display": "18 March 1921",
+        "confidence": "established",
+        "isoGregorian": "1921-03-18"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Riga, Latvia",
+        "body": "earth",
+        "point": [24.1064, 56.9489],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "Poland signed the Treaty of Riga with Soviet Russia and Soviet Ukraine on 18 March 1921, ending the Polish–Soviet War.",
+      "caption": "Poland and the Soviets end their war and draw a border through lands where many Ukrainians and Belarusians lived.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Treaty of Riga, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Riga",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1381352580
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Riga",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-treaty-of-kars",
+      "title": "Turkey's north-eastern border",
+      "categories": ["states", "border change"],
+      "regions": ["West Asia", "Asia"],
+      "time": {
+        "start": 1921.7808,
+        "end": 1921.7808,
+        "precision": "day",
+        "display": "13 October 1921",
+        "confidence": "established",
+        "isoGregorian": "1921-10-13"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Kars, Turkey",
+        "body": "earth",
+        "point": [43.0958, 40.6078],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "The Treaty of Kars, signed on 13 October 1921, set the borders between Turkey and Soviet Armenia, Georgia and Azerbaijan.",
+      "caption": "Turkey agrees its borders with Soviet Armenia, Georgia and Azerbaijan, two years before the Republic of Turkey exists.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Treaty of Kars, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Kars",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1365222812
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Kars",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-treaty-on-the-creation-of-the-union-of-soviet-socialist-republics",
+      "title": "The Soviet Union is formed",
+      "categories": ["states", "border change"],
+      "regions": ["Europe", "North Asia", "Asia"],
+      "time": {
+        "start": 1922.9945,
+        "end": 1922.9945,
+        "precision": "day",
+        "display": "30 December 1922",
+        "confidence": "established",
+        "isoGregorian": "1922-12-30"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Moscow, Russia",
+        "body": "earth",
+        "point": [37.6178, 55.7558],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "The treaty creating the Soviet Union was approved on 30 December 1922.",
+      "caption": "Russia, Ukraine, Belarus and the South Caucasus are joined in a new state, the Soviet Union.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Treaty on the Creation of the Union of Soviet Socialist Republics, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_on_the_Creation_of_the_Union_of_Soviet_Socialist_Republics",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1388785617
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_on_the_Creation_of_the_Union_of_Soviet_Socialist_Republics",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-treaty-of-lausanne",
+      "title": "The Treaty of Lausanne",
+      "categories": ["states", "border change"],
+      "regions": ["Europe", "West Asia", "Asia"],
+      "time": {
+        "start": 1923.5589,
+        "end": 1923.5589,
+        "precision": "day",
+        "display": "24 July 1923",
+        "confidence": "established",
+        "isoGregorian": "1923-07-24"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Lausanne, Switzerland",
+        "body": "earth",
+        "point": [6.6333, 46.52],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "The Treaty of Lausanne was signed on 24 July 1923, making peace between Turkey and the Allies of the First World War.",
+      "caption": "Turkey makes peace with the Allies on its second try. Its nationalists had thrown out the first treaty, which carved it up.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Treaty of Lausanne, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Lausanne",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1393323653
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Lausanne",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-chaco-war",
+      "title": "The war for the Chaco",
+      "categories": ["states", "border change"],
+      "regions": ["South America"],
+      "time": {
+        "start": 1932,
+        "end": 1935,
+        "precision": "year",
+        "display": "1932 to 1935",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "region",
+        "label": "Gran Chaco, South America",
+        "body": "earth",
+        "representativePoint": [-61.4702, -19.1622],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Representative point in the Chaco"
+      },
+      "summary": "Bolivia and Paraguay fought the Chaco War from 1932 to 1935. The peace treaty of 1938 gave Paraguay three-quarters of the Gran Chaco.",
+      "caption": "Bolivia and Paraguay fight over the Chaco, which was thought to hold oil. Paraguay ended up with three-quarters of it.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Chaco War, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Chaco_War",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1389776197
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Chaco_War",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-anschluss",
+      "title": "Germany annexes Austria",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1938.1918,
+        "end": 1938.1945,
+        "precision": "day",
+        "display": "12 to 13 March 1938",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Vienna, Austria",
+        "body": "earth",
+        "point": [16.3725, 48.2083],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "German troops entered Austria on 12 March 1938, and Nazi Germany annexed it.",
+      "caption": "Nazi Germany sends its army into Austria and annexes it.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Anschluss, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Anschluss",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1393194845
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Anschluss",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-munich-agreement",
+      "title": "The Munich Agreement",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1938.7452,
+        "end": 1938.7452,
+        "precision": "day",
+        "display": "30 September 1938",
+        "confidence": "established",
+        "isoGregorian": "1938-09-30"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Munich, Germany",
+        "body": "earth",
+        "point": [11.575, 48.1375],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "Germany, Italy, France and Britain concluded the Munich Agreement on 30 September 1938, giving the Sudetenland to Germany.",
+      "caption": "Britain, France and Italy let Nazi Germany have a large part of Czechoslovakia. Czechoslovakia was not at the meeting.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Munich Agreement, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Munich_Agreement",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1393144294
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Munich_Agreement",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-molotovribbentrop-pact",
+      "title": "The Molotov–Ribbentrop Pact",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1939.6411,
+        "end": 1939.6411,
+        "precision": "day",
+        "display": "23 August 1939",
+        "confidence": "established",
+        "isoGregorian": "1939-08-23"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Moscow, Russia",
+        "body": "earth",
+        "point": [37.6178, 55.7558],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "Germany and the Soviet Union concluded a pact dated 23 August 1939. A secret protocol divided Eastern Europe between them.",
+      "caption": "Germany and the Soviet Union promise not to fight, and secretly divide Eastern Europe between them.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Molotov–Ribbentrop Pact, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Molotov%E2%80%93Ribbentrop_Pact",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1392775619
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Molotov%E2%80%93Ribbentrop_Pact",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-moscow-peace-treaty",
+      "title": "The end of the Winter War",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1940.194,
+        "end": 1940.194,
+        "precision": "day",
+        "display": "12 March 1940",
+        "confidence": "established",
+        "isoGregorian": "1940-03-12"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Vyborg, Russia",
+        "body": "earth",
+        "point": [28.7667, 60.7167],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Vyborg, in the area given up"
+      },
+      "summary": "Finland and the Soviet Union signed the Moscow Peace Treaty on 12 March 1940, ending the Winter War.",
+      "caption": "After 105 days of war Finland gives up border lands to the Soviet Union. It did not get them back.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Moscow Peace Treaty, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Moscow_Peace_Treaty",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1355516673
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Moscow_Peace_Treaty",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-occupation-of-the-baltic-states",
+      "title": "The Baltic states are annexed",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1940.582,
+        "end": 1940.6557,
+        "precision": "month",
+        "display": "August 1940",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "region",
+        "label": "Baltic states",
+        "body": "earth",
+        "representativePoint": [24.1064, 56.9489],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Riga"
+      },
+      "summary": "The Soviet Union occupied Estonia, Latvia and Lithuania in June 1940 and annexed them that August.",
+      "caption": "The Soviet Union annexes Estonia, Latvia and Lithuania. They got their independence back in 1990 and 1991.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Occupation of the Baltic states, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Occupation_of_the_Baltic_states",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1390174437
+        },
+        {
+          "title": "Estonia, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Estonia",
+          "supports": "comparison or detail in the caption",
+          "kind": "wikipedia",
+          "revision": 1392607748
+        },
+        {
+          "title": "Latvia, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Latvia",
+          "supports": "comparison or detail in the caption",
+          "kind": "wikipedia",
+          "revision": 1393556958
+        },
+        {
+          "title": "Lithuania, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Lithuania",
+          "supports": "comparison or detail in the caption",
+          "kind": "wikipedia",
+          "revision": 1392724230
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Occupation_of_the_Baltic_states",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-treaty-of-craiova",
+      "title": "Southern Dobruja goes back",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1940.6831,
+        "end": 1940.6831,
+        "precision": "day",
+        "display": "7 September 1940",
+        "confidence": "established",
+        "isoGregorian": "1940-09-07"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Silistra, Bulgaria",
+        "body": "earth",
+        "point": [27.2606, 44.1172],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Silistra, in the region"
+      },
+      "summary": "Romania returned Southern Dobruja to Bulgaria under the Treaty of Craiova, signed on 7 September 1940.",
+      "caption": "Romania gives Southern Dobruja back to Bulgaria, and the two countries exchange populations.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Treaty of Craiova, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Craiova",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1348536131
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Craiova",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-oderneisse-line",
+      "title": "Poland moves west",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1945.5836,
+        "end": 1945.5836,
+        "precision": "day",
+        "display": "2 August 1945",
+        "confidence": "established",
+        "isoGregorian": "1945-08-02"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Frankfurt (Oder), Germany",
+        "body": "earth",
+        "point": [14.5517, 52.3419],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Frankfurt, on the Oder"
+      },
+      "summary": "The Potsdam Agreement of 2 August 1945 put the lands east of the Oder–Neisse line under Polish administration.",
+      "caption": "Poland's border moves west to two rivers. Nearly all the Germans still living beyond them were expelled.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Oder–Neisse line, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Oder%E2%80%93Neisse_line",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1391472232
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Oder%E2%80%93Neisse_line",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-division-of-korea",
+      "title": "Korea is divided",
+      "categories": ["states", "border change"],
+      "regions": ["East Asia", "Asia"],
+      "time": {
+        "start": 1945.6685,
+        "end": 1945.6685,
+        "precision": "day",
+        "display": "2 September 1945",
+        "confidence": "established",
+        "isoGregorian": "1945-09-02"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Korea, at the 38th parallel",
+        "body": "earth",
+        "point": [126.665, 37.96],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Panmunjom, near the line"
+      },
+      "summary": "Korea was divided on 2 September 1945 along the 38th parallel, with the Soviet Union to the north and the United States to the south.",
+      "caption": "The Soviet Union and the United States divide Korea between them. It was meant to be temporary.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Division of Korea, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Division_of_Korea",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1389941008
+        },
+        {
+          "title": "List of states with limited recognition, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/List_of_states_with_limited_recognition",
+          "supports": "the live dispute",
+          "kind": "wikipedia",
+          "revision": 1393449800
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Division_of_Korea",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      },
+      "dispute": "North and South Korea each claim to be the government of the whole peninsula."
+    },
+    {
+      "id": "toe-paris-peace-treaties-1947",
+      "title": "Five countries settle up",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1947.1096,
+        "end": 1947.1096,
+        "precision": "day",
+        "display": "10 February 1947",
+        "confidence": "established",
+        "isoGregorian": "1947-02-10"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Trieste, Italy",
+        "body": "earth",
+        "point": [13.7703, 45.6503],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Trieste, briefly a free territory"
+      },
+      "summary": "The Paris Peace Treaties were signed on 10 February 1947 with Italy, Romania, Hungary, Bulgaria and Finland.",
+      "caption": "Italy, Hungary, Romania, Bulgaria and Finland sign their peace treaties. Italy lost Istria, some islands and its African colonies.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Paris Peace Treaties, 1947, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Paris_Peace_Treaties,_1947",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1389941293
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Paris_Peace_Treaties,_1947",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-partition-of-india",
+      "title": "The Partition of India",
+      "categories": ["states", "border change"],
+      "regions": ["South Asia", "Asia"],
+      "time": {
+        "start": 1947.6164,
+        "end": 1947.6192,
+        "precision": "day",
+        "display": "14 to 15 August 1947",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "region",
+        "label": "Lahore, Pakistan",
+        "body": "earth",
+        "representativePoint": [74.3436, 31.5497],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Lahore, in divided Punjab"
+      },
+      "summary": "British India was divided into India and Pakistan at midnight between 14 and 15 August 1947.",
+      "caption": "British India is divided into India and Pakistan. Between 12 and 20 million people were displaced, and a great many were killed.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Partition of India, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Partition_of_India",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1391743564
+        },
+        {
+          "title": "List of territorial disputes, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/List_of_territorial_disputes",
+          "supports": "the live dispute",
+          "kind": "wikipedia",
+          "revision": 1392874301
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Partition_of_India",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      },
+      "dispute": "India and Pakistan have disputed Kashmir ever since."
+    },
+    {
+      "id": "toe-united-nations-partition-plan-for-palestine",
+      "title": "The United Nations votes to divide Palestine",
+      "categories": ["states", "border change"],
+      "regions": ["West Asia", "Asia"],
+      "time": {
+        "start": 1947.9096,
+        "end": 1947.9096,
+        "precision": "day",
+        "display": "29 November 1947",
+        "confidence": "established",
+        "isoGregorian": "1947-11-29"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Jerusalem",
+        "body": "earth",
+        "point": [35.2256, 31.7789],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "The United Nations General Assembly voted on 29 November 1947 to recommend dividing Palestine into Arab and Jewish states.",
+      "caption": "The United Nations votes to divide Palestine into an Arab state and a Jewish state. The plan was never carried out.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "United Nations Partition Plan for Palestine, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/United_Nations_Partition_Plan_for_Palestine",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1393176275
+        },
+        {
+          "title": "List of states with limited recognition, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/List_of_states_with_limited_recognition",
+          "supports": "the live dispute",
+          "kind": "wikipedia",
+          "revision": 1393449800
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/United_Nations_Partition_Plan_for_Palestine",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      },
+      "dispute": "The borders between Israel and Palestine, and the status of Jerusalem, are unresolved."
+    },
+    {
+      "id": "toe-newfoundland-joins-canada",
+      "title": "Newfoundland joins Canada",
+      "categories": ["states", "border change"],
+      "regions": ["North America"],
+      "time": {
+        "start": 1949.2438,
+        "end": 1949.2438,
+        "precision": "day",
+        "display": "31 March 1949",
+        "confidence": "established",
+        "isoGregorian": "1949-03-31"
+      },
+      "place": {
+        "kind": "point",
+        "label": "St. John's, Canada",
+        "body": "earth",
+        "point": [-52.7119, 47.5614],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "Newfoundland joined Canada on 31 March 1949, after a referendum won by 52.3 percent to 47.7.",
+      "caption": "Newfoundland joins Canada, after a referendum decided by less than five points.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Newfoundland and Labrador, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Newfoundland_and_Labrador",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1393180581
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Newfoundland_and_Labrador",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-1951-chinese-annexation-of-tibet",
+      "title": "China takes over Tibet",
+      "categories": ["states", "border change"],
+      "regions": ["East Asia", "Asia"],
+      "time": {
+        "start": 1951.811,
+        "end": 1951.811,
+        "precision": "day",
+        "display": "24 October 1951",
+        "confidence": "contested",
+        "isoGregorian": "1951-10-24"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Lhasa, Tibet",
+        "body": "earth",
+        "point": [91.1175, 29.6539],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "The agreement that made Tibet part of the People's Republic of China was ratified on 24 October 1951.",
+      "caption": "Tibet's army is beaten and its government signs itself over to China. The Dalai Lama later said he had agreed under duress.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "1951 Chinese annexation of Tibet, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/1951_Chinese_annexation_of_Tibet",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1386186878
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/1951_Chinese_annexation_of_Tibet",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      },
+      "dispute": "China calls this a peaceful liberation. The Tibetan government in exile calls it an invasion."
+    },
+    {
+      "id": "toe-korean-armistice-agreement",
+      "title": "The Korean armistice line",
+      "categories": ["states", "border change"],
+      "regions": ["East Asia", "Asia"],
+      "time": {
+        "start": 1953.5671,
+        "end": 1953.5671,
+        "precision": "day",
+        "display": "27 July 1953",
+        "confidence": "established",
+        "isoGregorian": "1953-07-27"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Panmunjom, Korea",
+        "body": "earth",
+        "point": [126.665, 37.96],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "The Korean Armistice Agreement was signed on 27 July 1953.",
+      "caption": "The Korean War stops along a line close to where it started. It was an armistice, and a peace treaty has not followed.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Korean Armistice Agreement, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Korean_Armistice_Agreement",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1393585016
+        },
+        {
+          "title": "List of states with limited recognition, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/List_of_states_with_limited_recognition",
+          "supports": "the live dispute",
+          "kind": "wikipedia",
+          "revision": 1393449800
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Korean_Armistice_Agreement",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      },
+      "dispute": "North and South Korea each claim to be the government of the whole peninsula."
+    },
+    {
+      "id": "toe-1954-geneva-conference",
+      "title": "Vietnam is divided",
+      "categories": ["states", "border change"],
+      "regions": ["Southeast Asia", "Asia"],
+      "time": {
+        "start": 1954.5507,
+        "end": 1954.5507,
+        "precision": "day",
+        "display": "21 July 1954",
+        "confidence": "established",
+        "isoGregorian": "1954-07-21"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Bến Hải River, Vietnam",
+        "body": "earth",
+        "point": [107.1125, 17.015],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown on the dividing river"
+      },
+      "summary": "The Geneva Accords of 21 July 1954 temporarily divided Vietnam at about the 17th parallel.",
+      "caption": "Vietnam is divided at the 17th parallel. It was meant to be temporary, and lasted until 1976.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "1954 Geneva Conference, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/1954_Geneva_Conference",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1387373295
+        },
+        {
+          "title": "Vietnam, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Vietnam",
+          "supports": "comparison or detail in the caption",
+          "kind": "wikipedia",
+          "revision": 1393528441
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/1954_Geneva_Conference",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-saar-treaty",
+      "title": "The Saar joins West Germany",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1957.0,
+        "end": 1957.0,
+        "precision": "day",
+        "display": "1 January 1957",
+        "confidence": "established",
+        "isoGregorian": "1957-01-01"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Saarbrücken, Germany",
+        "body": "earth",
+        "point": [7.0, 49.2333],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "The Saar, a French protectorate after the Second World War, joined West Germany on 1 January 1957.",
+      "caption": "The Saar, run by France since the war, joins West Germany. Its people had voted down the alternative.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Saar Treaty, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Saar_Treaty",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1360503819
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Saar_Treaty",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-gwadar-purchase",
+      "title": "Pakistan buys a port",
+      "categories": ["states", "border change"],
+      "regions": ["South Asia", "Asia"],
+      "time": {
+        "start": 1958.9342,
+        "end": 1958.9342,
+        "precision": "day",
+        "display": "8 December 1958",
+        "confidence": "established",
+        "isoGregorian": "1958-12-08"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Gwadar, Pakistan",
+        "body": "earth",
+        "point": [62.3225, 25.1264],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "Pakistan bought Gwadar from Oman on 8 September 1958 and took it over on 8 December.",
+      "caption": "Pakistan buys the port of Gwadar from Oman. The Aga Khan paid most of the bill.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Gwadar Purchase, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Gwadar_Purchase",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1392449808
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Gwadar_Purchase",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-indian-annexation-of-goa",
+      "title": "Goa becomes part of India",
+      "categories": ["states", "border change"],
+      "regions": ["South Asia", "Asia"],
+      "time": {
+        "start": 1961.9151,
+        "end": 1961.989,
+        "precision": "month",
+        "display": "December 1961",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Panaji, India",
+        "body": "earth",
+        "point": [73.8278, 15.4989],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "India took Goa, Daman and Diu from Portugal by force in December 1961.",
+      "caption": "Indian troops take Goa from Portugal in about 36 hours, ending 451 years of Portuguese rule.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Indian annexation of Goa, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Indian_annexation_of_Goa",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1387693935
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Indian_annexation_of_Goa",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      },
+      "dispute": "India calls it a liberation. Portugal called it an invasion."
+    },
+    {
+      "id": "toe-federation-of-ethiopia-and-eritrea",
+      "title": "Ethiopia absorbs Eritrea",
+      "categories": ["states", "border change"],
+      "regions": ["East Africa", "Africa"],
+      "time": {
+        "start": 1962.8712,
+        "end": 1962.8712,
+        "precision": "day",
+        "display": "15 November 1962",
+        "confidence": "established",
+        "isoGregorian": "1962-11-15"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Asmara, Eritrea",
+        "body": "earth",
+        "point": [38.9411, 15.3358],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "The federation of Ethiopia and Eritrea, begun on 15 September 1952, was dissolved on 15 November 1962 and Eritrea became a province.",
+      "caption": "Ethiopia ends its ten-year federation with Eritrea and makes it a province. A war for independence had already begun.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Federation of Ethiopia and Eritrea, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Federation_of_Ethiopia_and_Eritrea",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1391333104
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Federation_of_Ethiopia_and_Eritrea",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-six-day-war",
+      "title": "The Six-Day War redraws the map",
+      "categories": ["states", "border change"],
+      "regions": ["West Asia", "Asia", "North Africa", "Africa"],
+      "time": {
+        "start": 1967.4247,
+        "end": 1967.4384,
+        "precision": "day",
+        "display": "5 to 10 June 1967",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Golan Heights, at Quneitra",
+        "body": "earth",
+        "point": [35.8239, 33.1256],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown on the Golan Heights"
+      },
+      "summary": "In the war of 5 to 10 June 1967, Israel captured the West Bank, Gaza, Sinai and the Golan Heights.",
+      "caption": "In six days Israel captures the West Bank, Gaza, Sinai and the Golan Heights. Sinai was later returned to Egypt.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Six-Day War, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Six-Day_War",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1393523821
+        },
+        {
+          "title": "Egypt, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Egypt",
+          "supports": "comparison or detail in the caption",
+          "kind": "wikipedia",
+          "revision": 1393082818
+        },
+        {
+          "title": "List of territorial disputes, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/List_of_territorial_disputes",
+          "supports": "the live dispute",
+          "kind": "wikipedia",
+          "revision": 1392874301
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Six-Day_War",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      },
+      "dispute": "The West Bank, East Jerusalem and the Golan Heights are still disputed."
+    },
+    {
+      "id": "toe-chamizal-dispute",
+      "title": "A river gets put back",
+      "categories": ["states", "border change"],
+      "regions": ["North America"],
+      "time": {
+        "start": 1967.8219,
+        "end": 1967.8219,
+        "precision": "day",
+        "display": "28 October 1967",
+        "confidence": "established",
+        "isoGregorian": "1967-10-28"
+      },
+      "place": {
+        "kind": "point",
+        "label": "El Paso, United States",
+        "body": "earth",
+        "point": [-106.4886, 31.7592],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "The Chamizal area was transferred to Mexico on 28 October 1967 under a treaty ratified on 14 January 1964.",
+      "caption": "The Rio Grande had moved, and taken a piece of Mexico with it. The United States gives the land back and lines the river with concrete.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Chamizal dispute, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Chamizal_dispute",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1379017024
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Chamizal_dispute",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-act-of-free-choice",
+      "title": "The Act of Free Choice",
+      "categories": ["states", "border change"],
+      "regions": ["Oceania", "Southeast Asia", "Asia"],
+      "time": {
+        "start": 1969.5315,
+        "end": 1969.5836,
+        "precision": "day",
+        "display": "14 July to 2 August 1969",
+        "confidence": "contested"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Jayapura, Indonesia",
+        "body": "earth",
+        "point": [140.717, -2.533],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Jayapura"
+      },
+      "summary": "The Act of Free Choice in Western New Guinea ran from 14 July to 2 August 1969.",
+      "caption": "1,025 people, picked by the Indonesian military, vote for Western New Guinea to stay in Indonesia. All of them voted the same way.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Act of Free Choice, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Act_of_Free_Choice",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1392620944
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Act_of_Free_Choice",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      },
+      "dispute": "Whether this was a real vote is disputed. A movement for independence continues."
+    },
+    {
+      "id": "toe-simla-agreement",
+      "title": "A line through Kashmir",
+      "categories": ["states", "border change"],
+      "regions": ["South Asia", "Asia"],
+      "time": {
+        "start": 1972.5,
+        "end": 1972.5,
+        "precision": "day",
+        "display": "2 July 1972",
+        "confidence": "established",
+        "isoGregorian": "1972-07-02"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Srinagar, Kashmir",
+        "body": "earth",
+        "point": [74.79, 34.09],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Srinagar"
+      },
+      "summary": "India and Pakistan signed the Simla Agreement on 2 July 1972. It turned the ceasefire line in Kashmir into the Line of Control.",
+      "caption": "India and Pakistan agree on a Line of Control through Kashmir, which is not the same as agreeing on a border.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Simla Agreement, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Simla_Agreement",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1392393325
+        },
+        {
+          "title": "List of territorial disputes, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/List_of_territorial_disputes",
+          "supports": "the live dispute",
+          "kind": "wikipedia",
+          "revision": 1392874301
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Simla_Agreement",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      },
+      "dispute": "India and Pakistan both claim Kashmir. Pakistan suspended this agreement in April 2025."
+    },
+    {
+      "id": "toe-kingdom-of-sikkim",
+      "title": "Sikkim joins India",
+      "categories": ["states", "border change"],
+      "regions": ["South Asia", "Asia"],
+      "time": {
+        "start": 1975.3699,
+        "end": 1975.3699,
+        "precision": "day",
+        "display": "16 May 1975",
+        "confidence": "established",
+        "isoGregorian": "1975-05-16"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Gangtok, India",
+        "body": "earth",
+        "point": [88.62, 27.33],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "Sikkim became a state of India on 16 May 1975, after a referendum that ended its monarchy.",
+      "caption": "With the Indian Army in its capital, the kingdom of Sikkim votes to end its monarchy and becomes a state of India.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Kingdom of Sikkim, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Kingdom_of_Sikkim",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1393118279
+        },
+        {
+          "title": "Sikkim, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Sikkim",
+          "supports": "comparison or detail in the caption",
+          "kind": "wikipedia",
+          "revision": 1391874809
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Kingdom_of_Sikkim",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-madrid-accords",
+      "title": "Spain leaves the Sahara",
+      "categories": ["states", "border change"],
+      "regions": ["North Africa", "Africa"],
+      "time": {
+        "start": 1975.8685,
+        "end": 1975.8685,
+        "precision": "day",
+        "display": "14 November 1975",
+        "confidence": "contested",
+        "isoGregorian": "1975-11-14"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Laayoune, Western Sahara",
+        "body": "earth",
+        "point": [-13.1989, 27.15],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Laayoune"
+      },
+      "summary": "Spain, Morocco and Mauritania signed the Madrid Accords on 14 November 1975, ending Spain's presence in its Sahara territory.",
+      "caption": "Spain agrees to leave its part of the Sahara to Morocco and Mauritania.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Madrid Accords, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Madrid_Accords",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1390198453
+        },
+        {
+          "title": "List of states with limited recognition, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/List_of_states_with_limited_recognition",
+          "supports": "the live dispute",
+          "kind": "wikipedia",
+          "revision": 1393449800
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Madrid_Accords",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      },
+      "dispute": "Western Sahara's status is unresolved. Morocco and the Sahrawi Republic both claim it."
+    },
+    {
+      "id": "toe-indonesian-invasion-of-east-timor",
+      "title": "Indonesia invades East Timor",
+      "categories": ["states", "border change"],
+      "regions": ["Southeast Asia", "Asia"],
+      "time": {
+        "start": 1975.9315,
+        "end": 1975.9315,
+        "precision": "day",
+        "display": "7 December 1975",
+        "confidence": "established",
+        "isoGregorian": "1975-12-07"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Dili, Timor-Leste",
+        "body": "earth",
+        "point": [125.5783, -8.5536],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "Indonesia invaded East Timor on 7 December 1975.",
+      "caption": "Indonesia invades East Timor, nine days after it had declared independence. A quarter of a century of occupation followed.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Indonesian invasion of East Timor, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Indonesian_invasion_of_East_Timor",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1386540015
+        },
+        {
+          "title": "Timor-Leste, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Timor-Leste",
+          "supports": "comparison or detail in the caption",
+          "kind": "wikipedia",
+          "revision": 1393315944
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Indonesian_invasion_of_East_Timor",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-egyptisrael-peace-treaty",
+      "title": "Sinai goes back to Egypt",
+      "categories": ["states", "border change"],
+      "regions": ["West Asia", "Asia", "North Africa", "Africa"],
+      "time": {
+        "start": 1979.2301,
+        "end": 1979.2301,
+        "precision": "day",
+        "display": "26 March 1979",
+        "confidence": "established",
+        "isoGregorian": "1979-03-26"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Sharm El Sheikh, Egypt",
+        "body": "earth",
+        "point": [34.3275, 27.915],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Sharm El Sheikh, in Sinai"
+      },
+      "summary": "Egypt and Israel signed a peace treaty on 26 March 1979. Israel agreed to withdraw from the Sinai Peninsula.",
+      "caption": "Egypt and Israel make peace, and Israel agrees to give back Sinai. The last of it was returned in 1982.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Egypt–Israel peace treaty, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Egypt%E2%80%93Israel_peace_treaty",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1384884548
+        },
+        {
+          "title": "Egypt, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Egypt",
+          "supports": "comparison or detail in the caption",
+          "kind": "wikipedia",
+          "revision": 1393082818
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Egypt%E2%80%93Israel_peace_treaty",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-panama-canal-zone",
+      "title": "The Canal Zone ends",
+      "categories": ["states", "border change"],
+      "regions": ["Central America", "North America"],
+      "time": {
+        "start": 1979.7479,
+        "end": 1979.7479,
+        "precision": "day",
+        "display": "1 October 1979",
+        "confidence": "established",
+        "isoGregorian": "1979-10-01"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Balboa, Panama",
+        "body": "earth",
+        "point": [-79.5667, 8.95],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "The Panama Canal Zone was abolished on 1 October 1979. Panama took full control of the canal on 31 December 1999.",
+      "caption": "The United States gives up the strip of Panama it had run since 1903. The canal itself followed twenty years later.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Panama Canal Zone, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Panama_Canal_Zone",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1392305518
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Panama_Canal_Zone",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-german-reunification",
+      "title": "Germany is reunited",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1990.7534,
+        "end": 1990.7534,
+        "precision": "day",
+        "display": "3 October 1990",
+        "confidence": "established",
+        "isoGregorian": "1990-10-03"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Berlin, Germany",
+        "body": "earth",
+        "point": [13.405, 52.52],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "East Germany became part of the Federal Republic of Germany on 3 October 1990.",
+      "caption": "East and West Germany become one country again, after 41 years as two.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "German reunification, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/German_reunification",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1393062872
+        },
+        {
+          "title": "Germany, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Germany",
+          "supports": "comparison or detail in the caption",
+          "kind": "wikipedia",
+          "revision": 1393460845
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/German_reunification",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-breakup-of-yugoslavia",
+      "title": "Yugoslavia breaks up",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 1991.4795,
+        "end": 1992.3197,
+        "precision": "day",
+        "display": "June 1991 to April 1992",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Belgrade, Serbia",
+        "body": "earth",
+        "point": [20.4569, 44.8178],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at the capital"
+      },
+      "summary": "Yugoslavia broke up from June 1991 to April 1992, and a series of wars followed.",
+      "caption": "Yugoslavia comes apart, and a series of wars follows. The worst of them were in Croatia and Bosnia.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Breakup of Yugoslavia, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Breakup_of_Yugoslavia",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1384194754
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Breakup_of_Yugoslavia",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-dissolution-of-the-soviet-union",
+      "title": "The Soviet Union ends",
+      "categories": ["states", "border change"],
+      "regions": ["Europe", "North Asia", "Asia"],
+      "time": {
+        "start": 1991.9836,
+        "end": 1991.9836,
+        "precision": "day",
+        "display": "26 December 1991",
+        "confidence": "established",
+        "isoGregorian": "1991-12-26"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Moscow, Russia",
+        "body": "earth",
+        "point": [37.6178, 55.7558],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "The Soviet Union was dissolved on 26 December 1991.",
+      "caption": "The Soviet Union votes itself out of existence. Fifteen countries stand where it had been.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Dissolution of the Soviet Union, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Dissolution_of_the_Soviet_Union",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1393533523
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Dissolution_of_the_Soviet_Union",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-oslo-accords",
+      "title": "The Oslo Accords",
+      "categories": ["states", "border change"],
+      "regions": ["West Asia", "Asia"],
+      "time": {
+        "start": 1993,
+        "end": 1995,
+        "precision": "year",
+        "display": "1993 and 1995",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Jericho, West Bank",
+        "body": "earth",
+        "point": [35.46, 31.8561],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Jericho"
+      },
+      "summary": "Israel and the Palestine Liberation Organization signed the first Oslo Accord in 1993 and the second in 1995.",
+      "caption": "Israel and the Palestine Liberation Organization recognise each other. Palestinians get limited rule over parts of the West Bank and Gaza.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Oslo Accords, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Oslo_Accords",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1390031876
+        },
+        {
+          "title": "List of states with limited recognition, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/List_of_states_with_limited_recognition",
+          "supports": "the live dispute",
+          "kind": "wikipedia",
+          "revision": 1393449800
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Oslo_Accords",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      },
+      "dispute": "The accords left the borders and the status of Jerusalem for later. They are still unresolved."
+    },
+    {
+      "id": "toe-walvis-bay",
+      "title": "Walvis Bay joins Namibia",
+      "categories": ["states", "border change"],
+      "regions": ["Southern Africa", "Africa"],
+      "time": {
+        "start": 1994.1616,
+        "end": 1994.1616,
+        "precision": "day",
+        "display": "1 March 1994",
+        "confidence": "established",
+        "isoGregorian": "1994-03-01"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Walvis Bay, Namibia",
+        "body": "earth",
+        "point": [14.5081, -22.9561],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "South Africa transferred Walvis Bay to Namibia on 1 March 1994.",
+      "caption": "Namibia gets the port of Walvis Bay from South Africa. Britain had claimed it while Germany took the land around it.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Walvis Bay, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Walvis_Bay",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1392443096
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Walvis_Bay",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-handover-of-hong-kong",
+      "title": "Hong Kong goes to China",
+      "categories": ["states", "border change"],
+      "regions": ["East Asia", "Asia"],
+      "time": {
+        "start": 1997.4959,
+        "end": 1997.4959,
+        "precision": "day",
+        "display": "1 July 1997",
+        "confidence": "established",
+        "isoGregorian": "1997-07-01"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Hong Kong",
+        "body": "earth",
+        "point": [114.2, 22.3],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "The United Kingdom transferred Hong Kong to China on 1 July 1997, after 156 years of British rule.",
+      "caption": "Britain hands Hong Kong to China at midnight, after 156 years.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Handover of Hong Kong, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Handover_of_Hong_Kong",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1392826453
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Handover_of_Hong_Kong",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-brasilia-presidential-act",
+      "title": "Ecuador and Peru settle up",
+      "categories": ["states", "border change"],
+      "regions": ["South America"],
+      "time": {
+        "start": 1998,
+        "end": 1998,
+        "precision": "year",
+        "display": "1998",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Cordillera del Cóndor",
+        "body": "earth",
+        "point": [-78.5, -4.0],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown in the once disputed mountains"
+      },
+      "summary": "Ecuador and Peru signed the Brasília Presidential Act in 1998, which ended their territorial dispute.",
+      "caption": "Ecuador and Peru end their border dispute, in somebody else's capital.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Brasília Presidential Act, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Bras%C3%ADlia_Presidential_Act",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1388683974
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Bras%C3%ADlia_Presidential_Act",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-handover-of-macau",
+      "title": "Macau goes to China",
+      "categories": ["states", "border change"],
+      "regions": ["East Asia", "Asia"],
+      "time": {
+        "start": 1999.9671,
+        "end": 1999.9671,
+        "precision": "day",
+        "display": "20 December 1999",
+        "confidence": "established",
+        "isoGregorian": "1999-12-20"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Macau",
+        "body": "earth",
+        "point": [113.54, 22.19],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "Portugal transferred Macau to China on 20 December 1999, after 442 years.",
+      "caption": "Portugal hands Macau to China after 442 years, twelve days before the year 2000.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Handover of Macau, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Handover_of_Macau",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1390022721
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Handover_of_Macau",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-bakassi",
+      "title": "Bakassi goes to Cameroon",
+      "categories": ["states", "border change"],
+      "regions": ["Central Africa", "Africa", "West Africa"],
+      "time": {
+        "start": 2008.6175,
+        "end": 2008.6175,
+        "precision": "day",
+        "display": "14 August 2008",
+        "confidence": "established",
+        "isoGregorian": "2008-08-14"
+      },
+      "place": {
+        "kind": "region",
+        "label": "Bakassi Peninsula, Cameroon",
+        "body": "earth",
+        "representativePoint": [8.7497, 4.5164],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at the Rio del Rey, beside the peninsula"
+      },
+      "summary": "Nigeria completed the handover of the Bakassi peninsula to Cameroon on 14 August 2008, after a ruling by the International Court of Justice.",
+      "caption": "Nigeria hands the Bakassi peninsula to Cameroon, as the International Court of Justice had told it to.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Bakassi, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Bakassi",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1374974435
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Bakassi",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-2014-russian-annexation-of-crimea",
+      "title": "Russia annexes Crimea",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 2014.2082,
+        "end": 2014.2082,
+        "precision": "month",
+        "display": "March 2014",
+        "confidence": "contested",
+        "isoGregorian": "2014-03-18"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Simferopol, Crimea",
+        "body": "earth",
+        "point": [34.1, 44.95],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "Russia invaded Crimea in early 2014 and annexed it in March.",
+      "caption": "Russia takes Crimea from Ukraine and annexes it.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "2014 Russian annexation of Crimea, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/2014_Russian_annexation_of_Crimea",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1393214805
+        },
+        {
+          "title": "List of territorial disputes, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/List_of_territorial_disputes",
+          "supports": "the live dispute",
+          "kind": "wikipedia",
+          "revision": 1392874301
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/2014_Russian_annexation_of_Crimea",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      },
+      "dispute": "Ukraine and most countries count Crimea as part of Ukraine. Russia governs it as its own."
+    },
+    {
+      "id": "toe-bangladeshindia-enclaves",
+      "title": "The enclaves are untangled",
+      "categories": ["states", "border change"],
+      "regions": ["South Asia", "Asia"],
+      "time": {
+        "start": 2015.5781,
+        "end": 2015.5781,
+        "precision": "day",
+        "display": "31 July 2015",
+        "confidence": "established",
+        "isoGregorian": "2015-07-31"
+      },
+      "place": {
+        "kind": "region",
+        "label": "Cooch Behar, India",
+        "body": "earth",
+        "representativePoint": [89.451, 26.3242],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Cooch Behar"
+      },
+      "summary": "India and Bangladesh exchanged 162 enclaves at midnight on 31 July 2015.",
+      "caption": "India and Bangladesh swap 162 enclaves. One had been a piece of India inside Bangladesh, inside India, inside Bangladesh.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Bangladesh–India enclaves, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Bangladesh%E2%80%93India_enclaves",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1393242437
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Bangladesh%E2%80%93India_enclaves",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-belgiumnetherlands-border",
+      "title": "A very polite land swap",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 2018.0,
+        "end": 2018.0,
+        "precision": "day",
+        "display": "1 January 2018",
+        "confidence": "established",
+        "isoGregorian": "2018-01-01"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Eijsden, Netherlands",
+        "body": "earth",
+        "point": [5.7083, 50.7778],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Eijsden, by the river"
+      },
+      "summary": "Belgium and the Netherlands exchanged small pieces of land along the Meuse on 1 January 2018.",
+      "caption": "The Meuse had changed course and left bits of each country on the wrong bank. Belgium and the Netherlands politely swap them.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Belgium–Netherlands border, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Belgium%E2%80%93Netherlands_border",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1376555967
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Belgium%E2%80%93Netherlands_border",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-whisky-war",
+      "title": "The Whisky War ends",
+      "categories": ["states", "border change"],
+      "regions": ["North America", "polar"],
+      "time": {
+        "start": 2022.4493,
+        "end": 2022.4493,
+        "precision": "day",
+        "display": "14 June 2022",
+        "confidence": "established",
+        "isoGregorian": "2022-06-14"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Hans Island",
+        "body": "earth",
+        "point": [-66.4583, 80.8264],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "Canada and Denmark announced on 14 June 2022 that they would divide Hans Island between them.",
+      "caption": "Canada and Denmark had argued over Hans Island since the 1970s, leaving each other whisky and schnapps. They agreed to put a border across it.",
+      "tone": "dry",
+      "sources": [
+        {
+          "title": "Whisky War, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Whisky_War",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1392588227
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Whisky_War",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-russian-annexation-of-donetsk-kherson-luhansk-and-zaporizhzhia-oblasts",
+      "title": "Russia claims four Ukrainian regions",
+      "categories": ["states", "border change"],
+      "regions": ["Europe"],
+      "time": {
+        "start": 2022.7452,
+        "end": 2022.7452,
+        "precision": "day",
+        "display": "30 September 2022",
+        "confidence": "contested",
+        "isoGregorian": "2022-09-30"
+      },
+      "place": {
+        "kind": "region",
+        "label": "Eastern and southern Ukraine",
+        "body": "earth",
+        "representativePoint": [37.8028, 48.0158],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Donetsk"
+      },
+      "summary": "Russia declared the annexation of four Ukrainian regions on 30 September 2022, seven months into its full-scale invasion.",
+      "caption": "Russia declares that four regions of Ukraine are now Russian. It did not control all of any of them.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "Russian annexation of Donetsk, Kherson, Luhansk and Zaporizhzhia oblasts, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Russian_annexation_of_Donetsk,_Kherson,_Luhansk_and_Zaporizhzhia_oblasts",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1392414056
+        },
+        {
+          "title": "List of territorial disputes, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/List_of_territorial_disputes",
+          "supports": "the live dispute",
+          "kind": "wikipedia",
+          "revision": 1392874301
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Russian_annexation_of_Donetsk,_Kherson,_Luhansk_and_Zaporizhzhia_oblasts",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      },
+      "dispute": "Ukraine and most countries reject the annexation. The war over the regions is the live dispute."
+    },
+    {
+      "id": "toe-2023-azerbaijani-offensive-in-nagorno-karabakh",
+      "title": "Azerbaijan takes Nagorno-Karabakh",
+      "categories": ["states", "border change"],
+      "regions": ["West Asia", "Asia"],
+      "time": {
+        "start": 2023.7151,
+        "end": 2023.7178,
+        "precision": "day",
+        "display": "19 to 20 September 2023",
+        "confidence": "established"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Stepanakert",
+        "body": "earth",
+        "point": [46.7519, 39.8153],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "Azerbaijan took Nagorno-Karabakh in an offensive on 19 and 20 September 2023.",
+      "caption": "Azerbaijan takes control of Nagorno-Karabakh in two days. Almost all of the Armenians who lived there fled.",
+      "tone": "solemn",
+      "sources": [
+        {
+          "title": "2023 Azerbaijani offensive in Nagorno-Karabakh, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/2023_Azerbaijani_offensive_in_Nagorno-Karabakh",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1392965404
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/2023_Azerbaijani_offensive_in_Nagorno-Karabakh",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-kyrgyzstantajikistan-border",
+      "title": "Kyrgyzstan and Tajikistan settle their border",
+      "categories": ["states", "border change"],
+      "regions": ["Central Asia", "Asia"],
+      "time": {
+        "start": 2025.1945,
+        "end": 2025.1945,
+        "precision": "day",
+        "display": "13 March 2025",
+        "confidence": "established",
+        "isoGregorian": "2025-03-13"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Vorukh, Tajikistan",
+        "body": "earth",
+        "point": [70.5769, 39.8533],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Vorukh, an exclave on the border"
+      },
+      "summary": "Kyrgyzstan and Tajikistan reached a border agreement on 13 March 2025.",
+      "caption": "Kyrgyzstan and Tajikistan agree on their border, after years of clashes along it.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Kyrgyzstan–Tajikistan border, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Kyrgyzstan%E2%80%93Tajikistan_border",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1362471070
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Kyrgyzstan%E2%80%93Tajikistan_border",
+      "image": {
+        "status": "missing",
+        "reason": "No picture has been looked for yet."
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-28",
+        "result": "agrees"
+      }
+    }
+  ]
+}

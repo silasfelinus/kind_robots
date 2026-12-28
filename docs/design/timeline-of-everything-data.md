@@ -21,6 +21,31 @@ All 64 events were checked this way on 2026-12-27: 22 agreed, 42 were corrected
 and 24 carry a dispute line. Sections below that mention other sources or pending
 editorial review describe earlier versions.
 
+## Countries and borders (2026-12-28)
+
+`fixtures/countries-v1.json` holds 206 records and `fixtures/borders-v1.json`
+holds 100. With Haiti, which was already in the pilot, there is a founding event
+for each of the 193 UN members, Vatican City, Palestine and ten places with
+limited recognition or free association: 205 in all. China and Morocco have two
+events each.
+
+- The date is the one the country's own article gives for independence or
+  formation. Where a country is older than any such date, the record uses one
+  founding step that the article names, is marked debated or approximate, and
+  the dispute line names the others.
+- Where two Wikipedia pages give different dates, the card shows both.
+- 96 of the 306 records carry a dispute line. Live border and status disputes
+  come from "List of territorial disputes" and "List of states with limited
+  recognition". They say who claims what and stop there. Places whose statehood
+  is itself in dispute are marked contested, whichever side they are on.
+- Most pins stand at today's capital, and `place.meaning` says so.
+- Search for "country formation" or "border change" to list a set.
+- No pictures have been chosen for these records. Their image status is
+  `missing`.
+
+Pins that would sit on top of each other are thinned on the map, and the chosen
+one always stays. The time ruler and search still reach every event.
+
 Conductor timeline-of-everything/t-003. Source: conductor research/trial-events.json
 and FEASIBILITY.md (33 source-checked records). This is a private atlas and is not
 published. The admin atlas now uses the 33-record validated dataset, retaining the five distinct

@@ -19,6 +19,7 @@ import {
   mapCenterY,
   greatCircle,
   projectPoint,
+  spreadPins,
 } from '../utils/timelineOfEverything/projection'
 import {
   BIG_BANG,
@@ -163,9 +164,9 @@ test('every prototype event is sourced, dated in order and placed honestly', () 
 })
 
 test('every atlas event is a record checked against Wikipedia', () => {
-  assert.equal(ATLAS_EVENTS.filter((event) => event.record).length, 64)
-  assert.equal(ATLAS_EVENTS.length, 64)
-  assert.equal(new Set(ATLAS_EVENTS.map((event) => event.id)).size, 64)
+  assert.ok(ATLAS_EVENTS.every((event) => event.record))
+  assert.equal(ATLAS_EVENTS.length, 370)
+  assert.equal(new Set(ATLAS_EVENTS.map((event) => event.id)).size, 370)
   assert.equal(ATLAS_EVENTS[0]?.id, 'toe-big-bang')
   assert.ok(ATLAS_EVENTS.every((event) => event.reviewLabel))
   assert.ok(
@@ -196,6 +197,43 @@ test('every atlas event is a record checked against Wikipedia', () => {
     'toe-caral',
     'toe-marie-curie',
   ])
+})
+
+test('every current country has a founding event, and live disputes take no side', () => {
+  const tagged = (tag: string) =>
+    ATLAS_EVENTS.filter((event) => event.record!.categories.includes(tag))
+  const countries = tagged('country formation')
+  assert.equal(countries.length, 207)
+  assert.equal(tagged('border change').length, 100)
+  for (const event of [...countries, ...tagged('border change')]) {
+    assert.equal(event.layer, 'society', event.id)
+    assert.ok(event.text.length <= 170, event.id)
+    assert.ok(event.record!.sources.length, event.id)
+    assert.ok(event.at, event.id)
+  }
+  for (const id of ['kosovo', 'taiwan', 'palestine', 'israel', 'somaliland']) {
+    const event = countries.find((entry) => entry.id === `toe-${id}-formed`)
+    assert.equal(event?.certainty, 'contested', id)
+    assert.ok(event?.dispute, id)
+  }
+})
+
+test('stepping forward visits every event once, shared dates included', () => {
+  const seen = new Set<string>()
+  let at: (typeof ATLAS_EVENTS)[number] | null = ATLAS_EVENTS[0]!
+  while (at) {
+    seen.add(at.id)
+    at = neighboringAtlasEvent(ATLAS_EVENTS, at.id, at.moment, 1)
+  }
+  assert.equal(seen.size, ATLAS_EVENTS.length)
+})
+
+test('crowded pins thin out and the chosen one always stays', () => {
+  const pin = (x: number, selected = false) => ({ x, y: 0, selected })
+  assert.deepEqual(
+    spreadPins([pin(0), pin(5, true), pin(40)], 16).map(({ x }) => x),
+    [5, 40],
+  )
 })
 
 test('unrotated ancient evidence is not drawn on a palaeogeographic map', () => {

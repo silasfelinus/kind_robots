@@ -147,3 +147,17 @@ export function greatCircle(
     ]
   })
 }
+
+export function spreadPins<
+  Pin extends { x: number; y: number; selected: boolean },
+>(pins: Pin[], gap: number): Pin[] {
+  const kept: Pin[] = []
+  for (const pin of [...pins].sort(
+    (a, b) => Number(b.selected) - Number(a.selected),
+  ))
+    if (
+      !kept.some((other) => Math.hypot(other.x - pin.x, other.y - pin.y) < gap)
+    )
+      kept.push(pin)
+  return kept
+}

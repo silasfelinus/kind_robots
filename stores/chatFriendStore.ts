@@ -27,6 +27,8 @@ import {
 } from '@/utils/chatFriendPartners'
 import type { ChatResponder } from '@/utils/chatResponder'
 import type { ChatReplyControlsPatch } from '@/utils/chatReplyControls'
+import type { ChatReaction } from '@/utils/chatReactions'
+import type { ChatReplyDetails } from '@/utils/chatReplyDetails'
 import type {
   ChatScene,
   EncounterKind,
@@ -44,6 +46,8 @@ export type ChatFriendMessage = {
   error: string | null
   speaker?: string | null
   linkThreadId?: number | null
+  /** The other side's emoji on this text (utils/chatReactions.ts). */
+  reaction?: string | null
   /** Set when a screenshot was sent along; loadPicture fetches it. */
   picture?: { isMature: boolean } | null
   pending?: boolean
@@ -623,7 +627,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
 
   async function updateThreadMetadata(
     id: number,
-    changes: { title?: string; projectSlug?: string | null },
+    changes: { title?: string | null; projectSlug?: string | null },
   ) {
     const account = user.user?.id
     const admin = user.isAdmin
@@ -652,6 +656,8 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
       error.value = response.message || 'Could not update the conversation.'
       return false
     }
+    if (changes.title !== undefined && active.value?.thread.id === id)
+      active.value.thread.title = changes.title
     await fetchThreads()
     return current()
   }
@@ -715,6 +721,11 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     return card
   }
 
+  const newRequestId = () =>
+    Array.from(crypto.getRandomValues(new Uint8Array(12)), (byte) =>
+      byte.toString(16).padStart(2, '0'),
+    ).join('')
+
   let freshAttempt: { key: string; requestId: string } | null = null
   async function openFreshThread(
     card: ChatPartnerCard,
@@ -725,13 +736,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     if (!account || !allowed.value || !stillWanted()) return false
     const key = [account, visit, card.kind, card.id].join(':')
     if (freshAttempt?.key !== key)
-      freshAttempt = {
-        key,
-        requestId: Array.from(
-          crypto.getRandomValues(new Uint8Array(12)),
-          (byte) => byte.toString(16).padStart(2, '0'),
-        ).join(''),
-      }
+      freshAttempt = { key, requestId: newRequestId() }
     const attempt = freshAttempt
     const id = await createNamedThread(card, {
       title: null,
@@ -840,6 +845,85 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
       return
     }
     await refreshActive()
+  }
+
+  /** Leaves an emoji on a partner's text, or takes it back with null. */
+  async function react(messageId: number, reaction: ChatReaction | null) {
+    const thread = active.value
+    const find = () =>
+      active.value?.thread.id === thread?.thread.id
+        ? active.value?.messages.find((row) => row.id === messageId)
+        : undefined
+    const row = find()
+    if (!thread || row?.sender !== 'PARTNER') return false
+    const before = row.reaction ?? null
+    row.reaction = reaction
+    const response = await performFetch<{ id: number }>(
+      `/api/chat-threads/${thread.thread.id}/messages/${messageId}`,
+      { method: 'PATCH', body: JSON.stringify({ reaction }) },
+    )
+    const now = find()
+    if (response.success) {
+      if (now) now.reaction = reaction
+      return true
+    }
+    if (now) now.reaction = before
+    error.value = response.message || 'Could not save the reaction.'
+    return false
+  }
+
+  /** How a partner's text was written, or null when it cannot be read. */
+  async function loadReplyDetails(messageId: number) {
+    const thread = active.value
+    if (!thread) return null
+    const response = await performFetch<ChatReplyDetails>(
+      `/api/chat-threads/${thread.thread.id}/messages/${messageId}`,
+      { cache: 'no-store' },
+    )
+    return response.success ? (response.data ?? null) : null
+  }
+
+  const branching = ref(false)
+  let branchAttempt: { key: string; requestId: string } | null = null
+  /** Opens a new thread that carries on from a partner's text. */
+  async function branchFrom(messageId: number) {
+    const thread = active.value
+    const account = user.user?.id
+    const visit = threadSessionGeneration
+    if (!thread || !account || branching.value) return false
+    const id = thread.thread.id
+    const key = [account, visit, id, messageId].join(':')
+    if (branchAttempt?.key !== key)
+      branchAttempt = { key, requestId: newRequestId() }
+    branching.value = true
+    error.value = ''
+    try {
+      const response = await performFetch<{ threadId: number }>(
+        `/api/chat-threads/${id}/branch`,
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            messageId,
+            requestId: branchAttempt.requestId,
+          }),
+        },
+      )
+      if (
+        account !== user.user?.id ||
+        visit !== threadSessionGeneration ||
+        active.value?.thread.id !== id
+      )
+        return false
+      if (!response.success || !response.data?.threadId) {
+        error.value = response.message || 'Could not start a thread from there.'
+        return false
+      }
+      branchAttempt = null
+      await openThread(response.data.threadId)
+      return true
+    } finally {
+      branching.value = false
+    }
   }
 
   async function toggleFavorite(id: number) {
@@ -1127,6 +1211,10 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     refreshActive,
     send,
     retry,
+    react,
+    loadReplyDetails,
+    branching,
+    branchFrom,
     toggleFavorite,
     startEncounter,
     nextEncounter,

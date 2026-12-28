@@ -36,9 +36,10 @@
           />
         </div>
         <div class="min-w-0 flex-1">
-          <p class="truncate text-lg font-black">
-            {{ detail.thread.title || detail.partner.name }}
-          </p>
+          <chat-friend-thread-title
+            class="w-full text-lg font-black"
+            :fallback="detail.partner.name"
+          />
           <p class="truncate text-xs text-base-content/60">
             {{
               detail.thread.title
@@ -449,6 +450,21 @@
             </button>
           </p>
           <p
+            v-else-if="message.kind === 'BRANCH'"
+            class="self-center px-3 py-1 text-center text-xs text-base-content/70"
+            data-testid="chat-friend-branch-note"
+          >
+            {{ message.content }}
+            <button
+              v-if="message.linkThreadId"
+              type="button"
+              class="link link-primary"
+              @click="chat.openThread(message.linkThreadId)"
+            >
+              Go back to it
+            </button>
+          </p>
+          <p
             v-else-if="message.kind === 'CALL_SUMMARY'"
             class="flex items-center gap-1 self-center rounded-full bg-base-300/70 px-3 py-1 text-xs text-base-content/70"
             data-testid="chat-friend-call-summary"
@@ -461,35 +477,14 @@
             class="px-2 text-[11px] font-semibold text-base-content/60"
             >{{ speakerName(message) }}</span
           >
-          <chat-friend-picture
-            v-if="message.picture"
-            :thread-id="detail.thread.id"
-            :message-id="message.id"
-          />
-          <p
+          <chat-friend-message
             v-if="!isNote(message)"
-            class="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm"
-            :class="[
-              message.sender === 'USER'
-                ? 'rounded-br-md bg-primary text-primary-content'
-                : 'rounded-bl-md bg-base-300',
-              message.kind === 'CALL' ? 'italic opacity-80' : '',
-            ]"
-            :title="message.kind === 'CALL' ? 'Said on a call' : undefined"
-          >
-            {{ message.content }}
-          </p>
-          <span
-            v-if="message.sender === 'USER' && receipt(message)"
-            class="px-2 pt-0.5 text-[11px]"
-            :class="
-              message.status === 'FAILED'
-                ? 'text-error'
-                : 'text-base-content/60'
-            "
-          >
-            {{ receipt(message) === 'Seen' ? '✓ Seen' : receipt(message) }}
-          </span>
+            :message="message"
+            :thread-id="detail.thread.id"
+            :partner-name="speakerName(message)"
+            :open="openText === message.id"
+            @toggle="openText = openText === message.id ? null : message.id"
+          />
         </li>
         <li
           v-if="detail.previewText"
@@ -503,15 +498,16 @@
           </p>
         </li>
         <li
-          v-else-if="detail.activity === 'typing'"
-          class="flex items-start"
-          aria-hidden="true"
+          v-if="detail.activity === 'typing'"
+          class="flex items-center gap-2 px-2 py-1 text-sm text-base-content/70"
+          role="status"
+          data-testid="chat-friend-typing"
         >
-          <span class="rounded-2xl rounded-bl-md bg-base-300 px-3 py-2">
-            <span
-              class="loading loading-dots loading-sm motion-reduce:animate-none"
-            />
-          </span>
+          {{ detail.partner.name }} is typing
+          <span
+            class="loading loading-dots loading-sm motion-reduce:animate-none"
+            aria-hidden="true"
+          />
         </li>
       </ol>
     </div>
@@ -557,7 +553,7 @@
       <slot name="composer-leading" />
       <textarea
         v-model="draft"
-        class="textarea textarea-bordered textarea-sm min-h-10 flex-1 resize-none"
+        class="textarea textarea-bordered textarea-sm min-h-10 flex-1 resize-none text-base"
         :class="{ 'min-h-11': portalLayout }"
         rows="1"
         :maxlength="CHAT_FRIEND_MAX_TEXT"
@@ -796,7 +792,7 @@ function isWalkIn(message: ChatFriendMessage) {
 }
 
 function isNote(message: ChatFriendMessage) {
-  return isWalkIn(message) || message.kind === 'CALL_SUMMARY'
+  return message.sender === 'SYSTEM' || message.kind === 'CALL_SUMMARY'
 }
 
 function speakerName(message: ChatFriendMessage) {
@@ -805,6 +801,7 @@ function speakerName(message: ChatFriendMessage) {
   return detail.value?.host?.name ?? detail.value?.partner.name ?? ''
 }
 
+const openText = ref<number | null>(null)
 const editingAway = ref(false)
 const awayDraft = ref('')
 const savingAway = ref(false)
@@ -861,21 +858,11 @@ const activityLine = computed(() => {
   const name = detail.value?.partner.name ?? ''
   if (!detail.value?.enabled) return 'Chat is resting'
   if (detail.value.activity === 'typing') return name + ' is typing…'
-  if (detail.value.activity === 'seen') return 'Seen by ' + name
   if (detail.value.thread.opening) return name + ' is about to say something…'
   if (detail.value.activity === 'busy')
     return detail.value.awayLine || name + ' is busy, will text back soon'
   return ''
 })
-
-function receipt(message: ChatFriendMessage) {
-  if (message.kind === 'CALL') return ''
-  if (message.pending) return 'Sending…'
-  if (message.status === 'FAILED') return message.error || 'Not delivered'
-  if (message.id !== chat.lastUserTextId) return ''
-  if (message.status === 'DELIVERED') return 'Delivered'
-  return 'Seen'
-}
 
 async function submit() {
   const text = draft.value
@@ -888,6 +875,7 @@ async function submit() {
 watch(
   () => detail.value?.thread.id ?? null,
   (id) => {
+    openText.value = null
     editingAway.value = false
     memory.forThread(id)
     if (!call.live && call.call?.threadId !== id) call.dismiss()

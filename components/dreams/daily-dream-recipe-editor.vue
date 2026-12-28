@@ -26,16 +26,21 @@
           class="flex shrink-0 items-center justify-between gap-2 border-b border-base-300 p-3"
         >
           <h3 class="font-serif text-xl font-black">{{ label }}</h3>
-          <span class="text-xs opacity-60"
+          <span v-if="!fixedOnly" class="text-xs opacity-60"
             >Random ingredients roll for each pitch</span
           >
         </header>
         <div class="kr-scroll min-h-0 flex-1 space-y-2 p-3">
+          <slot name="controls" />
           <p
             v-if="!modelValue.length"
             class="py-5 text-center text-sm opacity-70"
           >
-            Combine phrases, Facets and resources in any order.
+            {{
+              fixedOnly
+                ? 'Add at least two saved resources or Facets.'
+                : 'Combine phrases, Facets and resources in any order.'
+            }}
           </p>
           <div
             v-for="(slot, index) in modelValue"
@@ -179,6 +184,7 @@
             <button
               type="button"
               class="btn btn-outline btn-xs"
+              v-if="!fixedOnly"
               @click="addPhrase"
             >
               + Phrase
@@ -186,6 +192,7 @@
             <button
               type="button"
               class="btn btn-outline btn-xs"
+              v-if="!fixedOnly"
               @click="addRandomFacet"
             >
               + Random Facet
@@ -193,6 +200,7 @@
             <button
               type="button"
               class="btn btn-outline btn-xs"
+              v-if="!fixedOnly"
               @click="addRandomResource"
             >
               + Random resource
@@ -202,7 +210,7 @@
               class="btn btn-ghost btn-xs"
               @click="fixedPicker = fixedPicker === 'facet' ? null : 'facet'"
             >
-              + Fixed Facet
+              {{ fixedOnly ? '+ Facet' : '+ Fixed Facet' }}
             </button>
             <button
               type="button"
@@ -211,7 +219,7 @@
                 fixedPicker = fixedPicker === 'resource' ? null : 'resource'
               "
             >
-              + Fixed resource
+              {{ fixedOnly ? '+ Resource' : '+ Fixed resource' }}
             </button>
           </div>
           <art-facet-selector
@@ -243,19 +251,21 @@
         <footer
           class="flex shrink-0 items-center justify-between gap-2 border-t border-base-300 p-3"
         >
-          <p v-if="emptyPhrase" class="text-xs text-error" role="alert">
-            Enter text for each phrase before saving.
-          </p>
-          <span v-else class="text-xs opacity-65"
-            >{{ modelValue.length }} ingredients</span
-          >
-          <button
-            type="button"
-            class="btn btn-primary btn-sm"
-            @click="open = false"
-          >
-            Done
-          </button>
+          <slot name="actions" :close="() => (open = false)">
+            <p v-if="emptyPhrase" class="text-xs text-error" role="alert">
+              Enter text for each phrase before saving.
+            </p>
+            <span v-else class="text-xs opacity-65"
+              >{{ modelValue.length }} ingredients</span
+            >
+            <button
+              type="button"
+              class="btn btn-primary btn-sm"
+              @click="open = false"
+            >
+              Done
+            </button>
+          </slot>
         </footer>
       </section>
     </div>
@@ -279,6 +289,7 @@ import type { DailyDreamRecipeSlot } from '@/utils/dailyDreamRecipe'
 const props = defineProps<{
   modelValue: DailyDreamRecipeSlot[]
   label: string
+  fixedOnly?: boolean
   outputKind?: DailyDreamOutputKind
   isPublic: boolean
   isMature: boolean

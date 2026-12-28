@@ -6,6 +6,12 @@
           class="hybridizer-bar"
           title="Kind Robots / Experiment 014 — every creature has an impossible cousin."
         >
+          <resource-hybrid-composer
+            v-if="
+              userStore.isLoggedIn && (userStore.isFamily || userStore.isAdmin)
+            "
+            :key="userStore.userId"
+          />
           <span
             class="hybridizer-bar-chip chip-starters"
             :title="lab.starterCount + ' starters'"

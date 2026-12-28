@@ -102,6 +102,7 @@
         :style="stageArtStyle"
       >
         <div ref="workspaceDock" class="sr-workspace-on-art" />
+        <serendipity-art-button v-if="user.isAdmin" class="sr-art-on-art" />
         <section
           :key="(user.user?.id || 0) + ':' + companionName"
           class="serendipity-stage relative flex min-h-0 flex-col overflow-hidden rounded-2xl border border-primary/30"
@@ -1677,11 +1678,12 @@
               v-if="
                 (popup === 'gallery' && !namedConversation) ||
                 popup === 'threads' ||
+                popup === 'creative' ||
                 (popup === 'voices' && voicesFromPartners)
               "
               type="button"
               class="serendipity-main-button btn btn-ghost"
-              @click="openPopup('partners')"
+              @click="openPopup(popup === 'creative' ? 'threads' : 'partners')"
             >
               Back
             </button>
@@ -1691,7 +1693,9 @@
                   ? 'New conversation'
                   : popup === 'threads' && history.partner
                     ? history.partner.name + ' · Threads'
-                    : popupTitles[popup]
+                    : popup === 'creative' && history.partner
+                      ? history.partner.name + ' · Creative profiles'
+                      : popupTitles[popup]
               }}
             </h2>
           </div>
@@ -1799,6 +1803,15 @@
             </button>
             <button
               type="button"
+              class="btn btn-outline min-h-11"
+              data-testid="serendipity-open-creative"
+              @click="openPopup('creative')"
+            >
+              <Icon name="kind-icon:palette" class="size-5" />
+              Creative profiles
+            </button>
+            <button
+              type="button"
               class="btn btn-ghost min-h-11"
               @click="openThreadManager"
             >
@@ -1878,6 +1891,11 @@
             Earlier quick chats
           </button>
         </section>
+        <chat-friend-creative-panel
+          v-else-if="popup === 'creative' && history.partner"
+          class="flex-1 overflow-y-auto p-3"
+          :partner="history.partner"
+        />
         <section
           v-else-if="popup === 'history'"
           class="kr-scroll min-h-0 flex-1 space-y-3 overflow-y-auto p-3"
@@ -2197,6 +2215,7 @@ const popupTitles = {
   gallery: 'Partner gallery',
   history: 'Earlier quick chats',
   threads: 'Saved threads',
+  creative: 'Creative profiles',
   voices: 'Voice settings',
   effects: 'Effects',
   research: 'Search news sources',
@@ -2419,6 +2438,23 @@ async function setTexting(event: Event) {
   await friend.setEnabled((event.target as HTMLInputElement).checked)
 }
 
+/** ?partner=forum:12 opens a chat with a bot from Rainbow Butterflies. */
+async function openLinkedPartner() {
+  const id = Number(
+    /^forum:([1-9]\d{0,9})$/.exec(String(route.query.partner))?.[1],
+  )
+  if (!id) return false
+  const account = user.user?.id
+  await friend.openPartner({ kind: 'FORUM_BOT', id })
+  if (account !== user.user?.id || !allowed.value) return true
+  const opened = friend.active?.partner
+  if (opened && !partnerFitsMode(opened, friendMode.value))
+    chooseChatMode('mature')
+  else selectPanel('chat')
+  void navigateTo({ query: {} }, { replace: true })
+  return true
+}
+
 let portalVisit = 0
 async function startFriend() {
   const visit = ++portalVisit
@@ -2433,6 +2469,7 @@ async function startFriend() {
     return
   void friendDock.start()
   void friendWake.init()
+  if (await openLinkedPartner()) return
   const wanted = Number(route.query.chat)
   if (route.query.chat != null) {
     if (Number.isSafeInteger(wanted) && wanted > 0) await pickRecent(wanted)
@@ -3677,6 +3714,13 @@ onBeforeUnmount(() => {
   inset-block-start: 0.35rem;
   inset-inline-end: 0.35rem;
   z-index: 30;
+}
+.sr-art-on-art {
+  position: absolute;
+  grid-area: 1 / 1 / 2 / 2;
+  inset-block-start: 0.35rem;
+  inset-inline-start: 0.35rem;
+  z-index: 20;
 }
 .sr-workspace-on-art .sr-workspace {
   border-color: var(--color-base-300);

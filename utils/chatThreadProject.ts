@@ -2,13 +2,18 @@ import type { ChatPartnerKind } from './chatFriend'
 
 export const CHAT_THREAD_TITLE_LIMIT = 120
 const NAMED_THREAD_NONCE = /^[a-f0-9]{24}$/
+const NAMED_KIND: Readonly<Record<ChatPartnerKind, string>> = {
+  BOT: 'b',
+  CHARACTER: 'c',
+  FORUM_BOT: 'f',
+}
 
 export function namedChatThreadKey(
   kind: ChatPartnerKind,
   id: number,
   nonce: string,
 ) {
-  return `named:${kind === 'BOT' ? 'b' : 'c'}:${id.toString(36)}:${nonce}`
+  return `named:${NAMED_KIND[kind]}:${id.toString(36)}:${nonce}`
 }
 
 export function namedChatThreadMatches(

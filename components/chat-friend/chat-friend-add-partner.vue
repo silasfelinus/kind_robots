@@ -288,6 +288,7 @@ const tabs: { key: Pane; label: string; single: string }[] = [
   { key: 'presets', label: 'Presets', single: 'a preset' },
   { key: 'character', label: 'Characters', single: 'a Character' },
   { key: 'bot', label: 'Bots', single: 'a bot' },
+  { key: 'rainbow', label: 'Rainbow', single: 'a writer, artist or director' },
   { key: 'narrator', label: 'Narrators', single: 'a narrator' },
   { key: 'fresh', label: 'Design one', single: '' },
 ]
@@ -344,6 +345,7 @@ const shownCompanions = computed(() => {
     props.showSisters ||
     props.namedScope ||
     pane.value === 'bot' ||
+    pane.value === 'rainbow' ||
     chat.browsePage > 1
   )
     return []

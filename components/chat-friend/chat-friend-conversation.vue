@@ -182,6 +182,26 @@
               />
             </button>
             <button
+              v-if="!detail.guest"
+              type="button"
+              class="btn btn-ghost btn-sm btn-square"
+              :aria-label="
+                showCreative
+                  ? 'Back to texts'
+                  : 'Creative profiles of ' + detail.partner.name
+              "
+              :title="showCreative ? 'Back to texts' : 'Creative profiles'"
+              :aria-pressed="showCreative"
+              data-testid="chat-friend-creative-toggle"
+              @click="toggleCreative"
+            >
+              <icon
+                name="kind-icon:palette"
+                class="size-5"
+                :class="showCreative ? 'text-secondary' : 'opacity-50'"
+              />
+            </button>
+            <button
               type="button"
               class="btn btn-ghost btn-sm btn-square"
               :aria-label="
@@ -192,7 +212,7 @@
               :title="showMemory ? 'Back to texts' : 'Conversation memory'"
               :aria-pressed="showMemory"
               data-testid="chat-friend-memory-toggle"
-              @click="memory.toggle(detail.thread.id)"
+              @click="toggleMemory"
             >
               <icon
                 name="kind-icon:brain"
@@ -419,6 +439,11 @@
       class="flex-1"
       :partner-name="detail.partner.name"
     />
+    <chat-friend-creative-panel
+      v-else-if="showCreative"
+      class="flex-1"
+      :partner="detail.partner"
+    />
     <div v-else ref="scroller" class="kr-scroll min-h-0 flex-1 px-1">
       <p
         v-if="!chat.activeMessages.length && !detail.thread.opening"
@@ -595,6 +620,7 @@ import {
   parseChatReplyControls,
 } from '@/utils/chatReplyControls'
 import { useChatFriendMemoryStore } from '@/stores/chatFriendMemoryStore'
+import { useCreativeProfileStore } from '@/stores/creativeProfileStore'
 import { useChatFriendCallStore } from '@/stores/chatFriendCallStore'
 import type { ChatFriendMessage } from '@/stores/chatFriendStore'
 import { CHAT_FRIEND_MAX_TEXT } from '@/utils/chatFriend'
@@ -854,6 +880,23 @@ const showMemory = computed(
   () => memory.open && memory.threadId === detail.value?.thread.id,
 )
 
+const creative = useCreativeProfileStore()
+const showCreative = computed(
+  () => !!detail.value && creative.threadId === detail.value.thread.id,
+)
+
+function toggleCreative() {
+  if (!detail.value) return
+  if (showMemory.value) memory.toggle(detail.value.thread.id)
+  creative.toggle(detail.value.thread.id, detail.value.partner)
+}
+
+function toggleMemory() {
+  if (!detail.value) return
+  creative.threadId = null
+  memory.toggle(detail.value.thread.id)
+}
+
 const activityLine = computed(() => {
   const name = detail.value?.partner.name ?? ''
   if (!detail.value?.enabled) return 'Chat is resting'
@@ -878,6 +921,7 @@ watch(
     openText.value = null
     editingAway.value = false
     memory.forThread(id)
+    creative.threadId = null
     if (!call.live && call.call?.threadId !== id) call.dismiss()
   },
 )

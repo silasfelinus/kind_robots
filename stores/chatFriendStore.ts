@@ -374,7 +374,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
         return
       }
       const shelf =
-        source === 'bot' || source === 'companion'
+        source === 'bot' || source === 'companion' || source === 'rainbow'
           ? 'bots'
           : source === 'narrator'
             ? 'narrators'
@@ -662,7 +662,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     return current()
   }
 
-  async function openPartner(partner: ChatPartnerCard) {
+  async function openPartner(partner: Pick<ChatPartnerCard, 'kind' | 'id'>) {
     const account = user.user?.id
     if (!allowed.value || !account) return
     const request = ++partnerOpenGeneration

@@ -12,6 +12,7 @@ import prisma from './prisma'
 import { viewerShowsMature } from './contentAccess'
 import { serendipityChatModels } from './serendipityChatModels'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
+import { chatJobRequest } from './chatForumBots'
 import { replyTokenBudget } from '@/utils/serendipityChatPreset'
 import type { requireChatFriendUser } from './chatFriendService'
 import { cleanReply } from '@/utils/chatFriend'
@@ -106,6 +107,7 @@ async function queueLocalJob(
     priority: number
     deadlineMs: number
   },
+  thread: ThreadRef,
 ) {
   const models = await serendipityChatModels(viewerShowsMature(auth.user))
   const model = models.standard
@@ -140,7 +142,7 @@ async function queueLocalJob(
         notBefore: parsed.notBefore,
         maxAttempts: parsed.maxAttempts,
         idempotencyKey: input.key,
-        request: JSON.stringify(parsed.request),
+        request: await chatJobRequest(thread, parsed.request),
       },
       select: { id: true },
     })
@@ -335,20 +337,24 @@ export async function syncPartnerMemory(
     take: 40,
     select: { id: true, kind: true, content: true },
   })
-  const job = await queueLocalJob(auth, {
-    key: CHAT_MEMORY_JOB_PREFIX + thread.id + ':' + newest.id,
-    messages: digestMessages({
-      partnerName,
-      viewerName: viewerName(auth),
-      summary: bond.rollingSummary,
-      known,
-      lines: settled,
-    }),
-    format: 'json',
-    maxTokens: CHAT_MEMORY_JOB_TOKENS,
-    priority: CHAT_MEMORY_JOB_PRIORITY,
-    deadlineMs: CHAT_MEMORY_JOB_DEADLINE_MS,
-  })
+  const job = await queueLocalJob(
+    auth,
+    {
+      key: CHAT_MEMORY_JOB_PREFIX + thread.id + ':' + newest.id,
+      messages: digestMessages({
+        partnerName,
+        viewerName: viewerName(auth),
+        summary: bond.rollingSummary,
+        known,
+        lines: settled,
+      }),
+      format: 'json',
+      maxTokens: CHAT_MEMORY_JOB_TOKENS,
+      priority: CHAT_MEMORY_JOB_PRIORITY,
+      deadlineMs: CHAT_MEMORY_JOB_DEADLINE_MS,
+    },
+    thread,
+  )
   if (!job) {
     await prisma.partnerBond.update({
       where: { id: bond.id },
@@ -608,32 +614,36 @@ export async function maybeQueueFirstText(
           withoutServiceDetails(row.content).slice(0, 300),
       )
       .join('\n')
-    const job = await queueLocalJob(auth, {
-      key: CHAT_FIRST_TEXT_JOB_PREFIX + thread.id + ':' + now.getTime(),
-      messages: [
-        {
-          role: 'system',
-          content: [
-            persona,
-            memory,
-            firstTextInstruction(viewerName(auth), topic.content),
-          ]
-            .filter(Boolean)
-            .join('\n\n'),
-        },
-        {
-          role: 'user',
-          content:
-            'The last few texts between you, for context:\n' +
-            (lastLines || '(none)') +
-            '\n\nWrite your new text now.',
-        },
-      ],
-      format: 'text',
-      maxTokens: CHAT_FIRST_TEXT_TOKENS,
-      priority: CHAT_FIRST_TEXT_PRIORITY,
-      deadlineMs: CHAT_FIRST_TEXT_DEADLINE_MS,
-    })
+    const job = await queueLocalJob(
+      auth,
+      {
+        key: CHAT_FIRST_TEXT_JOB_PREFIX + thread.id + ':' + now.getTime(),
+        messages: [
+          {
+            role: 'system',
+            content: [
+              persona,
+              memory,
+              firstTextInstruction(viewerName(auth), topic.content),
+            ]
+              .filter(Boolean)
+              .join('\n\n'),
+          },
+          {
+            role: 'user',
+            content:
+              'The last few texts between you, for context:\n' +
+              (lastLines || '(none)') +
+              '\n\nWrite your new text now.',
+          },
+        ],
+        format: 'text',
+        maxTokens: CHAT_FIRST_TEXT_TOKENS,
+        priority: CHAT_FIRST_TEXT_PRIORITY,
+        deadlineMs: CHAT_FIRST_TEXT_DEADLINE_MS,
+      },
+      thread,
+    )
     if (!job) return false
     await prisma.$transaction([
       prisma.partnerBond.update({

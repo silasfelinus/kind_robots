@@ -18,8 +18,27 @@ export const CHAT_FRIEND_REPLY_TOKENS = 220
 export const CHAT_FRIEND_REPLY_PRIORITY = 90
 export const CHAT_FRIEND_REPLY_DEADLINE_MS = 45 * 60_000
 
-export const CHAT_PARTNER_KINDS = ['BOT', 'CHARACTER'] as const
+export const CHAT_PARTNER_KINDS = ['BOT', 'CHARACTER', 'FORUM_BOT'] as const
+/** FORUM_BOT is a writer, artist or director from Rainbow Butterflies. */
 export type ChatPartnerKind = (typeof CHAT_PARTNER_KINDS)[number]
+
+/** The three columns that say who a thread is with; one of them is set. */
+export type ChatPartnerColumns = {
+  botId: number | null
+  characterId: number | null
+  forumBotId: number | null
+}
+
+export function chatPartnerColumns(
+  kind: ChatPartnerKind,
+  id: number,
+): ChatPartnerColumns {
+  return {
+    botId: kind === 'BOT' ? id : null,
+    characterId: kind === 'CHARACTER' ? id : null,
+    forumBotId: kind === 'FORUM_BOT' ? id : null,
+  }
+}
 
 export const CHAT_SENDERS = ['USER', 'PARTNER', 'SYSTEM'] as const
 export type ChatSender = (typeof CHAT_SENDERS)[number]
@@ -65,10 +84,22 @@ export type ChatPartnerCard = {
   isMature: boolean
   /** Set when the partner is one of the sisters (utils/voiceNote.ts). */
   companion?: 'serendipity' | 'sabrina'
+  /** A Rainbow bot's own kind: TEXT, ART or DIRECTOR. */
+  forumKind?: string
+}
+
+const PARTNER_KEY_PREFIX: Readonly<Record<ChatPartnerKind, string>> = {
+  BOT: 'bot:',
+  CHARACTER: 'character:',
+  FORUM_BOT: 'forum:',
 }
 
 export function partnerKey(kind: ChatPartnerKind, id: number): string {
-  return (kind === 'BOT' ? 'bot:' : 'character:') + id
+  return PARTNER_KEY_PREFIX[kind] + id
+}
+
+export function isChatPartnerKind(value: unknown): value is ChatPartnerKind {
+  return (CHAT_PARTNER_KINDS as readonly unknown[]).includes(value)
 }
 
 export function parsePartnerRef(
@@ -78,7 +109,7 @@ export function parsePartnerRef(
   const row = value as Record<string, unknown>
   const kind = row.partnerKind
   const id = Number(row.partnerId)
-  if (kind !== 'BOT' && kind !== 'CHARACTER') return null
+  if (!isChatPartnerKind(kind)) return null
   if (!Number.isSafeInteger(id) || id <= 0) return null
   return { kind, id }
 }

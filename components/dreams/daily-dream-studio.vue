@@ -71,6 +71,7 @@
             placeholder="What should we dream up?"
           />
           <div class="flex flex-wrap items-start gap-2 text-base-content">
+            <resource-hybrid-composer :key="viewerKey" />
             <div class="min-w-48 flex-1">
               <art-facet-selector
                 v-model="sharedFacetIds"
@@ -767,7 +768,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useDailyDreamArchiveStore } from '@/stores/dailyDreamArchiveStore'
 import { useUserStore } from '@/stores/userStore'
 import { useDailyDreamPresetStore } from '@/stores/dailyDreamPresetStore'
@@ -816,6 +817,7 @@ const facetCatalog = useFacetCatalogStore()
 const canCreate = computed(
   () => userStore.isLoggedIn && (userStore.isFamily || userStore.isAdmin),
 )
+const route = useRoute()
 const view = ref<View>(canCreate.value ? 'presets' : 'digest')
 const views: Array<{
   id: View
@@ -1440,6 +1442,19 @@ watch(
     resetDraft()
   },
   { flush: 'sync' },
+)
+watch(
+  [() => route.query.hybrid, canCreate],
+  async ([id, allowed]) => {
+    if (!allowed || typeof id !== 'string' || !/^\d+$/.test(id)) return
+    const alreadyCreating = view.value === 'create'
+    view.value = 'create'
+    await nextTick()
+    if (!canCreate.value || route.query.hybrid !== id) return
+    queueOpen.value = true
+    if (alreadyCreating) void loadDrafts()
+  },
+  { immediate: true, flush: 'post' },
 )
 onMounted(() => {
   void archive.fetchArchive()

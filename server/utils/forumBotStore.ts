@@ -8,7 +8,9 @@
 //
 // WHO MAY SEE A BOT is decided in one place, forumBotsShownTo(): its maker
 // always, everyone else once it is shared and approved, and a mature one only
-// when they see mature content. Copying goes through the same gate.
+// when they see mature content. Copying goes through the same gate, and so
+// does texting one in Serendipity. A character's creative profile also follows
+// its character (creativeProfiles.ts).
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
 import type { AuthGuardResult } from './authGuard'
@@ -24,6 +26,14 @@ import {
   type ForumRoomInfo,
 } from './forumRooms'
 import { forumBotPortraitUrls } from './forumBotPortraits'
+import {
+  creativeCharacters,
+  creativeIdentityOf,
+  isLinked,
+  withdrawnProfiles,
+  type CreativeCharacter,
+  type CreativeLink,
+} from './creativeProfiles'
 import {
   FORUM_BOT_MAX_PICTURES,
   FORUM_BOT_MAX_ROOMS,
@@ -81,6 +91,12 @@ export type ForumBotCard = {
   enabled: boolean
   approved: boolean
   schedules: ForumBotScheduleView[]
+  /** Set when it is a creative profile of a Kind Robots character. */
+  character: CreativeCharacter | null
+  /** The character's other profiles this viewer may see. */
+  siblings: Array<{ id: number; kind: string }>
+  /** Whether this viewer can text it on Serendipity's own page. */
+  canText: boolean
 }
 
 /** What its maker, or an admin, also sees. */
@@ -104,6 +120,7 @@ export async function forumBotsShownTo(
     approvedAt: { not: null },
     ...(auth && viewerShowsMature(auth.user) ? {} : { isMature: false }),
     ...(await notInRestricted('userId')),
+    AND: [await withdrawnProfiles()],
   }
   return {
     isActive: true,
@@ -123,19 +140,48 @@ export async function forumBotDetails(
   bots: readonly BotRow[],
   auth: AuthGuardResult | null,
 ): Promise<ForumBotDetail[]> {
-  const [portraits, films, rooms, schedules, owners] = await Promise.all([
-    forumBotPortraitUrls(bots),
-    forumBotFilmLooks(bots.map((bot) => bot.id)),
-    visibleRooms(auth),
-    prisma.forumBotSchedule.findMany({
-      where: { botId: { in: bots.map((bot) => bot.id) } },
-      orderBy: { id: 'asc' },
-    }),
-    prisma.user.findMany({
-      where: { id: { in: [...new Set(bots.map((bot) => bot.userId))] } },
-      select: { id: true, username: true },
-    }),
-  ])
+  const linked = bots.filter(isLinked)
+  const [characters, siblings, portraits, films, rooms, schedules, owners] =
+    await Promise.all([
+      creativeCharacters(linked),
+      linked.length
+        ? prisma.forumBot.findMany({
+            where: {
+              AND: [
+                await forumBotsShownTo(auth),
+                {
+                  OR: linked.map(({ userId, chatBotId, characterId }) => ({
+                    userId,
+                    chatBotId,
+                    characterId,
+                  })),
+                },
+              ],
+            },
+            orderBy: { id: 'asc' },
+            select: {
+              id: true,
+              kind: true,
+              userId: true,
+              chatBotId: true,
+              characterId: true,
+            },
+          })
+        : [],
+      forumBotPortraitUrls(bots),
+      forumBotFilmLooks(bots.map((bot) => bot.id)),
+      visibleRooms(auth),
+      prisma.forumBotSchedule.findMany({
+        where: { botId: { in: bots.map((bot) => bot.id) } },
+        orderBy: { id: 'asc' },
+      }),
+      prisma.user.findMany({
+        where: { id: { in: [...new Set(bots.map((bot) => bot.userId))] } },
+        select: { id: true, username: true },
+      }),
+    ])
+  // Serendipity's page is for admins, so nobody else gets a link to it.
+  const texts = auth !== null && userIsAdmin(auth.user)
   return bots.map((bot) => {
     const mine = bot.userId === auth?.user.id
     const own = schedules.filter((schedule) => schedule.botId === bot.id)
@@ -161,6 +207,20 @@ export async function forumBotDetails(
       loras: storedForumBotLoras(bot.loras),
       checkpoints: storedForumBotCheckpoints(bot.checkpoints),
       film: films.get(bot.id) ?? null,
+      character: characters.get(bot.id) ?? null,
+      siblings: isLinked(bot)
+        ? siblings
+            .filter(
+              (entry) =>
+                entry.id !== bot.id &&
+                entry.userId === bot.userId &&
+                entry.chatBotId === bot.chatBotId &&
+                entry.characterId === bot.characterId,
+            )
+            .map(({ id, kind }) => ({ id, kind }))
+        : [],
+      canText:
+        texts && (!bot.isMature || viewerShowsMature(auth?.user ?? null)),
       dailyPictures: bot.dailyPictures,
       picturesAsked: Math.round(forumBotPictureDemand(own)),
       schedules: own.flatMap((schedule) => {
@@ -204,6 +264,9 @@ export function forumBotCard(bot: ForumBotDetail): ForumBotCard {
     mine: bot.mine,
     enabled: bot.enabled,
     approved: bot.approved,
+    character: bot.character,
+    siblings: bot.siblings,
+    canText: bot.canText,
     schedules: bot.schedules
       .filter((schedule) => bot.mine || !schedule.isPrivate)
       .map((schedule) => ({
@@ -280,10 +343,14 @@ export function parsedPictures(value: unknown): number {
 /** Create a bot, or replace what an existing one is made of. */
 export async function saveForumBot(
   auth: AuthGuardResult,
-  body: unknown,
+  sent: unknown,
   existing: BotRow | null,
+  /** The character a new creative profile belongs to. */
+  newLink: CreativeLink | null = null,
 ): Promise<BotRow> {
   if (auth.user.isRestricted) refuse(403, 'This account can’t make bots.')
+  const link = existing ?? newLink
+  const body = link && isLinked(link) ? await asCharacter(link, sent) : sent
   const parsed = parseForumBotInput(body)
   if (!parsed.ok) refuse(400, parsed.reason)
   const input = parsed.value
@@ -320,7 +387,10 @@ export async function saveForumBot(
       : {}),
   }
   return prisma.$transaction(async (tx) => {
-    if (!existing) await makeRoomForBots(tx, auth.user.id, isAdmin, 1)
+    if (!existing) {
+      await makeRoomForBots(tx, auth.user.id, isAdmin, 1)
+      if (newLink) await refuseSecondProfile(tx, auth, newLink, input.kind)
+    }
     const bot = existing
       ? await tx.forumBot.update({ where: { id: existing.id }, data })
       : await tx.forumBot.create({
@@ -332,6 +402,8 @@ export async function saveForumBot(
             ...data,
             userId: auth.user.id,
             kind: input.kind,
+            chatBotId: newLink?.chatBotId ?? null,
+            characterId: newLink?.characterId ?? null,
           },
         })
     await saveSchedules(tx, bot, input, now)
@@ -349,6 +421,39 @@ export async function saveForumBot(
     }
     return bot
   })
+}
+
+/** What was sent for a creative profile, with the parts its character decides:
+ * who it is, and that it is no less private or mature. */
+async function asCharacter(link: CreativeLink, sent: unknown) {
+  const character = await creativeIdentityOf(link)
+  if (!character?.isActive) refuse(404, 'That character was not found.')
+  const body = (sent ?? {}) as Record<string, unknown>
+  return {
+    ...body,
+    name: character.name,
+    avatarImage: character.avatarImage,
+    isPublic: character.isPublic && body.isPublic === true,
+    isMature: character.isMature || body.isMature === true,
+  }
+}
+
+async function refuseSecondProfile(
+  tx: Tx,
+  auth: AuthGuardResult,
+  link: CreativeLink,
+  kind: string,
+): Promise<void> {
+  const have = await tx.forumBot.count({
+    where: {
+      userId: auth.user.id,
+      chatBotId: link.chatBotId,
+      characterId: link.characterId,
+      kind,
+      isActive: true,
+    },
+  })
+  if (have) refuse(409, 'This character already has that profile.')
 }
 
 /** Lock the maker's row, so two saves at once can't pass the limit. */

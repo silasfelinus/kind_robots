@@ -17,6 +17,7 @@ import {
   TextJobContractError,
   decideTextJobCancel,
   decideTextJobFailure,
+  firstInteractiveQueueWaitMs,
   newTextJobLeaseToken,
   parseStoredTextJobRequest,
   parseTextJobCompletion,
@@ -237,6 +238,7 @@ export async function claimTextJob(filter: TextJobClaimFilter) {
       ? await chatPictureForJob(pictureId, candidate.userId)
       : null
     const leaseToken = newTextJobLeaseToken()
+    const claimStartedAt = new Date()
     const won = await prisma.textJob.updateMany({
       where: candidateWhere,
       data: {
@@ -252,8 +254,10 @@ export async function claimTextJob(filter: TextJobClaimFilter) {
       },
     })
     if (won.count === 1) {
+      const queueWaitMs = firstInteractiveQueueWaitMs(candidate, claimStartedAt)
       return {
         id: candidate.id,
+        ...(queueWaitMs !== null ? { queueWaitMs } : {}),
         provider: candidate.provider,
         model: candidate.model,
         priority: candidate.priority,

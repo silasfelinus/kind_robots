@@ -1,8 +1,8 @@
 <template>
-  <div class="grid max-w-56 justify-items-start gap-1">
+  <div class="pointer-events-none grid justify-items-start gap-1">
     <button
       type="button"
-      class="flex min-h-11 max-w-full items-center gap-2 rounded-lg border bg-base-100 px-3 py-1 text-left"
+      class="pointer-events-auto flex min-h-11 max-w-56 items-center gap-2 rounded-lg border bg-base-100 px-3 py-1 text-left"
       :class="stopped ? 'border-warning' : 'border-base-300'"
       :disabled="art.busy || !art.status"
       :title="title"
@@ -26,6 +26,7 @@
         >
       </span>
     </button>
+    <art-queue-estimate v-if="!art.error" compact />
     <p
       v-if="art.error"
       class="rounded-lg bg-base-100 px-2 py-1 text-xs text-error"
@@ -37,10 +38,17 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
+import { useArtQueueEstimateStore } from '@/stores/artQueueEstimateStore'
 import { useSerendipityArtStatusStore } from '@/stores/serendipityArtStatusStore'
 
 const art = useSerendipityArtStatusStore()
+const estimate = useArtQueueEstimateStore()
+
+watch(
+  () => [art.status?.paused, art.status?.held, art.status?.delayUntil],
+  () => void estimate.refresh(),
+)
 
 const stopped = computed(() => !!art.status?.paused || !!art.status?.held)
 

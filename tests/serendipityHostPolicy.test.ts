@@ -16,7 +16,7 @@ const request: HostScopeRequest = {
   accountId: 12,
   hostId: 'paired',
   policyRevision: 2,
-  personaId: 4,
+  persona: 'companion:sabrina',
   origin: 'companion',
 }
 const host: HostInventory = {
@@ -89,7 +89,7 @@ test('role, identity, persona and host are required', () => {
     assert.equal(state({ actor }), 'denied')
   assert.equal(state({ inventory: { ...host, enrolled: false } }), 'denied')
   assert.equal(state({ inventory: { ...host, ownerId: 99 } }), 'denied')
-  assert.equal(state({ target: { ...request, personaId: null } }), 'denied')
+  assert.equal(state({ target: { ...request, persona: null } }), 'denied')
 })
 
 test('acknowledgements are fenced by host, epoch, revision and age', () => {
@@ -111,7 +111,7 @@ test('acknowledgements are fenced by host, epoch, revision and age', () => {
 test('persona limits only narrow and revocation overrides old proof', () => {
   const restricted: HostAccountPolicy = {
     ...policy,
-    restrictions: [{ personaId: 4, allow: [] }],
+    restrictions: [{ persona: 'companion:sabrina', allow: [] }],
   }
   assert.equal(state({ saved: restricted }), 'denied')
   assert.equal(

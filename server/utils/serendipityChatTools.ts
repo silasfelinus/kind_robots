@@ -22,6 +22,14 @@ import {
   type ChatToolContext,
   type ChatToolTurn,
 } from '@/utils/serendipityChatTools'
+import { SERENDIPITY_PERSONA } from '@/utils/serendipityFolders'
+import {
+  askForFolderAnswer,
+  emptyFolderJob,
+  folderAnswer,
+} from './serendipityFolderAnswer'
+import { offeredFolders } from './serendipityHost'
+import type { SerendipityChatMode } from '@/utils/serendipityChatPreset'
 import { CHAT_FRIEND_REPLY_PRIORITY } from '@/utils/chatFriend'
 import { companionOfSlug } from '@/utils/voiceNote'
 import { CHAT_CALL_TURN_KIND } from '@/utils/chatFriendCall'
@@ -64,7 +72,11 @@ async function projectNames(isAdmin: boolean) {
 async function answerTurn(
   auth: Caller,
   turn: ChatToolTurn,
-  options: { details: boolean; allowed: () => Promise<boolean> },
+  options: {
+    details: boolean
+    persona: string
+    allowed: () => Promise<boolean>
+  },
 ): Promise<string | null> {
   const parts = await Promise.all(
     turn.reads.map(async ({ name, arg, text }) => {
@@ -74,7 +86,11 @@ async function answerTurn(
         await runSerendipityTool(
           name,
           arg,
-          { userId: current.id, isAdmin: current.isAdmin },
+          {
+            userId: current.id,
+            isAdmin: current.isAdmin,
+            persona: options.persona,
+          },
           text,
         ),
         options.details,
@@ -231,6 +247,7 @@ async function answerOnce(
   const context: ChatToolContext = {
     namedOnly: !companion,
     projects: companion ? await projectNames(auth.isAdmin) : [],
+    folders: auth.isAdmin ? await offeredFolders(auth.user.id) : [],
     previous: await recentQuestions(threadId),
   }
   let turn = chatToolTurn(target.content, context)
@@ -249,16 +266,98 @@ async function answerOnce(
   const caller = await freshCaller(auth)
   const mature = companion === 'sabrina'
   if (!caller || (mature && !viewerShowsMature(caller))) return true
+  const persona = companion
+    ? `companion:${companion}`
+    : thread.botId
+      ? `bot:${thread.botId}`
+      : thread.characterId
+        ? `character:${thread.characterId}`
+        : `forum:${threadId}`
+  const allowed = async () => {
+    if (!mature) return true
+    const current = await freshCaller(auth)
+    return !!current && viewerShowsMature(current)
+  }
+  const write = (content: string) =>
+    writeAnswer(auth, caller, threadId, target, thread, {
+      content,
+      mature,
+      callId,
+    })
+  const aboutFiles =
+    turn.reads.length === 1 && turn.reads[0]!.name === 'folder_files'
+  if (aboutFiles && callId === undefined && caller.isAdmin) {
+    const ready = await folderAnswer(caller.id, persona, target.id)
+    if (ready === 'waiting') return true
+    if (ready) await write(ready)
+    else readInBackground(caller.id, persona, target, allowed, write)
+    return true
+  }
   const content = await answerTurn(auth, turn, {
     details: callId === undefined,
-    allowed: async () => {
-      if (!mature) return true
-      const current = await freshCaller(auth)
-      return !!current && viewerShowsMature(current)
-    },
+    persona,
+    allowed,
   })
-  if (!content) return true
+  if (content)
+    await write(
+      aboutFiles && callId !== undefined && content.startsWith('I found')
+        ? `${content} Text me the same question and I’ll write out what it says.`
+        : content,
+    )
+  return true
+}
 
+const reading = new Set<number>()
+
+/** Looking through folders can take a quarter of a minute, so the text that
+ * asked is not held up: the thread's next look finds the answer, or finds it
+ * being written. */
+function readInBackground(
+  userId: number,
+  persona: string,
+  target: Target,
+  allowed: () => Promise<boolean>,
+  write: (content: string) => Promise<void>,
+) {
+  if (reading.has(target.id)) return
+  reading.add(target.id)
+  void (async () => {
+    if (!(await allowed())) return
+    const outcome = await runSerendipityTool(
+      'folder_files',
+      null,
+      { userId, isAdmin: true, persona },
+      target.content,
+    )
+    const model =
+      outcome.state === 'ok' && outcome.passages?.length
+        ? (await serendipityChatModels(false)).standard
+        : null
+    if (model && outcome.state === 'ok')
+      await askForFolderAnswer(userId, model, target, outcome.passages ?? [])
+    else await write(chatToolReceiptText(outcome))
+  })()
+    .catch(async (error) => {
+      if ((error as Error | null)?.message === 'text already taken') return
+      await write('I couldn’t finish looking in your folders. Ask me again.')
+    })
+    .catch(() => {})
+    // Kept a moment longer, for a look that began before the answer landed.
+    .finally(() => setTimeout(() => reading.delete(target.id), 10_000))
+}
+
+/** Puts one answer into the thread, unless the text was taken care of, the
+ * thread changed hands or the account's role changed meanwhile. */
+async function writeAnswer(
+  auth: Caller,
+  caller: { isAdmin: boolean },
+  threadId: number,
+  target: Target,
+  thread: { botId: number | null; characterId: number | null; origin: string },
+  answer: { content: string; mature: boolean; callId?: number },
+) {
+  const { content, mature, callId } = answer
+  const kind = callId === undefined ? 'TEXT' : CHAT_CALL_TURN_KIND
   await prisma.$transaction(async (tx) => {
     const row = await tx.user.findUnique({
       where: { id: auth.user.id },
@@ -327,8 +426,8 @@ async function answerOnce(
         ...(callId === undefined ? { unreadCount: { increment: 1 } } : {}),
       },
     })
+    await emptyFolderJob(tx, auth.user.id, target.id)
   })
-  return true
 }
 
 /** The questions tools answered here lately, newest first. */
@@ -358,12 +457,18 @@ async function recentQuestions(threadId: number) {
 export async function answerQuickToolQuestion(
   auth: Caller,
   message: string,
+  mode: SerendipityChatMode,
 ): Promise<string | null> {
   const turn = chatToolTurn(message, {
     projects: await projectNames(auth.isAdmin),
+    folders: auth.isAdmin ? await offeredFolders(auth.user.id) : [],
   })
   return turn
-    ? answerTurn(auth, turn, { details: true, allowed: async () => true })
+    ? answerTurn(auth, turn, {
+        details: true,
+        persona: mode === 'mature' ? 'companion:sabrina' : SERENDIPITY_PERSONA,
+        allowed: async () => true,
+      })
     : null
 }
 

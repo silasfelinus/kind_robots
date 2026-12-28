@@ -28,6 +28,7 @@ import {
   type NoteActionResult,
   type PlannedNoteAction,
 } from '@/utils/serendipityNotebook'
+import { SERENDIPITY_PERSONA } from '@/utils/serendipityFolders'
 import { stripThinkTags, withoutReasoning } from '@/utils/replyReasoning'
 import { replyTokenBudget } from '@/utils/serendipityChatPreset'
 import type {
@@ -95,7 +96,7 @@ async function noteCaller(
   if (!row?.isActive) return null
   const user = withAdminFlag(row, row.UserRoles)
   return user.isAdmin || userHasRole(user, 'FAMILY')
-    ? { userId, isAdmin: user.isAdmin }
+    ? { userId, isAdmin: user.isAdmin, persona: SERENDIPITY_PERSONA }
     : null
 }
 

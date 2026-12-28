@@ -6,6 +6,11 @@
 // they did things. A question that is not recognized stays ordinary chat, and
 // a request to change something never runs as a lookup in disguise.
 
+import { asksAboutFiles } from './serendipityFolders'
+import { SERVICE_DETAIL_MARK } from './serendipityServiceDetail'
+
+export { SERVICE_DETAIL_MARK }
+
 export type ChatToolRead = { name: string; arg: string | null; text: string }
 export type ChatToolTurn = { reads: ChatToolRead[]; changes: string[] }
 
@@ -14,6 +19,8 @@ export type ChatToolContext = {
   projects?: readonly string[]
   /** Questions that already got a tool answer here, newest first. */
   previous?: readonly string[]
+  /** Folders the home computer offers, open or not. */
+  folders?: readonly { id: string; name: string }[]
   /** Only act on a service called by its own name, for partners who are
    * characters first and helpers second. */
   namedOnly?: boolean
@@ -122,6 +129,9 @@ const TOPICS: readonly Topic[] = [
 
 const SERVICE =
   '(?:sonarr?|radarr?|kapowarr?|plex|git ?hub|art ?queue|alexandria|fern ?grotto)'
+const FILES =
+  /\b(?:files?|folders?|documents?|docs?|readme)\b|\b[\w-]+\.(?:md|txt|csv|json|ya?ml|docx?|pdf|py|ts)\b/
+
 const CONNECTIONS = new RegExp(
   [
     '\\b(?:what|which)(?: \\w+){0,2} (?:services?|apps?|tools|systems?|things|connections?)\\b.{0,30}\\b(?:you|your|work|works|working|connected|down|up|broken)\\b',
@@ -273,6 +283,13 @@ export function chatToolTurn(
   const changes = [
     ...new Set(changing.flatMap((clause) => topicsIn(clause, namedOnly))),
   ]
+  if (!changes.length && !namedOnly && changing.some((one) => FILES.test(one)))
+    changes.push('folder_files')
+  if (
+    !changing.length &&
+    asksAboutFiles(input, context.folders ?? [], namedOnly)
+  )
+    return { reads: [read('folder_files', null, input)], changes: [] }
   const asking = changing.length
     ? clauses.filter((clause) => !changing.includes(clause)).join(' ')
     : text
@@ -322,14 +339,14 @@ export function soundsOperational(input: string) {
   const text = spoken(plain(input))
   return (
     topicsIn(text, false).length > 0 ||
-    /\b(?:download(?:s|ed|ing)?|queue|server|git ?hub|projects?|agents?|to[- ]?do)\b/.test(
+    /\b(?:download(?:s|ed|ing)?|queue|server|git ?hub|projects?|agents?|to[- ]?do|files?|folders?|documents?)\b/.test(
       text,
     )
   )
 }
 
 export const CHAT_TOOL_HONESTY =
-  'You have not checked any live service for this text: not downloads, Plex, pictures, GitHub, projects, tasks or computers. Do not make up a status, and never say you did or changed something. If they want to know, tell them to ask you to check it by name, such as "check Radarr".'
+  'You have not checked any live service for this text: not files, downloads, Plex, pictures, GitHub, projects, tasks or computers. Do not make up a status, and never say you did or changed something. If they want to know, tell them to ask you to check it by name, such as "check Radarr".'
 
 const CHANGE_LINES: Record<string, string> = {
   art_queue:
@@ -353,6 +370,8 @@ const CHANGE_LINES: Record<string, string> = {
     'I can list work orders, but I can’t change them from chat. Write new work in the notebook on the Serendipity page and I’ll draft the order for your OK.',
   my_tasks:
     'I can read your list to you, but I can’t change it from chat. Write it in the notebook on the Serendipity page and I’ll add it.',
+  folder_files:
+    'I can read the folders you opened to me, but I can’t change, move or delete anything in them.',
   alexandria_health:
     'I can see how Alexandria is doing, but I can’t change anything on it.',
 }
@@ -368,10 +387,6 @@ export function chatToolChangeText(
         .join('\n')
     : ''
 }
-
-/** Starts every line that quotes a service: a film title, an issue, a notice.
- * Such lines are shown to the person and left out of what a model reads. */
-export const SERVICE_DETAIL_MARK = '▸ '
 
 export function withoutServiceDetails(content: string): string {
   return content.includes(SERVICE_DETAIL_MARK)
@@ -412,7 +427,7 @@ export function chatToolReceiptText(
 }
 
 const WONDERS =
-  /\b(?:movies?|films?|shows?|series|season|episodes?|comics?|issues?|download\w*|stream\w*|watching|pictures?|images?|videos?|renders?|art|queue|computer|pc|gpu|model|server|box|drive|disk|site|tickets?|robots?|git ?hub|repos?|merge\w*|bugs?|projects?|games?|agents?|orders?|tasks?|list|to[- ]?do|notices?|notif\w*|messages?|inbox|news|headlines?|articles?|latest|happen(?:ed|ing)? (?:with|in|to)|connected|connections?|services?)\b/
+  /\b(?:movies?|films?|shows?|series|season|episodes?|comics?|issues?|download\w*|stream\w*|watching|pictures?|images?|videos?|renders?|art|queue|computer|pc|gpu|model|server|box|drive|disk|site|tickets?|robots?|git ?hub|repos?|merge\w*|bugs?|projects?|games?|agents?|orders?|tasks?|list|to[- ]?do|notices?|notif\w*|messages?|inbox|news|headlines?|articles?|latest|happen(?:ed|ing)? (?:with|in|to)|connected|connections?|services?|files?|folders?|documents?|wrote)\b/
 
 /** A question that may want a tool although no pattern settled it. Only these
  * are worth asking the local model about, because that costs a wait. */
@@ -442,7 +457,7 @@ export function chatToolChoicePrompt(
     projects.length ? `His software projects: ${projects.join(', ')}.` : '',
     'Reply with JSON only: {"tools":[],"about":""}',
     '"tools" holds the names of the lookups that answer it, usually one. It is [] for chat, feelings, opinions, stories, advice, general knowledge, anything about the friend, and any request to make, change or do something. When in doubt it is [].',
-    '"about" is the topic in one to four words for news_search, or the project name for project_status. Otherwise it is "".',
+    '"about" is the topic in one to four words for news_search or folder_files, or the project name for project_status. Otherwise it is "".',
     'Examples:',
     'any films stuck -> {"tools":["radarr_queue"],"about":""}',
     'whats new with the mars rover -> {"tools":["news_search"],"about":"mars rover"}',
@@ -480,6 +495,8 @@ export function parseChatToolChoice(
       ? about
         ? [read(name, about, input)]
         : []
-      : [read(name, name === 'project_status' ? about || null : null, input)],
+      : name === 'folder_files'
+        ? [read(name, null, input)]
+        : [read(name, name === 'project_status' ? about || null : null, input)],
   )
 }

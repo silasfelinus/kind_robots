@@ -554,3 +554,30 @@ private or mature character's profile is private or mature too, and a shared
 profile is withdrawn when its character stops being public. Texting a profile
 opens the character, whose persona names each profile with its influences. Forum
 turns never read chats, `PartnerMemory` or `PartnerBond`.
+
+## Folders on Ferngrotto (t-067)
+
+A folder is readable only when three things agree: Ferngrotto offers it, an
+administrator opened it on Connections, and Ferngrotto confirmed that exact
+revision of the choices. Everything is closed by default and reading is the
+only action.
+
+- The reader (`ops/home-server/folder_agent.py` in Conductor) keeps the real
+  paths. This site stores a folder's opaque id and name, never a path, and
+  sends words, never a path. A file's name inside an open folder does come back,
+  because an answer has to say where it came from.
+- `POST /api/serendipity/host/poll` and `/result` take the home computer's
+  machine credential. `GET`/`POST /api/serendipity/folders` take a signed-in
+  administrator's own session only, so no key or agent can open a folder. The
+  first administrator to open one owns that computer's choices.
+- One choice covers Serendipity and every companion. `except` can keep a
+  sister out and never adds access.
+- `hostScopeState` decides when a question is accepted and again before its
+  answer is used. The reader decides on its own before the search, before each
+  file and before it replies.
+- The `folder_files` tool answers from the registry like any other. In a chat,
+  the pieces it found go to the local chat model in a sealed TextJob without
+  tools or history, which is emptied once answered. Lines taken from files
+  carry the service mark, so no later prompt, memory or title reads them.
+- Waiting questions live in memory. A site restart drops them, and the thread
+  asks again.

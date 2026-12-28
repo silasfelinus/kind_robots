@@ -46,6 +46,7 @@ const WORST_FIRST: readonly ConnectionState[] = [
 const ICONS: Record<string, string> = {
   ArtQueue: 'kind-icon:palette',
   Ferngrotto: 'kind-icon:robot',
+  'Folders on Ferngrotto': 'kind-icon:folder',
   Sonarr: 'kind-icon:tv',
   Radarr: 'kind-icon:movie',
   Kapowarr: 'kind-icon:book',
@@ -160,9 +161,9 @@ export const NOT_CONNECTED_YET = [
     needs: 'A monitor on Alexandria that the site may read, such as Netdata.',
   },
   {
-    label: 'Folders and code on Ferngrotto',
+    label: 'Changing files and code on Ferngrotto',
     needs:
-      'Nothing is shared. Each folder needs your approval, and then Ferngrotto has to confirm it.',
+      'She can only read the folders you open. Writing in one would be a separate choice.',
   },
   {
     label: 'Changing things for you',

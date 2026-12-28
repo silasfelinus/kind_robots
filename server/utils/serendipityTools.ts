@@ -19,6 +19,7 @@ import {
   parseNewsResearchQuery,
   searchCachedNews,
 } from '@/utils/serendipityNewsResearch'
+import { SERENDIPITY_PERSONA } from '@/utils/serendipityFolders'
 import { chatProblemLine } from '@/utils/serendipityChatReceipt'
 import { chatWorkerWait } from '@/utils/serendipityWorkerWait'
 import type { ArrService } from '@/utils/arrQueueSummary'
@@ -45,9 +46,19 @@ import {
 import { readKapowarrQueue } from './serendipityKapowarr'
 import { readPlexSummary } from './serendipityPlex'
 import { addressProblemLine, findAddressProblem } from './serviceAddress'
+import {
+  FOLDER_PROBE,
+  readFolders,
+  type FolderPassage,
+} from './serendipityFolderTool'
 import { listTextWorkers } from './textWorkerRegistry'
 
-export type SerendipityToolCaller = { userId: number; isAdmin: boolean }
+export type SerendipityToolCaller = {
+  userId: number
+  isAdmin: boolean
+  /** Which companion is asking, for what is open to some and not to others. */
+  persona?: string
+}
 
 export type SerendipityToolOutcome =
   | {
@@ -56,6 +67,9 @@ export type SerendipityToolOutcome =
       degraded?: boolean
       /** Something an agent could fix, in our own words only. */
       repair?: { title: string; description: string }
+      /** Pieces of the owner's files. Only the sealed answer job reads them;
+       * they are never saved with the result. */
+      passages?: FolderPassage[]
     }
   | {
       state: 'unconfigured' | 'unauthorized' | 'unavailable' | 'forbidden'
@@ -76,6 +90,7 @@ type Tool = NoteToolOffer & {
   run: (
     arg: string | null,
     caller: SerendipityToolCaller,
+    note: string,
   ) => Promise<SerendipityToolOutcome>
 }
 
@@ -777,6 +792,16 @@ const TOOLS: readonly Tool[] = [
     adminOnly: true,
     run: homeComputer,
   },
+  {
+    name: 'folder_files',
+    label: 'Folders on Ferngrotto',
+    ask: 'What folders can you read?',
+    use: 'find and read things in the person’s own files and documents, in the folders they opened.',
+    arg: 'what to look for, in the person’s words',
+    adminOnly: true,
+    probeArg: FOLDER_PROBE,
+    run: readFolders,
+  },
   arrTool('sonarr', 'Sonarr', 'TV show', 8989, 'Any shows downloading?'),
   arrTool('radarr', 'Radarr', 'film', 7878, 'Are any movies stuck?'),
   {
@@ -996,7 +1021,10 @@ export async function checkSerendipityTool(
       ...current,
       explanation: 'Connection checks are busy. Try again shortly.',
     }
-  const promise = runSerendipityTool(name, tool.probeArg ?? null, caller)
+  const promise = runSerendipityTool(name, tool.probeArg ?? null, {
+    ...caller,
+    persona: SERENDIPITY_PERSONA,
+  })
   probes.set(key, promise)
   try {
     await promise
@@ -1030,6 +1058,7 @@ export async function runSerendipityTool(
         ? (namedInNote(arg ?? '', names) ?? namedInNote(note, names) ?? arg)
         : arg,
       caller,
+      note,
     )
   } catch {
     outcome = {

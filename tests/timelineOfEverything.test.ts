@@ -170,8 +170,8 @@ test('every prototype event is sourced, dated in order and placed honestly', () 
 
 test('every atlas event is a record checked against Wikipedia', () => {
   assert.ok(ATLAS_EVENTS.every((event) => event.record))
-  assert.equal(ATLAS_EVENTS.length, 977)
-  assert.equal(new Set(ATLAS_EVENTS.map((event) => event.id)).size, 977)
+  assert.equal(ATLAS_EVENTS.length, 1354)
+  assert.equal(new Set(ATLAS_EVENTS.map((event) => event.id)).size, 1354)
   assert.equal(ATLAS_EVENTS[0]?.id, 'toe-big-bang')
   assert.ok(ATLAS_EVENTS.every((event) => event.reviewLabel))
   assert.ok(
@@ -254,6 +254,31 @@ test('animal events sit on the life layer, with a source and an honest range', (
       assert.ok(place.needsPlateReconstruction, event.id)
       assert.equal(event.at, undefined, event.id)
     }
+  }
+})
+
+test('wars and disasters keep their own layers, a level tone and any open question', () => {
+  const tagged = (tag: string) =>
+    ATLAS_EVENTS.filter(({ record }) => record!.categories.includes(tag))
+  const wars = tagged('conflict')
+  const disasters = tagged('disaster')
+  assert.equal(wars.length, 210)
+  assert.equal(disasters.length, 172)
+  for (const event of [...wars, ...disasters]) {
+    const { time, sources, tone } = event.record!
+    assert.equal(
+      event.layer,
+      wars.includes(event) ? 'war' : 'catastrophe',
+      event.id,
+    )
+    assert.notEqual(tone, 'dry', event.id)
+    assert.ok(event.text.length <= 170, event.id)
+    assert.ok(sources[0]!.revision, event.id)
+    if (time.confidence === 'debated') assert.ok(event.dispute, event.id)
+  }
+  for (const id of ['gaza-war', 'russo-ukrainian-war', 'kadesh']) {
+    const event = wars.find((entry) => entry.id.includes(id))
+    assert.ok(event?.dispute, id)
   }
 })
 

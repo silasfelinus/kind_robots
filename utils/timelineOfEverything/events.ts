@@ -6,6 +6,8 @@ import countries from './fixtures/countries-v1.json'
 import borders from './fixtures/borders-v1.json'
 import people from './fixtures/people-v1.json'
 import animals from './fixtures/animals-v1.json'
+import conflicts from './fixtures/conflicts-v1.json'
+import disasters from './fixtures/disasters-v1.json'
 import { validateAtlasDataset, type AtlasRecord } from './schema'
 
 export type AtlasLayerId =
@@ -13,6 +15,7 @@ export type AtlasLayerId =
   | 'earth'
   | 'life'
   | 'catastrophe'
+  | 'war'
   | 'movement'
   | 'society'
   | 'idea'
@@ -26,6 +29,7 @@ export const ATLAS_LAYERS: AtlasLayer[] = [
   { id: 'earth', name: 'Earth and Moon', icon: 'kind-icon:earth' },
   { id: 'life', name: 'Life', icon: 'kind-icon:butterflybw' },
   { id: 'catastrophe', name: 'Disasters', icon: 'kind-icon:fire' },
+  { id: 'war', name: 'Wars', icon: 'kind-icon:swords' },
   { id: 'movement', name: 'Journeys', icon: 'kind-icon:paper-ship' },
   { id: 'society', name: 'Societies', icon: 'kind-icon:castle' },
   { id: 'idea', name: 'Ideas', icon: 'kind-icon:magic-stick' },
@@ -373,10 +377,17 @@ export const ATLAS_EVENTS = atlasEventsFromDataset(
   validateAtlasDataset({
     ...pilot,
     dataset: 'timeline-of-everything-private-atlas',
-    version: '2.4.0',
-    events: [pilot, deepTime, countries, borders, people, animals].flatMap(
-      (part): unknown[] => part.events,
-    ),
+    version: '2.5.0',
+    events: [
+      pilot,
+      deepTime,
+      countries,
+      borders,
+      people,
+      animals,
+      conflicts,
+      disasters,
+    ].flatMap((part): unknown[] => part.events),
   }),
   ATLAS_PROTOTYPE_EVENTS,
 )

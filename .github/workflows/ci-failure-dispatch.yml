@@ -86,12 +86,23 @@ jobs:
             --arg sha "$SHA" --arg name "$RUN_NAME" --arg url "$RUN_URL" \
             --arg conclusion "$CONCLUSION" --arg attempt "$((attempts + 1))" \
             '"repo: \($repo)\npr: \($pr)\nhead_branch: \($branch)\nhead_sha: \($sha)\nfailed_workflow: \($name) (\($conclusion))\nrun_url: \($url)\nattempt: \($attempt)"')"
-          response="$(curl -sS --fail-with-body -X POST "$FIRE_URL" \
+          response="$(mktemp)"
+          status="$(curl -sS -o "$response" -w '%{http_code}' -X POST "$FIRE_URL" \
             -H "Authorization: Bearer $FIXER_TOKEN" \
             -H 'anthropic-beta: experimental-cc-routine-2026-04-01' \
             -H 'anthropic-version: 2023-06-01' \
             -H 'Content-Type: application/json' \
             -d "$(jq -n --arg text "$text" '{text: $text}')")"
-          session_url="$(jq -r '.claude_code_session_url // empty' <<< "$response")"
+          message="$(jq -r '.error.message // empty' "$response" 2> /dev/null || true)"
+          # Pausing the PR fixer is a choice, not a CI failure: the API answers 400.
+          if [ "$status" = 400 ] && grep -qiE 'paused|disabled' <<< "$message"; then
+            echo "::notice::The PR fixer is paused; PR #$pr was not dispatched."
+            exit 0
+          fi
+          if [[ "$status" != 2* ]]; then
+            echo "::error::The PR fixer refused the request (HTTP $status): ${message:-no message}"
+            exit 1
+          fi
+          session_url="$(jq -r '.claude_code_session_url // empty' "$response")"
           gh pr comment "$pr" --repo "$REPO" --body "\`$RUN_NAME\` failed on ${SHA:0:9}; Claude CI fixer dispatched (attempt $((attempts + 1))/$MAX_ATTEMPTS). ${session_url}
           <!-- ci-fixer-dispatch sha=$SHA -->"

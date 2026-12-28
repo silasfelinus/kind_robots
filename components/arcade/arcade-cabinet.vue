@@ -876,6 +876,7 @@ import {
   type InputFrame,
 } from '~/utils/arcade/types'
 import type { PlumberTrialResult } from '~/utils/arcade/games/savePlumberTrial'
+import { RAINBOW_SAVE_GAME } from '~/utils/arcade/games/rainbowSaveSlots'
 
 const props = defineProps<{
   slug: string
@@ -894,6 +895,7 @@ const isRainbowReplay = computed(
 const emit = defineEmits<{
   (e: 'scored', score: number): void
   (e: 'trial', result: PlumberTrialResult): void
+  (e: 'rainbow-quest', metric: string): void
 }>()
 
 const store = useArcadeStore()
@@ -2187,6 +2189,16 @@ function tick() {
     paddleActions.value =
       'touchActions' in game ? (game.touchActions ?? {}) : {}
     if (ticks % 6 === 0) syncReadout(game)
+    if (props.slug === RAINBOW_SAVE_GAME && 'drainQuestMetrics' in game) {
+      const metrics = (
+        game as { drainQuestMetrics(): string[] }
+      ).drainQuestMetrics()
+      if (
+        !isRainbowReplay.value &&
+        spectrumRunOwner === (userStore.authenticatedUserId ?? null)
+      )
+        for (const metric of metrics) emit('rainbow-quest', metric)
+    }
     const feats = game.drainFeats?.()
     if (!isRainbowReplay.value && feats?.length)
       void store.awardFeats(props.slug, feats)

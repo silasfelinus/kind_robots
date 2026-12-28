@@ -1432,6 +1432,7 @@ export function createRainbowPrincessPreview(
 ): ArcadeGameInstance & {
   readonly snapshot: RainbowCombatSnapshot
   readonly replayClear: { act: number; medal: RainbowMedal } | null
+  drainQuestMetrics(): string[]
 } {
   // The look this browser last chose (Classic or Fever Dream), wherever the cabinet is hosted.
   loadRainbowLook()
@@ -1668,6 +1669,7 @@ export function createRainbowPrincessPreview(
   /** Mastery goals earned this game. */
   const earned: string[] = []
   /** Achievement keys earned this game, queued until the cabinet drains them. */
+  const questMetrics: string[] = []
   const feats: string[] = []
   const featsSeen = new Set<string>()
   /** The progress the cabinet keeps: written at each Act start, cleared at THE END. */
@@ -2845,6 +2847,7 @@ export function createRainbowPrincessPreview(
     const bonus = size * RAINBOW_LANES.schoolBonusPerCraft
     score += bonus
     schoolBonuses++
+    quest('shoal-clear')
     popups.push({ x: reef.x, y: reef.y, text: `SCHOOL +${bonus}`, age: 0 })
   }
 
@@ -3018,10 +3021,17 @@ export function createRainbowPrincessPreview(
     feats.push(id)
   }
 
+  function quest(metric: string) {
+    if (!options.demo && !replaySave) questMetrics.push(metric)
+  }
+
   /** An Act's medal: gold for no hits, silver for no continues, bronze for the clear. */
   function awardMedal(act: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9) {
     const medal = rainbowMedal(actHits, actContinues)
     medals[act] = medal
+    quest('act-clear')
+    if (medal === 'gold') quest('gold-act')
+    if (act === 9) quest('finale-clear')
     actHits = 0
     actContinues = 0
     announce(`${ACT_NUMERALS[act - 1]} · ${medal.toUpperCase()} MEDAL`, 96)
@@ -3744,6 +3754,7 @@ export function createRainbowPrincessPreview(
     if (ship.charge < 100) return
     ship.charge = 0
     supers++
+    quest('kitty-nova')
     options.sound.play('rainbowNova')
     feat('kitty-power')
     // The wipe stays whole-screen (the cut-in may cover the comms band only because no pellet is left under
@@ -4359,6 +4370,7 @@ export function createRainbowPrincessPreview(
   function defeatGuardian(seat: number) {
     if (!guardian) return
     const { x, y, kind } = guardian
+    quest('guardian-down')
     explode(x, y, true)
     guardian = null
     const act = currentAct()
@@ -6397,6 +6409,9 @@ export function createRainbowPrincessPreview(
       return options.demo || replaySave ? [] : earned
     },
     /** Achievement keys earned since the cabinet last asked (main-game standard). */
+    drainQuestMetrics() {
+      return questMetrics.splice(0)
+    },
     drainFeats() {
       return feats.splice(0)
     },

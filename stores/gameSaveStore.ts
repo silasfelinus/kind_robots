@@ -5,10 +5,14 @@
 // player's account and restores it on another device. When a device and the
 // account both hold progress that was never reconciled, it does nothing on
 // its own: the player chooses which to keep.
-import { ref } from 'vue'
+import { ref, watch as watchRef } from 'vue'
 import { defineStore } from 'pinia'
 import { performFetch } from '~/stores/utils'
 import { useUserStore } from '~/stores/userStore'
+import {
+  accountGameStorage,
+  gameProgressOwner,
+} from '~/utils/gameSaves/accountStorage'
 import {
   chooseGameSync,
   gameSaveDigest,
@@ -57,19 +61,36 @@ export const useGameSaveStore = defineStore('gameSaves', () => {
   const timers = new Map<string, ReturnType<typeof setInterval>>()
   const hidden = new Map<string, () => void>()
 
-  function storage(): KeyedStorage | null {
+  let accountEpoch = 0
+  watchRef(
+    () => userStore.authenticatedUserId,
+    () => {
+      accountEpoch++
+    },
+    {
+      flush: 'sync',
+    },
+  )
+  const owner = () => gameProgressOwner(userStore.authenticatedUserId)
+  const statusKey = (slug: string) =>
+    gameSaveBySlug(slug)?.accountScoped ? slug + ':' + owner() : slug
+
+  function storage(slug: string): KeyedStorage | null {
     try {
-      return typeof localStorage === 'undefined' ? null : localStorage
+      if (typeof localStorage === 'undefined') return null
+      return gameSaveBySlug(slug)?.accountScoped
+        ? accountGameStorage(localStorage, owner())
+        : localStorage
     } catch {
       return null
     }
   }
   const statusFor = (slug: string): GameSaveStatus =>
-    statuses.value[slug] ?? idle()
+    statuses.value[statusKey(slug)] ?? idle()
   function setStatus(slug: string, patch: Partial<GameSaveStatus>) {
     statuses.value = {
       ...statuses.value,
-      [slug]: { ...statusFor(slug), ...patch },
+      [statusKey(slug)]: { ...statusFor(slug), ...patch },
     }
   }
   const signedIn = () =>
@@ -81,7 +102,7 @@ export const useGameSaveStore = defineStore('gameSaves', () => {
     if (typeof user !== 'number') return null
     try {
       return readGameSyncMark(
-        storage()?.getItem(gameSyncMarkKey(slug)) ?? null,
+        storage(slug)?.getItem(gameSyncMarkKey(slug)) ?? null,
         user,
       )
     } catch {
@@ -97,13 +118,13 @@ export const useGameSaveStore = defineStore('gameSaves', () => {
     if (typeof user !== 'number') return
     const mark: GameSyncMark = { user, revision, digest: gameSaveDigest(save) }
     try {
-      storage()?.setItem(gameSyncMarkKey(slug), JSON.stringify(mark))
+      storage(slug)?.setItem(gameSyncMarkKey(slug), JSON.stringify(mark))
     } catch {
       // Without a mark the next visit asks instead of assuming.
     }
   }
   function localSave(spec: GameSaveSpec): GameSaveEnvelope | null {
-    const store = storage()
+    const store = storage(spec.slug)
     return store ? snapshotGameSave(spec, store, new Date()) : null
   }
 
@@ -112,10 +133,12 @@ export const useGameSaveStore = defineStore('gameSaves', () => {
     save: GameSaveEnvelope,
     expectedRevision: number | null,
   ): Promise<boolean> {
+    const epoch = accountEpoch
     const response = await performFetch<{ revision: number }>(
       '/api/game-saves/' + spec.slug,
       { method: 'PUT', body: JSON.stringify({ save, expectedRevision }) },
     )
+    if (epoch !== accountEpoch) return false
     if (response.success && typeof response.data?.revision === 'number') {
       writeMark(spec.slug, response.data.revision, save)
       setStatus(spec.slug, {
@@ -147,8 +170,9 @@ export const useGameSaveStore = defineStore('gameSaves', () => {
     spec: GameSaveSpec,
     options: { adopt: boolean; timeout?: number },
   ): Promise<boolean> {
+    const epoch = accountEpoch
     const timeout = options.timeout ?? 10_000
-    const store = storage()
+    const store = storage(spec.slug)
     const local = localSave(spec)
     if (!store || !local) return false
     setStatus(spec.slug, { phase: 'syncing', message: '' })
@@ -156,6 +180,7 @@ export const useGameSaveStore = defineStore('gameSaves', () => {
       save: unknown
       revision: number | null
     }>('/api/game-saves/' + spec.slug, { cache: 'no-store' }, 0, timeout)
+    if (epoch !== accountEpoch) return false
     if (!response.success || !response.data) {
       setStatus(spec.slug, {
         phase: 'error',
@@ -226,7 +251,7 @@ export const useGameSaveStore = defineStore('gameSaves', () => {
    */
   async function prepare(slug: string): Promise<void> {
     const spec = gameSaveBySlug(slug)
-    if (!spec || !storage()) return
+    if (!spec || !storage(slug)) return
     if (!signedIn()) {
       setStatus(slug, { phase: 'guest', message: '' })
       return
@@ -298,7 +323,7 @@ export const useGameSaveStore = defineStore('gameSaves', () => {
     keep: 'device' | 'account',
   ): Promise<boolean> {
     const spec = gameSaveBySlug(slug)
-    const store = storage()
+    const store = storage(slug)
     const status = statusFor(slug)
     if (!spec || !store || status.phase !== 'conflict') return false
     if (keep === 'account') {
@@ -333,7 +358,7 @@ export const useGameSaveStore = defineStore('gameSaves', () => {
    */
   function importBackup(slug: string, text: string): boolean {
     const spec = gameSaveBySlug(slug)
-    const store = storage()
+    const store = storage(slug)
     if (!spec || !store) return false
     let save: GameSaveEnvelope
     try {

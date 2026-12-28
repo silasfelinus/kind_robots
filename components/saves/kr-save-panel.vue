@@ -129,8 +129,11 @@ async function restore(event: Event) {
   const file = input.files?.[0]
   input.value = ''
   if (!file) return
-  if (saves.importBackup(props.game, await file.text()))
-    window.location.reload()
+  const owner = userStore.authenticatedUserId
+  const game = props.game
+  const text = await file.text()
+  if (owner !== userStore.authenticatedUserId || game !== props.game) return
+  if (saves.importBackup(game, text)) window.location.reload()
 }
 </script>
 

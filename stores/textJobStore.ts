@@ -30,6 +30,7 @@ export type TextJobView = {
   model: string
   priority: number
   deadlineAt: string | null
+  missedPendingDeadline?: boolean
   notBefore?: string | null
   attempts: number
   maxAttempts: number

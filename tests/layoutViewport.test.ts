@@ -22,7 +22,14 @@ test('only a keyboard counts as a pan, not a pinch zoom', () => {
   assert.equal(keyboardPan(1056, { height: 1056, scale: 1, offsetTop: 0 }), 0)
 })
 
-function fakePage(obeysScroll: boolean) {
+function field(bottom: () => number) {
+  return {
+    parentElement: null,
+    getBoundingClientRect: () => ({ bottom: bottom() }),
+  }
+}
+
+function fakePage(obeysScroll: boolean, fixedField = false) {
   const style = new Map<string, string>()
   const visual = Object.assign(new EventTarget(), {
     height: 1056,
@@ -34,9 +41,12 @@ function fakePage(obeysScroll: boolean) {
     visualViewport: visual,
     screen: { orientation: new EventTarget() },
     document: Object.assign(new EventTarget(), {
-      activeElement: null,
+      activeElement: field(() =>
+        fixedField ? 1040 : parseInt(style.get('--kr-layout-height') ?? '0'),
+      ),
       documentElement: {
         clientHeight: 1056,
+        getBoundingClientRect: () => ({ top: 0 }),
         style: {
           getPropertyValue: (name: string) => style.get(name) ?? '',
           setProperty: (name: string, value: string) => style.set(name, value),
@@ -78,6 +88,15 @@ test('when the browser keeps the slide, the shell moves to meet it', () => {
   assert.equal(style.get('--kr-layout-top'), '411px')
   Object.assign(visual, { height: 1056, offsetTop: 0 })
   visual.dispatchEvent(new Event('resize'))
+  assert.equal(style.get('--kr-layout-top'), '0px')
+  stop()
+})
+
+test('a slide that a fixed sheet still needs is left alone', () => {
+  const { style, visual, stop } = fakePage(true, true)
+  Object.assign(visual, { height: 644, offsetTop: 411 })
+  visual.dispatchEvent(new Event('scroll'))
+  assert.equal(visual.offsetTop, 411)
   assert.equal(style.get('--kr-layout-top'), '0px')
   stop()
 })

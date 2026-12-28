@@ -50,21 +50,46 @@ export function watchLayoutViewportHeight(view: Window): () => void {
       root.style.setProperty(name, value)
   }
 
+  function below(field: Element) {
+    return (
+      field.getBoundingClientRect().bottom - root.getBoundingClientRect().top
+    )
+  }
+
+  function showInScroller(field: Element) {
+    let box = field.parentElement
+    while (
+      box &&
+      (box.scrollHeight <= box.clientHeight ||
+        !/auto|scroll/.test(view.getComputedStyle(box).overflowY))
+    )
+      box = box.parentElement
+    const hidden = box
+      ? field.getBoundingClientRect().bottom -
+        box.getBoundingClientRect().bottom
+      : 0
+    if (box && hidden > 0) box.scrollTop += hidden + 8
+  }
+
+  /** What is left of the slide. One that still has to show a field, such as
+   * the last line of a fixed sheet, is left alone. */
   function undoPan(page: number) {
-    if (!keyboardPan(page, visual)) return
-    view.scrollTo(0, 0)
+    if (!visual || !keyboardPan(page, visual)) return 0
     const field = view.document.activeElement
-    const box = field?.getBoundingClientRect()
-    if (field && box && box.bottom > (visual?.height ?? page))
-      field.scrollIntoView({ block: 'nearest' })
+    if (field && field !== view.document.body) {
+      showInScroller(field)
+      if (below(field) > visual.height) return 0
+    }
+    view.scrollTo(0, 0)
+    return keyboardPan(page, visual)
   }
 
   function refresh() {
     const page = Math.max(root.clientHeight, view.innerHeight)
     const height = layoutViewportHeight(page, visual)
     if (height > 0) put('--kr-layout-height', `${height}px`)
-    undoPan(page)
-    put('--kr-layout-top', `${keyboardPan(page, visual)}px`)
+    put('--kr-layout-top', '0px')
+    put('--kr-layout-top', `${undoPan(page)}px`)
   }
 
   root.style.removeProperty('--kr-layout-width')

@@ -1,0 +1,48 @@
+/// A home computer that offers folders to Serendipity (serendipity/t-067). It
+/// keeps the real paths; `folders` is a JSON list of opaque ids and names only.
+/// `userId` is the administrator who first opened one of them, and an indexed
+/// ownership scalar like SerendipityNote. `policyRevision` moves with every
+/// change to a grant and the computer confirms the one it works from.
+model SerendipityHost {
+  id                Int      @id @default(autoincrement())
+  createdAt         DateTime @default(now())
+  hostKey           String   @unique @db.VarChar(40)
+  userId            Int?
+  name              String   @db.VarChar(40)
+  folders           String   @db.Text
+  inventoryRevision Int      @default(1)
+  policyRevision    Int      @default(1)
+  lastSeenAt        DateTime
+
+  @@index([userId])
+}
+
+/// One folder the owner opened for reading. No row means closed. `except` lists
+/// companions kept out of it, comma separated; it can only narrow the grant.
+model SerendipityFolderGrant {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  hostKey   String   @db.VarChar(40)
+  folderId  String   @db.VarChar(40)
+  enabled   Boolean
+  except    String   @default("") @db.VarChar(200)
+  expiresAt DateTime
+  updatedAt DateTime @updatedAt
+
+  @@unique([hostKey, folderId])
+  @@index([userId])
+}
+
+/// What was opened, narrowed or taken back, and when.
+model SerendipityFolderChange {
+  id             Int      @id @default(autoincrement())
+  createdAt      DateTime @default(now())
+  userId         Int
+  hostKey        String   @db.VarChar(40)
+  folderId       String   @db.VarChar(40)
+  folderName     String   @db.VarChar(40)
+  change         String   @db.VarChar(16)
+  policyRevision Int
+
+  @@index([userId, createdAt])
+}

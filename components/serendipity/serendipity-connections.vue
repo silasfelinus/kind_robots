@@ -42,6 +42,8 @@
       :value="manualCopy"
     />
 
+    <serendipity-folders v-if="user.isAdmin" class="mt-3" />
+
     <ul class="connections-grid mt-3" aria-label="Services">
       <li
         v-for="connection in store.connections"
@@ -138,6 +140,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useSerendipityConnectionsStore } from '@/stores/serendipityConnectionsStore'
+import { useUserStore } from '@/stores/userStore'
 import {
   agoLabel,
   CONNECTION_STATE_LABELS,
@@ -156,6 +159,7 @@ const BADGES: Record<ConnectionState, string> = {
 }
 
 const store = useSerendipityConnectionsStore()
+const user = useUserStore()
 const now = ref(Date.now())
 const copied = ref('')
 const manualCopy = ref('')

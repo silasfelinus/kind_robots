@@ -2,9 +2,14 @@
  * server/host lookups, not request JSON or model output. No filesystem paths,
  * credentials, shell commands or browser claims are accepted or returned. */
 export type HostScopeAction =
-  'media-read' | 'asset-read' | 'repo-review' | 'repo-write' | 'routine-run'
+  | 'folder-read'
+  | 'media-read'
+  | 'asset-read'
+  | 'repo-review'
+  | 'repo-write'
+  | 'routine-run'
 
-type ScopeKind = 'media' | 'asset' | 'repository' | 'routine'
+type ScopeKind = 'folder' | 'media' | 'asset' | 'repository' | 'routine'
 type ScopeAction = { scopeId: string; action: HostScopeAction }
 type Scope = {
   id: string
@@ -13,6 +18,7 @@ type Scope = {
 }
 
 const actionsByKind: Record<ScopeKind, readonly HostScopeAction[]> = {
+  folder: ['folder-read'],
   media: ['media-read'],
   asset: ['asset-read'],
   repository: ['repo-review', 'repo-write'],
@@ -35,7 +41,7 @@ export type HostAccountPolicy = {
   revision: number
   grants: readonly (ScopeAction & { enabled: boolean; expiresAt: number })[]
   restrictions: readonly {
-    personaId: number
+    persona: string
     allow: readonly ScopeAction[]
   }[]
 }
@@ -55,7 +61,8 @@ export type HostScopeRequest = ScopeAction & {
   accountId: number
   hostId: string
   policyRevision: number
-  personaId: number | null
+  /** Who is asking, as `companion:serendipity`, `bot:12` or `character:5`. */
+  persona: string | null
   origin: 'companion' | 'notebook' | 'remote-todo'
 }
 
@@ -63,6 +70,7 @@ export type HostScopeState =
   'available' | 'proposed' | 'effective' | 'stale' | 'revoked' | 'denied'
 
 const opaqueId = /^[a-zA-Z0-9_-]{1,100}$/
+const personaKey = /^[a-z]{1,12}:[a-z0-9-]{1,24}$/
 const ACK_MAX_MS = 5 * 60_000
 
 function sameAction(a: ScopeAction, b: ScopeAction) {
@@ -91,9 +99,8 @@ export function hostScopeState(
     !host.epoch ||
     !Number.isSafeInteger(host.revision) ||
     host.revision < 1 ||
-    !Number.isSafeInteger(request.personaId) ||
-    !request.personaId ||
-    request.personaId < 1 ||
+    !request.persona ||
+    !personaKey.test(request.persona) ||
     !opaqueId.test(request.scopeId) ||
     !Number.isFinite(now)
   )
@@ -130,7 +137,7 @@ export function hostScopeState(
     return 'revoked'
 
   const restrictions = policy.restrictions.filter(
-    (restriction) => restriction.personaId === request.personaId,
+    (restriction) => restriction.persona === request.persona,
   )
   if (
     restrictions.length > 1 ||

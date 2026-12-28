@@ -66,7 +66,7 @@ export type NoteToolOffer = {
  * are fixed here, so the planner can only pick one, never explain one. */
 export const NOTE_CAPABILITIES = {
   files:
-    'I can’t open folders on your computers yet. That needs an approved folder that the computer itself confirms.',
+    'I can find and read files in the folders you opened to me, but I can’t change, move or tidy them yet.',
   media_control:
     'I can look at download queues and what is playing, but I can’t add, remove or play anything for you yet.',
   web: 'I can only search news stories already collected here. A general web search needs a provider you approve.',
@@ -224,7 +224,7 @@ export function notePlannerPrompt(
     '- agent: a software project needs something built, fixed, added, tested or changed. Add "project" when the note names one.',
     '- write: text to write or think up right now: a draft, a list of ideas, names, a summary of what the note itself says, a general question.',
     '- task: something the person must do themselves, or asks to be reminded of.',
-    '- cannot: a request that none of the above can do. Add "need", one of: files (organize, find or clean up folders, files or asset libraries), media_control (add, download or play films, shows or comics), web (prices, facts or anything else to look up online), pictures (make or look at an image), messages (send or read email, texts, calendar), server_health (containers, storage, logs), computer_control (run or change something on a computer), your_approval (merge, delete, publish, buy or approve something), other.',
+    '- cannot: a request that none of the above can do. Add "need", one of: files (organize, move, change or clean up folders, files or asset libraries), media_control (add, download or play films, shows or comics), web (prices, facts or anything else to look up online), pictures (make or look at an image), messages (send or read email, texts, calendar), server_health (containers, storage, logs), computer_control (run or change something on a computer), your_approval (merge, delete, publish, buy or approve something), other.',
     '- keep: a thought, fact or idea that asks for nothing. Never use it for a request.',
     '- ask: the line does not say what it is about, so nobody could act on it. Add "question".',
     projects.length ? `Projects: ${projects.join(', ')}.` : '',

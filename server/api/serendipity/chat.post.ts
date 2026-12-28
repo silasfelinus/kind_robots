@@ -75,7 +75,7 @@ export default defineEventHandler(async (event) => {
     })
     const looked = known
       ? null
-      : await answerQuickToolQuestion(auth, input.message)
+      : await answerQuickToolQuestion(auth, input.message, input.mode)
     const { job, created } = await prisma.$transaction(
       async (tx) => {
         const previous = await tx.textJob.findFirst({

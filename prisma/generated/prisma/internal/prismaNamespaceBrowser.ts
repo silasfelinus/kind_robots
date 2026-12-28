@@ -278,6 +278,9 @@ export const ModelName = {
   StartupLoopRequest: 'StartupLoopRequest',
   LoadingMessage: 'LoadingMessage',
   ScreenFxSetting: 'ScreenFxSetting',
+  SerendipityHost: 'SerendipityHost',
+  SerendipityFolderGrant: 'SerendipityFolderGrant',
+  SerendipityFolderChange: 'SerendipityFolderChange',
   SerendipityNote: 'SerendipityNote',
   SerendipityNoteAction: 'SerendipityNoteAction',
   SerendipityWorkerRun: 'SerendipityWorkerRun',
@@ -4439,6 +4442,49 @@ export const ScreenFxSettingScalarFieldEnum = {
 export type ScreenFxSettingScalarFieldEnum = (typeof ScreenFxSettingScalarFieldEnum)[keyof typeof ScreenFxSettingScalarFieldEnum]
 
 
+export const SerendipityHostScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  hostKey: 'hostKey',
+  userId: 'userId',
+  name: 'name',
+  folders: 'folders',
+  inventoryRevision: 'inventoryRevision',
+  policyRevision: 'policyRevision',
+  lastSeenAt: 'lastSeenAt'
+} as const
+
+export type SerendipityHostScalarFieldEnum = (typeof SerendipityHostScalarFieldEnum)[keyof typeof SerendipityHostScalarFieldEnum]
+
+
+export const SerendipityFolderGrantScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  hostKey: 'hostKey',
+  folderId: 'folderId',
+  enabled: 'enabled',
+  except: 'except',
+  expiresAt: 'expiresAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SerendipityFolderGrantScalarFieldEnum = (typeof SerendipityFolderGrantScalarFieldEnum)[keyof typeof SerendipityFolderGrantScalarFieldEnum]
+
+
+export const SerendipityFolderChangeScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  userId: 'userId',
+  hostKey: 'hostKey',
+  folderId: 'folderId',
+  folderName: 'folderName',
+  change: 'change',
+  policyRevision: 'policyRevision'
+} as const
+
+export type SerendipityFolderChangeScalarFieldEnum = (typeof SerendipityFolderChangeScalarFieldEnum)[keyof typeof SerendipityFolderChangeScalarFieldEnum]
+
+
 export const SerendipityNoteScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -7047,6 +7093,34 @@ export const ScreenFxSettingOrderByRelevanceFieldEnum = {
 } as const
 
 export type ScreenFxSettingOrderByRelevanceFieldEnum = (typeof ScreenFxSettingOrderByRelevanceFieldEnum)[keyof typeof ScreenFxSettingOrderByRelevanceFieldEnum]
+
+
+export const SerendipityHostOrderByRelevanceFieldEnum = {
+  hostKey: 'hostKey',
+  name: 'name',
+  folders: 'folders'
+} as const
+
+export type SerendipityHostOrderByRelevanceFieldEnum = (typeof SerendipityHostOrderByRelevanceFieldEnum)[keyof typeof SerendipityHostOrderByRelevanceFieldEnum]
+
+
+export const SerendipityFolderGrantOrderByRelevanceFieldEnum = {
+  hostKey: 'hostKey',
+  folderId: 'folderId',
+  except: 'except'
+} as const
+
+export type SerendipityFolderGrantOrderByRelevanceFieldEnum = (typeof SerendipityFolderGrantOrderByRelevanceFieldEnum)[keyof typeof SerendipityFolderGrantOrderByRelevanceFieldEnum]
+
+
+export const SerendipityFolderChangeOrderByRelevanceFieldEnum = {
+  hostKey: 'hostKey',
+  folderId: 'folderId',
+  folderName: 'folderName',
+  change: 'change'
+} as const
+
+export type SerendipityFolderChangeOrderByRelevanceFieldEnum = (typeof SerendipityFolderChangeOrderByRelevanceFieldEnum)[keyof typeof SerendipityFolderChangeOrderByRelevanceFieldEnum]
 
 
 export const SerendipityNoteOrderByRelevanceFieldEnum = {

@@ -1848,6 +1848,26 @@ export type LoadingMessage = Prisma.LoadingMessageModel
  */
 export type ScreenFxSetting = Prisma.ScreenFxSettingModel
 /**
+ * Model SerendipityHost
+ * A home computer that offers folders to Serendipity (serendipity/t-067). It
+ * keeps the real paths; `folders` is a JSON list of opaque ids and names only.
+ * `userId` is the administrator who first opened one of them, and an indexed
+ * ownership scalar like SerendipityNote. `policyRevision` moves with every
+ * change to a grant and the computer confirms the one it works from.
+ */
+export type SerendipityHost = Prisma.SerendipityHostModel
+/**
+ * Model SerendipityFolderGrant
+ * One folder the owner opened for reading. No row means closed. `except` lists
+ * companions kept out of it, comma separated; it can only narrow the grant.
+ */
+export type SerendipityFolderGrant = Prisma.SerendipityFolderGrantModel
+/**
+ * Model SerendipityFolderChange
+ * What was opened, narrowed or taken back, and when.
+ */
+export type SerendipityFolderChange = Prisma.SerendipityFolderChangeModel
+/**
  * Model SerendipityNote
  * One freeform private note to Serendipity (serendipity/t-068). The note is
  * the durable record: a local TextJob plans it a few lines at a time and

@@ -253,6 +253,7 @@ export async function fetchSourceItems(
     const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS)
 
     let res: Response
+    let xml = ''
     try {
       res = await fetch(source.url, {
         signal: controller.signal,
@@ -261,6 +262,7 @@ export async function fetchSourceItems(
             'application/rss+xml, application/atom+xml, application/xml, text/xml',
         },
       })
+      if (res.ok) xml = await res.text()
     } finally {
       clearTimeout(timeout)
     }
@@ -276,7 +278,6 @@ export async function fetchSourceItems(
       )
     }
 
-    const xml = await res.text()
     const items = parseFeedXml(xml)
       .map((raw) => normalizeEntry(raw, source))
       .filter((item): item is NewsFeedItem => item !== null)
@@ -295,6 +296,49 @@ export async function fetchSourceItems(
       }
     )
   }
+}
+
+const COLLECT_EVERY_MS = 60 * 60 * 1000
+const COLLECT_RETRY_MS = 5 * 60 * 1000
+const COLLECT_WAIT_MS = 10_000
+const lastCollectAttempt = new Map<string, number>()
+let collecting: Promise<unknown> | null = null
+
+/**
+ * Loads the verified sources that nobody has loaded in the last hour, so a
+ * news question has something to search after a restart. Only the fixed source
+ * list is contacted and the question itself is never sent. Callers share one
+ * run, wait a bounded time, and a silent source is left alone for five minutes.
+ */
+export async function collectNewsSources(
+  sources: readonly FeedSourceDefinition[] = FEED_SOURCES,
+  waitMs = COLLECT_WAIT_MS,
+): Promise<void> {
+  if (!collecting) {
+    const now = Date.now()
+    const due = sources.filter(
+      ({ id, verified }) =>
+        verified &&
+        now - (lastGoodSourceItems.get(id)?.fetchedAt ?? 0) >=
+          COLLECT_EVERY_MS &&
+        now - (lastCollectAttempt.get(id) ?? 0) >= COLLECT_RETRY_MS,
+    )
+    if (!due.length) return
+    for (const { id } of due) lastCollectAttempt.set(id, now)
+    const run: Promise<unknown> = Promise.all(due.map(fetchSourceItems))
+    collecting = run
+    void run.finally(() => {
+      if (collecting === run) collecting = null
+    })
+  }
+  let timer: ReturnType<typeof setTimeout> | undefined
+  await Promise.race([
+    collecting,
+    new Promise((resolve) => {
+      timer = setTimeout(resolve, waitMs)
+    }),
+  ])
+  clearTimeout(timer)
 }
 
 export interface AggregatedFeed {

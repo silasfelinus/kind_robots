@@ -182,25 +182,25 @@
           </div>
           <div v-if="canAdd" class="flex flex-wrap gap-1 pt-2">
             <button
+              v-if="!fixedOnly"
               type="button"
               class="btn btn-outline btn-xs"
-              v-if="!fixedOnly"
               @click="addPhrase"
             >
               + Phrase
             </button>
             <button
+              v-if="!fixedOnly"
               type="button"
               class="btn btn-outline btn-xs"
-              v-if="!fixedOnly"
               @click="addRandomFacet"
             >
               + Random Facet
             </button>
             <button
+              v-if="!fixedOnly"
               type="button"
               class="btn btn-outline btn-xs"
-              v-if="!fixedOnly"
               @click="addRandomResource"
             >
               + Random resource

@@ -28,7 +28,11 @@ import {
   type TextJobClaimFilter,
   type TextJobEnqueueInput,
 } from './textJobContract'
-import { openTextJobRequest, sealTextJobResult } from './sealedJob'
+import {
+  openTextJobRequest,
+  sealTextJobRequest,
+  sealTextJobResult,
+} from './sealedJob'
 import { TEXT_JOB_SUMMARY_ROW_LIMIT, summarizeTextJobs } from './textJobSummary'
 
 function leaseLost(): never {
@@ -78,6 +82,29 @@ export async function enqueueTextJob(
     }
     throw error
   }
+}
+
+/** The same row enqueueTextJob would write, with its request sealed from the
+ * first moment, for work in a private forum. */
+export async function enqueueSealedTextJob(
+  userId: number,
+  input: TextJobEnqueueInput,
+): Promise<number> {
+  const job = await prisma.textJob.create({
+    data: {
+      userId,
+      provider: input.provider,
+      model: input.model,
+      priority: input.priority,
+      deadlineAt: input.deadlineAt,
+      notBefore: input.notBefore,
+      maxAttempts: input.maxAttempts,
+      idempotencyKey: input.idempotencyKey,
+      request: sealTextJobRequest(input.request),
+    },
+    select: { id: true },
+  })
+  return job.id
 }
 
 /** Finalizes rows that can no longer run: expired leases on cancelled or

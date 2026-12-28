@@ -43,3 +43,22 @@ export async function keepPrivateForumPicture(
     },
   })
 }
+
+/** Delete what handing in a private forum's file left outside that forum: the
+ * upload, and the Prompt row that saving any picture writes its words to. An
+ * older Prompt with the same words is somebody's own and stays. */
+export async function forgetPrivateUpload(
+  tx: Pick<Tx, 'artImage' | 'prompt'>,
+  upload: { id: number; isPublic?: boolean; promptString?: string },
+  claimedAt: Date | null,
+): Promise<void> {
+  const mine = await tx.artImage.count({ where: upload })
+  if (!mine) return
+  await tx.prompt.deleteMany({
+    where: {
+      artImageId: upload.id,
+      createdAt: { gte: claimedAt ?? new Date() },
+    },
+  })
+  await tx.artImage.delete({ where: { id: upload.id } })
+}

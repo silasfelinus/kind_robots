@@ -22,7 +22,10 @@ import type * as Prisma from "../internal/prismaNamespace"
  * private ArtImages streamed behind this row's own visibility, and nothing
  * here posts outside the site. `botRunId` is the director's turn in the forum
  * (ForumBotRun), and chatId the post that shows the film there; 0 means it was
- * tried and could not be posted. userId, directorId (ForumBot), ideaChatId,
+ * tried and could not be posted. `roomId` is the private film board it was made
+ * in (ForumRoom), and then ideaChatId and chatId are ForumRoomPost ids, its
+ * files are ForumRoomFilmFile rows, the three ArtImage ids stay empty and
+ * isPublic stays false. userId, directorId (ForumBot), ideaChatId,
  * chatId and botRunId are plain scalars, so the migrations only add.
  */
 export type FifteenSecondsFilmModel = runtime.Types.Result.DefaultSelection<Prisma.$FifteenSecondsFilmPayload>
@@ -46,6 +49,7 @@ export type FifteenSecondsFilmAvgAggregateOutputType = {
   posterArtImageId: number | null
   chatId: number | null
   botRunId: number | null
+  roomId: number | null
 }
 
 export type FifteenSecondsFilmSumAggregateOutputType = {
@@ -59,6 +63,7 @@ export type FifteenSecondsFilmSumAggregateOutputType = {
   posterArtImageId: number | null
   chatId: number | null
   botRunId: number | null
+  roomId: number | null
 }
 
 export type FifteenSecondsFilmMinAggregateOutputType = {
@@ -80,6 +85,7 @@ export type FifteenSecondsFilmMinAggregateOutputType = {
   posterArtImageId: number | null
   chatId: number | null
   botRunId: number | null
+  roomId: number | null
   error: string | null
   finishedAt: Date | null
   isPublic: boolean | null
@@ -104,6 +110,7 @@ export type FifteenSecondsFilmMaxAggregateOutputType = {
   posterArtImageId: number | null
   chatId: number | null
   botRunId: number | null
+  roomId: number | null
   error: string | null
   finishedAt: Date | null
   isPublic: boolean | null
@@ -128,6 +135,7 @@ export type FifteenSecondsFilmCountAggregateOutputType = {
   posterArtImageId: number
   chatId: number
   botRunId: number
+  roomId: number
   error: number
   finishedAt: number
   isPublic: number
@@ -146,6 +154,7 @@ export type FifteenSecondsFilmAvgAggregateInputType = {
   posterArtImageId?: true
   chatId?: true
   botRunId?: true
+  roomId?: true
 }
 
 export type FifteenSecondsFilmSumAggregateInputType = {
@@ -159,6 +168,7 @@ export type FifteenSecondsFilmSumAggregateInputType = {
   posterArtImageId?: true
   chatId?: true
   botRunId?: true
+  roomId?: true
 }
 
 export type FifteenSecondsFilmMinAggregateInputType = {
@@ -180,6 +190,7 @@ export type FifteenSecondsFilmMinAggregateInputType = {
   posterArtImageId?: true
   chatId?: true
   botRunId?: true
+  roomId?: true
   error?: true
   finishedAt?: true
   isPublic?: true
@@ -204,6 +215,7 @@ export type FifteenSecondsFilmMaxAggregateInputType = {
   posterArtImageId?: true
   chatId?: true
   botRunId?: true
+  roomId?: true
   error?: true
   finishedAt?: true
   isPublic?: true
@@ -228,6 +240,7 @@ export type FifteenSecondsFilmCountAggregateInputType = {
   posterArtImageId?: true
   chatId?: true
   botRunId?: true
+  roomId?: true
   error?: true
   finishedAt?: true
   isPublic?: true
@@ -339,6 +352,7 @@ export type FifteenSecondsFilmGroupByOutputType = {
   posterArtImageId: number | null
   chatId: number | null
   botRunId: number | null
+  roomId: number | null
   error: string | null
   finishedAt: Date | null
   isPublic: boolean
@@ -386,6 +400,7 @@ export type FifteenSecondsFilmWhereInput = {
   posterArtImageId?: Prisma.IntNullableFilter<"FifteenSecondsFilm"> | number | null
   chatId?: Prisma.IntNullableFilter<"FifteenSecondsFilm"> | number | null
   botRunId?: Prisma.IntNullableFilter<"FifteenSecondsFilm"> | number | null
+  roomId?: Prisma.IntNullableFilter<"FifteenSecondsFilm"> | number | null
   error?: Prisma.StringNullableFilter<"FifteenSecondsFilm"> | string | null
   finishedAt?: Prisma.DateTimeNullableFilter<"FifteenSecondsFilm"> | Date | string | null
   isPublic?: Prisma.BoolFilter<"FifteenSecondsFilm"> | boolean
@@ -410,6 +425,7 @@ export type FifteenSecondsFilmOrderByWithRelationInput = {
   posterArtImageId?: Prisma.SortOrderInput | Prisma.SortOrder
   chatId?: Prisma.SortOrderInput | Prisma.SortOrder
   botRunId?: Prisma.SortOrderInput | Prisma.SortOrder
+  roomId?: Prisma.SortOrderInput | Prisma.SortOrder
   error?: Prisma.SortOrderInput | Prisma.SortOrder
   finishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   isPublic?: Prisma.SortOrder
@@ -438,6 +454,7 @@ export type FifteenSecondsFilmWhereUniqueInput = Prisma.AtLeast<{
   posterArtImageId?: Prisma.IntNullableFilter<"FifteenSecondsFilm"> | number | null
   chatId?: Prisma.IntNullableFilter<"FifteenSecondsFilm"> | number | null
   botRunId?: Prisma.IntNullableFilter<"FifteenSecondsFilm"> | number | null
+  roomId?: Prisma.IntNullableFilter<"FifteenSecondsFilm"> | number | null
   error?: Prisma.StringNullableFilter<"FifteenSecondsFilm"> | string | null
   finishedAt?: Prisma.DateTimeNullableFilter<"FifteenSecondsFilm"> | Date | string | null
   isPublic?: Prisma.BoolFilter<"FifteenSecondsFilm"> | boolean
@@ -462,6 +479,7 @@ export type FifteenSecondsFilmOrderByWithAggregationInput = {
   posterArtImageId?: Prisma.SortOrderInput | Prisma.SortOrder
   chatId?: Prisma.SortOrderInput | Prisma.SortOrder
   botRunId?: Prisma.SortOrderInput | Prisma.SortOrder
+  roomId?: Prisma.SortOrderInput | Prisma.SortOrder
   error?: Prisma.SortOrderInput | Prisma.SortOrder
   finishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   isPublic?: Prisma.SortOrder
@@ -494,6 +512,7 @@ export type FifteenSecondsFilmScalarWhereWithAggregatesInput = {
   posterArtImageId?: Prisma.IntNullableWithAggregatesFilter<"FifteenSecondsFilm"> | number | null
   chatId?: Prisma.IntNullableWithAggregatesFilter<"FifteenSecondsFilm"> | number | null
   botRunId?: Prisma.IntNullableWithAggregatesFilter<"FifteenSecondsFilm"> | number | null
+  roomId?: Prisma.IntNullableWithAggregatesFilter<"FifteenSecondsFilm"> | number | null
   error?: Prisma.StringNullableWithAggregatesFilter<"FifteenSecondsFilm"> | string | null
   finishedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"FifteenSecondsFilm"> | Date | string | null
   isPublic?: Prisma.BoolWithAggregatesFilter<"FifteenSecondsFilm"> | boolean
@@ -517,6 +536,7 @@ export type FifteenSecondsFilmCreateInput = {
   posterArtImageId?: number | null
   chatId?: number | null
   botRunId?: number | null
+  roomId?: number | null
   error?: string | null
   finishedAt?: Date | string | null
   isPublic?: boolean
@@ -541,6 +561,7 @@ export type FifteenSecondsFilmUncheckedCreateInput = {
   posterArtImageId?: number | null
   chatId?: number | null
   botRunId?: number | null
+  roomId?: number | null
   error?: string | null
   finishedAt?: Date | string | null
   isPublic?: boolean
@@ -564,6 +585,7 @@ export type FifteenSecondsFilmUpdateInput = {
   posterArtImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   chatId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   botRunId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  roomId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -588,6 +610,7 @@ export type FifteenSecondsFilmUncheckedUpdateInput = {
   posterArtImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   chatId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   botRunId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  roomId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -612,6 +635,7 @@ export type FifteenSecondsFilmCreateManyInput = {
   posterArtImageId?: number | null
   chatId?: number | null
   botRunId?: number | null
+  roomId?: number | null
   error?: string | null
   finishedAt?: Date | string | null
   isPublic?: boolean
@@ -635,6 +659,7 @@ export type FifteenSecondsFilmUpdateManyMutationInput = {
   posterArtImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   chatId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   botRunId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  roomId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -659,6 +684,7 @@ export type FifteenSecondsFilmUncheckedUpdateManyInput = {
   posterArtImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   chatId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   botRunId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  roomId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   finishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -689,6 +715,7 @@ export type FifteenSecondsFilmCountOrderByAggregateInput = {
   posterArtImageId?: Prisma.SortOrder
   chatId?: Prisma.SortOrder
   botRunId?: Prisma.SortOrder
+  roomId?: Prisma.SortOrder
   error?: Prisma.SortOrder
   finishedAt?: Prisma.SortOrder
   isPublic?: Prisma.SortOrder
@@ -705,6 +732,7 @@ export type FifteenSecondsFilmAvgOrderByAggregateInput = {
   posterArtImageId?: Prisma.SortOrder
   chatId?: Prisma.SortOrder
   botRunId?: Prisma.SortOrder
+  roomId?: Prisma.SortOrder
 }
 
 export type FifteenSecondsFilmMaxOrderByAggregateInput = {
@@ -726,6 +754,7 @@ export type FifteenSecondsFilmMaxOrderByAggregateInput = {
   posterArtImageId?: Prisma.SortOrder
   chatId?: Prisma.SortOrder
   botRunId?: Prisma.SortOrder
+  roomId?: Prisma.SortOrder
   error?: Prisma.SortOrder
   finishedAt?: Prisma.SortOrder
   isPublic?: Prisma.SortOrder
@@ -750,6 +779,7 @@ export type FifteenSecondsFilmMinOrderByAggregateInput = {
   posterArtImageId?: Prisma.SortOrder
   chatId?: Prisma.SortOrder
   botRunId?: Prisma.SortOrder
+  roomId?: Prisma.SortOrder
   error?: Prisma.SortOrder
   finishedAt?: Prisma.SortOrder
   isPublic?: Prisma.SortOrder
@@ -766,6 +796,7 @@ export type FifteenSecondsFilmSumOrderByAggregateInput = {
   posterArtImageId?: Prisma.SortOrder
   chatId?: Prisma.SortOrder
   botRunId?: Prisma.SortOrder
+  roomId?: Prisma.SortOrder
 }
 
 
@@ -789,6 +820,7 @@ export type FifteenSecondsFilmSelect<ExtArgs extends runtime.Types.Extensions.In
   posterArtImageId?: boolean
   chatId?: boolean
   botRunId?: boolean
+  roomId?: boolean
   error?: boolean
   finishedAt?: boolean
   isPublic?: boolean
@@ -815,12 +847,13 @@ export type FifteenSecondsFilmSelectScalar = {
   posterArtImageId?: boolean
   chatId?: boolean
   botRunId?: boolean
+  roomId?: boolean
   error?: boolean
   finishedAt?: boolean
   isPublic?: boolean
 }
 
-export type FifteenSecondsFilmOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "userId" | "status" | "title" | "logline" | "doc" | "directorId" | "directorName" | "ideaChatId" | "authorName" | "textJobId" | "uprightArtImageId" | "wideArtImageId" | "posterArtImageId" | "chatId" | "botRunId" | "error" | "finishedAt" | "isPublic", ExtArgs["result"]["fifteenSecondsFilm"]>
+export type FifteenSecondsFilmOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "userId" | "status" | "title" | "logline" | "doc" | "directorId" | "directorName" | "ideaChatId" | "authorName" | "textJobId" | "uprightArtImageId" | "wideArtImageId" | "posterArtImageId" | "chatId" | "botRunId" | "roomId" | "error" | "finishedAt" | "isPublic", ExtArgs["result"]["fifteenSecondsFilm"]>
 
 export type $FifteenSecondsFilmPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "FifteenSecondsFilm"
@@ -844,6 +877,7 @@ export type $FifteenSecondsFilmPayload<ExtArgs extends runtime.Types.Extensions.
     posterArtImageId: number | null
     chatId: number | null
     botRunId: number | null
+    roomId: number | null
     error: string | null
     finishedAt: Date | null
     isPublic: boolean
@@ -1234,6 +1268,7 @@ export interface FifteenSecondsFilmFieldRefs {
   readonly posterArtImageId: Prisma.FieldRef<"FifteenSecondsFilm", 'Int'>
   readonly chatId: Prisma.FieldRef<"FifteenSecondsFilm", 'Int'>
   readonly botRunId: Prisma.FieldRef<"FifteenSecondsFilm", 'Int'>
+  readonly roomId: Prisma.FieldRef<"FifteenSecondsFilm", 'Int'>
   readonly error: Prisma.FieldRef<"FifteenSecondsFilm", 'String'>
   readonly finishedAt: Prisma.FieldRef<"FifteenSecondsFilm", 'DateTime'>
   readonly isPublic: Prisma.FieldRef<"FifteenSecondsFilm", 'Boolean'>

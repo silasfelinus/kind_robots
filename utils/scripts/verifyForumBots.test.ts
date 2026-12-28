@@ -11,6 +11,7 @@ import { FORUM_BOT_PRESETS, type ForumBotPreset } from '../forumBotPresets'
 import {
   FORUM_BOT_CHAT_TURNS,
   forumBotRoomProblem,
+  forumRoomJobProblem,
   nextForumBotTurn,
   parseForumBotInput,
   pickForumArtIdea,
@@ -320,6 +321,20 @@ assert.equal(
   forumBotRoomProblem({ isPublic: false, isMature: true }, 'p-1'),
   null,
 )
+
+// A private mature director may take a job in a private forum; whether that
+// forum is a film board is asked of the forum itself.
+assert.ok(
+  parseForumBotInput({
+    ...evelyn,
+    isPublic: false,
+    isMature: true,
+    schedules: [{ room: 'p-1a2b', action: 'FILM', everyMinutes: 720 }],
+  }).ok,
+)
+assert.equal(forumRoomJobProblem({ isFilms: true }, 'FILM'), null)
+assert.ok(forumRoomJobProblem({ isFilms: false }, 'FILM'))
+assert.ok(forumRoomJobProblem({ isFilms: true }, 'IDEAS'))
 
 // Private work is unreadable in the queue and comes back whole.
 Object.assign(globalThis, {

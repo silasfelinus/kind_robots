@@ -53,6 +53,7 @@ export type ForumRoomMinAggregateOutputType = {
   userId: number | null
   isPrivate: boolean | null
   isMature: boolean | null
+  isFilms: boolean | null
   isActive: boolean | null
   dailyPictures: number | null
   nextPictureAt: Date | null
@@ -68,6 +69,7 @@ export type ForumRoomMaxAggregateOutputType = {
   userId: number | null
   isPrivate: boolean | null
   isMature: boolean | null
+  isFilms: boolean | null
   isActive: boolean | null
   dailyPictures: number | null
   nextPictureAt: Date | null
@@ -83,6 +85,7 @@ export type ForumRoomCountAggregateOutputType = {
   userId: number
   isPrivate: number
   isMature: number
+  isFilms: number
   isActive: number
   dailyPictures: number
   nextPictureAt: number
@@ -112,6 +115,7 @@ export type ForumRoomMinAggregateInputType = {
   userId?: true
   isPrivate?: true
   isMature?: true
+  isFilms?: true
   isActive?: true
   dailyPictures?: true
   nextPictureAt?: true
@@ -127,6 +131,7 @@ export type ForumRoomMaxAggregateInputType = {
   userId?: true
   isPrivate?: true
   isMature?: true
+  isFilms?: true
   isActive?: true
   dailyPictures?: true
   nextPictureAt?: true
@@ -142,6 +147,7 @@ export type ForumRoomCountAggregateInputType = {
   userId?: true
   isPrivate?: true
   isMature?: true
+  isFilms?: true
   isActive?: true
   dailyPictures?: true
   nextPictureAt?: true
@@ -244,6 +250,7 @@ export type ForumRoomGroupByOutputType = {
   userId: number | null
   isPrivate: boolean
   isMature: boolean
+  isFilms: boolean
   isActive: boolean
   dailyPictures: number
   nextPictureAt: Date | null
@@ -282,6 +289,7 @@ export type ForumRoomWhereInput = {
   userId?: Prisma.IntNullableFilter<"ForumRoom"> | number | null
   isPrivate?: Prisma.BoolFilter<"ForumRoom"> | boolean
   isMature?: Prisma.BoolFilter<"ForumRoom"> | boolean
+  isFilms?: Prisma.BoolFilter<"ForumRoom"> | boolean
   isActive?: Prisma.BoolFilter<"ForumRoom"> | boolean
   dailyPictures?: Prisma.IntFilter<"ForumRoom"> | number
   nextPictureAt?: Prisma.DateTimeNullableFilter<"ForumRoom"> | Date | string | null
@@ -297,6 +305,7 @@ export type ForumRoomOrderByWithRelationInput = {
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   isPrivate?: Prisma.SortOrder
   isMature?: Prisma.SortOrder
+  isFilms?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   dailyPictures?: Prisma.SortOrder
   nextPictureAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -316,6 +325,7 @@ export type ForumRoomWhereUniqueInput = Prisma.AtLeast<{
   userId?: Prisma.IntNullableFilter<"ForumRoom"> | number | null
   isPrivate?: Prisma.BoolFilter<"ForumRoom"> | boolean
   isMature?: Prisma.BoolFilter<"ForumRoom"> | boolean
+  isFilms?: Prisma.BoolFilter<"ForumRoom"> | boolean
   isActive?: Prisma.BoolFilter<"ForumRoom"> | boolean
   dailyPictures?: Prisma.IntFilter<"ForumRoom"> | number
   nextPictureAt?: Prisma.DateTimeNullableFilter<"ForumRoom"> | Date | string | null
@@ -331,6 +341,7 @@ export type ForumRoomOrderByWithAggregationInput = {
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   isPrivate?: Prisma.SortOrder
   isMature?: Prisma.SortOrder
+  isFilms?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   dailyPictures?: Prisma.SortOrder
   nextPictureAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -354,6 +365,7 @@ export type ForumRoomScalarWhereWithAggregatesInput = {
   userId?: Prisma.IntNullableWithAggregatesFilter<"ForumRoom"> | number | null
   isPrivate?: Prisma.BoolWithAggregatesFilter<"ForumRoom"> | boolean
   isMature?: Prisma.BoolWithAggregatesFilter<"ForumRoom"> | boolean
+  isFilms?: Prisma.BoolWithAggregatesFilter<"ForumRoom"> | boolean
   isActive?: Prisma.BoolWithAggregatesFilter<"ForumRoom"> | boolean
   dailyPictures?: Prisma.IntWithAggregatesFilter<"ForumRoom"> | number
   nextPictureAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ForumRoom"> | Date | string | null
@@ -368,6 +380,7 @@ export type ForumRoomCreateInput = {
   userId?: number | null
   isPrivate?: boolean
   isMature?: boolean
+  isFilms?: boolean
   isActive?: boolean
   dailyPictures?: number
   nextPictureAt?: Date | string | null
@@ -383,6 +396,7 @@ export type ForumRoomUncheckedCreateInput = {
   userId?: number | null
   isPrivate?: boolean
   isMature?: boolean
+  isFilms?: boolean
   isActive?: boolean
   dailyPictures?: number
   nextPictureAt?: Date | string | null
@@ -397,6 +411,7 @@ export type ForumRoomUpdateInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPrivate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFilms?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyPictures?: Prisma.IntFieldUpdateOperationsInput | number
   nextPictureAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -412,6 +427,7 @@ export type ForumRoomUncheckedUpdateInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPrivate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFilms?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyPictures?: Prisma.IntFieldUpdateOperationsInput | number
   nextPictureAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -427,6 +443,7 @@ export type ForumRoomCreateManyInput = {
   userId?: number | null
   isPrivate?: boolean
   isMature?: boolean
+  isFilms?: boolean
   isActive?: boolean
   dailyPictures?: number
   nextPictureAt?: Date | string | null
@@ -441,6 +458,7 @@ export type ForumRoomUpdateManyMutationInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPrivate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFilms?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyPictures?: Prisma.IntFieldUpdateOperationsInput | number
   nextPictureAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -456,6 +474,7 @@ export type ForumRoomUncheckedUpdateManyInput = {
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPrivate?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFilms?: Prisma.BoolFieldUpdateOperationsInput | boolean
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   dailyPictures?: Prisma.IntFieldUpdateOperationsInput | number
   nextPictureAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -477,6 +496,7 @@ export type ForumRoomCountOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   isPrivate?: Prisma.SortOrder
   isMature?: Prisma.SortOrder
+  isFilms?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   dailyPictures?: Prisma.SortOrder
   nextPictureAt?: Prisma.SortOrder
@@ -498,6 +518,7 @@ export type ForumRoomMaxOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   isPrivate?: Prisma.SortOrder
   isMature?: Prisma.SortOrder
+  isFilms?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   dailyPictures?: Prisma.SortOrder
   nextPictureAt?: Prisma.SortOrder
@@ -513,6 +534,7 @@ export type ForumRoomMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   isPrivate?: Prisma.SortOrder
   isMature?: Prisma.SortOrder
+  isFilms?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   dailyPictures?: Prisma.SortOrder
   nextPictureAt?: Prisma.SortOrder
@@ -536,6 +558,7 @@ export type ForumRoomSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   userId?: boolean
   isPrivate?: boolean
   isMature?: boolean
+  isFilms?: boolean
   isActive?: boolean
   dailyPictures?: boolean
   nextPictureAt?: boolean
@@ -553,12 +576,13 @@ export type ForumRoomSelectScalar = {
   userId?: boolean
   isPrivate?: boolean
   isMature?: boolean
+  isFilms?: boolean
   isActive?: boolean
   dailyPictures?: boolean
   nextPictureAt?: boolean
 }
 
-export type ForumRoomOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "slug" | "label" | "description" | "userId" | "isPrivate" | "isMature" | "isActive" | "dailyPictures" | "nextPictureAt", ExtArgs["result"]["forumRoom"]>
+export type ForumRoomOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "slug" | "label" | "description" | "userId" | "isPrivate" | "isMature" | "isFilms" | "isActive" | "dailyPictures" | "nextPictureAt", ExtArgs["result"]["forumRoom"]>
 
 export type $ForumRoomPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ForumRoom"
@@ -576,6 +600,10 @@ export type $ForumRoomPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     userId: number | null
     isPrivate: boolean
     isMature: boolean
+    /**
+     * A film board: writers pitch, directors film. dailyPictures counts films.
+     */
+    isFilms: boolean
     isActive: boolean
     /**
      * Pictures a day made from the ideas the art bots vote for.
@@ -960,6 +988,7 @@ export interface ForumRoomFieldRefs {
   readonly userId: Prisma.FieldRef<"ForumRoom", 'Int'>
   readonly isPrivate: Prisma.FieldRef<"ForumRoom", 'Boolean'>
   readonly isMature: Prisma.FieldRef<"ForumRoom", 'Boolean'>
+  readonly isFilms: Prisma.FieldRef<"ForumRoom", 'Boolean'>
   readonly isActive: Prisma.FieldRef<"ForumRoom", 'Boolean'>
   readonly dailyPictures: Prisma.FieldRef<"ForumRoom", 'Int'>
   readonly nextPictureAt: Prisma.FieldRef<"ForumRoom", 'DateTime'>

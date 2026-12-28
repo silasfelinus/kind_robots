@@ -61,6 +61,12 @@ export const MESH_SHOWCASE_SELECT = {
 
 export const MESH_TITLE_MAX = 80
 
+// A deleted model keeps its job, whose request identity must never be reused,
+// and its private file. Everything that lists or serves models leaves it out.
+export const MESH_NOT_DELETED = {
+  NOT: { payload: { contains: '"meshDeleted":' } },
+} as const
+
 function record(value: unknown): Record<string, unknown> | null {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
@@ -108,6 +114,7 @@ export function meshShowcaseItem(
   const payload = parseArtJobPayload(job.payload)
   if (!isMesh3dRequest(payload)) return null
   const fields = payload as Record<string, unknown>
+  if (fields.meshDeleted) return null
   const delivery = record(fields.meshDelivery)
   const receipt = record(delivery?.receipt)
   const artifact = record(receipt?.artifact)

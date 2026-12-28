@@ -46,8 +46,14 @@ type IdentitySlot = keyof typeof IDENTITY_ART
 export function meshReviewTitle(item: HolodeckMeshShowcase) {
   if (item.catalog) return item.catalog.title
   if (item.requestKey?.includes('mushroom-throne')) return 'Mushroom Throne'
-  const words = item.key?.replaceAll('-', ' ') || 'generated piece'
-  return words.charAt(0).toUpperCase() + words.slice(1)
+  const compared = /^holodeck:comparison:[^:]+:([^:]+):([^:]+)$/.exec(
+    item.requestKey ?? '',
+  )
+  const slug = item.key ?? compared?.[1]
+  if (!slug) return `Generated piece ${item.jobId}`
+  const words = slug.replaceAll('-', ' ')
+  const name = words.charAt(0).toUpperCase() + words.slice(1)
+  return compared ? `${name} (${compared[2]})` : name
 }
 
 export function meshReviewOrder(items: HolodeckMeshShowcase[]) {
@@ -339,6 +345,47 @@ export const useHolodeckStore = defineStore('holodeck', () => {
     }
   }
 
+  async function deleteMesh() {
+    const item = meshShowcase.value
+    const token = userStore.token || userStore.user?.token
+    const actor = userStore.userId
+    if (!item || !token || actor === null || meshCataloging.value) return
+    meshCataloging.value = true
+    meshCatalogError.value = ''
+    let next: HolodeckMeshShowcase | undefined
+    try {
+      const result = await performFetch<{ jobId: number }>(
+        `/api/art/queue/${item.jobId}/mesh`,
+        {
+          method: 'DELETE',
+          headers: { Authorization: `Bearer ${token}` },
+        },
+      )
+      if (!result.success) throw new Error(result.message || 'Delete failed.')
+      const at = meshReview.value.findIndex(
+        (entry) => entry.jobId === item.jobId,
+      )
+      meshReview.value = meshReview.value.filter(
+        (entry) => entry.jobId !== item.jobId,
+      )
+      next = meshReview.value[Math.min(at, meshReview.value.length - 1)]
+      if (!next) {
+        meshRequest++
+        meshShowcase.value = null
+        meshHeadsetCopy.value = null
+        meshCurrentId.value = null
+        meshUrl.value = ''
+        meshState.value = 'none'
+      }
+    } catch (error: unknown) {
+      meshCatalogError.value =
+        error instanceof Error ? error.message : 'Delete failed.'
+    } finally {
+      meshCataloging.value = false
+    }
+    if (next) await loadMesh(next, requestVersion, actor, token)
+  }
+
   const selected = computed(
     () => locations.value.find((item) => item.id === selectedId.value) ?? null,
   )
@@ -468,6 +515,7 @@ export const useHolodeckStore = defineStore('holodeck', () => {
     meshCataloging,
     meshCatalogError,
     catalogMesh,
+    deleteMesh,
     projectReceipt,
     showThreshold,
     selected,

@@ -137,6 +137,22 @@ const specs: GameSaveSpec[] = [
     maxBytes: 2 * 1024 * 1024,
   },
   {
+    slug: 'ecotone',
+    title: 'Weird Humboldt: Ecotone',
+    keys: [
+      'kr.ecotone.run.v1',
+      'kr.ecotone.endings.v1',
+      'kr.ecotone.cases.v1',
+      'kr.ecotone.undo.v1',
+      'kr.ecotone.manual-saves.v1',
+      'kr.ecotone.runs.v1',
+      'kr.ecotone.display.v1',
+      'ecotone-art-style-v1',
+      questStorageKey('ecotone'),
+    ],
+    maxBytes: 2 * 1024 * 1024,
+  },
+  {
     slug: 'cthulhuquarium',
     title: 'Cthulhuquarium',
     // The tank itself is server-authoritative (/api/aquarium); only the

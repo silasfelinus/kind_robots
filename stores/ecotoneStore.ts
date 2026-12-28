@@ -53,6 +53,8 @@ import {
   type ScrapbookPage,
 } from '~/utils/ecotone/scrapbook'
 import { performFetch } from '~/stores/utils'
+import { useQuestStore } from '~/stores/questStore'
+import { ecotoneQuestProgress } from '~/utils/ecotone/questMetrics'
 
 const RUN_KEY = 'kr.ecotone.run.v1'
 const ENDINGS_KEY = 'kr.ecotone.endings.v1'
@@ -252,6 +254,14 @@ export const useEcotoneStore = defineStore('ecotone', () => {
         [record.id]: mergeCaseRecord(caseFiles.value[record.id], record),
       }
     persist()
+    const progress = ecotoneQuestProgress(before, next)
+    if (progress)
+      useQuestStore().recordReceipt(
+        'ecotone',
+        progress.receipt,
+        progress.metrics,
+        true,
+      )
     // Achievements come only from a played step: loadSlot, importSave and
     // initialize set the run directly and never reach here.
     const deeds = ecotoneDeeds(before, next, {

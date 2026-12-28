@@ -49,6 +49,7 @@ const TABS = [
   'Journal',
   'Endings',
   'Cases',
+  'Quests',
   'Settings',
 ]
 

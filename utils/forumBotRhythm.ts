@@ -126,6 +126,12 @@ export function pickForumBotCallers(input: {
   }
 }
 
+/** Whether a new thread leaves what is being talked about alone. Without this
+ * every writer picks up the newest thread and the forum has one subject. */
+export function forumBotOwnTopic(botId: number, seed: number): boolean {
+  return forumChance('topic', botId, seed) < 0.7
+}
+
 export type ForumBotLength = 'WORDS' | 'SHORT' | 'MEDIUM' | 'LONG'
 const LENGTHS: readonly ForumBotLength[] = ['WORDS', 'SHORT', 'MEDIUM', 'LONG']
 /** How often each length comes, from writers of few words to talkers. */
@@ -151,8 +157,10 @@ export function forumBotLength(input: {
   let step = habit.findIndex((part) => (roll -= part) < 0)
   if (step < 0) step = LENGTHS.length - 1
   if (answers) {
+    // Never shorter because the last reply was short: a whole thread would
+    // shrink to one-liners.
     if (answers.length > 700) step += 1
-    if (answers.length < 90 || answers.chat >= 3) step -= 1
+    if (answers.chat >= 4) step -= 1
   }
   // A person gets more than a nod, and a thread needs something to answer.
   const least = !answers || answers.toPerson ? 1 : 0

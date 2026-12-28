@@ -66,6 +66,7 @@ import {
 import { forumBotAim } from '~/utils/forumBotJobs'
 import {
   forumBotLength,
+  forumBotOwnTopic,
   nextForumBotMoment,
   pickForumBotCallers,
 } from '~/utils/forumBotRhythm'
@@ -454,7 +455,14 @@ async function planTurn(input: {
   const ideas =
     action === 'IDEAS' ? await openIdeas(room.slug, bot.id, now) : []
   const pitch = room.isFilms
-  const ask = { form, count: schedule.count, ideas, pitch }
+  const ask = {
+    form,
+    count: schedule.count,
+    ideas,
+    pitch,
+    ownTopic:
+      form === 'THREAD' && !pitch && forumBotOwnTopic(bot.id, now.getTime()),
+  }
   const reading = packRoomReading({
     posts,
     botId: bot.id,

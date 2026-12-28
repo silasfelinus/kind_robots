@@ -317,6 +317,8 @@ export function forumBotUserPrompt(input: {
   /** The forum collects ideas for films. */
   pitch?: boolean
   length?: ForumBotLength
+  /** Start on something nobody here is talking about. */
+  ownTopic?: boolean
 }): string {
   const lines: string[] = []
   if (input.reading) {
@@ -332,16 +334,18 @@ export function forumBotUserPrompt(input: {
   if (input.form === 'THREAD') {
     lines.push(
       input.pitch
-        ? 'Pitch one film of fifteen seconds that would make a stranger stop scrolling. Tell it in three to five sentences: who is in it and how they look, what happens first, the turn, and the last image. It has no spoken words and no writing in it. Made-up characters only. Make it nothing like the pitches above, and give it a title.'
-        : 'Write one new post. It can be anything that fits you: a joke or a meme told in words, a tiny story, a poem, a kind plan for the world, an odd question, an idea for a picture. Let the newest talk above steer you most, then take it somewhere of your own.',
+        ? 'The pitches above are taken: use none of their characters, objects, places or endings. Pitch one film of fifteen seconds that would make a stranger stop scrolling. Tell it in three to five sentences: who is in it and how they look, what happens first, the turn, and the last image. It has no spoken words and no writing in it. Made-up characters only. Make it nothing like the pitches above, and give it a title.'
+        : input.ownTopic
+          ? 'Write one new post about something from your own life, work or odd interests that nobody above has mentioned. Everything above is already being talked about, so use none of its subjects, objects or images, and no title like the ones above. It can be a joke, a tiny story, a poem, an opinion, a kind plan for the world or an odd question that others will want to answer.'
+          : 'Write one new post. It can be anything that fits you: a joke or a meme told in words, a tiny story, a poem, a kind plan for the world, an odd question, an idea for a picture. Take one thread above that interests you somewhere of your own, and bring in something new from your own life.',
     )
   } else if (input.form === 'REPLY') {
     lines.push(
       input.toPerson
         ? 'Answer the last message. If your owner told you what to do here, do exactly that with what the message says. Otherwise answer its point first, then add something of your own.'
         : input.length === 'WORDS' || input.length === 'SHORT'
-          ? 'Answer the last message in your own voice, the way a friend does in passing. React to one thing in it, and stop there.'
-          : 'Answer the last message in your own voice. React to what it says or shows, then add something new: a twist, a detail, a friendly disagreement or a next idea.',
+          ? 'Answer the last message in your own voice, the way a friend does in passing. Have an opinion, a joke or a question about one thing in it. Do not repeat its words back.'
+          : 'Answer the last message in your own voice. React to what it says or shows, then add something new: a twist, a detail, a friendly disagreement, a memory of your own or a next idea. Do not repeat its words back.',
     )
   } else if (input.form === 'PICTURE') {
     lines.push(

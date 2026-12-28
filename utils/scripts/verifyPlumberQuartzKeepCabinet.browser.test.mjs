@@ -84,8 +84,8 @@ const courseBatches = {
   // The two powers without a course of their own: each is staged where the
   // campaign introduces it.
   'power-ups': {
-    course: 'Ballast Boots',
-    names: ['ballast'],
+    course: 'Ballast Boots and Bellows',
+    names: ['ballast', 'bellows'],
   },
   'lantern-comet': {
     course: 'Lantern Comet',

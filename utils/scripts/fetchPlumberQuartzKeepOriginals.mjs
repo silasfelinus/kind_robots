@@ -149,7 +149,10 @@ const courseAssets = {
     ['headwater-islet', 85172, 291336],
     ['headwater-downstream-coda', 85173, 291337],
   ],
-  'power-ups': [['ballast', 85325, 291495]],
+  'power-ups': [
+    ['ballast', 85325, 291495],
+    ['bellows', 85326, 291515],
+  ],
   'lantern-comet': [
     ['lantern-comet-backdrop', 84715, 290871],
     ['lantern-comet-comet', 84716, 290872],

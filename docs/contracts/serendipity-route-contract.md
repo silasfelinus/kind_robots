@@ -206,6 +206,13 @@ have a schedule there. Its posts and pictures live in `ForumRoomPost` and
 sealed in the queues (`server/utils/sealedJob.ts`). This tab never shows another
 person's private forum, and its log covers the public ones only.
 
+A private forum can be a film board (`ForumRoom.isFilms`): its writers pitch and
+its directors film, up to its own number of films a day. Such a film is a
+`FifteenSecondsFilm` with a `roomId`. Its stills, clips, song and finished files
+are `ForumRoomFilmFile` rows (`server/utils/forumRoomFilms.ts`), its jobs are
+sealed, and the 15 Seconds tab, the public film routes and the film shelf never
+show it. The home computer still makes one film at a time, public or private.
+
 ## Optional browser microphone
 
 Signed-in Family/Admin accounts may turn on a desktop microphone button in

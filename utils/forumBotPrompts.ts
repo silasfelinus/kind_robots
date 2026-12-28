@@ -124,7 +124,7 @@ export function forumBotSystemPrompt(input: {
   }
   lines.push(
     room.isMature
-      ? '- Adult themes are welcome. Every person in it is a fictional adult, plainly grown up. Never anyone under age or young-looking, and never a real person.'
+      ? '- Adult themes are welcome. Every person in it is a fictional adult, plainly grown up. Never anyone under age or young-looking, and never a real person. Never give anyone a first and last name together, and write titles in sentence case, with a capital on the first word only.'
       : '- Keep it suitable for all ages. Never show or make fun of a real person or a group of people.',
   )
   if (!room.isPrivate) {

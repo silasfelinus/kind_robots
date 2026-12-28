@@ -14,6 +14,7 @@ type FilmRow = Prisma.FifteenSecondsFilmGetPayload<Record<string, never>>
 export const PUBLIC_FILM = {
   status: 'DONE',
   isPublic: true,
+  roomId: null,
   uprightArtImageId: { not: null },
 } satisfies Prisma.FifteenSecondsFilmWhereInput
 
@@ -25,12 +26,14 @@ export function readFilmId(event: H3Event): number {
   return id
 }
 
-/** A film on the public shelf, or any finished film for its owner. */
+/** A film on the public shelf, or any finished film for its owner. One from a
+ * private film board is not found here, whoever asks. */
 export async function viewableFilm(event: H3Event): Promise<FilmRow> {
   const film = await prisma.fifteenSecondsFilm.findFirst({
     where: {
       id: readFilmId(event),
       status: 'DONE',
+      roomId: null,
       uprightArtImageId: { not: null },
     },
   })

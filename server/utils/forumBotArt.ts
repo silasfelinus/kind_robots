@@ -238,10 +238,12 @@ export async function chooseFilmModels(input: {
   bot: Pick<ArtBot, 'userId' | 'checkpoints' | 'loras'>
   ownerIsAdmin: boolean
   videoLoras: ReadonlyArray<{ id: number; strength: number }>
+  /** For a mature private film board. */
+  mature: boolean
 }) {
-  const { bot } = input
+  const { bot, mature } = input
   const access = { userId: bot.userId, isAdmin: input.ownerIsAdmin }
-  const { checkpoint, loras } = await chooseModels(bot, access, false)
+  const { checkpoint, loras } = await chooseModels(bot, access, mature)
   const clips = input.videoLoras.length
     ? await modelRows({
         ...access,
@@ -249,10 +251,18 @@ export async function chooseFilmModels(input: {
         ids: input.videoLoras.map((lora) => lora.id),
       })
     : []
+  // A mature board takes mature LoRAs, but none named after someone real or
+  // someone who could be under age.
+  const fits = (row: ModelRow) =>
+    mature
+      ? !forumAdultProblem((row.customLabel || row.name).toLowerCase())
+      : !row.isMature
   return {
     checkpoint: checkpoint?.localPath?.trim() ?? null,
-    loras: loras.map(({ row, strength }) => ({ resourceId: row.id, strength })),
-    videoLoras: shuffled(clips.filter((row) => !row.isMature))
+    loras: loras
+      .filter(({ row }) => fits(row))
+      .map(({ row, strength }) => ({ resourceId: row.id, strength })),
+    videoLoras: shuffled(clips.filter((row) => fits(row)))
       .slice(0, LORAS_PER_PICTURE)
       .map((row) => ({
         resourceId: row.id,

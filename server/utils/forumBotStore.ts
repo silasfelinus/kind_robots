@@ -32,9 +32,11 @@ import {
   forumBotActions,
   forumBotPictureDemand,
   forumBotRoomProblem,
+  forumRoomJobProblem,
   parseForumBotInput,
   storedForumBotCheckpoints,
   storedForumBotLoras,
+  type ForumBotAction,
   type ForumBotFilm,
   type ForumBotInput,
   type ForumBotScheduleInput,
@@ -211,13 +213,22 @@ export function forumBotCard(bot: ForumBotDetail): ForumBotCard {
   }
 }
 
+function checkJob(
+  room: ForumRoomInfo | undefined,
+  action: ForumBotAction,
+): void {
+  if (!room) refuse(400, 'Choose forums from the list.')
+  const problem = forumRoomJobProblem(room, action)
+  if (problem) refuse(400, problem)
+}
+
 async function checkRooms(
   auth: AuthGuardResult,
   input: ForumBotInput,
 ): Promise<void> {
   const rooms = await visibleRooms(auth)
-  for (const { room: slug } of input.schedules) {
-    if (!rooms.has(slug)) refuse(400, 'Choose forums from the list.')
+  for (const { room: slug, action } of input.schedules) {
+    checkJob(rooms.get(slug), action)
   }
 }
 
@@ -440,9 +451,7 @@ export async function giveForumBotsJob(
   ids: readonly number[],
   job: ForumBotScheduleInput,
 ): Promise<ForumBotJobResult> {
-  if (!(await visibleRooms(auth)).has(job.room)) {
-    refuse(400, 'Choose forums from the list.')
-  }
+  checkJob((await visibleRooms(auth)).get(job.room), job.action)
   const bots = await ownForumBots(auth, ids)
   const isAdmin = userIsAdmin(auth.user)
   const skipped: ForumBotJobResult['skipped'] = []

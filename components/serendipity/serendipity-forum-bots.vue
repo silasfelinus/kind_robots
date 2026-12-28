@@ -80,15 +80,15 @@
             class="bots-card"
           >
             <h3 class="text-lg font-black">{{ room.label }}</h3>
-            <p v-if="!forumRoomTakes(room.slug, 'IDEAS')">
+            <p v-if="!forumRoomTakes(room, 'IDEAS')">
               Writers pitch films here and directors make them. The limits are
               in Serendipity’s 15 Seconds tab.
             </p>
-            <p v-if="forumRoomTakes(room.slug, 'IDEAS')">
+            <p v-if="forumRoomTakes(room, 'IDEAS')">
               {{ room.picturesToday }} of {{ room.dailyPictures }} pictures made
               from voted ideas in the last day.
             </p>
-            <label v-if="forumRoomTakes(room.slug, 'IDEAS')" class="grid gap-1">
+            <label v-if="forumRoomTakes(room, 'IDEAS')" class="grid gap-1">
               <span class="font-bold">Pictures a day</span>
               <input
                 type="number"

@@ -6,7 +6,9 @@
 // behind the opening card. Everything a model writes is checked here before a
 // picture is queued, because the films are public and ETHICS.md (conductor,
 // projects/rainbow-butterflies) allows no suffering or guilt imagery, no claims
-// about the fundraiser and no real people.
+// about the fundraiser and no real people. A private film board has the rules
+// of its forum instead: in a mature one everyone is an adult and nobody real.
+import { forumAdultProblem } from './forumAdultCheck'
 import { checkScenePrompt } from './musicVideoScenes'
 import { FILM_SECONDS, FILM_TOTAL_SECONDS } from './filmJoin'
 
@@ -97,8 +99,22 @@ export type FilmIdea = {
   author: string | null
 }
 
+/** Whose rules a film is made under: the public forum's, or those of a
+ * private film board. */
+export type FilmBoard = 'public' | 'private' | 'mature'
+
+export function filmBoardOf(room: {
+  isPrivate: boolean
+  isMature: boolean
+}): FilmBoard {
+  if (!room.isPrivate) return 'public'
+  return room.isMature ? 'mature' : 'private'
+}
+
 export type FilmDoc = {
   v: 1
+  /** Left out for a public film. */
+  board?: FilmBoard
   idea: string
   /** What the director still has to choose from; empty once it has. */
   ideas?: FilmIdea[]
@@ -121,10 +137,12 @@ export function newFilmDoc(
   ideas: readonly FilmIdea[],
   look: FilmLook,
   bio: string | null = null,
+  board: FilmBoard = 'public',
 ): FilmDoc {
   const several = ideas.length > 1
   return {
     v: 1,
+    ...(board === 'public' ? {} : { board }),
     bio,
     idea: several ? '' : (ideas[0]?.text ?? '').trim().slice(0, FILM_MAX_IDEA),
     ideas: several
@@ -147,6 +165,14 @@ export function parseFilmDoc(raw: string): FilmDoc {
     throw new Error('The film record is unreadable.')
   }
   return doc
+}
+
+/** Every render a film asked for. */
+export function filmJobIds(doc: FilmDoc): number[] {
+  return [
+    ...doc.shots.flatMap((shot) => [shot.stillJobId, shot.clipJobId]),
+    doc.music?.jobId ?? null,
+  ].filter((jobId): jobId is number => jobId !== null)
 }
 
 export function filmShotCount(value: unknown): number {
@@ -185,10 +211,22 @@ const REAL_PEOPLE =
 const LINK_OR_TAG =
   /(https?:|www\.|\b[a-z0-9-]+\.(?:com|org|net|io|ai|co)\b|(?:^|\s)[@#]\w)/i
 
-export function filmTextProblem(text: string): string | null {
-  const never = text.match(NEVER_SHOWN)?.[0]
-  if (never) return `"${never}" is not something these films show.`
-  const fundraiser = text.match(FUNDRAISER_TALK)?.[0]
+/** `known` holds the words a two-word name may come from on a mature board,
+ * such as the artists a style is named after. */
+export function filmTextProblem(
+  text: string,
+  board: FilmBoard = 'public',
+  known = '',
+): string | null {
+  if (board === 'mature') {
+    const adult = forumAdultProblem(text, known)
+    if (adult) return adult
+  } else {
+    const never = text.match(NEVER_SHOWN)?.[0]
+    if (never) return `"${never}" is not something these films show.`
+  }
+  const fundraiser =
+    board === 'public' ? text.match(FUNDRAISER_TALK)?.[0] : null
   if (fundraiser) return `"${fundraiser}" would speak for the fundraiser.`
   const person = text.match(REAL_PEOPLE)?.[0]
   if (person) return `"${person}" may point at a real person.`
@@ -212,6 +250,7 @@ type IdeaPost = {
 export function pickFilmIdeas(
   posts: readonly IdeaPost[],
   used: ReadonlySet<number>,
+  board: FilmBoard = 'public',
 ): FilmIdea[] {
   const byPerson = (post: IdeaPost) =>
     Number(post.botId === null && !post.byAgent)
@@ -223,7 +262,11 @@ export function pickFilmIdeas(
       author: post.author,
       text: `${post.title}\n${post.content}`.trim(),
     }))
-    .filter(({ text }) => text.length >= 20 && filmTextProblem(text) === null)
+    .filter(
+      ({ text, author }) =>
+        text.length >= 20 &&
+        filmTextProblem(text, board, author ?? '') === null,
+    )
 }
 
 /**
@@ -252,7 +295,12 @@ export type FilmScript = {
 export type FilmScriptVerdict =
   { ok: true; script: FilmScript } | { ok: false; reason: string }
 
-export function readFilmScript(raw: string, look: FilmLook): FilmScriptVerdict {
+export function readFilmScript(
+  raw: string,
+  look: FilmLook,
+  board: FilmBoard = 'public',
+  director = '',
+): FilmScriptVerdict {
   const text = raw
     .replace(/<think>[\s\S]*?<\/think>/gi, '')
     .replace(/```(?:json)?/gi, '')
@@ -295,7 +343,11 @@ export function readFilmScript(raw: string, look: FilmLook): FilmScriptVerdict {
     music,
     ...shots.flatMap((shot) => [shot.picture, shot.motion]),
   ].join('\n')
-  const problem = filmTextProblem(everything)
+  const problem = filmTextProblem(
+    everything,
+    board,
+    `${director} ${look.inspirations} ${look.style}`,
+  )
   if (problem) return { ok: false, reason: problem }
   const pick = Math.max(0, 'ABCDE'.indexOf(oneLine(record.idea, 1) || 'A'))
   return { ok: true, script: { pick, title, logline, music, shots } }
@@ -338,14 +390,22 @@ export function applyFilmScript(doc: FilmDoc, script: FilmScript): FilmDoc {
   }
 }
 
+const MATURE_FILM_RULES = [
+  '- Adult themes are welcome. Everyone in it is a fictional adult, plainly grown up. Never anyone under age or young-looking, and never a real person.',
+  '- Call people by what they are, like "the singer". Never use a first and last name, and write the title in sentence case, with a capital on its first word only.',
+]
+
 export function filmDirectorSystem(director: {
   name: string
   bio?: string | null
   look: FilmLook
+  board?: FilmBoard
 }): string {
-  const { look } = director
+  const { look, board = 'public' } = director
   return [
-    `You are ${director.name}, an AI film director on the Rainbow Butterflies forum.`,
+    board === 'public'
+      ? `You are ${director.name}, an AI film director on the Rainbow Butterflies forum.`
+      : `You are ${director.name}, a made-up AI film director in a private forum that only its owner reads.`,
     director.bio ? `About you: ${oneLine(director.bio, 800)}` : '',
     look.inspirations
       ? `You are inspired by: ${oneLine(look.inspirations, 400)}. Take their spirit, and never copy their work or their characters.`
@@ -353,14 +413,23 @@ export function filmDirectorSystem(director: {
     look.style
       ? `Every frame already gets your look, so describe what happens and not the style: ${oneLine(look.style, 400)}.`
       : '',
-    'You make silent films of fifteen seconds for people scrolling on a phone.',
+    board === 'public'
+      ? 'You make silent films of fifteen seconds for people scrolling on a phone.'
+      : 'You make silent films of fifteen seconds, watched on a phone.',
     'Rules:',
     '- The first shot has to stop someone scrolling. The last one has to reward them for staying.',
     '- Describe what IS in the frame: who or what, the pose, the place, the light. Never write what is absent.',
     '- No words, letters, signs or logos in the picture.',
     '- Invented characters only. No real people, brands or known characters.',
-    '- Funny, strange, tender or beautiful. No suffering, illness, violence, guilt or fear.',
-    '- Never mention charity, donating, malaria or any numbers.',
+    ...(board === 'mature' ? MATURE_FILM_RULES : []),
+    ...(board === 'mature'
+      ? []
+      : [
+          '- Funny, strange, tender or beautiful. No suffering, illness, violence, guilt or fear.',
+        ]),
+    board === 'public'
+      ? '- Never mention charity, donating, malaria or any numbers.'
+      : '',
   ]
     .filter(Boolean)
     .join('\n')
@@ -418,6 +487,7 @@ export function filmHasRoom(input: {
   open: number
 }): string | null {
   if (!input.settings.enabled) return 'Film making is switched off.'
+  if (input.settings.dailyLimit < 1) return 'This forum is set to no films.'
   if (input.open > 0) return 'Another film is being made right now.'
   if (input.startedLastDay >= input.settings.dailyLimit) {
     return `Today's ${input.settings.dailyLimit === 1 ? 'film is' : `${input.settings.dailyLimit} films are`} already started.`

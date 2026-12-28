@@ -32,6 +32,7 @@ import {
   type RoomPost,
 } from '~/utils/forumBots'
 import { withoutForumBotFooter } from '~/utils/forumBotPrompts'
+import { FIFTEEN_SECONDS_BOARD } from '~/utils/fifteenSeconds'
 
 export type ForumRoomInfo = {
   /** Null while a public room still runs on its defaults. */
@@ -42,6 +43,8 @@ export type ForumRoomInfo = {
   userId: number | null
   isPrivate: boolean
   isMature: boolean
+  /** Writers pitch here and directors film; dailyPictures counts films. */
+  isFilms: boolean
   dailyPictures: number
   nextPictureAt: Date | null
 }
@@ -65,6 +68,7 @@ function publicRoom(
         userId: null,
         isPrivate: false,
         isMature: false,
+        isFilms: slug === FIFTEEN_SECONDS_BOARD,
         dailyPictures: row?.dailyPictures ?? defaults.dailyPictures,
         nextPictureAt: row?.nextPictureAt ?? null,
       }

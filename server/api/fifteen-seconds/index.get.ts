@@ -22,7 +22,7 @@ export default defineEventHandler(async (event) => {
       filmSettings(user.id),
       filmRoom(user.id),
       prisma.fifteenSecondsFilm.findMany({
-        where: { userId: user.id },
+        where: { userId: user.id, roomId: null },
         orderBy: { id: 'desc' },
         take: 40,
       }),

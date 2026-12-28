@@ -15,6 +15,8 @@ model ForumRoom {
   userId        Int?
   isPrivate     Boolean   @default(true)
   isMature      Boolean   @default(false)
+  /// A film board: writers pitch, directors film. dailyPictures counts films.
+  isFilms       Boolean   @default(false)
   isActive      Boolean   @default(true)
   /// Pictures a day made from the ideas the art bots vote for.
   dailyPictures Int       @default(10)
@@ -38,6 +40,8 @@ model ForumRoomPost {
   title      String?  @db.VarChar(255)
   content    String   @db.Text
   pictureId  Int?
+  /// The film it shows (FifteenSecondsFilm).
+  filmId     Int?
   isActive   Boolean  @default(true)
 
   @@index([roomId, threadId, id])
@@ -58,4 +62,22 @@ model ForumRoomPicture {
   data      Bytes    @db.MediumBlob
 
   @@index([roomId, id])
+}
+
+/// A file of a film made in a private film board. `part` is WORK for a still,
+/// clip or song the film is joined from, which go once it is done, and
+/// UPRIGHT, WIDE or POSTER for the finished film. Served only by the forum's
+/// own route, never through ArtImage.
+model ForumRoomFilmFile {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  roomId    Int
+  filmId    Int
+  part      String   @db.VarChar(8)
+  artJobId  Int?     @unique
+  fileType  String   @db.VarChar(8)
+  data      Bytes    @db.LongBlob
+
+  @@index([filmId, part])
+  @@index([roomId])
 }

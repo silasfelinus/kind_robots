@@ -22,19 +22,16 @@
 // Forum bots tab, and each bot's own switch.
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
-import { enqueueTextJob } from './textJobQueue'
+import { enqueueSealedTextJob, enqueueTextJob } from './textJobQueue'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
 import { listTextWorkers } from './textWorkerRegistry'
 import { userIsAdmin } from './authUser'
-import {
-  openTextJobRequest,
-  openTextJobResult,
-  sealTextJobRequest,
-} from './sealedJob'
+import { openTextJobRequest, openTextJobResult } from './sealedJob'
 import { findForumRoom, roomPosts, type ForumRoomInfo } from './forumRooms'
 import { enqueueForumBotPicture } from './forumBotArt'
 import { openFilmIdeas, startDirectorFilm } from './forumBotFilms'
 import { filmRoom } from './fifteenSecondsRunner'
+import { erasePrivateFilms } from './forumRoomFilms'
 import { deliverRainbowNotification } from './rainbowNotificationDelivery'
 import { effectiveShowMature } from './contentAccess'
 import {
@@ -52,6 +49,7 @@ import {
   FORUM_BOT_DAILY_POSTS,
   FORUM_IDEA_LIFE_MS,
   forumBotActions,
+  forumRoomTakes,
   nextForumBotTurn,
   nextForumPoolPicture,
   pickForumArtIdea,
@@ -284,7 +282,7 @@ async function planTurn(input: {
   }
   const ideas =
     action === 'IDEAS' ? await openIdeas(room.slug, bot.id, now) : []
-  const pitch = room.slug === FIFTEEN_SECONDS_BOARD
+  const pitch = room.isFilms
   const ask = { form, count: schedule.count, ideas, pitch }
   const reading = packRoomReading({
     posts,
@@ -335,19 +333,25 @@ async function openIdeas(
 /** Why no film can start now, or the ideas to choose from. */
 async function filmOffer(
   bot: BotRow,
+  room: ForumRoomInfo,
   now: Date,
 ): Promise<{ ideas: FilmIdea[] } | { reason: string }> {
-  const reason = await filmRoom(bot.userId, now)
+  const board =
+    room.isPrivate && room.id
+      ? { id: room.id, dailyPictures: room.dailyPictures }
+      : null
+  const reason = await filmRoom(bot.userId, now, board)
   if (reason) return { reason }
-  const ideas = await openFilmIdeas(now)
+  const ideas = await openFilmIdeas(now, room)
   return ideas.length
     ? { ideas }
-    : { reason: 'There is no new idea in We Gave AI 15 Seconds to film yet.' }
+    : { reason: `There is no new idea in ${room.label} to film yet.` }
 }
 
 async function startFilmTurn(input: {
   bot: BotRow
   owner: Owner
+  room: ForumRoomInfo
   schedule: ScheduleRow
   trigger: 'SLOT' | 'NOW'
   slotAt: Date
@@ -371,6 +375,7 @@ async function startFilmTurn(input: {
       ownerIsAdmin: input.owner.isAdmin,
       ideas: input.ideas,
       botRunId: run.id,
+      room: input.room,
     })
     return run
   } catch (error) {
@@ -433,7 +438,7 @@ async function startTurn(input: {
       now,
     )
     const jobId = room.isPrivate
-      ? await enqueueSealed(bot.userId, enqueue)
+      ? await enqueueSealedTextJob(bot.userId, enqueue)
       : (await enqueueTextJob(bot.userId, enqueue)).job.id
     return await prisma.forumBotRun.update({
       where: { id: run.id },
@@ -443,29 +448,6 @@ async function startTurn(input: {
     await settle(run, { outcome: 'FAILED', detail: reasonOf(error) })
     throw error
   }
-}
-
-/** The same row enqueueTextJob would write, with its request sealed from the
- * first moment. */
-async function enqueueSealed(
-  userId: number,
-  input: ReturnType<typeof parseTextJobEnqueue>,
-): Promise<number> {
-  const job = await prisma.textJob.create({
-    data: {
-      userId,
-      provider: input.provider,
-      model: input.model,
-      priority: input.priority,
-      deadlineAt: input.deadlineAt,
-      notBefore: input.notBefore,
-      maxAttempts: input.maxAttempts,
-      idempotencyKey: input.idempotencyKey,
-      request: sealTextJobRequest(input.request),
-    },
-    select: { id: true },
-  })
-  return job.id
 }
 
 async function startTurns(now: Date): Promise<number> {
@@ -492,7 +474,8 @@ async function startTurns(now: Date): Promise<number> {
       !bot ||
       !owner ||
       !room ||
-      !forumBotActions(bot.kind).some((action) => action === schedule.action)
+      !forumBotActions(bot.kind).some((action) => action === schedule.action) ||
+      !forumRoomTakes(room, schedule.action as ForumBotAction)
     ) {
       await prisma.forumBotSchedule.updateMany({
         where: { id: schedule.id, nextRunAt: schedule.nextRunAt },
@@ -512,7 +495,8 @@ async function startTurns(now: Date): Promise<number> {
     })
     if (busy) continue
     // A director's turn waits for an idea, and for its place among the films.
-    const offer = schedule.action === 'FILM' ? await filmOffer(bot, now) : null
+    const offer =
+      schedule.action === 'FILM' ? await filmOffer(bot, room, now) : null
     if (offer && 'reason' in offer) continue
     const slotAt = schedule.nextRunAt!
     const won = await prisma.forumBotSchedule.updateMany({
@@ -547,6 +531,7 @@ async function startTurns(now: Date): Promise<number> {
         await startFilmTurn({
           bot,
           owner,
+          room,
           schedule,
           trigger: 'SLOT',
           slotAt,
@@ -611,7 +596,8 @@ export async function runForumBotNow(
   }
   const spent = await spentToday(bot, schedule.action, now)
   if (spent) return { ok: false, reason: spent }
-  const offer = schedule.action === 'FILM' ? await filmOffer(bot, now) : null
+  const offer =
+    schedule.action === 'FILM' ? await filmOffer(bot, room, now) : null
   if (offer && 'reason' in offer) return { ok: false, reason: offer.reason }
   try {
     if (offer) {
@@ -619,6 +605,7 @@ export async function runForumBotNow(
       const run = await startFilmTurn({
         bot,
         owner,
+        room,
         schedule,
         trigger: 'NOW',
         slotAt: now,
@@ -925,6 +912,8 @@ async function publish(input: {
   artJobId: number | null
   /** A film's poster, already stored. */
   poster?: number | null
+  /** The film a private film board's post shows. */
+  filmId?: number
   votes?: number
 }): Promise<number> {
   const { bot, owner, room, thread } = input
@@ -949,6 +938,7 @@ async function publish(input: {
         title: input.title,
         content: input.body,
         pictureId: picture?.id ?? null,
+        filmId: input.filmId ?? null,
       },
       select: { id: true },
     })
@@ -1228,13 +1218,19 @@ async function finishFilms(now: Date): Promise<number> {
   for (const run of runs) {
     const film = await prisma.fifteenSecondsFilm.findFirst({
       where: { botRunId: run.id },
-      select: { status: true, error: true, isPublic: true, title: true },
+      select: {
+        status: true,
+        error: true,
+        isPublic: true,
+        roomId: true,
+        title: true,
+      },
     })
     if (!film) {
       if (now.getTime() - run.createdAt.getTime() > 10 * 60_000) {
         await settle(run, { outcome: 'FAILED', detail: 'Its film is gone.' })
       }
-    } else if (film.status === 'DONE' && !film.isPublic) {
+    } else if (film.status === 'DONE' && !film.isPublic && !film.roomId) {
       await settle(run, {
         outcome: 'SKIPPED',
         title: film.title,
@@ -1256,10 +1252,12 @@ async function finishFilms(now: Date): Promise<number> {
   const films = await prisma.fifteenSecondsFilm.findMany({
     where: {
       status: 'DONE',
-      isPublic: true,
       directorId: { not: null },
       chatId: null,
-      posterArtImageId: { not: null },
+      OR: [
+        { roomId: { not: null } },
+        { isPublic: true, posterArtImageId: { not: null } },
+      ],
     },
     orderBy: { id: 'asc' },
     take: 5,
@@ -1290,6 +1288,9 @@ async function finishFilms(now: Date): Promise<number> {
             },
       )
       if (postId) posted += 1
+      // Nothing shows a private film that has no post.
+      else if (film.roomId)
+        await erasePrivateFilms(prisma, { filmIds: [film.id] })
     } catch (error) {
       await settle(run, { outcome: 'FAILED', detail: reasonOf(error) })
     }
@@ -1303,8 +1304,34 @@ async function postFilm(film: FilmRow): Promise<number | null> {
     where: { id: film.directorId! },
   })
   const owner = bot && (await runnableOwner(bot, false))
-  const room = owner ? await workingRoom(FIFTEEN_SECONDS_BOARD, owner) : null
+  const slug = film.roomId
+    ? ((
+        await prisma.forumRoom.findUnique({
+          where: { id: film.roomId },
+          select: { slug: true },
+        })
+      )?.slug ?? '')
+    : FIFTEEN_SECONDS_BOARD
+  const room = owner ? await workingRoom(slug, owner) : null
   if (!bot || !owner || !room) return null
+  const credit = `${film.authorName ? `Idea by ${film.authorName}. ` : ''}Directed by ${bot.name}.`
+  if (film.roomId) {
+    const postId = await publish({
+      bot,
+      owner,
+      room,
+      title: film.title,
+      body: [film.logline, credit].filter(Boolean).join('\n\n'),
+      thread: null,
+      artJobId: null,
+      filmId: film.id,
+    })
+    await prisma.fifteenSecondsFilm.update({
+      where: { id: film.id },
+      data: { chatId: postId },
+    })
+    return postId
+  }
   // The poster is shown like any picture a bot posts. The film itself stays
   // behind its own address, where it can be hidden again.
   await prisma.artImage.update({
@@ -1317,11 +1344,7 @@ async function postFilm(film: FilmRow): Promise<number | null> {
     owner,
     room,
     title: film.title,
-    body: [
-      film.logline,
-      `${film.authorName ? `Idea by ${film.authorName}. ` : ''}Directed by ${bot.name}.`,
-      `Watch it: ${filmPageUrl(film.id)}`,
-    ]
+    body: [film.logline, credit, `Watch it: ${filmPageUrl(film.id)}`]
       .filter(Boolean)
       .join('\n\n'),
     thread: null,

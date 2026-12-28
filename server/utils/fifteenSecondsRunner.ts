@@ -8,19 +8,35 @@
 //   STILLS   one picture per shot (Krea 2 or the director's checkpoint)
 //   CLIPS    one LTX clip per still, and one ACE-Step instrumental
 //   CUTTING  ffmpeg in this container joins them behind the opening card
+// A film of a private film board goes the same way, but its jobs are sealed and
+// its files stay in that forum (forumRoomFilms.ts).
 // Only local models and the home queue are used. A finished film appears on
 // the site; sharing it anywhere else is always done by a person.
 // Kill switch: FIFTEEN_SECONDS_DISABLED=true.
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
 import { enqueueArtForUser } from './artEnqueueForUser'
-import { readArtImageBytes, readArtImageDataUrl } from './artImageBytes'
-import { joinFilm, type FilmShotBytes } from './filmJoin'
+import { readArtImageBytes, type ArtImageBytes } from './artImageBytes'
+import { joinFilm, type FilmShotBytes, type JoinedFilm } from './filmJoin'
 import { readDbMaxPacketBytes } from './musicVideo'
-import { cancelTextJob, enqueueTextJob } from './textJobQueue'
+import {
+  FORUM_FILM_TAG,
+  dropPrivateCut,
+  dropPrivateWork,
+  privateFilmFileIds,
+  readPrivateFilmFile,
+  storePrivateCut,
+} from './forumRoomFilms'
+import { openTextJobResult } from './sealedJob'
+import {
+  cancelTextJob,
+  enqueueSealedTextJob,
+  enqueueTextJob,
+} from './textJobQueue'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
 import { listTextWorkers } from './textWorkerRegistry'
 import { pickAgentAutoPostModel } from '~/utils/agentAutoPostRules'
+import { FORUM_ADULT_NEGATIVE, forumAgeProblem } from '~/utils/forumAdultCheck'
 import { clampUploadToPacket } from '~/utils/musicVideoFinal'
 import { clipFrameSize } from '~/utils/musicVideoMotion'
 import {
@@ -37,12 +53,14 @@ import {
   FILM_OPEN_STATUSES,
   FILM_SETTINGS_DEFAULTS,
   applyFilmScript,
+  filmBoardOf,
   filmClipPrompt,
   filmClipSeconds,
   filmDirectorPrompt,
   filmDirectorSystem,
   filmFileName,
   filmHasRoom,
+  filmJobIds,
   filmStillPrompt,
   filmTextProblem,
   newFilmDoc,
@@ -100,10 +118,16 @@ export async function filmSettings(userId: number): Promise<FilmSettings> {
   return row ?? { ...FILM_SETTINGS_DEFAULTS }
 }
 
-/** Why a film cannot start now, or null when it can. */
+/** The private film board a film is made in; null for the public forum. */
+export type PrivateFilmBoard = { id: number; dailyPictures: number } | null
+
+/** Why a film cannot start now, or null when it can. The home computer makes
+ * one film at a time wherever it is for; a private board counts its own films
+ * a day. */
 export async function filmRoom(
   userId: number,
   now: Date = new Date(),
+  board: PrivateFilmBoard = null,
 ): Promise<string | null> {
   if (filmsKillSwitch()) return 'Film making is switched off on the server.'
   const [settings, startedLastDay, open] = await Promise.all([
@@ -111,6 +135,7 @@ export async function filmRoom(
     prisma.fifteenSecondsFilm.count({
       where: {
         userId,
+        roomId: board?.id ?? null,
         status: { not: 'CANCELLED' },
         createdAt: { gte: new Date(now.getTime() - DAY_MS) },
       },
@@ -119,11 +144,17 @@ export async function filmRoom(
       where: { userId, status: { in: [...FILM_OPEN_STATUSES] } },
     }),
   ])
-  return filmHasRoom({ settings, startedLastDay, open })
+  return filmHasRoom({
+    settings: board
+      ? { ...settings, dailyLimit: board.dailyPictures }
+      : settings,
+    startedLastDay,
+    open,
+  })
 }
 
 async function enqueueScript(
-  film: { id: number; userId: number },
+  film: { id: number; userId: number; roomId: number | null },
   doc: FilmDoc,
   director: Pick<FilmDirector, 'name' | 'bio'>,
   problem: string | null,
@@ -137,7 +168,11 @@ async function enqueueScript(
     {
       provider: 'ollama',
       model,
-      system: filmDirectorSystem({ ...director, look: doc.look }),
+      system: filmDirectorSystem({
+        ...director,
+        look: doc.look,
+        board: doc.board,
+      }),
       prompt: filmDirectorPrompt(doc, problem),
       format: 'json',
       maxTokens: 1200,
@@ -148,6 +183,7 @@ async function enqueueScript(
     },
     textJobDefaultsFromEnv(process.env),
   )
+  if (film.roomId) return enqueueSealedTextJob(film.userId, enqueue)
   const { job } = await enqueueTextJob(film.userId, enqueue)
   return job.id
 }
@@ -159,16 +195,24 @@ export type NewFilm = {
   director: FilmDirector
   /** The forum bot's turn this film belongs to. */
   botRunId?: number | null
+  /** The private film board it is made in. */
+  room?: { id: number; isPrivate: boolean; isMature: boolean } | null
 }
 
 export async function startFilm(input: NewFilm): Promise<{ id: number }> {
   const { ideas, director } = input
+  const board = input.room ? filmBoardOf(input.room) : 'public'
+  const roomId = board === 'public' ? null : input.room!.id
   if (!ideas.length) throw new Error('There is no idea to film.')
-  for (const { text } of ideas) {
-    const problem = filmTextProblem(text)
+  for (const { text, author } of ideas) {
+    const problem = filmTextProblem(text, board, author ?? '')
     if (problem) throw new Error(`This idea can't be filmed. ${problem}`)
   }
-  const doc = newFilmDoc(ideas, director.look, director.bio)
+  if (board === 'mature') {
+    const problem = forumAgeProblem(director.look.style)
+    if (problem) throw new Error(`This look can't be filmed here. ${problem}`)
+  }
+  const doc = newFilmDoc(ideas, director.look, director.bio, board)
   const only = ideas.length === 1 ? ideas[0]! : null
   const film = await prisma.fifteenSecondsFilm.create({
     data: {
@@ -179,8 +223,10 @@ export async function startFilm(input: NewFilm): Promise<{ id: number }> {
       ideaChatId: only?.chatId ?? null,
       authorName: only?.author?.slice(0, 256) ?? null,
       botRunId: input.botRunId ?? null,
+      roomId,
+      isPublic: roomId === null,
     },
-    select: { id: true, userId: true },
+    select: { id: true, userId: true, roomId: true },
   })
   try {
     const textJobId = await enqueueScript(film, doc, director, null)
@@ -225,15 +271,11 @@ export async function cancelFilm(id: number): Promise<boolean> {
   })
   if (stopped.count !== 1) return false
   const doc = parseFilmDoc(film.doc)
-  const jobs = [
-    ...doc.shots.flatMap((shot) => [shot.stillJobId, shot.clipJobId]),
-    doc.music?.jobId ?? null,
-  ].filter((jobId): jobId is number => jobId !== null)
   await prisma.artJob.updateMany({
     where: {
-      id: { in: jobs },
+      id: { in: filmJobIds(doc) },
       userId: film.userId,
-      projectSlug: FIFTEEN_SECONDS_PROJECT,
+      projectSlug: filmProject(film),
       status: 'PENDING',
     },
     data: { status: 'CANCELLED' },
@@ -244,7 +286,9 @@ export async function cancelFilm(id: number): Promise<boolean> {
 
 function scriptAnswer(result: string | null): string {
   try {
-    const parsed = JSON.parse(result || '{}') as { text?: unknown }
+    const parsed = JSON.parse(openTextJobResult(result) || '{}') as {
+      text?: unknown
+    }
     return typeof parsed.text === 'string' ? parsed.text : ''
   } catch {
     return ''
@@ -261,7 +305,12 @@ async function stepWriting(film: FilmRow, doc: FilmDoc): Promise<void> {
   if (job && ['PENDING', 'CLAIMED'].includes(job.status)) return
   const verdict =
     job?.status === 'DONE'
-      ? readFilmScript(scriptAnswer(job.result), doc.look)
+      ? readFilmScript(
+          scriptAnswer(job.result),
+          doc.look,
+          doc.board,
+          film.directorName,
+        )
       : ({
           ok: false,
           reason: job?.error || 'The director did not answer.',
@@ -295,18 +344,74 @@ async function stepWriting(film: FilmRow, doc: FilmDoc): Promise<void> {
   })
 }
 
+/** `artImageId` is the finished file: an ArtImage, or for a private film a
+ * ForumRoomFilmFile. filmFile() reads either. */
 type JobState = { status: string; artImageId: number | null }
 
 async function jobStates(
-  ids: Array<number | null | undefined>,
+  film: FilmRow,
+  doc: FilmDoc,
 ): Promise<Map<number, JobState>> {
-  const wanted = ids.filter((id): id is number => typeof id === 'number')
+  const wanted = filmJobIds(doc)
   if (!wanted.length) return new Map()
   const jobs = await prisma.artJob.findMany({
     where: { id: { in: wanted } },
     select: { id: true, status: true, artImageId: true },
   })
-  return new Map(jobs.map(({ id, ...state }) => [id, state]))
+  const kept = film.roomId ? await privateFilmFileIds(film.id, wanted) : null
+  return new Map(
+    jobs.map(({ id, status, artImageId }) => [
+      id,
+      { status, artImageId: kept ? (kept.get(id) ?? null) : artImageId },
+    ]),
+  )
+}
+
+function filmFile(
+  film: FilmRow,
+  id: number | null | undefined,
+): Promise<ArtImageBytes | null> {
+  return film.roomId ? readPrivateFilmFile(film.id, id) : readArtImageBytes(id)
+}
+
+/** A private film's jobs look like any other private forum's. */
+function filmProject(film: Pick<FilmRow, 'roomId'>): string {
+  return film.roomId ? 'rainbow-butterflies' : FIFTEEN_SECONDS_PROJECT
+}
+
+/** Queue one render of a film. */
+async function askRender(
+  film: FilmRow,
+  doc: FilmDoc,
+  part: string,
+  body: Omit<
+    Parameters<typeof enqueueArtForUser>[1],
+    | 'isPublic'
+    | 'isMature'
+    | 'designer'
+    | 'priority'
+    | 'projectSlug'
+    | 'requestKey'
+  >,
+): Promise<number> {
+  const { jobId } = await enqueueArtForUser(
+    film.userId,
+    {
+      ...body,
+      isPublic: false,
+      isMature: doc.board === 'mature',
+      designer: film.directorName,
+      priority: FILM_PRIORITY,
+      projectSlug: filmProject(film),
+      requestKey: `fifteen-seconds:${film.id}:${part}`,
+    },
+    film.roomId ? { [FORUM_FILM_TAG]: film.id } : {},
+    {
+      sealed: film.roomId !== null,
+      ...(doc.board === 'mature' ? { refuses: forumAgeProblem } : {}),
+    },
+  )
+  return jobId
 }
 
 type JobOutcome =
@@ -331,10 +436,6 @@ function renderOutcome(
   return tries < FILM_MAX_TRIES ? { kind: 'ask' } : { kind: 'lost' }
 }
 
-function filmKey(film: FilmRow, part: string, tries: number): string {
-  return `fifteen-seconds:${film.id}:${part}:${tries}`
-}
-
 async function askStill(
   film: FilmRow,
   doc: FilmDoc,
@@ -343,13 +444,15 @@ async function askStill(
 ): Promise<FilmShot> {
   const { checkpoint, loras } = doc.look
   const tries = shot.stillTries + 1
-  const { jobId } = await enqueueArtForUser(film.userId, {
+  const jobId = await askRender(film, doc, `still-${index + 1}:${tries}`, {
     ...(checkpoint
       ? {
           engine: 'comfy',
           checkpoint,
-          negativePrompt:
+          negativePrompt: [
             'text, letters, watermark, signature, logo, blurry, deformed, extra limbs',
+            ...(doc.board === 'mature' ? [FORUM_ADULT_NEGATIVE] : []),
+          ].join(', '),
         }
       : {
           engine: 'krea2',
@@ -359,18 +462,12 @@ async function askStill(
     promptString: filmStillPrompt(doc, shot),
     ...kreaFrameSize('9:16'),
     loras,
-    isPublic: false,
-    isMature: false,
-    designer: film.directorName,
-    priority: FILM_PRIORITY,
-    projectSlug: FIFTEEN_SECONDS_PROJECT,
-    requestKey: filmKey(film, `still-${index + 1}`, tries),
   })
   return { ...shot, stillJobId: jobId, stillTries: tries }
 }
 
 async function stepStills(film: FilmRow, doc: FilmDoc): Promise<void> {
-  const jobs = await jobStates(doc.shots.map((shot) => shot.stillJobId))
+  const jobs = await jobStates(film, doc)
   const shots: FilmShot[] = []
   let waiting = false
   for (const [index, shot] of doc.shots.entries()) {
@@ -409,16 +506,16 @@ async function askClip(
   smooth: boolean,
 ): Promise<FilmShot> {
   const preset = getVideoPreset(CLIP_PRESET)!
-  const firstImageBase64 = await readArtImageDataUrl(shot.stillArtImageId)
-  if (!firstImageBase64) throw new Error('A finished picture has no file.')
+  const still = await filmFile(film, shot.stillArtImageId)
+  if (!still) throw new Error('A finished picture has no file.')
   const kept = doc.shots.filter((entry) => !entry.dropped).length
   const tries = shot.clipTries + 1
-  const { jobId } = await enqueueArtForUser(film.userId, {
+  const jobId = await askRender(film, doc, `clip-${index + 1}:${tries}`, {
     engine: 'ltx',
     presetId: preset.id,
     promptString: filmClipPrompt(doc, shot),
-    negativePrompt: '',
-    firstImageBase64,
+    negativePrompt: doc.board === 'mature' ? FORUM_ADULT_NEGATIVE : '',
+    firstImageBase64: `data:image/${still.fileType};base64,${still.base64}`,
     imageFit: 'crop',
     ...clipFrameSize(preset, '9:16'),
     durationSeconds: filmClipSeconds(kept),
@@ -431,22 +528,17 @@ async function askClip(
     refineSigmas: preset.refineSigmas,
     timeoutSeconds: preset.timeoutSeconds,
     loras: doc.look.videoLoras,
-    isPublic: false,
-    isMature: false,
-    designer: film.directorName,
-    priority: FILM_PRIORITY,
-    projectSlug: FIFTEEN_SECONDS_PROJECT,
-    requestKey: filmKey(film, `clip-${index + 1}`, tries),
   })
   return { ...shot, clipJobId: jobId, clipTries: tries }
 }
 
 async function stepMusic(
   film: FilmRow,
-  music: FilmDoc['music'],
+  doc: FilmDoc,
   wanted: boolean,
   jobs: Map<number, JobState>,
 ): Promise<{ music: FilmDoc['music']; waiting: boolean }> {
+  const { music } = doc
   if (!music || music.artImageId || music.lost) return { music, waiting: false }
   if (!wanted) return { music: { ...music, lost: true }, waiting: false }
   const outcome = renderOutcome(music.jobId, music.tries, jobs)
@@ -461,27 +553,18 @@ async function stepMusic(
   }
   if (outcome.kind === 'waiting') return { music, waiting: true }
   const tries = music.tries + 1
-  const { jobId } = await enqueueArtForUser(film.userId, {
+  const jobId = await askRender(film, doc, `music:${tries}`, {
     engine: 'acestep',
     promptString: music.prompt,
     lyrics: '',
     durationSeconds: FILM_MUSIC_SECONDS,
-    isPublic: false,
-    isMature: false,
-    designer: film.directorName,
-    priority: FILM_PRIORITY,
-    projectSlug: FIFTEEN_SECONDS_PROJECT,
-    requestKey: filmKey(film, 'music', tries),
   })
   return { music: { ...music, jobId, tries }, waiting: true }
 }
 
 async function stepClips(film: FilmRow, doc: FilmDoc): Promise<void> {
   const settings = await filmSettings(film.userId)
-  const jobs = await jobStates([
-    ...doc.shots.map((shot) => shot.clipJobId),
-    doc.music?.jobId,
-  ])
+  const jobs = await jobStates(film, doc)
   const shots: FilmShot[] = []
   let waiting = false
   for (const [index, shot] of doc.shots.entries()) {
@@ -503,7 +586,7 @@ async function stepClips(film: FilmRow, doc: FilmDoc): Promise<void> {
       )
     }
   }
-  const song = await stepMusic(film, doc.music, settings.music, jobs)
+  const song = await stepMusic(film, doc, settings.music, jobs)
   const next = { ...doc, shots, music: song.music }
   if (waiting || song.waiting) {
     await saveStep(film, next)
@@ -521,9 +604,12 @@ async function stepClips(film: FilmRow, doc: FilmDoc): Promise<void> {
   }
 }
 
-async function shotBytes(shot: FilmShot): Promise<FilmShotBytes> {
+async function shotBytes(
+  film: FilmRow,
+  shot: FilmShot,
+): Promise<FilmShotBytes> {
   if (shot.clipArtImageId) {
-    const clip = await readArtImageBytes(shot.clipArtImageId)
+    const clip = await filmFile(film, shot.clipArtImageId)
     if (clip) {
       return {
         kind: 'clip',
@@ -532,7 +618,7 @@ async function shotBytes(shot: FilmShot): Promise<FilmShotBytes> {
       }
     }
   }
-  const still = await readArtImageBytes(shot.stillArtImageId)
+  const still = await filmFile(film, shot.stillArtImageId)
   if (!still) throw new Error('A finished shot has no file.')
   return {
     kind: 'still',
@@ -564,6 +650,27 @@ async function storeCut(
   return image.id
 }
 
+async function finishPrivateFilm(
+  film: FilmRow & { roomId: number },
+  doc: FilmDoc,
+  joined: JoinedFilm,
+): Promise<void> {
+  await storePrivateCut(film, [
+    { part: 'UPRIGHT', bytes: joined.upright, fileType: 'mp4' },
+    ...(joined.wide
+      ? [{ part: 'WIDE' as const, bytes: joined.wide, fileType: 'mp4' }]
+      : []),
+    { part: 'POSTER', bytes: joined.poster, fileType: 'webp' },
+  ])
+  const done = await saveStep(film, doc, {
+    status: 'DONE',
+    finishedAt: new Date(),
+    error: null,
+  })
+  // It was stopped or erased while it was being joined.
+  await (done ? dropPrivateWork(film.id) : dropPrivateCut(film.id))
+}
+
 /** Runs apart from the poll that started it, because joining takes a while. */
 export async function cutFilm(
   film: FilmRow,
@@ -579,15 +686,16 @@ export async function cutFilm(
     // A mature LoRA marks its renders mature whoever picked it. Such a film
     // is kept for its owner and never shown on the public shelf.
     const isMature =
+      !film.roomId &&
       (await prisma.artImage.count({
         where: {
           id: { in: used.filter((id): id is number => id !== null) },
           isMature: true,
         },
       })) > 0
-    const music = await readArtImageBytes(doc.music?.artImageId)
+    const music = await filmFile(film, doc.music?.artImageId)
     const joined = await joinFilm({
-      shots: await Promise.all(shots.map(shotBytes)),
+      shots: await Promise.all(shots.map((shot) => shotBytes(film, shot))),
       music: music ? Buffer.from(music.base64, 'base64') : null,
       maxBytes: clampUploadToPacket(
         MAX_FILM_BYTES,
@@ -595,6 +703,10 @@ export async function cutFilm(
       ),
       wide: settings.wide,
     })
+    if (film.roomId) {
+      await finishPrivateFilm({ ...film, roomId: film.roomId }, doc, joined)
+      return
+    }
     const name = (wide: boolean) => filmFileName(film.title, film.id, wide)
     const uprightArtImageId = await storeCut(
       film,

@@ -90,11 +90,25 @@ export function forumBotActions(kind: string): readonly ForumBotAction[] {
   return isForumBotKind(kind) ? FORUM_BOT_KINDS[kind].actions : []
 }
 
-/** The film forum holds ideas and films; no other forum is filmed from. */
-export function forumRoomTakes(slug: string, action: ForumBotAction): boolean {
-  return slug === FIFTEEN_SECONDS_BOARD
+/** A film board holds pitches and films; no other forum is filmed from. */
+export function forumRoomTakes(
+  room: { isFilms: boolean },
+  action: ForumBotAction,
+): boolean {
+  return room.isFilms
     ? action === 'POST' || action === 'FILM'
     : action !== 'FILM'
+}
+
+/** Why a job doesn't belong in a forum, or null. */
+export function forumRoomJobProblem(
+  room: { isFilms: boolean },
+  action: ForumBotAction,
+): string | null {
+  if (forumRoomTakes(room, action)) return null
+  return action === 'FILM'
+    ? 'Directors work in We Gave AI 15 Seconds or in a private film board.'
+    : 'A film board takes writers and directors.'
 }
 
 export function isForumBotPublicRoom(slug: string): boolean {
@@ -239,15 +253,11 @@ export function parseForumBotJob(
   if (!action || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(room)) {
     return { ok: false, reason: 'A schedule is not valid for this bot.' }
   }
-  if (!forumRoomTakes(room, action)) {
-    return {
-      ok: false,
-      reason:
-        action === 'FILM'
-          ? 'Directors work in We Gave AI 15 Seconds.'
-          : 'We Gave AI 15 Seconds takes writers and directors.',
-    }
-  }
+  // What a private forum takes is checked against its row afterwards.
+  const misplaced = isForumBotPublicRoom(room)
+    ? forumRoomJobProblem({ isFilms: room === FIFTEEN_SECONDS_BOARD }, action)
+    : null
+  if (misplaced) return { ok: false, reason: misplaced }
   const everyMinutes = Number(row.everyMinutes)
   if (!FORUM_BOT_INTERVALS.some((minutes) => minutes === everyMinutes)) {
     return { ok: false, reason: 'Choose how often from the list.' }

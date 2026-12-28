@@ -7,10 +7,17 @@ import type { AuthGuardResult } from './authGuard'
 import { effectiveShowMature } from './contentAccess'
 import { refuse } from './forumBotRoute'
 import { canOwnForumRooms, type ForumRoomInfo } from './forumRooms'
+import {
+  erasePrivateFilms,
+  roomFilmInWorks,
+  type RoomFilmInWorks,
+} from './forumRoomFilms'
 import { FORUM_ROOMS_PER_OWNER } from '~/utils/forumBots'
 import { forumAdultProblem } from '~/utils/forumAdultCheck'
 
 export const ROOM_MAX_PICTURES = 48
+export const ROOM_MAX_FILMS = 6
+const ROOM_FILMS = 2
 const DAY_MS = 86_400_000
 
 type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0]
@@ -21,7 +28,9 @@ export type ForumRoomView = {
   description: string
   isPrivate: boolean
   isMature: boolean
-  /** Pictures a day made from the voted ideas. */
+  /** A film board: writers pitch and directors film. */
+  isFilms: boolean
+  /** Pictures a day made from the voted ideas; on a film board, films a day. */
   dailyPictures: number
   /** How many of them were started in the last day. */
   picturesToday: number
@@ -40,15 +49,43 @@ export async function forumRoomViews(
     },
     _count: { _all: true },
   })
+  const boards = rooms.filter((room) => room.isPrivate && room.isFilms)
+  const films = boards.length
+    ? await prisma.fifteenSecondsFilm.groupBy({
+        by: ['roomId'],
+        where: {
+          roomId: { in: boards.flatMap((room) => room.id ?? []) },
+          status: { not: 'CANCELLED' },
+          createdAt: { gte: new Date(Date.now() - DAY_MS) },
+        },
+        _count: { _all: true },
+      })
+    : []
   return rooms.map((room) => ({
     slug: room.slug,
     label: room.label,
     description: room.description,
     isPrivate: room.isPrivate,
     isMature: room.isMature,
+    isFilms: room.isFilms,
     dailyPictures: room.dailyPictures,
-    picturesToday: used.find((row) => row.room === room.slug)?._count._all ?? 0,
+    picturesToday:
+      (boards.includes(room)
+        ? films.find((row) => row.roomId === room.id)
+        : used.find((row) => row.room === room.slug)
+      )?._count._all ?? 0,
   }))
+}
+
+/** One forum as its own page shows it. */
+export async function forumRoomView(
+  room: ForumRoomInfo,
+): Promise<ForumRoomView & { making: RoomFilmInWorks | null }> {
+  const [view, making] = await Promise.all([
+    forumRoomViews([room]),
+    roomFilmInWorks(room),
+  ])
+  return { ...view[0]!, making }
 }
 
 function text(value: unknown, label: string, least: number, most: number) {
@@ -61,14 +98,14 @@ function text(value: unknown, label: string, least: number, most: number) {
   return clean
 }
 
-export function roomPictures(value: unknown): number {
+export function roomPictures(value: unknown, isFilms = false): number {
   const pictures = Number(value)
-  if (
-    !Number.isInteger(pictures) ||
-    pictures < 0 ||
-    pictures > ROOM_MAX_PICTURES
-  ) {
-    refuse(400, `Choose between 0 and ${ROOM_MAX_PICTURES} pictures a day.`)
+  const most = isFilms ? ROOM_MAX_FILMS : ROOM_MAX_PICTURES
+  if (!Number.isInteger(pictures) || pictures < 0 || pictures > most) {
+    refuse(
+      400,
+      `Choose between 0 and ${most} ${isFilms ? 'films' : 'pictures'} a day.`,
+    )
   }
   return pictures
 }
@@ -77,6 +114,7 @@ type RoomBody = {
   label?: unknown
   description?: unknown
   isMature?: unknown
+  isFilms?: unknown
   dailyPictures?: unknown
 }
 
@@ -94,6 +132,7 @@ export async function createForumRoom(
       'Turn mature content on in your Kind Robots settings before you make a mature forum.',
     )
   }
+  const isFilms = body?.isFilms === true
   const have = await prisma.forumRoom.count({
     where: { userId: auth.user.id, isActive: true },
   })
@@ -109,15 +148,18 @@ export async function createForumRoom(
       userId: auth.user.id,
       isPrivate: true,
       isMature,
-      ...(body?.dailyPictures === undefined
-        ? {}
-        : { dailyPictures: roomPictures(body.dailyPictures) }),
+      isFilms,
+      ...(body?.dailyPictures !== undefined
+        ? { dailyPictures: roomPictures(body.dailyPictures, isFilms) }
+        : isFilms
+          ? { dailyPictures: ROOM_FILMS }
+          : {}),
     },
   })
 }
 
-/** A private forum's owner changes it. Whether it is mature is fixed: what is
- * already in it was made under that rule. */
+/** A private forum's owner changes it. Whether it is mature, or a film board,
+ * is fixed: what is already in it was made under that rule. */
 export async function changeForumRoom(
   room: ForumRoomInfo,
   body: RoomBody | undefined,
@@ -135,7 +177,7 @@ export async function changeForumRoom(
       ...(body?.dailyPictures === undefined
         ? {}
         : {
-            dailyPictures: roomPictures(body.dailyPictures),
+            dailyPictures: roomPictures(body.dailyPictures, room.isFilms),
             nextPictureAt: null,
           }),
     },
@@ -161,6 +203,7 @@ export async function eraseForumRooms(
   await tx.forumBotRun.deleteMany({ where: { room: { in: slugs } } })
   await tx.forumRoomPost.deleteMany({ where: { roomId: { in: ids } } })
   await tx.forumRoomPicture.deleteMany({ where: { roomId: { in: ids } } })
+  await erasePrivateFilms(tx, { roomIds: ids })
   await tx.forumRoom.deleteMany({ where: { id: { in: ids } } })
 }
 
@@ -235,6 +278,9 @@ export async function eraseRoomPost(
     }
     await tx.forumRoomPicture.deleteMany({
       where: { roomId, id: { in: posts.flatMap((p) => p.pictureId ?? []) } },
+    })
+    await erasePrivateFilms(tx, {
+      filmIds: posts.flatMap((entry) => entry.filmId ?? []),
     })
     await tx.forumBotRun.updateMany({
       where: { room: room.slug, postId: { in: ids } },

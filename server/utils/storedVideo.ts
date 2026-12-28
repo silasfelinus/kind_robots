@@ -10,7 +10,7 @@ import {
   setResponseStatus,
   type H3Event,
 } from 'h3'
-import { readArtImageBytes } from './artImageBytes'
+import { readArtImageBytes, type ArtImageBytes } from './artImageBytes'
 
 export type StoredVideo = {
   id: number
@@ -32,11 +32,13 @@ const VIDEO_TYPES: Record<string, string> = {
 const recent = new Map<string, Buffer>()
 const RECENT_LIMIT = 3
 
-async function readCut(id: number, version: string): Promise<Buffer | null> {
-  const key = `${id}:${version}`
+async function readCut(
+  key: string,
+  read: () => Promise<ArtImageBytes | null>,
+): Promise<Buffer | null> {
   const hit = recent.get(key)
   if (hit) return hit
-  const stored = await readArtImageBytes(id)
+  const stored = await read()
   if (!stored) return null
   const bytes = Buffer.from(stored.base64, 'base64')
   recent.set(key, bytes)
@@ -68,7 +70,25 @@ export async function sendStoredVideo(event: H3Event, final: StoredVideo) {
     return sendRedirect(event, final.imagePath, 302)
   }
 
-  const bytes = await readCut(final.id, final.updatedAt?.toISOString() ?? '')
+  return sendVideoBytes(event, {
+    key: `${final.id}:${final.updatedAt?.toISOString() ?? ''}`,
+    fileType: final.fileType,
+    read: () => readArtImageBytes(final.id),
+  })
+}
+
+/** Answer one request for a video, whole or a range. The caller has decided
+ * that the viewer may see it and set the cache rules. */
+export async function sendVideoBytes(
+  event: H3Event,
+  video: {
+    /** Names these exact bytes among the ones kept. */
+    key: string
+    fileType: string | null
+    read: () => Promise<ArtImageBytes | null>
+  },
+) {
+  const bytes = await readCut(video.key, video.read)
   if (!bytes) {
     throw createError({
       statusCode: 404,
@@ -79,7 +99,7 @@ export async function sendStoredVideo(event: H3Event, final: StoredVideo) {
   setHeader(
     event,
     'Content-Type',
-    VIDEO_TYPES[String(final.fileType || '').toLowerCase()] || 'video/mp4',
+    VIDEO_TYPES[String(video.fileType || '').toLowerCase()] || 'video/mp4',
   )
   setHeader(event, 'Accept-Ranges', 'bytes')
   setHeader(event, 'X-Content-Type-Options', 'nosniff')

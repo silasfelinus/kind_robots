@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
     const { user } = await requireAdminApiUser(event)
     const id = readFilmId(event)
     const film = await prisma.fifteenSecondsFilm.findFirst({
-      where: { id, userId: user.id },
+      where: { id, userId: user.id, roomId: null },
       select: {
         id: true,
         status: true,

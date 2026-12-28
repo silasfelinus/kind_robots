@@ -33,7 +33,7 @@ import prisma from './prisma'
 import { conductorGithubToken } from './conductor-github'
 import { buildConductorData } from './conductorProjection'
 import { readConductorProjection } from './conductorProjectionDb'
-import { readCachedNewsResearchSources } from './newsfeed'
+import { collectNewsSources, readCachedNewsResearchSources } from './newsfeed'
 import { getQueueControl } from './queueControl'
 import { listRelayAgents } from './relayAgentRegistry'
 import { readArrQueue } from './serendipityArr'
@@ -629,6 +629,12 @@ function todoTool(category: 'AGENT' | 'HONEYDO'): Tool {
   }
 }
 
+// Some sources keep years of stories, so each one shows its date.
+const newsDay = new Intl.DateTimeFormat('en-US', {
+  dateStyle: 'medium',
+  timeZone: 'America/Los_Angeles',
+})
+
 async function newsSearch(arg: string | null): Promise<SerendipityToolOutcome> {
   const terms = parseNewsResearchQuery(arg)
   if (!terms)
@@ -636,6 +642,7 @@ async function newsSearch(arg: string | null): Promise<SerendipityToolOutcome> {
       state: 'forbidden',
       detail: 'I need a short topic to search the news for.',
     }
+  await collectNewsSources()
   const found = searchCachedNews(
     readCachedNewsResearchSources(),
     terms,
@@ -645,7 +652,7 @@ async function newsSearch(arg: string | null): Promise<SerendipityToolOutcome> {
     return {
       state: 'unavailable',
       detail:
-        'No news has been collected on this server in the last day, so there was nothing to search.',
+        'None of the news sites answered just now, so there was nothing to search.',
     }
   return ok({
     summary: found.items.length
@@ -653,7 +660,10 @@ async function newsSearch(arg: string | null): Promise<SerendipityToolOutcome> {
       : `None of the news collected here mentions “${arg}”.`,
     lines: found.items
       .slice(0, 5)
-      .map((item) => `${item.title} (${item.source})`),
+      .map(
+        (item) =>
+          `${item.title} (${item.source}${item.publishedAt ? `, ${newsDay.format(new Date(item.publishedAt))}` : ''})`,
+      ),
     links: found.items
       .slice(0, 5)
       .map((item) => ({ label: item.title.slice(0, 80), url: item.url })),

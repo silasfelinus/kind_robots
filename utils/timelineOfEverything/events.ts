@@ -4,6 +4,7 @@ import pilot from './fixtures/pilot-v1.json'
 import deepTime from './fixtures/deep-time-v1.json'
 import countries from './fixtures/countries-v1.json'
 import borders from './fixtures/borders-v1.json'
+import people from './fixtures/people-v1.json'
 import { validateAtlasDataset, type AtlasRecord } from './schema'
 
 export type AtlasLayerId =
@@ -27,7 +28,7 @@ export const ATLAS_LAYERS: AtlasLayer[] = [
   { id: 'movement', name: 'Journeys', icon: 'kind-icon:paper-ship' },
   { id: 'society', name: 'Societies', icon: 'kind-icon:castle' },
   { id: 'idea', name: 'Ideas', icon: 'kind-icon:magic-stick' },
-  { id: 'birth', name: 'Births', icon: 'kind-icon:egg' },
+  { id: 'birth', name: 'People', icon: 'kind-icon:egg' },
 ]
 
 export type LonLat = [number, number]
@@ -371,8 +372,8 @@ export const ATLAS_EVENTS = atlasEventsFromDataset(
   validateAtlasDataset({
     ...pilot,
     dataset: 'timeline-of-everything-private-atlas',
-    version: '2.2.0',
-    events: [pilot, deepTime, countries, borders].flatMap(
+    version: '2.3.0',
+    events: [pilot, deepTime, countries, borders, people].flatMap(
       (part): unknown[] => part.events,
     ),
   }),

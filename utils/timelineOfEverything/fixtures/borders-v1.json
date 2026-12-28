@@ -234,8 +234,7 @@
         "end": 1494.4301,
         "precision": "day",
         "display": "7 June 1494",
-        "confidence": "established",
-        "isoGregorian": "1494-06-07"
+        "confidence": "established"
       },
       "place": {
         "kind": "point",
@@ -278,8 +277,7 @@
         "end": 1529.3041,
         "precision": "day",
         "display": "22 April 1529",
-        "confidence": "established",
-        "isoGregorian": "1529-04-22"
+        "confidence": "established"
       },
       "place": {
         "kind": "point",
@@ -322,8 +320,7 @@
         "end": 1569.4959,
         "precision": "day",
         "display": "1 July 1569",
-        "confidence": "established",
-        "isoGregorian": "1569-07-01"
+        "confidence": "established"
       },
       "place": {
         "kind": "point",

@@ -170,8 +170,8 @@ test('every prototype event is sourced, dated in order and placed honestly', () 
 
 test('every atlas event is a record checked against Wikipedia', () => {
   assert.ok(ATLAS_EVENTS.every((event) => event.record))
-  assert.equal(ATLAS_EVENTS.length, 370)
-  assert.equal(new Set(ATLAS_EVENTS.map((event) => event.id)).size, 370)
+  assert.equal(ATLAS_EVENTS.length, 744)
+  assert.equal(new Set(ATLAS_EVENTS.map((event) => event.id)).size, 744)
   assert.equal(ATLAS_EVENTS[0]?.id, 'toe-big-bang')
   assert.ok(ATLAS_EVENTS.every((event) => event.reviewLabel))
   assert.ok(
@@ -221,6 +221,24 @@ test('every current country has a founding event, and live disputes take no side
     assert.equal(event?.certainty, 'contested', id)
     assert.ok(event?.dispute, id)
   }
+})
+
+test('people events sit on one layer, on the map, with a source and an honest date', () => {
+  const people = ATLAS_EVENTS.filter((event) => event.layer === 'birth')
+  assert.equal(people.length, 376)
+  for (const event of people) {
+    const { time, sources } = event.record!
+    assert.ok(event.at, event.id)
+    assert.ok(event.text.length <= 170, event.id)
+    assert.ok(sources[0]!.revision, event.id)
+    if (time.confidence === 'debated') assert.ok(event.dispute, event.id)
+  }
+})
+
+test('a Gregorian date before 1582 keeps the original it was converted from', () => {
+  for (const { id, record } of ATLAS_EVENTS)
+    if (record!.time.start < 1582 && record!.time.isoGregorian)
+      assert.ok(record!.time.original?.julian, id)
 })
 
 test('stepping forward visits every event once, shared dates included', () => {

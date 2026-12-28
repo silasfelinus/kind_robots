@@ -172,8 +172,7 @@
         "end": 301.6712,
         "precision": "day",
         "display": "3 September 301 CE",
-        "confidence": "debated",
-        "isoGregorian": "0301-09-03"
+        "confidence": "debated"
       },
       "place": {
         "kind": "point",
@@ -318,8 +317,7 @@
         "end": 843.6055,
         "precision": "day",
         "display": "10 August 843 CE",
-        "confidence": "debated",
-        "isoGregorian": "0843-08-10"
+        "confidence": "debated"
       },
       "place": {
         "kind": "point",
@@ -450,8 +448,7 @@
         "end": 966.2822,
         "precision": "day",
         "display": "14 April 966 CE",
-        "confidence": "established",
-        "isoGregorian": "0966-04-14"
+        "confidence": "established"
       },
       "place": {
         "kind": "region",
@@ -495,8 +492,7 @@
         "end": 996.8333,
         "precision": "day",
         "display": "1 November 996 CE",
-        "confidence": "debated",
-        "isoGregorian": "0996-11-01"
+        "confidence": "debated"
       },
       "place": {
         "kind": "region",
@@ -541,8 +537,7 @@
         "end": 1000.9808,
         "precision": "day",
         "display": "25 December 1000",
-        "confidence": "established",
-        "isoGregorian": "1000-12-25"
+        "confidence": "established"
       },
       "place": {
         "kind": "point",
@@ -586,8 +581,7 @@
         "end": 1143.7589,
         "precision": "day",
         "display": "5 October 1143",
-        "confidence": "established",
-        "isoGregorian": "1143-10-05"
+        "confidence": "established"
       },
       "place": {
         "kind": "point",
@@ -740,8 +734,7 @@
         "end": 1253.5096,
         "precision": "day",
         "display": "6 July 1253",
-        "confidence": "established",
-        "isoGregorian": "1253-07-06"
+        "confidence": "established"
       },
       "place": {
         "kind": "point",
@@ -830,8 +823,7 @@
         "end": 1278.6849,
         "precision": "day",
         "display": "8 September 1278",
-        "confidence": "established",
-        "isoGregorian": "1278-09-08"
+        "confidence": "established"
       },
       "place": {
         "kind": "point",
@@ -875,8 +867,7 @@
         "end": 1291.5808,
         "precision": "day",
         "display": "1 August 1291",
-        "confidence": "debated",
-        "isoGregorian": "1291-08-01"
+        "confidence": "debated"
       },
       "place": {
         "kind": "point",
@@ -928,8 +919,7 @@
         "end": 1297.0192,
         "precision": "day",
         "display": "8 January 1297",
-        "confidence": "established",
-        "isoGregorian": "1297-01-08"
+        "confidence": "established"
       },
       "place": {
         "kind": "point",
@@ -972,8 +962,7 @@
         "end": 1479.0521,
         "precision": "day",
         "display": "20 January 1479",
-        "confidence": "established",
-        "isoGregorian": "1479-01-20"
+        "confidence": "established"
       },
       "place": {
         "kind": "point",
@@ -1025,8 +1014,7 @@
         "end": 1523.4274,
         "precision": "day",
         "display": "6 June 1523",
-        "confidence": "established",
-        "isoGregorian": "1523-06-06"
+        "confidence": "established"
       },
       "place": {
         "kind": "point",
@@ -1078,8 +1066,7 @@
         "end": 1547.0411,
         "precision": "day",
         "display": "16 January 1547",
-        "confidence": "established",
-        "isoGregorian": "1547-01-16"
+        "confidence": "established"
       },
       "place": {
         "kind": "point",
@@ -1131,8 +1118,7 @@
         "end": 1581.5644,
         "precision": "day",
         "display": "26 July 1581",
-        "confidence": "debated",
-        "isoGregorian": "1581-07-26"
+        "confidence": "debated"
       },
       "place": {
         "kind": "point",

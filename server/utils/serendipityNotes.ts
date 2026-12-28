@@ -13,6 +13,7 @@ import {
   NOTE_ANSWER_LIMIT,
   parseNoteRequest,
 } from '@/utils/serendipityNotebook'
+import { WORK_PREFIX } from '@/utils/serendipityWorkSteps'
 import { namedChatThreadKey } from '@/utils/chatThreadProject'
 import {
   VOICE_NOTE_ORIGIN,
@@ -92,6 +93,7 @@ export async function readNotebook(userId: number, before: number | null) {
       where: {
         userId,
         status: { not: 'ARCHIVED' },
+        requestId: { not: { startsWith: WORK_PREFIX } },
         ...(before ? { id: { lt: before } } : {}),
       },
       orderBy: { id: 'desc' },
@@ -111,7 +113,7 @@ export async function readNotebook(userId: number, before: number | null) {
 
 async function ownNote(userId: number, id: number) {
   const note = await prisma.serendipityNote.findFirst({
-    where: { id, userId },
+    where: { id, userId, requestId: { not: { startsWith: WORK_PREFIX } } },
     select: noteSelect,
   })
   if (!note) throw createError({ statusCode: 404, message: 'Note not found.' })
@@ -204,7 +206,11 @@ export async function createNote(
   const existing = await prisma.serendipityNote.findUnique({ where })
   if (!existing) {
     const open = await prisma.serendipityNote.count({
-      where: { userId, status: { in: ['PLANNING', 'ACTIVE', 'STUCK'] } },
+      where: {
+        userId,
+        requestId: { not: { startsWith: WORK_PREFIX } },
+        status: { in: ['PLANNING', 'ACTIVE', 'STUCK'] },
+      },
     })
     if (open >= OPEN_NOTES)
       throw createError({
@@ -236,12 +242,17 @@ export async function changeNote(
 ) {
   if (action === 'archive')
     await prisma.serendipityNote.updateMany({
-      where: { id, userId },
+      where: { id, userId, requestId: { not: { startsWith: WORK_PREFIX } } },
       data: { status: 'ARCHIVED' },
     })
   else
     await prisma.serendipityNote.updateMany({
-      where: { id, userId, status: 'STUCK' },
+      where: {
+        id,
+        userId,
+        status: 'STUCK',
+        requestId: { not: { startsWith: WORK_PREFIX } },
+      },
       data: { status: 'PLANNING', planError: null },
     })
   return ownNote(userId, id)
@@ -262,7 +273,10 @@ export async function changeNoteAction(
   command: NoteActionCommand,
 ) {
   const action = await prisma.serendipityNoteAction.findFirst({
-    where: { id, Note: { userId } },
+    where: {
+      id,
+      Note: { userId, requestId: { not: { startsWith: WORK_PREFIX } } },
+    },
   })
   if (!action)
     throw createError({ statusCode: 404, message: 'Action not found.' })

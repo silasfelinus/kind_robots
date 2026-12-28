@@ -111,28 +111,26 @@ assert.equal(
   keepers.length,
   batch === 'spillway-bastion'
     ? 3
-    : batch === 'power-ups'
-      ? 1
-      : batch === 'spillway-ewer'
-        ? 2
-        : batch === 'valveheart'
-          ? 6
-          : batch === 'headwater'
-            ? 5
-            : courseKeepers
-              ? 4
-              : batch === 'lamplight'
-                ? 3
-                : [
-                      'laundry',
-                      'clock-spire',
-                      'bazaar',
-                      'pump-archives',
-                      'reservoir',
-                      'siphon',
-                    ].includes(batch)
-                  ? 4
-                  : 5,
+    : batch === 'power-ups' || batch === 'spillway-ewer'
+      ? 2
+      : batch === 'valveheart'
+        ? 6
+        : batch === 'headwater'
+          ? 5
+          : courseKeepers
+            ? 4
+            : batch === 'lamplight'
+              ? 3
+              : [
+                    'laundry',
+                    'clock-spire',
+                    'bazaar',
+                    'pump-archives',
+                    'reservoir',
+                    'siphon',
+                  ].includes(batch)
+                ? 4
+                : 5,
 )
 const mode =
   process.env.PLUMBER_ART_MODE ??

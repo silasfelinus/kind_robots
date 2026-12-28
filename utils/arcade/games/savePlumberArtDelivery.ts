@@ -1492,14 +1492,19 @@ export const VALVEHEART_DELIVERY_CANDIDATES = {
   },
 } as const satisfies Record<string, PlumberKeeper>
 
-// The Ballast Boots pickup, reviewed in Conductor (POWER-UP-PICTURES.yaml). The
-// cabinet already draws props/<power>.webp and falls back to a word without it;
-// the Bellows join this batch once their render is reviewed.
+// The Ballast Boots and Bellows pickups, reviewed in Conductor
+// (POWER-UP-PICTURES.yaml). The cabinet already draws props/<power>.webp and
+// falls back to a word without it.
 export const POWER_UP_DELIVERY_CANDIDATES = {
   powerBallast: {
     path: `${ROOT}/props/ballast.webp`,
     job: 85325,
     image: 291495,
+  },
+  powerBellows: {
+    path: `${ROOT}/props/bellows.webp`,
+    job: 85326,
+    image: 291515,
   },
 } as const satisfies Record<string, PlumberKeeper>
 

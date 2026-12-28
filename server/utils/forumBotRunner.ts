@@ -59,11 +59,14 @@ import {
   forumRoomTakes,
   nextForumBotTurn,
   nextForumPoolPicture,
+  forumDrawnLately,
+  forumTalkToDraw,
   pickForumArtIdea,
+  type RoomPost,
   pickForumBotTurn,
   type ForumBotAction,
 } from '~/utils/forumBots'
-import { forumBotAim } from '~/utils/forumBotJobs'
+import { forumBotAim, forumBotOwnNote } from '~/utils/forumBotJobs'
 import {
   forumBotLength,
   forumBotOwnTopic,
@@ -420,14 +423,26 @@ async function planTurn(input: {
             : {}),
         })
       : undefined
+  const pitch = room.isFilms
+  const ownNote = forumBotOwnNote(action, schedule.brief)
+  const drawing = form === 'PICTURE' || form === 'IDEAS'
+  // An artist whose note asks for the talk itself gets all of it.
+  const talk = drawing && ownNote !== null ? forumTalkToDraw(posts) : posts
+  const ownTopic =
+    form !== 'REPLY' &&
+    !pitch &&
+    ownNote !== null &&
+    (forumBotOwnTopic(form, bot.id, now.getTime()) ||
+      (drawing && !talk.some((post) => post.botId !== bot.id)))
   const system = forumBotSystemPrompt({
     length,
     voice: bot,
     room,
-    brief: schedule.brief,
+    brief: ownTopic ? ownNote : schedule.brief,
     before: past
       .filter((run) => DONE.includes(run.outcome))
-      .flatMap((run) => run.title || run.body?.slice(0, 120) || []),
+      .flatMap((run) => run.title || run.body?.slice(0, 120) || [])
+      .filter((title) => !ownTopic || !forumDrawnLately(posts).isWorn(title)),
     form,
     count: schedule.count,
   })
@@ -453,18 +468,22 @@ async function planTurn(input: {
     }
   }
   const ideas =
-    action === 'IDEAS' ? await openIdeas(room.slug, bot.id, now) : []
-  const pitch = room.isFilms
+    action === 'IDEAS'
+      ? (await openIdeas(room.slug, bot.id, now))
+          .filter(isFreshIdea(posts))
+          .slice(0, OPEN_IDEAS_SHOWN)
+      : []
   const ask = {
     form,
     count: schedule.count,
     ideas,
     pitch,
-    ownTopic:
-      form === 'THREAD' && !pitch && forumBotOwnTopic(bot.id, now.getTime()),
+    ownTopic,
   }
+  // Told to leave the talk alone, the home model still writes about it. So a
+  // turn with its own subject does not get to see it.
   const reading = packRoomReading({
-    posts,
+    posts: ownTopic ? [] : talk,
     botId: bot.id,
     budget: forumBotReadingRoom(
       form,
@@ -506,7 +525,14 @@ async function openIdeas(
     select: { ideaId: true },
   })
   const done = new Set(voted.map((vote) => vote.ideaId))
-  return ideas.filter((idea) => !done.has(idea.id)).slice(0, OPEN_IDEAS_SHOWN)
+  return ideas.filter((idea) => !done.has(idea.id))
+}
+
+/** Leaves out the ideas that show what was just drawn. */
+function isFreshIdea(posts: readonly RoomPost[]) {
+  const { isWorn } = forumDrawnLately(posts)
+  return (idea: { title: string; prompt: string }) =>
+    !isWorn(`${idea.title} ${idea.prompt}`)
 }
 
 /** Why no film can start now, or the ideas to choose from. */
@@ -1356,7 +1382,9 @@ async function drawBestIdea(
   const count = new Map(votes.map((row) => [row.ideaId, row._count._all]))
   const made = new Map<number, number>()
   for (const { botId } of today) made.set(botId, (made.get(botId) ?? 0) + 1)
-  let left = ideas.map((idea) => ({ ...idea, votes: count.get(idea.id) ?? 0 }))
+  let left = ideas
+    .filter(isFreshIdea(await roomPosts(room, now)))
+    .map((idea) => ({ ...idea, votes: count.get(idea.id) ?? 0 }))
   for (let tries = 0; tries < 3; tries += 1) {
     const idea = pickForumArtIdea(left, made, now)
     if (!idea) return false

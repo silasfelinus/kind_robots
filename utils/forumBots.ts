@@ -639,6 +639,67 @@ export function pickForumArtIdea<T extends RankedIdea>(
   )
 }
 
+const PICTURES_BACK = 8
+const SMALL_WORDS = new Set(
+  'the and for with that this its his her our your their from into out over not but are was has had who what when where how why one two all new last first of on in at to'.split(
+    ' ',
+  ),
+)
+
+function subjectWords(text: string): Set<string> {
+  return new Set(
+    (text.toLowerCase().match(/\p{L}{3,}/gu) ?? [])
+      .map((word) => (word.length > 3 ? word.replace(/s$/, '') : word))
+      .filter((word) => !SMALL_WORDS.has(word)),
+  )
+}
+
+const squeezed = (text: string) =>
+  text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+
+/** What the latest pictures of a forum show: the threads they were made from,
+ * and the words that more than one of their titles share. */
+export function forumDrawnLately(posts: readonly RoomPost[]): {
+  threads: ReadonlySet<string>
+  isWorn: (text: string) => boolean
+} {
+  const threads = new Set<string>()
+  const seen = new Map<string, number>()
+  const pictures = posts
+    .filter((post) => post.picture !== null && post.id === post.threadId)
+    .toSorted((a, b) => b.id - a.id)
+    .slice(0, PICTURES_BACK)
+  for (const { title, content } of pictures) {
+    const source = /Inspired by “([^”]+)”/.exec(content)?.[1] ?? ''
+    if (squeezed(source)) threads.add(squeezed(source))
+    for (const word of subjectWords(`${title} ${source}`)) {
+      seen.set(word, (seen.get(word) ?? 0) + 1)
+    }
+  }
+  return {
+    threads,
+    isWorn: (text) =>
+      [...subjectWords(text)].filter((word) => (seen.get(word) ?? 0) > 1)
+        .length > 1,
+  }
+}
+
+/** The talk an artist can still make something of: without the threads and
+ * subjects that were just drawn, and without pictures nobody answered. */
+export function forumTalkToDraw(posts: readonly RoomPost[]): RoomPost[] {
+  const drawn = forumDrawnLately(posts)
+  return roomThreads(posts)
+    .filter((thread) => {
+      const root = thread[0]!
+      if (root.picture !== null && thread.length === 1) return false
+      return (
+        !drawn.threads.has(squeezed(root.title)) &&
+        !drawn.isWorn(`${root.title} ${root.content}`)
+      )
+    })
+    .flat()
+}
+
 /** When the pool makes its next picture: spread evenly over the day. */
 export function nextForumPoolPicture(dailyPictures: number, now: Date): Date {
   return new Date(now.getTime() + DAY_MS / Math.max(1, dailyPictures))

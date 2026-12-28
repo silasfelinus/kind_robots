@@ -46,6 +46,32 @@ events each.
 Pins that would sit on top of each other are thinned on the map, and the chosen
 one always stays. The time ruler and search still reach every event.
 
+## People (2026-12-28)
+
+`fixtures/people-v1.json` holds 374 people, from Narmer (about 3100 BCE) to
+Lionel Messi (1987). With Marie Curie and Ibn Khaldun, already in the pilot, the
+People layer has 376.
+
+- The set comes from Wikipedia's level 4 list of vital people, 1,908 articles on
+  this date, chosen to spread across regions and eras rather than taken in list
+  order. Freddie Mercury and Marsha P. Johnson are the only two from outside it.
+- 134 records are in Asia, 110 in Europe, 67 in North America and the Caribbean,
+  42 in Africa, 15 in South America and 6 in Oceania. South America and Oceania
+  are thin and come first in the next batch.
+- Most records are births. Where no useful birth date survives, the record is
+  what the person is known for, such as Boudica's revolt.
+- Dates, places and captions follow the person's own article. Claims that go
+  beyond its introduction were looked up in the article text, and the ones not
+  found there were rewritten.
+- 48 records carry a dispute line: rival birth dates or birthplaces, and people
+  whose life or authorship is debated.
+- A day before 1582 is written as the article gives it. `isoGregorian` is left
+  out unless the date was converted and `time.original` keeps the source date.
+  Records for countries and borders were brought into line with this.
+- A pin that is not on the birthplace says so in `place.meaning`, or the place is
+  a `region`.
+- No pictures have been chosen for these records.
+
 Conductor timeline-of-everything/t-003. Source: conductor research/trial-events.json
 and FEASIBILITY.md (33 source-checked records). This is a private atlas and is not
 published. The admin atlas now uses the 33-record validated dataset, retaining the five distinct

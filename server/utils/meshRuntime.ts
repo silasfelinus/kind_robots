@@ -66,10 +66,10 @@ export function meshRuntimeEntry(
     row.version !== MESH_RUNTIME_VERSION ||
     row.sourceSha256 !== sourceSha256 ||
     !meshDigest(row.sha256) ||
-    row.sha256 === sourceSha256 ||
     !count(row.bytes, MAX_RUNTIME_BYTES) ||
     !count(row.triangles, MESH_RUNTIME_TRIANGLE_BUDGET) ||
     !count(row.sourceTriangles, 2_000_000) ||
+    (row.sha256 === sourceSha256) !== (row.triangles === row.sourceTriangles) ||
     !meshDigest(row.receiptSha256) ||
     typeof row.approvedBy !== 'number' ||
     typeof row.approvedAt !== 'string'
@@ -121,16 +121,25 @@ function parseCandidateReceipt(value: unknown, sourceSha256: string) {
     row.sourceSha256 !== sourceSha256 ||
     row.triangleBudget !== MESH_RUNTIME_TRIANGLE_BUDGET ||
     metrics.schemaVersion !== 1 ||
-    metrics.optimization !== 'blender-decimate-collapse' ||
+    !['blender-decimate-collapse', 'none'].includes(
+      metrics.optimization as string,
+    ) ||
     !count(metrics.triangles, MESH_RUNTIME_TRIANGLE_BUDGET) ||
     !count(metrics.sourceTriangles, 2_000_000) ||
-    (metrics.triangles as number) >= (metrics.sourceTriangles as number) ||
+    (metrics.triangles as number) > (metrics.sourceTriangles as number) ||
     typeof metrics.blenderVersion !== 'string' ||
     !/^[0-9.]{1,30}$/.test(metrics.blenderVersion) ||
     artifact.filename !== 'model.glb' ||
     !count(artifact.bytes, MAX_RUNTIME_BYTES) ||
-    !meshDigest(artifact.sha256) ||
-    artifact.sha256 === sourceSha256
+    !meshDigest(artifact.sha256)
+  )
+    return null
+  // A coloured mesh is generated inside the budget, so its headset copy is the
+  // delivered file itself. Any other copy must be a smaller, different file.
+  const untouched = metrics.optimization === 'none'
+  if (
+    (artifact.sha256 === sourceSha256) !== untouched ||
+    (metrics.triangles === metrics.sourceTriangles) !== untouched
   )
     return null
   return {

@@ -10,7 +10,7 @@
             v-if="
               userStore.isLoggedIn && (userStore.isFamily || userStore.isAdmin)
             "
-            :key="userStore.userId"
+            :key="userStore.userId ?? undefined"
           />
           <span
             class="hybridizer-bar-chip chip-starters"

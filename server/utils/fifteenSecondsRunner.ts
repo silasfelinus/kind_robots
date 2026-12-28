@@ -16,6 +16,7 @@
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
 import { enqueueArtForUser } from './artEnqueueForUser'
+import { checkArtPromptContract } from './artPromptContract'
 import { readArtImageBytes, type ArtImageBytes } from './artImageBytes'
 import { joinFilm, type FilmShotBytes, type JoinedFilm } from './filmJoin'
 import { readDbMaxPacketBytes } from './musicVideo'
@@ -74,6 +75,8 @@ import {
   type FilmDoc,
   type FilmIdea,
   type FilmLook,
+  type FilmScript,
+  type FilmScriptVerdict,
   type FilmSettings,
   type FilmShot,
 } from '~/utils/fifteenSeconds'
@@ -302,6 +305,17 @@ function scriptAnswer(result: string | null): string {
   }
 }
 
+function stillPromptProblem(doc: FilmDoc, script: FilmScript): string | null {
+  for (const shot of script.shots) {
+    const [problem] = checkArtPromptContract({
+      prompt: filmStillPrompt(doc, shot),
+      engine: doc.look.checkpoint ? 'comfy' : 'krea2',
+    })
+    if (problem) return `A picture can't be painted. ${problem.detail}`
+  }
+  return null
+}
+
 async function stepWriting(film: FilmRow, doc: FilmDoc): Promise<void> {
   const job = film.textJobId
     ? await prisma.textJob.findUnique({
@@ -319,7 +333,8 @@ async function stepWriting(film: FilmRow, doc: FilmDoc): Promise<void> {
     }
     return
   }
-  const verdict =
+  const lastTry = doc.scriptTries >= FILM_MAX_TRIES + 1
+  let verdict: FilmScriptVerdict =
     job?.status === 'DONE'
       ? readFilmScript(
           scriptAnswer(job.result),
@@ -327,14 +342,14 @@ async function stepWriting(film: FilmRow, doc: FilmDoc): Promise<void> {
           doc.board,
           film.directorName,
         )
-      : ({
-          ok: false,
-          reason: job?.error || 'The director did not answer.',
-        } as const)
+      : { ok: false, reason: job?.error || 'The director did not answer.' }
+  // The art queue refuses a picture with wording it knows paints badly, so
+  // the director hears about it now, while there is time to write it again.
+  const unpaintable =
+    verdict.ok && !lastTry ? stillPromptProblem(doc, verdict.script) : null
+  if (unpaintable) verdict = { ok: false, reason: unpaintable }
   if (!verdict.ok) {
-    if (doc.scriptTries >= FILM_MAX_TRIES + 1) {
-      throw new Error(`No usable script. ${verdict.reason}`)
-    }
+    if (lastTry) throw new Error(`No usable script. ${verdict.reason}`)
     const next = { ...doc, scriptTries: doc.scriptTries + 1 }
     const textJobId = await enqueueScript(
       film,
@@ -452,6 +467,19 @@ function renderOutcome(
   return tries < FILM_MAX_TRIES ? { kind: 'ask' } : { kind: 'lost' }
 }
 
+/** Why the newest of these renders failed, for the owner's log. */
+async function lastRenderError(ids: Array<number | null>): Promise<string> {
+  const job = await prisma.artJob.findFirst({
+    where: {
+      id: { in: ids.filter((id) => id !== null) },
+      error: { not: null },
+    },
+    orderBy: { id: 'desc' },
+    select: { error: true },
+  })
+  return job?.error ?? ''
+}
+
 async function askStill(
   film: FilmRow,
   doc: FilmDoc,
@@ -509,7 +537,9 @@ async function stepStills(film: FilmRow, doc: FilmDoc): Promise<void> {
     return
   }
   if (shots.filter((shot) => !shot.dropped).length < 2) {
-    throw new Error('Too few pictures could be made for a film.')
+    throw new Error(
+      `Too few pictures could be made for a film. ${await lastRenderError(shots.map((shot) => shot.stillJobId))}`,
+    )
   }
   await saveStep(film, next, { status: 'CLIPS' })
 }
@@ -609,7 +639,9 @@ async function stepClips(film: FilmRow, doc: FilmDoc): Promise<void> {
     return
   }
   if (!shots.some((shot) => shot.clipArtImageId)) {
-    throw new Error('None of the clips could be made.')
+    throw new Error(
+      `None of the clips could be made. ${await lastRenderError(doc.shots.map((shot) => shot.clipJobId))}`,
+    )
   }
   if (next.cutTries >= FILM_MAX_CUTS) {
     throw new Error('The film could not be joined.')

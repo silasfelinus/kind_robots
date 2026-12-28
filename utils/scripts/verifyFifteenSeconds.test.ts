@@ -53,6 +53,19 @@ const wrapped = read(`<think>hmm {no}</think>\n\`\`\`json\n${script()}\n\`\`\``)
 assert.ok(wrapped.ok)
 assert.equal(wrapped.ok && wrapped.script.shots.length, 4)
 
+// Each picture is painted on its own, so all of them carry the star's looks.
+const starred = read(
+  script({ star: 'A copper robot, round as a kettle.', place: 'A rooftop.' }),
+)
+assert.ok(
+  starred.ok &&
+    starred.script.shots.every((shot) =>
+      shot.picture.endsWith(
+        `${picture}. A copper robot, round as a kettle. A rooftop`,
+      ),
+    ),
+)
+
 // Anything short of a whole film, or outside ETHICS.md, is written again.
 assert.equal(read('here is your film!').ok, false)
 assert.equal(read(script({ shots: [{ picture }] })).ok, false)

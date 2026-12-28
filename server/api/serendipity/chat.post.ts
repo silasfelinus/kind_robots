@@ -9,6 +9,7 @@ import { errorHandler } from '@/server/utils/error'
 import { requireVoiceSettingUser } from '@/server/utils/characterVoiceSettings'
 import { viewerShowsMature } from '@/server/utils/contentAccess'
 import { serendipityChatModels } from '@/server/utils/serendipityChatModels'
+import { answerQuickToolQuestion } from '@/server/utils/serendipityChatTools'
 import { publicChatTurn } from '@/server/utils/serendipityChatTurn'
 import { SERENDIPITY_CHAT_WAIT_MS } from '@/utils/serendipityChatReceipt'
 import {
@@ -69,6 +70,12 @@ export default defineEventHandler(async (event) => {
     )
     const serialized = JSON.stringify(parsed.request)
     const userId = auth.user.id
+    const known = await prisma.textJob.count({
+      where: { userId, idempotencyKey: key },
+    })
+    const looked = known
+      ? null
+      : await answerQuickToolQuestion(auth, input.message)
     const { job, created } = await prisma.$transaction(
       async (tx) => {
         const previous = await tx.textJob.findFirst({
@@ -112,6 +119,14 @@ export default defineEventHandler(async (event) => {
             maxAttempts: parsed.maxAttempts,
             idempotencyKey: key,
             request: serialized,
+            // Answered from the tools, so no model has anything left to do.
+            ...(looked
+              ? {
+                  status: 'DONE',
+                  result: JSON.stringify({ text: looked }),
+                  finishedAt: now,
+                }
+              : {}),
           },
         })
         return { job, created: true }

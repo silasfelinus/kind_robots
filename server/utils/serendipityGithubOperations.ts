@@ -48,7 +48,10 @@ async function githubGet(
     })
     if (!response.ok && !acceptedStatuses.includes(response.status)) {
       noteGithubRateLimit(response)
-      throw new Error('GitHub operations temporarily unavailable.')
+      throw Object.assign(
+        new Error('GitHub operations temporarily unavailable.'),
+        { githubStatus: response.status },
+      )
     }
 
     const page: GithubPage = {

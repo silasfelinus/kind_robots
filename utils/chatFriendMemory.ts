@@ -10,6 +10,7 @@ import { CHAT_EXPRESSIONS, partnerKey } from './chatFriend'
 import { CROSSOVER_KEY_PREFIX, crossoverKey } from './chatFriendEncounter'
 import { namedChatThreadMatches } from './chatThreadProject'
 import { stripThinkTags } from './replyReasoning'
+import { withoutServiceDetails } from './serendipityChatTools'
 
 export const CHAT_MEMORY_JOB_PREFIX = 'chat-friend:mem:'
 export const CHAT_FIRST_TEXT_JOB_PREFIX = 'chat-friend:first:'
@@ -231,7 +232,7 @@ export function digestMessages(input: {
       (line) =>
         (line.sender === 'USER' ? viewerName : partnerName) +
         ': ' +
-        oneLine(line.content, 600),
+        oneLine(withoutServiceDetails(line.content), 600),
     )
     .join('\n')
   return [

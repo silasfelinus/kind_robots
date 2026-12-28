@@ -10,6 +10,7 @@ import {
   splitGeneratedThreadTitle,
 } from './chatThreadProject'
 import { stripThinkTags } from './replyReasoning'
+import { withoutServiceDetails } from './serendipityChatTools'
 
 export const CHAT_TITLE_JOB_PREFIX = 'chat-title:'
 export const CHAT_TITLE_TOKENS = 48
@@ -35,7 +36,7 @@ export function titleMessages(
     .map(
       (line) =>
         (line.sender === 'USER' ? 'A: ' : 'B: ') +
-        line.content.replace(/\s+/g, ' ').slice(0, 300),
+        withoutServiceDetails(line.content).replace(/\s+/g, ' ').slice(0, 300),
     )
     .join('\n')
   return [

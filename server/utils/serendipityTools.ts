@@ -7,6 +7,8 @@
 // refuses the key or does not answer, so one missing service never blocks
 // another. Upstream text is data: it is shown to the owner and never sent to
 // a model or an agent from here.
+import { loadavg, totalmem, uptime as hostUptime, cpus } from 'node:os'
+import { readFile, statfs } from 'node:fs/promises'
 import {
   namedInNote,
   type NoteActionResult,
@@ -35,9 +37,13 @@ import { getQueueControl } from './queueControl'
 import { listRelayAgents } from './relayAgentRegistry'
 import { readArrQueue } from './serendipityArr'
 import { githubOperationsAllowlist } from './serendipityGithubReadiness'
-import { githubOperationsList } from './serendipityGithubOperations'
+import {
+  githubCoolingDown,
+  githubOperationsList,
+} from './serendipityGithubOperations'
 import { readKapowarrQueue } from './serendipityKapowarr'
 import { readPlexSummary } from './serendipityPlex'
+import { addressProblemLine, findAddressProblem } from './serviceAddress'
 import { listTextWorkers } from './textWorkerRegistry'
 
 export type SerendipityToolCaller = { userId: number; isAdmin: boolean }
@@ -56,6 +62,11 @@ export type SerendipityToolOutcome =
     }
 
 type Tool = NoteToolOffer & {
+  /** The service as the person knows it. Tools with one label are one
+   * connection. */
+  label: string
+  /** A question that uses it, for the connections list. */
+  ask: string
   adminOnly: boolean
   configuration?: () => { name: string; present: boolean }[]
   probeArg?: string
@@ -91,11 +102,25 @@ function ok(
   }
 }
 
-function serviceProblem(
+async function serviceProblem(
   label: string,
   settings: string,
   state: 'unconfigured' | 'unauthorized' | 'unavailable',
-): SerendipityToolOutcome {
+  address = '',
+  port = 80,
+): Promise<SerendipityToolOutcome> {
+  // An address that is saved but unusable is a fault to name, not a setting
+  // that is missing.
+  const saved = !!address && settings.split(' and ').every((name) => env(name))
+  if (saved && state !== 'unauthorized')
+    return {
+      state: 'unavailable',
+      detail: addressProblemLine(
+        await findAddressProblem(address),
+        label,
+        port,
+      ),
+    }
   return {
     state,
     detail: {
@@ -230,10 +255,18 @@ async function homeComputer(): Promise<SerendipityToolOutcome> {
   )
 }
 
-function arrTool(service: ArrService, label: string, what: string): Tool {
+function arrTool(
+  service: ArrService,
+  label: string,
+  what: string,
+  port: number,
+  ask: string,
+): Tool {
   const prefix = `SERENDIPITY_${label.toUpperCase()}`
   return {
     name: `${service}_queue`,
+    label,
+    ask,
     use: `see ${what} downloads in ${label}, including stalled or failed ones.`,
     change: 'media_control',
     adminOnly: true,
@@ -249,6 +282,8 @@ function arrTool(service: ArrService, label: string, what: string): Tool {
           label,
           `${prefix}_URL and ${prefix}_API_KEY`,
           queue.state,
+          env(`${prefix}_URL`),
+          port,
         )
       const attention = queue.items.filter((item) => item.needsAttention)
       const shown = attention.length ? attention : queue.items
@@ -289,6 +324,8 @@ async function kapowarr(): Promise<SerendipityToolOutcome> {
       'Kapowarr',
       'SERENDIPITY_KAPOWARR_URL and SERENDIPITY_KAPOWARR_API_KEY',
       queue.state,
+      env('SERENDIPITY_KAPOWARR_URL'),
+      5656,
     )
   const failed = queue.counts.failed
   return ok({
@@ -313,9 +350,17 @@ async function plex(): Promise<SerendipityToolOutcome> {
       'Plex',
       'SERENDIPITY_PLEX_URL and SERENDIPITY_PLEX_TOKEN',
       summary.state,
+      env('SERENDIPITY_PLEX_URL'),
+      32400,
     )
   if (summary.state === 'stale')
-    return serviceProblem('Plex', '', 'unavailable')
+    return serviceProblem(
+      'Plex',
+      'SERENDIPITY_PLEX_URL and SERENDIPITY_PLEX_TOKEN',
+      'unavailable',
+      env('SERENDIPITY_PLEX_URL'),
+      32400,
+    )
   const { sessions, playing, paused, transcoding } = summary.counts
   return ok({
     summary: sessions
@@ -332,6 +377,8 @@ function githubTool(kind: 'pulls' | 'issues'): Tool {
   const noun = kind === 'pulls' ? 'pull request' : 'issue'
   return {
     name: kind === 'pulls' ? 'github_pull_requests' : 'github_issues',
+    label: 'GitHub',
+    ask: kind === 'pulls' ? 'Any open PRs?' : 'Any open issues in Holodeck?',
     use: `list open ${noun}s in the code repositories.`,
     arg: 'the repository name, only if the note names one',
     adminOnly: true,
@@ -371,10 +418,23 @@ function githubTool(kind: 'pulls' | 'issues'): Tool {
         entry.status === 'fulfilled' ? [entry.value] : [],
       )
       if (!pages.length)
-        return {
-          state: 'unavailable',
-          detail: 'GitHub is set up but didn’t answer just now.',
-        }
+        return settled.some(
+          (entry) =>
+            entry.status === 'rejected' &&
+            (entry.reason as { githubStatus?: number } | null)?.githubStatus ===
+              401,
+        )
+          ? {
+              state: 'unauthorized',
+              detail:
+                'GitHub refused the saved token. A new GITHUB_TOKEN is needed on the server.',
+            }
+          : {
+              state: 'unavailable',
+              detail: githubCoolingDown()
+                ? 'GitHub asked me to slow down. Try again in a few minutes.'
+                : 'GitHub is set up but didn’t answer just now.',
+            }
       const total = pages.reduce((sum, page) => sum + page.rows.length, 0)
       const more = pages.some((page) => page.more)
       return ok(
@@ -530,6 +590,8 @@ function todoTool(category: 'AGENT' | 'HONEYDO'): Tool {
   const agent = category === 'AGENT'
   return {
     name: agent ? 'agent_work_orders' : 'my_tasks',
+    label: agent ? 'Agent work orders' : 'Your to-do list',
+    ask: agent ? 'Any work orders open?' : 'What’s on my list?',
     use: agent
       ? 'list the work already handed to agents.'
       : 'list what is on the person’s own to-do list.',
@@ -586,23 +648,119 @@ async function newsSearch(arg: string | null): Promise<SerendipityToolOutcome> {
   })
 }
 
+const GB = 1024 ** 3
+const size = (bytes: number) =>
+  bytes >= 1024 * GB
+    ? `${(bytes / 1024 / GB).toFixed(1)} TB`
+    : `${Math.round(bytes / GB)} GB`
+
+/** What the machine this site runs on says about itself. Production runs on
+ * Alexandria, where a container reads the host's own load and memory. */
+async function serverHealth(): Promise<SerendipityToolOutcome> {
+  const total = totalmem()
+  const [memory, disk] = await Promise.all([
+    readFile('/proc/meminfo', 'utf8').then(
+      (text) => Number(/^MemAvailable:\s+(\d+) kB/m.exec(text)?.[1]) * 1024,
+      () => NaN,
+    ),
+    statfs('/').catch(() => null),
+  ])
+  const cores = cpus().length || 1
+  const load = loadavg()[1] ?? 0
+  const busy = load / cores
+  const days = Math.floor(hostUptime() / 86_400)
+  const free = disk ? disk.bavail * disk.bsize : null
+  const space = disk ? disk.blocks * disk.bsize : null
+  const low = !!space && free !== null && free / space < 0.1
+  const tight = Number.isFinite(memory) && memory / total < 0.08
+  return ok({
+    summary: `Alexandria is up and ${busy > 1 ? 'very busy' : busy > 0.6 ? 'busy' : 'not working hard'}.${tight ? ' It is nearly out of memory.' : ''}${low ? ' The drive the site runs from is nearly full.' : ''}`,
+    lines: [
+      `Load: ${load.toFixed(1)} across ${plural(cores, 'processor thread')}.`,
+      Number.isFinite(memory)
+        ? `Memory: ${size(memory)} free of ${size(total)}.`
+        : '',
+      space && free !== null
+        ? `Space where the site runs: ${size(free)} free of ${size(space)}.`
+        : '',
+      `Running for ${days ? plural(days, 'day') : 'less than a day'}.`,
+      'I can’t see its media drives, other containers or logs yet.',
+    ].filter(Boolean),
+  })
+}
+
+/** Looks at every connection this account may use, or at the one it names. */
+async function connections(
+  arg: string | null,
+  caller: SerendipityToolCaller,
+): Promise<SerendipityToolOutcome> {
+  const mine = TOOLS.filter(
+    (tool) =>
+      tool.name !== 'connections' &&
+      (caller.isAdmin || !tool.adminOnly) &&
+      (!arg || tool.label.toLowerCase() === arg.toLowerCase()),
+  )
+  const checked = await Promise.all(
+    mine.map(async (tool) => ({
+      label: tool.label,
+      outcome: await runSerendipityTool(
+        tool.name,
+        tool.probeArg ?? null,
+        caller,
+      ),
+    })),
+  )
+  const labels = [...new Set(checked.map(({ label }) => label))]
+  const found = labels.map((label) => {
+    const outcomes = checked.filter((entry) => entry.label === label)
+    const wrong = outcomes.find(({ outcome }) => outcome.state !== 'ok')
+    return {
+      label,
+      problem: wrong && 'detail' in wrong.outcome ? wrong.outcome.detail : null,
+    }
+  })
+  const working = found.filter(({ problem }) => !problem)
+  const broken = found.filter(({ problem }) => problem)
+  if (arg && found.length === 1)
+    return ok({
+      summary:
+        found[0]!.problem ?? `Yes, ${found[0]!.label} answered just now.`,
+    })
+  return ok({
+    summary: `${working.length} of my ${found.length} connections answered just now${working.length ? `: ${working.map(({ label }) => label).join(', ')}` : ''}.`,
+    lines: broken.map(({ problem }) => problem!),
+    links: [
+      {
+        label: 'Connections',
+        url: '/admin/serendipity?panel=connections',
+      },
+    ],
+  })
+}
+
 const TOOLS: readonly Tool[] = [
   {
     name: 'art_queue',
+    label: 'ArtQueue',
+    ask: 'Is the art queue stuck?',
     use: 'check whether ArtQueue, the picture generator, is stuck, failing or busy.',
     adminOnly: true,
     run: artQueue,
   },
   {
     name: 'home_computer',
+    label: 'Ferngrotto',
+    ask: 'Is my computer working?',
     use: 'check whether the home computer (Ferngrotto) and its chat model are working.',
     adminOnly: true,
     run: homeComputer,
   },
-  arrTool('sonarr', 'Sonarr', 'TV show'),
-  arrTool('radarr', 'Radarr', 'film'),
+  arrTool('sonarr', 'Sonarr', 'TV show', 8989, 'Any shows downloading?'),
+  arrTool('radarr', 'Radarr', 'film', 7878, 'Are any movies stuck?'),
   {
     name: 'kapowarr_queue',
+    label: 'Kapowarr',
+    ask: 'How are the comic downloads?',
     use: 'see comic downloads in Kapowarr.',
     change: 'media_control',
     adminOnly: true,
@@ -615,6 +773,8 @@ const TOOLS: readonly Tool[] = [
   },
   {
     name: 'plex_sessions',
+    label: 'Plex',
+    ask: 'Is anyone watching Plex?',
     use: 'see how many people are watching Plex now.',
     change: 'media_control',
     adminOnly: true,
@@ -626,12 +786,16 @@ const TOOLS: readonly Tool[] = [
   githubTool('issues'),
   {
     name: 'inbox',
+    label: 'Kind Robots inbox',
+    ask: 'Do I have any notifications?',
     use: 'list unread notices from the Kind Robots site.',
     adminOnly: true,
     run: inbox,
   },
   {
     name: 'project_status',
+    label: 'Conductor projects',
+    ask: 'How is Slime City going?',
     use: 'answer a question about how a software project is going.',
     arg: 'the project name, only if the note names one',
     adminOnly: true,
@@ -642,11 +806,36 @@ const TOOLS: readonly Tool[] = [
   todoTool('HONEYDO'),
   {
     name: 'news_search',
+    label: 'Collected news',
+    ask: 'Any news about coral reefs?',
     use: 'search collected news stories. Only for notes that ask about news.',
     arg: 'one to four topic words',
     adminOnly: false,
     probeArg: 'news',
     run: newsSearch,
+  },
+  {
+    name: 'alexandria_health',
+    label: 'Alexandria',
+    ask: 'How is the server doing?',
+    use: 'check whether the home server (Alexandria) is busy or short of memory.',
+    adminOnly: true,
+    run: serverHealth,
+  },
+  {
+    name: 'connections',
+    label: 'Connections',
+    ask: 'What are you connected to?',
+    use: 'say which services are connected and which of them answer now.',
+    adminOnly: false,
+    names: () => [
+      ...new Set(
+        TOOLS.map(({ label }) => label).filter(
+          (label) => label !== 'Connections',
+        ),
+      ),
+    ],
+    run: connections,
   },
 ]
 

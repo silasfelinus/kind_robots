@@ -19,7 +19,10 @@ import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
 import { replyTokenBudget } from '@/utils/serendipityChatPreset'
 import { companionOfSlug } from '@/utils/voiceNote'
 import { chatFriendEnabled, chatFriendModel } from './chatFriendService'
-import { answerCompanionToolQuestion } from './serendipityChatTools'
+import {
+  answerCompanionToolQuestion,
+  chatToolHonesty,
+} from './serendipityChatTools'
 import { historyMessages } from '@/utils/chatFriend'
 import {
   CHAT_CALL_HISTORY,
@@ -381,6 +384,10 @@ export async function ensureCallReplyJob(
     thread,
     unanswered.map((row) => row.content),
   )
+  const honesty = await chatToolHonesty(
+    { ...thread, origin: 'DIRECT' },
+    unanswered.map((row) => row.content),
+  )
   const now = new Date()
   const key = callJobKey(thread.id, target.id) + ':' + now.getTime()
   const parsed = parseTextJobEnqueue(
@@ -390,7 +397,7 @@ export async function ensureCallReplyJob(
       messages: [
         {
           role: 'system',
-          content: [system, memory, callInstruction(viewerName)]
+          content: [system, memory, callInstruction(viewerName), honesty]
             .filter(Boolean)
             .join('\n\n'),
         },

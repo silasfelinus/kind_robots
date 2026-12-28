@@ -1,5 +1,6 @@
 // POST /api/chat-threads — open (or reopen) the viewer's thread with a
-// preset bot or a Character. Body: { partnerKind, partnerId }.
+// preset bot, a Character or a Rainbow bot. Body: { partnerKind, partnerId }.
+// A Rainbow bot that is a character's creative profile opens the character.
 import {
   createError,
   defineEventHandler,
@@ -12,7 +13,12 @@ import {
   loadChatPartner,
   requireChatFriendUser,
 } from '@/server/utils/chatFriendService'
-import { parsePartnerRef, partnerKey } from '@/utils/chatFriend'
+import { characterBehindBot } from '@/server/utils/chatForumBots'
+import {
+  chatPartnerColumns,
+  parsePartnerRef,
+  partnerKey,
+} from '@/utils/chatFriend'
 import {
   namedChatThreadKey,
   parseNamedChatThread,
@@ -24,7 +30,11 @@ export default defineEventHandler(async (event) => {
   try {
     const auth = await requireChatFriendUser(event)
     const body: unknown = await readBody(event)
-    const ref = parsePartnerRef(body)
+    const asked = parsePartnerRef(body)
+    const ref =
+      (asked?.kind === 'FORUM_BOT' &&
+        (await characterBehindBot(auth, asked.id))) ||
+      asked
     const named = parseNamedChatThread(body)
     if (!ref)
       throw createError({ statusCode: 400, message: 'Pick a chat partner.' })
@@ -47,8 +57,7 @@ export default defineEventHandler(async (event) => {
       }
       const participant = {
         partnerKind: ref.kind,
-        botId: ref.kind === 'BOT' ? ref.id : null,
-        characterId: ref.kind === 'CHARACTER' ? ref.id : null,
+        ...chatPartnerColumns(ref.kind, ref.id),
       }
       let created = true
       const thread = await prisma.chatThread
@@ -72,6 +81,7 @@ export default defineEventHandler(async (event) => {
         thread.partnerKind !== participant.partnerKind ||
         thread.botId !== participant.botId ||
         thread.characterId !== participant.characterId ||
+        thread.forumBotId !== participant.forumBotId ||
         (named.title !== null && thread.title !== named.title) ||
         thread.projectId !== projectId
       )
@@ -103,8 +113,7 @@ export default defineEventHandler(async (event) => {
             userId: auth.user.id,
             partnerKey: key,
             partnerKind: ref.kind,
-            botId: ref.kind === 'BOT' ? ref.id : null,
-            characterId: ref.kind === 'CHARACTER' ? ref.id : null,
+            ...chatPartnerColumns(ref.kind, ref.id),
           },
         })
         .catch(async (error: { code?: string }) => {

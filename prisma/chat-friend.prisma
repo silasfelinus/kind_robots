@@ -3,7 +3,8 @@
 /// have an optional Project association that does not change memory scope.
 /// partnerKind, origin, sender, kind and status are short validated strings. botId and
 /// characterId are indexed scalars rather than back-relations on Bot,
-/// Character or User, like TextJob.userId.
+/// Character or User, like TextJob.userId. forumBotId is a bot from Rainbow
+/// Butterflies (ForumBot) that has no character of its own here.
 /// Serendipity encounters (utils/chatFriendEncounter.ts): origin is
 /// CHANCE_ENCOUNTER, CROSSOVER or DRIFT and scene holds the scene JSON. A
 /// crossover's partnerKey is "crossover:A:B" with the host in characterId and
@@ -23,6 +24,7 @@ model ChatThread {
   partnerKind    String        @db.VarChar(16)
   botId          Int?
   characterId    Int?
+  forumBotId     Int?
   origin         String        @default("DIRECT") @db.VarChar(24)
   scene          String?       @db.Text
   isFavorite     Boolean       @default(false)
@@ -48,6 +50,7 @@ model ChatThread {
   @@index([userId, lastMessageAt])
   @@index([botId])
   @@index([characterId])
+  @@index([forumBotId])
   @@index([projectId, userId, lastMessageAt])
 }
 

@@ -4,6 +4,7 @@
 // new thread that carries on from it. The new thread gets copies of the texts
 // up to that reply, and the original is left as it is.
 import prisma from './prisma'
+import { openTextJobRequest, openTextJobResult } from './sealedJob'
 import type { requireChatFriendUser } from './chatFriendService'
 import { CHAT_CALL_TURN_KIND } from '@/utils/chatFriendCall'
 import type { ChatPartnerKind } from '@/utils/chatFriend'
@@ -72,7 +73,16 @@ export async function replyDetails(
   const job = await prisma.textJob.findFirst({
     where: { id: answered.textJobId, userId: auth.user.id },
   })
-  return job ? replyDetailsFromJob(job, auth.isAdmin) : NO_REPLY_DETAILS
+  return job
+    ? replyDetailsFromJob(
+        {
+          ...job,
+          request: openTextJobRequest(job.request),
+          result: openTextJobResult(job.result),
+        },
+        auth.isAdmin,
+      )
+    : NO_REPLY_DETAILS
 }
 
 export async function branchThread(
@@ -112,6 +122,7 @@ export async function branchThread(
         partnerKind: thread.partnerKind,
         botId: thread.botId,
         characterId: thread.characterId,
+        forumBotId: thread.forumBotId,
         origin: thread.origin === VOICE_NOTE_ORIGIN ? 'DIRECT' : thread.origin,
         scene: thread.origin === VOICE_NOTE_ORIGIN ? null : thread.scene,
         projectId: thread.projectId,

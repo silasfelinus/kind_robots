@@ -31,7 +31,7 @@ export default defineEventHandler(async (event) => {
       Number(getRouterParam(event, 'id')),
     )
     const ref = thread ? threadPartnerRef(thread) : null
-    if (!thread || !ref)
+    if (!thread || !ref || ref.kind === 'FORUM_BOT')
       throw createError({ statusCode: 404, message: 'Chat not found.' })
     const body = (await readBody(event)) as { lines?: unknown } | null
     const lines = normalizeAwayLines(body?.lines)

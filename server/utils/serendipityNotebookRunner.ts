@@ -47,7 +47,7 @@ import {
 import { workOrderHash } from './serendipityWorkOrders'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
 import { enqueueSealedTextJob, enqueueTextJob } from './textJobQueue'
-import { openTextJobResult } from './sealedJob'
+import { isSealedTextJob, openTextJobResult } from './sealedJob'
 
 import {
   WORK_LIMIT,
@@ -115,31 +115,41 @@ async function enqueue(
   const model = (await serendipityChatModels(false)).standard
   if (!model) return null
   const now = new Date()
-  const save = input.sealed ? enqueueSealedTextJob : enqueueTextJob
-  const { job } = await save(
-    userId,
-    parseTextJobEnqueue(
-      {
-        provider: 'ollama',
-        model,
-        messages: [
-          { role: 'system', content: input.system },
-          { role: 'user', content: input.user },
-        ],
-        format: input.format,
-        maxTokens: replyTokenBudget(model, input.maxTokens),
-        ...(input.temperature === undefined
-          ? {}
-          : { temperature: input.temperature }),
-        priority: input.priority,
-        deadlineAt: new Date(now.getTime() + JOB_DEADLINE_MS).toISOString(),
-        idempotencyKey: key,
-      },
-      textJobDefaultsFromEnv(process.env),
-      now,
-    ),
+  const request = parseTextJobEnqueue(
+    {
+      provider: 'ollama',
+      model,
+      messages: [
+        { role: 'system', content: input.system },
+        { role: 'user', content: input.user },
+      ],
+      format: input.format,
+      maxTokens: replyTokenBudget(model, input.maxTokens),
+      ...(input.temperature === undefined
+        ? {}
+        : { temperature: input.temperature }),
+      priority: input.priority,
+      deadlineAt: new Date(now.getTime() + JOB_DEADLINE_MS).toISOString(),
+      idempotencyKey: key,
+    },
+    textJobDefaultsFromEnv(process.env),
+    now,
   )
-  return job.id
+  if (input.sealed) {
+    try {
+      return await enqueueSealedTextJob(userId, request)
+    } catch (error) {
+      // Multiple pollers can claim the same planner attempt before CAS.
+      if ((error as { code?: string })?.code !== 'P2002') throw error
+      const existing = await prisma.textJob.findFirst({
+        where: { userId, idempotencyKey: key },
+        select: { id: true, request: true },
+      })
+      if (existing && isSealedTextJob(existing.request)) return existing.id
+      throw error
+    }
+  }
+  return (await enqueueTextJob(userId, request)).job.id
 }
 
 const NO_MODEL =

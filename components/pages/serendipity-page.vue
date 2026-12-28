@@ -102,6 +102,7 @@
         :style="stageArtStyle"
       >
         <div ref="workspaceDock" class="sr-workspace-on-art" />
+        <serendipity-art-button v-if="user.isAdmin" class="sr-art-on-art" />
         <section
           :key="(user.user?.id || 0) + ':' + companionName"
           class="serendipity-stage relative flex min-h-0 flex-col overflow-hidden rounded-2xl border border-primary/30"
@@ -3677,6 +3678,13 @@ onBeforeUnmount(() => {
   inset-block-start: 0.35rem;
   inset-inline-end: 0.35rem;
   z-index: 30;
+}
+.sr-art-on-art {
+  position: absolute;
+  grid-area: 1 / 1 / 2 / 2;
+  inset-block-start: 0.35rem;
+  inset-inline-start: 0.35rem;
+  z-index: 20;
 }
 .sr-workspace-on-art .sr-workspace {
   border-color: var(--color-base-300);

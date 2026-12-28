@@ -22,6 +22,7 @@ import {
   LANTERN_COMET_DELIVERY_CANDIDATES,
   HEADWATER_DELIVERY_CANDIDATES,
   VALVEHEART_DELIVERY_CANDIDATES,
+  POWER_UP_DELIVERY_CANDIDATES,
   LAUNDRY_DELIVERY_CANDIDATES,
   LONG_DROP_DELIVERY_CANDIDATES,
   NEON_TILES_DELIVERY_CANDIDATES,
@@ -61,6 +62,7 @@ assert.ok(
     'lantern-comet',
     'headwater',
     'valveheart',
+    'power-ups',
   ].includes(batch),
   'Pinned course only',
 )
@@ -74,6 +76,7 @@ const courseKeepers = {
   'lantern-comet': LANTERN_COMET_DELIVERY_CANDIDATES,
   headwater: HEADWATER_DELIVERY_CANDIDATES,
   valveheart: VALVEHEART_DELIVERY_CANDIDATES,
+  'power-ups': POWER_UP_DELIVERY_CANDIDATES,
 }[batch]
 const legacyKeepers =
   batch === 'siphon'
@@ -108,26 +111,28 @@ assert.equal(
   keepers.length,
   batch === 'spillway-bastion'
     ? 3
-    : batch === 'spillway-ewer'
-      ? 2
-      : batch === 'valveheart'
-        ? 6
-        : batch === 'headwater'
-          ? 5
-          : courseKeepers
-            ? 4
-            : batch === 'lamplight'
-              ? 3
-              : [
-                    'laundry',
-                    'clock-spire',
-                    'bazaar',
-                    'pump-archives',
-                    'reservoir',
-                    'siphon',
-                  ].includes(batch)
-                ? 4
-                : 5,
+    : batch === 'power-ups'
+      ? 1
+      : batch === 'spillway-ewer'
+        ? 2
+        : batch === 'valveheart'
+          ? 6
+          : batch === 'headwater'
+            ? 5
+            : courseKeepers
+              ? 4
+              : batch === 'lamplight'
+                ? 3
+                : [
+                      'laundry',
+                      'clock-spire',
+                      'bazaar',
+                      'pump-archives',
+                      'reservoir',
+                      'siphon',
+                    ].includes(batch)
+                  ? 4
+                  : 5,
 )
 const mode =
   process.env.PLUMBER_ART_MODE ??

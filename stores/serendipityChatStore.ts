@@ -44,6 +44,7 @@ type ChatJob = {
   provider: string
   model: string
   status: string
+  missedPendingDeadline?: boolean
   result?: { text?: unknown } | null
   error?: string | null
   preview?: unknown
@@ -321,6 +322,12 @@ export const useSerendipityChatStore = defineStore('serendipityChat', () => {
       const followingSince = Date.now()
       const deadline = followingSince + SERENDIPITY_CHAT_WAIT_MS + 15_000
       while (isCurrent()) {
+        if (job?.status === 'PENDING' && job.missedPendingDeadline) {
+          accepted.value = null
+          status.value = ''
+          error.value = chatFailureLine('deadline')
+          return false
+        }
         if (job?.status === 'CLAIMED') {
           observeTiming(job.id, 'workerObserved')
           preview.value =

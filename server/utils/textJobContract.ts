@@ -648,6 +648,13 @@ export function publicTextJob(job: {
     model: job.model,
     priority: job.priority,
     deadlineAt: job.deadlineAt,
+    // A worker cannot claim this row past its deadline even if its next
+    // summary poll has not yet recorded the durable FAILED outcome.
+    missedPendingDeadline:
+      job.status === 'PENDING' &&
+      job.cancelRequestedAt === null &&
+      job.deadlineAt !== null &&
+      job.deadlineAt.getTime() <= Date.now(),
     notBefore: job.notBefore,
     attempts: job.attempts,
     maxAttempts: job.maxAttempts,

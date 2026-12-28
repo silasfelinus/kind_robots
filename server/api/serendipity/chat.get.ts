@@ -52,11 +52,14 @@ export default defineEventHandler(async (event) => {
         job.idempotencyKey?.startsWith(SERENDIPITY_MATURE_CHAT_PREFIX))
     )
       throw createError({ statusCode: 404, message: 'Chat receipt not found.' })
+    const turn = publicChatTurn(job)
     return {
       success: true,
       data: {
-        job: { ...publicChatTurn(job), preview: readCompanionProgress(job) },
-        waitingOn: await chatWaitReason(job.status, job.model),
+        job: { ...turn, preview: readCompanionProgress(job) },
+        waitingOn: turn.missedPendingDeadline
+          ? null
+          : await chatWaitReason(job.status, job.model),
       },
     }
   } catch (error) {

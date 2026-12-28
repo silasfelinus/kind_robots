@@ -315,15 +315,31 @@
         </p>
         <header class="flex flex-wrap items-center gap-2">
           <strong class="text-sm">#{{ job.id }}</strong>
-          <span class="badge badge-sm" :class="statusBadge(job.status)">{{
-            job.status
-          }}</span>
+          <span
+            class="badge badge-sm"
+            :class="
+              job.missedPendingDeadline
+                ? 'badge-warning'
+                : statusBadge(job.status)
+            "
+            :title="
+              job.missedPendingDeadline
+                ? 'No longer eligible. Waiting for the worker to record the timeout.'
+                : undefined
+            "
+          >
+            {{ job.missedPendingDeadline ? 'Deadline passed' : job.status }}
+          </span>
           <span class="font-mono">{{ job.provider }}/{{ job.model }}</span>
           <span class="text-base-content/55">priority {{ job.priority }}</span>
           <span
-            v-if="job.status === 'PENDING' && job.deadlineAt"
+            v-if="
+              job.status === 'PENDING' &&
+              job.deadlineAt &&
+              !job.missedPendingDeadline
+            "
             :class="dueClass(job)"
-            title="A cut-off, not an estimate: a job that hasn't been answered by then is marked failed."
+            title="A cut-off, not an estimate: an unclaimed job cannot start after its deadline."
           >
             {{ dueLabel(job) }}
           </span>
@@ -651,8 +667,9 @@ function formatAge(seconds: number) {
 
 function dueLabel(job: TextJobView) {
   if (!job.deadlineAt) return ''
-  const seconds = Math.round((Date.parse(job.deadlineAt) - Date.now()) / 1000)
-  return seconds >= 0 ? `gives up in ${formatAge(seconds)}` : 'giving up'
+  const seconds = Math.ceil((Date.parse(job.deadlineAt) - Date.now()) / 1000)
+  if (!Number.isFinite(seconds)) return ''
+  return seconds > 0 ? `gives up in ${formatAge(seconds)}` : 'due now'
 }
 
 function dueClass(job: TextJobView) {

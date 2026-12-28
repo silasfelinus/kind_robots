@@ -90,6 +90,8 @@ import {
 } from '~/utils/rulerHooked/achievements'
 import { useAchievementStore } from './achievementStore'
 import { useUserStore } from './userStore'
+import { useQuestStore } from './questStore'
+import { mergeRoyalQuestProgress } from '~/utils/rulerHooked/questProgress'
 import type {
   Card,
   CatchResult,
@@ -114,6 +116,8 @@ function award(codes: readonly string[]) {
 
 export const useRulerHookedStore = defineStore('rulerHooked', () => {
   const user = useUserStore()
+  const quests = useQuestStore()
+  const recordQuest = (metric: string) => quests.record('ruler-hooked', metric)
   let scopeGeneration = 0
   const bundle = BUNDLE
   const save = ref<RunSave | null>(null)
@@ -207,6 +211,7 @@ export const useRulerHookedStore = defineStore('rulerHooked', () => {
   function init() {
     scopeGeneration++
     setRoyalSaveScope(user.authenticatedUserId)
+    quests.load('ruler-hooked')
     save.value = null
     clearTransientPlayState()
     refreshSlots()
@@ -460,6 +465,8 @@ export const useRulerHookedStore = defineStore('rulerHooked', () => {
       pendingEnding.value = eligibleEnding(bundle, save.value)
     }
     persist()
+    recordQuest('cast-finished')
+    if (nextEncounter.stage === 'LANDED') recordQuest('fish-landed')
   }
 
   /** Resolve the active card's choice; offer an ending if one is now reachable. */
@@ -476,6 +483,7 @@ export const useRulerHookedStore = defineStore('rulerHooked', () => {
     if (ending && next.status !== 'COMPLETE') pendingEnding.value = ending
     persist()
     award(rulerHookedChoiceDeeds(choice.effects))
+    recordQuest('petition-resolved')
   }
 
   function acceptEnding() {
@@ -487,6 +495,7 @@ export const useRulerHookedStore = defineStore('rulerHooked', () => {
     pendingEnding.value = null
     persist()
     award(rulerHookedEndingDeeds(endingKey))
+    recordQuest('reign-ended')
   }
 
   function declineEnding() {
@@ -533,6 +542,13 @@ export const useRulerHookedStore = defineStore('rulerHooked', () => {
     if (!canRestoreAccount.value) return false
     const activeId = save.value?.saveId
     restoreRoyalBackup(backup)
+    if (backup.questProgress) {
+      const progress = mergeRoyalQuestProgress(
+        quests.snapshot('ruler-hooked'),
+        backup.questProgress,
+      )
+      if (progress) quests.restore('ruler-hooked', progress)
+    }
     if (activeId) {
       const restored = loadSave(activeId)
       if (
@@ -610,6 +626,7 @@ export const useRulerHookedStore = defineStore('rulerHooked', () => {
     next.updatedAt = nowStamp()
     save.value = next
     persist()
+    recordQuest('kingdom-built')
   }
 
   /** Hear the Town Crier: one small nudge, once per in-game day. */

@@ -72,7 +72,7 @@
         :panel="panel"
         @new="startNew"
         @continue="resume"
-        @panel="panel = $event"
+        @panel="panel = $event === 'quests' ? null : $event"
       />
       <PlaybookKitShell
         v-else

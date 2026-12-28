@@ -54,6 +54,14 @@ import { CHAPTER_THREE_OPENERS } from '~/utils/monstressConvention/chapterThree'
 import { CHAPTER_FOUR_OPENERS } from '~/utils/monstressConvention/chapterFour'
 import { CHAPTER_FIVE_OPENERS } from '~/utils/monstressConvention/chapterFive'
 import { CHAPTER_SIX_OPENERS } from '~/utils/monstressConvention/chapterSix'
+import { MONSTRIQUE_QUESTS } from '~/utils/quests/books/monstrique'
+import { claimQuest } from '~/utils/quests/engine'
+import type { QuestState } from '~/utils/quests/types'
+import {
+  applyMonstriqueQuestAction,
+  mergeMonstriqueQuests,
+  readMonstriqueQuests,
+} from '~/utils/monstressConvention/questProgress'
 
 export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
   const user = useUserStore()
@@ -62,6 +70,10 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
   const matureState = ref<CaseState>(newCase())
   const generalSaved = ref(false)
   const matureSaved = ref(false)
+  const editionQuests = ref<Record<MonstriqueAudience, QuestState>>({
+    general: readMonstriqueQuests(null, new Date()),
+    mature: readMonstriqueQuests(null, new Date()),
+  })
   const generalRuns = ref<CaseRun[]>([])
   const matureRuns = ref<CaseRun[]>([])
   const runsUnreadable: Record<MonstriqueAudience, boolean> = {
@@ -114,6 +126,7 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
   const state = computed(() =>
     audience.value === 'mature' ? matureState.value : generalState.value,
   )
+  const questProgress = computed(() => editionQuests.value[audience.value])
   const hasSavedCase = computed(() =>
     audience.value === 'mature' ? matureSaved.value : generalSaved.value,
   )
@@ -153,6 +166,39 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
 
   function savedAtKey(mode: MonstriqueAudience): string {
     return key(mode) + '-saved-at'
+  }
+
+  function questKey(mode: MonstriqueAudience): string {
+    return key(mode) + '-quests'
+  }
+
+  function keepQuestProgress(
+    mode: MonstriqueAudience,
+    progress: QuestState,
+  ): void {
+    editionQuests.value[mode] = progress
+    if (!import.meta.client || loadedAccount.value !== accountId.value) return
+    try {
+      localStorage.setItem(questKey(mode), JSON.stringify(progress))
+    } catch {
+      // The currently open edition can still show its in-memory progress.
+    }
+  }
+
+  function claimCaseQuest(id: string): number {
+    if (!import.meta.client || loadedAccount.value !== accountId.value) return 0
+    const mode = audience.value
+    const result = claimQuest(
+      MONSTRIQUE_QUESTS,
+      editionQuests.value[mode],
+      id,
+      new Date(),
+    )
+    if (result.stars) {
+      keepQuestProgress(mode, result.state)
+      scheduleAccountSave(mode)
+    }
+    return result.stars
   }
 
   function runsKey(mode: MonstriqueAudience): string {
@@ -296,11 +342,20 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
       if (decision === 'adopt-remote' && remote) adoptAccountCopy(mode, remote)
       const kitDiffers = mergeAccountKit(mode, remote)
       const runsDiffer = mergeRemoteRuns(mode, remote)
+      const now = new Date()
+      const localQuests = readMonstriqueQuests(editionQuests.value[mode], now)
+      const remoteQuests = readMonstriqueQuests(remote?.questProgress, now)
+      const mergedQuests = mergeMonstriqueQuests(localQuests, remoteQuests, now)
+      const questsDiffer =
+        JSON.stringify(mergedQuests) !== JSON.stringify(remoteQuests)
+      if (JSON.stringify(mergedQuests) !== JSON.stringify(localQuests))
+        keepQuestProgress(mode, mergedQuests)
       accountStatus.value = 'synced'
       if (
         decision === 'upload' ||
         decision === 'keep-local' ||
         runsDiffer ||
+        questsDiffer ||
         (kitDiffers && decision !== 'adopt-remote')
       )
         scheduleAccountSave(mode, 0)
@@ -334,6 +389,10 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
         case: mode === 'mature' ? matureState.value : generalState.value,
         kit: kit.accountSnapshot(kitId(mode)),
         runs: runsRef(mode).value,
+        questProgress: readMonstriqueQuests(
+          editionQuests.value[mode],
+          new Date(),
+        ),
       }
       try {
         const result = await performFetch<{ revision: number }>(
@@ -375,6 +434,15 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
     destination.value = newCase()
     saved.value = false
     loadRuns(mode)
+    editionQuests.value[mode] = readMonstriqueQuests(null, new Date())
+    try {
+      editionQuests.value[mode] = readMonstriqueQuests(
+        localStorage.getItem(questKey(mode)),
+        new Date(),
+      )
+    } catch {
+      // Storage restrictions do not prevent opening the case.
+    }
     try {
       const raw = localStorage.getItem(key(mode))
       if (!raw) return
@@ -408,6 +476,7 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
     adultVerified.value = false
     verifiedUserId.value = null
     verifiedToken = undefined
+    editionQuests.value.mature = readMonstriqueQuests(null, new Date())
     matureState.value = newCase()
     matureSaved.value = false
     generalState.value = newCase()
@@ -553,6 +622,17 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
         ),
       )
     awardAchievements(prev, result.state)
+    if (loadedAccount.value === accountId.value) {
+      const mode = audience.value
+      const before = editionQuests.value[mode]
+      const progress = applyMonstriqueQuestAction(
+        before,
+        prev,
+        result.state,
+        new Date(),
+      )
+      if (progress !== before) keepQuestProgress(mode, progress)
+    }
     persist()
   }
 
@@ -754,6 +834,8 @@ export const useMonstriquePublicStore = defineStore('monstriquePublic', () => {
   return {
     audience,
     accountStatus,
+    questProgress,
+    claimCaseQuest,
     checking,
     state,
     hasSavedCase,

@@ -19,6 +19,8 @@ import { CHAPTER_SIX_MATURE_FLAGS } from './chapterSix'
 import type { MonstriqueAudience } from './edition'
 import { mergeRuns, parseRuns, type CaseRun } from './runHistory'
 import { isRomanceFlag, isRomanceKeepsake } from './romance'
+import { readMonstriqueQuests } from './questProgress'
+import type { QuestState } from '../quests/types'
 
 export const ACCOUNT_SAVE_LIMIT = 512 * 1024
 
@@ -32,6 +34,7 @@ export interface MonstriqueAccountSave {
    * before case files existed load with an empty history.
    */
   runs: CaseRun[]
+  questProgress?: QuestState
 }
 
 export const accountSaveSlot = (edition: MonstriqueAudience): string =>
@@ -111,6 +114,9 @@ export function parseAccountSave(
     case: restored,
     kit,
     runs: parseRuns(raw.runs, edition),
+    ...(raw.questProgress == null
+      ? {}
+      : { questProgress: readMonstriqueQuests(raw.questProgress, new Date()) }),
   }
 }
 

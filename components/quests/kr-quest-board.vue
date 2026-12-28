@@ -15,7 +15,8 @@
             class="kr-quest-star"
             alt=""
           />
-          <strong>{{ quests.stars(game) }}</strong> stars earned
+          <strong>{{ progressState?.stars ?? quests.stars(game) }}</strong>
+          stars earned
         </p>
         <p v-if="presentation === 'tarot'" aria-live="polite">
           {{ rows.filter((row) => row.complete && !row.claimed).length }}
@@ -143,13 +144,19 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useQuestStore } from '~/stores/questStore'
-import { msUntilQuestReset } from '~/utils/quests/engine'
+import { msUntilQuestReset, questBoard } from '~/utils/quests/engine'
 import { questBookBySlug } from '~/utils/quests/registry'
-import type { QuestCadence, QuestProgress } from '~/utils/quests/types'
+import type {
+  QuestCadence,
+  QuestProgress,
+  QuestState,
+} from '~/utils/quests/types'
 
 const props = defineProps<{
   game: string
   heading?: string
+  progressState?: QuestState
+  claimFromState?: (id: string) => number
   presentation?: 'tarot'
   questArt?: Readonly<Record<string, string>>
   rewardIcon?: string
@@ -170,7 +177,9 @@ let timer: ReturnType<typeof setInterval> | undefined
 const title = computed(() => questBookBySlug(props.game)?.title ?? 'Game')
 const rows = computed<QuestProgress[]>(() => {
   void tick.value
-  return quests.board(props.game)
+  if (!props.progressState) return quests.board(props.game)
+  const book = questBookBySlug(props.game)
+  return book ? questBoard(book, props.progressState, new Date()) : []
 })
 
 function countdown(cadence: QuestCadence): string {
@@ -207,13 +216,15 @@ const percent = (row: QuestProgress) =>
 const starWord = (count: number) => count + (count === 1 ? ' star' : ' stars')
 
 function claim(id: string) {
-  const earned = quests.claim(props.game, id)
+  const earned = props.progressState
+    ? (props.claimFromState?.(id) ?? 0)
+    : quests.claim(props.game, id)
   notice.value = earned ? 'Claimed ' + starWord(earned) + '.' : ''
   if (earned) emit('claimed', earned)
 }
 
 onMounted(() => {
-  quests.load(props.game)
+  if (!props.progressState) quests.load(props.game)
   timer = setInterval(() => tick.value++, 60_000)
 })
 onBeforeUnmount(() => {

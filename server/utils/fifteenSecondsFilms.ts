@@ -7,7 +7,11 @@ import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
 import { getMediaViewerAccessContext } from './artImageAccess'
 import { rainbowForumThreadUrl } from '~/utils/agentAutoPostRules'
-import { parseFilmDoc, type FilmDoc } from '~/utils/fifteenSeconds'
+import {
+  FILM_OPEN_STATUSES,
+  parseFilmDoc,
+  type FilmDoc,
+} from '~/utils/fifteenSeconds'
 
 type FilmRow = Prisma.FifteenSecondsFilmGetPayload<Record<string, never>>
 
@@ -95,6 +99,35 @@ export function filmProgress(film: FilmRow, doc: FilmDoc): FilmProgress {
       return { label: 'Joining the film', done: 0, total: 1 }
     default:
       return { label: '', done: 1, total: 1 }
+  }
+}
+
+/** Endings the film maker words itself. Anything else a film stopped on may
+ * hold a path or a prompt, and is for its owner's log only. */
+const OWN_WORDS =
+  /^(No usable script|Too few pictures could be made for a film|None of the clips could be made|The film could not be joined|This idea can't be filmed)\b/
+
+/** What the public forum's directors are up to: the film being made, or how
+ * the newest one ended when it never became a film. */
+export async function filmsNow() {
+  const film = await prisma.fifteenSecondsFilm.findFirst({
+    where: { roomId: null, isPublic: true, status: { not: 'CANCELLED' } },
+    orderBy: { id: 'desc' },
+  })
+  const open = (FILM_OPEN_STATUSES as readonly string[]).includes(
+    film?.status ?? '',
+  )
+  if (!film || (!open && film.status !== 'FAILED')) return null
+  return {
+    state: open ? ('MAKING' as const) : ('STOPPED' as const),
+    director: film.directorName,
+    directorId: film.directorId,
+    startedAt: film.createdAt,
+    progress: open ? filmProgress(film, parseFilmDoc(film.doc)) : null,
+    reason: open
+      ? null
+      : (film.error?.match(OWN_WORDS)?.[0] ??
+        'Something went wrong on the way'),
   }
 }
 

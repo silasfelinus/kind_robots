@@ -320,16 +320,27 @@ export function readFilmScript(
   const logline = oneLine(record.logline, 300)
   if (title.length < 3) return { ok: false, reason: 'The film has no title.' }
   const listed = Array.isArray(record.shots) ? record.shots : []
+  // Every shot is painted on its own, so each picture carries the star's looks
+  // and the place in the same words.
+  const same = [record.star, record.place]
+    .map((part) => tidyPicture(oneLine(part, 260)))
+    .filter(Boolean)
   const shots = listed
     .slice(0, look.shots)
     .map((entry) => {
       const shot = (entry ?? {}) as Record<string, unknown>
+      const seen = tidyPicture(oneLine(shot.picture, 600))
       return {
-        picture: tidyPicture(oneLine(shot.picture, 600)),
+        picture:
+          seen.length < 20
+            ? ''
+            : [seen, ...same.filter((part) => !seen.includes(part))]
+                .map((part) => part.replace(/[.\s]+$/, ''))
+                .join('. '),
         motion: oneLine(shot.motion, 300),
       }
     })
-    .filter((shot) => shot.picture.length >= 20)
+    .filter((shot) => shot.picture)
   if (shots.length < look.shots) {
     return {
       ok: false,
@@ -439,10 +450,26 @@ export function filmDirectorPrompt(
   doc: FilmDoc,
   previousProblem: string | null = null,
 ): string {
-  const { shots } = doc.look
+  const { look } = doc
+  const { shots } = look
   const ideas = doc.ideas ?? []
   const quote = (text: string) => text.replace(/===/g, '--')
-  const example = `{${ideas.length ? '"idea": "A", ' : ''}"title": "...", "logline": "one sentence", "music": "mood and instruments", "shots": [{"picture": "what the first frame shows", "motion": "what moves and how the camera moves"}]}`
+  const example = [
+    `{${ideas.length ? '"idea": "A", ' : ''}"title": "...", "logline": "one sentence",`,
+    '"star": "the star of the film, and exactly how it looks: size, shape, colours",',
+    '"place": "where it all happens, and the light",',
+    '"music": "mood and instruments",',
+    '"shots": [{"picture": "what the star is doing, seen how close and from where", "motion": "what moves, and how the camera moves"}]}',
+  ].join(' ')
+  const beats = [
+    'Shot 1: the strangest or loveliest thing in the film, already happening.',
+    'Shot 2: what the star wants.',
+    ...(shots > 3
+      ? ['Shot 3: it tries, and something surprising happens.']
+      : []),
+    ...(shots > 4 ? ['Shot 4: the surprise grows.'] : []),
+    `Shot ${shots}: the last picture, which nobody saw coming and which feels kind.`,
+  ]
   return [
     ...(ideas.length
       ? [
@@ -460,8 +487,13 @@ export function filmDirectorPrompt(
           quote(doc.idea),
           '=== IDEA END ===',
         ]),
-    `Turn it into one film of exactly ${shots} shots that tell one small story with the same character or thing in every shot. Repeat that character's looks in every picture, because each shot is painted on its own.`,
-    'Keep each picture under 60 words and each motion under 25 words.',
+    look.style
+      ? `Film it your own way: keep its heart, and stage it so that it could only be one of your films. They always look like this: ${oneLine(look.style, 400)}.`
+      : 'Film it your own way: keep its heart, and use your own words.',
+    `Make one film of exactly ${shots} shots that tell one small story about one star:`,
+    ...beats,
+    'Every picture shows a different moment, a different pose and a different distance. Leave the looks of the star and the place out of the pictures: they are added to each one for you.',
+    'Keep each picture under 35 words and each motion under 20 words.',
     previousProblem ? `Your last try was refused: ${previousProblem}` : '',
     `Answer only with JSON in this form, with ${shots} entries in "shots":`,
     example,
@@ -471,7 +503,10 @@ export function filmDirectorPrompt(
 }
 
 /** Pictures and clips share one description of the look. */
-export function filmStillPrompt(doc: FilmDoc, shot: FilmShot): string {
+export function filmStillPrompt(
+  doc: FilmDoc,
+  shot: Pick<FilmShot, 'picture'>,
+): string {
   return [shot.picture, doc.look.style].filter(Boolean).join(', ')
 }
 

@@ -1,10 +1,15 @@
 import { defineEventHandler, getQuery, setHeader } from 'h3'
 import prisma from '@/server/utils/prisma'
 import { errorHandler } from '@/server/utils/error'
-import { PUBLIC_FILM, publicFilmDto } from '@/server/utils/fifteenSecondsFilms'
+import {
+  PUBLIC_FILM,
+  filmsNow,
+  publicFilmDto,
+} from '@/server/utils/fifteenSecondsFilms'
 import { FIFTEEN_SECONDS_LINE } from '@/utils/fifteenSeconds'
 
-// The finished films of "We Gave AI 15 Seconds", newest first. Public.
+// The finished films of "We Gave AI 15 Seconds", newest first, and the one
+// being made. Public.
 export default defineEventHandler(async (event) => {
   try {
     const query = getQuery(event)
@@ -26,6 +31,7 @@ export default defineEventHandler(async (event) => {
       data: {
         line: FIFTEEN_SECONDS_LINE,
         films: films.slice(0, limit).map(publicFilmDto),
+        now: await filmsNow(),
         next: films.length > limit ? films[limit - 1]!.id : null,
       },
       statusCode: 200,

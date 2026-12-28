@@ -22,7 +22,10 @@ import { chatResponders, serendipityChatModels } from './serendipityChatModels'
 import { chatWaitReason } from './serendipityChatTurn'
 import { chatFailureLine, chatWaitLine } from '@/utils/serendipityChatReceipt'
 import { recallForPrompt } from './chatFriendMemoryService'
-import { answerCompanionToolQuestion } from './serendipityChatTools'
+import {
+  answerCompanionToolQuestion,
+  chatToolHonesty,
+} from './serendipityChatTools'
 import {
   belongsToCompanionThread,
   readCompanionProgress,
@@ -56,6 +59,7 @@ import {
   CHAT_FRIEND_PRESET_SLUGS,
   presetBySlug,
 } from '@/utils/chatFriendPresets'
+import { CHAT_TOOL_JOB_PREFIX } from '@/utils/serendipityChatTools'
 import { CHAT_CALL_TURN_KIND } from '@/utils/chatFriendCall'
 import {
   CHAT_OPENER_JOB_PREFIX,
@@ -651,8 +655,10 @@ export function jobText(result: string | null): string {
   }
 }
 
-/** Reads each waiting USER text's reply job and applies what it shows. */
+/** Reads each waiting USER text's reply job and applies what it shows. True
+ * when a text came back in line and still needs its answer queued. */
 export async function syncThreadReplies(threadId: number) {
+  let sorted = false
   const waiting = await prisma.chatMessage.findMany({
     where: {
       threadId,
@@ -662,17 +668,35 @@ export async function syncThreadReplies(threadId: number) {
     },
     select: { id: true, kind: true, status: true, textJobId: true },
   })
-  if (!waiting.length) return
+  if (!waiting.length) return false
   const shape = await prisma.chatThread.findUnique({
     where: { id: threadId },
     select: { origin: true, scene: true, drift: true },
   })
   const jobs = await prisma.textJob.findMany({
     where: { id: { in: waiting.map((row) => row.textJobId!) } },
-    select: { id: true, status: true, result: true, error: true },
+    select: {
+      id: true,
+      status: true,
+      result: true,
+      error: true,
+      idempotencyKey: true,
+    },
   })
   for (const message of waiting) {
     const job = jobs.find((row) => row.id === message.textJobId)
+    if (job?.idempotencyKey?.startsWith(CHAT_TOOL_JOB_PREFIX)) {
+      // Sorted, not answered: whatever the model picked, the text goes back in
+      // line and gets its answer from a tool or from the partner.
+      if (!['PENDING', 'CLAIMED'].includes(job.status)) {
+        await prisma.chatMessage.updateMany({
+          where: { id: message.id, textJobId: job.id },
+          data: { status: 'DELIVERED', textJobId: null },
+        })
+        sorted = true
+      }
+      continue
+    }
     const receipt: ChatMessageStatus = job
       ? receiptFromJob(job.status)
       : 'FAILED'
@@ -765,6 +789,7 @@ export async function syncThreadReplies(threadId: number) {
         data: { status: receipt },
       })
   }
+  return sorted
 }
 
 /** Queues one reply job for the newest unanswered USER text, unless a reply
@@ -908,6 +933,10 @@ export async function ensureReplyJob(
     thread,
     unanswered.map((row) => row.content),
   )
+  const honesty = await chatToolHonesty(
+    thread,
+    unanswered.map((row) => row.content),
+  )
   const work = await recentWorkNote(auth, thread)
   const now = new Date()
   const key = replyJobKey(thread.id, target.id) + ':' + now.getTime()
@@ -925,6 +954,7 @@ export async function ensureReplyJob(
             seeing ? pictureInstruction(viewerName) : '',
             reactionNote(viewerName, answered),
             prompt.tail,
+            honesty,
             shouldName ? FIRST_REPLY_TITLE_INSTRUCTION : '',
           ]
             .filter(Boolean)

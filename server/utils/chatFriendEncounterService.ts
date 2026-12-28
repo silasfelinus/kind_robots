@@ -32,6 +32,7 @@ import {
   type EncounterKind,
   type ScenePoolItem,
 } from '@/utils/chatFriendEncounter'
+import { withoutServiceDetails } from '@/utils/serendipityChatTools'
 
 type ChatAuth = Awaited<ReturnType<typeof requireChatFriendUser>>
 
@@ -337,7 +338,9 @@ export async function walkIn(
     .reverse()
     .map(
       (row) =>
-        (row.sender === 'USER' ? viewer : from.name) + ': ' + row.content,
+        (row.sender === 'USER' ? viewer : from.name) +
+        ': ' +
+        withoutServiceDetails(row.content),
     )
   const old = parseScene(thread.scene)
   const fresh = dealScene(await scenePools(auth, mode), 'chance')

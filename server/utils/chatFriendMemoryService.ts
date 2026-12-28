@@ -48,6 +48,7 @@ import {
   type PartnerMemoryThreadIdentity,
 } from '@/utils/chatFriendMemory'
 import { jobText } from '~/server/utils/chatFriendService'
+import { withoutServiceDetails } from '@/utils/serendipityChatTools'
 
 type ChatAuth = Awaited<ReturnType<typeof requireChatFriendUser>>
 
@@ -610,7 +611,7 @@ export async function maybeQueueFirstText(
         (row) =>
           (row.sender === 'USER' ? viewerName(auth) : 'You') +
           ': ' +
-          row.content.slice(0, 300),
+          withoutServiceDetails(row.content).slice(0, 300),
       )
       .join('\n')
     const job = await queueLocalJob(

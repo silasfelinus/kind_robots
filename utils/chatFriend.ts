@@ -6,6 +6,7 @@
 // with its expression tag, and the in-character "busy" lines shown while art
 // holds the GPU.
 import { withoutReasoning } from './replyReasoning'
+import { withoutServiceDetails } from './serendipityChatTools'
 
 export const CHAT_FRIEND_JOB_PREFIX = 'chat-friend:'
 export const CHAT_FRIEND_MAX_TEXT = 1200
@@ -222,9 +223,10 @@ export function historyMessages(
   for (const line of lines.slice(-limit)) {
     if (line.sender !== 'USER' && line.sender !== 'PARTNER') continue
     const role = line.sender === 'USER' ? 'user' : 'assistant'
+    const content = withoutServiceDetails(line.content)
     const last = turns[turns.length - 1]
-    if (last && last.role === role) last.content += '\n' + line.content
-    else turns.push({ role, content: line.content })
+    if (last && last.role === role) last.content += '\n' + content
+    else turns.push({ role, content })
   }
   let total = turns.reduce((sum, turn) => sum + turn.content.length, 0)
   while (turns.length > 1 && total > maxChars) {

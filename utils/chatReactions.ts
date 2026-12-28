@@ -5,6 +5,7 @@
 // viewer's. The partner's comes from the mood of the reply, so it needs no
 // extra writing from the model.
 import type { ChatExpression } from './chatFriend'
+import { withoutServiceDetails } from './serendipityChatTools'
 
 export const CHAT_REACTIONS = [
   '👍',
@@ -76,7 +77,9 @@ export function reactionNote(
     .filter((row) => row.sender === 'PARTNER' && row.reaction)
     .map(
       (row) =>
-        `${row.reaction} (${reactionName(row.reaction!)}) on "${row.content
+        `${row.reaction} (${reactionName(row.reaction!)}) on "${withoutServiceDetails(
+          row.content,
+        )
           .replace(/\s+/g, ' ')
           .slice(0, 80)}"`,
     )

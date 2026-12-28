@@ -1,8 +1,8 @@
 // stores/chatFriendWakeStore.ts
 //
 // The Chat Friend wake word (voice chat plan, last phase). "Serendipity" or
-// "hey Serendipity" always wakes it, and the partner shown on the corner
-// button answers to their own name too. Listening is opt-in per account on
+// "hey Serendipity" always wakes it, and the partner last chatted with from the
+// header icon answers to their own name too. Listening is opt-in per account on
 // each device, runs only while the page is open and visible, and uses the
 // browser's on-device speech recognition, so no audio or words leave the
 // device until a command sends a text. It steps aside during a call, which

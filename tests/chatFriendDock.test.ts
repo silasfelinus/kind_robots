@@ -1,45 +1,47 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { dockButtonVisible } from '../utils/chatFriendDock'
+import {
+  badgeText,
+  headerIconShown,
+  isFullChatPage,
+  parseHeaderIconChoice,
+} from '../utils/chatFriendDock'
 
-const visible = (path: string) =>
-  dockButtonVisible({
-    allowed: true,
-    enabled: true,
-    showChatButton: true,
-    path,
+const shown = (
+  stored: string | null,
+  accountDefault: boolean | null | undefined = true,
+  allowed = true,
+) =>
+  headerIconShown({
+    allowed,
+    deviceChoice: parseHeaderIconChoice(stored),
+    accountDefault,
   })
 
-test('Play pages do not show the floating messaging launcher', () => {
-  for (const path of [
-    '/play/slime-city',
-    '/play/slime-city/?app=1#battle',
-    '/play/memory-dungeon',
-    '/play/arcade/lantern-swarm',
-  ]) {
-    assert.equal(visible(path), false, path)
-  }
+test('the header icon starts from the older account setting', () => {
+  assert.equal(shown(null), true)
+  assert.equal(shown(null, undefined), true)
+  assert.equal(shown(null, false), false)
+  assert.equal(shown('nonsense', false), false)
 })
 
-test('leaving a game restores the launcher only where already allowed', () => {
-  for (const path of ['/play', '/play/?tab=games', '/dashboard']) {
-    assert.equal(visible(path), true, path)
-  }
-  assert.equal(visible('/admin/serendipity?chat=3'), false)
-  assert.equal(
-    dockButtonVisible({
-      allowed: true,
-      enabled: true,
-      showChatButton: false,
-      path: '/dashboard',
-    }),
-    false,
-  )
+test("this device's own choice beats the account setting", () => {
+  assert.equal(shown('off', true), false)
+  assert.equal(shown('on', false), true)
 })
 
-test('Art Queue stays clear of the floating Messages launcher', () => {
-  for (const path of ['/artjob', '/artjob/?jobId=44', '/admin/artjob']) {
-    assert.equal(visible(path), false, path)
-  }
-  assert.equal(visible('/admin/art-review'), true)
+test('accounts without chats never see the icon', () => {
+  assert.equal(shown('on', true, false), false)
+})
+
+test('the drawer gives way to the full chat page', () => {
+  assert.equal(isFullChatPage('/admin/serendipity/?chat=3'), true)
+  assert.equal(isFullChatPage('/play/slime-city'), false)
+  assert.equal(isFullChatPage('/artjob'), false)
+})
+
+test('the unread mark hides at zero and stops counting at 99', () => {
+  assert.equal(badgeText(0), '')
+  assert.equal(badgeText(4), '4')
+  assert.equal(badgeText(120), '99+')
 })

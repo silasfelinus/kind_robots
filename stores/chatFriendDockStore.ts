@@ -1,24 +1,24 @@
 // stores/chatFriendDockStore.ts
 //
-// The Chat Friend corner button (voice chat plan phase 2): whether it shows,
-// its unread badge, the messages drawer (Serendipity, favorites, recent
-// chats, a new-chat picker) and switching between favorites. Texting itself
-// stays in chatFriendStore; this store opens threads through it and keeps a
-// light badge check running while the button is on screen.
+// Serendipity's header icon: its unread badge, the messages drawer it opens
+// (Serendipity, favorites, recent chats, a new-chat picker) and switching
+// between favorites. Texting itself stays in chatFriendStore; this store
+// opens threads through it and keeps a light badge check running while the
+// icon is on screen. serendipityHeaderIcon holds whether the icon shows.
 import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
+import { useSerendipityHeaderIconStore } from '@/stores/serendipityHeaderIcon'
 import type { ChatFriendThreadSummary } from '@/stores/chatFriendStore'
 import { performFetch } from '@/stores/utils'
 import type { ChatPartnerCard } from '@/utils/chatFriend'
 import {
   badgeText,
-  buttonCaption,
-  dockButtonVisible,
   dockPollDelay,
   dockSections,
   findHostPreset,
+  isFullChatPage,
   moveFavorite,
   nextFavoriteId,
 } from '@/utils/chatFriendDock'
@@ -35,25 +35,22 @@ type UnreadCheck = {
 export const useChatFriendDockStore = defineStore('chatFriendDock', () => {
   const user = useUserStore()
   const chat = useChatFriendStore()
+  const icon = useSerendipityHeaderIconStore()
   const open = ref(false)
   const pane = ref<'home' | 'new'>('home')
   const path = ref('/')
   const started = ref(false)
   const unreadTotal = ref(0)
   const lastThreadId = ref<number | null>(null)
+  const pageListRequests = ref(0)
   let contextGeneration = 0
   let waiting = false
   let signature = ''
   let pollTimer: ReturnType<typeof setTimeout> | null = null
 
-  const showChatButton = computed(() => user.user?.showChatButton !== false)
-  const visible = computed(() =>
-    dockButtonVisible({
-      allowed: chat.allowed,
-      enabled: chat.enabled,
-      showChatButton: showChatButton.value,
-      path: path.value,
-    }),
+  const onFullPage = computed(() => isFullChatPage(path.value))
+  const visible = computed(
+    () => chat.allowed && icon.shown && !onFullPage.value,
   )
   const sections = computed(() => dockSections(chat.threads))
   const hostPreset = computed(() => findHostPreset(chat.presets))
@@ -66,7 +63,6 @@ export const useChatFriendDockStore = defineStore('chatFriendDock', () => {
     const last = chat.threads.find((row) => row.id === lastThreadId.value)
     return last?.partner ?? sections.value.host?.partner ?? null
   })
-  const caption = computed(() => buttonCaption(buttonPartner.value))
   const badge = computed(() => badgeText(unreadTotal.value))
 
   watch(
@@ -174,7 +170,8 @@ export const useChatFriendDockStore = defineStore('chatFriendDock', () => {
   }
 
   async function toggle() {
-    if (open.value) close()
+    if (onFullPage.value) pageListRequests.value++
+    else if (open.value) close()
     else await openDrawer()
   }
 
@@ -219,6 +216,10 @@ export const useChatFriendDockStore = defineStore('chatFriendDock', () => {
   }
 
   async function cycleFavorite() {
+    if (onFullPage.value) {
+      pageListRequests.value++
+      return
+    }
     const current = chat.active?.thread.id ?? lastThreadId.value
     const next = nextFavoriteId(favoriteIds.value, current)
     if (next === null) {
@@ -281,15 +282,15 @@ export const useChatFriendDockStore = defineStore('chatFriendDock', () => {
     view,
     started,
     visible,
-    showChatButton,
+    onFullPage,
     sections,
     hostPreset,
     favoriteIds,
     buttonPartner,
-    caption,
     badge,
     unreadTotal,
     lastThreadId,
+    pageListRequests,
     start,
     stop,
     setPath,

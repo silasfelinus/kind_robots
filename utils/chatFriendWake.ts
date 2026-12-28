@@ -2,7 +2,7 @@
 //
 // Pure rules for the Chat Friend wake word (voice chat plan, last phase),
 // shared by the wake store and the contract test. "Serendipity" or "hey
-// Serendipity" always wakes it; while a partner is on the corner button,
+// Serendipity" always wakes it; while a partner is the one last opened,
 // that partner's name works as a second wake word. After the wake word comes
 // one short spoken command, matched the way annyang matches phrases, with
 // no extra dependency: call, text, open, surprise me, open messages, stop

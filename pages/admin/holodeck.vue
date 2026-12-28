@@ -8,7 +8,9 @@
         <span class="truncate text-sm font-black tracking-widest uppercase">
           Holodeck
         </span>
-        <span class="badge badge-outline shrink-0">Private preview</span>
+        <span class="badge badge-outline hidden shrink-0 sm:inline-flex"
+          >Private preview</span
+        >
         <span class="flex-1" />
         <button
           v-if="ready && userStore.isAdmin"
@@ -36,7 +38,7 @@
           @click="store.refresh()"
         >
           <icon name="kind-icon:refresh" class="size-4" />
-          Refresh
+          <span class="sr-only sm:not-sr-only">Refresh</span>
         </button>
       </div>
     </header-page-bar>
@@ -55,7 +57,7 @@
         class="relative flex min-h-0 flex-col overflow-hidden rounded-2xl border border-primary/30 bg-base-300"
         aria-label="Location reference preview"
       >
-        <div class="relative min-h-0 flex-1 overflow-hidden">
+        <div class="holodeck-stage relative overflow-hidden">
           <img
             v-if="previewArt"
             :key="previewArt"
@@ -85,40 +87,39 @@
               @rendered="meshRendered = $event"
             />
           </template>
-          <div
-            class="absolute inset-x-0 bottom-0 bg-base-100/90 p-3 backdrop-blur"
+        </div>
+        <div class="shrink-0 bg-base-100/90 p-3">
+          <p class="text-xs font-bold tracking-widest text-primary uppercase">
+            {{
+              store.showThreshold
+                ? 'Holodeck · private preview'
+                : 'Location reference · 2D'
+            }}
+          </p>
+          <h2 class="truncate text-xl font-black">
+            {{
+              store.showThreshold
+                ? meshRendered && store.meshShowcase
+                  ? meshTitle
+                  : 'The Threshold'
+                : store.selected?.title || 'Select a location'
+            }}
+          </h2>
+          <p
+            v-if="store.showThreshold && store.meshShowcase && meshRendered"
+            class="line-clamp-2 text-sm"
           >
-            <p class="text-xs font-bold tracking-widest text-primary uppercase">
-              {{
-                store.showThreshold
-                  ? 'Holodeck · private preview'
-                  : 'Location reference · 2D'
-              }}
-            </p>
-            <h2 class="truncate text-xl font-black">
-              {{
-                store.showThreshold
-                  ? 'The Threshold'
-                  : store.selected?.title || 'Select a location'
-              }}
-            </h2>
-            <p
-              v-if="store.showThreshold && store.meshShowcase && meshRendered"
-              class="line-clamp-2 text-sm"
-            >
-              {{ meshTitle }}, a generated 3D piece. {{ meshSize }} Drag to turn
-              it.
-            </p>
-            <p v-else-if="store.showThreshold" class="line-clamp-2 text-sm">
-              Choose a location to begin preparing a shared world.
-            </p>
-            <p
-              v-else-if="store.selected?.description"
-              class="line-clamp-2 text-sm"
-            >
-              {{ store.selected.description }}
-            </p>
-          </div>
+            {{ meshSize }} Drag to turn it.
+          </p>
+          <p v-else-if="store.showThreshold" class="line-clamp-2 text-sm">
+            Choose a location to begin preparing a shared world.
+          </p>
+          <p
+            v-else-if="store.selected?.description"
+            class="line-clamp-2 text-sm"
+          >
+            {{ store.selected.description }}
+          </p>
         </div>
         <div
           class="flex flex-wrap items-center gap-2 border-t border-base-content/10 bg-base-100 p-3"
@@ -182,24 +183,42 @@
           </span>
           <div
             v-if="store.showThreshold && store.meshReview.length > 1"
-            class="join"
+            class="flex w-full min-w-0 items-center gap-1"
             data-testid="holodeck-mesh-step"
           >
             <button
               type="button"
-              class="btn join-item btn-xs"
+              class="btn btn-sm shrink-0"
               :disabled="store.meshState === 'loading'"
               @click="store.stepMesh(-1)"
             >
               Previous
             </button>
-            <span class="join-item bg-base-200 px-2 py-1 text-xs">
-              {{ store.meshPosition + 1 }} of {{ store.meshReview.length }},
-              {{ store.meshWaiting }} to approve
-            </span>
+            <select
+              class="select select-bordered select-sm min-w-0 flex-1"
+              aria-label="3D model to review"
+              :value="store.meshCurrentId"
+              :disabled="store.meshCataloging"
+              @change="pickMesh"
+            >
+              <optgroup
+                v-for="group in meshGroups"
+                :key="group.label"
+                :label="group.label"
+              >
+                <option
+                  v-for="item in group.items"
+                  :key="item.jobId"
+                  :value="item.jobId"
+                >
+                  {{ meshReviewTitle(item)
+                  }}{{ item.key || item.catalog ? '' : ` · job ${item.jobId}` }}
+                </option>
+              </optgroup>
+            </select>
             <button
               type="button"
-              class="btn join-item btn-xs"
+              class="btn btn-sm shrink-0"
               :disabled="store.meshState === 'loading'"
               @click="store.stepMesh(1)"
             >
@@ -221,22 +240,22 @@
               v-model="catalogTitle"
               type="text"
               maxlength="80"
-              class="input input-bordered input-xs w-44"
+              class="input input-bordered input-sm w-44"
               aria-label="Catalog title for this 3D model"
               placeholder="Title for the 3D catalog"
             />
-            <label class="flex items-center gap-1 text-xs">
+            <label class="flex min-h-8 items-center gap-2 text-sm">
               <input
                 v-model="catalogPublic"
                 type="checkbox"
-                class="checkbox checkbox-xs"
+                class="checkbox checkbox-sm"
                 :disabled="store.meshShowcase.isMature"
               />
               Public
             </label>
             <button
               type="submit"
-              class="btn btn-primary btn-xs"
+              class="btn btn-primary btn-sm"
               :disabled="!catalogTitle.trim() || store.meshCataloging"
             >
               {{ store.meshCataloging ? 'Adding…' : 'Add to 3D catalog' }}
@@ -367,7 +386,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useUserStore } from '@/stores/userStore'
-import { useHolodeckStore } from '@/stores/holodeckStore'
+import { meshReviewTitle, useHolodeckStore } from '@/stores/holodeckStore'
 import type { DreamWithRelations } from '@/stores/dreamStore'
 import { resolveArtImageSrc } from '@/utils/artImageSrc'
 
@@ -397,13 +416,24 @@ const ledgerTitle = computed(() => {
   const words = store.meshShowcase?.key?.replaceAll('-', ' ') ?? ''
   return words.charAt(0).toUpperCase() + words.slice(1)
 })
-const meshTitle = computed(
-  () =>
-    store.meshShowcase?.catalog?.title ||
-    (store.meshShowcase?.requestKey?.includes('mushroom-throne')
-      ? 'Mushroom Throne'
-      : ledgerTitle.value || 'Generated piece'),
+const meshTitle = computed(() =>
+  store.meshShowcase ? meshReviewTitle(store.meshShowcase) : '',
 )
+const meshGroups = computed(() => {
+  const waiting = store.meshReview.filter((item) => !item.catalog)
+  return [
+    { label: `To approve (${waiting.length})`, items: waiting },
+    {
+      label: 'In the 3D catalog',
+      items: store.meshReview.filter((item) => item.catalog),
+    },
+  ].filter((group) => group.items.length)
+})
+
+function pickMesh(event: Event) {
+  if (event.target instanceof HTMLSelectElement)
+    void store.openMesh(Number(event.target.value))
+}
 const meshSize = computed(() =>
   store.meshHeadsetCopy
     ? `Headset copy, ${store.meshHeadsetCopy.triangles.toLocaleString('en-US')} triangles.`
@@ -525,14 +555,34 @@ onBeforeUnmount(() => store.clear())
 
 <style scoped>
 .holodeck-console {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.holodeck-console > * {
+  flex-shrink: 0;
+}
+.holodeck-console > aside {
+  height: 28rem;
+}
+.holodeck-stage {
+  height: clamp(14rem, 42dvh, 26rem);
 }
 
 @media (min-width: 768px) {
   .holodeck-console {
+    display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
     grid-template-rows: minmax(0, 1fr);
+    overflow: visible;
+  }
+  .holodeck-console > aside {
+    height: auto;
+  }
+  .holodeck-stage {
+    height: auto;
+    min-height: 0;
+    flex: 1 1 0%;
   }
 }
 </style>

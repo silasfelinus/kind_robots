@@ -138,6 +138,10 @@ export function isCampaignCloudKey(key: string): boolean {
   return CAMPAIGN_CLOUD_KEYS.includes(key)
 }
 
+export function isRainbowFlightProgressKey(key: string): boolean {
+  return rainbowKeys.includes(key) || hangarKeys.includes(key)
+}
+
 export function isRainbowHangarKey(key: string): boolean {
   return hangarKeys.includes(key)
 }

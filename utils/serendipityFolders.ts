@@ -1,9 +1,10 @@
 // utils/serendipityFolders.ts
 //
-// The folders on Ferngrotto that Silas opened to Serendipity and her companions
-// (serendipity/t-067): how a question about them is recognized, what the home
-// computer is asked, and how the answer is worded. Real paths never reach this
-// site. The home computer keeps them and knows each folder here by its id.
+// The files on Ferngrotto and Alexandria that Serendipity and her companions
+// can reach (serendipity/t-067): how a question about them is recognized, what
+// the home computer is asked, and how the answer is worded. She reads every
+// drive and share the owner didn't stop. serendipityFileChange.ts has the
+// words for changes.
 import { SERVICE_DETAIL_MARK } from './serendipityServiceDetail'
 
 export const SERENDIPITY_PERSONA = 'companion:serendipity'
@@ -13,23 +14,43 @@ export const FOLDER_PERSONAS = [
 ] as const
 
 export type FolderState =
-  /** Offered by the computer and closed. */
+  /** The owner stopped it. */
   | 'closed'
-  /** Opened here; the computer has not confirmed it yet. */
+  /** Chosen here; the computer has not confirmed it yet. */
   | 'confirming'
   | 'open'
-  /** Opened, but the computer is off or not answering. */
+  /** Chosen, but the computer is off or not answering. */
   | 'offline'
-  /** Opened, but the folder is not there any more. */
+  /** Chosen, but the computer can't reach it or won't allow it. */
   | 'gone'
 
-export type FolderView = {
+/** One drive or share, such as { id: 'drive-d', label: 'D:' }. */
+export type FolderPlace = {
   id: string
   name: string
+  label: string
+  /** The drive letter a share also goes by on the computer. */
+  alias?: string | null
+}
+/** A folder or file in one: `path` uses forward slashes and may be empty. */
+export type FolderSpot = { place: string; path: string }
+
+export type PlaceView = FolderPlace & {
+  /** What full access could allow there, if anything. */
+  change: 'full' | 'write' | null
   state: FolderState
   enabled: boolean
   except: string[]
-  expiresAt: string | null
+  /** Whether the computer has listed what is in it. */
+  mapped: boolean
+  files: number
+}
+
+export type FullFolderView = FolderSpot & {
+  id: string
+  label: string
+  state: FolderState
+  why: string
 }
 
 export type FolderHostView = {
@@ -38,45 +59,82 @@ export type FolderHostView = {
   online: boolean
   lastSeenAt: string
   revision: number
-  folders: FolderView[]
-}
-
-export const FOLDER_STATE_LABELS: Record<FolderState, string> = {
-  closed: 'Closed',
-  confirming: 'Waiting for Ferngrotto',
-  open: 'She can read it',
-  offline: 'Ferngrotto is off',
-  gone: 'Folder not found',
+  places: PlaceView[]
+  full: FullFolderView[]
 }
 
 export const FOLDER_SETUP_COMMAND =
   'git -C D:\\code\\Conductor pull --ff-only origin main; C:\\Python312\\python.exe D:\\code\\Conductor\\ops\\home-server\\folder_agent.py setup'
-export const FOLDER_PICK_COMMAND =
-  'C:\\Python312\\python.exe D:\\code\\Conductor\\ops\\home-server\\folder_agent.py pick'
 
-/** What the home computer is asked. It gets words, never a path. */
+/** A spot the way the owner would write it: D:\Plan\list.txt. */
+export function spotLabel(
+  places: readonly FolderPlace[],
+  spot: FolderSpot,
+): string {
+  const label = places.find(({ id }) => id === spot.place)?.label ?? 'A drive'
+  return spot.path
+    ? `${label}\\${spot.path.replace(/\//g, '\\')}`
+    : /^[A-Z]:$/.test(label)
+      ? `${label}\\`
+      : label
+}
+
+export function cleanSpot(value: unknown): FolderSpot | null {
+  const row =
+    value && typeof value === 'object' && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : null
+  if (
+    !row ||
+    typeof row.place !== 'string' ||
+    !/^[A-Za-z0-9_-]{4,40}$/.test(row.place) ||
+    typeof row.path !== 'string' ||
+    row.path.length > 500 ||
+    /\p{Cc}/u.test(row.path)
+  )
+    return null
+  const path = row.path.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
+  return path.split('/').some((part) => part === '.' || part === '..') ||
+    /\/\//.test(path)
+    ? null
+    : { place: row.place, path }
+}
+
+/** What the home computer is asked to look for. */
 export type FolderLook = {
   words: string[]
   files: string[]
+  /** Folders by the name the person used, such as "downloads". */
+  folders: string[]
+  within: FolderSpot[]
   list: boolean
 }
 
 export type FolderQuestion = FolderLook & {
-  /** Ids of the folders it names, or empty for every open one. */
-  folders: string[]
-  /** A place it names that is not one of the folders on the list. */
-  elsewhere: string | null
-  /** It spells out a path, which nothing here can open. */
-  path: boolean
+  /** A path on a drive the computer doesn't have. */
+  unknown: string | null
 }
 
 const NOUN =
   '(?:folders?|files?|documents?|docs?|paperwork|pdfs?|spreadsheets?|directory|directories)'
-const FILE_NAME =
-  /(?<![\w/\\.-])([\w-]+(?:\.[\w-]+)*\.(?:mdx?|markdown|txt|csv|json|ya?ml|toml|ini|docx?|xlsx?|pdf|py|ts|js|mjs|vue|html?|css|sql|log|ps1|sh|cs|cpp|h|rtf|odt|epub))(?![\w])/gi
-const PATH = /(?:^|[\s"'(])(?:[a-z]:[\\/]|\\\\\w)/i
+const TYPES =
+  'mdx?|markdown|txt|rtf|csv|json|ya?ml|toml|ini|cfg|docx?|xlsx?|pptx?|odt|ods|pdf|epub|py|ts|js|mjs|vue|html?|css|sql|log|ps1|bat|cmd|exe|sh|cs|cpp|h|srt|nfo|jpe?g|png|gif|webp|svg|mp[34]|mkv|avi|mov|wav|flac|zip|rar|7z|blend|fbx|glb|gltf|obj|uasset|umap|safetensors|gguf|cbz|cbr|iso'
+export const FILE_NAME = new RegExp(
+  `(?<![\\w/\\\\.-])([\\w-]+(?:\\.[\\w-]+)*\\.(?:${TYPES}))(?![\\w])`,
+  'gi',
+)
+const PATH_START = String.raw`(?:[a-z]:[\\/]|\\\\[\w.-]+[\\/]|alexandria[\\/])`
+const PATH = new RegExp(
+  [
+    `(["'“‘])(${PATH_START}[^"'”’\\n]*)["'”’]`,
+    // Names hold spaces, so a path with a file at its end runs up to that.
+    `(?<![\\w\\\\/])(${PATH_START}[^"'\\n?*<>|]{0,300}?\\.(?:${TYPES}))(?![\\w.])`,
+    `(?<![\\w\\\\/])(${PATH_START}[^\\s"'?*<>|,;]*)`,
+  ].join('|'),
+  'gi',
+)
 const OWN = new RegExp(
-  `\\b(?:my|our|your|the|these|those|any|all|shared|allowed|which|what|a)\\b(?: [\\w-]+){0,4}? ${NOUN}\\b`,
+  `\\b(?:my|our|your|the|these|those|any|all|which|what|a)\\b(?: [\\w-]+){0,4}? ${NOUN}\\b`,
 )
 const MINE = /\bmy (?:[\w-]+ ){0,2}?(?:folders?|files?)\b/
 const WRITTEN =
@@ -86,12 +144,19 @@ const VERB =
 const NOT_A_LOOK =
   /\b(?:how (?:do|does|to|can|would) (?:i|you|we|to|one)|should (?:i|we)|difference between|favou?rite|do you (?:like|love|think|want|prefer|enjoy)|poem|joke|news|headlines|imagine|pretend|remember when|tell me (?:a|an|another)|the doc (?:say|said|says|tell|told)|see the doc)\b/
 
+const DRIVE = /\b(?:my |the )?([a-z]) drive\b/g
+const SHARE =
+  /\balexandria(?:s)? (pc|appdata|personal)\b|\b(?:my |the )?(pc|appdata|personal) (?:share|folder)(?: on alexandria)?\b|\b(pc|appdata|personal) on alexandria\b/g
 const KNOWN_PLACES =
-  /\b(?:in|inside|on|from|through|of|open|read|search|check) (?:my |the )?(downloads|desktop|pictures|videos|onedrive|dropbox|google drive|[a-z] drive|hard drive)\b/
+  /\b(?:in|inside|on|from|through|of|open|read|search|check|to|into) (?:my |the )?(downloads|desktop|documents|pictures|videos|onedrive|dropbox|google drive)\b/
 const PLACE =
-  /\b(?:in|inside|from|through|of|open|read|search|check|see|list) (?:my |the |our )((?:[\w-]+ ){0,3}?[\w-]+) (?:folder|directory)\b/
+  /\b(?:in|inside|from|through|of|open|read|search|check|see|list|under) (?:my |the |our )?((?:[\w-]+ ){0,3}?[\w-]+) (?:folder|directory)\b/
+const LOOK_IN =
+  /\b(?:look|search|dig|check|go)\b(?: around)? (?:in|inside|through) (?:my |the |our )?((?:[\w-]+ ){0,3}?[\w-]+) (?:for|about)\b/
+const FILE_IN =
+  /\b(?:in|from|inside) (?:my |the |our )?((?:[\w-]+ ){0,2}?[\w-]+)$/
 const ANY_FOLDER = new Set(
-  'shared allowed open other same right first last whole new these those own all any'.split(
+  'shared allowed open other same right first last whole new these those own all any every each a files file computer pc'.split(
     ' ',
   ),
 )
@@ -99,8 +164,8 @@ const ANY_FOLDER = new Set(
 const STOP = new Set(
   (
     'a about after again all also am an and any anybody anyone anything are around as ask at be been before but by can check ' +
-    'computer could dad did dig directory do doc docs document documents does doing done dont each else ever every everything ' +
-    'ferngrotto file files find folder folders for from get give go going got had has have hello hey hi him how i if im in ' +
+    'computer could dad did dig directory do doc docs document documents does doing done dont drive drives each else ever every everything ' +
+    'ferngrotto alexandria file files find folder folders for from get give go going got had has have hello hey hi him how i if im in ' +
     'inside into is it its just keep kept know last latest let like list look looking looks lot made make me mention mentions ' +
     'mine more my named note notes access called need newest now of off ok on one ones open or other our out over paperwork pc please pull read ' +
     'reading really said saved say saying says search see serendipity sabrina she should show so some something spreadsheet ' +
@@ -119,128 +184,157 @@ const plain = (value: string) =>
     .replace(/\s+/g, ' ')
     .trim()
 
-const escaped = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-
-/** A folder is called by its whole name, or without a closing word such as
- * "code" that only says what is in it. */
-function callNames(name: string) {
-  const whole = plain(name).replace(/[-.]+/g, ' ')
-  const short = whole.replace(/ (?:code|work|files?|folder|docs)$/, '')
-  return [...new Set([whole, short])].filter((entry) => entry.length > 1)
+/** Full paths in a text, each with the exact words that spelled it. */
+export function pathsIn(input: string): { said: string; path: string }[] {
+  return [...input.matchAll(PATH)].map((found) => ({
+    said: found[0],
+    path: (found[2] ?? found[3] ?? found[4] ?? '').replace(/[.!)]+$/, ''),
+  }))
 }
 
-function namedFolders<T extends { id: string; name: string }>(
-  text: string,
-  folders: readonly T[],
-) {
-  const words = text.replace(/[-.]+/g, ' ')
-  const hits = folders.flatMap((folder) =>
-    callNames(folder.name).flatMap((name) => {
-      const found = new RegExp(
-        `\\b(?:in|inside|from|through|within|of|under|my|our|the|search|check|open|read|list)(?: my| the| our)? ${escaped(name)}\\b`,
-      ).exec(words)
-      return found ? [{ folder, name, exact: found[0] }] : []
-    }),
-  )
-  // "Holodeck work" is not also "Holodeck code" shortened to "Holodeck".
-  const longest = hits.filter(
-    (hit) =>
-      !hits.some(
-        (other) =>
-          other.folder.id !== hit.folder.id &&
-          other.name.length > hit.name.length &&
-          other.name.startsWith(hit.name + ' '),
-      ),
-  )
-  return {
-    folders: [...new Map(longest.map((hit) => [hit.folder.id, hit])).values()],
-    said: longest.map(({ name }) => name),
-  }
+const letterPlace = (letter: string, places: readonly FolderPlace[]) =>
+  places.find(({ alias }) => alias?.toLowerCase() === letter.toLowerCase())
+    ?.id ?? `drive-${letter.toLowerCase()}`
+
+/** A full path as a spot, or null when no drive or share here has it. */
+export function pathSpot(
+  path: string,
+  places: readonly FolderPlace[],
+): FolderSpot | null {
+  const whole = path.replace(/\//g, '\\')
+  const drive = /^([a-z]):\\?(.*)$/i.exec(whole)
+  const share =
+    /^(?:\\\\(?:alexandria|[\d.]+)|alexandria)\\([\w-]+)\\?(.*)$/i.exec(whole)
+  const id = drive
+    ? letterPlace(drive[1]!, places)
+    : share
+      ? `share-${share[1]!.toLowerCase()}`
+      : ''
+  return places.some((place) => place.id === id)
+    ? cleanSpot({ place: id, path: (drive ?? share)![2] })
+    : null
 }
 
 /** Whether a text asks for something from the files on the home computer. */
-export function asksAboutFiles(
-  input: string,
-  folders: readonly { id: string; name: string }[] = [],
-  mineOnly = false,
-): boolean {
+export function asksAboutFiles(input: string, mineOnly = false): boolean {
   const text = plain(input)
   if (!text || NOT_A_LOOK.test(text)) return false
   const asking = VERB.test(text) || input.includes('?')
   if (!asking) return false
   if (mineOnly) return MINE.test(text)
-  if (PATH.test(input) || WRITTEN.test(text)) return true
+  if (pathsIn(input).length || WRITTEN.test(text)) return true
   if (input.match(FILE_NAME)) return true
-  if (KNOWN_PLACES.test(text)) return true
-  if (OWN.test(text)) return true
+  if (KNOWN_PLACES.test(text) || OWN.test(text)) return true
+  if (/\b(?:pull requests?|prs?|issues?|bugs?|tasks?|status)\b/.test(text))
+    return false
   return (
-    namedFolders(text, folders).folders.length > 0 &&
-    /\b(?:look|search|dig|go|find|anything|is there|read|check)\b.{0,60}\b(?:in|inside|through|from)\b/.test(
-      text,
-    ) &&
-    !/\b(?:prs?|pull requests?|issues?|bugs?|tasks?|status)\b/.test(text)
+    LOOK_IN.test(text) ||
+    new RegExp(DRIVE.source).test(text) ||
+    new RegExp(SHARE.source).test(text)
   )
 }
 
 /** The question in the few words the home computer searches for. */
 export function folderQuestion(
   input: string,
-  folders: readonly { id: string; name: string }[],
+  places: readonly FolderPlace[],
 ): FolderQuestion {
-  const text = plain(input)
+  const paths = pathsIn(input)
+  const within: FolderSpot[] = []
+  let unknown: string | null = null
+  let said = input
+  for (const { said: words, path } of paths.slice(0, 4)) {
+    const spot = pathSpot(path, places)
+    if (spot) within.push(spot)
+    else unknown = path
+    said = said.replace(words, ' ')
+  }
   const files = [
-    ...new Set([...input.matchAll(FILE_NAME)].map((found) => found[1]!)),
+    ...new Set([...said.matchAll(FILE_NAME)].map((found) => found[1]!)),
   ].slice(0, 3)
-  const readme = /\breadme\b/.test(text) && !files.length
-  if (readme) files.push('readme.md')
-  const named = namedFolders(text, folders)
-  const place = PLACE.exec(text)?.[1]?.replace(/^(?:my|the|our) /, '')
-  const elsewhere =
-    KNOWN_PLACES.exec(text)?.[1] ??
-    (place &&
-    !named.said.some((name) => place.includes(name)) &&
-    !place.split(' ').every((word) => ANY_FOLDER.has(word))
-      ? place
-      : null)
-  let rest = text
+  let rest = plain(said)
   for (const file of files) rest = rest.replace(plain(file), ' ')
-  if (readme) rest = rest.replace(/\breadme\b/g, ' ')
-  rest = rest.replace(/[-.]+/g, ' ')
-  for (const name of named.said) rest = rest.replace(name, ' ')
+  if (/\breadme\b/.test(rest) && !files.length) {
+    files.push('readme.md')
+    rest = rest.replace(/\breadme\b/g, ' ')
+  }
+  const spots = (pattern: RegExp, prefix: string) => {
+    rest = rest.replace(pattern, (whole, ...parts: unknown[]) => {
+      const name = parts.find(
+        (part): part is string => typeof part === 'string' && part !== whole,
+      )
+      const id =
+        prefix === 'drive' && name
+          ? letterPlace(name, places)
+          : `${prefix}-${name}`
+      if (!places.some((place) => place.id === id)) return whole
+      if (!within.some(({ place }) => place === id))
+        within.push({ place: id, path: '' })
+      return ' '
+    })
+  }
+  spots(DRIVE, 'drive')
+  spots(SHARE, 'share')
+  rest = rest.replace(/\s+/g, ' ').trim()
+
+  const folders: string[] = []
+  const name = (value: string | undefined) => {
+    const words = (value ?? '').split(' ').filter(Boolean)
+    while (words.length && ANY_FOLDER.has(words[0]!)) words.shift()
+    const called = words.join(' ')
+    if (called && !words.every((word) => STOP.has(word))) {
+      folders.push(called)
+      rest = rest.replace(called, ' ')
+    }
+  }
+  if (!paths.length) {
+    const known = KNOWN_PLACES.exec(rest)?.[1]
+    if (known) name(known)
+    else {
+      const place = PLACE.exec(rest)?.[1]
+      if (place) name(place)
+      else if (LOOK_IN.test(rest)) name(LOOK_IN.exec(rest)![1])
+      else if (files.length) name(FILE_IN.exec(rest)?.[1])
+    }
+  }
   const words = [
     ...new Set(
       rest
+        .replace(/[-.]+/g, ' ')
         .split(/\s+/)
         .filter((word) => word.length > 1 && !STOP.has(word))
         .map((word) => word.slice(0, 40)),
     ),
   ].slice(0, 8)
   return {
-    folders: named.folders.map(({ folder }) => folder.id),
-    elsewhere: elsewhere && !named.folders.length ? elsewhere : null,
-    path: PATH.test(input),
+    folders: folders.slice(0, 3),
+    within: within.slice(0, 4),
+    unknown: within.length ? null : unknown,
     words,
     files,
     list:
-      !words.length &&
-      !files.length &&
-      (named.folders.length > 0 ||
-        /\b(?:whats?|list|show|see)\b.{0,20}\b(?:in|files?)\b/.test(text)),
+      !words.length && !files.length && (!!folders.length || !!within.length),
   }
 }
 
 export type FolderMatch = {
-  folder: string
+  place: string
   file: string
   changed: string | null
   text: string | null
+  /** It looks like it holds keys or passwords, so it was not opened. */
+  closed: boolean
 }
 
 export type FolderFound = {
   matches: FolderMatch[]
-  entries: { folder: string; name: string; files: number | null }[]
+  entries: { place: string; name: string; folder: boolean }[]
+  /** Where it looked, when the question named a place. */
+  where: FolderSpot[]
+  /** Folders that nothing on the drives is called. */
+  missing: string[]
   files: number
-  looked: number
+  folders: number
   complete: boolean
 }
 
@@ -260,54 +354,56 @@ const whole = (value: unknown) =>
     ? value
     : 0
 
-/** What the home computer sent back, kept to the folders it was asked about. */
+/** What the home computer sent back, kept to the places it has. */
 export function parseFolderFound(
   value: unknown,
-  asked: readonly string[],
+  places: readonly string[],
 ): FolderFound | null {
   const row = record(value)
   if (!row || !Array.isArray(row.matches) || !Array.isArray(row.entries))
     return null
   const known = (id: unknown): id is string =>
-    typeof id === 'string' && asked.includes(id)
-  const matches = row.matches.slice(0, 5).flatMap((entry) => {
-    const match = record(entry)
-    const file = line(match?.file, 300)
-    if (!match || !known(match.folder) || !file) return []
-    const changed =
-      typeof match.changed === 'string' ? Date.parse(match.changed) : NaN
-    return [
-      {
-        folder: match.folder,
-        file,
-        changed: Number.isFinite(changed)
-          ? new Date(changed).toISOString()
-          : null,
-        text:
-          typeof match.text === 'string' && match.text.trim()
-            ? match.text.slice(0, 5000)
-            : null,
-      },
-    ]
-  })
-  const entries = row.entries.slice(0, 40).flatMap((item) => {
-    const entry = record(item)
-    const name = line(entry?.name, 120)
-    return entry && known(entry.folder) && name
-      ? [
-          {
-            folder: entry.folder,
-            name,
-            files: entry.files === null ? null : whole(entry.files),
-          },
-        ]
-      : []
-  })
+    typeof id === 'string' && places.includes(id)
   return {
-    matches,
-    entries,
+    matches: row.matches.slice(0, 5).flatMap((entry) => {
+      const match = record(entry)
+      const file = line(match?.file, 600)
+      if (!match || !known(match.place) || !file) return []
+      const changed =
+        typeof match.changed === 'string' ? Date.parse(match.changed) : NaN
+      return [
+        {
+          place: match.place,
+          file,
+          changed: Number.isFinite(changed)
+            ? new Date(changed).toISOString()
+            : null,
+          text:
+            typeof match.text === 'string' && match.text.trim()
+              ? match.text.slice(0, 5000)
+              : null,
+          closed: match.closed === true,
+        },
+      ]
+    }),
+    entries: row.entries.slice(0, 60).flatMap((item) => {
+      const entry = record(item)
+      const name = line(entry?.name, 120)
+      return entry && known(entry.place) && name
+        ? [{ place: entry.place, name, folder: entry.folder === true }]
+        : []
+    }),
+    where: (Array.isArray(row.where) ? row.where.slice(0, 4) : []).flatMap(
+      (item) => {
+        const spot = cleanSpot(item)
+        return spot && known(spot.place) ? [spot] : []
+      },
+    ),
+    missing: (Array.isArray(row.missing) ? row.missing.slice(0, 3) : [])
+      .map((name) => line(name, 120))
+      .filter(Boolean),
     files: whole(row.files),
-    looked: whole(row.looked),
+    folders: whole(row.folders),
     complete: row.complete === true,
   }
 }
@@ -326,7 +422,8 @@ export const changedDay = (value: string | null) =>
 
 export const FOLDER_ANSWER_TOKENS = 420
 
-export type FolderSource = { id: string; folder: string; file: string }
+/** `id` is the drive or share, `file` the whole path as the owner writes it. */
+export type FolderSource = { id: string; file: string }
 
 /** The question and the pieces that were found, for the chat model on the home
  * computer. The last system line is the list the answer is matched to. */
@@ -337,7 +434,7 @@ export function folderAnswerMessages(
     text: string
   })[],
 ) {
-  const sources = passages.map(({ id, folder, file }) => ({ id, folder, file }))
+  const sources = passages.map(({ id, file }) => ({ id, file }))
   return [
     {
       role: 'system' as const,
@@ -353,8 +450,8 @@ export function folderAnswerMessages(
       role: 'user' as const,
       content: [
         ...passages.map(
-          ({ folder, file, changed, text }, index) =>
-            `=== [${index + 1}] ${file} in ${folder}${changed ? `, changed ${changedDay(changed)}` : ''} ===\n${text}`,
+          ({ file, changed, text }, index) =>
+            `=== [${index + 1}] ${file}${changed ? `, changed ${changedDay(changed)}` : ''} ===\n${text}`,
         ),
         `=== QUESTION ===\n${question}`,
       ].join('\n\n'),
@@ -371,9 +468,8 @@ export function folderAnswerSources(system: string): FolderSource[] {
           const row = record(value)
           return row &&
             typeof row.id === 'string' &&
-            typeof row.folder === 'string' &&
             typeof row.file === 'string'
-            ? [{ id: row.id, folder: row.folder, file: row.file }]
+            ? [{ id: row.id, file: row.file }]
             : []
         })
       : []
@@ -404,11 +500,11 @@ export function folderAnswerText(
     .filter(Boolean)
     .slice(0, 30)
   return [
-    `Here’s what I found in ${joined([...new Set(shown.map(({ folder }) => folder))])}.`,
+    `Here’s what I found in ${shown.length === 1 ? 'one file' : `${shown.length} files`}.`,
     ...text.map((part) => SERVICE_DETAIL_MARK + part.slice(0, 1200)),
     ...shown.map(
-      ({ folder, file }, index) =>
-        `${SERVICE_DETAIL_MARK}${shown.length > 1 ? `[${index + 1}] ` : 'From '}${file} (${folder})`,
+      ({ file }, index) =>
+        `${SERVICE_DETAIL_MARK}${shown.length > 1 ? `[${index + 1}] ` : 'From '}${file}`,
     ),
   ].join('\n')
 }

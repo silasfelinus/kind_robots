@@ -1,10 +1,10 @@
 // server/utils/serendipityFolderAnswer.ts
 //
-// Turns what was found in the opened folders into an answer in a chat thread
+// Turns what was found in the person's files into an answer in a chat thread
 // (serendipity/t-067). The pieces go to the chat model on the home computer in
 // a TextJob that is sealed from its first moment and emptied once it is
 // answered, so file text never sits readable in the job tables. The model gets
-// no tools and no chat history. Before its answer is shown, every folder it
+// no tools and no chat history. Before its answer is shown, every drive it
 // came from is checked once more.
 import {
   FOLDER_ANSWER_TOKENS,
@@ -23,7 +23,8 @@ import {
   sealTextJobRequest,
 } from './sealedJob'
 import type { FolderPassage } from './serendipityFolderTool'
-import { foldersStillOpen } from './serendipityHost'
+import { fileJobKeys } from './serendipityFileChange'
+import { placesStillOpen } from './serendipityHost'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
 
 const DEADLINE_MS = 10 * 60_000
@@ -108,8 +109,8 @@ export async function folderAnswer(
     // Named below as a look that did not finish.
   }
   const ids = [...new Set(sources.map(({ id }) => id))]
-  if (ids.length && !(await foldersStillOpen(userId, persona, ids)))
-    return 'You took a folder back while I was reading, so I dropped what I found there.'
+  if (ids.length && !(await placesStillOpen(userId, persona, ids)))
+    return 'You stopped me from reading that drive while I was at it, so I dropped what I found there.'
   if (!sources.length)
     return 'I couldn’t finish reading those files. Ask me again.'
   if (answer.trim()) return folderAnswerText(answer, sources)
@@ -126,7 +127,10 @@ export async function emptyFolderJob(
   messageId: number,
 ) {
   await tx.textJob.updateMany({
-    where: { userId, idempotencyKey: jobKey(messageId) },
+    where: {
+      userId,
+      idempotencyKey: { in: [jobKey(messageId), ...fileJobKeys(messageId)] },
+    },
     data: {
       request: sealTextJobRequest({
         messages: [],

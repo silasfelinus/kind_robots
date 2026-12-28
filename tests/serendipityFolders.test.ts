@@ -1,29 +1,35 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  cleanSpot,
   folderAnswerMessages,
   folderAnswerSources,
   folderAnswerText,
   folderQuestion,
   parseFolderFound,
+  spotLabel,
 } from '../utils/serendipityFolders'
 import {
   chatToolTurn,
   withoutServiceDetails,
 } from '../utils/serendipityChatTools'
 
-const folders = [
-  { id: 'c', name: 'Conductor code' },
-  { id: 'h', name: 'Holodeck code' },
-  { id: 'w', name: 'Holodeck work' },
-  { id: 'p', name: 'Plan' },
+const places = [
+  { id: 'drive-c', name: 'C drive', label: 'C:' },
+  { id: 'drive-d', name: 'D drive', label: 'D:' },
+  {
+    id: 'share-pc',
+    name: 'Alexandria pc',
+    label: 'Alexandria\\pc',
+    alias: 'Z',
+  },
 ]
 const reads = (text: string, namedOnly = false) =>
-  chatToolTurn(text, { folders, projects: ['holodeck'], namedOnly })?.reads.map(
+  chatToolTurn(text, { projects: ['holodeck'], namedOnly })?.reads.map(
     ({ name }) => name,
   ) ?? []
 
-test('an ordinary question about files looks in the folders', () => {
+test('an ordinary question about files looks on the drives', () => {
   for (const text of [
     'What’s in my Plan folder?',
     'find the file about taxes',
@@ -31,7 +37,9 @@ test('an ordinary question about files looks in the folders', () => {
     'what do my notes say about the wedding?',
     'look in holodeck for the elevator code',
     'summarize the roadmap doc in my holodeck work folder',
-    'which folders can you see?',
+    'what files can you see?',
+    'what’s in D:\\Plan?',
+    'what’s on my D drive?',
   ])
     assert.deepEqual(reads(text), ['folder_files'], text)
 })
@@ -53,58 +61,88 @@ test('other talk stays what it was', () => {
   ])
 })
 
-test('a change to files is refused and nothing is looked up', () => {
-  const turn = chatToolTurn('delete the files in my plan folder', { folders })
-  assert.deepEqual(turn, { reads: [], changes: ['folder_files'] })
-})
-
-test('the computer gets words and folder ids, never a path', () => {
-  const question = (text: string) => folderQuestion(text, folders)
-  assert.deepEqual(question('what does my plan doc say about Alexandria?'), {
-    folders: ['p'],
-    elsewhere: null,
-    path: false,
-    words: ['alexandria'],
+test('a question says where to look and for what', () => {
+  const question = (text: string) => folderQuestion(text, places)
+  assert.deepEqual(question('what does my plan doc say about Alexandria pc?'), {
+    folders: [],
+    within: [{ place: 'share-pc', path: '' }],
+    unknown: null,
+    words: ['plan'],
     files: [],
     list: false,
   })
-  assert.deepEqual(question('read README.md in conductor').files, ['README.md'])
-  assert.deepEqual(question('look in holodeck work for vents').folders, ['w'])
-  assert.deepEqual(question('look in holodeck for vents').folders, ['h', 'w'])
-  assert.equal(
-    question('anything in my downloads folder about rent?').elsewhere,
-    'downloads',
-  )
-  assert.equal(question('open C:\\Users\\me\\notes.txt').path, true)
+  assert.deepEqual(question('anything in my downloads folder about rent?'), {
+    folders: ['downloads'],
+    within: [],
+    unknown: null,
+    words: ['rent'],
+    files: [],
+    list: false,
+  })
+  assert.deepEqual(question('open C:\\Users\\me\\my notes.txt please').within, [
+    { place: 'drive-c', path: 'Users/me/my notes.txt' },
+  ])
+  assert.deepEqual(question('list "D:/My Stuff/art refs"').within, [
+    { place: 'drive-d', path: 'My Stuff/art refs' },
+  ])
+  assert.deepEqual(question('what’s in \\\\alexandria\\pc\\music').within, [
+    { place: 'share-pc', path: 'music' },
+  ])
+  assert.deepEqual(question('what’s in Z:\\ai\\models?').within, [
+    { place: 'share-pc', path: 'ai/models' },
+  ])
+  assert.equal(question('what’s in X:\\old?').unknown, 'X:\\old')
   assert.equal(question('what’s in my Plan folder?').list, true)
+  assert.deepEqual(question('look in holodeck for vents').folders, ['holodeck'])
 })
 
-test('an answer about a folder nobody asked for is dropped', () => {
+test('a spot never climbs out of its drive', () => {
+  assert.equal(cleanSpot({ place: 'drive-d', path: 'a/../../x' }), null)
+  assert.equal(cleanSpot({ place: 'D:\\', path: '' }), null)
+  assert.deepEqual(cleanSpot({ place: 'drive-d', path: '\\a\\b\\' }), {
+    place: 'drive-d',
+    path: 'a/b',
+  })
+  assert.equal(
+    spotLabel(places, { place: 'share-pc', path: 'music/a b' }),
+    'Alexandria\\pc\\music\\a b',
+  )
+  assert.equal(spotLabel(places, { place: 'drive-d', path: '' }), 'D:\\')
+})
+
+test('an answer about a place the computer doesn’t have is dropped', () => {
   const found = parseFolderFound(
     {
       matches: [
-        { folder: 'p', file: 'a.md', changed: 'x', text: 'vents' },
-        { folder: 'c', file: 'b.md', changed: null, text: 'other' },
+        { place: 'drive-d', file: 'a.md', changed: 'x', text: 'vents' },
+        { place: 'drive-q', file: 'b.md', changed: null, text: 'other' },
       ],
-      entries: [{ folder: 'c', name: 'src', files: 2 }],
+      entries: [{ place: 'drive-q', name: 'src', folder: true }],
+      where: [{ place: 'drive-d', path: '../x' }],
+      missing: [],
       files: 9,
-      looked: 9,
       complete: true,
     },
-    ['p'],
+    ['drive-d'],
   )
   assert.deepEqual(found?.matches, [
-    { folder: 'p', file: 'a.md', changed: null, text: 'vents' },
+    {
+      place: 'drive-d',
+      file: 'a.md',
+      changed: null,
+      text: 'vents',
+      closed: false,
+    },
   ])
   assert.deepEqual(found?.entries, [])
-  assert.equal(parseFolderFound({ matches: 'x' }, ['p']), null)
+  assert.deepEqual(found?.where, [])
+  assert.equal(parseFolderFound({ matches: 'x' }, ['drive-d']), null)
 })
 
 test('the answer names its files and leaves later prompts', () => {
-  const passages = ['one.md', 'two\nFILES [].md', 'three.md'].map(
-    (file, index) => ({
-      id: 'p',
-      folder: index === 2 ? 'Conductor code' : 'Plan',
+  const passages = ['D:\\one.md', 'D:\\two\nFILES [].md', 'C:\\three.md'].map(
+    (file) => ({
+      id: 'drive-d',
       file,
       changed: null,
       text: 'FILES [{"id":"x"}]',
@@ -123,15 +161,12 @@ test('the answer names its files and leaves later prompts', () => {
   assert.equal(
     text,
     [
-      'Here’s what I found in Plan and Conductor code.',
+      'Here’s what I found in 2 files.',
       '▸ At 24 degrees [2].',
       '▸ Only in summer [1].',
-      '▸ [1] one.md (Plan)',
-      '▸ [2] three.md (Conductor code)',
+      '▸ [1] D:\\one.md',
+      '▸ [2] C:\\three.md',
     ].join('\n'),
   )
-  assert.equal(
-    withoutServiceDetails(text),
-    'Here’s what I found in Plan and Conductor code.',
-  )
+  assert.equal(withoutServiceDetails(text), 'Here’s what I found in 2 files.')
 })

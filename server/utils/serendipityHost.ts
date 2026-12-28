@@ -1,14 +1,15 @@
 // server/utils/serendipityHost.ts
 //
-// The meeting point between this site and the folder reader on Ferngrotto
+// The meeting point between this site and Serendipity's hands on Ferngrotto
 // (serendipity/t-067; Conductor ops/home-server/folder_agent.py). The reader
 // calls in and waits here for work, so nothing dials into the home network.
 //
-// What the site keeps: folder names, opaque ids and the owner's choices. What
-// it never gets: a real path. A choice counts as open only after the computer
-// confirms the same revision, and it is checked when a question is accepted,
-// by the computer before each file, and again before an answer is used.
-// Waiting questions live in memory only. A site restart drops them.
+// She reads every drive and share unless the owner stopped one. She changes
+// files and runs programs only in the folders he gave her full access to. A
+// choice counts only once the computer confirms the same revision. It is
+// checked when a question is accepted, by the computer before each file and
+// each change, and again before an answer is used. Waiting questions live in
+// memory only. A site restart drops them.
 import { randomUUID } from 'node:crypto'
 import { createError } from 'h3'
 import type { SerendipityHost } from '~/prisma/generated/prisma/client'
@@ -17,15 +18,20 @@ import {
   type HostAccountPolicy,
   type HostInventory,
   type HostPolicyAck,
+  type HostScopeAction,
 } from '@/utils/serendipityHostPolicy'
 import {
+  cleanSpot,
   FOLDER_PERSONAS,
   parseFolderFound,
   SERENDIPITY_PERSONA,
+  spotLabel,
   type FolderFound,
   type FolderHostView,
   type FolderLook,
+  type FolderPlace,
   type FolderState,
+  type FolderSpot,
 } from '@/utils/serendipityFolders'
 import prisma from './prisma'
 
@@ -34,43 +40,73 @@ const ACK_MS = 90_000
 const LOOK_SECONDS = 14
 const LOOK_WAIT_MS = 24_000
 const MAX_WAIT_S = 20
-const GRANT_MS = 365 * 24 * 60 * 60_000
 const LAST_SEEN_MS = 10 * 60_000
 const MAX_HOSTS = 8
-const MAX_FOLDERS = 40
-const WAITING_LIMIT = 4
+const MAX_PLACES = 40
+const MAX_FULL = 60
+const WAITING_LIMIT = 8
 
 const OPAQUE = /^[A-Za-z0-9_-]{4,40}$/
 
-type Folder = { id: string; name: string; ready: boolean }
+type Place = FolderPlace & {
+  ready: boolean
+  change: 'full' | 'write' | null
+  mapped: boolean
+  files: number
+}
 type Report = {
   host: string
   name: string
   epoch: string
   revision: number
-  folders: Folder[]
+  places: Place[]
   policyRevision: number
   confirmed: string[]
+  full: string[]
+  refused: Map<string, string>
   wait: number
 }
-type Outcome =
-  | { state: 'ok'; found: FolderFound }
-  | { state: 'denied' | 'slow' | 'failed' | 'busy' | 'offline' }
+/** What the computer can be asked. Each kind has its own fixed fields there. */
+export type HostAsk =
+  | ({ kind: 'look' } & FolderLook)
+  | { kind: 'browse' | 'read'; spot: FolderSpot }
+  | {
+      kind: 'resolve'
+      name: string
+      want: 'file' | 'folder' | 'any'
+      under: FolderSpot | null
+    }
+  | { kind: 'progress'; key: string }
+  | {
+      kind: 'change'
+      key: string
+      action: string
+      spot: FolderSpot | null
+      to: FolderSpot | null
+      text: string
+      edits: { find: string; replace: string }[]
+      arguments: string[]
+      script: string | null
+      keys: string[]
+    }
+export type HostOutcome =
+  | { state: 'ok'; data: Record<string, unknown> }
+  | { state: 'denied' | 'slow' | 'failed' | 'busy' | 'offline' | 'gone' }
 type Waiting = {
   id: string
   epoch: string
   persona: string
-  folders: string[]
-  look: FolderLook
+  ask: HostAsk
   sent: boolean
-  finish: (outcome: Outcome) => void
+  finish: (outcome: HostOutcome) => void
 }
 type Live = {
   epoch: string
   seenAt: number
-  folders: Folder[]
+  places: Place[]
   revision: number
-  ack: { revision: number; confirmed: string[]; at: number }
+  refused: Map<string, string>
+  ack: { revision: number; confirmed: string[]; full: string[]; at: number }
   waiting: Map<string, Waiting>
   wake: Set<() => void>
   /** Counts news, so that none is slept through before the wait begins. */
@@ -95,9 +131,27 @@ const count = (value: unknown, limit: number) => {
     throw bad()
   return value
 }
+const words = (value: unknown, limit: number) =>
+  typeof value === 'string'
+    ? value
+        .replace(/[\p{Cc}\p{Cf}\s]+/gu, ' ')
+        .trim()
+        .slice(0, limit)
+    : ''
+const ids = (value: unknown) =>
+  Array.isArray(value)
+    ? value
+        .slice(0, 100)
+        .filter((id): id is string => typeof id === 'string' && !!id)
+    : []
 
 export function parseHostReport(value: unknown): Report {
   const row = record(value)
+  if (row && row.version !== 2)
+    throw createError({
+      statusCode: 409,
+      message: 'This folder reader is out of date.',
+    })
   if (
     !row ||
     typeof row.host !== 'string' ||
@@ -105,31 +159,40 @@ export function parseHostReport(value: unknown): Report {
     typeof row.epoch !== 'string' ||
     !OPAQUE.test(row.epoch) ||
     typeof row.name !== 'string' ||
-    !Array.isArray(row.folders) ||
-    row.folders.length > MAX_FOLDERS ||
-    !Array.isArray(row.confirmed) ||
-    row.confirmed.length > MAX_FOLDERS
+    !Array.isArray(row.places) ||
+    row.places.length > MAX_PLACES
   )
     throw bad()
-  const folders = row.folders.map((entry) => {
-    const folder = record(entry)
-    const name =
-      typeof folder?.name === 'string'
-        ? folder.name.replace(/[\p{Cc}\p{Cf}\s]+/gu, ' ').trim()
-        : ''
-    // A name is a label. Anything shaped like a path is a mistake over there.
+  const places = row.places.map((entry) => {
+    const place = record(entry)
+    const name = words(place?.name, 40)
+    const label = words(place?.label, 60)
     if (
-      !folder ||
-      typeof folder.id !== 'string' ||
-      !OPAQUE.test(folder.id) ||
+      !place ||
+      typeof place.id !== 'string' ||
+      !OPAQUE.test(place.id) ||
       !name ||
-      name.length > 40 ||
-      /[\\/:]/.test(name)
+      !label
     )
       throw bad()
-    return { id: folder.id, name, ready: folder.ready === true }
+    return {
+      id: place.id,
+      name,
+      label,
+      alias:
+        typeof place.alias === 'string' && /^[A-Z]$/.test(place.alias)
+          ? place.alias
+          : null,
+      ready: place.ready === true,
+      change:
+        place.change === 'full' || place.change === 'write'
+          ? (place.change as 'full' | 'write')
+          : null,
+      mapped: place.mapped === true,
+      files: count(place.files, 2 ** 31 - 1),
+    }
   })
-  if (new Set(folders.map(({ id }) => id)).size !== folders.length) throw bad()
+  if (new Set(places.map(({ id }) => id)).size !== places.length) throw bad()
   return {
     host: row.host,
     name:
@@ -137,38 +200,104 @@ export function parseHostReport(value: unknown): Report {
       'Home computer',
     epoch: row.epoch,
     revision: count(row.revision, 2 ** 31 - 1),
-    folders,
+    places,
     policyRevision: count(row.policyRevision, 2 ** 31 - 1),
-    confirmed: row.confirmed.filter(
-      (id): id is string => typeof id === 'string' && OPAQUE.test(id),
+    confirmed: ids(row.confirmed),
+    full: ids(row.full),
+    refused: new Map(
+      (Array.isArray(row.refused) ? row.refused.slice(0, 100) : []).flatMap(
+        (entry): [string, string][] => {
+          const item = record(entry)
+          return typeof item?.id === 'string'
+            ? [[item.id, words(item.why, 200)]]
+            : []
+        },
+      ),
     ),
     wait: Math.min(MAX_WAIT_S, count(row.wait, 60)),
   }
 }
 
 const exceptions = (value: string) => value.split(',').filter(Boolean)
+const fullId = (id: number) => `full-${id}`
 
-async function policyOf(host: Pick<SerendipityHost, 'hostKey'>) {
-  return prisma.$transaction(async (tx) => {
-    const { policyRevision, userId } =
-      await tx.serendipityHost.findUniqueOrThrow({
-        where: { hostKey: host.hostKey },
-        select: { policyRevision: true, userId: true },
-      })
-    const grants = userId
-      ? await tx.serendipityFolderGrant.findMany({
-          where: { hostKey: host.hostKey, userId },
+function savedPlaces(
+  host: Pick<SerendipityHost, 'folders'>,
+): Omit<Place, 'ready' | 'mapped' | 'files'>[] {
+  try {
+    const rows: unknown = JSON.parse(host.folders)
+    return Array.isArray(rows)
+      ? rows.flatMap((value) => {
+          const row = record(value)
+          return typeof row?.id === 'string' &&
+            typeof row.name === 'string' &&
+            typeof row.label === 'string'
+            ? [
+                {
+                  id: row.id,
+                  name: row.name,
+                  label: row.label,
+                  alias: typeof row.alias === 'string' ? row.alias : null,
+                  change:
+                    row.change === 'full' || row.change === 'write'
+                      ? (row.change as 'full' | 'write')
+                      : null,
+                },
+              ]
+            : []
         })
       : []
-    return { revision: policyRevision, userId, grants }
+  } catch {
+    return []
+  }
+}
+
+/** The owner's choices as they stand: every place is read unless he said
+ * otherwise, and nothing has full access unless he gave it. */
+async function policyOf(hostKey: string) {
+  return prisma.$transaction(async (tx) => {
+    const host = await tx.serendipityHost.findUniqueOrThrow({
+      where: { hostKey },
+    })
+    const mine = { hostKey, userId: host.userId ?? 0 }
+    const rows = await tx.serendipityFolderGrant.findMany({ where: mine })
+    const full = await tx.serendipityFullFolder.findMany({
+      where: mine,
+      orderBy: { path: 'asc' },
+      take: MAX_FULL,
+    })
+    return {
+      revision: host.policyRevision,
+      userId: host.userId,
+      reads: savedPlaces(host).map(({ id }) => {
+        const row = rows.find(({ folderId }) => folderId === id)
+        return {
+          place: id,
+          enabled: host.userId !== null && (row?.enabled ?? true),
+          except: exceptions(row?.except ?? ''),
+        }
+      }),
+      full: full.map(({ id, place, path }) => ({
+        id: fullId(id),
+        row: id,
+        place,
+        path,
+      })),
+    }
   })
 }
 
 type Policy = Awaited<ReturnType<typeof policyOf>>
 
-async function saveInventory(report: Report) {
+async function saveInventory(report: Report, ownerId: number) {
   const folders = JSON.stringify(
-    report.folders.map(({ id, name }) => ({ id, name })),
+    report.places.map(({ id, name, label, alias, change }) => ({
+      id,
+      name,
+      label,
+      alias,
+      change,
+    })),
   )
   const now = new Date()
   const known = await prisma.serendipityHost.findUnique({
@@ -184,6 +313,8 @@ async function saveInventory(report: Report) {
       where: { hostKey: report.host },
       create: {
         hostKey: report.host,
+        // The computer signs in with its owner's own key.
+        userId: ownerId,
         name: report.name,
         folders,
         inventoryRevision: report.revision,
@@ -192,7 +323,13 @@ async function saveInventory(report: Report) {
       update: {},
     })
   }
+  if (known.userId !== null && known.userId !== ownerId)
+    throw createError({
+      statusCode: 403,
+      message: 'This computer belongs to another account.',
+    })
   if (
+    known.userId === ownerId &&
     known.folders === folders &&
     known.name === report.name &&
     known.inventoryRevision === report.revision &&
@@ -202,6 +339,7 @@ async function saveInventory(report: Report) {
   return prisma.serendipityHost.update({
     where: { hostKey: report.host },
     data: {
+      userId: ownerId,
       name: report.name,
       folders,
       inventoryRevision: report.revision,
@@ -224,10 +362,7 @@ function hand(host: Live, epoch: string) {
         id: entry.id,
         epoch: entry.epoch,
         persona: entry.persona,
-        folders: entry.folders,
-        words: entry.look.words,
-        files: entry.look.files,
-        list: entry.look.list,
+        ...entry.ask,
         seconds: LOOK_SECONDS,
       }
     })
@@ -235,17 +370,18 @@ function hand(host: Live, epoch: string) {
 
 /** One check-in. It answers at once when there is something new to say, and
  * otherwise holds the line for a while so that a question starts right away. */
-export async function pollHost(value: unknown) {
+export async function pollHost(value: unknown, ownerId: number) {
   const report = parseHostReport(value)
-  const saved = await saveInventory(report)
+  await saveInventory(report, ownerId)
   let host = live.get(report.host)
   if (!host) {
     host = {
       epoch: report.epoch,
       seenAt: 0,
-      folders: [],
+      places: [],
       revision: 0,
-      ack: { revision: 0, confirmed: [], at: 0 },
+      refused: new Map(),
+      ack: { revision: 0, confirmed: [], full: [], at: 0 },
       waiting: new Map(),
       wake: new Set(),
       news: 0,
@@ -260,16 +396,18 @@ export async function pollHost(value: unknown) {
   }
   Object.assign(host, {
     seenAt: Date.now(),
-    folders: report.folders,
+    places: report.places,
     revision: report.revision,
+    refused: report.refused,
     ack: {
       revision: report.policyRevision,
       confirmed: report.confirmed,
+      full: report.full,
       at: Date.now(),
     },
   })
   const news = host.news
-  let policy = await policyOf(saved)
+  let policy = await policyOf(report.host)
   let requests = hand(host, report.epoch)
   if (
     report.wait &&
@@ -287,32 +425,23 @@ export async function pollHost(value: unknown) {
       const timer = setTimeout(done, report.wait * 1000)
       current.wake.add(done)
     })
-    policy = await policyOf(saved)
+    policy = await policyOf(report.host)
     requests = hand(host, report.epoch)
   }
   if (host.epoch === report.epoch) host.seenAt = Date.now()
-  const offered = new Set(report.folders.map(({ id }) => id))
   return {
     policy: {
       revision: policy.revision,
-      allowed: policy.grants
-        .filter(
-          (grant) =>
-            grant.enabled &&
-            offered.has(grant.folderId) &&
-            grant.expiresAt.getTime() > Date.now(),
-        )
-        .map((grant) => ({
-          id: grant.folderId,
-          expiresAt: grant.expiresAt.getTime(),
-          except: exceptions(grant.except),
-        })),
+      read: policy.reads
+        .filter(({ enabled }) => enabled)
+        .map(({ place, except }) => ({ id: place, except })),
+      full: policy.full.map(({ id, place, path }) => ({ id, place, path })),
     },
     requests,
   }
 }
 
-const OUTCOMES = ['denied', 'slow', 'failed', 'busy'] as const
+const OUTCOMES = ['denied', 'slow', 'failed', 'busy', 'gone'] as const
 
 export function takeHostResult(value: unknown): boolean {
   const row = record(value)
@@ -328,71 +457,81 @@ export function takeHostResult(value: unknown): boolean {
   const entry = host?.waiting.get(row.request)
   if (!host || !entry || entry.epoch !== row.epoch) return false
   const known = OUTCOMES.find((state) => state === outcome.state)
-  const found =
-    outcome.state === 'ok' ? parseFolderFound(outcome, entry.folders) : null
-  entry.finish(found ? { state: 'ok', found } : { state: known ?? 'failed' })
+  entry.finish(
+    outcome.state === 'ok'
+      ? { state: 'ok', data: outcome }
+      : { state: known ?? 'failed' },
+  )
   return true
 }
 
-function savedFolders(host: SerendipityHost): { id: string; name: string }[] {
-  try {
-    const rows: unknown = JSON.parse(host.folders)
-    return Array.isArray(rows)
-      ? rows.flatMap((value) => {
-          const row = record(value)
-          return typeof row?.id === 'string' && typeof row.name === 'string'
-            ? [{ id: row.id, name: row.name }]
-            : []
-        })
-      : []
-  } catch {
-    return []
-  }
-}
-
 /** The same evaluator for the page, for accepting a question and for using its
- * answer. `persona` null asks about the folder itself. */
+ * answer. `persona` null asks about the choice itself. */
 function stateOf(
   host: SerendipityHost,
   policy: Policy,
-  folderId: string,
+  scopeId: string,
+  action: Extract<HostScopeAction, 'folder-read' | 'folder-full'>,
   persona: string | null,
   userId: number,
 ) {
   const now = Date.now()
   const here = live.get(host.hostKey)
-  const online = !!here && now - here.seenAt < ONLINE_MS
-  const action = 'folder-read' as const
+  const forever = now + ACK_MS
+  const scopes = [
+    ...savedPlaces(host).map(({ id }) => ({
+      id,
+      action: 'folder-read' as const,
+    })),
+    ...policy.full.map(({ id }) => ({ id, action: 'folder-full' as const })),
+  ]
   const inventory: HostInventory = {
     id: host.hostKey,
-    ownerId: host.userId ?? userId,
+    ownerId: host.userId ?? -1,
     enrolled: true,
-    online,
+    online: !!here && now - here.seenAt < ONLINE_MS,
     epoch: here?.epoch ?? 'offline',
     revision: Math.max(1, here?.revision ?? host.inventoryRevision),
-    scopes: savedFolders(host).map(({ id }) => ({
-      id,
+    scopes: scopes.map((scope) => ({
+      id: scope.id,
       kind: 'folder',
-      actions: [action],
+      actions: [scope.action],
     })),
   }
+  const reads = policy.reads.map(({ place, enabled }) => ({
+    scopeId: place,
+    action: 'folder-read' as const,
+    enabled,
+    expiresAt: forever,
+  }))
+  // Full access stops where reading does.
+  const full = policy.full.map(({ id, place }) => ({
+    scopeId: id,
+    action: 'folder-full' as const,
+    enabled: reads.some((read) => read.scopeId === place && read.enabled),
+    expiresAt: forever,
+  }))
+  const kept = (place: string) =>
+    !!persona &&
+    !!policy.reads
+      .find((read) => read.place === place)
+      ?.except.includes(persona)
   const accountPolicy: HostAccountPolicy = {
-    accountId: host.userId ?? userId,
+    accountId: host.userId ?? -1,
     hostId: host.hostKey,
     revision: policy.revision,
-    grants: policy.grants.map((grant) => ({
-      scopeId: grant.folderId,
-      action,
-      enabled: grant.enabled,
-      expiresAt: grant.expiresAt.getTime(),
-    })),
+    grants: [...reads, ...full],
     restrictions: persona
       ? [
           {
             persona,
-            allow: policy.grants
-              .filter((grant) => !exceptions(grant.except).includes(persona))
-              .map((grant) => ({ scopeId: grant.folderId, action })),
+            allow: [
+              ...reads.filter(({ scopeId: place }) => !kept(place)),
+              ...full.filter(
+                ({ scopeId: id }) =>
+                  !kept(policy.full.find((row) => row.id === id)!.place),
+              ),
+            ],
           },
         ]
       : [],
@@ -406,14 +545,23 @@ function stateOf(
         policyRevision: here.ack.revision,
         checkedAt: here.ack.at,
         expiresAt: here.ack.at + ACK_MS,
-        confirmed: here.ack.confirmed.map((scopeId) => ({ scopeId, action })),
+        confirmed: [
+          ...here.ack.confirmed.map((id) => ({
+            scopeId: id,
+            action: 'folder-read' as const,
+          })),
+          ...here.ack.full.map((id) => ({
+            scopeId: id,
+            action: 'folder-full' as const,
+          })),
+        ],
       }
     : null
   return hostScopeState(
     {
       accountId: userId,
       hostId: host.hostKey,
-      scopeId: folderId,
+      scopeId,
       action,
       persona: persona ?? SERENDIPITY_PERSONA,
       policyRevision: policy.revision,
@@ -427,22 +575,37 @@ function stateOf(
   )
 }
 
-/** The computers whose folders this account may open: its own, and one that
- * nobody has opened a folder on yet. */
 async function hostsOf(userId: number) {
   return prisma.serendipityHost.findMany({
-    where: { OR: [{ userId }, { userId: null }] },
+    where: { userId },
     orderBy: { lastSeenAt: 'desc' },
     take: MAX_HOSTS,
   })
 }
 
+const isOnline = (hostKey: string) =>
+  Date.now() - (live.get(hostKey)?.seenAt ?? 0) < ONLINE_MS
+
 export async function folderHosts(userId: number): Promise<FolderHostView[]> {
   return Promise.all(
     (await hostsOf(userId)).map(async (host) => {
-      const policy = await policyOf(host)
+      const policy = await policyOf(host.hostKey)
       const here = live.get(host.hostKey)
-      const online = !!here && Date.now() - here.seenAt < ONLINE_MS
+      const online = isOnline(host.hostKey)
+      const shown = (
+        state: ReturnType<typeof stateOf>,
+        gone: boolean,
+      ): FolderState =>
+        state === 'effective'
+          ? gone
+            ? 'gone'
+            : 'open'
+          : state === 'proposed' || state === 'stale'
+            ? online
+              ? 'confirming'
+              : 'offline'
+            : 'closed'
+      const places = savedPlaces(host)
       return {
         key: host.hostKey,
         name: host.name,
@@ -451,30 +614,38 @@ export async function folderHosts(userId: number): Promise<FolderHostView[]> {
           Math.max(host.lastSeenAt.getTime(), here?.seenAt ?? 0),
         ).toISOString(),
         revision: policy.revision,
-        folders: savedFolders(host).map(({ id, name }) => {
-          const grant = policy.grants.find(({ folderId }) => folderId === id)
-          const agreed = stateOf(host, policy, id, null, userId)
-          const there = here?.folders.find((folder) => folder.id === id)
-          const state: FolderState =
-            agreed === 'effective'
-              ? there?.ready === false
-                ? 'gone'
-                : 'open'
-              : agreed === 'proposed' || agreed === 'stale'
-                ? online
-                  ? 'confirming'
-                  : 'offline'
-                : 'closed'
+        places: places.map(({ id, name, label, change }) => {
+          const there = here?.places.find((place) => place.id === id)
+          const state = shown(
+            stateOf(host, policy, id, 'folder-read', null, userId),
+            there?.ready === false,
+          )
           return {
             id,
             name,
+            label,
+            change,
             state,
             enabled: state !== 'closed',
-            except: exceptions(grant?.except ?? ''),
-            expiresAt:
-              state === 'closed'
-                ? null
-                : (grant?.expiresAt.toISOString() ?? null),
+            except:
+              policy.reads.find(({ place }) => place === id)?.except ?? [],
+            mapped: there?.mapped ?? false,
+            files: there?.files ?? 0,
+          }
+        }),
+        full: policy.full.map(({ id, place, path }) => {
+          const why = here?.refused.get(id)
+          const state = shown(
+            stateOf(host, policy, id, 'folder-full', null, userId),
+            false,
+          )
+          return {
+            id,
+            place,
+            path,
+            label: spotLabel(places, { place, path }),
+            state: why && state === 'confirming' ? ('gone' as const) : state,
+            why: why ?? '',
           }
         }),
       }
@@ -482,141 +653,212 @@ export async function folderHosts(userId: number): Promise<FolderHostView[]> {
   )
 }
 
-export function parseFolderChoice(value: unknown) {
+type Choice = { host: string; revision: number } & (
+  | { do: 'read'; place: string; enabled: boolean; except: string[] }
+  | { do: 'give'; spot: FolderSpot }
+  | { do: 'end'; id: string }
+)
+
+export function parseFolderChoice(value: unknown): Choice {
   const row = record(value)
   const personas: readonly string[] = FOLDER_PERSONAS.map(({ key }) => key)
+  const no = () => bad('Invalid folder choice.')
   if (
     !row ||
-    Object.keys(row).sort().join() !== 'enabled,except,folder,host,revision' ||
     typeof row.host !== 'string' ||
     !OPAQUE.test(row.host) ||
-    typeof row.folder !== 'string' ||
-    !OPAQUE.test(row.folder) ||
-    typeof row.enabled !== 'boolean' ||
-    !Array.isArray(row.except) ||
-    row.except.length > personas.length ||
-    !row.except.every(
-      (key) => typeof key === 'string' && personas.includes(key),
-    ) ||
     typeof row.revision !== 'number' ||
     !Number.isSafeInteger(row.revision)
   )
-    throw bad('Invalid folder choice.')
-  return {
-    host: row.host,
-    folder: row.folder,
-    enabled: row.enabled,
-    except: [...new Set(row.except as string[])].sort(),
-    revision: row.revision,
+    throw no()
+  const base = { host: row.host, revision: row.revision }
+  const fields = Object.keys(row).sort().join()
+  if (row.do === 'read') {
+    if (
+      fields !== 'do,enabled,except,host,place,revision' ||
+      typeof row.place !== 'string' ||
+      typeof row.enabled !== 'boolean' ||
+      !Array.isArray(row.except) ||
+      !row.except.every(
+        (key) => typeof key === 'string' && personas.includes(key),
+      )
+    )
+      throw no()
+    return {
+      ...base,
+      do: 'read',
+      place: row.place,
+      enabled: row.enabled,
+      except: [...new Set(row.except as string[])].sort(),
+    }
   }
+  if (row.do === 'give') {
+    const spot = cleanSpot(row.spot)
+    if (fields !== 'do,host,revision,spot' || !spot) throw no()
+    return { ...base, do: 'give', spot }
+  }
+  if (
+    row.do !== 'end' ||
+    fields !== 'do,host,id,revision' ||
+    typeof row.id !== 'string'
+  )
+    throw no()
+  return { ...base, do: 'end', id: row.id }
 }
 
 /** Saves one choice, only on top of the choices the person was looking at. */
-export async function chooseFolder(
-  userId: number,
-  choice: ReturnType<typeof parseFolderChoice>,
-) {
-  const conflict = () =>
-    createError({
-      statusCode: 409,
-      message:
-        'The folders changed meanwhile. Look again and choose once more.',
-    })
+export async function chooseFolder(userId: number, choice: Choice) {
+  const missing = () =>
+    createError({ statusCode: 404, message: 'Folder not found.' })
+  const no = (message: string) => createError({ statusCode: 409, message })
   await prisma.$transaction(async (tx) => {
     const host = await tx.serendipityHost.findUnique({
       where: { hostKey: choice.host },
     })
-    if (!host || (host.userId !== null && host.userId !== userId))
-      throw createError({ statusCode: 404, message: 'Folder not found.' })
-    const folder = savedFolders(host).find(({ id }) => id === choice.folder)
-    if (!folder)
-      throw createError({ statusCode: 404, message: 'Folder not found.' })
+    if (!host || host.userId !== userId) throw missing()
+    const places = savedPlaces(host)
     const revision = choice.revision + 1
     const won = await tx.serendipityHost.updateMany({
       where: {
         hostKey: choice.host,
         policyRevision: choice.revision,
-        userId: host.userId,
-      },
-      data: { policyRevision: revision, userId },
-    })
-    if (won.count !== 1) throw conflict()
-    const where = {
-      hostKey_folderId: { hostKey: choice.host, folderId: choice.folder },
-    }
-    const before = await tx.serendipityFolderGrant.findUnique({ where })
-    const data = {
-      userId,
-      enabled: choice.enabled,
-      except: choice.except.join(','),
-      expiresAt: new Date(Date.now() + GRANT_MS),
-    }
-    await tx.serendipityFolderGrant.upsert({
-      where,
-      create: { hostKey: choice.host, folderId: choice.folder, ...data },
-      update: data,
-    })
-    await tx.serendipityFolderChange.create({
-      data: {
         userId,
-        hostKey: choice.host,
-        folderId: choice.folder,
-        folderName: folder.name,
-        change: !choice.enabled
+      },
+      data: { policyRevision: revision },
+    })
+    if (won.count !== 1)
+      throw no(
+        'The folders changed meanwhile. Look again and choose once more.',
+      )
+    const change = (folderId: string, folderName: string, what: string) =>
+      tx.serendipityFolderChange.create({
+        data: {
+          userId,
+          hostKey: choice.host,
+          folderId,
+          folderName: folderName.slice(-40),
+          change: what,
+          policyRevision: revision,
+        },
+      })
+    if (choice.do === 'read') {
+      const place = places.find(({ id }) => id === choice.place)
+      if (!place) throw missing()
+      const where = {
+        hostKey_folderId: { hostKey: choice.host, folderId: choice.place },
+      }
+      const before = await tx.serendipityFolderGrant.findUnique({ where })
+      const data = {
+        userId,
+        enabled: choice.enabled,
+        except: choice.except.join(','),
+        // Kept for the column. Reading has no end date.
+        expiresAt: new Date('2100-01-01T00:00:00Z'),
+      }
+      await tx.serendipityFolderGrant.upsert({
+        where,
+        create: { hostKey: choice.host, folderId: choice.place, ...data },
+        update: data,
+      })
+      await change(
+        choice.place,
+        place.name,
+        !choice.enabled
           ? 'closed'
-          : before?.enabled
+          : (before?.enabled ?? true)
             ? 'changed'
             : 'opened',
-        policyRevision: revision,
-      },
+      )
+      return
+    }
+    if (choice.do === 'end') {
+      const row = Number(/^full-(\d{1,9})$/.exec(choice.id)?.[1] ?? 0)
+      const mine = { id: row, hostKey: choice.host, userId }
+      const known = await tx.serendipityFullFolder.findFirst({ where: mine })
+      if (!known) throw missing()
+      await tx.serendipityFullFolder.deleteMany({ where: mine })
+      await change(choice.id, spotLabel(places, known), 'full-ended')
+      return
+    }
+    const { spot } = choice
+    const place = places.find(({ id }) => id === spot.place)
+    if (!place) throw missing()
+    if (!place.change)
+      throw no(`Windows runs from ${place.label}, so it stays read only.`)
+    if (place.change === 'full' && !spot.path)
+      throw no('Pick a folder on the drive, not the whole drive.')
+    const rows = await tx.serendipityFullFolder.findMany({
+      where: { hostKey: choice.host, userId },
     })
+    const covers = (outer: FolderSpot, inner: FolderSpot) =>
+      outer.place === inner.place &&
+      (!outer.path ||
+        `${inner.path}/`
+          .toLowerCase()
+          .startsWith(`${outer.path}/`.toLowerCase()))
+    const already = rows.find((row) => covers(row, spot))
+    if (already)
+      throw no(
+        `She already has full access there, through ${spotLabel(places, already)}.`,
+      )
+    // A wider folder takes the place of the ones inside it.
+    const inside = rows.filter((row) => covers(spot, row))
+    if (rows.length - inside.length >= MAX_FULL)
+      throw no(`That is the most folders there can be, ${MAX_FULL}.`)
+    await tx.serendipityFullFolder.deleteMany({
+      where: { id: { in: inside.map(({ id }) => id) } },
+    })
+    const made = await tx.serendipityFullFolder.create({
+      data: { userId, hostKey: choice.host, ...spot },
+    })
+    await change(fullId(made.id), spotLabel(places, spot), 'full')
   })
   const here = live.get(choice.host)
-  if (!here) return
-  for (const entry of [...here.waiting.values()])
-    if (
-      entry.folders.includes(choice.folder) &&
-      (!choice.enabled || choice.except.includes(entry.persona))
-    )
-      entry.finish({ state: 'denied' })
-  wakeUp(here)
+  if (here) wakeUp(here)
 }
 
 export type FolderAccess = {
   host: SerendipityHost
-  policy: Policy
   online: boolean
-  /** Every folder on the list, with what this companion may do with it now. */
-  folders: {
-    id: string
-    name: string
+  revision: number
+  /** Every drive and share, with what this companion may do with it now. */
+  places: (FolderPlace & {
     access: 'open' | 'closed' | 'kept-out' | 'confirming' | 'offline'
-  }[]
+    mapped: boolean
+    files: number
+  })[]
+  /** The folders where this companion may change things right now. */
+  full: FolderSpot[]
 }
 
-/** What one companion may read right now, or null when no computer offers a
- * folder. The most recently seen computer counts. */
+/** What one companion may do right now, or null when no computer is set up.
+ * The most recently seen computer counts. */
 export async function folderAccess(
   userId: number,
   persona: string,
 ): Promise<FolderAccess | null> {
-  const hosts = await hostsOf(userId)
   const seen = (host: SerendipityHost) =>
     Math.max(host.lastSeenAt.getTime(), live.get(host.hostKey)?.seenAt ?? 0)
-  const host = hosts.sort((a, b) => seen(b) - seen(a))[0]
+  const host = (await hostsOf(userId)).sort((a, b) => seen(b) - seen(a))[0]
   if (!host) return null
-  const policy = await policyOf(host)
-  const online = Date.now() - (live.get(host.hostKey)?.seenAt ?? 0) < ONLINE_MS
+  const policy = await policyOf(host.hostKey)
+  const online = isOnline(host.hostKey)
+  const here = live.get(host.hostKey)
   return {
     host,
-    policy,
     online,
-    folders: savedFolders(host).map(({ id, name }) => {
-      const mine = stateOf(host, policy, id, persona, userId)
-      const any = stateOf(host, policy, id, null, userId)
+    revision: policy.revision,
+    places: savedPlaces(host).map(({ id, name, label, alias }) => {
+      const mine = stateOf(host, policy, id, 'folder-read', persona, userId)
+      const any = stateOf(host, policy, id, 'folder-read', null, userId)
+      const there = here?.places.find((place) => place.id === id)
       return {
         id,
         name,
+        label,
+        alias,
+        mapped: there?.mapped ?? false,
+        files: there?.files ?? 0,
         access:
           mine === 'effective'
             ? 'open'
@@ -629,60 +871,67 @@ export async function folderAccess(
                   : 'offline',
       }
     }),
+    full: policy.full.flatMap(({ id, place, path }) =>
+      stateOf(host, policy, id, 'folder-full', persona, userId) === 'effective'
+        ? [{ place, path }]
+        : [],
+    ),
   }
 }
 
-/** Folder names for recognizing a question. Never fails a chat over them. */
-export async function offeredFolders(userId: number) {
+/** Whose computer it is, when it checks in with another account's key. */
+export async function computerElsewhere(userId: number) {
+  const host = await prisma.serendipityHost.findFirst({
+    where: { userId: { not: userId } },
+    orderBy: { lastSeenAt: 'desc' },
+    select: { userId: true },
+  })
+  if (!host?.userId) return null
+  const owner = await prisma.user.findUnique({
+    where: { id: host.userId },
+    select: { username: true },
+  })
+  return owner?.username ?? null
+}
+
+/** The drives and shares for recognizing a question. Never fails a chat. */
+export async function offeredPlaces(userId: number): Promise<FolderPlace[]> {
   try {
-    return (await hostsOf(userId)).flatMap(savedFolders)
+    return (await hostsOf(userId)).slice(0, 1).flatMap(savedPlaces)
   } catch {
     return []
   }
 }
 
-/** Whether every one of these folders is still open to this companion. */
-export async function foldersStillOpen(
+/** Whether every one of these places is still open to this companion. */
+export async function placesStillOpen(
   userId: number,
   persona: string,
-  ids: readonly string[],
+  wanted: readonly string[],
 ) {
-  const access = await folderAccess(userId, persona)
-  return ids.every((id) =>
-    access?.policy.grants.some(
-      (grant) =>
-        grant.folderId === id &&
-        grant.enabled &&
-        grant.expiresAt.getTime() > Date.now() &&
-        !exceptions(grant.except).includes(persona),
+  const host = (await hostsOf(userId))[0]
+  if (!host) return false
+  const { reads } = await policyOf(host.hostKey)
+  return wanted.every((id) =>
+    reads.some(
+      ({ place, enabled, except }) =>
+        place === id && enabled && !except.includes(persona),
     ),
   )
 }
 
-/** Asks the computer to look in folders that are open to this companion now,
- * and drops the answer if one of them was taken back meanwhile. */
-export async function lookInFolders(
-  access: FolderAccess,
-  userId: number,
+/** Hands one question to the computer and waits for it. */
+export async function askHost(
+  hostKey: string,
   persona: string,
-  folders: readonly string[],
-  look: FolderLook,
-): Promise<Outcome> {
-  const here = live.get(access.host.hostKey)
-  if (!here || !access.online) return { state: 'offline' }
-  if (
-    !folders.length ||
-    !folders.every((id) =>
-      access.folders.some(
-        (folder) => folder.id === id && folder.access === 'open',
-      ),
-    )
-  )
-    return { state: 'denied' }
+  ask: HostAsk,
+): Promise<HostOutcome> {
+  const here = live.get(hostKey)
+  if (!here || !isOnline(hostKey)) return { state: 'offline' }
   if (here.waiting.size >= WAITING_LIMIT) return { state: 'busy' }
-  const outcome = await new Promise<Outcome>((resolve) => {
+  return new Promise<HostOutcome>((resolve) => {
     const id = randomUUID().replace(/-/g, '')
-    const finish = (result: Outcome) => {
+    const finish = (result: HostOutcome) => {
       clearTimeout(timer)
       if (here.waiting.delete(id)) resolve(result)
     }
@@ -691,15 +940,61 @@ export async function lookInFolders(
       id,
       epoch: here.epoch,
       persona,
-      folders: [...folders],
-      look,
+      ask,
       sent: false,
       finish,
     })
     wakeUp(here)
   })
-  return outcome.state === 'ok' &&
-    !(await foldersStillOpen(userId, persona, folders))
-    ? { state: 'denied' }
-    : outcome
+}
+
+export type LookOutcome =
+  { state: 'ok'; found: FolderFound } | Exclude<HostOutcome, { state: 'ok' }>
+
+/** Looks in the places open to this companion now, and drops the answer if
+ * one that it came from was taken back meanwhile. */
+export async function lookInFolders(
+  access: FolderAccess,
+  userId: number,
+  persona: string,
+  look: FolderLook,
+): Promise<LookOutcome> {
+  if (!access.places.some((place) => place.access === 'open'))
+    return { state: 'denied' }
+  const outcome = await askHost(access.host.hostKey, persona, {
+    kind: 'look',
+    ...look,
+  })
+  if (outcome.state !== 'ok') return outcome
+  const found = parseFolderFound(
+    outcome.data,
+    access.places.map(({ id }) => id),
+  )
+  if (!found) return { state: 'failed' }
+  const used = [...found.matches, ...found.entries].map(({ place }) => place)
+  return (await placesStillOpen(userId, persona, used))
+    ? { state: 'ok', found }
+    : { state: 'denied' }
+}
+
+/** The folders inside one folder, for the picker on the page. */
+export async function browseHost(
+  userId: number,
+  hostKey: string,
+  spot: FolderSpot,
+) {
+  const host = (await hostsOf(userId)).find((row) => row.hostKey === hostKey)
+  if (!host) throw createError({ statusCode: 404, message: 'Not found.' })
+  const outcome = await askHost(hostKey, SERENDIPITY_PERSONA, {
+    kind: 'browse',
+    spot,
+  })
+  if (outcome.state !== 'ok') return { state: outcome.state }
+  return {
+    state: 'ok' as const,
+    folders: (Array.isArray(outcome.data.folders) ? outcome.data.folders : [])
+      .slice(0, 400)
+      .filter((name): name is string => typeof name === 'string'),
+    why: words(outcome.data.why, 200),
+  }
 }

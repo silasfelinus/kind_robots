@@ -280,6 +280,7 @@ export const ModelName = {
   ScreenFxSetting: 'ScreenFxSetting',
   SerendipityHost: 'SerendipityHost',
   SerendipityFolderGrant: 'SerendipityFolderGrant',
+  SerendipityFullFolder: 'SerendipityFullFolder',
   SerendipityFolderChange: 'SerendipityFolderChange',
   SerendipityNote: 'SerendipityNote',
   SerendipityNoteAction: 'SerendipityNoteAction',
@@ -4471,6 +4472,18 @@ export const SerendipityFolderGrantScalarFieldEnum = {
 export type SerendipityFolderGrantScalarFieldEnum = (typeof SerendipityFolderGrantScalarFieldEnum)[keyof typeof SerendipityFolderGrantScalarFieldEnum]
 
 
+export const SerendipityFullFolderScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  userId: 'userId',
+  hostKey: 'hostKey',
+  place: 'place',
+  path: 'path'
+} as const
+
+export type SerendipityFullFolderScalarFieldEnum = (typeof SerendipityFullFolderScalarFieldEnum)[keyof typeof SerendipityFullFolderScalarFieldEnum]
+
+
 export const SerendipityFolderChangeScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -7111,6 +7124,15 @@ export const SerendipityFolderGrantOrderByRelevanceFieldEnum = {
 } as const
 
 export type SerendipityFolderGrantOrderByRelevanceFieldEnum = (typeof SerendipityFolderGrantOrderByRelevanceFieldEnum)[keyof typeof SerendipityFolderGrantOrderByRelevanceFieldEnum]
+
+
+export const SerendipityFullFolderOrderByRelevanceFieldEnum = {
+  hostKey: 'hostKey',
+  place: 'place',
+  path: 'path'
+} as const
+
+export type SerendipityFullFolderOrderByRelevanceFieldEnum = (typeof SerendipityFullFolderOrderByRelevanceFieldEnum)[keyof typeof SerendipityFullFolderOrderByRelevanceFieldEnum]
 
 
 export const SerendipityFolderChangeOrderByRelevanceFieldEnum = {

@@ -6,6 +6,11 @@
 // they did things. A question that is not recognized stays ordinary chat, and
 // a request to change something never runs as a lookup in disguise.
 
+import {
+  asksForFileChange,
+  asksToUndo,
+  FILE_CHANGE_TOOL,
+} from './serendipityFileChange'
 import { asksAboutFiles } from './serendipityFolders'
 import { SERVICE_DETAIL_MARK } from './serendipityServiceDetail'
 
@@ -19,8 +24,8 @@ export type ChatToolContext = {
   projects?: readonly string[]
   /** Questions that already got a tool answer here, newest first. */
   previous?: readonly string[]
-  /** Folders the home computer offers, open or not. */
-  folders?: readonly { id: string; name: string }[]
+  /** Whether she changed a file here lately, for "undo that". */
+  changedFiles?: boolean
   /** Only act on a service called by its own name, for partners who are
    * characters first and helpers second. */
   namedOnly?: boolean
@@ -261,8 +266,14 @@ export function chatToolTurn(
   input: string,
   context: ChatToolContext = {},
 ): ChatToolTurn | null {
-  if (!input.trim() || input.length > MAX_CHARS) return null
   const namedOnly = context.namedOnly ?? false
+  if (!namedOnly && context.changedFiles && asksToUndo(input))
+    return { reads: [read(FILE_CHANGE_TOOL, null, input)], changes: [] }
+  if (!input.trim()) return null
+  if (input.length > MAX_CHARS)
+    return !namedOnly && asksForFileChange(input)
+      ? { reads: [read(FILE_CHANGE_TOOL, null, input)], changes: [] }
+      : null
   const heard = plain(input)
   const full = spoken(heard)
   const text = opening(full).replace(/[?.!\s]+$/, '')
@@ -283,12 +294,11 @@ export function chatToolTurn(
   const changes = [
     ...new Set(changing.flatMap((clause) => topicsIn(clause, namedOnly))),
   ]
+  if (!changes.length && !namedOnly && asksForFileChange(input))
+    return { reads: [read(FILE_CHANGE_TOOL, null, input)], changes: [] }
   if (!changes.length && !namedOnly && changing.some((one) => FILES.test(one)))
     changes.push('folder_files')
-  if (
-    !changing.length &&
-    asksAboutFiles(input, context.folders ?? [], namedOnly)
-  )
+  if (!changing.length && asksAboutFiles(input, namedOnly))
     return { reads: [read('folder_files', null, input)], changes: [] }
   const asking = changing.length
     ? clauses.filter((clause) => !changing.includes(clause)).join(' ')
@@ -371,7 +381,7 @@ const CHANGE_LINES: Record<string, string> = {
   my_tasks:
     'I can read your list to you, but I can’t change it from chat. Write it in the notebook on the Serendipity page and I’ll add it.',
   folder_files:
-    'I can read the folders you opened to me, but I can’t change, move or delete anything in them.',
+    'I can change files and run programs in the folders you gave me full access to. Text me what to change, with the file’s name, and I’ll do it there.',
   alexandria_health:
     'I can see how Alexandria is doing, but I can’t change anything on it.',
 }

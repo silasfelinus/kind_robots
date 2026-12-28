@@ -1825,19 +1825,27 @@ export type LoadingMessage = Prisma.LoadingMessageModel
 export type ScreenFxSetting = Prisma.ScreenFxSettingModel
 /**
  * Model SerendipityHost
- * A home computer that offers folders to Serendipity (serendipity/t-067). It
- * keeps the real paths; `folders` is a JSON list of opaque ids and names only.
- * `userId` is the administrator who first opened one of them, and an indexed
+ * A home computer whose files Serendipity can reach (serendipity/t-067).
+ * `folders` is a JSON list of its drives and shares by id and name. `userId`
+ * is the administrator whose key the computer checks in with, and an indexed
  * ownership scalar like SerendipityNote. `policyRevision` moves with every
  * change to a grant and the computer confirms the one it works from.
  */
 export type SerendipityHost = Prisma.SerendipityHostModel
 /**
  * Model SerendipityFolderGrant
- * One folder the owner opened for reading. No row means closed. `except` lists
- * companions kept out of it, comma separated; it can only narrow the grant.
+ * The owner's choice about reading one drive or share (`folderId`). No row
+ * means she reads it. `except` lists companions kept out of it, comma
+ * separated; it can only narrow the choice.
  */
 export type SerendipityFolderGrant = Prisma.SerendipityFolderGrantModel
+/**
+ * Model SerendipityFullFolder
+ * One folder in which she may change files and run programs without asking
+ * each time. The computer checks it again before every change. `path` is the
+ * part below the drive or share named by `place`.
+ */
+export type SerendipityFullFolder = Prisma.SerendipityFullFolderModel
 /**
  * Model SerendipityFolderChange
  * What was opened, narrowed or taken back, and when.

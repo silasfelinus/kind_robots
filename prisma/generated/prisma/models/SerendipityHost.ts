@@ -14,9 +14,9 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model SerendipityHost
- * A home computer that offers folders to Serendipity (serendipity/t-067). It
- * keeps the real paths; `folders` is a JSON list of opaque ids and names only.
- * `userId` is the administrator who first opened one of them, and an indexed
+ * A home computer whose files Serendipity can reach (serendipity/t-067).
+ * `folders` is a JSON list of its drives and shares by id and name. `userId`
+ * is the administrator whose key the computer checks in with, and an indexed
  * ownership scalar like SerendipityNote. `policyRevision` moves with every
  * change to a grant and the computer confirms the one it works from.
  */

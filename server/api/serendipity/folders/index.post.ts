@@ -1,6 +1,7 @@
-// POST /api/serendipity/folders — opens one folder for reading, keeps a
-// companion out of it, or takes it back (serendipity/t-067). A signed-in
-// administrator only: no key, agent or delegated credential can open a folder.
+// POST /api/serendipity/folders — stops or resumes reading one drive, keeps a
+// companion out of it, or gives and ends full access to a folder
+// (serendipity/t-067). A signed-in administrator only: no key, agent or
+// delegated credential can widen what she may do.
 import {
   createError,
   defineEventHandler,
@@ -35,10 +36,9 @@ export default defineEventHandler(async (event) => {
     event.node.res.statusCode = handled.statusCode || 500
     return {
       success: false,
-      message:
-        handled.statusCode === 409
-          ? handled.message
-          : 'That choice wasn’t saved. Try again.',
+      message: [403, 409].includes(handled.statusCode ?? 0)
+        ? handled.message
+        : 'That choice wasn’t saved. Try again.',
     }
   }
 })

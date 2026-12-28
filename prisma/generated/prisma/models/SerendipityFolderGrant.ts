@@ -14,8 +14,9 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model SerendipityFolderGrant
- * One folder the owner opened for reading. No row means closed. `except` lists
- * companions kept out of it, comma separated; it can only narrow the grant.
+ * The owner's choice about reading one drive or share (`folderId`). No row
+ * means she reads it. `except` lists companions kept out of it, comma
+ * separated; it can only narrow the choice.
  */
 export type SerendipityFolderGrantModel = runtime.Types.Result.DefaultSelection<Prisma.$SerendipityFolderGrantPayload>
 

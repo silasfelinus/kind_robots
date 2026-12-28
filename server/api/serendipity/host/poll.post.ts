@@ -1,7 +1,7 @@
 // POST /api/serendipity/host/poll — the folder reader on the home computer
-// checks in (serendipity/t-067). It says which folders it offers, by name and
-// id, and which choices it works from. It gets the owner's current choices and
-// any waiting question. Admin or server-key credentials only, like the text
+// checks in (serendipity/t-067). It says which drives and shares it has and
+// which choices it works from. It gets the owner's current choices and any
+// waiting question. Admin or server-key credentials only, like the text
 // worker; the reader decides on its own computer what it will open.
 import {
   createError,
@@ -22,7 +22,10 @@ export default defineEventHandler(async (event) => {
         statusCode: 403,
         message: 'Trusted home computer access required.',
       })
-    return { success: true, data: await pollHost(await readBody(event)) }
+    return {
+      success: true,
+      data: await pollHost(await readBody(event), auth.user.id),
+    }
   } catch (error) {
     const handled = errorHandler(error)
     event.node.res.statusCode = handled.statusCode || 500

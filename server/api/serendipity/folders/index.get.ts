@@ -1,9 +1,10 @@
-// GET /api/serendipity/folders — the folders the home computer offers this
-// administrator, and which of them are open (serendipity/t-067).
+// GET /api/serendipity/folders — the drives and shares of this
+// administrator's home computer, and what Serendipity may do there
+// (serendipity/t-067).
 import { createError, defineEventHandler, setResponseHeader } from 'h3'
 import { requireVoiceSettingUser } from '@/server/utils/characterVoiceSettings'
 import { errorHandler } from '@/server/utils/error'
-import { folderHosts } from '@/server/utils/serendipityHost'
+import { computerElsewhere, folderHosts } from '@/server/utils/serendipityHost'
 
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
@@ -11,11 +12,13 @@ export default defineEventHandler(async (event) => {
     const auth = await requireVoiceSettingUser(event)
     if (!auth.isAdmin)
       throw createError({ statusCode: 403, message: 'Admin access required.' })
+    const hosts = await folderHosts(auth.user.id)
     return {
       success: true,
       data: {
         userId: auth.user.id,
-        hosts: await folderHosts(auth.user.id),
+        hosts,
+        elsewhere: hosts.length ? null : await computerElsewhere(auth.user.id),
       },
     }
   } catch (error) {

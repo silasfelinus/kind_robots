@@ -9,6 +9,7 @@ import animals from './fixtures/animals-v1.json'
 import conflicts from './fixtures/conflicts-v1.json'
 import disasters from './fixtures/disasters-v1.json'
 import discoveries from './fixtures/discoveries-v1.json'
+import culture from './fixtures/culture-v1.json'
 import { validateAtlasDataset, type AtlasRecord } from './schema'
 
 export type AtlasLayerId =
@@ -19,6 +20,7 @@ export type AtlasLayerId =
   | 'war'
   | 'movement'
   | 'society'
+  | 'culture'
   | 'idea'
   | 'birth'
   | 'fake'
@@ -33,6 +35,7 @@ export const ATLAS_LAYERS: AtlasLayer[] = [
   { id: 'war', name: 'Wars', icon: 'kind-icon:swords' },
   { id: 'movement', name: 'Journeys', icon: 'kind-icon:paper-ship' },
   { id: 'society', name: 'Societies', icon: 'kind-icon:castle' },
+  { id: 'culture', name: 'Culture', icon: 'kind-icon:palette' },
   { id: 'idea', name: 'Ideas', icon: 'kind-icon:magic-stick' },
   { id: 'birth', name: 'People', icon: 'kind-icon:egg' },
 ]
@@ -378,7 +381,7 @@ export const ATLAS_EVENTS = atlasEventsFromDataset(
   validateAtlasDataset({
     ...pilot,
     dataset: 'timeline-of-everything-private-atlas',
-    version: '2.6.0',
+    version: '2.7.0',
     events: [
       pilot,
       deepTime,
@@ -389,6 +392,7 @@ export const ATLAS_EVENTS = atlasEventsFromDataset(
       conflicts,
       disasters,
       discoveries,
+      culture,
     ].flatMap((part): unknown[] => part.events),
   }),
   ATLAS_PROTOTYPE_EVENTS,

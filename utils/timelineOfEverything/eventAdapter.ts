@@ -45,6 +45,7 @@ function layerOf(record: AtlasRecord): AtlasLayerId {
   if (has('earth formation', 'water', 'tectonics', 'climate')) return 'earth'
   if (has('civilization', 'states')) return 'society'
   if (has('people')) return 'birth'
+  if (record.categories[0] === 'culture') return 'culture'
   if (has('cosmos')) return 'cosmos'
   return 'idea'
 }

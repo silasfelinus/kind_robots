@@ -107,8 +107,11 @@
     </header-page-bar>
 
     <section class="@container relative min-h-0 flex-1 overflow-hidden">
+      <p v-if="!game.loaded" class="p-4 text-sm" role="status">
+        Finding your saved journeyâ€¦
+      </p>
       <div
-        v-if="tab === 'road' && !game.run"
+        v-else-if="tab === 'road' && !game.run"
         class="ecotone-title relative h-full"
       >
         <EcotoneScene
@@ -1078,6 +1081,12 @@
         </div>
       </div>
 
+      <div v-else-if="tab === 'quests'" class="kr-scroll h-full p-4 @xl:p-6">
+        <div class="mx-auto max-w-5xl">
+          <kr-quest-board game="ecotone" heading="County Field Notes" />
+        </div>
+      </div>
+
       <div v-else-if="tab === 'settings'" class="kr-scroll h-full p-4 @xl:p-6">
         <div class="mx-auto flex max-w-5xl flex-col gap-5">
           <div>
@@ -1261,6 +1270,7 @@
             <section
               class="rounded-2xl border border-[#c9a96e]/40 bg-[#0c1a24] p-4"
             >
+              <kr-save-panel game="ecotone" />
               <h3 class="font-serif text-2xl font-bold">Save Games</h3>
               <p class="mt-1 text-base text-[#f3e6c8]/80">
                 Your active journey autosaves on this browser after each action.
@@ -2447,6 +2457,8 @@ import {
   watch,
 } from 'vue'
 import { useEcotoneStore } from '~/stores/ecotoneStore'
+import { useGameSaveStore } from '~/stores/gameSaveStore'
+import { useQuestStore } from '~/stores/questStore'
 import {
   readPrivateEcotonePortrait,
   uploadPrivateEcotonePortrait,
@@ -2553,9 +2565,19 @@ import {
 } from '~/utils/ecotone/mysteries'
 
 type Tab =
-  'road' | 'guides' | 'county' | 'journal' | 'endings' | 'cases' | 'settings'
+  | 'road'
+  | 'guides'
+  | 'county'
+  | 'journal'
+  | 'endings'
+  | 'cases'
+  | 'settings'
+  | 'quests'
 
 const game = useEcotoneStore()
+const gameSaves = useGameSaveStore()
+const quests = useQuestStore()
+let mounted = true
 const tab = ref<Tab>('road')
 /** True while a returning player sees the title screen over a saved run. */
 const welcomeBack = ref(false)
@@ -2630,6 +2652,7 @@ const tabs: { value: Tab; label: string }[] = [
   { value: 'journal', label: 'Journal' },
   { value: 'endings', label: 'Endings' },
   { value: 'cases', label: 'Cases' },
+  { value: 'quests', label: 'Quests' },
   { value: 'settings', label: 'Settings' },
 ]
 
@@ -2832,7 +2855,9 @@ const PIPS: Record<number, number[]> = {
   6: [1, 3, 4, 6, 7, 9],
 }
 
-onMounted(() => {
+onMounted(async () => {
+  if (!game.loaded) await gameSaves.prepare('ecotone')
+  if (!mounted) return
   const savedDisplay = loadEcotoneDisplay()
   displayScale.value = savedDisplay.scale
   textSpeed.value = savedDisplay.speed
@@ -2840,6 +2865,8 @@ onMounted(() => {
   contrastSetting.value = savedDisplay.contrast
   artStyle.value = loadEcotoneArtStyle()
   game.initialize()
+  quests.load('ecotone')
+  gameSaves.watch('ecotone')
   // Arriving with a saved journey opens on a title screen with Continue,
   // Endings and Settings instead of dropping straight back mid-beat.
   welcomeBack.value = Boolean(game.run && game.run.log.length > 0)
@@ -2882,7 +2909,11 @@ watch(pending, async (value) => {
   continueButton.value?.focus()
 })
 
-onUnmounted(stopReveal)
+onUnmounted(() => {
+  mounted = false
+  gameSaves.unwatch('ecotone')
+  stopReveal()
+})
 
 const eventInfo = computed(() => EVENTS.find((e) => e.id === game.run?.event))
 function pad(n: number) {

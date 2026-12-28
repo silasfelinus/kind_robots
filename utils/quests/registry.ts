@@ -18,6 +18,7 @@ import { EMPEROR_QUESTS } from './books/emperorOfDust'
 import { CRYSTAL_STREET_QUESTS } from './books/crystalStreet'
 import { CTHULHUQUARIUM_QUESTS } from './books/cthulhuquarium'
 import { BHOP_RING_QUESTS } from './books/bhopRing'
+import { ECOTONE_QUESTS } from './books/ecotone'
 import type { QuestBook } from './types'
 
 const books: QuestBook[] = [
@@ -36,6 +37,7 @@ const books: QuestBook[] = [
   CRYSTAL_STREET_QUESTS,
   CTHULHUQUARIUM_QUESTS,
   BHOP_RING_QUESTS,
+  ECOTONE_QUESTS,
 ]
 
 export const QUEST_BOOKS: Readonly<Record<string, QuestBook>> =

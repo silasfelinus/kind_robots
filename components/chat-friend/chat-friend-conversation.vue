@@ -568,6 +568,27 @@
         chat.error || 'Texting is paused. Turn it on in Workspace → Settings.'
       }}
     </p>
+    <div v-if="workScope && !onCall" class="shrink-0 space-y-1 px-1">
+      <chat-friend-work-steps v-if="workRun" :run="workRun" />
+      <button
+        type="button"
+        class="btn btn-outline btn-sm"
+        data-testid="chat-friend-work-through"
+        :disabled="
+          !detail.enabled ||
+          !draft.trim() ||
+          chat.sending ||
+          workSaving ||
+          workWorking
+        "
+        @click="submitWork"
+      >
+        {{ workSaving ? 'Saving request…' : 'Work through it' }}
+      </button>
+      <p v-if="workError" role="alert" class="text-xs text-error">
+        {{ workError }}
+      </p>
+    </div>
     <slot v-if="!onCall" name="composer-status" />
     <form
       v-if="!onCall"
@@ -626,6 +647,7 @@ import type { ChatFriendMessage } from '@/stores/chatFriendStore'
 import { CHAT_FRIEND_MAX_TEXT } from '@/utils/chatFriend'
 import type { ChatCompanionMode } from '@/utils/chatFriendPartners'
 import { VOICE_NOTE_ORIGIN } from '@/utils/voiceNote'
+import { useCompanionWorkSteps } from '@/utils/useCompanionWorkSteps'
 import { momentLabel } from '@/utils/momentLabel'
 
 const props = withDefaults(
@@ -664,6 +686,38 @@ const responderTarget = computed(() =>
   props.portalLayout ? responderDock.value : responderRow.value,
 )
 const detail = computed(() => chat.active)
+const workScope = computed(() => {
+  const active = detail.value
+  const userId = user.user?.id
+  return props.portalLayout &&
+    user.isLoggedIn &&
+    user.isAdmin &&
+    userId &&
+    active?.partner.companion &&
+    (!(active.partner.isMature || active.partner.companion === 'sabrina') ||
+      user.showMature)
+    ? { userId, threadId: active.thread.id }
+    : null
+})
+const {
+  run: workRun,
+  saving: workSaving,
+  working: workWorking,
+  error: workError,
+  start: startWork,
+} = useCompanionWorkSteps(() => workScope.value)
+async function submitWork() {
+  const scope = workScope.value
+  const text = draft.value
+  if (!scope || !text.trim()) return
+  if (
+    (await startWork(text)) &&
+    workScope.value?.threadId === scope.threadId &&
+    workScope.value?.userId === scope.userId &&
+    text === draft.value
+  )
+    draft.value = ''
+}
 const automaticResponder = computed(() =>
   detail.value?.partner.isMature
     ? chat.automaticResponders?.mature || chat.automaticResponders?.standard

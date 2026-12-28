@@ -48,6 +48,19 @@ import { workOrderHash } from './serendipityWorkOrders'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
 import { enqueueTextJob } from './textJobQueue'
 
+import {
+  WORK_LIMIT,
+  WORK_PARALLEL,
+  WORK_PREFIX,
+  WORK_TOOLS,
+  isWorkTool,
+  parseWorkPlan,
+  workDependencies,
+  workPlannerPrompt,
+  workThreadId,
+} from '@/utils/serendipityWorkSteps'
+import { workCaller, safeWorkResult } from './serendipityWorkSteps'
+
 const THROTTLE_MS = 5_000
 const NOTES_PER_PASS = 20
 const ACTIONS_PER_PASS = 40
@@ -219,6 +232,194 @@ async function readPlan(
   }
   const { offers, projects } = await plannerContext(caller)
   return parseNotePlan(value, batch, offers, projects)
+}
+
+// Same durable job lane and compare-and-set as notebook planning, but
+// the narrow chat planner cannot produce any write/delegation action.
+async function planChatWork(
+  note: SerendipityNote,
+  caller: SerendipityToolCaller,
+) {
+  const own = {
+    id: note.id,
+    status: 'PLANNING',
+    planAttempts: note.planAttempts,
+    planJobId: note.planJobId,
+  }
+  const available = serendipityToolOffers(caller)
+    .map(({ name }) => name)
+    .filter(isWorkTool)
+  if (!note.planJobId) {
+    const jobId = await enqueue(
+      note.userId,
+      `note:${note.id}:chatwork:${note.planAttempts}`,
+      {
+        system: workPlannerPrompt(available),
+        user: note.body,
+        format: 'json',
+        maxTokens: 320,
+        priority: PLAN_PRIORITY,
+        temperature: 0,
+      },
+    )
+    await prisma.serendipityNote.updateMany({
+      where: own,
+      data: jobId
+        ? { planJobId: jobId, planError: null }
+        : {
+            status: 'STUCK',
+            planError: 'No local chat model is available to plan these checks.',
+          },
+    })
+    return
+  }
+  const text = await jobText(note.planJobId, note.userId)
+  if (text === null) return
+  let parsed: unknown
+  try {
+    if (text) parsed = JSON.parse(stripThinkTags(text))
+  } catch {
+    /* no usable plan */
+  }
+  const plan = parseWorkPlan(parsed, available)
+  if (!plan) {
+    // Bound the expensive planner lane: no speculative loops or fallback into ordinary chat.
+    await prisma.serendipityNote.updateMany({
+      where: own,
+      data: {
+        status: 'STUCK',
+        planError:
+          'I could not make a valid read-only plan. Try naming the services you want checked.',
+      },
+    })
+    return
+  }
+  await prisma.$transaction(async (tx) => {
+    const won = await tx.serendipityNote.updateMany({
+      where: own,
+      data: {
+        status: 'ACTIVE',
+        plannedLines: 1,
+        planJobId: null,
+        planError: null,
+      },
+    })
+    if (won.count !== 1) return
+    await tx.serendipityNoteAction.createMany({
+      data: plan.map(({ tool, after }, position) => ({
+        noteId: note.id,
+        position,
+        args: JSON.stringify(after),
+        sourceText: '',
+        ...(isWorkTool(tool)
+          ? {
+              kind: 'TOOL',
+              tool,
+              title: WORK_TOOLS[tool].label,
+              status: 'QUEUED',
+            }
+          : {
+              kind: 'ACCESS',
+              tool: tool === 'approval' ? 'your_approval' : 'other',
+              title: 'Not run',
+              status: 'BLOCKED',
+              detail:
+                tool === 'approval'
+                  ? 'No change was made. This would need your approval in its usual controls.'
+                  : 'These read-only checks cannot do this part of the request.',
+            }),
+      })),
+    })
+  })
+}
+
+async function advanceChatWorkRead(
+  action: Action,
+  note: SerendipityNote,
+  threadId: number,
+) {
+  if (action.kind !== 'TOOL' || !isWorkTool(action.tool)) {
+    await move(action, {
+      status: 'BLOCKED',
+      detail: 'This is not an allowed read.',
+      nextAttemptAt: null,
+    })
+    return
+  }
+  const earlier = await prisma.serendipityNoteAction.findMany({
+    where: { noteId: note.id, position: { lt: action.position } },
+    select: { position: true, status: true },
+    take: WORK_LIMIT,
+  })
+  const dependency = workDependencies(
+    action.args,
+    action.position,
+    new Map(earlier.map((row) => [row.position, row.status])),
+  )
+  if (dependency === 'wait') return
+  if (dependency === 'blocked') {
+    await move(action, {
+      status: 'BLOCKED',
+      detail: 'An earlier check did not complete.',
+      nextAttemptAt: null,
+    })
+    return
+  }
+  if (action.attempts >= 2) {
+    await move(action, {
+      status: 'FAILED',
+      detail: 'This check did not finish.',
+      nextAttemptAt: null,
+    })
+    return
+  }
+  const caller = await workCaller(note.userId, threadId)
+  if (!caller) return
+  const lease = { status: 'RUNNING', attempts: action.attempts + 1 }
+  if (
+    !(await move(action, {
+      ...lease,
+      nextAttemptAt: new Date(Date.now() + LEASE_MS),
+    }))
+  )
+    return
+  const held = { ...action, ...lease }
+  const outcome = await runSerendipityTool(action.tool, null, caller)
+  // A disallowed late result is not persisted or displayed.
+  if (!(await workCaller(note.userId, threadId))) {
+    await move(held, {
+      status: 'BLOCKED',
+      detail: 'Access changed before this check finished.',
+      nextAttemptAt: null,
+    })
+    return
+  }
+  if (outcome.state === 'ok' && !outcome.degraded) {
+    const { summary, checkedAt } = safeWorkResult(outcome.result)
+    if (summary && checkedAt) {
+      await move(held, finished({ summary, checkedAt }))
+      return
+    }
+  }
+  const source = WORK_TOOLS[action.tool].source
+  const state = outcome.state
+  const needsAccess =
+    state === 'unconfigured' ||
+    state === 'unauthorized' ||
+    state === 'forbidden'
+  await move(held, {
+    status: needsAccess ? 'BLOCKED' : 'FAILED',
+    nextAttemptAt: null,
+    detail:
+      state === 'unconfigured'
+        ? source + ' is not connected. See Workspace → Connections.'
+        : state === 'unauthorized'
+          ? source +
+            ' refused its saved credentials. See Workspace → Connections.'
+          : state === 'forbidden'
+            ? 'This account cannot run this check.'
+            : source + ' did not return a complete result.',
+  })
 }
 
 async function planNote(note: SerendipityNote, caller: SerendipityToolCaller) {
@@ -697,8 +898,14 @@ export async function advanceSerendipityNotebook(now: Date = new Date()) {
     take: NOTES_PER_PASS,
   })
   for (const note of planning) {
-    const caller = await callerFor(note.userId)
-    if (caller) await planNote(note, caller).catch(report)
+    const threadId = workThreadId(note.requestId)
+    if (note.requestId.startsWith(WORK_PREFIX)) {
+      const caller = threadId ? await workCaller(note.userId, threadId) : null
+      if (caller) await planChatWork(note, caller).catch(report)
+    } else {
+      const caller = await callerFor(note.userId)
+      if (caller) await planNote(note, caller).catch(report)
+    }
   }
   const open = { Note: { status: { in: ['PLANNING', 'STUCK', 'ACTIVE'] } } }
   const [ready, sent] = await Promise.all([
@@ -724,7 +931,22 @@ export async function advanceSerendipityNotebook(now: Date = new Date()) {
       take: SENT_PER_PASS,
     }),
   ])
+  const work = ready.filter(({ Note }) => workThreadId(Note.requestId) !== null)
+  for (let index = 0; index < work.length; index += WORK_PARALLEL) {
+    await Promise.all(
+      work
+        .slice(index, index + WORK_PARALLEL)
+        .map(({ Note: note, ...action }) =>
+          advanceChatWorkRead(
+            action,
+            note,
+            workThreadId(note.requestId)!,
+          ).catch(report),
+        ),
+    )
+  }
   for (const { Note: note, ...action } of [...ready, ...sent]) {
+    if (note.requestId.startsWith(WORK_PREFIX)) continue
     const caller = await callerFor(note.userId)
     if (caller) await advanceAction(action, note, caller).catch(report)
   }
@@ -736,7 +958,16 @@ async function settleNotes() {
   await prisma.serendipityNote.updateMany({
     where: {
       status: 'ACTIVE',
-      Actions: { every: { status: { in: [...NOTE_ACTION_SETTLED] } } },
+      OR: [
+        {
+          requestId: { not: { startsWith: WORK_PREFIX } },
+          Actions: { every: { status: { in: [...NOTE_ACTION_SETTLED] } } },
+        },
+        {
+          requestId: { startsWith: WORK_PREFIX },
+          Actions: { none: { status: { in: ['QUEUED', 'RUNNING'] } } },
+        },
+      ],
     },
     data: { status: 'SETTLED', settledAt: new Date() },
   })

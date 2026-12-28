@@ -17,6 +17,7 @@
             @error="lostScenes.push(scene.id)"
           />
         </Transition>
+        <atlas-stamp v-if="scene?.fake" class="atlas-scene-stamp" />
       </div>
 
       <header class="atlas-headline">
@@ -32,6 +33,14 @@
           <b>{{ store.chapter.name }}</b>
           <button type="button" @click="store.togglePanel('view')">
             {{ provenance }}
+          </button>
+          <button
+            v-if="store.view.fakeNews"
+            type="button"
+            class="atlas-fake-on"
+            @click="store.togglePanel('layers')"
+          >
+            Fake news is on
           </button>
         </p>
       </header>
@@ -78,7 +87,7 @@
                 : 'Nothing marked here yet.'
             }}</span>
             <button v-if="closest" type="button" @click="choose(closest.id)">
-              Go to {{ closest.title }}
+              Go to {{ atlasEventName(closest) }}
             </button>
           </p>
         </Transition>
@@ -105,6 +114,7 @@ import {
   type AtlasFocus,
 } from '~/stores/timelineOfEverythingStore'
 import { ATLAS_EVENTS } from '~/utils/timelineOfEverything/events'
+import { atlasEventName } from '~/utils/timelineOfEverything/fakeNews'
 import type {
   AtlasProjection,
   AtlasView,
@@ -173,6 +183,7 @@ const provenance = computed(() => {
   const { map, moment } = store
   if (store.selected?.record?.place.body === 'moon')
     return 'Moon · lunar map not yet attached'
+  if (!map && scene.value?.fake) return 'Made-up scene · no map, no facts'
   if (!map)
     return scene.value?.image
       ? 'Illustration · no sourced map'
@@ -310,6 +321,21 @@ onBeforeUnmount(() => {
 .atlas-headline .atlas-date {
   text-decoration: none;
 }
+.atlas-headline .atlas-fake-on {
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: #c2155f;
+  color: #fff7d1;
+  font-weight: 700;
+  text-decoration: none;
+}
+.atlas-scene-stamp {
+  position: absolute;
+  top: 1.6rem;
+  right: 24rem;
+  z-index: 1;
+  font-size: 1.75rem;
+}
 .atlas-compass {
   position: absolute;
   top: 1rem;
@@ -437,6 +463,9 @@ onBeforeUnmount(() => {
   .atlas-compass {
     right: 1rem;
   }
+  .atlas-scene-stamp {
+    right: 1.6rem;
+  }
 }
 @container atlas (max-width: 639px) {
   .atlas-stage {
@@ -452,6 +481,11 @@ onBeforeUnmount(() => {
   .atlas-chapter {
     margin-top: 0.25rem;
     font-size: 0.75rem;
+  }
+  .atlas-scene-stamp {
+    top: 6.5rem;
+    right: 1rem;
+    font-size: 1.25rem;
   }
   .atlas-compass {
     top: 0.5rem;
@@ -480,8 +514,14 @@ onBeforeUnmount(() => {
     top: 0.5rem;
     left: 0.7rem;
   }
-  .atlas-chapter button {
+  .atlas-chapter button:not(.atlas-fake-on) {
     display: none;
+  }
+  .atlas-scene-stamp {
+    top: 4.5rem;
+    right: auto;
+    left: 1.2rem;
+    font-size: 1.25rem;
   }
   .atlas-date {
     font-size: 1rem;

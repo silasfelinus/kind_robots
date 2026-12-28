@@ -37,6 +37,11 @@ import {
 } from '../utils/timelineOfEverything/time'
 
 import {
+  FAKE_EVENTS,
+  atlasEventName,
+  withFakeEvents,
+} from '../utils/timelineOfEverything/fakeNews'
+import {
   atlasMapPoint,
   migrateAtlasBookmarks,
   neighboringAtlasEvent,
@@ -152,7 +157,7 @@ test('every prototype event is sourced, dated in order and placed honestly', () 
   const ids = new Set(ATLAS_PROTOTYPE_EVENTS.map((event) => event.id))
   assert.equal(ids.size, ATLAS_PROTOTYPE_EVENTS.length)
   ATLAS_PROTOTYPE_EVENTS.forEach((event, index) => {
-    assert.match(event.source.url, /^https:\/\//, event.id)
+    assert.match(event.source?.url ?? '', /^https:\/\//, event.id)
     assert.ok(ATLAS_LAYERS.some((layer) => layer.id === event.layer))
     if (index)
       assert.ok(event.moment > ATLAS_PROTOTYPE_EVENTS[index - 1]!.moment)
@@ -341,5 +346,28 @@ test('map snapshots disclose dated provenance and non-interpolation', () => {
   assert.match(
     mapCaption(mapFor(yearsAgo(21_000))!, yearsAgo(21_000)),
     /fixed scenario/,
+  )
+})
+
+test('fake news never mixes with the real atlas and always says it is fake', () => {
+  const real = new Set(ATLAS_EVENTS.map((event) => event.id))
+  assert.ok(ATLAS_EVENTS.every((event) => !event.fake))
+  assert.ok(FAKE_EVENTS.length >= 12)
+  for (const event of FAKE_EVENTS) {
+    assert.ok(event.fake && !real.has(event.id), event.id)
+    assert.ok(!event.record && !event.source && !event.moreInfo, event.id)
+    assert.match(atlasEventName(event), /^Fake: /)
+    assert.ok(event.image && event.alt, event.id)
+    assert.ok(event.text.length <= 170, `${event.id}: ${event.text.length}`)
+    assert.ok(event.moment >= BIG_BANG && event.moment <= PRESENT, event.id)
+    assert.equal(Boolean(event.at), Boolean(mapFor(event.moment)), event.id)
+  }
+  const both = withFakeEvents(ATLAS_EVENTS)
+  assert.equal(both.length, ATLAS_EVENTS.length + FAKE_EVENTS.length)
+  assert.equal(both[0]?.id, 'toe-big-bang')
+  assert.ok(
+    both.every(
+      (event, index) => !index || event.moment >= both[index - 1]!.moment,
+    ),
   )
 })

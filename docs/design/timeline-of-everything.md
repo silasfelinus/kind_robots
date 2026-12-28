@@ -38,6 +38,22 @@ The map is the stage, the date is the headline, and one control deck under them 
 - **No border data:** borders are off by default. When someone turns them on for a year that has none,
   the line under the date says "No border records for this year".
 
+## Totally Fake News
+
+Asked for by Silas on 2026-12-28: absolutely fake events, for fun, with art, that can be switched on and
+off. The switch is the last thing in the Layers menu, is off until someone turns it on, and is remembered.
+When it is on, its list sits under the switch and its events join the map, ruler, search and playback.
+
+- Fake events live in `utils/timelineOfEverything/fakeNews.ts`. They are never in `fixtures/` or in
+  `ATLAS_EVENTS`, so no count, Wikipedia check or coverage audit sees them.
+- Each one reads as a joke on its own. The card has its own paper, a Totally Fake News strip and "No source.
+  We made it up." The picture carries a Totally Fake stamp, pins and ruler marks are pink and square, and
+  every place that shows only a title puts "Fake:" in front of it.
+- The pictures are loud pulp cartoons, unlike the painted ones for real events, in
+  `/images/timeline-of-everything/fake-news/`.
+- Write about folklore and invented things only. No living people, no real tragedies, no characters
+  someone else owns, and nothing that could pass as real news.
+
 ## Layout
 
 Everything is inside one container (`atlas`), so the layout follows the space it is given.

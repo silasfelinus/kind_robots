@@ -17,14 +17,14 @@
       <div class="atlas-neighbours">
         <button type="button" :disabled="!store.previous" @click="stepBy(-1)">
           <template v-if="store.previous">
-            <span class="truncate">{{ store.previous.title }}</span>
+            <span class="truncate">{{ atlasEventName(store.previous) }}</span>
             <small>{{ gapTo(store.previous.moment) }}</small>
           </template>
           <span v-else>Nothing came before this</span>
         </button>
         <button type="button" :disabled="!store.next" @click="stepBy(1)">
           <template v-if="store.next">
-            <span class="truncate">{{ store.next.title }}</span>
+            <span class="truncate">{{ atlasEventName(store.next) }}</span>
             <small>{{ gapTo(store.next.moment) }}</small>
           </template>
           <span v-else>You are here</span>
@@ -68,9 +68,13 @@
           :key="mark.event.id"
           type="button"
           class="atlas-mark"
-          :class="{ 'is-selected': mark.selected, 'is-dot': mark.dot }"
+          :class="{
+            'is-selected': mark.selected,
+            'is-dot': mark.dot,
+            'is-fake': mark.event.fake,
+          }"
           :style="{ left: `${mark.left}%` }"
-          :aria-label="`${mark.event.title}, ${mark.event.when}`"
+          :aria-label="`${atlasEventName(mark.event)}, ${mark.event.when}`"
           @click="chooseMark(mark.event.id)"
         >
           <atlas-picture
@@ -167,6 +171,7 @@ import {
   type AtlasPanel,
 } from '~/stores/timelineOfEverythingStore'
 import type { AtlasEvent } from '~/utils/timelineOfEverything/events'
+import { atlasEventName } from '~/utils/timelineOfEverything/fakeNews'
 import {
   CHAPTERS,
   formatGap,
@@ -499,6 +504,17 @@ button:focus-visible,
   height: 2.75rem;
   border-color: #e8472b;
   box-shadow: 0 0 0 2px #ffe9b0;
+}
+.atlas-mark.is-fake {
+  border-color: #e01a72;
+  border-radius: 0.35rem;
+  background: #fff7d1;
+}
+.atlas-mark.is-fake.is-dot {
+  rotate: 45deg;
+  border-color: #fff7d1;
+  border-radius: 0.15rem;
+  background: #e01a72;
 }
 .atlas-more {
   position: absolute;

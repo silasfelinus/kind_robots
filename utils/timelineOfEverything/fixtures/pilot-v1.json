@@ -1391,7 +1391,7 @@
     {
       "id": "toe-haiti",
       "title": "Haiti declares independence",
-      "categories": ["states"],
+      "categories": ["states", "country formation"],
       "regions": ["Caribbean", "North America"],
       "time": {
         "start": 1804,

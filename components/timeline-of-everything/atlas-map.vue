@@ -57,6 +57,7 @@ import {
   mapScale,
   projectPoint,
   shortestTurn,
+  spreadPins,
   type AtlasView,
 } from '~/utils/timelineOfEverything/projection'
 
@@ -74,6 +75,7 @@ const emit = defineEmits<{
 
 const TURN_MS = 1100
 const FADE_MS = 700
+const PIN_GAP_PX = 16
 
 const frame = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
@@ -103,12 +105,13 @@ const place = (lon: number, lat: number) =>
 
 const pins = computed(() => {
   if (!width.value) return []
-  return props.events.flatMap((event) => {
+  const all = props.events.flatMap((event) => {
     if (!event.at) return []
     const point = place(...event.at)
     if (!point.visible) return []
     return [{ event, ...point, selected: event.id === props.selected?.id }]
   })
+  return spreadPins(all, PIN_GAP_PX)
 })
 
 const routePath = computed(() => {

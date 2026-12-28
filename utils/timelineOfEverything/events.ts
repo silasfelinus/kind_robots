@@ -2,6 +2,8 @@ import { BIG_BANG, bce, yearsAgo } from './time'
 import { atlasEventsFromDataset } from './eventAdapter'
 import pilot from './fixtures/pilot-v1.json'
 import deepTime from './fixtures/deep-time-v1.json'
+import countries from './fixtures/countries-v1.json'
+import borders from './fixtures/borders-v1.json'
 import { validateAtlasDataset, type AtlasRecord } from './schema'
 
 export type AtlasLayerId =
@@ -367,8 +369,10 @@ export const ATLAS_EVENTS = atlasEventsFromDataset(
   validateAtlasDataset({
     ...pilot,
     dataset: 'timeline-of-everything-private-atlas',
-    version: '2.1.0',
-    events: [...pilot.events, ...validateAtlasDataset(deepTime).events],
+    version: '2.2.0',
+    events: [pilot, deepTime, countries, borders].flatMap(
+      (part): unknown[] => part.events,
+    ),
   }),
   ATLAS_PROTOTYPE_EVENTS,
 )

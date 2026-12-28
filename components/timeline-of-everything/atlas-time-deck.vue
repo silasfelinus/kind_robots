@@ -18,14 +18,14 @@
         <button type="button" :disabled="!store.previous" @click="stepBy(-1)">
           <template v-if="store.previous">
             <span class="truncate">{{ store.previous.title }}</span>
-            <small>{{ gapTo(store.previous.moment) }} earlier</small>
+            <small>{{ gapTo(store.previous.moment) }}</small>
           </template>
           <span v-else>Nothing came before this</span>
         </button>
         <button type="button" :disabled="!store.next" @click="stepBy(1)">
           <template v-if="store.next">
             <span class="truncate">{{ store.next.title }}</span>
-            <small>{{ gapTo(store.next.moment) }} later</small>
+            <small>{{ gapTo(store.next.moment) }}</small>
           </template>
           <span v-else>You are here</span>
         </button>
@@ -214,6 +214,7 @@ const marks = computed(() => {
   const shown: Mark[] = []
   const nearestFirst = [...store.nearby].sort(
     (a, b) =>
+      Number(b.id === store.selectedId) - Number(a.id === store.selectedId) ||
       Math.abs(a.moment - store.moment) - Math.abs(b.moment - store.moment),
   )
   for (const event of nearestFirst) {
@@ -247,7 +248,11 @@ const bars = computed(() =>
   }),
 )
 
-const gapTo = (moment: number) => formatGap(moment - store.moment)
+const gapTo = (moment: number) => {
+  const gap = moment - store.moment
+  if (gap === 0) return 'At the same time'
+  return `${formatGap(gap)} ${gap < 0 ? 'earlier' : 'later'}`
+}
 
 function choose(id: string) {
   store.stop()

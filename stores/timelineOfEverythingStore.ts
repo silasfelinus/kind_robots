@@ -112,6 +112,7 @@ export const useTimelineOfEverythingStore = defineStore(
           event.place,
           event.when,
           event.text,
+          event.dispute ?? '',
           ...(event.record?.regions ?? []),
           ...(event.record?.categories ?? []),
           chapterAt(event.moment).name,

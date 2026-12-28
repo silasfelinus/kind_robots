@@ -6,7 +6,6 @@
 // answered, so file text never sits readable in the job tables. The model gets
 // no tools and no chat history. Before its answer is shown, every folder it
 // came from is checked once more.
-import type { Prisma } from '~/prisma/generated/prisma/client'
 import {
   FOLDER_ANSWER_TOKENS,
   folderAnswerMessages,
@@ -122,7 +121,7 @@ export async function folderAnswer(
 
 /** Once a text is answered, nothing of the files is left in its job. */
 export async function emptyFolderJob(
-  tx: Prisma.TransactionClient,
+  tx: Pick<typeof prisma, 'textJob'>,
   userId: number,
   messageId: number,
 ) {

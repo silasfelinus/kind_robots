@@ -520,6 +520,7 @@
             </button>
           </div>
           <p class="text-sm" role="status">{{ relayLabel }}</p>
+          <serendipity-tool-connections />
           <div
             class="flex shrink-0 flex-wrap items-center gap-2"
             data-testid="serendipity-chat-mode"

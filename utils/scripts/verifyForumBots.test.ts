@@ -5,6 +5,12 @@
 //   npx tsx utils/scripts/verifyForumBots.test.ts
 import assert from 'node:assert/strict'
 import { forumBotAim, forumBotNotes, forumBotOwnNote } from '../forumBotJobs'
+import {
+  forumNewsSource,
+  pickForumBotPlace,
+  pickForumNews,
+  type ForumBotPlaceChoice,
+} from '../forumBotPlaces'
 import { forumTalkToDraw } from '../forumBots'
 import {
   forumBotLength,
@@ -613,5 +619,88 @@ const nod = (form: 'REPLY' | 'THREAD') =>
     userPrompt: '',
   }).ok
 assert.ok(nod('REPLY') && !nod('THREAD'))
+
+// A bot that works in every forum: a waiting person first, then its hello,
+// then wherever it has not just been, answering as well as starting.
+const place = (
+  slug: string,
+  kind: 'THREAD' | 'REPLY',
+  extra: Partial<ForumBotPlaceChoice> = {},
+): ForumBotPlaceChoice => ({
+  room: slug,
+  kind,
+  toPerson: false,
+  hello: false,
+  ...extra,
+})
+const hello = place('introductions', 'THREAD', { hello: true })
+const everywhereNow = ['social', 'memes', 'creativity'].flatMap((slug) => [
+  place(slug, 'THREAD'),
+  place(slug, 'REPLY'),
+])
+const go = (
+  choices: ForumBotPlaceChoice[],
+  seed = 1,
+  before: Array<{ room: string; kind: 'THREAD' | 'REPLY' }> = [],
+) => pickForumBotPlace({ choices, botId: 4, seed, before })
+const person = place('news', 'REPLY', { toPerson: true })
+assert.equal(go([...everywhereNow, hello, person]), person)
+assert.equal(go([...everywhereNow, hello]), hello)
+const visits: string[] = []
+const trail: Array<{ room: string; kind: 'THREAD' | 'REPLY' }> = []
+for (let seed = 0; seed < 120; seed += 1) {
+  const next = go(everywhereNow, seed * 7919, trail)!
+  visits.push(next.room)
+  if (trail[0]?.kind === 'THREAD') assert.equal(next.kind, 'REPLY')
+  trail.unshift({ room: next.room, kind: next.kind })
+}
+for (const slug of ['social', 'memes', 'creativity']) {
+  const share = visits.filter((visit) => visit === slug).length / visits.length
+  assert.ok(share > 0.2 && share < 0.5, `${slug} ${share}`)
+}
+assert.equal(go([]), null)
+
+// News is real, light, sourced and shared once.
+const item = (title: string, url: string, hours = 5) => ({
+  title,
+  summary: '',
+  source: 'A Paper',
+  url,
+  publishedAt: ago(hours).toISOString(),
+})
+const pickNews = (
+  items: Array<ReturnType<typeof item>>,
+  shared: string[] = [],
+) => pickForumNews({ items, shared, botId: 1, now: NOW })
+const robot = item('A robot learns to fold origami cranes', 'https://a.test/1')
+const news = pickNews([robot])!
+assert.equal(pickNews([robot], [`Look. ${forumNewsSource(news)}`]), null)
+assert.equal(
+  pickNews([
+    item('Two people killed in factory fire', 'https://a.test/2'),
+    item('Startup sued over its new chatbot', 'https://a.test/3'),
+    item('A robot from last month folds paper', 'https://a.test/4', 800),
+    item('A robot with a strange address here', 'javascript:alert(1)'),
+  ]),
+  null,
+)
+
+// Each forum takes the jobs that fit it.
+const open = (slug: string, dailyPictures = 0) => ({
+  slug,
+  isFilms: false,
+  isPrivate: false,
+  dailyPictures,
+})
+assert.ok(forumRoomJobProblem(open('news'), 'PICTURE'))
+assert.ok(forumRoomJobProblem(open('memes'), 'IDEAS'))
+assert.equal(forumRoomJobProblem(open('memes', 3), 'IDEAS'), null)
+assert.equal(forumRoomJobProblem(open('memes'), 'PICTURE'), null)
+assert.ok(
+  forumBotRoomProblem({ isPublic: true, isMature: true }, 'every-forum'),
+)
+assert.ok(
+  forumBotRoomProblem({ isPublic: false, isMature: false }, 'every-forum'),
+)
 
 console.log('Forum bots: all checks passed.')

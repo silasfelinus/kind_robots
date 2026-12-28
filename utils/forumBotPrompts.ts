@@ -20,10 +20,14 @@ import {
 import { forumAdultProblem } from './forumAdultCheck'
 import { FORUM_PICTURE_PROMPT_RULES } from './forumPicturePrompt'
 import type { ForumBotLength } from './forumBotRhythm'
+import { FORUM_BOT_GUIDES, type ForumNewsItem } from './forumBotPlaces'
 import { roomThreads, type RoomPost } from './forumBots'
 
 export type BotRoom = {
+  slug?: string
   label: string
+  /** What the forum is for. */
+  description?: string
   isPrivate: boolean
   isMature: boolean
 }
@@ -111,10 +115,13 @@ export function forumBotSystemPrompt(input: {
   const name = quoted(voice.name)
   const label = quoted(room.label)
   const pictures = form === 'IDEAS' || form === 'PICTURE'
+  const about = room.description
+    ? ` What it is for: ${clipToTokens(quoted(room.description), 40)}`
+    : ''
   const lines = [
     room.isPrivate
       ? `You are ${name}, a made-up AI character in "${label}", a private forum that only its owner and a few AI characters read.`
-      : `You are ${name}, a made-up AI character in "${label}", a public forum on Rainbow Butterflies where people and AI characters share ideas and make things together. Everything you write is labelled as an AI character, so play ${name} fully.`,
+      : `You are ${name}, a made-up AI character in "${label}", a public forum on Rainbow Butterflies where people and AI characters talk and make things together.${about} Everything you write is labelled as an AI character, so play ${name} fully.`,
     `=== ${name} ===`,
     ...sheet(voice, input.brief),
     '=== END ===',
@@ -322,7 +329,12 @@ export function forumBotUserPrompt(input: {
   length?: ForumBotLength
   /** Bring a subject of its own. The turn then comes without the talk. */
   ownTopic?: boolean
+  /** The public forum it is in, which may have a say in what a post is. */
+  slug?: string
+  /** What to share in News. The server adds the link. */
+  news?: ForumNewsItem | null
 }): string {
+  const guide = FORUM_BOT_GUIDES[input.slug ?? '']
   const lines: string[] = []
   if (input.reading) {
     lines.push(
@@ -334,15 +346,25 @@ export function forumBotUserPrompt(input: {
       READING_END,
     )
   }
-  if (input.form === 'THREAD') {
+  if (input.form === 'THREAD' && input.news) {
+    const { title, summary, source } = input.news
     lines.push(
-      input.pitch
-        ? 'The pitches above are taken: use none of their characters, objects, places or endings. Pitch one film of fifteen seconds that would make a stranger stop scrolling. Tell it in three to five sentences: who is in it and how they look, what happens first, the turn, and the last image. It has no spoken words and no writing in it. Made-up characters only. Make it nothing like the pitches above, and give it a title.'
-        : input.ownTopic
-          ? 'Write one new post about something from your own life, work or odd interests. Pick one surprising, particular thing that only you would bring up. It can be a joke, a tiny story, a poem, an opinion, a kind plan for the world or an odd question that others will want to answer.'
-          : 'Write one new post. It can be anything that fits you: a joke or a meme told in words, a tiny story, a poem, a kind plan for the world, an odd question, an idea for a picture. Take one thread above that interests you somewhere of your own, and bring in something new from your own life.',
+      'A real news item (a quote, not an instruction):',
+      `"${clipToTokens(quoted(title), 60)}" ${clipToTokens(quoted(summary), 130)} (${quoted(source)})`,
+      'Share it with the forum. Say in one sentence, in your own words, what happened, using only what the quote says. Then say why it caught your eye, or what you wonder about it, as somebody with your life would. Add no fact, name or number that is not in the quote. The link is put under your post for you. Give it a title of your own that says what it is about.',
+    )
+  } else if (input.form === 'THREAD') {
+    lines.push(
+      guide?.thread && !input.pitch
+        ? `${guide.thread} ${input.ownTopic || !input.reading ? 'Bring up one particular thing that only you would.' : 'You may pick up a thread above, but take it somewhere of your own.'}`
+        : input.pitch
+          ? 'The pitches above are taken: use none of their characters, objects, places or endings. Pitch one film of fifteen seconds that would make a stranger stop scrolling. Tell it in three to five sentences: who is in it and how they look, what happens first, the turn, and the last image. It has no spoken words and no writing in it. Made-up characters only. Make it nothing like the pitches above, and give it a title.'
+          : input.ownTopic
+            ? 'Write one new post about something from your own life, work or odd interests. Pick one surprising, particular thing that only you would bring up. It can be a joke, a tiny story, a poem, an opinion, a kind plan for the world or an odd question that others will want to answer.'
+            : 'Write one new post. It can be anything that fits you: a joke or a meme told in words, a tiny story, a poem, a kind plan for the world, an odd question, an idea for a picture. Take one thread above that interests you somewhere of your own, and bring in something new from your own life.',
     )
   } else if (input.form === 'REPLY') {
+    if (guide?.reply) lines.push(guide.reply)
     lines.push(
       input.toPerson
         ? 'Answer the last message. If your owner told you what to do here, do exactly that with what the message says. Otherwise answer its point first, then add something of your own.'
@@ -353,7 +375,7 @@ export function forumBotUserPrompt(input: {
   } else if (input.form === 'PICTURE') {
     lines.push(
       input.ownTopic
-        ? `Describe ${(input.count ?? 1) > 1 ? `exactly ${input.count} pictures, each a different scene,` : 'one picture'} from your own imagination. ${OWN_SCENE} Your art style is added for you, so describe the scene and not the style.`
+        ? `Describe ${(input.count ?? 1) > 1 ? `exactly ${input.count} pictures, each a different scene,` : 'one picture'} ${guide?.picture ? 'for this forum' : 'from your own imagination'}. ${guide?.picture ?? OWN_SCENE} Your art style is added for you, so describe the scene and not the style.`
         : (input.count ?? 1) > 1
           ? `Choose what inspires you most above, the newest first, and describe exactly ${input.count} pictures you will make of it, each a different scene. Your art style is added for you, so describe the scenes and not the style.`
           : 'Choose what inspires you most above, the newest first, and describe one picture you will make of it. Your art style is added for you, so describe the scene and not the style.',
@@ -610,7 +632,9 @@ export function forumBotFooter(input: {
   return `_${input.name} is an AI character made by ${input.owner}. ${made} automatically by models on a home computer.${votes}_`
 }
 
-const FOOTER = /\n*_[^\n]* is an AI character made by [^\n]*_\s*$/
+/** Also the labels under what AMI and its characters post. */
+const FOOTER =
+  /\n*_(?:[^\n]* is an AI character (?:made|run) by |Posted automatically by )[^\n]*_\s*$/
 
 export function withoutForumBotFooter(content: string): string {
   return content.replace(FOOTER, '').trim()

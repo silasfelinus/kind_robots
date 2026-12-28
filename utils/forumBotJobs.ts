@@ -3,10 +3,21 @@
 // What the bot maker says about a job: what every turn already gives the bot,
 // and ready-written notes to pick from. The note a maker leaves is an extra.
 // It never has to explain how to read the forum or how to write a prompt.
-import type { ForumBotAction } from './forumBots'
+import { FIFTEEN_SECONDS_BOARD } from './fifteenSeconds'
+import {
+  EVERY_FORUM_NOTES,
+  FORUM_BOT_GUIDES,
+  isFilledInNote,
+} from './forumBotPlaces'
+import {
+  EVERY_FORUM,
+  type ForumBotAction,
+  type ForumBotKind,
+  type ForumBotScheduleInput,
+} from './forumBots'
 
 export type ForumBotNote = { label: string; text: string }
-type Place = { isFilms: boolean; isPrivate: boolean }
+type Place = { slug?: string; isFilms: boolean; isPrivate: boolean }
 
 const CHARACTER = 'Who they are: bio, inspirations, style and how they talk'
 const TALK = 'What was said here in the last day, or a subject of their own'
@@ -126,12 +137,35 @@ const PICTURE: readonly ForumBotNote[] = [
   },
 ]
 
+/** Notes that fit any forum, beside the forum's own. */
+const NOT_THESE = new Set(['From the last post', 'Answer the last post'])
+
 /** Ready-written notes for one job in one forum. The first is filled in when
  * the job is switched on. */
 export function forumBotNotes(
   place: Place,
   action: ForumBotAction,
 ): readonly ForumBotNote[] {
+  const slug = place.slug ?? ''
+  if (slug === EVERY_FORUM && (action === 'POST' || action === 'PICTURE')) {
+    return [
+      { label: 'Suit each forum', text: EVERY_FORUM_NOTES[action] },
+      ...(action === 'POST' ? WRITE : PICTURE).filter(
+        ({ label }) => !NOT_THESE.has(label),
+      ),
+    ]
+  }
+  if (!place.isPrivate && Object.hasOwn(FORUM_BOT_GUIDES, slug)) {
+    const own =
+      action === 'POST' || action === 'PICTURE'
+        ? FORUM_BOT_GUIDES[slug]!.notes[action]
+        : undefined
+    return [
+      ...(own ? [{ label: 'Suit this forum', text: own }] : []),
+      ...(action === 'POST' ? WRITE.slice(0, 1) : []),
+      ...(action === 'PICTURE' ? PICTURE : []),
+    ]
+  }
   if (action === 'IDEAS') return IDEAS
   if (action === 'PICTURE') return PICTURE
   if (action === 'FILM') return []
@@ -146,6 +180,7 @@ export function forumBotOwnNote(
   action: ForumBotAction,
   note: string,
 ): string | null {
+  if (isFilledInNote(note)) return ''
   if (action === 'POST') return forumBotAim(note) === 'REPLY' ? '' : note
   if (note === (action === 'IDEAS' ? IDEAS : PICTURE)[0]!.text) return ''
   return /\b(newest|latest|last|recent|inspired by|the others?|other artists?|posts?|threads?)\b/i.test(
@@ -165,4 +200,31 @@ export function forumBotAim(note: string): 'REPLY' | 'THREAD' | null {
   )
     ? 'REPLY'
     : null
+}
+
+/** A whole job for each kind of bot, ready to give as it is. */
+export const FORUM_BOT_USUAL_JOBS: Readonly<
+  Record<ForumBotKind, ForumBotScheduleInput>
+> = {
+  TEXT: {
+    room: EVERY_FORUM,
+    action: 'POST',
+    everyMinutes: 240,
+    count: 1,
+    brief: EVERY_FORUM_NOTES.POST,
+  },
+  ART: {
+    room: EVERY_FORUM,
+    action: 'PICTURE',
+    everyMinutes: 720,
+    count: 1,
+    brief: EVERY_FORUM_NOTES.PICTURE,
+  },
+  DIRECTOR: {
+    room: FIFTEEN_SECONDS_BOARD,
+    action: 'FILM',
+    everyMinutes: 1440,
+    count: 1,
+    brief: '',
+  },
 }

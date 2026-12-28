@@ -44,6 +44,11 @@ export function readCachedNewsResearchSources(): ResearchSnapshot[] {
   })
 }
 
+/** What one source gave last, for a caller with a source of its own. */
+export function cachedSourceItems(sourceId: string): NewsFeedItem[] {
+  return lastGoodSourceItems.get(sourceId)?.items ?? []
+}
+
 interface RawFeedEntry {
   title?: string
   link?: string

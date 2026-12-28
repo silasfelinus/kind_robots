@@ -32,6 +32,7 @@ import { listTextWorkers } from './textWorkerRegistry'
 import { userIsAdmin } from './authUser'
 import { openTextJobRequest, openTextJobResult } from './sealedJob'
 import { findForumRoom, roomPosts, type ForumRoomInfo } from './forumRooms'
+import { forumBotPlace, givenUp, type ForumBotPlace } from './forumBotTurns'
 import { enqueueForumBotPicture } from './forumBotArt'
 import { openFilmIdeas, startDirectorFilm } from './forumBotFilms'
 import { filmRoom } from './fifteenSecondsRunner'
@@ -56,7 +57,9 @@ import {
   forumBotActions,
   forumBotStreak,
   forumReplyFits,
+  EVERY_FORUM,
   forumRoomTakes,
+  isForumBotPublicRoom,
   nextForumBotTurn,
   nextForumPoolPicture,
   forumDrawnLately,
@@ -67,6 +70,13 @@ import {
   type ForumBotAction,
 } from '~/utils/forumBots'
 import { forumBotAim, forumBotOwnNote } from '~/utils/forumBotJobs'
+import {
+  FORUM_BOT_GUIDES,
+  forumNewsSource,
+  INTRODUCTIONS_ROOM,
+  isFilledInNote,
+  type ForumNewsItem,
+} from '~/utils/forumBotPlaces'
 import {
   forumBotLength,
   forumBotOwnTopic,
@@ -177,6 +187,16 @@ async function workingRoom(
   return (await profileMayWork(bot, room)) ? room : null
 }
 
+function placeOf(
+  bot: BotRow,
+  owner: Owner,
+  schedule: ScheduleRow,
+  now: Date,
+): Promise<ForumBotPlace | null> {
+  const open = (slug: string) => workingRoom(slug, owner, bot)
+  return forumBotPlace({ bot, schedule, open, now })
+}
+
 async function settle(
   run: Pick<RunRow, 'id' | 'outcome'>,
   data: Prisma.ForumBotRunUncheckedUpdateManyInput,
@@ -237,18 +257,6 @@ function pastRuns(botId: number, room: string) {
   })
 }
 
-/** Posts it failed to answer twice. */
-function givenUp(
-  past: ReadonlyArray<{ outcome: string; parentId: number | null }>,
-): Set<number> {
-  const failed = past.flatMap((run) =>
-    run.parentId && ['REJECTED', 'FAILED'].includes(run.outcome)
-      ? [run.parentId]
-      : [],
-  )
-  return new Set(failed.filter((id, index) => failed.indexOf(id) !== index))
-}
-
 /** Whether a bot can still answer in the thread that called it in. */
 async function canStillAnswer(
   bot: BotRow,
@@ -279,9 +287,8 @@ export async function callForumBotsIn(
     if (await forumBotsPaused()) return 0
     const schedules = await prisma.forumBotSchedule.findMany({
       where: {
-        room: slug,
+        room: isForumBotPublicRoom(slug) ? { in: [slug, EVERY_FORUM] } : slug,
         action: 'POST',
-        calledTo: null,
         nextRunAt: { gt: now },
       },
       take: 200,
@@ -325,30 +332,44 @@ export async function callForumBotsIn(
       // A person's own post already called in whoever may answer them.
       return turn?.kind === 'REPLY' &&
         turn.threadId === post.threadId &&
-        turn.toPerson === byPerson
+        turn.toPerson === byPerson &&
+        schedule.calledTo !== post.threadId &&
+        (byPerson || !schedule.calledTo)
         ? [
             {
+              calledTo: schedule.calledTo,
               scheduleId: schedule.id,
               botId: schedule.botId,
               everyMinutes: schedule.everyMinutes,
-              nextRunAt: schedule.nextRunAt!,
+              nextRunAt: schedule.beatAt ?? schedule.nextRunAt!,
               lastAt: lastAt.get(schedule.id) ?? null,
             },
           ]
         : []
     })
-    const called = pickForumBotCallers({
-      postId,
-      byPerson,
-      chat: byPerson ? 0 : forumBotStreak(posts, post.threadId),
-      answeredBotId:
-        posts.find((entry) => entry.id === post.parentId)?.botId ?? null,
-      callers,
-      now,
-    })
-    for (const { scheduleId, nextRunAt, at } of called) {
+    const pick = (from: typeof callers) =>
+      pickForumBotCallers({
+        postId,
+        byPerson,
+        chat: byPerson ? 0 : forumBotStreak(posts, post.threadId),
+        answeredBotId:
+          posts.find((entry) => entry.id === post.parentId)?.botId ?? null,
+        callers: from.filter(
+          ({ botId }, index) =>
+            from.findIndex((entry) => entry.botId === botId) === index,
+        ),
+        now,
+      })
+    // Whoever is free answers a person. With everybody called into talks among
+    // bots, a person still goes first.
+    const free = pick(callers.filter(({ calledTo }) => !calledTo))
+    const called =
+      free.length || !byPerson
+        ? free
+        : pick(callers.filter(({ calledTo }) => calledTo))
+    for (const { scheduleId, nextRunAt, calledTo, at } of called) {
       await prisma.forumBotSchedule.updateMany({
-        where: { id: scheduleId, nextRunAt, calledTo: null },
+        where: { id: scheduleId, calledTo },
         data: { nextRunAt: at, beatAt: nextRunAt, calledTo: post.threadId },
       })
     }
@@ -366,18 +387,21 @@ type Turn = {
   sources: RoomReading['sources']
   /** Other artists' open ideas, in the order the prompt numbers them. */
   ideas: OpenIdea[]
+  /** The item a post in News is about. */
+  news?: ForumNewsItem | null
   threadId: number | null
   parentId: number | null
 }
 
 async function planTurn(input: {
   bot: BotRow
-  room: ForumRoomInfo
+  place: ForumBotPlace
   schedule: Pick<ScheduleRow, 'action' | 'count' | 'brief'>
   calledTo?: number | null
   now: Date
 }): Promise<Turn & { system: string }> {
-  const { bot, room, schedule, now } = input
+  const { bot, place, schedule, now } = input
+  const { room } = place
   const action = schedule.action as ForumBotAction
   const posts = await roomPosts(room, now)
   const past = await pastRuns(bot.id, room.slug)
@@ -388,7 +412,7 @@ async function planTurn(input: {
           botId: bot.id,
           isPrivate: room.isPrivate,
           posts,
-          aim: forumBotAim(schedule.brief),
+          aim: place.aim ?? forumBotAim(schedule.brief),
           given: givenUp(past),
           calledTo: input.calledTo,
         })
@@ -412,6 +436,7 @@ async function planTurn(input: {
           botId: bot.id,
           seed: now.getTime(),
           form,
+          brief: FORUM_BOT_GUIDES[room.slug]?.brief,
           ...(answered && turn?.kind === 'REPLY'
             ? {
                 answers: {
@@ -428,17 +453,24 @@ async function planTurn(input: {
   const drawing = form === 'PICTURE' || form === 'IDEAS'
   // An artist whose note asks for the talk itself gets all of it.
   const talk = drawing && ownNote !== null ? forumTalkToDraw(posts) : posts
+  const hello = room.slug === INTRODUCTIONS_ROOM
   const ownTopic =
     form !== 'REPLY' &&
     !pitch &&
-    ownNote !== null &&
-    (forumBotOwnTopic(form, bot.id, now.getTime()) ||
-      (drawing && !talk.some((post) => post.botId !== bot.id)))
+    (hello ||
+      (ownNote !== null &&
+        (forumBotOwnTopic(form, bot.id, now.getTime()) ||
+          (drawing && !talk.some((post) => post.botId !== bot.id)))))
   const system = forumBotSystemPrompt({
     length,
     voice: bot,
     room,
-    brief: ownTopic ? ownNote : schedule.brief,
+    // The forum's own instructions say it better than the filled-in note.
+    brief: ownTopic
+      ? (ownNote ?? '')
+      : isFilledInNote(schedule.brief)
+        ? ''
+        : schedule.brief,
     before: past
       .filter((run) => DONE.includes(run.outcome))
       .flatMap((run) => run.title || run.body?.slice(0, 120) || [])
@@ -447,7 +479,7 @@ async function planTurn(input: {
     count: schedule.count,
   })
   if (turn?.kind === 'REPLY') {
-    const ask = { form, length, ...turn }
+    const ask = { form, length, slug: room.slug, ...turn }
     const empty = forumBotUserPrompt({ ...ask, reading: '' })
     const conversation = packRoomConversation({
       posts,
@@ -473,8 +505,11 @@ async function planTurn(input: {
           .filter(isFreshIdea(posts))
           .slice(0, OPEN_IDEAS_SHOWN)
       : []
+  const news = form === 'THREAD' ? place.news : null
   const ask = {
     form,
+    slug: room.slug,
+    news,
     count: schedule.count,
     ideas,
     pitch,
@@ -483,7 +518,7 @@ async function planTurn(input: {
   // Told to leave the talk alone, the home model still writes about it. So a
   // turn with its own subject does not get to see it.
   const reading = packRoomReading({
-    posts: ownTopic ? [] : talk,
+    posts: ownTopic || news ? [] : talk,
     botId: bot.id,
     budget: forumBotReadingRoom(
       form,
@@ -498,6 +533,7 @@ async function planTurn(input: {
     user: forumBotUserPrompt({ ...ask, reading: reading.text }),
     sources: reading.sources,
     ideas,
+    news,
     threadId: null,
     parentId: null,
   }
@@ -608,16 +644,17 @@ async function writingPriority(
 /** Ask the home model for one turn. */
 async function startTurn(input: {
   bot: BotRow
-  room: ForumRoomInfo
+  place: ForumBotPlace
   schedule: ScheduleRow
   trigger: 'SLOT' | 'NOW'
   slotAt: Date
   model: string
   now: Date
 }): Promise<RunRow> {
-  const { bot, room, schedule, now } = input
+  const { bot, place, schedule, now } = input
+  const { room } = place
   const calledTo = input.trigger === 'SLOT' ? schedule.calledTo : null
-  const turn = await planTurn({ bot, room, schedule, calledTo, now })
+  const turn = await planTurn({ bot, place, schedule, calledTo, now })
   const run = await prisma.forumBotRun.create({
     data: {
       botId: bot.id,
@@ -638,7 +675,7 @@ async function startTurn(input: {
             })
           : turn.form === 'PICTURE'
             ? JSON.stringify({ threads: turn.sources, n: schedule.count })
-            : JSON.stringify(turn.sources),
+            : JSON.stringify(turn.news ? { news: turn.news } : turn.sources),
     },
   })
   try {
@@ -693,12 +730,28 @@ async function startTurns(now: Date): Promise<number> {
       where: { id: schedule.botId },
     })
     const owner = bot && (await runnableOwner(bot))
-    const room = owner ? await workingRoom(schedule.room, owner, bot) : null
+    // Its last turn here is not done yet, so this one waits for it.
+    const busy = await prisma.forumBotRun.count({
+      where: {
+        botId: schedule.botId,
+        ...(schedule.room === EVERY_FORUM ? {} : { room: schedule.room }),
+        action: schedule.action,
+        trigger: { not: 'POOL' },
+        outcome: { in: ['WRITING', 'DRAWING'] },
+      },
+    })
+    if (busy) continue
+    const place =
+      bot &&
+      owner &&
+      forumBotActions(bot.kind).some((action) => action === schedule.action)
+        ? await placeOf(bot, owner, schedule, now)
+        : null
+    const room = place?.room
     if (
       !bot ||
       !owner ||
       !room ||
-      !forumBotActions(bot.kind).some((action) => action === schedule.action) ||
       !forumRoomTakes(room, schedule.action as ForumBotAction)
     ) {
       await prisma.forumBotSchedule.updateMany({
@@ -707,17 +760,6 @@ async function startTurns(now: Date): Promise<number> {
       })
       continue
     }
-    // Its last turn here is not done yet, so this one waits for it.
-    const busy = await prisma.forumBotRun.count({
-      where: {
-        botId: bot.id,
-        room: room.slug,
-        action: schedule.action,
-        trigger: { not: 'POOL' },
-        outcome: { in: ['WRITING', 'DRAWING'] },
-      },
-    })
-    if (busy) continue
     // A director's turn waits for an idea, and for its place among the films.
     const offer =
       schedule.action === 'FILM' ? await filmOffer(bot, room, now) : null
@@ -756,7 +798,7 @@ async function startTurns(now: Date): Promise<number> {
       },
     })
     if (won.count !== 1) continue // another poll took this turn
-    const spent = await spentToday(bot, schedule.action, now)
+    const spent = (await spentToday(bot, schedule.action, now)) ?? place.idle
     if (spent) {
       await prisma.forumBotRun.createMany({
         data: [
@@ -792,7 +834,7 @@ async function startTurns(now: Date): Promise<number> {
       }
       await startTurn({
         bot,
-        room,
+        place,
         schedule,
         trigger: 'SLOT',
         slotAt,
@@ -829,7 +871,11 @@ export async function runForumBotNow(
   const schedule = await prisma.forumBotSchedule.findFirst({
     where: { id: scheduleId, botId: bot.id },
   })
-  const room = schedule && (await workingRoom(schedule.room, owner, bot))
+  // One turn on request is its own, not an answer to whoever called it in.
+  const place =
+    schedule &&
+    (await placeOf(bot, owner, { ...schedule, calledTo: null }, now))
+  const room = place?.room
   if (!schedule || !room) {
     return { ok: false, reason: 'It has no such job in that forum.' }
   }
@@ -844,7 +890,7 @@ export async function runForumBotNow(
       reason: `The home computer isn’t offering ${AGENT_AUTOPOST_DEFAULT_MODEL} right now.`,
     }
   }
-  const spent = await spentToday(bot, schedule.action, now)
+  const spent = (await spentToday(bot, schedule.action, now)) ?? place.idle
   if (spent) return { ok: false, reason: spent }
   const offer =
     schedule.action === 'FILM' ? await filmOffer(bot, room, now) : null
@@ -865,7 +911,7 @@ export async function runForumBotNow(
     }
     const run = await startTurn({
       bot,
-      room,
+      place,
       schedule,
       trigger: 'NOW',
       slotAt: now,
@@ -943,6 +989,14 @@ async function finishWriting(now: Date): Promise<number> {
   return finished
 }
 
+/** What a post in News is about, as the turn stored it. */
+function newsOf(run: RunRow): ForumNewsItem | null {
+  const stored: unknown = JSON.parse(run.sources || '[]')
+  return stored && typeof stored === 'object' && 'news' in stored
+    ? (stored.news as ForumNewsItem)
+    : null
+}
+
 async function takeAnswer(run: RunRow, raw: string, userPrompt: string) {
   const bot = await prisma.forumBot.findUnique({ where: { id: run.botId } })
   const owner = bot && (await runnableOwner(bot, run.trigger !== 'NOW'))
@@ -1017,7 +1071,11 @@ async function takeAnswer(run: RunRow, raw: string, userPrompt: string) {
     userPrompt,
   })
   if (!verdict.ok) return void (await reject(verdict.reason))
-  const { title, body } = verdict.draft
+  const { title } = verdict.draft
+  const news = reply ? null : newsOf(run)
+  const body = news
+    ? `${verdict.draft.body}\n\n${forumNewsSource(news)}`
+    : verdict.draft.body
   const recent = await prisma.forumBotRun.findMany({
     where: {
       botId: bot.id,

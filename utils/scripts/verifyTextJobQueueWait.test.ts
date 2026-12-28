@@ -13,6 +13,7 @@ const interactive = {
   priority: TEXT_JOB_INTERACTIVE_PRIORITY,
   createdAt,
   notBefore: null,
+  idempotencyKey: null,
 }
 
 test('reports only server-measured waiting time for an immediate first claim', () => {
@@ -31,6 +32,7 @@ test('does not mix scheduled jobs, background work, and retried turns into chat 
   for (const overrides of [
     { priority: TEXT_JOB_INTERACTIVE_PRIORITY - 1 },
     { attempts: 1 },
+    { idempotencyKey: 'forumbot:123' },
     { notBefore: new Date(createdAt.getTime() + 1) },
   ]) {
     assert.equal(

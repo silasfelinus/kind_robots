@@ -410,7 +410,7 @@ export function textJobAbandonedWhere(workerId: string, now: Date) {
  * attempts left are reclaimable; a pending cancellation is never handed out. */
 /**
  * Observe the queue portion of a first interactive turn on the server clock.
- * Scheduled starts and retries have a different meaning, so omit them.
+ * Scheduled starts, retries, and priority-boosted forum drafts are not chat waits.
  */
 export function firstInteractiveQueueWaitMs(
   job: {
@@ -418,10 +418,15 @@ export function firstInteractiveQueueWaitMs(
     priority: number
     createdAt: Date
     notBefore: Date | null
+    idempotencyKey: string | null
   },
   claimedAt: Date,
 ): number | null {
-  if (job.attempts !== 0 || job.priority < TEXT_JOB_INTERACTIVE_PRIORITY)
+  if (
+    job.attempts !== 0 ||
+    job.priority < TEXT_JOB_INTERACTIVE_PRIORITY ||
+    job.idempotencyKey?.startsWith('forumbot:')
+  )
     return null
   const created = job.createdAt.getTime()
   const scheduled = job.notBefore?.getTime()

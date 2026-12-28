@@ -4,6 +4,7 @@
 // one of its allowed checkpoints and up to two of its LoRAs that fit it. The
 // job is checked, normalized and proved the same way as every other render,
 // and a private forum's job is sealed (sealedJob.ts).
+import { DEFAULT_ENQUEUE_PRIORITY } from './artEnqueuePayload'
 import { randomInt } from 'node:crypto'
 import prisma from './prisma'
 import { ResourceType } from '~/prisma/generated/prisma/client'
@@ -42,8 +43,9 @@ const CHECKPOINT_FAMILIES: ReadonlySet<ResourceFamily> = new Set([
   'pony',
   'illustrious',
 ])
-/** Below his own renders (100), above the archive's bulk work. */
-const FORUM_ART_PRIORITY = 60
+/** The same line as ordinary art: anything lower is drawn only when nothing
+ * else waits, which on a busy day is never. */
+const FORUM_ART_PRIORITY = DEFAULT_ENQUEUE_PRIORITY
 const LORAS_PER_PICTURE = 2
 
 const modelSelect = {

@@ -100,6 +100,33 @@ layer, extinctions included, so the Disasters layer stays for mass extinctions.
   left out, because no usable date was found in their articles.
 - No pictures have been chosen for these records.
 
+## Wars and disasters (2026-12-28)
+
+`fixtures/conflicts-v1.json` holds 209 wars, battles, sieges, revolts and mass
+killings, from Jebel Sahaba (around the 12th millennium BCE) to the wars that are
+still being fought. `fixtures/disasters-v1.json` holds 168 earthquakes,
+eruptions, floods, storms, droughts, famines, epidemics and impacts, from the
+Zanclean flood to Hurricane Melissa in 2025.
+
+- `conflict` records now have a Wars layer of their own. The Disasters layer keeps
+  disasters and mass extinctions.
+- The first category is `conflict` or `disaster`, and the second says which kind.
+- The tone is `plain` or `solemn`, never `dry`. The validator refuses a dry caption
+  on either category.
+- Death tolls are the ones in the article. A wide range is given as a range, and a
+  disputed one goes in the dispute line. 78 records carry one.
+- A war that is still going has an end of 2026, the year it was checked, and its
+  caption says so or its sentence says only when it began.
+- Live wars and disputed borders name each side's claim. No caption decides one.
+- Dates before 1582 stay as the article gives them. The Great Storm of 1703 and the
+  1692 Jamaica earthquake keep their Old Style dates, so they have no
+  `isoGregorian`.
+- A war gets one pin, on a town or battlefield that `place.meaning` names. It is not
+  the extent of the war.
+- Coverage is thinnest for Africa before 1500, the Americas before 1500 and Oceania.
+- Discoveries and cultural events, the rest of Conductor t-007, are not in here.
+- No pictures have been chosen for these records.
+
 Conductor timeline-of-everything/t-003. Source: conductor research/trial-events.json
 and FEASIBILITY.md (33 source-checked records). This is a private atlas and is not
 published. The admin atlas now uses the 33-record validated dataset, retaining the five distinct

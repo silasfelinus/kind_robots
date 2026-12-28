@@ -38,7 +38,8 @@ function layerOf(record: AtlasRecord): AtlasLayerId {
   const has = (...tags: string[]) =>
     tags.some((tag) => record.categories.includes(tag))
   if (has('animals')) return 'life'
-  if (has('disaster', 'extinction', 'conflict')) return 'catastrophe'
+  if (has('conflict')) return 'war'
+  if (has('disaster', 'extinction')) return 'catastrophe'
   if (has('migration', 'exchange')) return 'movement'
   if (has('evolution', 'human evolution')) return 'life'
   if (has('earth formation', 'water', 'tectonics', 'climate')) return 'earth'

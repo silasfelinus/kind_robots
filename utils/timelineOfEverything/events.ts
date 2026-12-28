@@ -8,6 +8,7 @@ import people from './fixtures/people-v1.json'
 import animals from './fixtures/animals-v1.json'
 import conflicts from './fixtures/conflicts-v1.json'
 import disasters from './fixtures/disasters-v1.json'
+import discoveries from './fixtures/discoveries-v1.json'
 import { validateAtlasDataset, type AtlasRecord } from './schema'
 
 export type AtlasLayerId =
@@ -377,7 +378,7 @@ export const ATLAS_EVENTS = atlasEventsFromDataset(
   validateAtlasDataset({
     ...pilot,
     dataset: 'timeline-of-everything-private-atlas',
-    version: '2.5.0',
+    version: '2.6.0',
     events: [
       pilot,
       deepTime,
@@ -387,6 +388,7 @@ export const ATLAS_EVENTS = atlasEventsFromDataset(
       animals,
       conflicts,
       disasters,
+      discoveries,
     ].flatMap((part): unknown[] => part.events),
   }),
   ATLAS_PROTOTYPE_EVENTS,

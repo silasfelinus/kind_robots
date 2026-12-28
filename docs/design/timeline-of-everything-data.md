@@ -127,6 +127,29 @@ Zanclean flood to Hurricane Melissa in 2025.
 - Discoveries and cultural events, the rest of Conductor t-007, are not in here.
 - No pictures have been chosen for these records.
 
+## Discoveries and inventions (2026-12-28)
+
+`fixtures/discoveries-v1.json` holds 275 discoveries, inventions, tools, crops,
+scripts and archaeological finds, from the Lomekwi stone tools about 3.3 million
+years ago to Chang'e 6 in 2024. The atlas now has 1,629 checked events.
+
+- The first category is `discovery` and the second is the field, such as `medicine`
+  or `writing`. All of them land on the Ideas layer.
+- When more than one person has a claim to being first, the caption names them or
+  the dispute line says so. No record picks a winner. 34 records carry a dispute line.
+- An archaeological find is dated to the find. A made object is dated to its making.
+- A range means that the thing took that long or that the date is only known to lie
+  inside it. The summary sentence says which.
+- Things that happened on the Moon carry Moon coordinates. Other places off the
+  Earth have no pin.
+- When a place is only known as a country or region, `place.meaning` names the
+  town where the pin sits.
+- Details that came from a second article name it in `sources`.
+- Europe has 121 of the 275 and North America 54. Oceania, the Americas before 1500
+  and Africa outside Egypt are thin.
+- Scientific and cultural events and pictures, the rest of Conductor t-007, are not
+  in here.
+
 Conductor timeline-of-everything/t-003. Source: conductor research/trial-events.json
 and FEASIBILITY.md (33 source-checked records). This is a private atlas and is not
 published. The admin atlas now uses the 33-record validated dataset, retaining the five distinct

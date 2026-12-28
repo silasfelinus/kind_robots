@@ -73,6 +73,8 @@ type Live = {
   ack: { revision: number; confirmed: string[]; at: number }
   waiting: Map<string, Waiting>
   wake: Set<() => void>
+  /** Counts news, so that none is slept through before the wait begins. */
+  news: number
 }
 
 const live = new Map<string, Live>()
@@ -209,6 +211,7 @@ async function saveInventory(report: Report) {
 }
 
 function wakeUp(host: Live) {
+  host.news++
   for (const wake of host.wake) wake()
 }
 
@@ -245,6 +248,7 @@ export async function pollHost(value: unknown) {
       ack: { revision: 0, confirmed: [], at: 0 },
       waiting: new Map(),
       wake: new Set(),
+      news: 0,
     }
     live.set(report.host, host)
   }
@@ -264,11 +268,13 @@ export async function pollHost(value: unknown) {
       at: Date.now(),
     },
   })
+  const news = host.news
   let policy = await policyOf(saved)
   let requests = hand(host, report.epoch)
   if (
     report.wait &&
     !requests.length &&
+    host.news === news &&
     policy.revision === report.policyRevision
   ) {
     const current = host

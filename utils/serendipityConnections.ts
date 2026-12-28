@@ -46,7 +46,7 @@ const WORST_FIRST: readonly ConnectionState[] = [
 const ICONS: Record<string, string> = {
   ArtQueue: 'kind-icon:palette',
   Ferngrotto: 'kind-icon:robot',
-  'Folders on Ferngrotto': 'kind-icon:folder',
+  'Files on your drives': 'kind-icon:folder',
   Sonarr: 'kind-icon:tv',
   Radarr: 'kind-icon:movie',
   Kapowarr: 'kind-icon:book',
@@ -161,14 +161,14 @@ export const NOT_CONNECTED_YET = [
     needs: 'A monitor on Alexandria that the site may read, such as Netdata.',
   },
   {
-    label: 'Changing files and code on Ferngrotto',
+    label: 'Pictures, PDFs and videos in your files',
     needs:
-      'She can only read the folders you open. Writing in one would be a separate choice.',
+      'She finds them by name but can’t read inside pictures and videos yet. PDFs need one small add-on on Ferngrotto.',
   },
   {
     label: 'Changing things for you',
     needs:
-      'She only looks for now. Merging, downloading and restarting still need you to confirm each one.',
+      'Outside your files she only looks for now. Merging, downloading and restarting are still yours.',
   },
 ] as const
 

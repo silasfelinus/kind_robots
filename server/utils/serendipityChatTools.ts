@@ -23,12 +23,13 @@ import {
   type ChatToolTurn,
 } from '@/utils/serendipityChatTools'
 import { SERENDIPITY_PERSONA } from '@/utils/serendipityFolders'
+import { asksToUndo, FILE_CHANGE_TOOL } from '@/utils/serendipityFileChange'
 import {
   askForFolderAnswer,
   emptyFolderJob,
   folderAnswer,
 } from './serendipityFolderAnswer'
-import { offeredFolders } from './serendipityHost'
+import { fileChangeStep } from './serendipityFileChange'
 import type { SerendipityChatMode } from '@/utils/serendipityChatPreset'
 import { CHAT_FRIEND_REPLY_PRIORITY } from '@/utils/chatFriend'
 import { companionOfSlug } from '@/utils/voiceNote'
@@ -41,6 +42,8 @@ const roles = { UserRoles: { select: { role: true } } } as const
 const RECEIPT_ID = 'tool:'
 /** How long "check again" and "what about Sonarr" still mean the last look. */
 const FOLLOW_UP_MS = 30 * 60_000
+/** How long "undo that" reaches back in a chat. */
+const UNDO_MS = 24 * 60 * 60_000
 const CHOICE_DEADLINE_MS = 5 * 60_000
 
 async function freshCaller(auth: Caller) {
@@ -247,8 +250,12 @@ async function answerOnce(
   const context: ChatToolContext = {
     namedOnly: !companion,
     projects: companion ? await projectNames(auth.isAdmin) : [],
-    folders: auth.isAdmin ? await offeredFolders(auth.user.id) : [],
     previous: await recentQuestions(threadId),
+    changedFiles:
+      !!companion &&
+      auth.isAdmin &&
+      asksToUndo(target.content) &&
+      (await recentReceipts(threadId, UNDO_MS)).length > 0,
   }
   let turn = chatToolTurn(target.content, context)
   if (
@@ -293,6 +300,11 @@ async function answerOnce(
     else readInBackground(caller.id, persona, target, allowed, write)
     return true
   }
+  if (turn.reads[0]?.name === FILE_CHANGE_TOOL) {
+    if (callId === undefined && caller.isAdmin)
+      return changeFiles(caller.id, persona, target, threadId, allowed, write)
+    turn = { reads: [], changes: ['folder_files'] }
+  }
   const content = await answerTurn(auth, turn, {
     details: callId === undefined,
     persona,
@@ -308,6 +320,55 @@ async function answerOnce(
 }
 
 const reading = new Set<number>()
+/** Texts about files that turned out to be ordinary chat. */
+const passed = new Set<number>()
+
+/** Moves one change along in the background. False only once it turned out
+ * that the text wasn't about a change at all. */
+function changeFiles(
+  userId: number,
+  persona: string,
+  target: Target,
+  threadId: number,
+  allowed: () => Promise<boolean>,
+  write: (content: string) => Promise<void>,
+) {
+  if (passed.has(target.id)) return false
+  if (reading.has(target.id)) return true
+  reading.add(target.id)
+  let again = 10_000
+  void (async () => {
+    if (!(await allowed())) return
+    const step = await fileChangeStep(
+      userId,
+      persona,
+      target,
+      (await serendipityChatModels(false)).standard,
+      asksToUndo(target.content)
+        ? await recentReceipts(threadId, UNDO_MS, 40)
+        : [],
+    )
+    if (step === 'waiting') again = 0
+    else if (step === 'pass') {
+      if (passed.size > 500) passed.clear()
+      passed.add(target.id)
+      again = 0
+    } else await write(step.say)
+  })()
+    .catch(async (error) => {
+      if (
+        (error as Error | null)?.message === 'text already taken' ||
+        (error as { code?: string } | null)?.code === 'P2002'
+      )
+        return
+      await write(
+        'Something went wrong on my side before I finished. Look at the file before you ask me again.',
+      )
+    })
+    .catch(() => {})
+    .finally(() => setTimeout(() => reading.delete(target.id), again))
+  return true
+}
 
 /** Looking through folders can take a quarter of a minute, so the text that
  * asked is not held up: the thread's next look finds the answer, or finds it
@@ -430,20 +491,24 @@ async function writeAnswer(
   })
 }
 
-/** The questions tools answered here lately, newest first. */
-async function recentQuestions(threadId: number) {
+/** The texts tools answered here lately, newest first. */
+async function recentReceipts(threadId: number, within: number, take = 5) {
   const receipts = await prisma.chatMessage.findMany({
     where: {
       threadId,
       sender: 'PARTNER',
       clientId: { startsWith: RECEIPT_ID },
-      createdAt: { gte: new Date(Date.now() - FOLLOW_UP_MS) },
+      createdAt: { gte: new Date(Date.now() - within) },
     },
     orderBy: { id: 'desc' },
-    take: 5,
+    take,
     select: { replyToId: true },
   })
-  const ids = receipts.flatMap(({ replyToId }) => replyToId ?? [])
+  return receipts.flatMap(({ replyToId }) => replyToId ?? [])
+}
+
+async function recentQuestions(threadId: number) {
+  const ids = await recentReceipts(threadId, FOLLOW_UP_MS)
   if (!ids.length) return []
   const asked = await prisma.chatMessage.findMany({
     where: { id: { in: ids } },
@@ -461,8 +526,9 @@ export async function answerQuickToolQuestion(
 ): Promise<string | null> {
   const turn = chatToolTurn(message, {
     projects: await projectNames(auth.isAdmin),
-    folders: auth.isAdmin ? await offeredFolders(auth.user.id) : [],
   })
+  if (turn?.reads[0]?.name === FILE_CHANGE_TOOL)
+    return chatToolChangeText(['folder_files'], false)
   return turn
     ? answerTurn(auth, turn, {
         details: true,

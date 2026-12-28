@@ -794,9 +794,9 @@ const TOOLS: readonly Tool[] = [
   },
   {
     name: 'folder_files',
-    label: 'Folders on Ferngrotto',
-    ask: 'What folders can you read?',
-    use: 'find and read things in the person’s own files and documents, in the folders they opened.',
+    label: 'Files on your drives',
+    ask: 'What files can you read?',
+    use: 'find and read things in the person’s own files and documents on their computer and server.',
     arg: 'what to look for, in the person’s words',
     adminOnly: true,
     probeArg: FOLDER_PROBE,

@@ -3,6 +3,7 @@
  * credentials, shell commands or browser claims are accepted or returned. */
 export type HostScopeAction =
   | 'folder-read'
+  | 'folder-full'
   | 'media-read'
   | 'asset-read'
   | 'repo-review'
@@ -18,7 +19,7 @@ type Scope = {
 }
 
 const actionsByKind: Record<ScopeKind, readonly HostScopeAction[]> = {
-  folder: ['folder-read'],
+  folder: ['folder-read', 'folder-full'],
   media: ['media-read'],
   asset: ['asset-read'],
   repository: ['repo-review', 'repo-write'],

@@ -66,7 +66,7 @@ export type NoteToolOffer = {
  * are fixed here, so the planner can only pick one, never explain one. */
 export const NOTE_CAPABILITIES = {
   files:
-    'I can find and read files in the folders you opened to me, but I can’t change, move or tidy them yet.',
+    'I can find and read your files from a note, but changing them needs a text to me. Text me what to change and in which folder.',
   media_control:
     'I can look at download queues and what is playing, but I can’t add, remove or play anything for you yet.',
   web: 'I can only search news stories already collected here. A general web search needs a provider you approve.',
@@ -77,7 +77,7 @@ export const NOTE_CAPABILITIES = {
   server_health:
     'I can’t see Alexandria’s containers, storage or logs yet. Its monitoring isn’t connected.',
   computer_control:
-    'I can’t run programs or change settings on your computers. Only routines you register there could be run.',
+    'I can’t do that from a note. Text me to run a program that’s in a folder you gave me full access to. I can’t change settings on your computers.',
   your_approval:
     'This one is yours to confirm, one exact item at a time. A note can’t approve it.',
   other: 'I don’t have a way to do this yet.',

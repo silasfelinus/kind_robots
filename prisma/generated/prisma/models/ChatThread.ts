@@ -19,7 +19,8 @@ import type * as Prisma from "../internal/prismaNamespace"
  * have an optional Project association that does not change memory scope.
  * partnerKind, origin, sender, kind and status are short validated strings. botId and
  * characterId are indexed scalars rather than back-relations on Bot,
- * Character or User, like TextJob.userId.
+ * Character or User, like TextJob.userId. forumBotId is a bot from Rainbow
+ * Butterflies (ForumBot) that has no character of its own here.
  * Serendipity encounters (utils/chatFriendEncounter.ts): origin is
  * CHANCE_ENCOUNTER, CROSSOVER or DRIFT and scene holds the scene JSON. A
  * crossover's partnerKey is "crossover:A:B" with the host in characterId and
@@ -46,6 +47,7 @@ export type ChatThreadAvgAggregateOutputType = {
   userId: number | null
   botId: number | null
   characterId: number | null
+  forumBotId: number | null
   favoriteOrder: number | null
   unreadCount: number | null
   openerJobId: number | null
@@ -59,6 +61,7 @@ export type ChatThreadSumAggregateOutputType = {
   userId: number | null
   botId: number | null
   characterId: number | null
+  forumBotId: number | null
   favoriteOrder: number | null
   unreadCount: number | null
   openerJobId: number | null
@@ -76,6 +79,7 @@ export type ChatThreadMinAggregateOutputType = {
   partnerKind: string | null
   botId: number | null
   characterId: number | null
+  forumBotId: number | null
   origin: string | null
   scene: string | null
   isFavorite: boolean | null
@@ -105,6 +109,7 @@ export type ChatThreadMaxAggregateOutputType = {
   partnerKind: string | null
   botId: number | null
   characterId: number | null
+  forumBotId: number | null
   origin: string | null
   scene: string | null
   isFavorite: boolean | null
@@ -134,6 +139,7 @@ export type ChatThreadCountAggregateOutputType = {
   partnerKind: number
   botId: number
   characterId: number
+  forumBotId: number
   origin: number
   scene: number
   isFavorite: number
@@ -161,6 +167,7 @@ export type ChatThreadAvgAggregateInputType = {
   userId?: true
   botId?: true
   characterId?: true
+  forumBotId?: true
   favoriteOrder?: true
   unreadCount?: true
   openerJobId?: true
@@ -174,6 +181,7 @@ export type ChatThreadSumAggregateInputType = {
   userId?: true
   botId?: true
   characterId?: true
+  forumBotId?: true
   favoriteOrder?: true
   unreadCount?: true
   openerJobId?: true
@@ -191,6 +199,7 @@ export type ChatThreadMinAggregateInputType = {
   partnerKind?: true
   botId?: true
   characterId?: true
+  forumBotId?: true
   origin?: true
   scene?: true
   isFavorite?: true
@@ -220,6 +229,7 @@ export type ChatThreadMaxAggregateInputType = {
   partnerKind?: true
   botId?: true
   characterId?: true
+  forumBotId?: true
   origin?: true
   scene?: true
   isFavorite?: true
@@ -249,6 +259,7 @@ export type ChatThreadCountAggregateInputType = {
   partnerKind?: true
   botId?: true
   characterId?: true
+  forumBotId?: true
   origin?: true
   scene?: true
   isFavorite?: true
@@ -365,6 +376,7 @@ export type ChatThreadGroupByOutputType = {
   partnerKind: string
   botId: number | null
   characterId: number | null
+  forumBotId: number | null
   origin: string
   scene: string | null
   isFavorite: boolean
@@ -417,6 +429,7 @@ export type ChatThreadWhereInput = {
   partnerKind?: Prisma.StringFilter<"ChatThread"> | string
   botId?: Prisma.IntNullableFilter<"ChatThread"> | number | null
   characterId?: Prisma.IntNullableFilter<"ChatThread"> | number | null
+  forumBotId?: Prisma.IntNullableFilter<"ChatThread"> | number | null
   origin?: Prisma.StringFilter<"ChatThread"> | string
   scene?: Prisma.StringNullableFilter<"ChatThread"> | string | null
   isFavorite?: Prisma.BoolFilter<"ChatThread"> | boolean
@@ -448,6 +461,7 @@ export type ChatThreadOrderByWithRelationInput = {
   partnerKind?: Prisma.SortOrder
   botId?: Prisma.SortOrderInput | Prisma.SortOrder
   characterId?: Prisma.SortOrderInput | Prisma.SortOrder
+  forumBotId?: Prisma.SortOrderInput | Prisma.SortOrder
   origin?: Prisma.SortOrder
   scene?: Prisma.SortOrderInput | Prisma.SortOrder
   isFavorite?: Prisma.SortOrder
@@ -484,6 +498,7 @@ export type ChatThreadWhereUniqueInput = Prisma.AtLeast<{
   partnerKind?: Prisma.StringFilter<"ChatThread"> | string
   botId?: Prisma.IntNullableFilter<"ChatThread"> | number | null
   characterId?: Prisma.IntNullableFilter<"ChatThread"> | number | null
+  forumBotId?: Prisma.IntNullableFilter<"ChatThread"> | number | null
   origin?: Prisma.StringFilter<"ChatThread"> | string
   scene?: Prisma.StringNullableFilter<"ChatThread"> | string | null
   isFavorite?: Prisma.BoolFilter<"ChatThread"> | boolean
@@ -515,6 +530,7 @@ export type ChatThreadOrderByWithAggregationInput = {
   partnerKind?: Prisma.SortOrder
   botId?: Prisma.SortOrderInput | Prisma.SortOrder
   characterId?: Prisma.SortOrderInput | Prisma.SortOrder
+  forumBotId?: Prisma.SortOrderInput | Prisma.SortOrder
   origin?: Prisma.SortOrder
   scene?: Prisma.SortOrderInput | Prisma.SortOrder
   isFavorite?: Prisma.SortOrder
@@ -552,6 +568,7 @@ export type ChatThreadScalarWhereWithAggregatesInput = {
   partnerKind?: Prisma.StringWithAggregatesFilter<"ChatThread"> | string
   botId?: Prisma.IntNullableWithAggregatesFilter<"ChatThread"> | number | null
   characterId?: Prisma.IntNullableWithAggregatesFilter<"ChatThread"> | number | null
+  forumBotId?: Prisma.IntNullableWithAggregatesFilter<"ChatThread"> | number | null
   origin?: Prisma.StringWithAggregatesFilter<"ChatThread"> | string
   scene?: Prisma.StringNullableWithAggregatesFilter<"ChatThread"> | string | null
   isFavorite?: Prisma.BoolWithAggregatesFilter<"ChatThread"> | boolean
@@ -580,6 +597,7 @@ export type ChatThreadCreateInput = {
   partnerKind: string
   botId?: number | null
   characterId?: number | null
+  forumBotId?: number | null
   origin?: string
   scene?: string | null
   isFavorite?: boolean
@@ -610,6 +628,7 @@ export type ChatThreadUncheckedCreateInput = {
   partnerKind: string
   botId?: number | null
   characterId?: number | null
+  forumBotId?: number | null
   origin?: string
   scene?: string | null
   isFavorite?: boolean
@@ -639,6 +658,7 @@ export type ChatThreadUpdateInput = {
   partnerKind?: Prisma.StringFieldUpdateOperationsInput | string
   botId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   characterId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forumBotId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   origin?: Prisma.StringFieldUpdateOperationsInput | string
   scene?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -669,6 +689,7 @@ export type ChatThreadUncheckedUpdateInput = {
   partnerKind?: Prisma.StringFieldUpdateOperationsInput | string
   botId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   characterId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forumBotId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   origin?: Prisma.StringFieldUpdateOperationsInput | string
   scene?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -699,6 +720,7 @@ export type ChatThreadCreateManyInput = {
   partnerKind: string
   botId?: number | null
   characterId?: number | null
+  forumBotId?: number | null
   origin?: string
   scene?: string | null
   isFavorite?: boolean
@@ -727,6 +749,7 @@ export type ChatThreadUpdateManyMutationInput = {
   partnerKind?: Prisma.StringFieldUpdateOperationsInput | string
   botId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   characterId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forumBotId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   origin?: Prisma.StringFieldUpdateOperationsInput | string
   scene?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -755,6 +778,7 @@ export type ChatThreadUncheckedUpdateManyInput = {
   partnerKind?: Prisma.StringFieldUpdateOperationsInput | string
   botId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   characterId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forumBotId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   origin?: Prisma.StringFieldUpdateOperationsInput | string
   scene?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -795,6 +819,7 @@ export type ChatThreadCountOrderByAggregateInput = {
   partnerKind?: Prisma.SortOrder
   botId?: Prisma.SortOrder
   characterId?: Prisma.SortOrder
+  forumBotId?: Prisma.SortOrder
   origin?: Prisma.SortOrder
   scene?: Prisma.SortOrder
   isFavorite?: Prisma.SortOrder
@@ -820,6 +845,7 @@ export type ChatThreadAvgOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   botId?: Prisma.SortOrder
   characterId?: Prisma.SortOrder
+  forumBotId?: Prisma.SortOrder
   favoriteOrder?: Prisma.SortOrder
   unreadCount?: Prisma.SortOrder
   openerJobId?: Prisma.SortOrder
@@ -837,6 +863,7 @@ export type ChatThreadMaxOrderByAggregateInput = {
   partnerKind?: Prisma.SortOrder
   botId?: Prisma.SortOrder
   characterId?: Prisma.SortOrder
+  forumBotId?: Prisma.SortOrder
   origin?: Prisma.SortOrder
   scene?: Prisma.SortOrder
   isFavorite?: Prisma.SortOrder
@@ -866,6 +893,7 @@ export type ChatThreadMinOrderByAggregateInput = {
   partnerKind?: Prisma.SortOrder
   botId?: Prisma.SortOrder
   characterId?: Prisma.SortOrder
+  forumBotId?: Prisma.SortOrder
   origin?: Prisma.SortOrder
   scene?: Prisma.SortOrder
   isFavorite?: Prisma.SortOrder
@@ -891,6 +919,7 @@ export type ChatThreadSumOrderByAggregateInput = {
   userId?: Prisma.SortOrder
   botId?: Prisma.SortOrder
   characterId?: Prisma.SortOrder
+  forumBotId?: Prisma.SortOrder
   favoriteOrder?: Prisma.SortOrder
   unreadCount?: Prisma.SortOrder
   openerJobId?: Prisma.SortOrder
@@ -978,6 +1007,7 @@ export type ChatThreadCreateWithoutMessagesInput = {
   partnerKind: string
   botId?: number | null
   characterId?: number | null
+  forumBotId?: number | null
   origin?: string
   scene?: string | null
   isFavorite?: boolean
@@ -1007,6 +1037,7 @@ export type ChatThreadUncheckedCreateWithoutMessagesInput = {
   partnerKind: string
   botId?: number | null
   characterId?: number | null
+  forumBotId?: number | null
   origin?: string
   scene?: string | null
   isFavorite?: boolean
@@ -1051,6 +1082,7 @@ export type ChatThreadUpdateWithoutMessagesInput = {
   partnerKind?: Prisma.StringFieldUpdateOperationsInput | string
   botId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   characterId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forumBotId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   origin?: Prisma.StringFieldUpdateOperationsInput | string
   scene?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1080,6 +1112,7 @@ export type ChatThreadUncheckedUpdateWithoutMessagesInput = {
   partnerKind?: Prisma.StringFieldUpdateOperationsInput | string
   botId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   characterId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forumBotId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   origin?: Prisma.StringFieldUpdateOperationsInput | string
   scene?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1108,6 +1141,7 @@ export type ChatThreadCreateWithoutProjectInput = {
   partnerKind: string
   botId?: number | null
   characterId?: number | null
+  forumBotId?: number | null
   origin?: string
   scene?: string | null
   isFavorite?: boolean
@@ -1137,6 +1171,7 @@ export type ChatThreadUncheckedCreateWithoutProjectInput = {
   partnerKind: string
   botId?: number | null
   characterId?: number | null
+  forumBotId?: number | null
   origin?: string
   scene?: string | null
   isFavorite?: boolean
@@ -1195,6 +1230,7 @@ export type ChatThreadScalarWhereInput = {
   partnerKind?: Prisma.StringFilter<"ChatThread"> | string
   botId?: Prisma.IntNullableFilter<"ChatThread"> | number | null
   characterId?: Prisma.IntNullableFilter<"ChatThread"> | number | null
+  forumBotId?: Prisma.IntNullableFilter<"ChatThread"> | number | null
   origin?: Prisma.StringFilter<"ChatThread"> | string
   scene?: Prisma.StringNullableFilter<"ChatThread"> | string | null
   isFavorite?: Prisma.BoolFilter<"ChatThread"> | boolean
@@ -1224,6 +1260,7 @@ export type ChatThreadCreateManyProjectInput = {
   partnerKind: string
   botId?: number | null
   characterId?: number | null
+  forumBotId?: number | null
   origin?: string
   scene?: string | null
   isFavorite?: boolean
@@ -1251,6 +1288,7 @@ export type ChatThreadUpdateWithoutProjectInput = {
   partnerKind?: Prisma.StringFieldUpdateOperationsInput | string
   botId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   characterId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forumBotId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   origin?: Prisma.StringFieldUpdateOperationsInput | string
   scene?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1280,6 +1318,7 @@ export type ChatThreadUncheckedUpdateWithoutProjectInput = {
   partnerKind?: Prisma.StringFieldUpdateOperationsInput | string
   botId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   characterId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forumBotId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   origin?: Prisma.StringFieldUpdateOperationsInput | string
   scene?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1309,6 +1348,7 @@ export type ChatThreadUncheckedUpdateManyWithoutProjectInput = {
   partnerKind?: Prisma.StringFieldUpdateOperationsInput | string
   botId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   characterId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  forumBotId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   origin?: Prisma.StringFieldUpdateOperationsInput | string
   scene?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isFavorite?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1368,6 +1408,7 @@ export type ChatThreadSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   partnerKind?: boolean
   botId?: boolean
   characterId?: boolean
+  forumBotId?: boolean
   origin?: boolean
   scene?: boolean
   isFavorite?: boolean
@@ -1402,6 +1443,7 @@ export type ChatThreadSelectScalar = {
   partnerKind?: boolean
   botId?: boolean
   characterId?: boolean
+  forumBotId?: boolean
   origin?: boolean
   scene?: boolean
   isFavorite?: boolean
@@ -1422,7 +1464,7 @@ export type ChatThreadSelectScalar = {
   replyTokens?: boolean
 }
 
-export type ChatThreadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "userId" | "partnerKey" | "partnerKind" | "botId" | "characterId" | "origin" | "scene" | "isFavorite" | "favoriteOrder" | "unreadCount" | "lastMessageAt" | "summary" | "muteFirstTexts" | "callVoice" | "passedAt" | "drift" | "driftPending" | "openerJobId" | "title" | "titleJobId" | "projectId" | "responder" | "replyTokens", ExtArgs["result"]["chatThread"]>
+export type ChatThreadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "userId" | "partnerKey" | "partnerKind" | "botId" | "characterId" | "forumBotId" | "origin" | "scene" | "isFavorite" | "favoriteOrder" | "unreadCount" | "lastMessageAt" | "summary" | "muteFirstTexts" | "callVoice" | "passedAt" | "drift" | "driftPending" | "openerJobId" | "title" | "titleJobId" | "projectId" | "responder" | "replyTokens", ExtArgs["result"]["chatThread"]>
 export type ChatThreadInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   Project?: boolean | Prisma.ChatThread$ProjectArgs<ExtArgs>
   messages?: boolean | Prisma.ChatThread$messagesArgs<ExtArgs>
@@ -1444,6 +1486,7 @@ export type $ChatThreadPayload<ExtArgs extends runtime.Types.Extensions.Internal
     partnerKind: string
     botId: number | null
     characterId: number | null
+    forumBotId: number | null
     origin: string
     scene: string | null
     isFavorite: boolean
@@ -1841,6 +1884,7 @@ export interface ChatThreadFieldRefs {
   readonly partnerKind: Prisma.FieldRef<"ChatThread", 'String'>
   readonly botId: Prisma.FieldRef<"ChatThread", 'Int'>
   readonly characterId: Prisma.FieldRef<"ChatThread", 'Int'>
+  readonly forumBotId: Prisma.FieldRef<"ChatThread", 'Int'>
   readonly origin: Prisma.FieldRef<"ChatThread", 'String'>
   readonly scene: Prisma.FieldRef<"ChatThread", 'String'>
   readonly isFavorite: Prisma.FieldRef<"ChatThread", 'Boolean'>

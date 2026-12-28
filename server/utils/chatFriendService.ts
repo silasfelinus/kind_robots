@@ -87,6 +87,15 @@ import { moodReaction, reactionNote } from '@/utils/chatReactions'
 import { CHAT_TITLE_LINE_TOKENS } from '@/utils/chatThreadTitle'
 import { pictureInstruction } from '@/utils/chatPicture'
 import { recentChatPicture } from './chatPictures'
+import { openTextJobResult } from './sealedJob'
+import {
+  chatJobRequest,
+  creativePersona,
+  forumBotPartnerCards,
+  listForumBotPartners,
+  loadForumBotPartner,
+  recentWorkNote,
+} from './chatForumBots'
 import {
   COMPANION_BOTS,
   VOICE_NOTE_ORIGIN,
@@ -379,6 +388,22 @@ export async function listChatPartners(
     }
   }
   const skip = (page - 1) * pageSize
+  if (source === 'rainbow') {
+    const rows = await listForumBotPartners(auth, {
+      query,
+      allAges: options.mode === 'standard',
+      skip,
+      take: pageSize + 1,
+    })
+    return {
+      presets: [],
+      bots: rows.slice(0, pageSize),
+      narrators: [],
+      characters: [],
+      page,
+      hasNext: rows.length > pageSize,
+    }
+  }
   const maturity =
     options.mode === 'standard' ? [{ isMature: false as const }] : []
   const named = query ? [{ name: { contains: query } }] : []
@@ -477,6 +502,14 @@ export async function loadChatPartner(
   kind: ChatPartnerKind,
   id: number,
 ) {
+  if (kind === 'FORUM_BOT') {
+    const bot = await loadForumBotPartner(auth, id)
+    return bot
+      ? { ...bot, awayLines: [], openers: [] as string[], fresh: null }
+      : null
+  }
+  const creative = await creativePersona(auth, kind, id)
+  const persona = (text: string) => (creative ? text + '\n\n' + creative : text)
   if (kind === 'BOT') {
     const visible = await botWhere(auth)
     const bot = await prisma.bot.findFirst({
@@ -487,9 +520,9 @@ export async function loadChatPartner(
     const companion = companionOfSlug(bot.slug)
     return {
       card: botCard(bot),
-      system: companion
-        ? companionSystem(companion)
-        : buildBotPersonaPrompt(bot),
+      system: persona(
+        companion ? companionSystem(companion) : buildBotPersonaPrompt(bot),
+      ),
       awayLines: parseAwayLines(bot.awayLines),
       openers: presetBySlug(bot.slug)?.openers ?? [],
       fresh: isFreshPartner(bot.modules)
@@ -508,7 +541,7 @@ export async function loadChatPartner(
   if (!character) return null
   return {
     card: characterCard(character),
-    system: buildCharacterPersonaPrompt(character),
+    system: persona(buildCharacterPersonaPrompt(character)),
     awayLines: parseAwayLines(character.awayLines),
     openers: [] as string[],
     fresh: null,
@@ -517,7 +550,11 @@ export async function loadChatPartner(
 
 export async function partnerCards(
   auth: ChatAuth,
-  threads: readonly { botId: number | null; characterId: number | null }[],
+  threads: readonly {
+    botId: number | null
+    characterId: number | null
+    forumBotId?: number | null
+  }[],
 ) {
   const botIds = [
     ...new Set(threads.map((row) => row.botId).filter((id) => id !== null)),
@@ -546,6 +583,9 @@ export async function partnerCards(
       : Promise.resolve([]),
   ])
   const cards = new Map<string, ChatPartnerCard>()
+  const forumBotIds = new Set(threads.flatMap((row) => row.forumBotId ?? []))
+  for (const card of await forumBotPartnerCards(auth, [...forumBotIds]))
+    cards.set(card.key, card)
   for (const bot of bots) cards.set(partnerKey('BOT', bot.id), botCard(bot))
   for (const character of characters)
     cards.set(partnerKey('CHARACTER', character.id), characterCard(character))
@@ -553,6 +593,7 @@ export async function partnerCards(
 }
 
 export async function expressionArt(kind: ChatPartnerKind, id: number) {
+  if (kind === 'FORUM_BOT') return {}
   const rows = await prisma.expressionMedia.findMany({
     where: {
       ...(kind === 'BOT' ? { botId: id } : { characterId: id }),
@@ -588,18 +629,22 @@ export function threadPartnerRef(thread: {
   partnerKind: string
   botId: number | null
   characterId: number | null
+  forumBotId?: number | null
 }): { kind: ChatPartnerKind; id: number } | null {
   if (thread.partnerKind === 'BOT' && thread.botId)
     return { kind: 'BOT', id: thread.botId }
   if (thread.partnerKind === 'CHARACTER' && thread.characterId)
     return { kind: 'CHARACTER', id: thread.characterId }
+  if (thread.partnerKind === 'FORUM_BOT' && thread.forumBotId)
+    return { kind: 'FORUM_BOT', id: thread.forumBotId }
   return null
 }
 
 export function jobText(result: string | null): string {
-  if (!result) return ''
+  const opened = openTextJobResult(result)
+  if (!opened) return ''
   try {
-    const parsed = JSON.parse(result) as { text?: unknown }
+    const parsed = JSON.parse(opened) as { text?: unknown }
     return typeof parsed.text === 'string' ? parsed.text : ''
   } catch {
     return ''
@@ -735,6 +780,7 @@ export async function chatFriendModel(
   ref: {
     botId: number | null
     characterId: number | null
+    forumBotId?: number | null
     responder?: string | null
   },
 ): Promise<string | null> {
@@ -758,7 +804,12 @@ export async function chatFriendModel(
           where: { id: ref.characterId },
           select: { isMature: true },
         })
-      : null
+      : ref.forumBotId
+        ? await prisma.forumBot.findUnique({
+            where: { id: ref.forumBotId },
+            select: { isMature: true },
+          })
+        : null
   return row?.isMature ? models.mature : models.standard
 }
 
@@ -770,6 +821,7 @@ export async function ensureReplyJob(
     partnerKey: string
     botId: number | null
     characterId: number | null
+    forumBotId?: number | null
     origin?: string
     responder?: string | null
     replyTokens?: number | null
@@ -856,6 +908,7 @@ export async function ensureReplyJob(
     thread,
     unanswered.map((row) => row.content),
   )
+  const work = await recentWorkNote(auth, thread)
   const now = new Date()
   const key = replyJobKey(thread.id, target.id) + ':' + now.getTime()
   const parsed = parseTextJobEnqueue(
@@ -867,6 +920,7 @@ export async function ensureReplyJob(
           role: 'system',
           content: [
             prompt.lead,
+            work,
             memory,
             seeing ? pictureInstruction(viewerName) : '',
             reactionNote(viewerName, answered),
@@ -894,6 +948,10 @@ export async function ensureReplyJob(
     textJobDefaultsFromEnv(process.env),
     now,
   )
+  const request = await chatJobRequest(
+    thread,
+    seeing && pictureId ? { ...parsed.request, pictureId } : parsed.request,
+  )
   try {
     await prisma.$transaction(async (tx) => {
       const job = await tx.textJob.create({
@@ -906,11 +964,7 @@ export async function ensureReplyJob(
           notBefore: parsed.notBefore,
           maxAttempts: parsed.maxAttempts,
           idempotencyKey: key,
-          request: JSON.stringify(
-            seeing && pictureId
-              ? { ...parsed.request, pictureId }
-              : parsed.request,
-          ),
+          request,
         },
       })
       const linked = await tx.chatMessage.updateMany({
@@ -1039,6 +1093,7 @@ export async function setPartnerAwayLines(
   id: number,
   lines: readonly string[],
 ) {
+  if (kind === 'FORUM_BOT') return
   const awayLines = serializeAwayLines(lines)
   if (kind === 'BOT')
     await prisma.bot.update({ where: { id }, data: { awayLines } })

@@ -34,6 +34,7 @@ import { filmRoom } from './fifteenSecondsRunner'
 import { erasePrivateFilms } from './forumRoomFilms'
 import { deliverRainbowNotification } from './rainbowNotificationDelivery'
 import { effectiveShowMature } from './contentAccess'
+import { profileMayWork } from './creativeProfiles'
 import {
   FIFTEEN_SECONDS_BOARD,
   FILM_OPEN_STATUSES,
@@ -144,11 +145,13 @@ async function runnableOwner(
 async function workingRoom(
   slug: string,
   owner: Owner,
+  bot: BotRow,
 ): Promise<ForumRoomInfo | null> {
   const room = await findForumRoom(slug)
   if (!room) return null
   if (room.isPrivate && room.userId !== owner.id) return null
-  return room.isMature && !owner.showsMature ? null : room
+  if (room.isMature && !owner.showsMature) return null
+  return (await profileMayWork(bot, room)) ? room : null
 }
 
 async function settle(
@@ -469,7 +472,7 @@ async function startTurns(now: Date): Promise<number> {
       where: { id: schedule.botId },
     })
     const owner = bot && (await runnableOwner(bot))
-    const room = owner ? await workingRoom(schedule.room, owner) : null
+    const room = owner ? await workingRoom(schedule.room, owner, bot) : null
     if (
       !bot ||
       !owner ||
@@ -579,7 +582,7 @@ export async function runForumBotNow(
   const schedule = await prisma.forumBotSchedule.findFirst({
     where: { id: scheduleId, botId: bot.id },
   })
-  const room = schedule && (await workingRoom(schedule.room, owner))
+  const room = schedule && (await workingRoom(schedule.room, owner, bot))
   if (!schedule || !room) {
     return { ok: false, reason: 'It has no such job in that forum.' }
   }
@@ -696,7 +699,7 @@ async function finishWriting(now: Date): Promise<number> {
 async function takeAnswer(run: RunRow, raw: string, userPrompt: string) {
   const bot = await prisma.forumBot.findUnique({ where: { id: run.botId } })
   const owner = bot && (await runnableOwner(bot, run.trigger !== 'NOW'))
-  const room = owner ? await workingRoom(run.room, owner) : null
+  const room = owner ? await workingRoom(run.room, owner, bot) : null
   if (!bot || !owner || !room) {
     await settle(run, {
       outcome: 'SKIPPED',
@@ -1079,7 +1082,7 @@ async function drawBestIdea(
     left = left.filter((entry) => entry.id !== idea.id)
     const bot = await prisma.forumBot.findUnique({ where: { id: idea.botId } })
     const owner = bot && (await runnableOwner(bot))
-    if (!bot || !owner || !(await workingRoom(room.slug, owner))) continue
+    if (!bot || !owner || !(await workingRoom(room.slug, owner, bot))) continue
     const picked = await prisma.forumArtIdea.updateMany({
       where: { id: idea.id, status: 'OPEN' },
       data: { status: 'PICKED' },
@@ -1170,7 +1173,7 @@ async function finishPicture(run: RunRow, drawn: boolean): Promise<boolean> {
   }
   const bot = await prisma.forumBot.findUnique({ where: { id: run.botId } })
   const owner = bot && (await runnableOwner(bot, run.trigger !== 'NOW'))
-  const room = owner ? await workingRoom(run.room, owner) : null
+  const room = owner ? await workingRoom(run.room, owner, bot) : null
   if (!bot || !owner || !room) {
     await settle(run, {
       outcome: 'SKIPPED',
@@ -1312,7 +1315,7 @@ async function postFilm(film: FilmRow): Promise<number | null> {
         })
       )?.slug ?? '')
     : FIFTEEN_SECONDS_BOARD
-  const room = owner ? await workingRoom(slug, owner) : null
+  const room = owner ? await workingRoom(slug, owner, bot) : null
   if (!bot || !owner || !room) return null
   const credit = `${film.authorName ? `Idea by ${film.authorName}. ` : ''}Directed by ${bot.name}.`
   if (film.roomId) {

@@ -40,6 +40,7 @@ export default defineEventHandler(async (event) => {
       partnerKind: string
       botId: number | null
       characterId: number | null
+      forumBotId?: number | null
     }) => {
       const ref = threadPartnerRef(thread)
       if (!ref) return Promise.resolve(null)

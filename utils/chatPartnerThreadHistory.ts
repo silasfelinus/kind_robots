@@ -1,6 +1,12 @@
-import { parsePartnerRef } from './chatFriend'
+import { parsePartnerRef, type ChatPartnerKind } from './chatFriend'
 
 export const CHAT_PARTNER_HISTORY_PAGE = 25
+
+const PARTNER_COLUMN = {
+  BOT: 'botId',
+  CHARACTER: 'characterId',
+  FORUM_BOT: 'forumBotId',
+} as const satisfies Record<ChatPartnerKind, string>
 
 export type PartnerThreadHistoryRow = {
   id: number
@@ -36,9 +42,7 @@ export function partnerHistoryWhere(
     userId,
     passedAt: null,
     partnerKind: partner.kind,
-    ...(partner.kind === 'BOT'
-      ? { botId: partner.id }
-      : { characterId: partner.id }),
+    [PARTNER_COLUMN[partner.kind]]: partner.id,
     ...(before ? { id: { lt: before } } : {}),
   }
 }

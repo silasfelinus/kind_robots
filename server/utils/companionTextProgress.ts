@@ -25,8 +25,13 @@ export function streamsCompanionText(
   )
 }
 
-export function companionProgressResult(job: ProgressJob, value: unknown) {
-  if (!streamsCompanionText(job)) return null
+/** A sealed job's words are never kept while it is still writing them. */
+export function companionProgressResult(
+  job: ProgressJob,
+  value: unknown,
+  sealed = false,
+) {
+  if (sealed || !streamsCompanionText(job)) return null
   if (typeof value !== 'string' || value.length > MAX_PROGRESS_CHARS)
     return null
   const clean = withoutReasoning(value).replace(

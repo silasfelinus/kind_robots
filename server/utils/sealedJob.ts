@@ -83,6 +83,10 @@ function opened(sealed: string): string | null {
   }
 }
 
+export function isSealedTextJob(request: string): boolean {
+  return sealedPart(request) !== null
+}
+
 export function openTextJobRequest(raw: string): string {
   const sealed = sealedPart(raw)
   return (sealed && opened(sealed)) || raw

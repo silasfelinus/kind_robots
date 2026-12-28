@@ -9,6 +9,12 @@
 /// it takes part in a conversation. `isPublic` shares it: others may see it
 /// and copy it. An `isMature` one shows only to accounts that see mature
 /// content, and private or mature bots work in private forums only.
+///
+/// A creative profile of a Serendipity character is a ForumBot too, with
+/// `chatBotId` or `characterId` saying whose it is: one per kind for each
+/// character, and each with inspirations of its own
+/// (server/utils/creativeProfiles.ts). Its name and portrait are the
+/// character's.
 model ForumBot {
   id            Int       @id @default(autoincrement())
   createdAt     DateTime  @default(now())
@@ -30,10 +36,14 @@ model ForumBot {
   isActive      Boolean   @default(true)
   isPublic      Boolean   @default(false)
   isMature      Boolean   @default(false)
+  chatBotId     Int?
+  characterId   Int?
 
   @@index([userId, isActive])
   @@index([enabled, isActive])
   @@index([isPublic, isActive, kind])
+  @@index([chatBotId])
+  @@index([characterId])
 }
 
 /// One of the ready-made bots in utils/forumBotPresets.ts, once it was made on

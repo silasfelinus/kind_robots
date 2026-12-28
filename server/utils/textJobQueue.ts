@@ -29,6 +29,7 @@ import {
   type TextJobEnqueueInput,
 } from './textJobContract'
 import {
+  isSealedTextJob,
   openTextJobRequest,
   sealTextJobRequest,
   sealTextJobResult,
@@ -291,7 +292,7 @@ export async function heartbeatTextJob(
     !revoked &&
     !job.cancelRequestedAt &&
     (!job.deadlineAt || job.deadlineAt > now)
-      ? companionProgressResult(job, preview)
+      ? companionProgressResult(job, preview, isSealedTextJob(job.request))
       : null
   const where = textJobLeaseWhere(id, leaseToken, now)
   const renewed = await prisma.textJob.updateMany({

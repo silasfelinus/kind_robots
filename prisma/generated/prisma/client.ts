@@ -289,7 +289,8 @@ export type BrainstormLine = Prisma.BrainstormLineModel
  * have an optional Project association that does not change memory scope.
  * partnerKind, origin, sender, kind and status are short validated strings. botId and
  * characterId are indexed scalars rather than back-relations on Bot,
- * Character or User, like TextJob.userId.
+ * Character or User, like TextJob.userId. forumBotId is a bot from Rainbow
+ * Butterflies (ForumBot) that has no character of its own here.
  * Serendipity encounters (utils/chatFriendEncounter.ts): origin is
  * CHANCE_ENCOUNTER, CROSSOVER or DRIFT and scene holds the scene JSON. A
  * crossover's partnerKey is "crossover:A:B" with the host in characterId and
@@ -507,6 +508,12 @@ export type FifteenSecondsSettings = Prisma.FifteenSecondsSettingsModel
  * it takes part in a conversation. `isPublic` shares it: others may see it
  * and copy it. An `isMature` one shows only to accounts that see mature
  * content, and private or mature bots work in private forums only.
+ * 
+ * A creative profile of a Serendipity character is a ForumBot too, with
+ * `chatBotId` or `characterId` saying whose it is: one per kind for each
+ * character, and each with inspirations of its own
+ * (server/utils/creativeProfiles.ts). Its name and portrait are the
+ * character's.
  */
 export type ForumBot = Prisma.ForumBotModel
 /**

@@ -112,11 +112,12 @@ export const useSerendipityConnectionsStore = defineStore(
       }>('/api/serendipity/tools', { cache: 'no-store', redirect: 'error' }, 1)
       if (!current()) return
       loading.value = false
-      if (!response.success || response.data?.userId !== id) {
+      const found = response.data
+      if (!response.success || !found || found.userId !== id) {
         error.value = 'I couldn’t load the connections. Try again.'
         return
       }
-      tools.value = response.data.tools
+      tools.value = found.tools
       loaded.value = true
     }
 

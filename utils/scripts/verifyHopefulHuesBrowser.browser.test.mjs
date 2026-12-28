@@ -173,12 +173,19 @@ async function titleLayout(page, width, height) {
     const screen = document.querySelector('.title-screen')
     const items = [
       ...screen.querySelectorAll(
-        '.hh-logo, .title-sub, .cast-portrait, .title-menu button, .kindness',
+        '.hh-logo, .title-sub, .cast-portrait, .title-menu button',
       ),
     ]
     const bounds = screen.getBoundingClientRect()
     return {
       count: screen.querySelectorAll('.cast-portrait').length,
+      tileNames: [...screen.querySelectorAll('.title-menu button')].map(
+        (item) => item.textContent.trim(),
+      ),
+      tileArt: [...screen.querySelectorAll('.title-menu .title-tile-art')].map(
+        (item) => [item.getAttribute('src'), item.alt],
+      ),
+      showsKindness: screen.textContent.includes("Today's kindness:"),
       clipped: items.filter((item) => {
         const rect = item.getBoundingClientRect()
         return (
@@ -195,6 +202,32 @@ async function titleLayout(page, width, height) {
   })
   const tag = `title ${width}x${height}`
   assert.equal(result.count, 9, `${tag}: all nine heroes`)
+  assert.deepEqual(result.tileNames, [
+    'Start the rainbow',
+    'Save slots',
+    'Scrapbook',
+    'Quests',
+    'Achievements',
+    'Settings',
+    'How to play',
+  ])
+  assert.equal(
+    new Set(result.tileArt.map(([src]) => src)).size,
+    result.tileNames.length,
+    `${tag}: each action has its own cast illustration`,
+  )
+  assert.ok(
+    result.tileArt.every(
+      ([src, alt]) =>
+        src.startsWith('/images/hopeful-hues/heroes/') && alt === '',
+    ),
+    `${tag}: decorated buttons keep text-only accessible names`,
+  )
+  assert.equal(
+    result.showsKindness,
+    false,
+    `${tag}: kindness stays with quests`,
+  )
   assert.equal(result.clipped, 0, `${tag}: every title item fits`)
   assert.equal(result.overflow, false, `${tag}: no title scrolling`)
 }
@@ -308,6 +341,9 @@ try {
       }
 
       // A new adventure in Superkate's world, to the map and into level 1.
+      await press(page, 'How to play')
+      await page.getByRole('dialog', { name: 'How to play' }).waitFor()
+      await press(page, 'Close')
       await press(page, /Start the rainbow/)
       await press(page, 'New adventure')
       await press(page, /Begin Superkate's Rainbow Paradise/)

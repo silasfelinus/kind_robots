@@ -365,6 +365,22 @@
 
   /* Title */
 
+  const titleTiles = [
+    ['play', 'Save slots', 'sprocket'],
+    ['scrapbook', 'Scrapbook', 'juniper'],
+    ['quests', 'Quests', 'marigold'],
+    ['trophies', 'Achievements', 'jubilee'],
+    ['settings', 'Settings', 'ottilie'],
+  ]
+
+  function titleTile(action, label, hero, primary = false) {
+    return [
+      `<button type="button" class="title-tile${primary ? ' title-tile-primary' : ''}" data-action="${action}">`,
+      `<img class="title-tile-art" src="${PAINTED_ROOT}heroes/${hero}.webp" alt="" draggable="false" decoding="async">`,
+      `<span>${esc(label)}</span></button>`,
+    ].join('')
+  }
+
   function renderTitle() {
     const s = slot()
     const cast = L.CHARACTERS.map(
@@ -374,16 +390,11 @@
       ${A.logoSvg()}
       <p class="title-sub">Superkate &amp; the Kind Robots paint the world back, one match at a time.</p>
       <div class="title-cast">${cast}</div>
-      <div class="title-menu">
-        ${s ? `<button class="btn rainbow wide" data-action="continue">▶ Continue · ${esc(slotWorld(s).name)}</button>` : `<button class="btn rainbow wide" data-action="play">▶ Start the rainbow</button>`}
-        <button class="btn" data-action="play">💾 Save slots</button>
-        <button class="btn" data-action="scrapbook">📔 Scrapbook</button>
-        <button class="btn" data-action="quests">🌈 Quests</button>
-        <button class="btn" data-action="trophies">🏆 Achievements</button>
-        <button class="btn" data-action="settings">⚙️ Settings</button>
-        <button class="btn" data-action="guide">❓ How to play</button>
-      </div>
-      <div class="card kindness"><b>Today's kindness:</b> ${esc(kindnessOfDay())}</div>
+      <nav class="title-menu${embedded ? '' : ' title-menu-standalone'}" aria-label="Game menu">
+        ${s ? titleTile('continue', 'Continue · ' + slotWorld(s).name, 'kate', true) : titleTile('play', 'Start the rainbow', 'kate', true)}
+        ${titleTiles.map(([action, label, hero]) => titleTile(action, label, hero)).join('')}
+        ${embedded ? '' : titleTile('guide', 'How to play', 'tamsin')}
+      </nav>
     </section>`
     bind(appEl, {
       continue: () => go('map'),
@@ -902,7 +913,7 @@
       <div class="topbar">
         ${backButton('Map')}
         <h2>${esc(region.name)} · ${game.def.finale ? 'Finale' : 'Level ' + game.def.n}</h2>
-        <button class="btn small icon" data-action="guide" aria-label="How to play">❓</button>
+        ${embedded ? '' : '<button class="btn small icon" data-action="guide" aria-label="How to play">?</button>'}
         <button class="btn small icon" data-action="settings" aria-label="Settings">⚙️</button>
       </div>
       <div class="hud">
@@ -2487,7 +2498,12 @@
   })
 
   window.addEventListener('message', (event) => {
-    if (event.origin !== location.origin) return
+    if (
+      !embedded ||
+      event.origin !== location.origin ||
+      event.source !== window.parent
+    )
+      return
     const msg = event.data || {}
     if (msg.type === 'hopeful-hues:open' && msg.panel === 'guide') openGuide()
   })

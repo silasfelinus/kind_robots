@@ -1,6 +1,7 @@
 export const MESH3D_REVISION = 1 as const
 export const MESH3D_FINGERPRINT_PREFIX = 'mesh3d:'
-export const MESH3D_PROFILES = ['mv-turbo', 'v2.1'] as const
+export const MESH3D_PROFILES = ['mv-turbo', 'v2.1', 'trellis2'] as const
+export const MESH3D_COLOUR_PROFILES: readonly string[] = ['trellis2']
 export type Mesh3dProfile = (typeof MESH3D_PROFILES)[number]
 
 export function isMesh3dProfile(value: unknown): value is Mesh3dProfile {
@@ -39,6 +40,13 @@ export function isMesh3dRequest(value: unknown): value is Mesh3dRequest {
     spec.seed >= 0 &&
     !Object.hasOwn(body, 'workflow') &&
     !Object.hasOwn(body, 'images')
+  )
+}
+
+export function isColourMesh3dRequest(value: unknown): boolean {
+  return (
+    isMesh3dRequest(value) &&
+    MESH3D_COLOUR_PROFILES.includes(value.mesh3d.profile)
   )
 }
 
@@ -234,6 +242,7 @@ export const MESH_REJECTION_REASONS = [
   'simplify-failed',
   'surface-torn',
   'export-failed',
+  'generation-failed',
 ] as const
 
 export type MeshRejectionReason = (typeof MESH_REJECTION_REASONS)[number]
@@ -290,6 +299,8 @@ export function describeMeshRejection(
   reason: MeshRejectionReason,
   detail?: MeshRejectionDetail,
 ): string {
+  if (reason === 'generation-failed')
+    return 'ComfyUI stopped with an error while making this mesh'
   const base = `Mesh rejected by validation: ${reason}`
   if (!detail) return base
   const where =

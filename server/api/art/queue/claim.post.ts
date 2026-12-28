@@ -95,6 +95,7 @@ type ClaimRequestBody = {
   engines?: string[] | null
   supportsInputImages?: boolean | null
   mesh3dRevision?: unknown
+  supportsMeshColour?: boolean | null
   supportsAudio?: boolean | null
   qwenSpeechRevisions?: unknown
   supportsVideoRestyle?: boolean | null
@@ -547,6 +548,7 @@ export default defineEventHandler(async (event) => {
             supportsVideoRestyleFast,
             supportsVideoRestyleStrength,
             mesh3dRevision: canClaimMesh ? 1 : undefined,
+            supportsMeshColour: body?.supportsMeshColour === true,
           })
         })
 

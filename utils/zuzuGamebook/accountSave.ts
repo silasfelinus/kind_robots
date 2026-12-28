@@ -6,6 +6,9 @@ import {
   type JourneyMemory,
 } from './scrapbook'
 
+import type { QuestState } from '../quests/types'
+import { validZuzuQuestProgress } from './quests'
+
 /** A private account backup. It cannot award achievements or unlock discoveries. */
 export type ZuzuAccountSave = {
   version: 1
@@ -15,6 +18,8 @@ export type ZuzuAccountSave = {
   played: string[]
   cast: BookOneCastId[]
   scrapbook: JourneyMemory[]
+  /** Optional for existing v1 account files. Portable story codes omit quests. */
+  quests?: QuestState
 }
 
 const validEndings = new Set(ENDING_IDS)
@@ -35,6 +40,8 @@ export function validZuzuAccountSave(value: unknown): value is ZuzuAccountSave {
   const candidate = value as Partial<ZuzuAccountSave>
   if (
     candidate.version !== 1 ||
+    (candidate.quests !== undefined &&
+      !validZuzuQuestProgress(candidate.quests)) ||
     !isSavedRun(candidate.run) ||
     (candidate.recoverable !== null && !isSavedRun(candidate.recoverable)) ||
     !endingList(candidate.endings) ||

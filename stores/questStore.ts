@@ -25,7 +25,7 @@ export const useQuestStore = defineStore('quests', () => {
   const states = ref<Record<string, QuestState>>({})
   const user = useUserStore()
   function scoped(game: string, key: string) {
-    if (gameSaveBySlug(game)?.accountScoped)
+    if (game === 'zuzu-gamebook' || gameSaveBySlug(game)?.accountScoped)
       return accountStorageKey(gameProgressOwner(user.authenticatedUserId), key)
     const owner = game === 'ruler-hooked' ? user.authenticatedUserId : null
     return owner ? `${key}:account:${owner}` : key

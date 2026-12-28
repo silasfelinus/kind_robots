@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><title>Art check</title><body style="margin:0;background:#222;color:#fff;font:14px sans-serif"><div id=g style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"></div><script>
+const ids=['noise-complaint', 'microbe-day-off', 'asteroid-insurance', 'first-bigfoot', 'atlantis-inspection', 'cat-treaty', 'accidental-monday', 'alien-directions', 'dragon-bakery', 'time-traveller-picnic', 'kraken-apology', 'turtle-island', 'penguin-election', 'nessie-tourist', 'gravity-maintenance', 'drop-bear-census', 'robot-uprising', 'alien-umbrella'],q=new URLSearchParams(location.search),n=+(q.get('p')||0);const v=Date.now();
+for(const id of ids.slice(n*6,n*6+6)){const d=document.createElement('div');d.innerHTML=`<img src="https://kindrobots.org/images/timeline-of-everything/fake-news/${id}.webp?v=${v}" alt="${id}" style="width:100%;display:block"><div>${id}</div>`;g.append(d)}
+Promise.all([...document.images].map(i=>i.decode().then(()=>1,()=>0))).then(r=>{document.title='loaded '+r.reduce((a,b)=>a+b)+'/'+r.length})
+</script>

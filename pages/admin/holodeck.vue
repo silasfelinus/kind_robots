@@ -211,8 +211,7 @@
                   :key="item.jobId"
                   :value="item.jobId"
                 >
-                  {{ meshReviewTitle(item)
-                  }}{{ item.key || item.catalog ? '' : ` · job ${item.jobId}` }}
+                  {{ meshReviewTitle(item) }}
                 </option>
               </optgroup>
             </select>
@@ -260,16 +259,50 @@
             >
               {{ store.meshCataloging ? 'Adding…' : 'Add to 3D catalog' }}
             </button>
-            <span
-              v-if="store.meshCatalogError"
-              class="text-xs text-error"
-              role="alert"
-              >{{ store.meshCatalogError }}</span
-            >
           </form>
-          <span class="badge badge-warning badge-outline">Not connected</span>
-          <span class="text-xs opacity-70"
-            >Ferngrotto room service pending</span
+          <div
+            v-if="store.showThreshold && store.meshShowcase && meshRendered"
+            class="ml-auto flex flex-wrap items-center gap-2"
+            data-testid="holodeck-mesh-delete"
+          >
+            <template v-if="confirmDelete">
+              <span class="text-sm" role="alert">
+                {{
+                  store.meshShowcase.catalog
+                    ? 'Delete it? Rooms using it lose it too.'
+                    : 'Delete this model?'
+                }}
+              </span>
+              <button
+                type="button"
+                class="btn btn-error btn-sm"
+                @click="deleteShown"
+              >
+                Yes, delete
+              </button>
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm"
+                @click="confirmDelete = false"
+              >
+                Keep
+              </button>
+            </template>
+            <button
+              v-else
+              type="button"
+              class="btn btn-outline btn-error btn-sm"
+              :disabled="store.meshCataloging"
+              @click="confirmDelete = true"
+            >
+              Delete
+            </button>
+          </div>
+          <span
+            v-if="store.meshCatalogError"
+            class="text-xs text-error"
+            role="alert"
+            >{{ store.meshCatalogError }}</span
           >
         </div>
       </section>
@@ -377,6 +410,9 @@
               Edit room
             </button>
           </div>
+          <p class="text-xs opacity-70">
+            Rooms can't be made from this page yet.
+          </p>
         </div>
       </aside>
     </div>
@@ -411,11 +447,8 @@ const loadedPickerArt = ref('')
 const meshRendered = ref(false)
 const catalogTitle = ref('')
 const catalogPublic = ref(false)
+const confirmDelete = ref(false)
 
-const ledgerTitle = computed(() => {
-  const words = store.meshShowcase?.key?.replaceAll('-', ' ') ?? ''
-  return words.charAt(0).toUpperCase() + words.slice(1)
-})
 const meshTitle = computed(() =>
   store.meshShowcase ? meshReviewTitle(store.meshShowcase) : '',
 )
@@ -452,10 +485,16 @@ watch(
   () => store.meshUrl,
   () => {
     meshRendered.value = false
-    catalogTitle.value = ledgerTitle.value
+    catalogTitle.value = meshTitle.value
     catalogPublic.value = false
+    confirmDelete.value = false
   },
 )
+
+function deleteShown() {
+  confirmDelete.value = false
+  void store.deleteMesh()
+}
 
 function hideBrokenImage(event: Event) {
   if (event.target instanceof HTMLImageElement) {
@@ -573,15 +612,14 @@ onBeforeUnmount(() => store.clear())
   .holodeck-console {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-    overflow: visible;
+    grid-template-rows: minmax(26rem, 1fr);
   }
   .holodeck-console > aside {
     height: auto;
   }
   .holodeck-stage {
     height: auto;
-    min-height: 0;
+    min-height: 10rem;
     flex: 1 1 0%;
   }
 }

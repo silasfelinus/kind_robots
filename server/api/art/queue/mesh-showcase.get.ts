@@ -3,6 +3,7 @@ import prisma from '~/server/utils/prisma'
 import { requireAdminApiUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
 import {
+  MESH_NOT_DELETED,
   MESH_SHOWCASE_SELECT,
   meshLedgerKey,
   meshShowcaseItem,
@@ -17,6 +18,7 @@ export default defineEventHandler(async (event) => {
         projectSlug: 'holodeck',
         status: 'DONE',
         artImageId: null,
+        ...MESH_NOT_DELETED,
         attemptFingerprint: { startsWith: MESH3D_FINGERPRINT_PREFIX },
       },
       orderBy: { updatedAt: 'desc' },

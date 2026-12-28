@@ -1,3 +1,4 @@
+import { posthumousPortrait } from '../shiftingDesks/posthumousArt'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
@@ -160,4 +161,21 @@ test('sidecar restore rejects malformed trails and rebuilds edited derived field
     }),
     { version: 1, progress: second, receipts: [] },
   )
+})
+
+test('all six authored portrait slots map to distinct approved images', () => {
+  const slots = [
+    ...POSTHUMOUS_AFFAIRS.scenes.map((scene) => scene.id),
+    ...POSTHUMOUS_AFFAIRS.outcomes.map((outcome) => outcome.id),
+  ]
+  const images = slots.map(posthumousPortrait)
+  assert.equal(slots.length, 6)
+  assert.equal(new Set(images).size, 6)
+  for (const image of images)
+    assert.match(
+      image ?? '',
+      /^https:\/\/media\.acrocatranch\.com\/images\/generated\/2026\/12\/artimage-291(?:489|49[0-4])-[a-f0-9]+\.webp$/,
+    )
+  assert.equal(posthumousPortrait('posthumous-affairs'), null)
+  assert.equal(posthumousPortrait('toString'), null)
 })

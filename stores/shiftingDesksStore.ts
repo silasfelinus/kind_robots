@@ -51,6 +51,17 @@ import {
   deskInstantMetrics,
 } from '~/utils/shiftingDesks/questMetrics'
 
+import {
+  choosePosthumous,
+  openPosthumousFile,
+  posthumousSourceFromArchive,
+  posthumousSourceFromRun,
+  readPosthumousSidecar,
+  savePosthumousProgress,
+  type PosthumousSidecar,
+} from '~/utils/shiftingDesks/posthumousAffairs'
+
+const POSTHUMOUS_KEY = 'shifting-desks-posthumous-affairs-v1'
 const SAVE_KEY = 'shifting-desks-run-v1'
 const ENVELOPE_KEY = 'shifting-desks-envelope-opened-v1'
 const OUTCOMES_KEY = 'shifting-desks-outcomes-v1'
@@ -64,6 +75,18 @@ export const useShiftingDesksStore = defineStore('shiftingDesks', () => {
   const discovered = ref<string[]>([])
   const endingsFound = ref<string[]>([])
   const rewardArchive = ref<RewardArchive>(emptyRewardArchive())
+  const posthumous = ref<PosthumousSidecar | null>(null)
+  const posthumousSource = computed(() => {
+    if (posthumous.value) return posthumous.value.progress.source
+    const current =
+      run.value && posthumousSourceFromRun(run.value, rewardArchive.value)
+    if (current) return current
+    for (const receipt of [...rewardArchive.value.runs].reverse()) {
+      const source = posthumousSourceFromArchive(receipt)
+      if (source) return source
+    }
+    return null
+  })
   const printReceipt = ref<RunReceipt | null>(null)
   const newlyEarnedMilestones = ref<string[]>([])
   const archiveUnlocked = computed(
@@ -102,6 +125,57 @@ export const useShiftingDesksStore = defineStore('shiftingDesks', () => {
     }
   }
 
+  function persistPosthumous(): void {
+    try {
+      const file = posthumous.value
+      if (file)
+        localStorage.setItem(
+          POSTHUMOUS_KEY,
+          JSON.stringify(savePosthumousProgress(file.progress, file.receipts)),
+        )
+      else localStorage.removeItem(POSTHUMOUS_KEY)
+    } catch {
+      // Keep the session playable when browser storage is unavailable.
+    }
+  }
+
+  function openPosthumous(): boolean {
+    if (posthumous.value) return true
+    if (!posthumousSource.value) return false
+    posthumous.value = {
+      version: 1,
+      progress: openPosthumousFile(posthumousSource.value),
+      receipts: [],
+    }
+    persistPosthumous()
+    return true
+  }
+
+  function choosePosthumousOption(sceneId: string, choiceId: string): boolean {
+    const file = posthumous.value
+    if (!file) return false
+    const next = choosePosthumous(file.progress, sceneId, choiceId)
+    if (next === file.progress) return false
+    const normalized = readPosthumousSidecar(
+      savePosthumousProgress(next, file.receipts),
+    )
+    if (!normalized) return false
+    posthumous.value = normalized
+    persistPosthumous()
+    return true
+  }
+
+  function restartPosthumous(): boolean {
+    const file = posthumous.value
+    if (!file?.progress.receipt) return false
+    posthumous.value = {
+      ...file,
+      progress: openPosthumousFile(file.progress.source),
+    }
+    persistPosthumous()
+    return true
+  }
+
   function exportBackup(): string {
     return JSON.stringify(
       {
@@ -112,6 +186,12 @@ export const useShiftingDesksStore = defineStore('shiftingDesks', () => {
         discovered: discovered.value,
         endingsFound: endingsFound.value,
         rewardArchive: rewardArchive.value,
+        posthumous: posthumous.value
+          ? savePosthumousProgress(
+              posthumous.value.progress,
+              posthumous.value.receipts,
+            )
+          : null,
         envelopeOpened: envelopeOpened.value,
       },
       null,
@@ -144,12 +224,24 @@ export const useShiftingDesksStore = defineStore('shiftingDesks', () => {
         restoredEndings,
       )
       const opened = backup.envelopeOpened === true
+      const restoredPosthumous = readPosthumousSidecar(backup.posthumous)
       const entries: [string, string][] = [
         [SETTINGS_KEY, JSON.stringify(restoredSettings)],
         [OUTCOMES_KEY, JSON.stringify(restoredDiscovered)],
         [ENDINGS_KEY, JSON.stringify(restoredEndings)],
         [REWARD_KEY, JSON.stringify(restoredRewards)],
       ]
+      if (restoredPosthumous) {
+        entries.push([
+          POSTHUMOUS_KEY,
+          JSON.stringify(
+            savePosthumousProgress(
+              restoredPosthumous.progress,
+              restoredPosthumous.receipts,
+            ),
+          ),
+        ])
+      }
       if (restoredRun) entries.push([SAVE_KEY, JSON.stringify(restoredRun)])
       if (restoredRun && opened) entries.push([ENVELOPE_KEY, restoredRun.seed])
       const keys = [
@@ -157,6 +249,7 @@ export const useShiftingDesksStore = defineStore('shiftingDesks', () => {
         OUTCOMES_KEY,
         ENDINGS_KEY,
         REWARD_KEY,
+        POSTHUMOUS_KEY,
         SAVE_KEY,
         ENVELOPE_KEY,
       ]
@@ -181,6 +274,7 @@ export const useShiftingDesksStore = defineStore('shiftingDesks', () => {
       discovered.value = restoredDiscovered
       endingsFound.value = restoredEndings
       rewardArchive.value = restoredRewards
+      posthumous.value = restoredPosthumous
       envelopeOpened.value = opened && !!restoredRun
       printReceipt.value = null
       newlyEarnedMilestones.value = []
@@ -217,6 +311,7 @@ export const useShiftingDesksStore = defineStore('shiftingDesks', () => {
     discovered.value = []
     endingsFound.value = []
     rewardArchive.value = emptyRewardArchive()
+    posthumous.value = null
     printReceipt.value = null
     newlyEarnedMilestones.value = []
     envelopeOpened.value = false
@@ -228,6 +323,7 @@ export const useShiftingDesksStore = defineStore('shiftingDesks', () => {
         OUTCOMES_KEY,
         ENDINGS_KEY,
         REWARD_KEY,
+        POSTHUMOUS_KEY,
       ])
         localStorage.removeItem(key)
     } catch {
@@ -261,6 +357,9 @@ export const useShiftingDesksStore = defineStore('shiftingDesks', () => {
     rewardArchive.value = migrateFoundEndings(
       restoreRewardArchive(parseSavedJSON(readSlot(REWARD_KEY))),
       endingsFound.value,
+    )
+    posthumous.value = readPosthumousSidecar(
+      parseSavedJSON(readSlot(POSTHUMOUS_KEY)),
     )
     // A security exception on one storage slot does not erase a valid saved run
     // or authorize overwriting an unreadable neighboring slot.
@@ -461,6 +560,11 @@ export const useShiftingDesksStore = defineStore('shiftingDesks', () => {
     discovered,
     endingsFound,
     rewardArchive,
+    posthumous,
+    posthumousSource,
+    openPosthumous,
+    choosePosthumousOption,
+    restartPosthumous,
     printReceipt,
     selectPrintReceipt,
     newlyEarnedMilestones,

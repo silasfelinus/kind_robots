@@ -46,7 +46,8 @@ import {
 } from './serendipityTools'
 import { workOrderHash } from './serendipityWorkOrders'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
-import { enqueueTextJob } from './textJobQueue'
+import { enqueueSealedTextJob, enqueueTextJob } from './textJobQueue'
+import { openTextJobResult } from './sealedJob'
 
 import {
   WORK_LIMIT,
@@ -108,12 +109,14 @@ async function enqueue(
     maxTokens: number
     priority: number
     temperature?: number
+    sealed?: boolean
   },
 ) {
   const model = (await serendipityChatModels(false)).standard
   if (!model) return null
   const now = new Date()
-  const { job } = await enqueueTextJob(
+  const save = input.sealed ? enqueueSealedTextJob : enqueueTextJob
+  const { job } = await save(
     userId,
     parseTextJobEnqueue(
       {
@@ -143,7 +146,7 @@ const NO_MODEL =
   'No chat model is set up on the home computer yet, so I can’t read this note.'
 
 /** The finished text of a job, null while it runs, or false once it failed. */
-async function jobText(jobId: number, userId: number) {
+async function jobText(jobId: number, userId: number, sealed = false) {
   const job = await prisma.textJob.findFirst({
     where: { id: jobId, userId },
     select: { status: true, result: true },
@@ -152,7 +155,8 @@ async function jobText(jobId: number, userId: number) {
     return false
   if (job.status !== 'DONE') return null
   try {
-    const text = (JSON.parse(job.result ?? '{}') as { text?: unknown }).text
+    const raw = sealed ? openTextJobResult(job.result) : job.result
+    const text = (JSON.parse(raw ?? '{}') as { text?: unknown }).text
     return typeof text === 'string' && text.trim() ? text : false
   } catch {
     return false
@@ -256,6 +260,7 @@ async function planChatWork(
       {
         system: workPlannerPrompt(available),
         user: note.body,
+        sealed: true,
         format: 'json',
         maxTokens: 320,
         priority: PLAN_PRIORITY,
@@ -273,7 +278,7 @@ async function planChatWork(
     })
     return
   }
-  const text = await jobText(note.planJobId, note.userId)
+  const text = await jobText(note.planJobId, note.userId, true)
   if (text === null) return
   let parsed: unknown
   try {

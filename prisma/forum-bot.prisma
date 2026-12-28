@@ -66,7 +66,9 @@ model ForumBotPreset {
 /// One thing a bot does in one forum, and how often. `action` is POST (write
 /// or answer), IDEAS (suggest `count` pictures and vote), PICTURE (make one) or
 /// FILM (film an idea from We Gave AI 15 Seconds). `brief` is the owner's own instruction for this forum. `nextRunAt`
-/// is the cursor, advanced by compare-and-set.
+/// is the cursor, advanced by compare-and-set. When a lively thread calls a
+/// writer in early, `calledTo` is that thread and `beatAt` the turn it uses up
+/// (utils/forumBotRhythm.ts).
 model ForumBotSchedule {
   id           Int       @id @default(autoincrement())
   createdAt    DateTime  @default(now())
@@ -78,6 +80,8 @@ model ForumBotSchedule {
   count        Int       @default(1)
   brief        String    @default("") @db.VarChar(500)
   nextRunAt    DateTime?
+  beatAt       DateTime?
+  calledTo     Int?
 
   @@unique([botId, room, action])
   @@index([nextRunAt])

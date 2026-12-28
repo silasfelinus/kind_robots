@@ -481,10 +481,46 @@ export function roomThreads(posts: readonly RoomPost[]): RoomPost[][] {
 
 const isPerson = (post: RoomPost) => post.botId === null && !post.byAgent
 
+/** Bot replies in a thread since a person last spoke in it. */
+export function forumBotStreak(
+  posts: readonly RoomPost[],
+  threadId: number,
+): number {
+  const thread = roomThreads(posts).find((list) => list[0]!.id === threadId)
+  const person = thread?.findLast(isPerson)
+  return (thread ?? []).filter(
+    (post) => post.parentId !== null && post.id > (person?.id ?? 0),
+  ).length
+}
+
+/** Whether a reply that was a while in the writing is still wanted: the limits
+ * on bot answers hold for what is published, not only for what was planned. */
+export function forumReplyFits(input: {
+  posts: readonly RoomPost[]
+  isPrivate: boolean
+  threadId: number
+  parentId: number
+}): boolean {
+  const { posts, threadId, parentId } = input
+  const parent = posts.find((post) => post.id === parentId)
+  if (parent && isPerson(parent)) {
+    const since = posts.filter(
+      (post) =>
+        post.threadId === threadId && post.id > parentId && post.botId !== null,
+    )
+    return (
+      since.length <
+      FORUM_BOTS_PER_PERSON_POST[input.isPrivate ? 'private' : 'public']
+    )
+  }
+  return forumBotStreak(posts, threadId) < FORUM_BOT_CHAT_TURNS
+}
+
 /** What a writer does with its turn: answer a person who is waiting, else
  * take turns between joining a conversation and starting one. A job that aims
  * at one of the two does that one: THREAD always starts, and REPLY answers
- * the newest post, and starts a thread only when there is none to answer. */
+ * the newest post, and starts a thread only when there is none to answer. One
+ * that was called in answers in that thread, or not at all (THREAD). */
 export function pickForumBotTurn(input: {
   now: Date
   botId: number
@@ -493,8 +529,10 @@ export function pickForumBotTurn(input: {
   /** Posts whose answer failed before; trying forever would block the bot. */
   given: ReadonlySet<number>
   aim?: 'REPLY' | 'THREAD' | null
+  /** The lively thread that called this writer in early, if one did. */
+  calledTo?: number | null
 }): ForumBotTurn {
-  const { now, botId, posts, aim } = input
+  const { now, botId, posts, aim, calledTo } = input
   if (aim === 'THREAD') return { kind: 'THREAD' }
   const threads = roomThreads(posts)
   const answersLeft =
@@ -529,7 +567,7 @@ export function pickForumBotTurn(input: {
     (latest, post) => (!latest || post.id > latest.id ? post : latest),
     null,
   )
-  if (aim !== 'REPLY' && (!last || last.parentId !== null)) {
+  if (!calledTo && aim !== 'REPLY' && (!last || last.parentId !== null)) {
     return { kind: 'THREAD' }
   }
 
@@ -540,7 +578,8 @@ export function pickForumBotTurn(input: {
       const chat = thread.filter(
         (post) => post.parentId !== null && post.id > (person?.id ?? 0),
       )
-      return latest.botId === botId ||
+      return (calledTo && latest.threadId !== calledTo) ||
+        latest.botId === botId ||
         input.given.has(latest.id) ||
         (person !== undefined && !input.isPrivate) ||
         chat.length >= FORUM_BOT_CHAT_TURNS ||

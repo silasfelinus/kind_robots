@@ -198,11 +198,9 @@ try {
         .catch(() => {})
     })
     await page.goto(fixtureOrigin)
-    const card = page
-      .locator('li')
-      .filter({
-        has: page.getByRole('heading', { name: 'Media library', exact: true }),
-      })
+    const card = page.locator('li').filter({
+      has: page.getByRole('heading', { name: 'Media library', exact: true }),
+    })
     await page.waitForFunction(() =>
       document.body.textContent.includes('4 of 4 working'),
     )

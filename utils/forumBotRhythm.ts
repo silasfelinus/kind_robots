@@ -126,10 +126,16 @@ export function pickForumBotCallers(input: {
   }
 }
 
-/** Whether a new thread leaves what is being talked about alone. Without this
- * every writer picks up the newest thread and the forum has one subject. */
-export function forumBotOwnTopic(botId: number, seed: number): boolean {
-  return forumChance('topic', botId, seed) < 0.7
+/** How often a turn leaves what is being talked about alone. Without this
+ * everyone picks up the newest thread and the forum has one subject. */
+const OWN_TOPIC = { THREAD: 0.7, PICTURE: 0.5, IDEAS: 0.5 } as const
+
+export function forumBotOwnTopic(
+  form: keyof typeof OWN_TOPIC,
+  botId: number,
+  seed: number,
+): boolean {
+  return forumChance('topic', botId, seed) < OWN_TOPIC[form]
 }
 
 export type ForumBotLength = 'WORDS' | 'SHORT' | 'MEDIUM' | 'LONG'

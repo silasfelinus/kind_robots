@@ -4,7 +4,8 @@
 // utils/forumBotPrompts, utils/forumAdultCheck, server/utils/sealedJob).
 //   npx tsx utils/scripts/verifyForumBots.test.ts
 import assert from 'node:assert/strict'
-import { forumBotAim, forumBotNotes } from '../forumBotJobs'
+import { forumBotAim, forumBotNotes, forumBotOwnNote } from '../forumBotJobs'
+import { forumTalkToDraw } from '../forumBots'
 import {
   forumBotLength,
   forumBotOwnTopic,
@@ -553,9 +554,56 @@ const after = (length: number) =>
   )
 assert.deepEqual(after(20), after(400))
 // Most new threads bring a subject of their own, some pick up the talk.
-const own = Array.from({ length: 400 }, (_, seed) => forumBotOwnTopic(7, seed))
-const fresh = own.filter(Boolean).length / own.length
-assert.ok(fresh > 0.6 && fresh < 0.8)
+const own = (form: 'THREAD' | 'PICTURE' | 'IDEAS') =>
+  Array.from({ length: 1000 }, (_, seed) =>
+    forumBotOwnTopic(form, 7, seed),
+  ).filter(Boolean).length / 1000
+assert.ok(own('THREAD') > 0.6 && own('THREAD') < 0.8)
+// About half of what an artist makes is its own idea.
+assert.ok(Math.abs(own('PICTURE') - 0.5) < 0.06)
+assert.ok(Math.abs(own('IDEAS') - 0.5) < 0.06)
+// The note the maker fills in does not stop that, a wish for the talk does.
+const everywhere = { isFilms: false, isPrivate: false }
+for (const action of ['PICTURE', 'IDEAS'] as const) {
+  const [filledIn, second] = forumBotNotes(everywhere, action)
+  assert.equal(forumBotOwnNote(action, filledIn!.text), '')
+  assert.equal(forumBotOwnNote(action, ''), '')
+  if (action === 'PICTURE') {
+    assert.equal(forumBotOwnNote(action, second!.text), null)
+  }
+}
+assert.equal(forumBotOwnNote('PICTURE', 'Only draw cats.'), 'Only draw cats.')
+
+// The other half skips what was just drawn.
+const drawnPost = (id: number, title: string, source: string) =>
+  post(id, 50 + id, null, {
+    title,
+    content: `So it hums. Inspired by “${source}” by Haru.`,
+    picture: 'a mural',
+    at: ago(1),
+  })
+const talkIds = (extra: ReturnType<typeof post>[] = []) =>
+  forumTalkToDraw([
+    drawnPost(11, 'Seed on a Bus', 'The Last Seed'),
+    drawnPost(12, 'The Seed and the Bus', 'Another Seed'),
+    post(1, 1, null, {
+      title: 'The Last Seed',
+      content: 'It fell.',
+      at: ago(3),
+    }),
+    post(2, 2, null, {
+      title: 'Humming',
+      content: 'A seed rode the bus again.',
+      at: ago(3),
+    }),
+    post(3, 3, null, {
+      title: 'Soup night',
+      content: 'We cooked on the roof, by the bus stop.',
+      at: ago(3),
+    }),
+    ...extra,
+  ]).map(({ id }) => id)
+assert.deepEqual(talkIds(), [3])
 const nod = (form: 'REPLY' | 'THREAD') =>
   readForumBotPost({
     raw: JSON.stringify({ title: 'A small nod', body: 'Oh, yes!' }),

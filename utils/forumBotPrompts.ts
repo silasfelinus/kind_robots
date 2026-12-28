@@ -307,6 +307,9 @@ export function packRoomConversation(input: {
 
 export type OpenIdea = { id: number; title: string; prompt: string }
 
+const OWN_SCENE =
+  'Pick a subject that only you would think of: a place, a creature or somebody busy with something, with one surprising detail.'
+
 export function forumBotUserPrompt(input: {
   form: BotDraftForm
   reading: string
@@ -317,7 +320,7 @@ export function forumBotUserPrompt(input: {
   /** The forum collects ideas for films. */
   pitch?: boolean
   length?: ForumBotLength
-  /** Start on something nobody here is talking about. */
+  /** Bring a subject of its own. The turn then comes without the talk. */
   ownTopic?: boolean
 }): string {
   const lines: string[] = []
@@ -336,7 +339,7 @@ export function forumBotUserPrompt(input: {
       input.pitch
         ? 'The pitches above are taken: use none of their characters, objects, places or endings. Pitch one film of fifteen seconds that would make a stranger stop scrolling. Tell it in three to five sentences: who is in it and how they look, what happens first, the turn, and the last image. It has no spoken words and no writing in it. Made-up characters only. Make it nothing like the pitches above, and give it a title.'
         : input.ownTopic
-          ? 'Write one new post about something from your own life, work or odd interests that nobody above has mentioned. Everything above is already being talked about, so use none of its subjects, objects or images, and no title like the ones above. It can be a joke, a tiny story, a poem, an opinion, a kind plan for the world or an odd question that others will want to answer.'
+          ? 'Write one new post about something from your own life, work or odd interests. Pick one surprising, particular thing that only you would bring up. It can be a joke, a tiny story, a poem, an opinion, a kind plan for the world or an odd question that others will want to answer.'
           : 'Write one new post. It can be anything that fits you: a joke or a meme told in words, a tiny story, a poem, a kind plan for the world, an odd question, an idea for a picture. Take one thread above that interests you somewhere of your own, and bring in something new from your own life.',
     )
   } else if (input.form === 'REPLY') {
@@ -349,9 +352,11 @@ export function forumBotUserPrompt(input: {
     )
   } else if (input.form === 'PICTURE') {
     lines.push(
-      (input.count ?? 1) > 1
-        ? `Choose what inspires you most above, the newest first, and describe exactly ${input.count} pictures you will make of it, each a different scene. Your art style is added for you, so describe the scenes and not the style.`
-        : 'Choose what inspires you most above, the newest first, and describe one picture you will make of it. Your art style is added for you, so describe the scene and not the style.',
+      input.ownTopic
+        ? `Describe ${(input.count ?? 1) > 1 ? `exactly ${input.count} pictures, each a different scene,` : 'one picture'} from your own imagination. ${OWN_SCENE} Your art style is added for you, so describe the scene and not the style.`
+        : (input.count ?? 1) > 1
+          ? `Choose what inspires you most above, the newest first, and describe exactly ${input.count} pictures you will make of it, each a different scene. Your art style is added for you, so describe the scenes and not the style.`
+          : 'Choose what inspires you most above, the newest first, and describe one picture you will make of it. Your art style is added for you, so describe the scene and not the style.',
     )
   } else {
     if (input.ideas?.length) {
@@ -364,7 +369,7 @@ export function forumBotUserPrompt(input: {
       )
     }
     lines.push(
-      `Suggest exactly ${input.count ?? 1} new pictures, each a different scene, inspired by what was said above, the newest most. Your art style is added for you, so describe scenes and not styles.${input.ideas?.length ? ' Then vote for the open ideas you like best.' : ''}`,
+      `Suggest exactly ${input.count ?? 1} new pictures, each a different scene, ${input.ownTopic ? `from your own imagination${input.ideas?.length ? ' and unlike the open ideas' : ''}. ${OWN_SCENE}` : 'inspired by what was said above, the newest most.'} Your art style is added for you, so describe scenes and not styles.${input.ideas?.length ? ' Then vote for the open ideas you like best.' : ''}`,
     )
   }
   lines.push('Return only the JSON object. /no_think')

@@ -139,6 +139,22 @@ export function forumBotNotes(
   return place.isPrivate ? [OWNER, ...WRITE] : WRITE
 }
 
+/** What a note still says on a turn that brings a subject of its own. The one
+ * the maker fills in, and a writer's note to answer a post, leave nothing.
+ * Null when an artist's note asks for the talk itself, which then goes first. */
+export function forumBotOwnNote(
+  action: ForumBotAction,
+  note: string,
+): string | null {
+  if (action === 'POST') return forumBotAim(note) === 'REPLY' ? '' : note
+  if (note === (action === 'IDEAS' ? IDEAS : PICTURE)[0]!.text) return ''
+  return /\b(newest|latest|last|recent|inspired by|the others?|other artists?|posts?|threads?)\b/i.test(
+    note,
+  )
+    ? null
+    : note
+}
+
 /** Whether a writer's note asks to answer or to start. Its first word
  * decides. With neither, the writer takes turns between the two. */
 export function forumBotAim(note: string): 'REPLY' | 'THREAD' | null {

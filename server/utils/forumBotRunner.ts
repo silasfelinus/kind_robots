@@ -57,8 +57,9 @@ import {
   pickForumBotTurn,
   type ForumBotAction,
 } from '~/utils/forumBots'
+import { forumBotAim } from '~/utils/forumBotJobs'
 import {
-  FORUM_BOT_ANSWER_TOKENS,
+  forumBotAnswerTokens,
   forumBotFooter,
   forumBotReadingRoom,
   forumBotSystemPrompt,
@@ -66,10 +67,11 @@ import {
   packRoomConversation,
   packRoomReading,
   readForumBotIdeas,
-  readForumBotPicture,
+  readForumBotPictures,
   readForumBotPost,
   type BotDraftForm,
   type OpenIdea,
+  type BotPicture,
   type RoomReading,
 } from '~/utils/forumBotPrompts'
 
@@ -241,6 +243,7 @@ async function planTurn(input: {
           botId: bot.id,
           isPrivate: room.isPrivate,
           posts,
+          aim: forumBotAim(schedule.brief),
           given: new Set(
             failed.filter((id, index) => failed.indexOf(id) !== index),
           ),
@@ -262,6 +265,7 @@ async function planTurn(input: {
       .filter((run) => DONE.includes(run.outcome))
       .flatMap((run) => run.title || run.body?.slice(0, 120) || []),
     form,
+    count: schedule.count,
   })
   if (turn?.kind === 'REPLY') {
     const empty = forumBotUserPrompt({ form, reading: '', ...turn })
@@ -270,7 +274,7 @@ async function planTurn(input: {
       threadId: turn.threadId,
       parentId: turn.parentId,
       botId: bot.id,
-      budget: forumBotReadingRoom(form, system, empty),
+      budget: forumBotReadingRoom(form, [system, empty]),
     })
     if (!conversation) throw new Error('The thread to answer has no text.')
     return {
@@ -292,8 +296,8 @@ async function planTurn(input: {
     botId: bot.id,
     budget: forumBotReadingRoom(
       form,
-      system,
-      forumBotUserPrompt({ ...ask, reading: '' }),
+      [system, forumBotUserPrompt({ ...ask, reading: '' })],
+      schedule.count,
     ),
     now,
   })
@@ -417,7 +421,9 @@ async function startTurn(input: {
               ideas: turn.ideas,
               n: schedule.count,
             })
-          : JSON.stringify(turn.sources),
+          : turn.form === 'PICTURE'
+            ? JSON.stringify({ threads: turn.sources, n: schedule.count })
+            : JSON.stringify(turn.sources),
     },
   })
   try {
@@ -428,7 +434,7 @@ async function startTurn(input: {
         system: turn.system,
         prompt: turn.user,
         format: 'json',
-        maxTokens: FORUM_BOT_ANSWER_TOKENS[turn.form],
+        maxTokens: forumBotAnswerTokens(turn.form, schedule.count),
         temperature: 0.9,
         priority: input.trigger === 'NOW' ? -5 : -10,
         maxAttempts: 2,
@@ -757,32 +763,8 @@ async function takeAnswer(run: RunRow, raw: string, userPrompt: string) {
     return
   }
 
-  const sources = JSON.parse(run.sources || '[]') as RoomReading['sources']
   if (run.action === 'PICTURE') {
-    const verdict = readForumBotPicture({ raw, room, voice: bot })
-    if (!verdict.ok) return void (await reject(verdict.reason))
-    const { title, prompt, caption, from } = verdict.draft
-    if (!(await settle(run, { outcome: 'PUBLISHING' }))) return
-    const inspiredBy = inspiration(sources, from)
-    const artJobId = await enqueueForumBotPicture({
-      bot,
-      ownerIsAdmin: owner.isAdmin,
-      room,
-      prompt,
-    })
-    await prisma.forumBotRun.update({
-      where: { id: run.id },
-      data: {
-        outcome: 'DRAWING',
-        artJobId,
-        title,
-        prompt,
-        body: [caption, inspiredBy && `Inspired by ${inspiredBy}.`]
-          .filter(Boolean)
-          .join('\n\n'),
-      },
-    })
-    return
+    return void (await takePictures(run, { bot, owner, room, raw, reject }))
   }
 
   const reply = run.parentId !== null
@@ -837,6 +819,73 @@ async function takeAnswer(run: RunRow, raw: string, userPrompt: string) {
     { id: run.id, outcome: 'PUBLISHING' },
     { outcome: 'POSTED', postId, threadId: target?.threadId ?? postId },
   )
+}
+
+/** Queue every picture of one turn: the first on the turn's own run, the
+ * others each on a run beside it, as far as the bot's allotment goes. */
+async function takePictures(
+  run: RunRow,
+  input: {
+    bot: BotRow
+    owner: Owner
+    room: ForumRoomInfo
+    raw: string
+    reject: (detail: string) => Promise<boolean>
+  },
+): Promise<void> {
+  const { bot, owner, room } = input
+  const stored: unknown = JSON.parse(run.sources || '[]')
+  const asked = (
+    Array.isArray(stored) ? { threads: stored, n: 1 } : stored
+  ) as { threads: RoomReading['sources']; n: number }
+  const verdict = readForumBotPictures({
+    raw: input.raw,
+    room,
+    voice: bot,
+    count: asked.n,
+  })
+  if (!verdict.ok) return void (await input.reject(verdict.reason))
+  if (!(await settle(run, { outcome: 'PUBLISHING' }))) return
+  const drew = await drewSince(bot.id, new Date(Date.now() - DAY_MS))
+  const more = Math.max(0, bot.dailyPictures - drew)
+  const [first, ...others] = verdict.draft
+  const row = ({ title, prompt, caption, from }: BotPicture) => {
+    const inspiredBy = inspiration(asked.threads, from)
+    return {
+      title,
+      prompt,
+      body: [caption, inspiredBy && `Inspired by ${inspiredBy}.`]
+        .filter(Boolean)
+        .join('\n\n'),
+    }
+  }
+  const draw = (prompt: string) =>
+    enqueueForumBotPicture({ bot, ownerIsAdmin: owner.isAdmin, room, prompt })
+
+  const artJobId = await draw(first!.prompt)
+  await prisma.forumBotRun.update({
+    where: { id: run.id },
+    data: { ...row(first!), outcome: 'DRAWING', artJobId },
+  })
+  for (const picture of others.slice(0, more)) {
+    const beside = await prisma.forumBotRun.create({
+      data: {
+        ...row(picture),
+        botId: bot.id,
+        room: room.slug,
+        action: 'PICTURE',
+        trigger: run.trigger,
+        slotAt: run.slotAt,
+        outcome: 'PUBLISHING',
+      },
+    })
+    try {
+      const artJobId = await draw(picture.prompt)
+      await settle(beside, { outcome: 'DRAWING', artJobId })
+    } catch (error) {
+      await settle(beside, { outcome: 'FAILED', detail: reasonOf(error) })
+    }
+  }
 }
 
 function inspiration(

@@ -31,6 +31,7 @@ import {
   krea2LoraCompatibilityRank,
   videoLoraCompatibilityRank,
 } from '~/utils/loraSelection'
+import { forumPicturePrompt } from '~/utils/forumPicturePrompt'
 import { QUARANTINED_CHECKPOINTS } from '~/utils/quarantinedCheckpoints'
 import { resourceFamily, type ResourceFamily } from '~/utils/resourceFamily'
 
@@ -285,11 +286,14 @@ export async function enqueueForumBotPicture(input: {
   const { checkpoint, loras } = await chooseModels(bot, access, room.isMature)
 
   const engine = checkpoint ? 'comfy' : 'krea2'
-  const scene = input.prompt.replace(/[.\s]+$/, '')
   const style = bot.style.replace(/\s+/g, ' ').trim()
   const resolved = await resolveEnqueueLoraResource({
     body: {
-      promptString: style ? `${scene}. ${style}` : scene,
+      promptString: forumPicturePrompt(
+        checkpoint ? resourceFamily(checkpoint) : 'krea2',
+        input.prompt,
+        style,
+      ),
       loras: loras.map(({ row, strength }) => ({
         resourceId: row.id,
         strength,

@@ -74,7 +74,7 @@ function frameModel(object: THREE.Object3D) {
   object.scale.setScalar(1.6 / largest)
   object.position.multiplyScalar(1.6 / largest)
   camera.position.set(2.4, 1.3, 3.4)
-  controls?.target.set(0, -0.35, 0)
+  controls?.target.set(0, 0, 0)
   controls?.update()
 }
 

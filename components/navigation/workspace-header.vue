@@ -99,7 +99,7 @@
       >
         <div
           id="kr-header-page-bar"
-          class="@container flex min-w-0 flex-1 items-center"
+          class="kr-header-scrim @container flex min-h-11 min-w-0 flex-1 items-center px-2"
         />
       </div>
 
@@ -602,7 +602,7 @@ function goBack(): void {
 
 <style scoped>
 /* The shared backdrop covers the viewport. Keep the chrome in flow (including
-   utility pages with no artwork) and shade only these two control clusters. */
+   utility pages with no artwork) and shade only the control clusters. */
 .kr-header-controls {
   display: flex;
   min-width: 0;

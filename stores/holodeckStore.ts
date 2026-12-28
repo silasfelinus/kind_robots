@@ -13,7 +13,7 @@ import {
   placementLiveUrl,
 } from '@/utils/projectPlacements'
 
-type HolodeckMeshShowcase = {
+export type HolodeckMeshShowcase = {
   jobId: number
   attempt: number
   requestKey: string | null
@@ -42,6 +42,24 @@ const MESH_SHOWCASE_MAX_BYTES = 64 * 1024 * 1024
 
 const IDENTITY_ART = { threshold: 289466, picker: 289467 } as const
 type IdentitySlot = keyof typeof IDENTITY_ART
+
+export function meshReviewTitle(item: HolodeckMeshShowcase) {
+  if (item.catalog) return item.catalog.title
+  if (item.requestKey?.includes('mushroom-throne')) return 'Mushroom Throne'
+  const words = item.key?.replaceAll('-', ' ') || 'generated piece'
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
+export function meshReviewOrder(items: HolodeckMeshShowcase[]) {
+  const waiting = items.filter((item) => !item.catalog)
+  return [
+    ...waiting
+      .filter((item) => item.key)
+      .sort((a, b) => a.key!.localeCompare(b.key!)),
+    ...waiting.filter((item) => !item.key),
+    ...items.filter((item) => item.catalog),
+  ]
+}
 
 export const useHolodeckStore = defineStore('holodeck', () => {
   const userStore = useUserStore()
@@ -176,10 +194,7 @@ export const useHolodeckStore = defineStore('holodeck', () => {
       const items = (result.success ? (result.data ?? []) : []).filter(
         (item) => item.bytes <= MESH_SHOWCASE_MAX_BYTES,
       )
-      meshReview.value = [
-        ...items.filter((item) => !item.catalog),
-        ...items.filter((item) => item.catalog),
-      ]
+      meshReview.value = meshReviewOrder(items)
       const first = meshReview.value[0]
       if (first) await loadMesh(first, version, actor, token)
       else meshState.value = 'none'
@@ -262,13 +277,19 @@ export const useHolodeckStore = defineStore('holodeck', () => {
     () => meshReview.value.filter((item) => !item.catalog).length,
   )
 
-  async function stepMesh(step: 1 | -1) {
-    const count = meshReview.value.length
+  async function openMesh(jobId: number) {
     const token = userStore.token || userStore.user?.token
     const actor = userStore.userId
-    if (count < 2 || !token || actor === null || meshCataloging.value) return
+    const item = meshReview.value.find((entry) => entry.jobId === jobId)
+    if (!item || !token || actor === null || meshCataloging.value) return
+    await loadMesh(item, requestVersion, actor, token)
+  }
+
+  async function stepMesh(step: 1 | -1) {
+    const count = meshReview.value.length
+    if (count < 2) return
     const next = meshReview.value[(meshPosition.value + step + count) % count]
-    if (next) await loadMesh(next, requestVersion, actor, token)
+    if (next) await openMesh(next.jobId)
   }
 
   // Admin review: add the delivered generated model to the 3D catalog.
@@ -437,8 +458,10 @@ export const useHolodeckStore = defineStore('holodeck', () => {
     meshShowcase,
     meshReview,
     meshHeadsetCopy,
+    meshCurrentId,
     meshPosition,
     meshWaiting,
+    openMesh,
     stepMesh,
     meshUrl,
     meshState,

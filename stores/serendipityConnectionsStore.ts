@@ -32,6 +32,10 @@ export const useSerendipityConnectionsStore = defineStore(
     const checking = ref<string[]>([])
     const failed = ref<string[]>([])
     const mediaCheckedAt = ref<string | null>(null)
+    const mediaLastSuccessfulAt = ref<string | null>(null)
+    const mediaState = ref<Connection['state']>('unchecked')
+    const mediaChecking = ref(false)
+    let mediaProbe: AbortController | undefined
     let generation = 0
 
     const account = computed(() =>
@@ -46,15 +50,10 @@ export const useSerendipityConnectionsStore = defineStore(
         ? {
             label: 'Media library',
             icon: 'kind-icon:folder',
-            state: media.loaded
-              ? 'working'
-              : media.error
-                ? 'failing'
-                : 'unchecked',
-            explanation: media.loaded
-              ? ''
-              : media.error
-                ? 'The library on Ferngrotto didn’t answer this browser. The computer may be off, or this account may not be allowed in.'
+            state: mediaState.value,
+            explanation:
+              mediaState.value === 'failing'
+                ? 'The library on Ferngrotto didn’t answer this browser or refused access.'
                 : '',
             uses: ['find and play your music, films, pictures and books.'],
             asks: ['Find music Fireflies'],
@@ -63,8 +62,8 @@ export const useSerendipityConnectionsStore = defineStore(
             settings: [],
             steps: [],
             checkedAt: mediaCheckedAt.value,
-            lastSuccessfulAt: media.loaded ? mediaCheckedAt.value : null,
-            checking: media.loading,
+            lastSuccessfulAt: mediaLastSuccessfulAt.value,
+            checking: mediaChecking.value,
           }
         : null,
     )
@@ -78,7 +77,10 @@ export const useSerendipityConnectionsStore = defineStore(
     const working = computed(
       () => connections.value.filter(({ state }) => state === 'working').length,
     )
-    const busy = computed(() => loading.value || checking.value.length > 0)
+    const checkingAny = computed(
+      () => checking.value.length > 0 || mediaChecking.value,
+    )
+    const busy = computed(() => loading.value || checkingAny.value)
 
     function reset() {
       generation++
@@ -88,7 +90,12 @@ export const useSerendipityConnectionsStore = defineStore(
       error.value = ''
       checking.value = []
       failed.value = []
+      mediaProbe?.abort()
+      mediaProbe = undefined
+      mediaChecking.value = false
       mediaCheckedAt.value = null
+      mediaLastSuccessfulAt.value = null
+      mediaState.value = 'unchecked'
     }
 
     function turn() {
@@ -147,10 +154,24 @@ export const useSerendipityConnectionsStore = defineStore(
     }
 
     async function checkLibrary() {
-      if (!media.available || media.loading) return
+      if (!media.available || mediaProbe || !account.value) return
       const { current } = turn()
-      if (!media.loaded) await media.loadLibraries()
-      if (current()) mediaCheckedAt.value = new Date().toISOString()
+      const controller = new AbortController()
+      mediaProbe = controller
+      mediaChecking.value = true
+      try {
+        const working = await media.probeLibraries(controller.signal)
+        if (!current() || controller.signal.aborted || working === undefined)
+          return
+        mediaCheckedAt.value = new Date().toISOString()
+        mediaState.value = working ? 'working' : 'failing'
+        if (working) mediaLastSuccessfulAt.value = mediaCheckedAt.value
+      } finally {
+        if (mediaProbe === controller) {
+          mediaProbe = undefined
+          mediaChecking.value = false
+        }
+      }
     }
 
     async function checkMany(names: readonly string[]) {
@@ -225,8 +246,10 @@ export const useSerendipityConnectionsStore = defineStore(
       loaded,
       error,
       checking,
+      checkingAny,
       failed,
       busy,
+      accountScope: account,
       load,
       open,
       check,

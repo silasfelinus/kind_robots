@@ -41,9 +41,9 @@ export const FORUM_BOT_ACTIONS: Readonly<
     maxCount: 6,
   },
   PICTURE: {
-    label: 'Make a picture',
-    detail: 'Makes one picture from its own allotment',
-    maxCount: 1,
+    label: 'Make pictures',
+    detail: 'Makes pictures from its own allotment',
+    maxCount: 4,
   },
   FILM: {
     label: 'Make a film',
@@ -411,11 +411,18 @@ export function storedForumBotCheckpoints(raw: string | null): number[] {
 
 /** Pictures a day the bot's own PICTURE turns ask for. */
 export function forumBotPictureDemand(
-  schedules: ReadonlyArray<{ action: string; everyMinutes: number }>,
+  schedules: ReadonlyArray<{
+    action: string
+    everyMinutes: number
+    count: number
+  }>,
 ): number {
   return schedules
     .filter((schedule) => schedule.action === 'PICTURE')
-    .reduce((sum, schedule) => sum + 1440 / schedule.everyMinutes, 0)
+    .reduce(
+      (sum, schedule) => sum + (1440 / schedule.everyMinutes) * schedule.count,
+      0,
+    )
 }
 
 /** The next turn after the one due at `dueAt`: on the same beat, but never in
@@ -475,7 +482,9 @@ export function roomThreads(posts: readonly RoomPost[]): RoomPost[][] {
 const isPerson = (post: RoomPost) => post.botId === null && !post.byAgent
 
 /** What a writer does with its turn: answer a person who is waiting, else
- * take turns between joining a conversation and starting one. */
+ * take turns between joining a conversation and starting one. A job that aims
+ * at one of the two does that one: THREAD always starts, and REPLY answers
+ * the newest post, and starts a thread only when there is none to answer. */
 export function pickForumBotTurn(input: {
   now: Date
   botId: number
@@ -483,8 +492,10 @@ export function pickForumBotTurn(input: {
   posts: readonly RoomPost[]
   /** Posts whose answer failed before; trying forever would block the bot. */
   given: ReadonlySet<number>
+  aim?: 'REPLY' | 'THREAD' | null
 }): ForumBotTurn {
-  const { now, botId, posts } = input
+  const { now, botId, posts, aim } = input
+  if (aim === 'THREAD') return { kind: 'THREAD' }
   const threads = roomThreads(posts)
   const answersLeft =
     FORUM_BOTS_PER_PERSON_POST[input.isPrivate ? 'private' : 'public']
@@ -518,7 +529,9 @@ export function pickForumBotTurn(input: {
     (latest, post) => (!latest || post.id > latest.id ? post : latest),
     null,
   )
-  if (!last || last.parentId !== null) return { kind: 'THREAD' }
+  if (aim !== 'REPLY' && (!last || last.parentId !== null)) {
+    return { kind: 'THREAD' }
+  }
 
   const open = threads
     .flatMap((thread) => {
@@ -537,12 +550,13 @@ export function pickForumBotTurn(input: {
         ? []
         : [{ latest, thread, chat: chat.length }]
     })
-    .sort(
-      (a, b) =>
-        Number(b.thread[0]!.picture !== null && !b.chat) -
-          Number(a.thread[0]!.picture !== null && !a.chat) ||
-        a.chat - b.chat ||
-        b.latest.id - a.latest.id,
+    .sort((a, b) =>
+      aim === 'REPLY'
+        ? b.latest.id - a.latest.id
+        : Number(b.thread[0]!.picture !== null && !b.chat) -
+            Number(a.thread[0]!.picture !== null && !a.chat) ||
+          a.chat - b.chat ||
+          b.latest.id - a.latest.id,
     )[0]
   return open
     ? {

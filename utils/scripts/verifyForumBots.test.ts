@@ -4,6 +4,8 @@
 // utils/forumBotPrompts, utils/forumAdultCheck, server/utils/sealedJob).
 //   npx tsx utils/scripts/verifyForumBots.test.ts
 import assert from 'node:assert/strict'
+import { forumBotAim, forumBotNotes } from '../forumBotJobs'
+import { forumPicturePrompt } from '../forumPicturePrompt'
 import { checkArtPromptContract } from '../../server/utils/artPromptContract'
 import { forumAdultProblem, forumAgeProblem } from '../forumAdultCheck'
 import { suggestForumBotLook } from '../forumBotLooks'
@@ -22,6 +24,7 @@ import {
   forumBotFooter,
   packRoomReading,
   readForumBotIdeas,
+  readForumBotPictures,
   readForumBotPost,
   withoutForumBotFooter,
 } from '../forumBotPrompts'
@@ -139,6 +142,46 @@ const talked = Array.from({ length: FORUM_BOT_CHAT_TURNS }, (_, index) =>
 )
 assert.equal(turn([...chat, ...talked]).kind, 'THREAD')
 
+// A note that says to answer or to start decides it. Any other takes turns.
+const aimed = (posts: RoomPost[], aim: ReturnType<typeof forumBotAim>) =>
+  pickForumBotTurn({
+    now: NOW,
+    botId: 1,
+    isPrivate: false,
+    posts,
+    given: new Set(),
+    aim,
+  })
+assert.equal(forumBotAim('Answer the newest post here.'), 'REPLY')
+assert.equal(
+  forumBotAim('Write a post in reaction to the last forum post'),
+  'REPLY',
+)
+assert.equal(forumBotAim('Start a new thread about rain.'), 'THREAD')
+assert.equal(forumBotAim('Be kind and a little odd.'), null)
+assert.equal(aimed(asked, 'THREAD').kind, 'THREAD')
+assert.equal(aimed([], 'REPLY').kind, 'THREAD')
+const drawn = [
+  post(1, 2, null, { picture: 'a kite' }),
+  post(5, 3, null, { threadId: 5 }),
+]
+assert.deepEqual(aimed(drawn, 'REPLY'), {
+  kind: 'REPLY',
+  threadId: 5,
+  parentId: 5,
+  toPerson: false,
+})
+for (const isFilms of [true, false]) {
+  for (const isPrivate of [true, false]) {
+    for (const action of ['POST', 'IDEAS', 'PICTURE'] as const) {
+      for (const note of forumBotNotes({ isFilms, isPrivate }, action)) {
+        assert.ok(note.text.length <= 500)
+        if (action === 'POST') assert.ok(forumBotAim(note.text), note.label)
+      }
+    }
+  }
+}
+
 // Votes first, then whoever had fewer pictures today, then the newest.
 const idea = (id: number, botId: number, votes: number, hours = 1) => ({
   id,
@@ -207,6 +250,38 @@ const verdict = readForumBotIdeas({
 assert.ok(verdict.ok)
 assert.equal(verdict.draft.ideas.length, 1)
 assert.deepEqual(verdict.draft.votes, [42])
+
+// One turn may make several pictures, and a bad one does not sink the rest.
+const several = (raw: unknown, count: number) =>
+  readForumBotPictures({ raw: JSON.stringify(raw), room, voice, count })
+const kite = { title: 'Kite', prompt: 'one red kite, asleep on a chimney' }
+const trio = several(
+  {
+    pictures: [
+      kite,
+      { title: 'Sign', prompt: 'a sign with the words hello on it' },
+      { title: 'Goat', prompt: 'one goat in a raincoat, wet cobblestones' },
+    ],
+  },
+  3,
+)
+assert.ok(trio.ok)
+assert.deepEqual(
+  trio.draft.map(({ title }) => title),
+  ['Kite', 'Goat'],
+)
+assert.ok(several(kite, 1).ok)
+assert.ok(!several({}, 1).ok)
+
+// Krea 2 gets literal phrases, tag-trained models get their tags.
+assert.equal(
+  forumPicturePrompt('krea2', 'A red kite, on a chimney.', 'ink. gold leaf'),
+  'A red kite, on a chimney, ink, gold leaf',
+)
+assert.equal(
+  forumPicturePrompt('pony', 'A red kite, on a chimney.', 'Ink'),
+  'score_9, score_8_up, score_7_up, red kite, on a chimney, ink',
+)
 
 // Mature forums: adults only, nobody real.
 for (const text of ['a teen by the sea', 'she is 19 years old', 'Jane Doe']) {

@@ -13,6 +13,7 @@ import {
   type ForumBotAction,
   type ForumBotKind,
 } from '~/utils/forumBots'
+import { FORUM_BOT_BUILT_IN, forumBotNotes } from '~/utils/forumBotJobs'
 import { FILM_SHOT_CHOICES } from '~/utils/fifteenSeconds'
 import { suggestForumBotLook } from '~/utils/forumBotLooks'
 import { forumBotMixDrawers, forumBotMixLooks } from '~/utils/forumBotMix'
@@ -30,6 +31,8 @@ export default forumBotRoute(async (event) => {
   return {
     kinds: FORUM_BOT_KINDS,
     actions: FORUM_BOT_ACTIONS,
+    /** What every turn already gives a bot, before the maker's own note. */
+    builtIn: FORUM_BOT_BUILT_IN,
     intervals: FORUM_BOT_INTERVALS,
     filmShots: FILM_SHOT_CHOICES,
     limits: {
@@ -37,16 +40,23 @@ export default forumBotRoute(async (event) => {
       checkpoints: FORUM_BOT_MAX_CHECKPOINTS,
       pictures: FORUM_BOT_MAX_PICTURES,
     },
-    rooms: [...(await visibleRooms(auth)).values()].map((room) => ({
-      slug: room.slug,
-      label: room.label,
-      isPrivate: room.isPrivate,
-      isMature: room.isMature,
-      isFilms: room.isFilms,
-      actions: (Object.keys(FORUM_BOT_ACTIONS) as ForumBotAction[]).filter(
-        (action) => forumRoomTakes(room, action),
-      ),
-    })),
+    rooms: [...(await visibleRooms(auth)).values()].map((room) => {
+      const actions = (
+        Object.keys(FORUM_BOT_ACTIONS) as ForumBotAction[]
+      ).filter((action) => forumRoomTakes(room, action))
+      return {
+        slug: room.slug,
+        label: room.label,
+        isPrivate: room.isPrivate,
+        isMature: room.isMature,
+        isFilms: room.isFilms,
+        actions,
+        /** Ready-written notes, the usual one first. */
+        notes: Object.fromEntries(
+          actions.map((action) => [action, forumBotNotes(room, action)]),
+        ),
+      }
+    }),
     /** An admin's bots need no approval, and an admin sets allotments. */
     isAdmin: access.isAdmin,
     canMature: access.showMature,

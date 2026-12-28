@@ -35,11 +35,20 @@ export type GameSaveSpec = {
   prefixes?: readonly string[]
   /** Upper bound for the whole envelope, in bytes. */
   maxBytes?: number
+  /** Keep local device data separate for each account and guest. */
+  accountScoped?: boolean
 }
 
 export const DEFAULT_GAME_SAVE_BYTES = 512 * 1024
 
 const specs: GameSaveSpec[] = [
+  {
+    slug: 'rainbow-bullet-hell-space-princess',
+    title: 'Rainbow Bullet Hell Space Princess quests',
+    // Flight checkpoints and Hangar slots already use account-scoped Arcade saves.
+    keys: [questStorageKey('rainbow-bullet-hell-space-princess')],
+    accountScoped: true,
+  },
   {
     slug: 'bhop-ring',
     title: 'Bhop Ring',

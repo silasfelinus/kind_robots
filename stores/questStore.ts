@@ -4,7 +4,12 @@
 // shared save carries to the player's account.
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
-import { useUserStore } from './userStore'
+import { useUserStore } from '~/stores/userStore'
+import { gameSaveBySlug } from '~/utils/gameSaves/registry'
+import {
+  accountStorageKey,
+  gameProgressOwner,
+} from '~/utils/gameSaves/accountStorage'
 import {
   claimQuest,
   questBoard,
@@ -19,10 +24,11 @@ import type { QuestProgress, QuestState } from '~/utils/quests/types'
 export const useQuestStore = defineStore('quests', () => {
   const states = ref<Record<string, QuestState>>({})
   const user = useUserStore()
-
-  function scope(game: string) {
+  function scoped(game: string, key: string) {
+    if (gameSaveBySlug(game)?.accountScoped)
+      return accountStorageKey(gameProgressOwner(user.authenticatedUserId), key)
     const owner = game === 'ruler-hooked' ? user.authenticatedUserId : null
-    return owner ? `${game}:account:${owner}` : game
+    return owner ? `${key}:account:${owner}` : key
   }
 
   function storage() {
@@ -34,7 +40,7 @@ export const useQuestStore = defineStore('quests', () => {
   }
   function stored(game: string): string | null {
     try {
-      return storage()?.getItem(questStorageKey(scope(game))) ?? null
+      return storage()?.getItem(scoped(game, questStorageKey(game))) ?? null
     } catch {
       return null
     }
@@ -42,29 +48,32 @@ export const useQuestStore = defineStore('quests', () => {
   /** Re-reads a game's quests from storage, for instance after a restore. */
   function load(game: string): QuestState {
     const state = readQuestState(stored(game), new Date())
-    states.value = { ...states.value, [scope(game)]: state }
+    states.value = { ...states.value, [scoped(game, game)]: state }
     return state
   }
   /** For actions: loads on first use and rolls to today, keeping the result. */
   function current(game: string): QuestState {
-    const held = states.value[scope(game)]
+    const key = scoped(game, game)
+    const held = states.value[key]
     if (!held) return load(game)
     const rolled = rollQuestState(held, new Date())
-    if (rolled !== held)
-      states.value = { ...states.value, [scope(game)]: rolled }
+    if (rolled !== held) states.value = { ...states.value, [key]: rolled }
     return rolled
   }
   /** For rendering: the same view without writing state mid-render. */
   function peek(game: string): QuestState {
-    const held = states.value[scope(game)]
+    const held = states.value[scoped(game, game)]
     return held
       ? rollQuestState(held, new Date())
       : readQuestState(null, new Date())
   }
   function keep(game: string, state: QuestState) {
-    states.value = { ...states.value, [scope(game)]: state }
+    states.value = { ...states.value, [scoped(game, game)]: state }
     try {
-      storage()?.setItem(questStorageKey(scope(game)), JSON.stringify(state))
+      storage()?.setItem(
+        scoped(game, questStorageKey(game)),
+        JSON.stringify(state),
+      )
     } catch {
       // Quests still count for this visit when storage is blocked.
     }

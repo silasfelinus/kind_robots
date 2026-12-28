@@ -51,12 +51,13 @@
         class="princess-stage relative flex min-h-0 flex-1 flex-col"
       >
         <ArcadeCabinet
-          v-if="cabinetMounted"
+          v-if="cabinetMounted && questsReady"
           :key="rainbowSlot"
           slug="rainbow-bullet-hell-space-princess"
           :rainbow-replay="replayRecord"
           contained
           :suspended="view !== 'flight' || openingShowing"
+          @rainbow-quest="recordQuest"
         />
         <RainbowOpening
           v-if="RAINBOW_OPENING"
@@ -681,6 +682,17 @@
           </li>
         </ol>
       </section>
+
+      <section
+        v-if="view === 'quests' && questsReady"
+        id="princess-quests"
+        role="tabpanel"
+        aria-labelledby="princess-quests-tab"
+        class="kr-scroll min-h-0 flex-1 space-y-3 rounded-2xl border border-base-300 bg-base-100 p-3"
+      >
+        <KrQuestBoard :game="rainbowSlug" />
+        <KrSavePanel :game="rainbowSlug" />
+      </section>
     </div>
   </main>
 </template>
@@ -688,6 +700,8 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useArcadeStore } from '~/stores/arcadeStore'
+import { useGameSaveStore } from '~/stores/gameSaveStore'
+import { useQuestStore } from '~/stores/questStore'
 import { useUserStore } from '~/stores/userStore'
 import { RAINBOW_LOOK_KEY } from '~/utils/arcade/campaignCloudKeys'
 import {
@@ -716,7 +730,10 @@ import {
   RAINBOW_PAINTS,
   rainbowPaintUnlocked,
 } from '~/utils/arcade/games/rainbowLivery'
-import { rainbowSlotSummary } from '~/utils/arcade/games/rainbowSaveSlots'
+import {
+  RAINBOW_SAVE_GAME,
+  rainbowSlotSummary,
+} from '~/utils/arcade/games/rainbowSaveSlots'
 import {
   RAINBOW_HERO_ART,
   RAINBOW_KITTY_POWER,
@@ -740,7 +757,14 @@ import {
 import { RAINBOW_OPENING } from '~/utils/arcade/games/rainbowOpening'
 
 const arcadeStore = useArcadeStore()
-const rainbowSlug = 'rainbow-bullet-hell-space-princess'
+const rainbowSlug = RAINBOW_SAVE_GAME
+const gameSaves = useGameSaveStore()
+const quests = useQuestStore()
+const questsReady = ref(false)
+function recordQuest(metric: string) {
+  if (questsReady.value) quests.record(rainbowSlug, metric)
+}
+let prepareQuestsEpoch = 0
 const cabinetMounted = ref(true)
 const replayRecord = ref<RainbowSave | null>(null)
 const rainbowSlot = computed(() => arcadeStore.rainbowSlot)
@@ -933,6 +957,7 @@ const views = [
   { key: 'seas', label: 'Seas', icon: 'kind-icon:map' },
   { key: 'hangar', label: 'Hangar', icon: 'kind-icon:star' },
   { key: 'archive', label: 'Scrapbook', icon: 'kind-icon:book' },
+  { key: 'quests', label: 'Quests', icon: 'kind-icon:star' },
 ] as const
 const view = ref<string>('flight')
 const opening = ref<{ offer: () => void; play: () => void } | null>(null)
@@ -969,16 +994,37 @@ function syncLook() {
   applyAccountLook()
 }
 
-watch(() => lookUser.authenticatedUserId, syncLook, { flush: 'sync' })
+async function prepareQuests() {
+  if (!lookMounted) return
+  const epoch = ++prepareQuestsEpoch
+  questsReady.value = false
+  gameSaves.unwatch(rainbowSlug)
+  await gameSaves.prepare(rainbowSlug)
+  if (!lookMounted || epoch !== prepareQuestsEpoch) return
+  quests.load(rainbowSlug)
+  gameSaves.watch(rainbowSlug)
+  questsReady.value = true
+}
+
+watch(
+  () => lookUser.authenticatedUserId,
+  () => {
+    syncLook()
+    void prepareQuests()
+  },
+  { flush: 'sync' },
+)
 watch(() => lookUser.token, syncLook)
 watch(() => arcadeStore.saveFor(RAINBOW_LOOK_KEY), applyAccountLook)
 onMounted(() => {
   lookMounted = true
   syncLook()
+  void prepareQuests()
   window.addEventListener('online', syncLook)
 })
 onBeforeUnmount(() => {
   lookMounted = false
+  gameSaves.unwatch(rainbowSlug)
   window.removeEventListener('online', syncLook)
 })
 function toggleLook() {

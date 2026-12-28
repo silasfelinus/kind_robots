@@ -76,6 +76,17 @@
           <button
             type="button"
             class="btn btn-ghost w-full justify-start"
+            @click="pane = 'quests'"
+          >
+            <icon name="kind-icon:book-open" class="size-5" />
+            Roadside quests
+            <span v-if="claimable" class="badge badge-warning">{{
+              claimable
+            }}</span>
+          </button>
+          <button
+            type="button"
+            class="btn btn-ghost w-full justify-start"
             @click="pane = 'settings'"
           >
             Reading settings
@@ -84,6 +95,21 @@
         <div class="mt-5 border-t border-base-content/15 pt-4">
           <game-achievement-strip game="zuzu-gamebook" layout="icons" />
         </div>
+      </template>
+      <template v-else-if="pane === 'quests'">
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm mb-3"
+          @click="pane = 'home'"
+        >
+          <icon name="kind-icon:arrow-left" class="size-4" />
+          Back to the book
+        </button>
+        <kr-quest-board
+          game="zuzu-gamebook"
+          heading="Roadside quests"
+          @claimed="store.saveQuestClaim()"
+        />
       </template>
       <template v-else>
         <button
@@ -143,7 +169,7 @@
           <p class="text-sm font-bold">Erase all gamebook progress</p>
           <p class="mt-1 text-xs opacity-75">
             Unlike New Journey, this clears your endings, discoveries, scrapbook
-            and recovery slot. Site-wide achievements remain.
+            and recovery slot. Quest stars and site-wide achievements remain.
           </p>
           <button
             type="button"
@@ -163,7 +189,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useUserStore } from '~/stores/userStore'
+import { useQuestStore } from '~/stores/questStore'
 import { useZuzuGamebookStore } from '~/stores/zuzuGamebookStore'
 import { usePlaybookKitStore } from '~/stores/playbookKitStore'
 import { ENDING_IDS, scene } from '~/utils/zuzuGamebook/adventure'
@@ -182,7 +210,15 @@ const emit = defineEmits<{
 
 const store = useZuzuGamebookStore()
 const kit = usePlaybookKitStore()
-const pane = ref<'home' | 'settings'>('home')
+const pane = ref<'home' | 'settings' | 'quests'>('home')
+const quests = useQuestStore()
+const user = useUserStore()
+onMounted(() => quests.snapshot('zuzu-gamebook'))
+watch(
+  () => user.authenticatedUserId,
+  () => quests.snapshot('zuzu-gamebook'),
+)
+const claimable = computed(() => quests.claimable('zuzu-gamebook'))
 const settingKeys = ['textSize', 'font', 'contrast', 'motion'] as const
 type ReadingSetting = (typeof settingKeys)[number]
 const endingCount = ENDING_IDS.length

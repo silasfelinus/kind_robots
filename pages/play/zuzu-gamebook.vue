@@ -1100,7 +1100,7 @@ import type { KrHandChoice } from '~/components/narrative/kr-choice-hand.vue'
 const store = useZuzuGamebookStore()
 const user = useUserStore()
 watch(
-  () => user.authenticatedUserId,
+  () => [user.authenticatedUserId, Boolean(user.token)],
   () => void store.syncAccount(),
 )
 const kit = usePlaybookKitStore()
@@ -1407,7 +1407,7 @@ function playChoice(card: KrHandChoice) {
 function eraseProgress() {
   if (
     !window.confirm(
-      'Erase every Zuzu journey, ending, discovery and scrapbook page? Your synced account save will be replaced if connected. Site-wide achievement badges remain. This cannot be undone.',
+      'Erase every Zuzu journey, ending, discovery and scrapbook page? Your synced account save will be replaced if connected. Quest stars and site-wide achievement badges remain. This cannot be undone.',
     )
   )
     return

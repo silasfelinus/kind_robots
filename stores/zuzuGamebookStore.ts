@@ -1,4 +1,9 @@
 import { usePlaybookRunReviewStore } from '~/stores/playbookRunReviewStore'
+import { useQuestStore } from '~/stores/questStore'
+import {
+  mergeZuzuQuestProgress,
+  zuzuQuestMetrics,
+} from '~/utils/zuzuGamebook/quests'
 import { useUserStore } from '~/stores/userStore'
 import {
   validZuzuAccountSave,
@@ -41,6 +46,7 @@ import {
 } from '~/utils/zuzuGamebook/cast'
 import { loadPlaybookLiveText } from './utils/playbookLiveText'
 
+const QUEST_GAME = 'zuzu-gamebook'
 const SAVE_KEY = 'kr-zuzu-gamebook-v1'
 const ENDINGS_KEY = 'kr-zuzu-gamebook-endings-v1'
 const RECOVERY_KEY = 'kr-zuzu-gamebook-recovery-v1'
@@ -67,9 +73,12 @@ export const useZuzuGamebookStore = defineStore('zuzuGamebook', () => {
   )
   let accountRevision: number | null = null
   let activeAccountId: number | null = null
+  let accountEpoch = 0
   let cloudWrites: Promise<void> = Promise.resolve()
 
-  function accountSnapshot(): ZuzuAccountSave {
+  const quests = useQuestStore()
+
+  function accountSnapshot(includeQuests = true): ZuzuAccountSave {
     return {
       version: 1,
       run: run.value,
@@ -78,16 +87,19 @@ export const useZuzuGamebookStore = defineStore('zuzuGamebook', () => {
       played: played.value,
       cast: discoveredCast.value,
       scrapbook: scrapbook.value,
+      ...(includeQuests ? { quests: quests.snapshot(QUEST_GAME) } : {}),
     }
   }
 
   function queueAccountSave() {
     const user = useUserStore()
     const userId = activeAccountId
+    const epoch = accountEpoch
     if (!userId || accountStatus.value !== 'synced') return
     cloudWrites = cloudWrites.then(async () => {
       if (
         accountStatus.value !== 'synced' ||
+        accountEpoch !== epoch ||
         activeAccountId !== userId ||
         user.authenticatedUserId !== userId ||
         !user.token
@@ -108,11 +120,22 @@ export const useZuzuGamebookStore = defineStore('zuzuGamebook', () => {
           body: { save: snapshot, expectedRevision: accountRevision },
         })
         if (!result.success || !result.data) throw new Error('Save failed')
-        if (activeAccountId === userId) accountRevision = result.data.revision
+        if (
+          accountEpoch === epoch &&
+          activeAccountId === userId &&
+          user.authenticatedUserId === userId
+        )
+          accountRevision = result.data.revision
       } catch (error) {
         // A stale revision is a real conflict, not a network outage. Fetch
         // the newer account copy so the reader can choose deliberately.
         const failure = error as { status?: number; statusCode?: number }
+        if (
+          accountEpoch !== epoch ||
+          activeAccountId !== userId ||
+          user.authenticatedUserId !== userId
+        )
+          return
         accountStatus.value = 'offline'
         if (failure?.status === 409 || failure?.statusCode === 409)
           void syncAccount()
@@ -125,6 +148,7 @@ export const useZuzuGamebookStore = defineStore('zuzuGamebook', () => {
     const user = useUserStore()
     const userId = user.authenticatedUserId
     if (!userId || !user.token) {
+      accountEpoch++
       activeAccountId = null
       accountRevision = null
       accountCopy.value = null
@@ -132,7 +156,9 @@ export const useZuzuGamebookStore = defineStore('zuzuGamebook', () => {
       return
     }
     if (activeAccountId === userId && accountStatus.value === 'synced') return
+    const epoch = ++accountEpoch
     activeAccountId = userId
+    accountCopy.value = null
     accountStatus.value = 'checking'
     try {
       const response = await $fetch<
@@ -144,13 +170,34 @@ export const useZuzuGamebookStore = defineStore('zuzuGamebook', () => {
       >('/api/zuzu-gamebook/save', {
         headers: { Authorization: `Bearer ${user.token}` },
       })
-      if (activeAccountId !== userId) return
+      if (
+        accountEpoch !== epoch ||
+        activeAccountId !== userId ||
+        user.authenticatedUserId !== userId
+      )
+        return
       if (!response.success) throw new Error('Account unavailable')
       const remote = response.data
       if (remote && !validZuzuAccountSave(remote.save))
         throw new Error('Invalid account backup')
       accountRevision = remote?.revision ?? null
       accountCopy.value = remote
+      let sameQuestCopy = true
+      let storyOnly: ZuzuAccountSave | undefined
+      if (remote) {
+        const { quests: cloudQuests, ...story } = remote.save
+        storyOnly = story
+        const now = new Date()
+        const merged = mergeZuzuQuestProgress(
+          quests.snapshot(QUEST_GAME),
+          cloudQuests,
+          now,
+        )
+        sameQuestCopy =
+          JSON.stringify(merged) ===
+          JSON.stringify(mergeZuzuQuestProgress(null, cloudQuests, now))
+        quests.restore(QUEST_GAME, merged)
+      }
       if (!remote) {
         accountStatus.value =
           run.value.visited.length > 1 ||
@@ -162,9 +209,10 @@ export const useZuzuGamebookStore = defineStore('zuzuGamebook', () => {
             : 'synced'
         if (accountStatus.value === 'synced') queueAccountSave()
       } else if (
-        JSON.stringify(accountSnapshot()) === JSON.stringify(remote.save)
+        JSON.stringify(accountSnapshot(false)) === JSON.stringify(storyOnly)
       ) {
         accountStatus.value = 'synced'
+        if (!sameQuestCopy) queueAccountSave()
       } else if (
         run.value.visited.length <= 1 &&
         !recoverable.value &&
@@ -177,13 +225,22 @@ export const useZuzuGamebookStore = defineStore('zuzuGamebook', () => {
         accountStatus.value = 'conflict'
       }
     } catch {
-      if (activeAccountId === userId) accountStatus.value = 'offline'
+      if (
+        accountEpoch === epoch &&
+        activeAccountId === userId &&
+        user.authenticatedUserId === userId
+      )
+        accountStatus.value = 'offline'
     }
   }
 
   /** First cloud save is opt-in when this browser already has a story. */
   function beginAccountSave() {
-    if (accountStatus.value !== 'offer-upload') return
+    if (
+      accountStatus.value !== 'offer-upload' ||
+      activeAccountId !== useUserStore().authenticatedUserId
+    )
+      return
     accountStatus.value = 'synced'
     queueAccountSave()
   }
@@ -191,7 +248,12 @@ export const useZuzuGamebookStore = defineStore('zuzuGamebook', () => {
   /** Explicit resolution: preserve this device's current journey in recovery. */
   function restoreAccountCopy() {
     const remote = accountCopy.value
-    if (!remote || !loaded.value) return
+    if (
+      !remote ||
+      !loaded.value ||
+      activeAccountId !== useUserStore().authenticatedUserId
+    )
+      return
     const previous = run.value
     run.value = {
       ...remote.save.run,
@@ -219,7 +281,11 @@ export const useZuzuGamebookStore = defineStore('zuzuGamebook', () => {
 
   /** Explicit resolution: replace the account copy with the saved local journey. */
   function keepDeviceCopy() {
-    if (!accountCopy.value) return
+    if (
+      !accountCopy.value ||
+      activeAccountId !== useUserStore().authenticatedUserId
+    )
+      return
     accountRevision = accountCopy.value.revision
     accountCopy.value = null
     accountStatus.value = 'synced'
@@ -367,6 +433,8 @@ export const useZuzuGamebookStore = defineStore('zuzuGamebook', () => {
     run.value = next
     rememberCast(before, next)
     awardDeeds(before, next)
+    for (const metric of zuzuQuestMetrics(before, next, 'choice'))
+      quests.record(QUEST_GAME, metric)
     if (next.lastRoll) rollSerial.value++
     rememberEnding()
     if (scene(next.sceneId).ending && next.sceneId !== before.sceneId)
@@ -382,6 +450,8 @@ export const useZuzuGamebookStore = defineStore('zuzuGamebook', () => {
     run.value = next
     rememberCast(before, next)
     awardDeeds(before, next)
+    for (const metric of zuzuQuestMetrics(before, next, 'battle'))
+      quests.record(QUEST_GAME, metric)
     rollSerial.value++
     rememberEnding()
     if (scene(next.sceneId).ending && next.sceneId !== before.sceneId)
@@ -474,6 +544,7 @@ export const useZuzuGamebookStore = defineStore('zuzuGamebook', () => {
     accountStatus,
     accountCopy,
     syncAccount,
+    saveQuestClaim: queueAccountSave,
     restoreAccountCopy,
     keepDeviceCopy,
     beginAccountSave,

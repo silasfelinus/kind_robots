@@ -23,7 +23,11 @@
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
 import { enqueueSealedTextJob, enqueueTextJob } from './textJobQueue'
-import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
+import {
+  parseTextJobEnqueue,
+  TEXT_JOB_INTERACTIVE_PRIORITY,
+  textJobDefaultsFromEnv,
+} from './textJobContract'
 import { listTextWorkers } from './textWorkerRegistry'
 import { userIsAdmin } from './authUser'
 import { openTextJobRequest, openTextJobResult } from './sealedJob'
@@ -50,6 +54,8 @@ import {
   FORUM_BOT_DAILY_POSTS,
   FORUM_IDEA_LIFE_MS,
   forumBotActions,
+  forumBotStreak,
+  forumReplyFits,
   forumRoomTakes,
   nextForumBotTurn,
   nextForumPoolPicture,
@@ -58,6 +64,11 @@ import {
   type ForumBotAction,
 } from '~/utils/forumBots'
 import { forumBotAim } from '~/utils/forumBotJobs'
+import {
+  forumBotLength,
+  nextForumBotMoment,
+  pickForumBotCallers,
+} from '~/utils/forumBotRhythm'
 import {
   forumBotAnswerTokens,
   forumBotFooter,
@@ -84,6 +95,12 @@ const DAY_MS = 86_400_000
 /** Turns waiting on the home model at once, over all bots. */
 const MAX_WRITING = 4
 const DRAFT_MINUTES = 90
+/** Bots write before waiting pictures: Silas, 2026-12-28, "Write first". The
+ * home computer writes for as long as such jobs wait, so only this many in a
+ * while go first and pictures are never held up for more than about five
+ * minutes. The others wait for a gap between the pictures, as before. */
+const WRITES_FIRST = 8
+const WRITES_FIRST_MS = 30 * 60_000
 const OPEN_IDEAS_SHOWN = 8
 const DONE = ['DRAWING', 'PUBLISHING', 'POSTED']
 
@@ -206,6 +223,139 @@ async function spentToday(
     : null
 }
 
+/** What this bot did in a forum, newest first. */
+function pastRuns(botId: number, room: string) {
+  return prisma.forumBotRun.findMany({
+    where: { botId, room },
+    orderBy: { id: 'desc' },
+    take: 40,
+    select: { outcome: true, title: true, body: true, parentId: true },
+  })
+}
+
+/** Posts it failed to answer twice. */
+function givenUp(
+  past: ReadonlyArray<{ outcome: string; parentId: number | null }>,
+): Set<number> {
+  const failed = past.flatMap((run) =>
+    run.parentId && ['REJECTED', 'FAILED'].includes(run.outcome)
+      ? [run.parentId]
+      : [],
+  )
+  return new Set(failed.filter((id, index) => failed.indexOf(id) !== index))
+}
+
+/** Whether a bot can still answer in the thread that called it in. */
+async function canStillAnswer(
+  bot: BotRow,
+  room: ForumRoomInfo,
+  schedule: ScheduleRow,
+  now: Date,
+): Promise<boolean> {
+  const turn = pickForumBotTurn({
+    now,
+    botId: bot.id,
+    isPrivate: room.isPrivate,
+    posts: await roomPosts(room, now),
+    aim: forumBotAim(schedule.brief),
+    given: givenUp(await pastRuns(bot.id, room.slug)),
+    calledTo: schedule.calledTo,
+  })
+  return turn.kind === 'REPLY'
+}
+
+/** A new post was made. A lively thread calls other writers in before their
+ * own turn, which this one uses up. Never throws: the post stands anyway. */
+export async function callForumBotsIn(
+  slug: string,
+  postId: number,
+  now: Date = new Date(),
+): Promise<number> {
+  try {
+    if (await forumBotsPaused()) return 0
+    const schedules = await prisma.forumBotSchedule.findMany({
+      where: {
+        room: slug,
+        action: 'POST',
+        calledTo: null,
+        nextRunAt: { gt: now },
+      },
+      take: 200,
+    })
+    const room = schedules.length ? await findForumRoom(slug) : null
+    if (!room) return 0
+    const posts = await roomPosts(room, now)
+    const post = posts.find((entry) => entry.id === postId)
+    if (!post) return 0
+    const byPerson = post.botId === null && !post.byAgent
+    const bots = await prisma.forumBot.findMany({
+      where: {
+        id: { in: schedules.map((schedule) => schedule.botId) },
+        isActive: true,
+        enabled: true,
+        approvedAt: { not: null },
+      },
+    })
+    const last = await prisma.forumBotRun.groupBy({
+      by: ['scheduleId'],
+      where: { scheduleId: { in: schedules.map((schedule) => schedule.id) } },
+      _max: { createdAt: true },
+    })
+    const lastAt = new Map(
+      last.map((row) => [row.scheduleId, row._max.createdAt]),
+    )
+    const callers = schedules.flatMap((schedule) => {
+      const bot = bots.find((entry) => entry.id === schedule.botId)
+      const turn =
+        bot && bot.id !== post.botId
+          ? pickForumBotTurn({
+              now,
+              botId: bot.id,
+              isPrivate: room.isPrivate,
+              posts,
+              aim: forumBotAim(schedule.brief),
+              given: new Set(),
+              calledTo: post.threadId,
+            })
+          : null
+      // A person's own post already called in whoever may answer them.
+      return turn?.kind === 'REPLY' &&
+        turn.threadId === post.threadId &&
+        turn.toPerson === byPerson
+        ? [
+            {
+              scheduleId: schedule.id,
+              botId: schedule.botId,
+              everyMinutes: schedule.everyMinutes,
+              nextRunAt: schedule.nextRunAt!,
+              lastAt: lastAt.get(schedule.id) ?? null,
+            },
+          ]
+        : []
+    })
+    const called = pickForumBotCallers({
+      postId,
+      byPerson,
+      chat: byPerson ? 0 : forumBotStreak(posts, post.threadId),
+      answeredBotId:
+        posts.find((entry) => entry.id === post.parentId)?.botId ?? null,
+      callers,
+      now,
+    })
+    for (const { scheduleId, nextRunAt, at } of called) {
+      await prisma.forumBotSchedule.updateMany({
+        where: { id: scheduleId, nextRunAt, calledTo: null },
+        data: { nextRunAt: at, beatAt: nextRunAt, calledTo: post.threadId },
+      })
+    }
+    return called.length
+  } catch {
+    // No detail: the forum may be a private one.
+    console.warn('[forum-bots] could not call writers in')
+    return 0
+  }
+}
+
 type Turn = {
   form: BotDraftForm
   user: string
@@ -220,22 +370,13 @@ async function planTurn(input: {
   bot: BotRow
   room: ForumRoomInfo
   schedule: Pick<ScheduleRow, 'action' | 'count' | 'brief'>
+  calledTo?: number | null
   now: Date
 }): Promise<Turn & { system: string }> {
   const { bot, room, schedule, now } = input
   const action = schedule.action as ForumBotAction
   const posts = await roomPosts(room, now)
-  const past = await prisma.forumBotRun.findMany({
-    where: { botId: bot.id, room: room.slug },
-    orderBy: { id: 'desc' },
-    take: 40,
-    select: { outcome: true, title: true, body: true, parentId: true },
-  })
-  const failed = past.flatMap((run) =>
-    run.parentId && ['REJECTED', 'FAILED'].includes(run.outcome)
-      ? [run.parentId]
-      : [],
-  )
+  const past = await pastRuns(bot.id, room.slug)
   const turn =
     action === 'POST'
       ? pickForumBotTurn({
@@ -244,9 +385,8 @@ async function planTurn(input: {
           isPrivate: room.isPrivate,
           posts,
           aim: forumBotAim(schedule.brief),
-          given: new Set(
-            failed.filter((id, index) => failed.indexOf(id) !== index),
-          ),
+          given: givenUp(past),
+          calledTo: input.calledTo,
         })
       : null
   const form: BotDraftForm =
@@ -257,7 +397,30 @@ async function planTurn(input: {
       : action === 'IDEAS'
         ? 'IDEAS'
         : 'PICTURE'
+  const answered =
+    turn?.kind === 'REPLY'
+      ? posts.find((post) => post.id === turn.parentId)
+      : undefined
+  // A pitch has a shape of its own.
+  const length =
+    action === 'POST' && !(room.isFilms && !answered)
+      ? forumBotLength({
+          botId: bot.id,
+          seed: now.getTime(),
+          form,
+          ...(answered && turn?.kind === 'REPLY'
+            ? {
+                answers: {
+                  length: answered.content.length,
+                  toPerson: turn.toPerson,
+                  chat: forumBotStreak(posts, answered.threadId),
+                },
+              }
+            : {}),
+        })
+      : undefined
   const system = forumBotSystemPrompt({
+    length,
     voice: bot,
     room,
     brief: schedule.brief,
@@ -268,7 +431,8 @@ async function planTurn(input: {
     count: schedule.count,
   })
   if (turn?.kind === 'REPLY') {
-    const empty = forumBotUserPrompt({ form, reading: '', ...turn })
+    const ask = { form, length, ...turn }
+    const empty = forumBotUserPrompt({ ...ask, reading: '' })
     const conversation = packRoomConversation({
       posts,
       threadId: turn.threadId,
@@ -280,7 +444,7 @@ async function planTurn(input: {
     return {
       form,
       system,
-      user: forumBotUserPrompt({ form, reading: conversation, ...turn }),
+      user: forumBotUserPrompt({ ...ask, reading: conversation }),
       sources: [],
       ideas: [],
       threadId: turn.threadId,
@@ -391,6 +555,22 @@ async function startFilmTurn(input: {
   }
 }
 
+/** How soon the home computer writes this turn. Chat stays ahead of it. */
+async function writingPriority(
+  trigger: 'SLOT' | 'NOW',
+  now: Date,
+): Promise<number> {
+  const lately = await prisma.textJob.count({
+    where: {
+      idempotencyKey: { startsWith: 'forumbot:' },
+      priority: { gte: TEXT_JOB_INTERACTIVE_PRIORITY },
+      createdAt: { gte: new Date(now.getTime() - WRITES_FIRST_MS) },
+    },
+  })
+  if (lately < WRITES_FIRST) return TEXT_JOB_INTERACTIVE_PRIORITY
+  return trigger === 'NOW' ? -5 : -10
+}
+
 /** Ask the home model for one turn. */
 async function startTurn(input: {
   bot: BotRow
@@ -402,7 +582,8 @@ async function startTurn(input: {
   now: Date
 }): Promise<RunRow> {
   const { bot, room, schedule, now } = input
-  const turn = await planTurn({ bot, room, schedule, now })
+  const calledTo = input.trigger === 'SLOT' ? schedule.calledTo : null
+  const turn = await planTurn({ bot, room, schedule, calledTo, now })
   const run = await prisma.forumBotRun.create({
     data: {
       botId: bot.id,
@@ -436,7 +617,7 @@ async function startTurn(input: {
         format: 'json',
         maxTokens: forumBotAnswerTokens(turn.form, schedule.count),
         temperature: 0.9,
-        priority: input.trigger === 'NOW' ? -5 : -10,
+        priority: await writingPriority(input.trigger, now),
         maxAttempts: 2,
         deadlineAt: new Date(
           now.getTime() + DRAFT_MINUTES * 60_000,
@@ -508,10 +689,36 @@ async function startTurns(now: Date): Promise<number> {
       schedule.action === 'FILM' ? await filmOffer(bot, room, now) : null
     if (offer && 'reason' in offer) continue
     const slotAt = schedule.nextRunAt!
+    // The thread that called it in went quiet or filled up: back to its own turn.
+    if (
+      schedule.calledTo &&
+      !(await canStillAnswer(bot, room, schedule, now))
+    ) {
+      await prisma.forumBotSchedule.updateMany({
+        where: { id: schedule.id, nextRunAt: slotAt },
+        data: {
+          nextRunAt: schedule.beatAt ?? now,
+          beatAt: null,
+          calledTo: null,
+        },
+      })
+      continue
+    }
+    const { botId, everyMinutes } = schedule
+    const own = ['POST', 'IDEAS'].includes(schedule.action)
     const won = await prisma.forumBotSchedule.updateMany({
       where: { id: schedule.id, nextRunAt: slotAt },
       data: {
-        nextRunAt: nextForumBotTurn(slotAt, schedule.everyMinutes, now),
+        nextRunAt: own
+          ? nextForumBotMoment({
+              botId,
+              everyMinutes,
+              dueAt: schedule.beatAt ?? slotAt,
+              now,
+            })
+          : nextForumBotTurn(slotAt, everyMinutes, now),
+        beatAt: null,
+        calledTo: null,
       },
     })
     if (won.count !== 1) continue // another poll took this turn
@@ -798,6 +1005,22 @@ async function takeAnswer(run: RunRow, raw: string, userPrompt: string) {
     return void (await reject('Too close to something it wrote before.'))
   }
   if (!(await settle(run, { outcome: 'PUBLISHING', title, body }))) return
+  const now = new Date()
+  if (
+    reply &&
+    !forumReplyFits({
+      posts: await roomPosts(room, now),
+      isPrivate: room.isPrivate,
+      threadId: run.threadId!,
+      parentId: run.parentId!,
+    })
+  ) {
+    await settle(
+      { id: run.id, outcome: 'PUBLISHING' },
+      { outcome: 'SKIPPED', detail: 'Others answered it first.' },
+    )
+    return
+  }
   const target = reply ? await answerable(run, room) : null
   if (reply && !target) {
     await settle(
@@ -819,6 +1042,7 @@ async function takeAnswer(run: RunRow, raw: string, userPrompt: string) {
     { id: run.id, outcome: 'PUBLISHING' },
     { outcome: 'POSTED', postId, threadId: target?.threadId ?? postId },
   )
+  await callForumBotsIn(room.slug, postId)
 }
 
 /** Queue every picture of one turn: the first on the turn's own run, the
@@ -1249,6 +1473,7 @@ async function finishPicture(run: RunRow, drawn: boolean): Promise<boolean> {
       { outcome: 'POSTED', postId, threadId: postId },
     )
     await idea('MADE')
+    await callForumBotsIn(room.slug, postId)
     return true
   } catch (error) {
     await settle(

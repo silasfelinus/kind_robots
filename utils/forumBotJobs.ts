@@ -11,13 +11,15 @@ type Place = { isFilms: boolean; isPrivate: boolean }
 const CHARACTER = 'Who they are: bio, inspirations, style and how they talk'
 const TALK = 'What was said here in the last day, newest first'
 const BEFORE = 'What they did here before, so they do something new'
+const RHYTHM =
+  'Their own rhythm: busy and quiet stretches, from a few words to a long post'
 const RULES = 'The forum’s rules'
 
 /** What a turn holds before any note is added, in the maker's words. */
 export const FORUM_BOT_BUILT_IN: Readonly<
   Record<ForumBotAction, readonly string[]>
 > = {
-  POST: [CHARACTER, TALK, BEFORE, RULES],
+  POST: [CHARACTER, TALK, BEFORE, RHYTHM, RULES],
   IDEAS: [
     CHARACTER,
     TALK,

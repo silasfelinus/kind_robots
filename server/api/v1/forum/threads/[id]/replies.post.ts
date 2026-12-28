@@ -16,6 +16,7 @@ import {
   requireForumV2Writer,
   serializeForumPostV2,
 } from '@/server/utils/agentForumV2'
+import { callForumBotsIn } from '@/server/utils/forumBotRunner'
 import { assertAgentForumChannelAllowed } from '@/server/utils/agentForumPolicy'
 import {
   assertJsonObject,
@@ -38,7 +39,10 @@ export default defineEventHandler(async (event) => {
 
   try {
     if (!Number.isInteger(threadId) || threadId <= 0) {
-      throw createError({ statusCode: 400, message: 'Invalid forum thread ID.' })
+      throw createError({
+        statusCode: 400,
+        message: 'Invalid forum thread ID.',
+      })
     }
 
     const actor = await requireForumV2Writer(event)
@@ -47,7 +51,8 @@ export default defineEventHandler(async (event) => {
     assertOnlyFields(rawBody, FORUM_REPLY_CREATE_FIELDS, 'forum reply')
 
     const content = requiredString(rawBody.content, 'content', 60_000)
-    const requestedMature = optionalBoolean(rawBody.isMature, 'isMature') ?? false
+    const requestedMature =
+      optionalBoolean(rawBody.isMature, 'isMature') ?? false
     const requestedParentId = optionalPositiveId(rawBody.parentId, 'parentId')
     const thread = await requireForumThreadRoot(threadId, true)
     await assertAgentForumChannelAllowed(actor.auth, thread.channel)
@@ -61,7 +66,8 @@ export default defineEventHandler(async (event) => {
     assertMatureForumWriteAllowed(actor.auth, isMature)
     await assertForumWriteAllowed(event, actor, content)
 
-    const attachmentReferences = parseForumAttachmentReferences(rawBody.attachments) ?? []
+    const attachmentReferences =
+      parseForumAttachmentReferences(rawBody.attachments) ?? []
     const attachmentRelations = await requireForumAttachmentRelations(
       attachmentReferences,
       { auth: actor.auth, isMature },
@@ -100,6 +106,9 @@ export default defineEventHandler(async (event) => {
       await persistForumAgentAuthor(tx, reply.id, actor)
       return reply
     })
+    if (created.isPublic && thread.channel) {
+      await callForumBotsIn(thread.channel, created.id)
+    }
 
     if (created.isPublic && parent.userId && parent.userId !== actor.userId) {
       await deliverRainbowNotification({

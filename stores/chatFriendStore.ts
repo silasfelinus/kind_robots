@@ -171,6 +171,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
   const notice = ref('')
   let pollTimer: ReturnType<typeof setTimeout> | null = null
   let openGeneration = 0
+  let threadLoadGeneration = 0
   let threadListGeneration = 0
   let threadSessionGeneration = 0
   const threadListLoading = ref(false)
@@ -542,14 +543,17 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     else if (!detail.thread.passed) threads.value.unshift(summary)
   }
 
-  async function loadThread(id: number, generation: number) {
+  async function loadThread(id: number, generation: number, polling = false) {
+    const load = ++threadLoadGeneration
     const response = await performFetch<ThreadDetail>(
       '/api/chat-threads/' + id,
       { cache: 'no-store' },
     )
-    if (generation !== openGeneration) return false
+    if (generation !== openGeneration || load !== threadLoadGeneration)
+      return false
     if (!response.success || !response.data) {
       error.value = response.message || 'Could not load the chat.'
+      if (polling) schedulePoll()
       return false
     }
     active.value = response.data
@@ -563,25 +567,20 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
       })
       return false
     }
+    schedulePoll()
     return true
   }
 
   async function openThread(id: number) {
-    partnerOpenGeneration++
-    const generation = ++openGeneration
-    stopPolling()
-    pendingTexts.value = []
-    error.value = ''
-    notice.value = ''
-    const ok = await loadThread(id, generation)
-    if (ok) schedulePoll()
+    closeThread()
+    if (!allowed.value) return
+    await loadThread(id, openGeneration)
   }
 
   async function refreshActive() {
     if (!active.value) return
-    const generation = openGeneration
-    await loadThread(active.value.thread.id, generation)
-    if (generation === openGeneration) schedulePoll()
+    stopPolling()
+    await loadThread(active.value.thread.id, openGeneration, true)
   }
 
   async function createNamedThread(
@@ -769,11 +768,15 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     stopPolling()
     active.value = null
     pendingTexts.value = []
+    sending.value = false
+    error.value = ''
+    notice.value = ''
     avatarNotice.value = ''
   }
 
   async function send(text: string) {
     const thread = active.value
+    const generation = openGeneration
     const content = text.trim()
     if (!thread || !content || sending.value) return false
     if (!enabled.value) {
@@ -811,6 +814,8 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
         { method: 'POST', body },
         2,
       )
+      if (generation !== openGeneration)
+        return Boolean(response.success && response.data)
       if (!response.success || !response.data) {
         error.value = response.message || 'The text did not send.'
         return false
@@ -826,20 +831,24 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
       await refreshActive()
       return true
     } finally {
-      pendingTexts.value = pendingTexts.value.filter(
-        (row) => row.sendReceipt !== requestId,
-      )
-      sending.value = false
+      if (generation === openGeneration) {
+        pendingTexts.value = pendingTexts.value.filter(
+          (row) => row.sendReceipt !== requestId,
+        )
+        sending.value = false
+      }
     }
   }
 
   async function retry() {
     const thread = active.value
+    const generation = openGeneration
     if (!thread || !canRetry.value) return
     const response = await performFetch<{ queued: boolean; issue: string }>(
       `/api/chat-threads/${thread.thread.id}/retry`,
       { method: 'POST' },
     )
+    if (generation !== openGeneration) return
     if (!response.success) {
       error.value = response.message || 'Could not retry.'
       return

@@ -16,6 +16,7 @@ import {
   requireForumV2Writer,
   serializeForumPostV2,
 } from '@/server/utils/agentForumV2'
+import { callForumBotsIn } from '@/server/utils/forumBotRunner'
 import { assertAgentForumChannelAllowed } from '@/server/utils/agentForumPolicy'
 import {
   assertJsonObject,
@@ -62,7 +63,8 @@ export default defineEventHandler(async (event) => {
     assertMatureForumWriteAllowed(actor.auth, isMature)
     await assertForumWriteAllowed(event, actor, content)
 
-    const attachmentReferences = parseForumAttachmentReferences(rawBody.attachments) ?? []
+    const attachmentReferences =
+      parseForumAttachmentReferences(rawBody.attachments) ?? []
     const attachmentRelations = await requireForumAttachmentRelations(
       attachmentReferences,
       { auth: actor.auth, isMature },
@@ -107,6 +109,9 @@ export default defineEventHandler(async (event) => {
       await persistForumAgentAuthor(tx, completed.id, actor)
       return completed
     })
+    if (created.isPublic && created.channel) {
+      await callForumBotsIn(created.channel, created.id)
+    }
 
     event.node.res.statusCode = 201
     return {

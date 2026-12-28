@@ -686,6 +686,16 @@ const responderTarget = computed(() =>
   props.portalLayout ? responderDock.value : responderRow.value,
 )
 const detail = computed(() => chat.active)
+let draftVisit = 0
+watch(
+  [() => user.user?.id, () => detail.value?.thread.id],
+  ([account], [previousAccount, previousThread]) => {
+    draftVisit++
+    if (account !== previousAccount || previousThread !== undefined)
+      draft.value = ''
+  },
+  { flush: 'sync' },
+)
 const workScope = computed(() => {
   const active = detail.value
   const userId = user.user?.id
@@ -708,10 +718,12 @@ const {
 } = useCompanionWorkSteps(() => workScope.value)
 async function submitWork() {
   const scope = workScope.value
+  const visit = draftVisit
   const text = draft.value
   if (!scope || !text.trim()) return
   if (
     (await startWork(text)) &&
+    visit === draftVisit &&
     workScope.value?.threadId === scope.threadId &&
     workScope.value?.userId === scope.userId &&
     text === draft.value
@@ -964,9 +976,10 @@ const activityLine = computed(() => {
 async function submit() {
   const text = draft.value
   if (!text.trim()) return
+  const visit = draftVisit
   draft.value = ''
   const ok = await chat.send(text)
-  if (!ok && !draft.value) draft.value = text
+  if (!ok && visit === draftVisit && !draft.value) draft.value = text
 }
 
 watch(

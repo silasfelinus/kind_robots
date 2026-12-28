@@ -45,7 +45,11 @@
       </div>
       <p class="mt-1 text-xs">{{ tool.use }}</p>
       <p class="text-xs text-base-content/70">
-        {{ tool.requiredRole === 'ADMIN' ? 'Administrator' : 'Family or administrator' }}
+        {{
+          tool.requiredRole === 'ADMIN'
+            ? 'Administrator'
+            : 'Family or administrator'
+        }}
         · Read only
       </p>
       <p v-if="tool.input" class="text-xs">Input: {{ tool.input }}</p>
@@ -61,9 +65,7 @@
       <p v-else class="text-xs text-base-content/60">
         No separate configuration inventory provided.
       </p>
-      <p class="mt-1 text-xs">
-        Last check: {{ timeLabel(tool.checkedAt) }}
-      </p>
+      <p class="mt-1 text-xs">Last check: {{ timeLabel(tool.checkedAt) }}</p>
       <p class="text-xs">
         Last successful read: {{ timeLabel(tool.lastSuccessfulAt) }}
       </p>
@@ -84,7 +86,10 @@
         >
           {{ checks.includes(tool.name) ? 'Checking…' : 'Check' }}
         </button>
-        <span v-if="tool.checking && !checks.includes(tool.name)" class="text-xs">
+        <span
+          v-if="tool.checking && !checks.includes(tool.name)"
+          class="text-xs"
+        >
           Check running on server
         </span>
         <p v-if="failures[tool.name]" role="alert" class="text-xs text-error">
@@ -147,11 +152,10 @@ async function load() {
   loading.value = true
   error.value = ''
   try {
-    const response = await performFetch<{ userId: number; tools: ToolConnection[] }>(
-      '/api/serendipity/tools',
-      { cache: 'no-store', redirect: 'error' },
-      1,
-    )
+    const response = await performFetch<{
+      userId: number
+      tools: ToolConnection[]
+    }>('/api/serendipity/tools', { cache: 'no-store', redirect: 'error' }, 1)
     if (!current()) return
     const data = response.data
     if (!response.success || !data || data.userId !== account) {
@@ -185,7 +189,10 @@ async function check(name: string) {
   checks.value = [...checks.value, name]
   delete failures.value[name]
   try {
-    const response = await performFetch<{ userId: number; tool: ToolConnection }>(
+    const response = await performFetch<{
+      userId: number
+      tool: ToolConnection
+    }>(
       '/api/serendipity/tools/' + encodeURIComponent(name) + '/check',
       { method: 'POST', cache: 'no-store', redirect: 'error' },
       1,
@@ -197,12 +204,19 @@ async function check(name: string) {
       return
     }
     const data = response.data
-    if (!response.success || !data || data.userId !== account || data.tool.name !== name) {
+    if (
+      !response.success ||
+      !data ||
+      data.userId !== account ||
+      data.tool.name !== name
+    ) {
       failures.value[name] = 'Check failed. Try again.'
       return
     }
     const result = data.tool
-    tools.value = tools.value.map((tool) => (tool.name === name ? result : tool))
+    tools.value = tools.value.map((tool) =>
+      tool.name === name ? result : tool,
+    )
     now.value = Date.now()
   } catch {
     if (current()) failures.value[name] = 'Check failed. Try again.'

@@ -57,8 +57,14 @@ test('observations are bounded and scoped by account and role', () => {
 
 test('connection labels distinguish stale, missing, failed and unchecked', () => {
   const tracker = createToolHealthTracker()
-  assert.equal(toolConnectionLabel(tracker.read('a', 0, true), 0), 'Never checked')
-  assert.equal(toolConnectionLabel(tracker.read('a', 0, false), 0), 'Not configured')
+  assert.equal(
+    toolConnectionLabel(tracker.read('a', 0, true), 0),
+    'Never checked',
+  )
+  assert.equal(
+    toolConnectionLabel(tracker.read('a', 0, false), 0),
+    'Not configured',
+  )
   tracker.finish(tracker.begin('a'), 'ok', 1000)
   const working = tracker.read('a', 1000, true)
   assert.equal(toolConnectionLabel(working, 1000), 'Last read succeeded')

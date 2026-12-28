@@ -53,8 +53,8 @@ import {
 import {
   FORUM_BOT_DAILY_POSTS,
   FORUM_IDEA_LIFE_MS,
-  botChat,
   forumBotActions,
+  forumBotStreak,
   forumReplyFits,
   forumRoomTakes,
   nextForumBotTurn,
@@ -336,7 +336,7 @@ export async function callForumBotsIn(
     const called = pickForumBotCallers({
       postId,
       byPerson,
-      chat: byPerson ? 0 : botChat(posts, post.threadId),
+      chat: byPerson ? 0 : forumBotStreak(posts, post.threadId),
       answeredBotId:
         posts.find((entry) => entry.id === post.parentId)?.botId ?? null,
       callers,
@@ -413,7 +413,7 @@ async function planTurn(input: {
                 answers: {
                   length: answered.content.length,
                   toPerson: turn.toPerson,
-                  chat: botChat(posts, answered.threadId),
+                  chat: forumBotStreak(posts, answered.threadId),
                 },
               }
             : {}),

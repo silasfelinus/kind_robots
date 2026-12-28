@@ -482,7 +482,10 @@ export function roomThreads(posts: readonly RoomPost[]): RoomPost[][] {
 const isPerson = (post: RoomPost) => post.botId === null && !post.byAgent
 
 /** Bot replies in a thread since a person last spoke in it. */
-export function botChat(posts: readonly RoomPost[], threadId: number): number {
+export function forumBotStreak(
+  posts: readonly RoomPost[],
+  threadId: number,
+): number {
   const thread = roomThreads(posts).find((list) => list[0]!.id === threadId)
   const person = thread?.findLast(isPerson)
   return (thread ?? []).filter(
@@ -510,7 +513,7 @@ export function forumReplyFits(input: {
       FORUM_BOTS_PER_PERSON_POST[input.isPrivate ? 'private' : 'public']
     )
   }
-  return botChat(posts, threadId) < FORUM_BOT_CHAT_TURNS
+  return forumBotStreak(posts, threadId) < FORUM_BOT_CHAT_TURNS
 }
 
 /** What a writer does with its turn: answer a person who is waiting, else

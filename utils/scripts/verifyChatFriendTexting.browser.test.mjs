@@ -1,0 +1,393 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { existsSync, readFileSync } from 'node:fs'
+import path from 'node:path'
+import { build } from 'esbuild'
+import { parse, compileScript } from '@vue/compiler-sfc'
+import { chromium } from 'playwright'
+
+const fixtures = {
+  '@/stores/userStore':
+    "import { reactive } from 'vue'; const user = reactive({ user: { id: 7 }, isLoggedIn: true, isAdmin: false, isFamily: true }); export const useUserStore = () => user",
+  '@/stores/utils':
+    "export const performFetch = async (url, options) => (await fetch(url, { ...options, headers: { 'content-type': 'application/json' } })).json()",
+  '@/stores/chatFriendCallStore':
+    "export const useChatFriendCallStore = () => ({ live: false, phase: 'idle', dismiss() {} })",
+  '@/stores/chatFriendMemoryStore':
+    'export const useChatFriendMemoryStore = () => ({ open: false, forThread() {} })',
+  '@/stores/creativeProfileStore':
+    "import { reactive } from 'vue'; const state = reactive({ threadId: null }); export const useCreativeProfileStore = () => state",
+  '@/stores/serendipityNotebookStore':
+    'export const useSerendipityNotebookStore = () => ({})',
+  entry: [
+    "import { createApp, h } from 'vue'",
+    "import { createPinia } from 'pinia'",
+    "import Conversation from '/components/chat-friend/chat-friend-conversation.vue'",
+    "import Message from '/components/chat-friend/chat-friend-message.vue'",
+    "import { useChatFriendStore } from '@/stores/chatFriendStore'",
+    "import { useUserStore } from '@/stores/userStore'",
+    'const app = createApp({ setup() {',
+    '  const chat = window.chat = useChatFriendStore()',
+    '  const user = useUserStore()',
+    '  void chat.openThread(1)',
+    '  return () => h("main", [h("button", { onClick() { user.user = { id: 8 }; void chat.openThread(2) } }, "Switch test account and partner"), h(Conversation, { portalLayout: true })])',
+    '} })',
+    'app.use(createPinia())',
+    'app.component("chat-friend-message", Message)',
+    'app.component("icon", { render: () => h("i") })',
+    'app.mount("#app")',
+  ].join('\n'),
+}
+const root = process.cwd()
+const [script] = (
+  await build({
+    stdin: {
+      contents: fixtures.entry,
+      resolveDir: root,
+      sourcefile: 'texting-fixture.js',
+    },
+    write: false,
+    bundle: true,
+    format: 'esm',
+    platform: 'browser',
+    tsconfigRaw: '{}',
+    define: { 'import.meta.client': 'true', 'process.env.NODE_ENV': '"test"' },
+    plugins: [
+      {
+        name: 'companion-texting-test-fixtures',
+        setup(builder) {
+          builder.onResolve({ filter: /^@\// }, (args) =>
+            fixtures[args.path]
+              ? { path: args.path, namespace: 'test-fixture' }
+              : builder.resolve('./' + args.path.slice(2), {
+                  resolveDir: root,
+                  kind: args.kind,
+                }),
+          )
+          builder.onResolve({ filter: /^\/components\// }, (args) => ({
+            path: path.join(root, args.path.slice(1)),
+          }))
+          builder.onLoad(
+            { filter: /.*/, namespace: 'test-fixture' },
+            (args) => ({
+              contents: fixtures[args.path],
+              resolveDir: root,
+            }),
+          )
+          builder.onLoad({ filter: /\.vue$/ }, async (args) => {
+            const { descriptor, errors } = parse(
+              await readFile(args.path, 'utf8'),
+              { filename: args.path },
+            )
+            if (errors.length) throw new Error(String(errors[0]))
+            return {
+              contents: compileScript(descriptor, {
+                id: path.basename(args.path),
+                inlineTemplate: true,
+                fs: {
+                  fileExists: existsSync,
+                  readFile: (name) => readFileSync(name, 'utf8'),
+                },
+              }).content,
+              loader: 'ts',
+              resolveDir: path.dirname(args.path),
+            }
+          })
+        },
+      },
+    ],
+  })
+).outputFiles
+const base = 'http://localhost:41271'
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH || undefined,
+  args: ['--no-sandbox'],
+})
+
+function deferred() {
+  let resolve
+  const promise = new Promise((finish) => (resolve = finish))
+  return { promise, resolve }
+}
+async function reached(signal, label) {
+  let timer
+  try {
+    return await Promise.race([
+      signal.promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error('Timed out: ' + label)),
+          12000,
+        )
+      }),
+    ])
+  } finally {
+    clearTimeout(timer)
+  }
+}
+function gate() {
+  return { entered: deferred(), release: deferred(), done: deferred() }
+}
+function row(id, sender, status, content, sendReceipt) {
+  return {
+    id,
+    sender,
+    status,
+    content,
+    sendReceipt,
+    kind: 'TEXT',
+    createdAt: '2026-12-28T00:00:00.000Z',
+    error: null,
+    expression: null,
+  }
+}
+function snapshot(id, activity, messages, previewText) {
+  const name = id === 1 ? 'Serendipity' : 'Sabrina'
+  return {
+    enabled: true,
+    thread: {
+      id,
+      title: name,
+      isFavorite: false,
+      favoriteOrder: null,
+      origin: 'DIRECT',
+    },
+    partner: { id, kind: 'BOT', key: 'bot:' + id, name, isMature: false },
+    messages,
+    activity,
+    previewText,
+    expressionArt: {},
+    awayLine: null,
+    canEditAwayLines: false,
+    awayLines: [],
+    calls: { available: false },
+  }
+}
+
+async function exercise(viewport) {
+  const context = await browser.newContext({ viewport })
+  await context.route('**/*', (route) => route.abort())
+  const page = await context.newPage()
+  page.setDefaultTimeout(12000)
+  const pageErrors = []
+  page.on('pageerror', (err) => {
+    pageErrors.push(err.message)
+    console.error(err.message)
+  })
+  const states = new Map([
+    [1, snapshot(1, 'idle', [])],
+    [2, snapshot(2, 'idle', [])],
+  ])
+  const requests = { get: null, post: null }
+  const sends = []
+  const retries = []
+  const holds = []
+  function hold(method) {
+    const wait = gate()
+    holds.push(wait)
+    requests[method] = wait
+    return wait
+  }
+  await page.route(base + '/test-chat', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: '<!doctype html><meta name="viewport" content="width=device-width"><div id="app"></div><script type="module" src="/fixture.js"></script>',
+    }),
+  )
+  await page.route(base + '/fixture.js', (route) =>
+    route.fulfill({ contentType: 'text/javascript', body: script.text }),
+  )
+  await page.route(base + '/api/chat-threads/**', async (route) => {
+    const [, , , thread, operation] = new URL(
+      route.request().url(),
+    ).pathname.split('/')
+    const id = Number(thread)
+    if (route.request().method() === 'POST' && operation === 'messages') {
+      const sent = route.request().postDataJSON()
+      sends.push({ id, sent })
+      const held = requests.post
+      requests.post = null
+      held?.entered.resolve(sent)
+      if (held && !(await held.release.promise)) {
+        await route.fulfill({
+          json: { success: false, message: 'Old visit send rejected' },
+        })
+        held.done.resolve()
+        return
+      }
+      const message = row(
+        id * 10 + sends.length,
+        'USER',
+        'DELIVERED',
+        sent.content,
+        sent.requestId,
+      )
+      states.set(
+        id,
+        snapshot(id, 'delivered', [...states.get(id).messages, message]),
+      )
+      await route.fulfill({
+        json: { success: true, data: { message, issue: null } },
+      })
+      held?.done.resolve()
+      return
+    }
+    if (route.request().method() === 'POST' && operation === 'retry') {
+      retries.push(id)
+      const messages = states
+        .get(id)
+        .messages.map((message) =>
+          message.status === 'FAILED'
+            ? { ...message, status: 'DELIVERED' }
+            : message,
+        )
+      states.set(id, snapshot(id, 'delivered', messages))
+      await route.fulfill({
+        json: { success: true, data: { queued: true, issue: null } },
+      })
+      return
+    }
+    if (route.request().method() === 'GET' && states.has(id) && !operation) {
+      const data = structuredClone(states.get(id))
+      const held = requests.get
+      requests.get = null
+      if (held) {
+        held.entered.resolve(id)
+        await held.release.promise
+      }
+      await route.fulfill({ json: { success: true, data } })
+      held?.done.resolve()
+      return
+    }
+    await route.fulfill({ status: 404, json: { success: false } })
+  })
+  const sending = () => page.evaluate(() => window.chat.sending)
+  const refresh = () =>
+    page.evaluate(async () => {
+      await window.chat.refreshActive()
+      window.chat.stopPolling()
+    })
+  const compose = page.getByRole('textbox', { name: 'Message' })
+  const preview = page.getByTestId('chat-friend-streaming-reply')
+  const typing = page.getByTestId('chat-friend-typing')
+  const texts = page.getByTestId('chat-friend-text')
+  const seen = page.getByTestId('chat-friend-reaction')
+  try {
+    await page.goto(base + '/test-chat', {
+      waitUntil: 'domcontentloaded',
+      timeout: 15000,
+    })
+    await compose.waitFor()
+    await page.evaluate(() => window.chat.stopPolling())
+    const first = hold('post')
+    await compose.fill('Hello from the first visit')
+    await compose.press('Enter')
+    const posted = await reached(first.entered, 'first entered')
+    await page.getByText(/^Sending/).waitFor()
+    assert.equal(await texts.count(), 1)
+    assert.equal(await seen.count(), 0)
+    first.release.resolve(true)
+    await reached(first.done, 'first done')
+    await page.getByText('Delivered', { exact: true }).waitFor()
+    await page.waitForFunction(() => !window.chat.sending)
+    await page.evaluate(() => window.chat.stopPolling())
+    assert.equal(await texts.count(), 1)
+    assert.equal(await seen.count(), 0)
+
+    const read = row(11, 'USER', 'READ', posted.content, posted.requestId)
+    states.set(1, snapshot(1, 'seen', [read]))
+    await refresh()
+    await seen.waitFor()
+    assert.match(await seen.getAttribute('aria-label'), /^Serendipity /)
+    assert.equal(await typing.count(), 0)
+
+    states.set(1, snapshot(1, 'typing', [read], 'First fragment'))
+    await refresh()
+    await typing.waitFor()
+    assert.equal(await preview.innerText(), 'First fragment')
+    states.set(1, snapshot(1, 'typing', [read], 'First fragment and the next'))
+    await refresh()
+    assert.equal(await preview.innerText(), 'First fragment and the next')
+
+    const oldPoll = hold('get')
+    await page.evaluate(() => {
+      window.previousPoll = window.chat.refreshActive()
+    })
+    assert.equal(await reached(oldPoll.entered, 'oldPoll entered'), 1)
+    states.set(
+      1,
+      snapshot(1, 'idle', [
+        { ...read, status: 'DONE' },
+        row(23, 'PARTNER', 'DONE', 'One final reply.'),
+      ]),
+    )
+    await refresh()
+    await texts.filter({ hasText: 'One final reply.' }).waitFor()
+    oldPoll.release.resolve()
+    await reached(oldPoll.done, 'oldPoll done')
+    await page.evaluate(() => window.previousPoll)
+    assert.equal(await texts.filter({ hasText: 'One final reply.' }).count(), 1)
+    assert.equal(await preview.count(), 0)
+    assert.equal(await typing.count(), 0)
+
+    const failure = row(31, 'USER', 'FAILED', 'Please retry this')
+    states.get(1).messages.push(failure)
+    await refresh()
+    await page.getByRole('button', { name: 'Ask again' }).click()
+    await page.getByText('Delivered', { exact: true }).waitFor()
+    await page.evaluate(() => window.chat.stopPolling())
+    assert.deepEqual(retries, [1])
+
+    const oldSend = hold('post')
+    await compose.fill('Do not copy this old draft')
+    await compose.press('Enter')
+    await reached(oldSend.entered, 'oldSend entered')
+    await page
+      .getByRole('button', { name: 'Switch test account and partner' })
+      .click()
+    await page.getByPlaceholder('Text Sabrina').waitFor()
+    await page.evaluate(() => window.chat.stopPolling())
+    assert.equal(await compose.inputValue(), '')
+    assert.equal(await texts.count(), 0)
+
+    const newSend = hold('post')
+    await compose.fill('A new account message')
+    await compose.press('Enter')
+    await reached(newSend.entered, 'newSend entered')
+    oldSend.release.resolve(false)
+    await reached(oldSend.done, 'oldSend done')
+    await page.waitForFunction(() => window.chat.active?.thread.id === 2)
+    assert.equal(await sending(), true)
+    assert.equal(await page.getByText('Old visit send rejected').count(), 0)
+    assert.equal(await compose.inputValue(), '')
+    assert.equal(
+      await texts.filter({ hasText: 'A new account message' }).count(),
+      1,
+    )
+    newSend.release.resolve(true)
+    await reached(newSend.done, 'newSend done')
+    await page.getByText('Delivered', { exact: true }).waitFor()
+    await page.waitForFunction(() => !window.chat.sending)
+    assert.equal(await texts.count(), 1)
+    assert.deepEqual(
+      sends.map((x) => x.id),
+      [1, 1, 2],
+    )
+    assert.deepEqual(pageErrors, [])
+    console.log(
+      'Companion receipt, incremental and final reply, stale polling and account isolation passed at',
+      viewport.width,
+    )
+  } finally {
+    for (const held of holds) held.release.resolve(false)
+    await page.unrouteAll({ behavior: 'ignoreErrors' })
+    await context.close()
+  }
+}
+
+try {
+  await exercise({ width: 390, height: 844 })
+  await exercise({ width: 1440, height: 900 })
+} finally {
+  await browser.close()
+}

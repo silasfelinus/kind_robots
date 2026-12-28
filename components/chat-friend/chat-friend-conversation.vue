@@ -664,6 +664,16 @@ const responderTarget = computed(() =>
   props.portalLayout ? responderDock.value : responderRow.value,
 )
 const detail = computed(() => chat.active)
+let draftVisit = 0
+watch(
+  [() => user.user?.id, () => detail.value?.thread.id],
+  ([account], [previousAccount, previousThread]) => {
+    draftVisit++
+    if (account !== previousAccount || previousThread !== undefined)
+      draft.value = ''
+  },
+  { flush: 'sync' },
+)
 const automaticResponder = computed(() =>
   detail.value?.partner.isMature
     ? chat.automaticResponders?.mature || chat.automaticResponders?.standard
@@ -910,9 +920,10 @@ const activityLine = computed(() => {
 async function submit() {
   const text = draft.value
   if (!text.trim()) return
+  const visit = draftVisit
   draft.value = ''
   const ok = await chat.send(text)
-  if (!ok && !draft.value) draft.value = text
+  if (!ok && visit === draftVisit && !draft.value) draft.value = text
 }
 
 watch(

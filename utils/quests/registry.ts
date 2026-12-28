@@ -8,6 +8,7 @@ import { MEMORY_DUNGEON_QUESTS } from './books/memoryDungeon'
 import { DEEPHEART_QUESTS } from './books/deepheart'
 import { PROM_QUESTS } from './books/cometCityAcademy'
 import { TACTICS_QUESTS } from './books/everyVillainTactics'
+import { RULER_HOOKED_QUESTS } from './books/rulerHooked'
 import { TAROT_QUESTS } from './books/tarotStudio'
 import { SPACE_COUCH_QUESTS } from './books/gameOfCaptains'
 import { SUPERFAMOUS_QUESTS } from './books/superfamous'
@@ -27,6 +28,7 @@ const books: QuestBook[] = [
   MEMORY_DUNGEON_QUESTS,
   PROM_QUESTS,
   TACTICS_QUESTS,
+  RULER_HOOKED_QUESTS,
   TAROT_QUESTS,
   SPACE_COUCH_QUESTS,
   DEEPHEART_QUESTS,

@@ -3,6 +3,9 @@ import type { RoyalScrapbook } from './scrapbook'
 import { validClassicCheckpoint } from './fishingCheckpoint'
 import { validQuizCheckpoint } from './quizCheckpoint'
 import { isFishingRegion } from './fishingLocations'
+import { readQuestState } from '~/utils/quests/engine'
+import type { QuestState } from '~/utils/quests/types'
+import { mergeRoyalQuestProgress } from './questProgress'
 
 export const ROYAL_BACKUP_KIND = 'kind-robots-ruler-hooked'
 const MAX_BYTES = 2 * 1024 * 1024
@@ -19,6 +22,7 @@ export interface RoyalBackup {
   version: 1
   reigns: RunSave[]
   scrapbook: RoyalScrapbook
+  questProgress?: QuestState
 }
 
 const object = (v: unknown): v is Record<string, unknown> =>
@@ -180,6 +184,9 @@ export function parseRoyalBackup(source: string): RoyalBackup {
     version: 1,
     reigns,
     scrapbook: value.scrapbook,
+    ...(value.questProgress
+      ? { questProgress: readQuestState(value.questProgress, new Date()) }
+      : {}),
   }
 }
 
@@ -242,8 +249,13 @@ export function mergeRoyalBackups(
     if (!old || Date.parse(reign.updatedAt) > Date.parse(old.updatedAt))
       reigns.set(reign.saveId, reign)
   }
-  return royalBackup(
+  const backup = royalBackup(
     [...reigns.values()],
     mergeRoyalScrapbooks(local.scrapbook, incoming.scrapbook),
   )
+  const questProgress = mergeRoyalQuestProgress(
+    local.questProgress,
+    incoming.questProgress,
+  )
+  return questProgress ? { ...backup, questProgress } : backup
 }

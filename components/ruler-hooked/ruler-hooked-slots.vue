@@ -17,43 +17,60 @@
       <p class="rh-lockup__tag">
         A crown, a lake, and a very questionable fishing rod
       </p>
-      <button
-        v-if="store.slots.length"
-        type="button"
-        class="rh-btn rh-title-screen__toggle"
-        :aria-pressed="showSaves"
-        @click="toggleSaves"
-      >
-        {{ showSaves ? 'Begin a new reign' : 'Continue a reign' }}
-      </button>
-      <button
-        type="button"
-        class="rh-btn rh-title-screen__toggle"
-        :aria-pressed="showSettings"
-        @click="toggleSettings"
-      >
-        {{ showSettings ? 'Return to reign selection' : 'Settings' }}
-      </button>
-      <button
-        type="button"
-        class="rh-btn rh-title-screen__toggle"
-        :aria-pressed="showScrapbook"
-        @click="toggleScrapbook"
-      >
-        {{ showScrapbook ? 'Return to reign selection' : 'Royal Scrapbook' }}
-      </button>
-      <button
-        type="button"
-        class="rh-btn rh-title-screen__toggle"
-        :aria-pressed="showAchievements"
-        @click="toggleAchievements"
-      >
-        {{ showAchievements ? 'Return to reign selection' : 'Achievements' }}
-      </button>
+      <div class="flex flex-wrap justify-center gap-2">
+        <button
+          v-if="store.slots.length"
+          type="button"
+          class="rh-btn rh-title-screen__toggle"
+          :aria-pressed="showSaves"
+          @click="toggleSaves"
+        >
+          {{ showSaves ? 'Begin a new reign' : 'Continue a reign' }}
+        </button>
+        <button
+          type="button"
+          class="rh-btn rh-title-screen__toggle"
+          :aria-pressed="showSettings"
+          @click="toggleSettings"
+        >
+          {{ showSettings ? 'Return to reign selection' : 'Settings' }}
+        </button>
+        <button
+          type="button"
+          class="rh-btn rh-title-screen__toggle"
+          :aria-pressed="showScrapbook"
+          @click="toggleScrapbook"
+        >
+          {{ showScrapbook ? 'Return to reign selection' : 'Royal Scrapbook' }}
+        </button>
+        <button
+          type="button"
+          class="rh-btn rh-title-screen__toggle"
+          :aria-pressed="showAchievements"
+          @click="toggleAchievements"
+        >
+          {{ showAchievements ? 'Return to reign selection' : 'Achievements' }}
+        </button>
+        <button
+          type="button"
+          class="rh-btn rh-title-screen__toggle"
+          :aria-pressed="showQuests"
+          @click="toggleQuests"
+        >
+          {{ showQuests ? 'Return to reign selection' : 'Royal Quests' }}
+        </button>
+      </div>
     </header>
 
     <div
-      v-if="showSettings"
+      v-if="showQuests"
+      class="rh-parchment rh-title-screen__panel kr-scroll min-h-0 overflow-y-auto"
+      aria-label="Royal quests"
+    >
+      <KrQuestBoard game="ruler-hooked" />
+    </div>
+    <div
+      v-else-if="showSettings"
       class="rh-parchment rh-title-screen__panel min-h-0 overflow-y-auto"
       aria-label="Game settings"
     >
@@ -237,6 +254,7 @@ const showSaves = ref(false)
 const showScrapbook = ref(false)
 const showSettings = ref(false)
 const showAchievements = ref(false)
+const showQuests = ref(false)
 const deleteSlotId = ref<string | null>(null)
 const creating = ref(false)
 const editingSlotId = ref<string | null>(null)
@@ -251,6 +269,7 @@ const honorificSuggestions = [
 
 function toggleSettings() {
   showSettings.value = !showSettings.value
+  showQuests.value = false
   showAchievements.value = false
   showScrapbook.value = false
   showSaves.value = false
@@ -258,6 +277,7 @@ function toggleSettings() {
 }
 function toggleAchievements() {
   showAchievements.value = !showAchievements.value
+  showQuests.value = false
   showSettings.value = false
   showScrapbook.value = false
   showSaves.value = false
@@ -265,6 +285,7 @@ function toggleAchievements() {
 }
 function toggleScrapbook() {
   showScrapbook.value = !showScrapbook.value
+  showQuests.value = false
   showSettings.value = false
   showAchievements.value = false
   showSaves.value = false
@@ -272,9 +293,18 @@ function toggleScrapbook() {
 }
 function toggleSaves() {
   showSaves.value = !showSaves.value
+  showQuests.value = false
   showSettings.value = false
   showAchievements.value = false
   showScrapbook.value = false
+  deleteSlotId.value = null
+}
+function toggleQuests() {
+  showQuests.value = !showQuests.value
+  showSettings.value = false
+  showAchievements.value = false
+  showScrapbook.value = false
+  showSaves.value = false
   deleteSlotId.value = null
 }
 function confirmDelete(saveId: string) {

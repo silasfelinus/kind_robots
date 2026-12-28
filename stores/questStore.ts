@@ -24,10 +24,12 @@ import type { QuestProgress, QuestState } from '~/utils/quests/types'
 export const useQuestStore = defineStore('quests', () => {
   const states = ref<Record<string, QuestState>>({})
   const user = useUserStore()
-  const scoped = (game: string, key: string) =>
-    gameSaveBySlug(game)?.accountScoped
-      ? accountStorageKey(gameProgressOwner(user.authenticatedUserId), key)
-      : key
+  function scoped(game: string, key: string) {
+    if (gameSaveBySlug(game)?.accountScoped)
+      return accountStorageKey(gameProgressOwner(user.authenticatedUserId), key)
+    const owner = game === 'ruler-hooked' ? user.authenticatedUserId : null
+    return owner ? `${key}:account:${owner}` : key
+  }
 
   function storage() {
     try {

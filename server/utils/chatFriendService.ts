@@ -59,6 +59,7 @@ import {
 } from '@/utils/chatFriendPresets'
 import { CHAT_CALL_TURN_KIND } from '@/utils/chatFriendCall'
 import {
+  CHAT_OPENER_JOB_PREFIX,
   ENCOUNTER_OPENER_DEADLINE_MS,
   ENCOUNTER_OPENER_PRIORITY,
   ENCOUNTER_OPENER_TOKENS,
@@ -1130,7 +1131,7 @@ export async function queueOpener(
   const prompt = await encounterPrompt(auth, thread.id, system, viewerName)
   if (!prompt.scene) return false
   const now = new Date()
-  const key = 'chat-opener:' + thread.id + ':' + now.getTime()
+  const key = CHAT_OPENER_JOB_PREFIX + thread.id + ':' + now.getTime()
   const parsed = parseTextJobEnqueue(
     {
       provider: 'ollama',

@@ -277,8 +277,8 @@
               :disabled="artJobStore.updatingCallHold"
               :title="
                 artJobStore.callHold.protectArt.protected
-                  ? 'Art is protected: voice calls cannot pause it'
-                  : 'Keep voice calls from pausing art'
+                  ? 'Art is protected: calls and the art delay cannot pause it'
+                  : 'Keep calls and the art delay from pausing art'
               "
               data-testid="artjob-protect-art"
               @click="
@@ -294,6 +294,46 @@
                   : 'Protect art'
               }}
             </button>
+
+            <label
+              v-if="artJobStore.callHold?.canProtect && artDelay"
+              class="flex min-h-9 items-center gap-1.5 rounded-full border border-base-300 px-2.5 text-xs"
+              :title="artDelayTitle"
+            >
+              Art delay
+              <select
+                class="select select-bordered select-xs h-7 min-h-7 w-auto rounded-xl"
+                :value="artDelay.minutes"
+                :disabled="artJobStore.updatingCallHold"
+                data-testid="artjob-art-delay"
+                @change="changeArtDelay"
+              >
+                <option
+                  v-for="minutes in CHAT_ART_DELAY_CHOICES"
+                  :key="minutes"
+                  :value="minutes"
+                >
+                  {{ chatArtDelayLabel(minutes) }}
+                </option>
+              </select>
+            </label>
+
+            <span
+              v-if="artDelay?.waiting"
+              class="badge badge-warning h-6 gap-1 text-[10px]"
+              data-testid="artjob-art-delay-wait"
+            >
+              Art waits for chat until {{ formatClock(artDelay.until) }}
+              <button
+                v-if="artJobStore.callHold?.canProtect"
+                type="button"
+                class="btn btn-ghost btn-xs h-5 min-h-5 px-1 text-[10px] underline"
+                :disabled="artJobStore.updatingCallHold"
+                @click="artJobStore.endVoiceCall()"
+              >
+                Unpause art
+              </button>
+            </span>
 
             <span
               v-if="artJobStore.callHold?.call"
@@ -633,6 +673,7 @@ import { useLoadStore } from '@/stores/loadStore'
 import { useServerStore } from '@/stores/serverStore'
 import { useUserStore } from '@/stores/userStore'
 import type { Server } from '@/stores/serverStore'
+import { CHAT_ART_DELAY_CHOICES, chatArtDelayLabel } from '@/utils/chatArtDelay'
 
 type EditorAction = 'EDIT' | 'NEW_OUTPUT' | 'OVERWRITE'
 
@@ -779,6 +820,7 @@ watch(
 )
 onUnmounted(() => {
   doneGeneration++
+  clearTimeout(artDelayTimer)
 })
 
 const runningJobs = computed(() =>
@@ -894,6 +936,39 @@ function formatAge(seconds: number): string {
   if (seconds < 3600) return `${Math.round(seconds / 60)}m`
   if (seconds < 86400) return `${Math.round(seconds / 3600)}h`
   return `${Math.round(seconds / 86400)}d`
+}
+
+function formatClock(value: string | null): string {
+  const date = new Date(value ?? '')
+  return Number.isFinite(date.getTime())
+    ? date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+    : '—'
+}
+
+const artDelay = computed(() => artJobStore.callHold?.delay ?? null)
+const artDelayTitle = computed(() =>
+  artJobStore.callHold?.protectArt.protected
+    ? 'Protect art is on, so art does not wait for chat'
+    : 'How long art waits after a companion texts you, so your answer finds the text model still loaded',
+)
+
+let artDelayTimer: ReturnType<typeof setTimeout> | undefined
+watch(
+  () => artDelay.value?.until,
+  (until) => {
+    clearTimeout(artDelayTimer)
+    if (import.meta.client && until)
+      artDelayTimer = setTimeout(
+        () => void artJobStore.fetchCallHold(),
+        Math.max(0, Date.parse(until) - Date.now()) + 1000,
+      )
+  },
+)
+
+async function changeArtDelay(event: Event): Promise<void> {
+  const select = event.target as HTMLSelectElement
+  await artJobStore.setArtDelay(Number(select.value))
+  if (artDelay.value) select.value = String(artDelay.value.minutes)
 }
 
 function formatDateTime(value: string | Date | null): string {

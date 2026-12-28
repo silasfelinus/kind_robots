@@ -35,6 +35,7 @@ import { createError, defineEventHandler, readBody } from 'h3'
 import { supportedQwenSpeechRevisions } from '~/utils/qwenSpeechArtJob'
 import prisma from '../../../utils/prisma'
 import { artHeldForCall } from '../../../utils/chatFriendCallService'
+import { chatArtDelay } from '../../../utils/chatArtDelay'
 import { chatArtHold } from '../../../utils/chatArtHold'
 import { errorHandler } from '../../../utils/error'
 import { requireMachineUser } from '../../../utils/authGuard'
@@ -270,6 +271,21 @@ export default defineEventHandler(async (event) => {
           released,
           paused: false,
           heldFor: 'chat',
+          scheduling: { mode: smartQueue ? 'SMART' : 'FIFO' },
+        },
+        statusCode: 200,
+      }
+    }
+
+    if ((await chatArtDelay()).waiting) {
+      return {
+        success: true,
+        message: 'Art waits a few minutes after a companion texts.',
+        data: {
+          job: null,
+          released,
+          paused: false,
+          heldFor: 'art-delay',
           scheduling: { mode: smartQueue ? 'SMART' : 'FIFO' },
         },
         statusCode: 200,

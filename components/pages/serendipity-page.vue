@@ -2989,6 +2989,8 @@ const artQueueLabel = computed(() => {
     return `Art held for chat · finishing ${queue.running}`
   if (queue.held) return 'Art held for chat'
   if (queue.running) return `Art Queue processing · ${queue.running} running`
+  if (queue.delayUntil)
+    return `Art waits for chat until ${new Date(queue.delayUntil).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
   return queue.pending
     ? `Art Queue idle · ${queue.pending} waiting`
     : 'Art Queue idle'

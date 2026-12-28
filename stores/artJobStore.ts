@@ -20,6 +20,7 @@ import {
   type QueuePanelSizeState,
   type QueuePanelState,
 } from '~/utils/artQueueLayout'
+import type { ChatArtDelay } from '~/utils/chatArtDelay'
 
 export type ArtJobStatus =
   'PENDING' | 'RUNNING' | 'DONE' | 'FAILED' | 'CANCELLED'
@@ -29,6 +30,7 @@ export type ArtJobRetryMode = 'NEW_OUTPUT' | 'OVERWRITE'
 export type ArtCallHold = {
   protectArt: { protected: boolean; by: string | null; at: string | null }
   chat?: { held: boolean; by: string | null; until: string | null }
+  delay?: ChatArtDelay
   call: {
     id: number
     status: string
@@ -355,6 +357,25 @@ export const useArtJobStore = defineStore('artJobStore', () => {
         return true
       }
       state.error = res.message || 'Could not change Protect art.'
+      return false
+    } finally {
+      state.updatingCallHold = false
+    }
+  }
+
+  async function setArtDelay(minutes: number): Promise<boolean> {
+    if (state.updatingCallHold) return false
+    state.updatingCallHold = true
+    try {
+      const res = await performFetch<ArtCallHold>('/api/chat-calls/art-delay', {
+        method: 'POST',
+        body: JSON.stringify({ minutes }),
+      })
+      if (res.success && res.data) {
+        state.callHold = res.data
+        return true
+      }
+      state.error = res.message || 'Could not change the art delay.'
       return false
     } finally {
       state.updatingCallHold = false
@@ -945,6 +966,7 @@ export const useArtJobStore = defineStore('artJobStore', () => {
     fetchQueueControl,
     fetchCallHold,
     setProtectArt,
+    setArtDelay,
     endVoiceCall,
     setQueuePaused,
     refreshAll,

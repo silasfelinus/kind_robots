@@ -32,6 +32,7 @@ export const ENCOUNTER_OPENER_TOKENS = 220
 export const ENCOUNTER_OPENER_PRIORITY = 85
 export const ENCOUNTER_OPENER_DEADLINE_MS = 45 * 60_000
 export const ENCOUNTER_PERSONA_CHARS = 1800
+export const CHAT_OPENER_JOB_PREFIX = 'chat-opener:'
 export const CROSSOVER_KEY_PREFIX = 'crossover:'
 
 export type ScenePlace = {

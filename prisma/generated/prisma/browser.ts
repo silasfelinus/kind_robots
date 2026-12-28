@@ -505,7 +505,9 @@ export type ForumBotPreset = Prisma.ForumBotPresetModel
  * One thing a bot does in one forum, and how often. `action` is POST (write
  * or answer), IDEAS (suggest `count` pictures and vote), PICTURE (make one) or
  * FILM (film an idea from We Gave AI 15 Seconds). `brief` is the owner's own instruction for this forum. `nextRunAt`
- * is the cursor, advanced by compare-and-set.
+ * is the cursor, advanced by compare-and-set. When a lively thread calls a
+ * writer in early, `calledTo` is that thread and `beatAt` the turn it uses up
+ * (utils/forumBotRhythm.ts).
  */
 export type ForumBotSchedule = Prisma.ForumBotScheduleModel
 /**

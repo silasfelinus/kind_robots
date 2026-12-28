@@ -5,6 +5,12 @@
 //   npx tsx utils/scripts/verifyForumBots.test.ts
 import assert from 'node:assert/strict'
 import { forumBotAim, forumBotNotes } from '../forumBotJobs'
+import {
+  forumBotLength,
+  forumBotsCalledIn,
+  nextForumBotMoment,
+  pickForumBotCallers,
+} from '../forumBotRhythm'
 import { forumPicturePrompt } from '../forumPicturePrompt'
 import { checkArtPromptContract } from '../../server/utils/artPromptContract'
 import { forumAdultProblem, forumAgeProblem } from '../forumAdultCheck'
@@ -13,6 +19,7 @@ import { FORUM_BOT_PRESETS, type ForumBotPreset } from '../forumBotPresets'
 import {
   FORUM_BOT_CHAT_TURNS,
   forumBotRoomProblem,
+  forumReplyFits,
   forumRoomJobProblem,
   nextForumBotTurn,
   parseForumBotInput,
@@ -420,5 +427,127 @@ const { openArtJobPayload, sealArtJobPayload } =
 const sealed = sealArtJobPayload({ promptString: 'a quiet lighthouse' })
 assert.ok(!sealed.includes('lighthouse'))
 assert.equal(openArtJobPayload(sealed).promptString, 'a quiet lighthouse')
+
+// "Every 4 hours" is an average: gaps differ, no gap is under an hour, and
+// over a season the turns add up to what was set.
+for (const [everyMinutes, botId] of [
+  [240, 1],
+  [240, 2],
+  [720, 3],
+  [1440, 4],
+] as const) {
+  const gaps: number[] = []
+  let dueAt = NOW
+  while (gaps.length < 3000) {
+    const next = nextForumBotMoment({ botId, everyMinutes, dueAt, now: dueAt })
+    gaps.push((next.getTime() - dueAt.getTime()) / 60_000)
+    dueAt = next
+  }
+  const mean = gaps.reduce((sum, gap) => sum + gap, 0) / gaps.length
+  assert.ok(
+    Math.abs(mean / everyMinutes - 1) < 0.12,
+    `${everyMinutes}: ${mean}`,
+  )
+  assert.ok(Math.min(...gaps) >= 60)
+  assert.ok(Math.max(...gaps) > 2 * Math.min(...gaps))
+}
+assert.ok(
+  nextForumBotMoment({ botId: 1, everyMinutes: 60, dueAt: ago(99), now: NOW }) >
+    NOW,
+)
+
+// A called-in writer answers that thread or keeps quiet, whatever comes next
+// in its own order.
+const lively = [
+  post(1, 2, null),
+  post(9, 1, 1),
+  post(12, 3, null, { threadId: 12 }),
+]
+const calledIn = (calledTo: number, posts: RoomPost[] = lively) =>
+  pickForumBotTurn({
+    now: NOW,
+    botId: 4,
+    isPrivate: false,
+    posts,
+    given: new Set(),
+    calledTo,
+  })
+assert.deepEqual(calledIn(1), {
+  kind: 'REPLY',
+  threadId: 1,
+  parentId: 9,
+  toPerson: false,
+})
+assert.equal(calledIn(77).kind, 'THREAD')
+assert.equal(calledIn(1, [...chat, ...talked]).kind, 'THREAD')
+
+// What was planned long ago is not published over the limits.
+const fits = (posts: RoomPost[], parentId = 1) =>
+  forumReplyFits({ posts, isPrivate: false, threadId: 1, parentId })
+assert.ok(fits(asked) && fits([...asked, post(2, 2, 1)]) && !fits(answered))
+assert.ok(fits(lively, 9) && !fits([...chat, ...talked], 2))
+
+// The longer bots talk among themselves, the fewer are called in, and a full
+// thread calls nobody.
+const crowd = (chat: number) =>
+  Array.from({ length: 1000 }, (_, postId) =>
+    forumBotsCalledIn({ postId, byPerson: false, chat }),
+  ).reduce((sum, count) => sum + count, 0)
+const crowds = [0, 1, 2, 3, 4].map(crowd)
+assert.deepEqual(
+  crowds,
+  crowds.toSorted((a, b) => b - a),
+)
+assert.equal(crowd(FORUM_BOT_CHAT_TURNS), 0)
+const ahead = (hours: number) => new Date(NOW.getTime() + hours * 3_600_000)
+const caller = (botId: number, hours: number, lastAt: Date | null = null) => ({
+  scheduleId: botId,
+  botId,
+  everyMinutes: 240,
+  nextRunAt: ahead(hours),
+  lastAt,
+})
+for (let postId = 1; postId < 60; postId += 1) {
+  const called = pickForumBotCallers({
+    postId,
+    byPerson: true,
+    chat: 0,
+    answeredBotId: null,
+    callers: [caller(1, 3), caller(2, 4, NOW), caller(3, 9)],
+    now: NOW,
+  })
+  // Nobody writes twice in an hour, or borrows more than a turn.
+  assert.deepEqual(called.map(({ botId }) => botId).toSorted(), [1, 2])
+  for (const { botId, at, nextRunAt } of called) {
+    assert.ok(at < nextRunAt && at >= (botId === 2 ? ahead(1) : NOW))
+  }
+}
+
+// Each writer has a range of its own, and a person gets more than a nod.
+const lengths = (botId: number, answers?: { toPerson: boolean }) =>
+  Array.from({ length: 400 }, (_, seed) =>
+    forumBotLength({
+      botId,
+      seed,
+      form: answers ? 'REPLY' : 'THREAD',
+      answers: answers && { length: 300, chat: 1, ...answers },
+    }),
+  )
+const share = (botId: number) =>
+  lengths(botId, { toPerson: false }).filter((l) => l === 'WORDS').length
+const shares = Array.from({ length: 30 }, (_, index) => share(index + 1))
+assert.ok(Math.max(...shares) > 3 * Math.min(...shares))
+assert.equal(new Set(lengths(1, { toPerson: false })).size, 4)
+assert.ok(!lengths(1, { toPerson: true }).includes('WORDS'))
+assert.ok(!lengths(1).includes('WORDS'))
+const nod = (form: 'REPLY' | 'THREAD') =>
+  readForumBotPost({
+    raw: JSON.stringify({ title: 'A small nod', body: 'Oh, yes!' }),
+    form,
+    room,
+    voice,
+    userPrompt: '',
+  }).ok
+assert.ok(nod('REPLY') && !nod('THREAD'))
 
 console.log('Forum bots: all checks passed.')

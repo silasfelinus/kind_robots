@@ -1299,7 +1299,9 @@ export const ForumBotScheduleScalarFieldEnum = {
   everyMinutes: 'everyMinutes',
   count: 'count',
   brief: 'brief',
-  nextRunAt: 'nextRunAt'
+  nextRunAt: 'nextRunAt',
+  beatAt: 'beatAt',
+  calledTo: 'calledTo'
 } as const
 
 export type ForumBotScheduleScalarFieldEnum = (typeof ForumBotScheduleScalarFieldEnum)[keyof typeof ForumBotScheduleScalarFieldEnum]

@@ -17,7 +17,9 @@ import type * as Prisma from "../internal/prismaNamespace"
  * One thing a bot does in one forum, and how often. `action` is POST (write
  * or answer), IDEAS (suggest `count` pictures and vote), PICTURE (make one) or
  * FILM (film an idea from We Gave AI 15 Seconds). `brief` is the owner's own instruction for this forum. `nextRunAt`
- * is the cursor, advanced by compare-and-set.
+ * is the cursor, advanced by compare-and-set. When a lively thread calls a
+ * writer in early, `calledTo` is that thread and `beatAt` the turn it uses up
+ * (utils/forumBotRhythm.ts).
  */
 export type ForumBotScheduleModel = runtime.Types.Result.DefaultSelection<Prisma.$ForumBotSchedulePayload>
 
@@ -34,6 +36,7 @@ export type ForumBotScheduleAvgAggregateOutputType = {
   botId: number | null
   everyMinutes: number | null
   count: number | null
+  calledTo: number | null
 }
 
 export type ForumBotScheduleSumAggregateOutputType = {
@@ -41,6 +44,7 @@ export type ForumBotScheduleSumAggregateOutputType = {
   botId: number | null
   everyMinutes: number | null
   count: number | null
+  calledTo: number | null
 }
 
 export type ForumBotScheduleMinAggregateOutputType = {
@@ -54,6 +58,8 @@ export type ForumBotScheduleMinAggregateOutputType = {
   count: number | null
   brief: string | null
   nextRunAt: Date | null
+  beatAt: Date | null
+  calledTo: number | null
 }
 
 export type ForumBotScheduleMaxAggregateOutputType = {
@@ -67,6 +73,8 @@ export type ForumBotScheduleMaxAggregateOutputType = {
   count: number | null
   brief: string | null
   nextRunAt: Date | null
+  beatAt: Date | null
+  calledTo: number | null
 }
 
 export type ForumBotScheduleCountAggregateOutputType = {
@@ -80,6 +88,8 @@ export type ForumBotScheduleCountAggregateOutputType = {
   count: number
   brief: number
   nextRunAt: number
+  beatAt: number
+  calledTo: number
   _all: number
 }
 
@@ -89,6 +99,7 @@ export type ForumBotScheduleAvgAggregateInputType = {
   botId?: true
   everyMinutes?: true
   count?: true
+  calledTo?: true
 }
 
 export type ForumBotScheduleSumAggregateInputType = {
@@ -96,6 +107,7 @@ export type ForumBotScheduleSumAggregateInputType = {
   botId?: true
   everyMinutes?: true
   count?: true
+  calledTo?: true
 }
 
 export type ForumBotScheduleMinAggregateInputType = {
@@ -109,6 +121,8 @@ export type ForumBotScheduleMinAggregateInputType = {
   count?: true
   brief?: true
   nextRunAt?: true
+  beatAt?: true
+  calledTo?: true
 }
 
 export type ForumBotScheduleMaxAggregateInputType = {
@@ -122,6 +136,8 @@ export type ForumBotScheduleMaxAggregateInputType = {
   count?: true
   brief?: true
   nextRunAt?: true
+  beatAt?: true
+  calledTo?: true
 }
 
 export type ForumBotScheduleCountAggregateInputType = {
@@ -135,6 +151,8 @@ export type ForumBotScheduleCountAggregateInputType = {
   count?: true
   brief?: true
   nextRunAt?: true
+  beatAt?: true
+  calledTo?: true
   _all?: true
 }
 
@@ -235,6 +253,8 @@ export type ForumBotScheduleGroupByOutputType = {
   count: number
   brief: string
   nextRunAt: Date | null
+  beatAt: Date | null
+  calledTo: number | null
   _count: ForumBotScheduleCountAggregateOutputType | null
   _avg: ForumBotScheduleAvgAggregateOutputType | null
   _sum: ForumBotScheduleSumAggregateOutputType | null
@@ -271,6 +291,8 @@ export type ForumBotScheduleWhereInput = {
   count?: Prisma.IntFilter<"ForumBotSchedule"> | number
   brief?: Prisma.StringFilter<"ForumBotSchedule"> | string
   nextRunAt?: Prisma.DateTimeNullableFilter<"ForumBotSchedule"> | Date | string | null
+  beatAt?: Prisma.DateTimeNullableFilter<"ForumBotSchedule"> | Date | string | null
+  calledTo?: Prisma.IntNullableFilter<"ForumBotSchedule"> | number | null
 }
 
 export type ForumBotScheduleOrderByWithRelationInput = {
@@ -284,6 +306,8 @@ export type ForumBotScheduleOrderByWithRelationInput = {
   count?: Prisma.SortOrder
   brief?: Prisma.SortOrder
   nextRunAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  beatAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  calledTo?: Prisma.SortOrderInput | Prisma.SortOrder
   _relevance?: Prisma.ForumBotScheduleOrderByRelevanceInput
 }
 
@@ -302,6 +326,8 @@ export type ForumBotScheduleWhereUniqueInput = Prisma.AtLeast<{
   count?: Prisma.IntFilter<"ForumBotSchedule"> | number
   brief?: Prisma.StringFilter<"ForumBotSchedule"> | string
   nextRunAt?: Prisma.DateTimeNullableFilter<"ForumBotSchedule"> | Date | string | null
+  beatAt?: Prisma.DateTimeNullableFilter<"ForumBotSchedule"> | Date | string | null
+  calledTo?: Prisma.IntNullableFilter<"ForumBotSchedule"> | number | null
 }, "id" | "botId_room_action">
 
 export type ForumBotScheduleOrderByWithAggregationInput = {
@@ -315,6 +341,8 @@ export type ForumBotScheduleOrderByWithAggregationInput = {
   count?: Prisma.SortOrder
   brief?: Prisma.SortOrder
   nextRunAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  beatAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  calledTo?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ForumBotScheduleCountOrderByAggregateInput
   _avg?: Prisma.ForumBotScheduleAvgOrderByAggregateInput
   _max?: Prisma.ForumBotScheduleMaxOrderByAggregateInput
@@ -336,6 +364,8 @@ export type ForumBotScheduleScalarWhereWithAggregatesInput = {
   count?: Prisma.IntWithAggregatesFilter<"ForumBotSchedule"> | number
   brief?: Prisma.StringWithAggregatesFilter<"ForumBotSchedule"> | string
   nextRunAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ForumBotSchedule"> | Date | string | null
+  beatAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ForumBotSchedule"> | Date | string | null
+  calledTo?: Prisma.IntNullableWithAggregatesFilter<"ForumBotSchedule"> | number | null
 }
 
 export type ForumBotScheduleCreateInput = {
@@ -348,6 +378,8 @@ export type ForumBotScheduleCreateInput = {
   count?: number
   brief?: string
   nextRunAt?: Date | string | null
+  beatAt?: Date | string | null
+  calledTo?: number | null
 }
 
 export type ForumBotScheduleUncheckedCreateInput = {
@@ -361,6 +393,8 @@ export type ForumBotScheduleUncheckedCreateInput = {
   count?: number
   brief?: string
   nextRunAt?: Date | string | null
+  beatAt?: Date | string | null
+  calledTo?: number | null
 }
 
 export type ForumBotScheduleUpdateInput = {
@@ -373,6 +407,8 @@ export type ForumBotScheduleUpdateInput = {
   count?: Prisma.IntFieldUpdateOperationsInput | number
   brief?: Prisma.StringFieldUpdateOperationsInput | string
   nextRunAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  beatAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  calledTo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type ForumBotScheduleUncheckedUpdateInput = {
@@ -386,6 +422,8 @@ export type ForumBotScheduleUncheckedUpdateInput = {
   count?: Prisma.IntFieldUpdateOperationsInput | number
   brief?: Prisma.StringFieldUpdateOperationsInput | string
   nextRunAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  beatAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  calledTo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type ForumBotScheduleCreateManyInput = {
@@ -399,6 +437,8 @@ export type ForumBotScheduleCreateManyInput = {
   count?: number
   brief?: string
   nextRunAt?: Date | string | null
+  beatAt?: Date | string | null
+  calledTo?: number | null
 }
 
 export type ForumBotScheduleUpdateManyMutationInput = {
@@ -411,6 +451,8 @@ export type ForumBotScheduleUpdateManyMutationInput = {
   count?: Prisma.IntFieldUpdateOperationsInput | number
   brief?: Prisma.StringFieldUpdateOperationsInput | string
   nextRunAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  beatAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  calledTo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type ForumBotScheduleUncheckedUpdateManyInput = {
@@ -424,6 +466,8 @@ export type ForumBotScheduleUncheckedUpdateManyInput = {
   count?: Prisma.IntFieldUpdateOperationsInput | number
   brief?: Prisma.StringFieldUpdateOperationsInput | string
   nextRunAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  beatAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  calledTo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type ForumBotScheduleOrderByRelevanceInput = {
@@ -449,6 +493,8 @@ export type ForumBotScheduleCountOrderByAggregateInput = {
   count?: Prisma.SortOrder
   brief?: Prisma.SortOrder
   nextRunAt?: Prisma.SortOrder
+  beatAt?: Prisma.SortOrder
+  calledTo?: Prisma.SortOrder
 }
 
 export type ForumBotScheduleAvgOrderByAggregateInput = {
@@ -456,6 +502,7 @@ export type ForumBotScheduleAvgOrderByAggregateInput = {
   botId?: Prisma.SortOrder
   everyMinutes?: Prisma.SortOrder
   count?: Prisma.SortOrder
+  calledTo?: Prisma.SortOrder
 }
 
 export type ForumBotScheduleMaxOrderByAggregateInput = {
@@ -469,6 +516,8 @@ export type ForumBotScheduleMaxOrderByAggregateInput = {
   count?: Prisma.SortOrder
   brief?: Prisma.SortOrder
   nextRunAt?: Prisma.SortOrder
+  beatAt?: Prisma.SortOrder
+  calledTo?: Prisma.SortOrder
 }
 
 export type ForumBotScheduleMinOrderByAggregateInput = {
@@ -482,6 +531,8 @@ export type ForumBotScheduleMinOrderByAggregateInput = {
   count?: Prisma.SortOrder
   brief?: Prisma.SortOrder
   nextRunAt?: Prisma.SortOrder
+  beatAt?: Prisma.SortOrder
+  calledTo?: Prisma.SortOrder
 }
 
 export type ForumBotScheduleSumOrderByAggregateInput = {
@@ -489,6 +540,7 @@ export type ForumBotScheduleSumOrderByAggregateInput = {
   botId?: Prisma.SortOrder
   everyMinutes?: Prisma.SortOrder
   count?: Prisma.SortOrder
+  calledTo?: Prisma.SortOrder
 }
 
 
@@ -504,6 +556,8 @@ export type ForumBotScheduleSelect<ExtArgs extends runtime.Types.Extensions.Inte
   count?: boolean
   brief?: boolean
   nextRunAt?: boolean
+  beatAt?: boolean
+  calledTo?: boolean
 }, ExtArgs["result"]["forumBotSchedule"]>
 
 
@@ -519,9 +573,11 @@ export type ForumBotScheduleSelectScalar = {
   count?: boolean
   brief?: boolean
   nextRunAt?: boolean
+  beatAt?: boolean
+  calledTo?: boolean
 }
 
-export type ForumBotScheduleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "botId" | "room" | "action" | "everyMinutes" | "count" | "brief" | "nextRunAt", ExtArgs["result"]["forumBotSchedule"]>
+export type ForumBotScheduleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "botId" | "room" | "action" | "everyMinutes" | "count" | "brief" | "nextRunAt" | "beatAt" | "calledTo", ExtArgs["result"]["forumBotSchedule"]>
 
 export type $ForumBotSchedulePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "ForumBotSchedule"
@@ -537,6 +593,8 @@ export type $ForumBotSchedulePayload<ExtArgs extends runtime.Types.Extensions.In
     count: number
     brief: string
     nextRunAt: Date | null
+    beatAt: Date | null
+    calledTo: number | null
   }, ExtArgs["result"]["forumBotSchedule"]>
   composites: {}
 }
@@ -916,6 +974,8 @@ export interface ForumBotScheduleFieldRefs {
   readonly count: Prisma.FieldRef<"ForumBotSchedule", 'Int'>
   readonly brief: Prisma.FieldRef<"ForumBotSchedule", 'String'>
   readonly nextRunAt: Prisma.FieldRef<"ForumBotSchedule", 'DateTime'>
+  readonly beatAt: Prisma.FieldRef<"ForumBotSchedule", 'DateTime'>
+  readonly calledTo: Prisma.FieldRef<"ForumBotSchedule", 'Int'>
 }
     
 

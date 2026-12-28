@@ -592,6 +592,8 @@ export async function giveForumBotsJob(
         count,
         brief,
         nextRunAt: new Date(now + Math.round(index * step)),
+        beatAt: null,
+        calledTo: null,
       }
       return [
         prisma.forumBotSchedule.upsert({
@@ -645,7 +647,13 @@ async function saveSchedules(
   for (const { room, action, everyMinutes, count, brief } of input.schedules) {
     const row = before.find((entry) => same(entry, { room, action }))
     const kept = row?.everyMinutes === everyMinutes ? row.nextRunAt : null
-    const data = { everyMinutes, count, brief, nextRunAt: kept ?? now }
+    const data = {
+      everyMinutes,
+      count,
+      brief,
+      nextRunAt: kept ?? now,
+      ...(kept ? {} : { beatAt: null, calledTo: null }),
+    }
     if (row) {
       await tx.forumBotSchedule.update({ where: { id: row.id }, data })
     } else {

@@ -110,7 +110,10 @@
       >
         Slime City
       </NuxtLink>
-      <div class="kr-header-tools kr-header-scrim">
+      <div
+        class="kr-header-tools kr-header-scrim"
+        :class="{ 'is-snug': serendipityInHeader }"
+      >
         <div
           id="kr-header-page-tools"
           class="flex min-w-0 flex-wrap items-center justify-end gap-1 empty:hidden"
@@ -121,6 +124,7 @@
           class="header-account shrink-0"
           :slime-city-standalone="slimeCityStandalone"
         />
+        <LazyChatFriendDock v-if="serendipityInHeader" />
 
         <!--
         ARTJOB QUEUE, ADMINS ONLY. Silas, 2026-09-08: "if the user is an admin
@@ -246,6 +250,7 @@ import {
   useGameHeaderPinsStore,
 } from '@/stores/gameHeaderPins'
 import { usePageStore } from '@/stores/pageStore'
+import { useSerendipityHeaderIconStore } from '@/stores/serendipityHeaderIcon'
 import { tutorialPageKey, useTutorialStore } from '@/stores/tutorialStore'
 import { useUserStore } from '@/stores/userStore'
 import { useSlimeCityPvpStore } from '@/stores/slimeCityPvp'
@@ -258,7 +263,14 @@ const fallbackIcon = 'kind-icon:sparkles'
 const channelContentStore = useChannelContentStore()
 const navStore = useNavStore()
 const gamePins = useGameHeaderPinsStore()
-onMounted(() => gamePins.hydrate())
+const serendipityIcon = useSerendipityHeaderIconStore()
+const serendipityInHeader = computed(
+  () => serendipityIcon.shown && !props.slimeCityStandalone,
+)
+onMounted(() => {
+  gamePins.hydrate()
+  serendipityIcon.hydrate()
+})
 const pageStore = usePageStore()
 const userStore = useUserStore()
 const artJobStore = useArtJobStore()
@@ -630,7 +642,7 @@ function goBack(): void {
   max-width: min(9rem, 30vw);
 }
 .kr-header-glyph,
-.kr-header-utility,
+.kr-header-tools :deep(.kr-header-utility),
 .header-account :deep(.account-hub-avatar),
 .kr-header-radio :deep(> button) {
   width: 44px;
@@ -664,7 +676,19 @@ function goBack(): void {
 }
 @media (max-width: 639px) {
   .kr-header-nav {
+    flex-basis: 8rem;
     max-width: none;
+  }
+  /* A fifth icon still leaves the page title room on a 375px phone. */
+  .kr-header-tools.is-snug :deep(.kr-header-utility),
+  .is-snug .header-account :deep(.account-hub-avatar),
+  .is-snug .kr-header-radio :deep(> button) {
+    width: 40px;
+    min-width: 40px;
+  }
+  .is-snug .header-account :deep(.account-hub-avatar) {
+    height: 40px;
+    min-height: 40px;
   }
 }
 .kr-header-title-art :deep(button) {

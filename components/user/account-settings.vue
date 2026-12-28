@@ -46,33 +46,26 @@
         {{ banner.text }}
       </div>
 
-      <div v-if="chatEligible" class="kr-panel-flat p-5">
+      <div v-if="serendipityIcon.allowed" class="kr-panel-flat p-5">
         <h2 class="kr-text-black-lg mb-1">Chat Friend</h2>
         <label class="flex items-center justify-between gap-4 py-3">
           <span>
-            <span class="block font-semibold">Show the chat button</span>
+            <span class="block font-semibold"
+              >Show Serendipity in the header</span
+            >
             <span class="kr-text-dim-xs-60 block">
-              A small button in the bottom corner of every page with your texts,
-              unread badges and favorite chats. It appears while Chat Friend is
-              switched on.
+              An icon at the top right of every page that opens your messages
+              and counts the unread ones. Each device remembers its own choice.
             </span>
           </span>
           <input
             type="checkbox"
             class="kr-toggle-primary"
-            :checked="showChatButton"
-            :disabled="account.isSaving"
-            data-testid="account-show-chat-button"
-            @change="onChatButtonToggle"
+            :checked="serendipityIcon.shown"
+            data-testid="account-show-serendipity-icon"
+            @change="serendipityIcon.toggle()"
           />
         </label>
-        <p
-          v-if="chatFeedback"
-          class="text-sm"
-          :class="chatOk ? 'text-success' : 'text-error'"
-        >
-          {{ chatFeedback }}
-        </p>
       </div>
 
       <!-- ── Security ─────────────────────────────────────────────── -->
@@ -330,6 +323,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import { useSerendipityHeaderIconStore } from '@/stores/serendipityHeaderIcon'
 import { useUserStore } from '@/stores/userStore'
 import { useStartupAnimationStore } from '@/stores/startupAnimationStore'
 import {
@@ -417,17 +411,7 @@ async function onMessagePolicy(evt: Event) {
   consentFeedback.value = res.success ? 'Saved.' : res.message
 }
 
-const chatEligible = computed(() => userStore.isAdmin || userStore.isFamily)
-const showChatButton = computed(() => userStore.user?.showChatButton !== false)
-const chatFeedback = ref('')
-const chatOk = ref(false)
-
-async function onChatButtonToggle(evt: Event) {
-  const checked = (evt.target as HTMLInputElement).checked
-  const res = await account.updateConsent({ showChatButton: checked })
-  chatOk.value = res.success
-  chatFeedback.value = res.success ? 'Saved.' : res.message
-}
+const serendipityIcon = useSerendipityHeaderIconStore()
 
 // ── Newsletter state ──────────────────────────────────────────────────────────
 const newsletterOptions: { value: NewsletterFrequency; label: string }[] = [

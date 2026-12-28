@@ -1,8 +1,8 @@
 // utils/chatFriendDock.ts
 //
-// Pure rules for the Chat Friend corner button (voice chat plan phase 2),
-// shared by its store, the favorites route and the contract test: who sees
-// the button, how the messages drawer is ordered (Serendipity first, pinned
+// Pure rules for Serendipity's header icon and the messages drawer it opens,
+// shared by their stores, the favorites route and the contract test: who sees
+// the icon, how the messages drawer is ordered (Serendipity first, pinned
 // favorites next, then recent chats), how favorites move and cycle, and how
 // often the badge checks for new texts.
 
@@ -13,6 +13,7 @@ export const CHAT_DOCK_SLOW_POLL_MS = 20000
 export const CHAT_DOCK_HIDDEN_POLL_MS = 60000
 export const CHAT_DOCK_LONG_PRESS_MS = 550
 export const CHAT_DOCK_FULL_PAGE = '/admin/serendipity'
+export const SERENDIPITY_ICON_KEY = 'kr-serendipity-header-icon-v1'
 
 export type DockThreadLike = {
   id: number
@@ -24,21 +25,21 @@ export type DockThreadLike = {
 
 export type DockPartnerLike = { key: string; name: string; isPreset: boolean }
 
-export function dockButtonVisible(input: {
+/** Whether the header shows Serendipity's icon. This device's own choice wins;
+ * until one is made, the older account-wide setting is the starting point. */
+export function headerIconShown(input: {
   allowed: boolean
-  enabled: boolean
-  showChatButton: boolean | null | undefined
-  path: string
+  deviceChoice: boolean | null
+  accountDefault: boolean | null | undefined
 }): boolean {
-  if (!input.allowed || !input.enabled) return false
-  if (input.showChatButton === false) return false
-  const clean = cleanDockPath(input.path)
-  return (
-    clean !== CHAT_DOCK_FULL_PAGE &&
-    clean !== '/artjob' &&
-    clean !== '/admin/artjob' &&
-    !clean.startsWith('/play/')
-  )
+  if (!input.allowed) return false
+  return input.deviceChoice ?? input.accountDefault !== false
+}
+
+export function parseHeaderIconChoice(value: string | null): boolean | null {
+  if (value === 'on') return true
+  if (value === 'off') return false
+  return null
 }
 
 function cleanDockPath(path: string): string {
@@ -149,11 +150,4 @@ export function dockPollDelay(waiting: boolean, hidden: boolean): number {
 export function badgeText(count: number): string {
   if (count <= 0) return ''
   return count > 99 ? '99+' : String(count)
-}
-
-export function buttonCaption(
-  partner: { name: string; label: string } | null,
-): string {
-  if (!partner) return 'Messages'
-  return partner.label ? partner.name + ' · ' + partner.label : partner.name
 }

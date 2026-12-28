@@ -1,23 +1,20 @@
 <template>
-  <div
-    v-if="dock.visible"
-    class="pointer-events-none fixed z-25 flex flex-col items-end"
-    :style="anchor"
-    data-testid="chat-friend-dock"
-    @keydown.esc="dock.close()"
-  >
+  <div class="static flex shrink-0 sm:relative" data-testid="chat-friend-dock">
     <Transition
       enter-active-class="transition duration-200 ease-out"
-      enter-from-class="translate-y-4 opacity-0"
+      enter-from-class="translate-y-4 opacity-0 sm:-translate-y-4"
       leave-active-class="transition duration-150 ease-in"
-      leave-to-class="translate-y-4 opacity-0"
+      leave-to-class="translate-y-4 opacity-0 sm:-translate-y-4"
     >
       <section
-        v-if="dock.open"
-        class="pointer-events-auto fixed inset-x-2 bottom-2 flex h-[78dvh] min-h-0 flex-col gap-2 rounded-2xl border border-base-content/10 bg-base-100 p-2 shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:bottom-full sm:mb-2 sm:h-[min(36rem,72dvh)] sm:w-[23rem]"
+        v-if="dock.visible && dock.open"
+        class="fixed inset-x-2 bottom-2 z-40 flex h-[78dvh] min-h-0 flex-col gap-2 rounded-2xl border border-base-content/10 bg-base-100 p-2 text-base-content shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:bottom-auto sm:mt-2 sm:h-[min(36rem,72dvh)] sm:w-[23rem]"
         role="dialog"
         aria-label="Messages"
         data-testid="chat-friend-drawer"
+        @keydown.stop
+        @keydown.esc="dock.close()"
+        @keyup.stop
       >
         <header class="flex items-center gap-1 px-1">
           <button
@@ -92,61 +89,65 @@
 
     <button
       type="button"
-      class="pointer-events-auto relative flex max-w-[13rem] items-center gap-2 rounded-full border border-base-content/15 bg-base-100/95 p-1 pr-3 shadow-xl backdrop-blur transition hover:bg-base-200 sm:max-w-[16rem]"
-      :class="dock.open ? 'max-sm:hidden' : ''"
+      class="btn btn-ghost kr-header-utility rounded-xl px-1"
+      :class="
+        dock.open || dock.onFullPage
+          ? 'border-primary bg-primary/15 text-primary'
+          : ''
+      "
+      :title="buttonLabel"
       :aria-label="buttonLabel"
-      :aria-expanded="dock.open"
-      data-testid="chat-friend-button"
+      :aria-expanded="dock.onFullPage ? undefined : dock.open"
+      aria-haspopup="dialog"
+      data-testid="header-serendipity"
       @pointerdown="pressStart"
       @pointerup="pressEnd"
       @pointerleave="pressCancel"
       @pointercancel="pressCancel"
       @contextmenu.prevent
       @click="onClick"
+      @keydown.esc="dock.close()"
     >
-      <span class="size-10 shrink-0 overflow-hidden rounded-full">
-        <chat-friend-avatar
-          v-if="dock.buttonPartner"
-          :src="dock.buttonPartner.imagePath"
-          :name="dock.buttonPartner.name"
-          size="sm"
+      <span class="grid h-full min-w-5 grid-cols-1 place-items-center">
+        <Icon
+          name="kind-icon:serendipity"
+          class="kr-icon-5 col-start-1 row-start-1 xl:size-6"
         />
         <span
-          v-else
-          class="grid size-10 place-items-center rounded-full bg-primary text-primary-content"
+          v-if="dock.badge"
+          class="kr-badge-secondary-xs pointer-events-none z-10 col-start-1 row-start-1 -translate-y-1 self-start justify-self-end whitespace-nowrap tabular-nums"
+          aria-hidden="true"
+          data-testid="header-serendipity-unread"
         >
-          <icon name="kind-icon:chat" class="size-5" />
+          {{ dock.badge }}
+        </span>
+        <span
+          v-if="wake.listening"
+          class="pointer-events-none z-10 col-start-1 row-start-1 mb-1 grid size-4 translate-x-1 place-items-center self-end justify-self-end rounded-full"
+          :class="
+            wake.armedVia
+              ? 'animate-pulse bg-secondary text-secondary-content'
+              : 'bg-primary text-primary-content'
+          "
+          data-testid="chat-friend-wake-dot"
+        >
+          <Icon name="kind-icon:microphone" class="size-3" />
         </span>
       </span>
-      <span class="min-w-0 truncate text-left text-sm font-bold">
-        {{ wake.action || dock.caption }}
-      </span>
-      <span
-        v-if="wake.listening"
-        class="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full"
-        :class="
-          wake.armedVia
-            ? 'animate-pulse bg-secondary text-secondary-content'
-            : 'bg-primary text-primary-content'
-        "
-        data-testid="chat-friend-wake-dot"
-      >
-        <icon name="kind-icon:microphone" class="size-3" />
-      </span>
-      <span
-        v-if="dock.badge"
-        class="badge badge-secondary badge-sm absolute -top-1 -left-1"
-        data-testid="chat-friend-badge"
-      >
-        {{ dock.badge }}
-      </span>
     </button>
+    <p
+      v-if="wake.action && !dock.open"
+      class="pointer-events-none absolute right-0 top-full z-40 mt-1 max-w-[min(16rem,90vw)] truncate rounded-full border border-base-content/15 bg-base-100 px-3 py-1 text-sm font-bold text-base-content shadow-xl"
+      role="status"
+      data-testid="chat-friend-wake-action"
+    >
+      {{ wake.action }}
+    </p>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
-import type { CSSProperties } from 'vue'
 import { useRoute } from 'vue-router'
 import { useChatFriendDockStore } from '@/stores/chatFriendDockStore'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
@@ -168,13 +169,8 @@ const fullPageLink = computed(() => ({
   query: chat.active ? { chat: String(chat.active.thread.id) } : {},
 }))
 
-const anchor: CSSProperties = {
-  right: 'calc(var(--sheet-w, 0px) + 0.75rem)',
-  bottom: 'calc(var(--footer-h, 0px) + 0.75rem)',
-}
-
 const buttonLabel = computed(() => {
-  const base = dock.open ? 'Close messages' : 'Open messages'
+  const base = dock.open ? 'Close messages' : 'Serendipity and messages'
   const unread = dock.badge ? `${base}, ${dock.badge} unread` : base
   return wake.listening ? unread + ', listening for hey Serendipity' : unread
 })
@@ -227,6 +223,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', onVisibility)
   pressCancel()
+  if (dock.onFullPage) return
+  if (dock.open) dock.close()
   dock.stop()
 })
 </script>

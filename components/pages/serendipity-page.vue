@@ -2243,6 +2243,11 @@ const recentConversationalists = computed(() => {
   })
 })
 
+watch(
+  () => friendDock.pageListRequests,
+  () => void openPopup('partners'),
+)
+
 async function openPopup(next: Popup) {
   if (!allowed.value || (next === 'gallery' && !friend.allowed)) return
   if (moreTools.value?.open) {

@@ -325,6 +325,20 @@
           <Icon name="kind-icon:cards" class="kr-icon-4" />
         </button>
 
+        <button
+          v-if="serendipityIcon.allowed && !slimeCityStandalone"
+          type="button"
+          class="btn btn-sm btn-square rounded-xl"
+          :class="serendipityIcon.shown ? 'btn-primary' : 'btn-ghost'"
+          :aria-pressed="serendipityIcon.shown"
+          :title="serendipityIconLabel"
+          :aria-label="serendipityIconLabel"
+          data-testid="account-hub-serendipity-icon"
+          @click="serendipityIcon.toggle()"
+        >
+          <Icon name="kind-icon:serendipity" class="kr-icon-4" />
+        </button>
+
         <ClientOnly>
           <admin-feedback-capture
             v-if="userStore.isAdmin && !slimeCityStandalone"
@@ -479,6 +493,7 @@ import {
   useNotificationStore,
   type AppNotification,
 } from '@/stores/notificationStore'
+import { useSerendipityHeaderIconStore } from '@/stores/serendipityHeaderIcon'
 import { useUserStore } from '@/stores/userStore'
 import { requestFullStartupReload } from '@/utils/startupLaunch'
 
@@ -498,6 +513,7 @@ const userStore = useUserStore()
 const notifications = useNotificationStore()
 const maturityPreferenceStore = useMaturityPreferenceStore()
 const navStore = useNavStore()
+const serendipityIcon = useSerendipityHeaderIconStore()
 const menuRef = ref<HTMLElement | null>(null)
 const fallbackAvatar = '/images/kindart.webp'
 
@@ -635,6 +651,12 @@ const cardHandLabel = computed(() =>
   navStore.workspaceHandOpen
     ? 'Hide the card hand at the bottom of the page'
     : 'Show the card hand at the bottom of the page',
+)
+
+const serendipityIconLabel = computed(() =>
+  serendipityIcon.shown
+    ? 'Hide Serendipity in the header on this device'
+    : 'Show Serendipity in the header on this device',
 )
 
 function captureCurrent() {

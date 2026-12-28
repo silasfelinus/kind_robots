@@ -1,5 +1,5 @@
-// GET /api/chat-threads/unread — the light check behind the corner chat
-// button's badge: whether chat is on, the viewer's unread total, whether a
+// GET /api/chat-threads/unread — the light check behind the header
+// icon's badge: whether chat is on, the viewer's unread total, whether a
 // reply is still on its way, and when the newest text landed. It lands
 // finished replies first, so a badge rises without opening the thread list,
 // and now and then sweeps partner memory and first texts in the background.

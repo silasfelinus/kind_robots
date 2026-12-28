@@ -7,6 +7,7 @@ import assert from 'node:assert/strict'
 import { forumBotAim, forumBotNotes } from '../forumBotJobs'
 import {
   forumBotLength,
+  forumBotOwnTopic,
   forumBotsCalledIn,
   nextForumBotMoment,
   pickForumBotCallers,
@@ -540,6 +541,21 @@ assert.ok(Math.max(...shares) > 3 * Math.min(...shares))
 assert.equal(new Set(lengths(1, { toPerson: false })).size, 4)
 assert.ok(!lengths(1, { toPerson: true }).includes('WORDS'))
 assert.ok(!lengths(1).includes('WORDS'))
+// A short reply does not make the next one shorter, or threads shrink away.
+const after = (length: number) =>
+  Array.from({ length: 200 }, (_, seed) =>
+    forumBotLength({
+      botId: 5,
+      seed,
+      form: 'REPLY',
+      answers: { length, toPerson: false, chat: 1 },
+    }),
+  )
+assert.deepEqual(after(20), after(400))
+// Most new threads bring a subject of their own, some pick up the talk.
+const own = Array.from({ length: 400 }, (_, seed) => forumBotOwnTopic(7, seed))
+const fresh = own.filter(Boolean).length / own.length
+assert.ok(fresh > 0.6 && fresh < 0.8)
 const nod = (form: 'REPLY' | 'THREAD') =>
   readForumBotPost({
     raw: JSON.stringify({ title: 'A small nod', body: 'Oh, yes!' }),

@@ -20,7 +20,7 @@ export default defineEventHandler(async (event) => {
     switch (input.action) {
       case 'create':
         if (
-          isCheckmateOnlineGame(input.game) &&
+          (isCheckmateOnlineGame(input.game) || input.game === 'bog-witch') &&
           (auth.user.isGuest || user === 10)
         )
           throw createError({

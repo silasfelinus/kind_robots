@@ -287,6 +287,7 @@ export function onlineMatchService(
       !rules ||
       !validUser(owner) ||
       (game === 'checkmate-chaos-constructed' && !resolveDeck) ||
+      (game === 'bog-witch' && (owner === 10 || opponents.includes(10))) ||
       (game.startsWith('checkmate-chaos-') &&
         (owner === 10 || opponents.length !== 1 || opponents.includes(10))) ||
       opponents.length < 1 ||

@@ -1,6 +1,6 @@
 // /server/utils/forumBotFilms.ts
 //
-// Director bots: the ideas in We Gave AI 15 Seconds that nobody filmed yet,
+// Director bots: the ideas in We Gave AI 5 Seconds that nobody filmed yet,
 // and a film started in one director's own look. The film maker itself is
 // fifteenSecondsRunner.ts; forumBotRunner.ts gives directors their turns and
 // posts what they finish.
@@ -22,6 +22,10 @@ import {
 import { forumBotThought } from '~/utils/forumBotMind'
 import { storedForumBotLoras, type ForumBotFilm } from '~/utils/forumBots'
 
+/** Films became one surprise of five seconds. The characters' pitches from
+ * before that are little stories, so none of them is filmed any more. */
+const FIVE_SECONDS_SINCE = new Date('2026-12-29T07:03:00Z')
+
 type BotRow = Prisma.ForumBotGetPayload<Record<string, never>>
 
 /** Posts of the last week a director may film, the best offer first: from the
@@ -32,7 +36,9 @@ export async function openFilmIdeas(
 ): Promise<FilmIdea[]> {
   const room = board ?? (await findForumRoom(FIFTEEN_SECONDS_BOARD))
   if (!room?.isFilms) return []
-  const posts = await roomPosts(room, now)
+  const posts = (await roomPosts(room, now)).filter(
+    (post) => post.botId === null || post.at >= FIVE_SECONDS_SINCE,
+  )
   const ids = posts.map((post) => post.id)
   const films = await prisma.fifteenSecondsFilm.findMany({
     // A private board counts its posts on its own, so the same id means

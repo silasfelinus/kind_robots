@@ -30,7 +30,7 @@ export const CREATIVE_PROFILES = [
     kind: 'DIRECTOR',
     label: 'Director',
     makes: 'Films',
-    does: 'Turns pitches into fifteen second films',
+    does: 'Turns pitches into five second films',
     influences: 'Directors, films, music, moods',
     style: 'The look of their films',
     icon: 'kind-icon:movie',

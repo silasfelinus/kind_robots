@@ -1,12 +1,13 @@
 // /utils/scripts/verifyFifteenSeconds.test.ts
 //
-// Behaviour checks for the fifteen second films (utils/fifteenSeconds and
+// Behaviour checks for the five second films (utils/fifteenSeconds and
 // utils/filmJoin): what a director's script may hold, and how it is cut.
 //   npx tsx utils/scripts/verifyFifteenSeconds.test.ts
 import assert from 'node:assert/strict'
 import {
   FIFTEEN_SECONDS_LINE,
   FILM_HOUSE_LOOK,
+  FILM_MUSIC_SECONDS,
   applyFilmScript,
   filmClipSeconds,
   filmDirectorPrompt,
@@ -26,7 +27,9 @@ import {
   FILM_CARD_SECONDS,
   FILM_SECONDS,
   FILM_TOTAL_SECONDS,
+  filmShotSeconds,
 } from '../filmJoin'
+import { filmPitchAsk, filmSparks } from '../filmSparks'
 
 const picture =
   'A round copper robot with a paper crown waters a glowing sunflower on a rooftop at dusk'
@@ -35,7 +38,7 @@ const script = (over: Record<string, unknown> = {}) =>
     title: 'The Sunflower Keeper',
     logline: 'A small robot stays up all night so one flower can see the sun.',
     music: 'warm music box',
-    shots: Array.from({ length: 4 }, () => ({
+    shots: Array.from({ length: 2 }, () => ({
       picture,
       motion: 'the camera drifts closer',
     })),
@@ -45,15 +48,15 @@ const read = (raw: string) => readFilmScript(raw, FILM_HOUSE_LOOK)
 
 assert.equal(
   FIFTEEN_SECONDS_LINE,
-  'We gave AI fifteen seconds to get your attention, this is what it made:',
+  'We gave AI five seconds to get your attention, this is what it made:',
 )
-assert.equal(FILM_SECONDS, 15)
+assert.equal(FILM_SECONDS, 5)
 assert.equal(FILM_TOTAL_SECONDS, FILM_SECONDS + FILM_CARD_SECONDS)
 
 // A local model wraps its answer in thinking and code fences.
 const wrapped = read(`<think>hmm {no}</think>\n\`\`\`json\n${script()}\n\`\`\``)
 assert.ok(wrapped.ok)
-assert.equal(wrapped.ok && wrapped.script.shots.length, 4)
+assert.equal(wrapped.ok && wrapped.script.shots.length, 2)
 
 // Each picture is painted on its own, so all of them carry the star's looks.
 const starred = read(
@@ -71,7 +74,7 @@ assert.ok(
 // The last try keeps what can be filmed instead of losing the whole film.
 const short = script({
   title: '',
-  shots: [{ picture }, { picture: '' }, { picture }],
+  shots: [{ picture }, { picture }],
 })
 const kept = readFilmScript(short, FILM_HOUSE_LOOK, 'public', '', {
   titles: ['The Last Banana Stand'],
@@ -102,11 +105,11 @@ const wrappedFilm = read(
     idea: 'A',
     Film: {
       Title: 'The Sunflower Keeper',
-      Scenes: Array.from({ length: 4 }, () => ({ image: picture })),
+      Scenes: Array.from({ length: 2 }, () => ({ image: picture })),
     },
   }),
 )
-assert.ok(wrappedFilm.ok && wrappedFilm.script.shots.length === 4)
+assert.ok(wrappedFilm.ok && wrappedFilm.script.shots.length === 2)
 assert.equal(wrappedFilm.ok && wrappedFilm.script.title, 'The Sunflower Keeper')
 assert.equal(read('{}').ok, false)
 
@@ -159,9 +162,27 @@ const doc = newFilmDoc(
 assert.equal(filmDirectorPrompt(doc).split('=== IDEA END ===').length, 2)
 assert.ok(wrapped.ok)
 const planned = applyFilmScript(doc, wrapped.script)
-assert.equal(planned.shots.length, 4)
-assert.ok(planned.shots.length * filmClipSeconds(4) >= FILM_SECONDS)
-assert.equal(filmShotCount(40), 4)
+assert.equal(planned.shots.length, 2)
+// The setup is over quickly, and every clip is long enough for its shot.
+const lengths = filmShotSeconds(2)
+assert.ok(lengths[0]! < lengths[1]!)
+assert.ok(Math.abs(lengths[0]! + lengths[1]! - FILM_SECONDS) < 1e-9)
+assert.ok(filmClipSeconds(2) >= lengths[1]!)
+assert.ok(FILM_MUSIC_SECONDS > FILM_TOTAL_SECONDS + 5)
+// Directors made for longer films have stored more shots.
+assert.equal(filmShotCount(5), 2)
+
+// Every pitch starts from ordinary things and a surprise of its own, so a
+// small model does not pitch the same film again and again.
+const sparks = Array.from({ length: 40 }, (_, seed) => filmSparks(seed * 7919))
+for (const { things, turns } of sparks) {
+  assert.equal(new Set(things).size, 3)
+  assert.equal(new Set(turns).size, 2)
+}
+assert.ok(new Set(sparks.flatMap(({ things }) => things)).size > 35)
+assert.ok(new Set(sparks.flatMap(({ turns }) => turns)).size > 10)
+assert.deepEqual(filmSparks(12), filmSparks(12))
+assert.ok(filmPitchAsk(12).includes(filmSparks(12).things[0]!))
 
 // A director reads several ideas and says which one it filmed.
 const pitch = (
@@ -243,7 +264,7 @@ assert.ok(
 )
 assert.equal(
   filmFileName('../Moth & Co', 7, true),
-  '15-seconds-7-moth-co-wide.mp4',
+  '5-seconds-7-moth-co-wide.mp4',
 )
 
 console.log('Fifteen second films: all checks passed')

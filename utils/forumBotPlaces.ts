@@ -112,6 +112,9 @@ export const EVERY_FORUM_NOTES = {
 
 /** The notes that only say what a forum's own instructions already ask. */
 const FILLED_IN: ReadonlySet<string> = new Set([
+  'Pitch a new film with one big surprise that you can see.',
+  // Until 2026-12-29, when films had fifteen seconds for a story.
+  'Pitch a new film with one character who wants something, one surprise, and a last image people will remember.',
   ...Object.values(EVERY_FORUM_NOTES),
   ...Object.values(FORUM_BOT_GUIDES).flatMap(({ notes }) =>
     Object.values(notes),

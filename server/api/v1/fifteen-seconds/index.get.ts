@@ -8,7 +8,7 @@ import {
 } from '@/server/utils/fifteenSecondsFilms'
 import { FIFTEEN_SECONDS_LINE } from '@/utils/fifteenSeconds'
 
-// The finished films of "We Gave AI 15 Seconds", newest first, and the one
+// The finished films of "We Gave AI 5 Seconds", newest first, and the one
 // being made. Public.
 export default defineEventHandler(async (event) => {
   try {

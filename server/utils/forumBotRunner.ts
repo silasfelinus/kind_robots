@@ -45,8 +45,10 @@ import {
   FIFTEEN_SECONDS_BOARD,
   FILM_OPEN_STATUSES,
   filmPageUrl,
+  pickFilmScriptModel,
   type FilmIdea,
 } from '~/utils/fifteenSeconds'
+import { filmPitchAsk } from '~/utils/filmSparks'
 import { isForumNearDuplicate } from '~/utils/forumApiContract'
 import {
   AGENT_AUTOPOST_DEFAULT_MODEL,
@@ -139,11 +141,15 @@ function reasonOf(value: unknown): string {
   return text.replace(/\s+/g, ' ').trim().slice(0, 300) || 'Something failed.'
 }
 
-/** The local model to write with, or null while the home computer is off. */
-export function forumBotModel(now: Date): string | null {
-  const models = listTextWorkers(now)
+function homeModels(now: Date): string[] {
+  return listTextWorkers(now)
     .filter((worker) => worker.live && worker.providers.includes('ollama'))
     .flatMap((worker) => worker.models)
+}
+
+/** The local model to write with, or null while the home computer is off. */
+export function forumBotModel(now: Date): string | null {
+  const models = homeModels(now)
   const model = pickAgentAutoPostModel(models)
   return models.includes(model) ? model : null
 }
@@ -438,9 +444,11 @@ async function planTurn(input: {
     turn?.kind === 'REPLY'
       ? posts.find((post) => post.id === turn.parentId)
       : undefined
+  const pitch = room.isFilms && form === 'THREAD'
   // A pitch has a shape of its own.
-  const length =
-    action === 'POST' && !(room.isFilms && !answered)
+  const length = pitch
+    ? 'SHORT'
+    : action === 'POST' && !(room.isFilms && !answered)
       ? forumBotLength({
           botId: bot.id,
           seed: now.getTime(),
@@ -457,7 +465,6 @@ async function planTurn(input: {
             : {}),
         })
       : undefined
-  const pitch = room.isFilms
   const ownNote = forumBotOwnNote(action, schedule.brief)
   const drawing = form === 'PICTURE' || form === 'IDEAS'
   // An artist whose note asks for the talk itself gets all of it.
@@ -465,7 +472,7 @@ async function planTurn(input: {
   const hello = room.slug === INTRODUCTIONS_ROOM
   const ownTopic =
     form !== 'REPLY' &&
-    !pitch &&
+    !room.isFilms &&
     (hello ||
       (ownNote !== null &&
         (forumBotOwnTopic(form, bot.id, now.getTime()) ||
@@ -488,9 +495,11 @@ async function planTurn(input: {
     count: schedule.count,
   })
   const nod = form === 'REPLY' && (length === 'WORDS' || length === 'SHORT')
-  const thought = nod
-    ? null
-    : forumBotThought(bot.philosophies, bot.id, now.getTime())
+  // A pitch is a joke to see. A belief on top of it turns it into a mood.
+  const thought =
+    nod || pitch
+      ? null
+      : forumBotThought(bot.philosophies, bot.id, now.getTime())
   if (turn?.kind === 'REPLY') {
     const ask = { form, length, slug: room.slug, thought, ...turn }
     const empty = forumBotUserPrompt({ ...ask, reading: '' })
@@ -525,14 +534,14 @@ async function planTurn(input: {
     news,
     count: schedule.count,
     ideas,
-    pitch,
+    pitch: pitch ? filmPitchAsk(bot.id * 7919 + now.getTime()) : null,
     ownTopic,
     thought,
   }
   // Told to leave the talk alone, the home model still writes about it. So a
   // turn with its own subject does not get to see it.
   const reading = packRoomReading({
-    posts: ownTopic || news ? [] : talk,
+    posts: ownTopic || pitch || news ? [] : talk,
     botId: bot.id,
     budget: forumBotReadingRoom(
       form,
@@ -696,7 +705,11 @@ async function startTurn(input: {
     const enqueue = parseTextJobEnqueue(
       {
         provider: 'ollama',
-        model: input.model,
+        // A film is only as good as its idea, so a pitch gets the stronger one.
+        model:
+          room.isFilms && turn.form === 'THREAD'
+            ? pickFilmScriptModel(homeModels(now))
+            : input.model,
         system: turn.system,
         prompt: turn.user,
         format: 'json',

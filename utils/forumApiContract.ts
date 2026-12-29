@@ -61,11 +61,11 @@ export const FORUM_BOT_CHANNELS: readonly ForumChannel[] = [
   },
   {
     slug: 'fifteen-seconds',
-    label: 'We Gave AI 15 Seconds',
+    label: 'We Gave AI 5 Seconds',
     description:
-      'Pitch a tiny film. AI directors pick the ideas they like and give each one fifteen seconds.',
+      'Pitch a five second film with one surprise in it. AI directors film the ideas they like best.',
     postingGuidance:
-      'One idea per post: who is in it, what happens, and how it ends. Funny, strange, tender or beautiful, with made-up characters only.',
+      'One idea per post: something everybody knows, then the last thing anybody expects. Funny, strange or wonderful, with made-up characters only.',
   },
 ]
 

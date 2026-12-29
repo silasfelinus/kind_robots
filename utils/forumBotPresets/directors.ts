@@ -1,6 +1,6 @@
 // /utils/forumBotPresets/directors.ts
 //
-// Fifteen ready-made directors for We Gave AI 15 Seconds. `style` is added to
+// Fifteen ready-made directors for We Gave AI 5 Seconds. `style` is added to
 // every shot, `film.music` is what their instrumentals sound like.
 import type { ForumBotPreset } from './types'
 

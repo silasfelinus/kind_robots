@@ -43,8 +43,8 @@ events each.
   is itself in dispute are marked contested, whichever side they are on.
 - Most pins stand at today's capital, and `place.meaning` says so.
 - Search for "country formation" or "border change" to list a set.
-- No pictures have been chosen for these records. Their image status is
-  `missing`.
+- All 306 records have a picture. Flags are avoided. Where a place or a border is in
+  dispute, the picture is a landscape, a town or a document, not one side's map.
 
 Pins that would sit on top of each other are thinned on the map, and the chosen
 one always stays. The time ruler and search still reach every event.
@@ -127,7 +127,8 @@ Zanclean flood to Hurricane Melissa in 2025.
   the extent of the war.
 - Coverage is thinnest for Africa before 1500, the Americas before 1500 and Oceania.
 - Discoveries and cultural events, the rest of Conductor t-007, are not in here.
-- No pictures have been chosen for these records.
+- All 377 records have a picture. None shows the dead, the wounded or people in
+  distress. For massacres and famines it is a memorial, a place or a document.
 
 ## Discoveries and inventions (2026-12-28)
 
@@ -193,8 +194,8 @@ checked events.
 - A Kind Robots illustration wins over a sourced picture. Events drawn as a full-stage
   scene keep the illustration or stay without a picture.
 - Muhammad is not depicted. The Hijrah card shows a mosque in Medina.
-- Culture, people, animals and discoveries are done. Countries, borders, wars,
-  disasters and most of deep time have no pictures yet.
+- Every record has a checked picture or an illustration of ours, except two pilot
+  records, Cascadia and Adwa. New records come with a picture.
 - A picture of a person is always an unedited file from Commons. Nobody's picture is
   altered here.
 

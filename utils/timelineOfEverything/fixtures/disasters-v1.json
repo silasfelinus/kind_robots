@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "dataset": "timeline-of-everything-disasters",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "generated": "2026-12-28",
   "status": "private-research",
   "timeScale": "Signed astronomical Gregorian years; 0 = 1 BCE; BP epoch 1950. Source date and display precision are independent of sort values.",
@@ -39,8 +39,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Zanclean_flood",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Strait_of_Gibraltar_perspective.jpg",
+        "license": "Public domain",
+        "credit": "NASA / JPL / NIMA",
+        "alt": "A satellite view of two green headlands facing each other across the dark blue Strait of Gibraltar.",
+        "shows": "the strait today, from space",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -83,8 +87,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Huckleberry_Ridge_Tuff",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Welded_tuff_at_Golden_Gate_in_Yellowstone.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Daniel Mayer",
+        "alt": "A steep brown and gray cliff of welded tuff above a road, with a few pines.",
+        "shows": "rock laid down by the eruption",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -126,8 +135,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Youngest_Toba_eruption",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lake_Toba_and_the_surrounding_hills.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Bisajunisa",
+        "alt": "Lake Toba lies blue between green hills under a cloudy sky.",
+        "shows": "the crater lake today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -169,8 +183,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Meteor_Crater",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Meteor_Crater_-_Arizona.jpg",
+        "license": "Public domain",
+        "credit": "National Map Seamless Server",
+        "alt": "Meteor Crater from above, a wide round pit with rough edges in brown desert.",
+        "shows": "the crater today, from above",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -212,8 +230,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Campanian_Ignimbrite_eruption",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pozzuoli_NASA_ISS004-E-5376_added_names.jpg",
+        "license": "Public domain",
+        "credit": "NASA",
+        "alt": "A view from space of the coast at Pozzuoli, with round craters, towns and place names.",
+        "shows": "the crater area today, from space",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -255,8 +277,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Oruanui_eruption",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lake_taupo_landsat_volcanic_features_vents.jpg",
+        "license": "Public domain",
+        "credit": "ChaseKiwi",
+        "alt": "A satellite picture of dark Lake Taupō with colored outlines and dots marking volcanic features.",
+        "shows": "the lake today, with the vents marked",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -299,8 +325,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Missoula_floods",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Dry_Falls_(Washington).jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Steven Pavlov",
+        "alt": "The brown cliffs of Dry Falls stand around green pools and islands of reeds.",
+        "shows": "place today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -342,8 +373,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Laacher_See",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Laacher_See_-_Luftaufnahme.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Df1paw",
+        "alt": "The round blue lake Laacher See from the air, among woods and fields.",
+        "shows": "the crater lake today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -385,8 +421,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Storegga_Slide",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Storegga_tsunami_deposits,_Montrose_basin_(Maryton).jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Stozy10",
+        "alt": "A cut bank with a pale band of tsunami sand between darker layers, under hanging grass.",
+        "shows": "sand left by the wave",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -428,8 +469,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mount_Mazama",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Aerial_Crater_Lake_(cropped).jpg",
+        "license": "Public domain",
+        "credit": "Mike Doukas, USGS",
+        "alt": "Crater Lake from the air, a round blue lake inside a snowy mountain rim.",
+        "shows": "the lake today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -471,8 +516,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kikai_Caldera",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kikai_Caldera_Relief_Map,_SRTM,_English.jpg",
+        "license": "Public domain",
+        "credit": "Batholith",
+        "alt": "A relief map with green islands and a dotted red ring marked Kikai Caldera in the sea.",
+        "shows": "modern map",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -522,8 +571,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/4.2-kiloyear_event",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tell_Leilan.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Zoeperkoe",
+        "alt": "A long low mound rises behind a dry yellow field at Tell Leilan.",
+        "shows": "a city abandoned then, today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -566,8 +620,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Minoan_eruption",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Santorini_ASTER.jpg",
+        "license": "Public domain",
+        "credit": "NASA",
+        "alt": "A satellite picture of Santorini, a broken ring of islands around a dark blue bay.",
+        "shows": "the islands today, from space",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -610,8 +668,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kaali_crater",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kaali-crater-saaremaa-estonia-aug-2007.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Mannobult",
+        "alt": "A round green pool at Kaali, ringed by trees and a bank of stones.",
+        "shows": "the crater today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -653,8 +716,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/464_BC_Sparta_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:View_of_Mount_Taygetus_from_the_ruins_of_the_ancient_theatre_of_Sparta_on_15_May_2019.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "George E. Koronaios",
+        "alt": "Long grass, trees and a stone wall at old Sparta, with a snow-capped mountain behind.",
+        "shows": "place today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -697,8 +765,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Helike",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Excavations_at_Helike.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Sappho50",
+        "alt": "People in sun hats dig and clean old stone walls at Helike.",
+        "shows": "modern excavation",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -740,8 +813,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/226_BC_Rhodes_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Colosse_de_Rhodes_(Barclay).jpg",
+        "license": "Public domain",
+        "credit": "Sidney Barclay",
+        "alt": "An engraving of a huge crowned statue on a pedestal above ships and a harbor.",
+        "shows": "19th-century engraving",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -784,8 +861,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/AD_17_Lydia_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Sardis_Temple_of_Artemis_from_SW_(1991).jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Mark Landon",
+        "alt": "Two tall columns and low walls of the ruined temple of Artemis at Sardis, below green hills.",
+        "shows": "ruins of Sardis, one of the cities",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -827,8 +909,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/AD_62_Pompeii_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pompei_bassorilievo_sul_terremoto_del_62_dC_-_Da_Pompei_P1100623.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Lalupa",
+        "alt": "A long narrow marble relief from Pompeii with small carved buildings and figures, on a wall.",
+        "shows": "Roman relief of the earthquake",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -870,8 +957,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Eruption_of_Mount_Vesuvius_in_79_AD",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Destruction_of_Pompeii_and_Herculaneum.jpg",
+        "license": "Public domain",
+        "credit": "John Martin",
+        "alt": "A painting of a volcano glowing red over a bay, with small figures on the dark shore.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -913,8 +1004,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/115_Antioch_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Traianus_Glyptothek_Munich_336.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A white marble head of the emperor Trajan with straight hair combed over the forehead.",
+        "shows": "the emperor Trajan",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -957,8 +1052,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Antonine_Plague",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Marcus_Aurelius_Glyptothek_Munich.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A gray marble bust of Marcus Aurelius with curly hair, a beard and a draped cloak.",
+        "shows": "the emperor of the time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1001,8 +1100,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Hatepe_eruption",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lake_Taupo.jpg",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
+        "credit": "Bo-deh (Wikimedia Commons)",
+        "alt": "The rippled gray water of Lake Taupō under heavy clouds, with low hills beyond.",
+        "shows": "the lake today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1045,8 +1149,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Plague_of_Cyprian",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Heiliger_Cyprianus.jpg",
+        "license": "Public domain",
+        "credit": "Master of Messkirch",
+        "alt": "A painting of Saint Cyprian in green and gold robes with a bishop's hat and staff.",
+        "shows": "Cyprian, who described the plague, in a later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1089,8 +1197,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/365_Crete_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Phalasarna_Round_Tower_Sea.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Elpida Hadjidaki",
+        "alt": "Ruined walls of large stone blocks at Phalasarna, with the sea and a rocky hill behind.",
+        "shows": "a harbor the earthquake lifted, today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1132,8 +1245,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/526_Antioch_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Solidus_of_Justin_I_(obverse).jpg",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
+        "credit": "CNG",
+        "alt": "A gold coin with the emperor Justin in a helmet, facing forward, and letters around the edge.",
+        "shows": "coin of the emperor of the time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1176,8 +1294,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Volcanic_winter_of_536",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:SS_Filippo_e_Giacomo,_Nosedo._Lapide_del_536_d.c._Photo_by_Giovanni_Dall'Orto,_3_July_2022_2.jpg",
+        "license": "Attribution",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:SS_Filippo_e_Giacomo,_Nosedo._Lapide_del_536_d.c._Photo_by_Giovanni_Dall'Orto,_3_July_2022_2.jpg",
+        "credit": "Giovanni Dall'Orto",
+        "alt": "A worn gray stone slab carved with lines of letters.",
+        "shows": "an inscription from 536",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1221,8 +1344,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Plague_of_Justinian",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mosaic_of_Justinianus_I_-_Basilica_San_Vitale_(Ravenna).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Petar Milošević",
+        "alt": "A mosaic of the emperor Justinian with a jewelled crown and a gold halo.",
+        "shows": "the emperor of the time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1266,8 +1394,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/735%E2%80%93737_Japanese_smallpox_epidemic",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:T%C5%8Ddai-ji_Kon-d%C5%8D.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Wiiii",
+        "alt": "The great wooden hall of the temple Tōdai-ji, with a double gray roof, under a blue sky.",
+        "shows": "temple founded after the epidemic",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1309,8 +1442,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/749_Galilee_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Skitop111.jpg",
+        "license": "Attribution",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:Skitop111.jpg",
+        "credit": "Ori~ (Wikimedia Commons)",
+        "alt": "Fallen columns and broken stones lie in rows among ruined walls.",
+        "shows": "ruins at Beit She'an today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1353,8 +1491,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/856_Damghan_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tarikhaneh,_Damghan,_Iran.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Mehdi Saeidi",
+        "alt": "Tall pointed brick arches of the Tarikhaneh mosque around a dusty court in Damghan.",
+        "shows": "a mosque in the city that still stands",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1397,8 +1540,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/869_J%C5%8Dgan_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Reconstructed_south_gate_of_Taga_Castle_(Tagajo)_202409a.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "掬茶",
+        "alt": "A red and white wooden gatehouse with a gray tiled roof stands on a grassy bank at Taga Castle.",
+        "shows": "rebuilt gate of the region's old capital",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1440,8 +1588,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/946_eruption_of_Mount_Paektu",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:%E4%BB%8E%E9%95%BF%E7%99%BD%E5%B1%B1%E8%A5%BF%E5%9D%A1%E7%9C%8B%E5%A4%A9%E6%B1%A0-2017-08-24_1.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Antigng",
+        "alt": "A deep blue lake inside a ring of steep gray mountain slopes.",
+        "shows": "the crater lake today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1483,8 +1636,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1138_Aleppo_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Citadel_of_Aleppo.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Memorino",
+        "alt": "The citadel of Aleppo on its steep mound, with a stone bridge and gate tower.",
+        "shows": "place in modern times",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1527,8 +1685,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1202_Syria_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Temple_of_Bacchus,_Baalbek,_Lebanon_(49890013476).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Lodo",
+        "alt": "The tall columns of the temple of Bacchus at Baalbek above scattered blocks of stone.",
+        "shows": "ruins at Baalbek today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1570,8 +1733,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1257_Samalas_eruption",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Rinjani_mount.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Dhmlombok",
+        "alt": "A blue-green crater lake below Rinjani, with a small dark volcano rising beside it.",
+        "shows": "the crater lake today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1614,8 +1782,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/St._Lucia's_flood",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Seven_United_Netherlands_Janssonius_1658.jpg",
+        "license": "Public domain",
+        "credit": "Jan Janssonius",
+        "alt": "An old brown map of the Netherlands with decorated corners and a large inland sea.",
+        "shows": "later map with the inland sea",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1658,8 +1830,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Great_Famine_of_1315%E2%80%931317",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Great_famine.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old drawing of a figure riding a lion-like beast above a creature with a flaming mouth.",
+        "shows": "drawing of the time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1702,8 +1878,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Black_Death",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Yersinia_pestis_fluorescent.jpeg",
+        "license": "Public domain",
+        "credit": "Larry Stauffer, CDC",
+        "alt": "Bright green rod-shaped bacteria, Yersinia pestis, glowing on black under a microscope.",
+        "shows": "the plague microbe",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1745,8 +1925,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1356_Basel_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Erdbebenkreuz.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Rynacher",
+        "alt": "A tall pale stone cross stands among clipped green hedges and trees.",
+        "shows": "memorial cross",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1789,8 +1974,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Saint_Marcellus's_flood",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:JBAM_068.JPG",
+        "license": "Public domain",
+        "credit": "Johannes Mejer",
+        "alt": "An old colored double map of a broken coast with many islands, side by side.",
+        "shows": "later map of the coast",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1833,8 +2022,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kuwae",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:1971_Kuwae_Volcano_Ephemeral_Island.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "New Hebrides Geological Survey",
+        "alt": "A black and white picture of a person walking on a low dark island of rubble in the sea.",
+        "shows": "the volcano surfacing in 1971",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1878,8 +2072,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/St._Elizabeth's_flood_(1421)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_Saint_Elizabeth%E2%80%99s_Day_Flood_by_Master_of_the_St_Elizabeth_Panels_c1490-1495.jpg",
+        "license": "Public domain",
+        "credit": "Master of the St Elizabeth Panels",
+        "alt": "Two painted panels of a flooded land with villages, boats and church towers in green water.",
+        "shows": "painted about 70 years later",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1921,8 +2119,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1498_Mei%C5%8D_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Templo_K%C5%8Dtoku-in,_Kamakura_-_2026_-_05.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "ProtoplasmaKid",
+        "alt": "The large green bronze Great Buddha of Kamakura sits in the open air above visitors.",
+        "shows": "the Buddha today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1966,8 +2169,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cocoliztli_epidemics",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Acuna-Soto_EID-v8n4p360_Fig1.png",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Rodolfo Acuna-Soto and others",
+        "alt": "A black chart titled Population Collapse in Mexico, dropping steeply, with cocoliztli years marked.",
+        "shows": "modern chart",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2010,8 +2218,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1556_Shaanxi_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Xi'anwildgoosepagoda2.JPG",
+        "license": "Public domain",
+        "credit": "Guucancat",
+        "alt": "The Small Wild Goose Pagoda, a tall narrow brick tower with many tiers, above trees.",
+        "shows": "a pagoda the earthquake damaged, today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2055,8 +2267,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/All_Saints'_Flood_(1570)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Allerheiligen_Moser_1570.jpg",
+        "license": "Public domain",
+        "credit": "Hans Moser",
+        "alt": "A black and white woodcut of high waves around houses, church towers and people in the water.",
+        "shows": "print of the time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2100,8 +2316,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Huaynaputina",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Arequipa_Ascheregen_Huaynaputina_1600.jpg",
+        "license": "Public domain",
+        "credit": "Felipe Guaman Poma de Ayala",
+        "alt": "A page with an ink drawing of a town square and buildings under a dark speckled sky.",
+        "shows": "drawing from soon after",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2144,8 +2364,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Russian_famine_of_1601%E2%80%931603",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Boris_Godunov.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A painted portrait of Boris Godunov in a fur-trimmed hat and robe, in a frame of flowers.",
+        "shows": "the tsar of the time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2187,8 +2411,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1631_eruption_of_Mount_Vesuvius",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Domenico_Gargiulo_-_The_eruption_of_the_Vesuvius_in_1631.JPG",
+        "license": "Public domain",
+        "credit": "Domenico Gargiulo",
+        "alt": "A painting of a huge crowd in a street, with smoke rising from Vesuvius behind.",
+        "shows": "painting of the time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2231,8 +2459,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1647_Santiago_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:231a.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Fjvamicn",
+        "alt": "The church of San Francisco in Santiago, with a clock tower and pale stone front, under a blue sky.",
+        "shows": "a church that survived, today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2274,8 +2507,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Great_Plague_of_London",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bill_of_Mortality.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A printed page of close columns of text and numbers with a coat of arms at the top.",
+        "shows": "list of deaths of the time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2317,8 +2554,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1692_Jamaica_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:PortRoyalEarthquakeMap.jpg",
+        "license": "Public domain",
+        "credit": "Wikimedia Commons user 184.147.120.196",
+        "alt": "A line map titled Port Royal Earthquake 1692 with old and present shorelines in red, blue and black.",
+        "shows": "modern map",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2361,8 +2602,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1693_Sicily_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Castello_di_Noto.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Mikenorton",
+        "alt": "A ruined stone castle wall and round tower at Noto stand on dry grass among trees.",
+        "shows": "ruins of old Noto today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2404,8 +2650,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Great_storm_of_1703",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:British_fleet_sinking_in_the_sea_during_the_Great_Storm_in_1703_(cropped).jpg",
+        "license": "Public domain",
+        "credit": "William Rayner",
+        "alt": "An engraving of many sailing ships tossed and broken in wild waves.",
+        "shows": "18th-century engraving",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2448,8 +2698,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1707_H%C5%8Dei_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mount_Hoei_from_Jurigi.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Alpsdake",
+        "alt": "Mount Fuji with snow at the top and a large dark hollow in its side, above green forest.",
+        "shows": "the vent that opened on Fuji weeks later",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2493,8 +2748,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Great_Frost_of_1709",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Venice_frozen_lagoon_1708.jpg",
+        "license": "Public domain",
+        "credit": "Gabriele Bella",
+        "alt": "A painting of many people walking and sliding on the frozen lagoon beside Venice.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2538,8 +2797,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Christmas_Flood_of_1717",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Christmas_flood_1717.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An engraving of a wide flood with ships, roofs, church towers and people in the waves.",
+        "shows": "print of the time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2581,8 +2844,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Great_Plague_of_Marseille",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mur_de_la_peste.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Psycho Chicken",
+        "alt": "A long dry stone wall, the Mur de la peste, runs beside a sunny path and bushes.",
+        "shows": "the plague wall today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2625,8 +2893,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1746_Lima%E2%80%93Callao_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Catedral_de_Lima_1746.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An orange-brown painting of the cathedral of Lima and a square with people and animals.",
+        "shows": "old painting of the cathedral",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2669,8 +2941,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Great_Bengal_famine_of_1770",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Golghar_%E0%A5%AA.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Himanshu Manne",
+        "alt": "The Golghar, a huge brown dome-shaped granary with a stairway curving up its side.",
+        "shows": "granary built after the famine",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2713,8 +2990,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1775%E2%80%931782_North_American_smallpox_epidemic",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:George_Washington_by_Peale_1776.jpg",
+        "license": "Public domain",
+        "credit": "Charles Willson Peale",
+        "alt": "A painting of George Washington standing in a dark blue and buff uniform.",
+        "shows": "the general who had his army inoculated",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2757,8 +3038,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Great_Hurricane_of_1780",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Representation_of_the_unfortunate_Loss_of_His_Majesty's_Ship_Stirling_Castle_-_after_having_been_dismasted_in_the_Great_Hurricane_Octr_6th_1780_-_was_wrecked_near_the_Silver_Keys,_off_the_NE_end_of_Island_Hispaniola_RMG_PY0732_(cropped).jpg",
+        "license": "Public domain",
+        "credit": "William Elliott and Valentine Green",
+        "alt": "A dark print of a wrecked ship breaking up in huge waves under black clouds.",
+        "shows": "a ship lost in a hurricane that same month",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2801,8 +3086,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Great_Tenmei_famine",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tenmei_Eruption_1783_Mount_Asama_Drawing_1.png",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old Japanese drawing of red and black fire bursting from a mountain, with writing beside it.",
+        "shows": "Mount Asama erupting in 1783",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2844,8 +3133,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1783_Calabrian_earthquakes",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cittanova_schiantarelli_1783_5feb.jpg",
+        "license": "Public domain",
+        "credit": "P. Schiantarelli",
+        "alt": "An engraving of a figure beside a bare tree, looking at broken ground and fallen rock.",
+        "shows": "engraving of the time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2887,8 +3180,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Laki",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Laki_fissure_(3).jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Chmee2 and Valtameri",
+        "alt": "A row of dark, moss-covered craters at Laki runs across a wide green and black land.",
+        "shows": "place today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2931,8 +3229,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1792_Unzen_landslide_and_tsunami",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:%E5%B3%B6%E5%8E%9F%E5%A4%A7%E5%A4%89%E8%82%A5%E5%BE%8C%E8%BF%B7%E6%83%91.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old Japanese painting of a collapsed mountain with orange streaks above a dark slope and bay.",
+        "shows": "old drawing of the landslide",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2974,8 +3276,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1811%E2%80%931812_New_Madrid_earthquakes",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:New_Madrid_Erdbeben.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A woodcut of log houses tilting and trees falling on broken ground.",
+        "shows": "print from 1851",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3018,8 +3324,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Year_Without_a_Summer",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Chichester_Canal_(1828).jpg",
+        "license": "Public domain",
+        "credit": "J. M. W. Turner",
+        "alt": "A painting of a calm canal with a sailing ship under a glowing yellow and orange sky.",
+        "shows": "later painting of a hazy sunset",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3070,8 +3380,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1817%E2%80%931824_cholera_pandemic",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cholera_bacteria_SEM.jpg",
+        "license": "Copyrighted free use",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:Cholera_bacteria_SEM.jpg",
+        "credit": "Dartmouth Electron Microscope Facility",
+        "alt": "Many curved rod-shaped cholera bacteria in gray, seen under an electron microscope.",
+        "shows": "the cholera microbe",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3114,8 +3429,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1835_Concepci%C3%B3n_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Remains_of_the_Cathedral_of_Conception_-_1835.png",
+        "license": "Public domain",
+        "credit": "John Clements Wickham and S. Bull",
+        "alt": "A drawing of the roofless broken cathedral of Concepción beyond a street with damaged houses.",
+        "shows": "drawing of the time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3158,8 +3477,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1839_Coringa_cyclone",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Coringa_national_park_Mangrove_forest_29.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "రహ్మానుద్దీన్",
+        "alt": "A wide gray stretch of water at Coringa between low banks of green mangrove trees.",
+        "shows": "place today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3202,8 +3526,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Great_Famine_(Ireland)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Slievemore_deserted_village_-_geograph.org.uk_-_7012295.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Matthew Chadwick",
+        "alt": "Low roofless stone walls at Slievemore stand in green grass below bare hills and a gray sky.",
+        "shows": "a deserted village today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3255,8 +3584,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Third_plague_pandemic",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Flea_infected_with_yersinia_pestis.jpg",
+        "license": "Public domain",
+        "credit": "NIAID",
+        "alt": "A yellow-brown flea seen from the side, with a dark mass inside its body.",
+        "shows": "a flea carrying the plague microbe",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3299,8 +3632,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1855_Wairarapa_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Landslip_caused_by_earthquake_near_Wellington.jpg",
+        "license": "Public domain",
+        "credit": "Charles Emilius Gold",
+        "alt": "A watercolour of a bare orange landslide on a green hillside above water.",
+        "shows": "painting of the time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3343,8 +3680,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Carrington_Event",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Carrington_Richard_drawing_of_1859_sunspots.jpeg",
+        "license": "Public domain",
+        "credit": "Richard Christopher Carrington",
+        "alt": "A line drawing of clustered dark sunspots with letters and crossing lines.",
+        "shows": "Carrington's drawing of the sunspots",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3387,8 +3728,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1868_Arica_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:USS_Wateree_(1863).jpg",
+        "license": "Public domain",
+        "credit": "U.S. Naval Historical Center",
+        "alt": "A photograph of a two-masted ship, USS Wateree, sitting upright on bare ground.",
+        "shows": "a warship the wave left on land",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3431,8 +3776,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Peshtigo_fire",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_ruins_of_Peshtigo_and_the_surrounding_landscape_after_1871_fire.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A faded photograph of flat, empty burnt ground at Peshtigo with a few low remains.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3476,8 +3825,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Great_Famine_of_1876%E2%80%931878",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:GrainFamineMadras.jpg",
+        "license": "Public domain",
+        "credit": "William Digby",
+        "alt": "A picture of piled grain sacks and logs on a crowded beach, with a pier and ships behind.",
+        "shows": "grain waiting on the beach at Madras",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3521,8 +3874,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Northern_Chinese_Famine_of_1876%E2%80%931879",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cave_houses_shanxi_6.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Meier and Poehlmann",
+        "alt": "Houses built into the brown terraced hills of Shanxi, with bare fields above.",
+        "shows": "the hard-hit province of Shanxi today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3565,8 +3923,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Grande_Seca",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Xique-xique_sf.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Diogo Sergio",
+        "alt": "A tall branching xique-xique cactus stands among leafless gray bushes.",
+        "shows": "the dry land of the northeast today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3609,8 +3972,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1883_eruption_of_Krakatoa",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Krakatoa_eruption_lithograph.jpg",
+        "license": "Public domain",
+        "credit": "Parker and Coward",
+        "alt": "A print of a huge dark column of smoke and fire rising from Krakatoa over the sea.",
+        "shows": "print from soon after",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3653,8 +4020,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1886_eruption_of_Mount_Tarawera",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Charles-Blomfield-Mount-Tarawera-in-eruption-June-10-1886.jpg",
+        "license": "Public domain",
+        "credit": "Charles Blomfield",
+        "alt": "A painting of Mount Tarawera erupting in red and orange, mirrored in a dark lake.",
+        "shows": "painted by an artist of the time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3697,8 +4068,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1887_Yellow_River_flood",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Yellow_river_-_A._Holdrinet.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "André Holdrinet",
+        "alt": "The greenish Yellow River bends between bare brown and red mountains.",
+        "shows": "the river today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3741,8 +4117,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Great_Blizzard_of_1888",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Blizzard_1888_Grand_Central_NY.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "People and railway cars among deep snow beside a bridge at Grand Central in New York.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3785,8 +4165,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1889%E2%80%931890_pandemic",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Map_of_the_spread_of_influenza_in_October_1889.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Sofetel",
+        "alt": "An old map of the Russian Empire with green patches marking where influenza had spread.",
+        "shows": "map of its early spread",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3830,8 +4215,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Federation_Drought",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:StateLibQld_2_65859_Battery_of_Stiger_Vortex_rain-making_guns_at_Charleville,_1902.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "People stand beside a row of six tall funnel-shaped rain-making guns at Charleville.",
+        "shows": "guns meant to make rain, 1902",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3874,8 +4263,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1896_Meiji_Sanriku_earthquake_and_tsunami",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Sanriku_Great_Tsunami.JPG",
+        "license": "Public domain",
+        "credit": "Tomezo Kunifu",
+        "alt": "A black and white photograph of wrecked timber covering a bay with two wooded islets.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3918,8 +4311,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1900_Galveston_hurricane",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Hurricane_of_1900_detail,_from-_%22Topsy-Turvy%22_-_A_Characteristic_Scene_in_one_of_the_Worst_Stricken_Districts,_Galveston,_Texas._(6254835554)_(cropped).jpg",
+        "license": "No restrictions",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:Hurricane_of_1900_detail,_from-_%22Topsy-Turvy%22_-_A_Characteristic_Scene_in_one_of_the_Worst_Stricken_Districts,_Galveston,_Texas._(6254835554)_(cropped).jpg",
+        "credit": "SMU Central University Libraries",
+        "alt": "A faded photograph of tilted wooden houses among heaps of broken boards in Galveston.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3963,8 +4361,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1902_eruption_of_Mount_Pel%C3%A9e",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_National_geographic_magazine_(1902)_(14595295848).jpg",
+        "license": "Public domain",
+        "credit": "National Geographic Magazine",
+        "alt": "A black and white photograph of thick clouds of ash rising high above Mount Pelée.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4007,8 +4409,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1906_San_Francisco_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Post-and-Grant-Avenue-Look.jpg",
+        "license": "Public domain",
+        "credit": "H. D. Chadwick",
+        "alt": "A photograph of broken walls and rubble across San Francisco, with tall burnt buildings behind.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4051,8 +4457,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Tunguska_event",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tunguska_Ereignis-1.jpg",
+        "license": "Public domain",
+        "credit": "Leonid Kulik's expedition",
+        "alt": "A black and white photograph of a hillside covered with fallen, bare tree trunks.",
+        "shows": "the forest, photographed years later",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4095,8 +4505,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1908_Messina_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Underwood_%26_Underwood_%C2%A9_1906_No._10495_-_Messina_-_The_once_beautiful_Water-front_after_the_earthquake_dett.jpg",
+        "license": "Public domain",
+        "credit": "Underwood and Underwood",
+        "alt": "A brown photograph of people among rubble in front of ruined buildings on the Messina waterfront.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4138,8 +4552,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Novarupta",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Novarupta_(13543091424).jpg",
+        "license": "Public domain",
+        "credit": "Katmai National Park and Preserve",
+        "alt": "A dark rounded mound of rough lava at Novarupta, below snowy slopes.",
+        "shows": "the lava dome today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4182,8 +4600,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Spanish_flu",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Spanish_flu_in_1918,_Police_officers_in_masks,_Seattle_Police_Department_detail,_from-_165-WW-269B-25-police-l_(cropped).jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A row of police officers in dark uniforms and caps wear white cloth masks.",
+        "shows": "Seattle, 1918",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4227,8 +4649,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1920_Haiyuan_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:%E5%85%AD%E7%9B%98%E5%B1%B1%E7%BA%A2%E5%86%9B%E9%95%BF%E5%BE%81%E7%BA%AA%E5%BF%B5%E9%A6%86%E8%A5%BF%E7%9C%BA.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "董辰兴",
+        "alt": "A road and a stream wind through a deep green valley between steep wooded mountains.",
+        "shows": "the Liupan mountains near the epicenter, today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4278,8 +4705,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Great_Kant%C5%8D_Earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_Great_Kanto_Earthquake_(3767766524)_(cropped).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "urbzoo",
+        "alt": "A photograph of a city street running through flattened blocks, with a few large buildings still standing.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4322,8 +4754,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Great_Mississippi_Flood_of_1927",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:1927_Mississippi_Flood_Greenville_Mississippi.jpg",
+        "license": "Public domain",
+        "credit": "Steve Nicklas, NOAA",
+        "alt": "An aerial photograph of streets and houses standing in flood water at Greenville, Mississippi.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4366,8 +4802,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Dust_Bowl",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Dust_Storm_Texas_1935.jpg",
+        "license": "Public domain",
+        "credit": "George Everett Marsh Jr.",
+        "alt": "A huge rolling cloud of dust towers over small houses on flat land in Texas.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4410,8 +4850,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1931_Hawke's_Bay_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Hastings_Post_Office_1931.jpg",
+        "license": "Public domain",
+        "credit": "James Henry Daroux",
+        "alt": "A photograph of the Hastings post office with its upper walls torn open and rubble in the street.",
+        "shows": "the town of Hastings nearby",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4454,8 +4898,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1931_China_floods",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Hankow_city_hall.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "The city hall of Hankow, with tiled roofs, stands in flood water with a small boat in front.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4499,8 +4947,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Holodomor",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:%22The_Memory_Candle%22_monument_to_the_victims_of_Holodomor_-_%E2%80%9CThe_Memorial_in_Commemoration_of_Famines%E2%80%99_Victims_in_Ukraine%E2%80%9D_museum_(8601805294).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Jorge Láscar",
+        "alt": "A tall white candle-shaped monument rises above green slopes and trees in Kyiv.",
+        "shows": "memorial in Kyiv",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4544,8 +4997,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1939_Erzincan_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Erzincanmerkezi.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Erzincann",
+        "alt": "Erzincan from the air, with many red roofs and a stadium below cloudy mountains.",
+        "shows": "the rebuilt city today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4588,8 +5046,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bengal_famine_of_1943",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Farmers_and_Water_Buffalo_Plowing_a_Rice_Field_by_Frank_Bond.jpg",
+        "license": "Public domain",
+        "credit": "Frank Bond",
+        "alt": "People plow a flooded rice field with a pair of water buffalo.",
+        "shows": "rice farming in the region, 1940s",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4633,8 +5095,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1948_Ashgabat_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%BE%D0%BD%D1%83%D0%BC%D0%B5%D0%BD%D1%82_%D0%BF%D0%B0%D0%BC%D1%8F%D1%82%D0%B8_%D0%B6%D0%B5%D1%80%D1%82%D0%B2_%D0%B7%D0%B5%D0%BC%D0%BB%D0%B5%D1%82%D1%80%D1%8F%D1%81%D0%B5%D0%BD%D0%B8%D1%8F_1948_%D0%B3%D0%BE%D0%B4%D0%B0_-_panoramio.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Incredible (Panoramio)",
+        "alt": "A memorial with a curved row of white columns, wide steps and a white statue.",
+        "shows": "memorial to the dead",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4677,8 +5144,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1951_eruption_of_Mount_Lamington",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mount_Lamington_1951.jpg",
+        "license": "Public domain",
+        "credit": "Wally Johnson, Bureau of Mineral Resources",
+        "alt": "A blue-toned picture of Mount Lamington with white steam rising from its broken top.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4721,8 +5192,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/North_Sea_flood_of_1953",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Watersnoodramp_1953.jpg",
+        "license": "Public domain",
+        "credit": "Agency for International Development",
+        "alt": "An aerial photograph of a flooded town, with rows of roofs and trees standing in water.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4765,8 +5240,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Great_Chinese_Famine",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Backyard_furnace4.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "People work among rows of small brick furnaces in a field, in black and white.",
+        "shows": "the steel drive of that time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4810,8 +5289,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1960_Agadir_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:AgadirEarthquakeBuilding1.jpg",
+        "license": "Public domain",
+        "credit": "American Red Cross",
+        "alt": "A photograph of a building whose floors have sagged and folded onto one another.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4854,8 +5337,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1960_Valdivia_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Valdivia_after_earthquake,_1960.jpg",
+        "license": "Public domain",
+        "credit": "Pierre St. Amand",
+        "alt": "A person stands on a muddy street in Valdivia beside tilted and broken wooden houses.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4898,8 +5385,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1964_Alaska_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:AlaskaQuake-FourthAve.jpg",
+        "license": "Public domain",
+        "credit": "U.S. Army",
+        "alt": "A photograph of a street that has dropped, with cars, shop signs and people among the broken ground.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4942,8 +5433,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Droughts_in_the_Sahel",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:ShrinkingLakeChad-1973-1997-EO.jpg",
+        "license": "Public domain",
+        "credit": "NASA",
+        "alt": "Four satellite pictures of Lake Chad, with the dark water growing smaller.",
+        "shows": "Lake Chad shrinking, 1973 to 1997",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4986,8 +5481,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1970_Ancash_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Statue_of_Christ_at_Cemetery_Hill_overlooking_old_Yungay.jpg",
+        "license": "Public domain",
+        "credit": "U.S. Geological Survey",
+        "alt": "A white statue of Christ with open arms stands above a slope of rubble at Yungay.",
+        "shows": "the hill that stood above the slide",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5031,8 +5530,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1970_Bhola_cyclone",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:15B_1970-11-12_0956Z.png",
+        "license": "Public domain",
+        "credit": "NOAA",
+        "alt": "A grainy black and white satellite picture of a round white storm, with map lines.",
+        "shows": "the storm from space",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5075,8 +5578,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1972_Iran_blizzard",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:1972_Iran_Blizzard_4.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A yellowed Persian newspaper page with large black and red headlines above a small street photograph.",
+        "shows": "a newspaper front page of the time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5119,8 +5626,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1972_Nicaragua_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:1972Nicaraguaquake3.jpg",
+        "license": "Public domain",
+        "credit": "USGS",
+        "alt": "A tinted photograph of a multi-story concrete building with cracked and broken walls.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5163,8 +5674,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cyclone_Tracy",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cyclone_Tracy_25_December_1974_ESSA-8.png",
+        "license": "Public domain",
+        "credit": "NASA",
+        "alt": "A grainy black and white satellite picture of a compact white swirl of storm cloud.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5207,8 +5722,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1976_Guatemala_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:GuateQuake1976Patzicia.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Rubble and slabs of broken wall fill a village at Patzicía, with a fallen metal roof behind.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5251,8 +5770,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1976_Tangshan_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tangshan_earthquake.jpg",
+        "license": "Public domain",
+        "credit": "NOAA",
+        "alt": "The bare concrete frame of a wrecked building stands above a heap of broken slabs.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5296,8 +5819,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1980_eruption_of_Mount_St._Helens",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:MSH80_eruption_mount_st_helens_05-18-80-dramatic-edit.jpg",
+        "license": "Public domain",
+        "credit": "Austin Post, USGS",
+        "alt": "A towering gray column of ash boils up out of the open crater of a volcano.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5341,8 +5868,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/HIV%2FAIDS",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:HIV-budding-Color.jpg",
+        "license": "Public domain",
+        "credit": "C. Goldsmith, CDC",
+        "alt": "Tiny green HIV particles on a lumpy pink and blue cell under an electron microscope.",
+        "shows": "the virus, colored afterwards",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5385,8 +5916,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1983%E2%80%931985_famine_in_Ethiopia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Opbushel.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Talskiddy",
+        "alt": "A camouflaged four-engine transport aircraft flies low over dry brown and green ground.",
+        "shows": "an airlift of food aid",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5430,8 +5966,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1985_Mexico_City_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:1985_Mexico_Earthquake_-_Eight-story_building_collapsed.jpg",
+        "license": "Public domain",
+        "credit": "USGS",
+        "alt": "A blue-tinted street scene with a collapsed concrete building and a few onlookers in the road.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5474,8 +6014,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Armero_tragedy",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Armero_aftermath_Marso.jpg",
+        "license": "Public domain",
+        "credit": "Jeffrey Marso, USGS",
+        "alt": "An aerial view of a wide gray mudflow covering the place where Armero stood, among green fields.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5518,8 +6062,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Lake_Nyos_disaster",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Nyos_Lake.jpg",
+        "license": "Public domain",
+        "credit": "Jack Lockwood, USGS",
+        "alt": "A brown-stained lake lies among green hills under a cloudy sky.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5562,8 +6110,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1988_Armenian_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Gyumri_church_aerial_1988.jpg",
+        "license": "Public domain",
+        "credit": "U.S. government",
+        "alt": "A stone church seen from the air, its roof and dome fallen in, with rubble all around it.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5607,8 +6159,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Daulatpur%E2%80%93Saturia_tornado",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_Baliati_Palace.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Touhid.Sajib",
+        "alt": "A long palace with white and red columned fronts stands behind a wide pond.",
+        "shows": "Baliati Palace in Saturia, today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5652,8 +6209,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1991_Bangladesh_cyclone",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Flooded_village_after_1991_cyclone.jpg",
+        "license": "Public domain",
+        "credit": "Cheryl Sanzi, U.S. Air Force",
+        "alt": "An aerial view of small houses on brown mud, with flood water and battered trees around them.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5696,8 +6257,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1991_eruption_of_Mount_Pinatubo",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pinatubo_Ausbruch_1991.jpg",
+        "license": "Public domain",
+        "credit": "Richard P. Hoblitt, USGS",
+        "alt": "A huge white and gray ash cloud climbs into a blue sky behind trees and low buildings.",
+        "shows": "an eruption cloud a few days before the climax",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5739,8 +6304,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Soufri%C3%A8re_Hills",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Plymouth_Montserrat_Heli.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Xb-70",
+        "alt": "Plymouth from the air, with a few buildings sticking out of gray ash and mud below dark hills.",
+        "shows": "the buried town",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5783,8 +6353,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kobe_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Hanshin-Awaji_earthquake_1995_337.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Akiyoshi Matsuoka",
+        "alt": "A toppled building lies across a narrow city street while a few passers-by walk past.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5827,8 +6402,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1998_Papua_New_Guinea_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:1998_PNG_Earthquake_Computer_Model.png",
+        "license": "Public domain",
+        "credit": "USGS",
+        "alt": "A computer drawing of a gray sea surface with ring-shaped waves next to a purple coast.",
+        "shows": "a computer model of the wave",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5871,8 +6450,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Hurricane_Mitch",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mitch_1998-10-26_1845Z.png",
+        "license": "Public domain",
+        "credit": "NOAA",
+        "alt": "A satellite picture of the white spiral of Hurricane Mitch with a small clear eye.",
+        "shows": "the storm from space",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5915,8 +6498,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1999_%C4%B0zmit_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:August_17,_1999_Izmit_earthquake_Yuvacik.jpg",
+        "license": "Public domain",
+        "credit": "NOAA",
+        "alt": "A house with its outer wall torn away stands open above broken bricks and concrete.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5959,8 +6546,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Vargas_tragedy",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Partially_collapsed_building,_Vargas_1999.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Edu Alarcón",
+        "alt": "A tall apartment block has lost part of its lower floors, with rubble at its foot.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6004,8 +6596,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/2001_Gujarat_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Old_Bhuj_Temple.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "AroundTheGlobe",
+        "alt": "A painted temple in Bhuj with carved arches, its upper floor broken and roof sagging.",
+        "shows": "damaged temple in Bhuj",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6048,8 +6645,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/2003_European_heatwave",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Canicule_Europe_2003.jpg",
+        "license": "Public domain",
+        "credit": "Reto Stockli and Robert Simmon, NASA",
+        "alt": "A map of Europe colored by temperature, with deep red over France and paler colors elsewhere.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6098,8 +6699,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/2004_Indian_Ocean_earthquake_and_tsunami",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:US_Navy_050102-N-9593M-040_A_village_near_the_coast_of_Sumatra_lays_in_ruin_after_the_Tsunami_that_struck_South_East_Asia.jpg",
+        "license": "Public domain",
+        "credit": "Philip A. McDaniel, U.S. Navy",
+        "alt": "A flattened village seen from the air, with debris and brown water below green hills.",
+        "shows": "a village in Sumatra",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6142,8 +6747,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Hurricane_Katrina",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Navy-FloodedNewOrleans.jpg",
+        "license": "Public domain",
+        "credit": "Jeremy L. Grisham, U.S. Navy",
+        "alt": "New Orleans from the air, with flooded streets around the Superdome and tall buildings behind.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6186,8 +6795,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/2005_Kashmir_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Muzaffarabad_-_2005_Kashmir_earthquake.jpg",
+        "license": "Public domain",
+        "credit": "Timothy Smith, U.S. Navy",
+        "alt": "Collapsed flat-roofed buildings crowd together in Muzaffarabad, seen from the air.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6231,8 +6844,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cyclone_Nargis",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cyclone_Nargis_flooding_before-and-after.jpg",
+        "license": "Public domain",
+        "credit": "NASA MODIS Rapid Response",
+        "alt": "Two satellite views of a river delta, dry and green above, largely under blue water below.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6276,8 +6893,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/2008_Sichuan_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Miaoziping_Bridge_damaged_in_2008_earthquake.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "AlexHe34",
+        "alt": "A long concrete bridge on tall piers crosses blue water below a bare mountainside.",
+        "shows": "the damaged Miaoziping Bridge",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6321,8 +6943,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Black_Saturday_bushfires",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:February_7_Victoria_Bushfires_-_MODIS_Aqua.jpg",
+        "license": "Public domain",
+        "credit": "NASA",
+        "alt": "A satellite view of a brown and green coast with long plumes of smoke blowing out to sea.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6365,8 +6991,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/2010_Haiti_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ruins_of_Haiti_National_Palace_-_Port_au_Prince_2012.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Trocaire",
+        "alt": "A white domed palace, partly collapsed, stands behind a fence and a green lawn.",
+        "shows": "the ruined palace in 2012",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6410,8 +7041,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/2010_Chile_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:2010_Chile_earthquake_-_Building_destroyed_in_Concepci%C3%B3n.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Claudio Núñez",
+        "alt": "A brick and concrete apartment block has broken in two and lies tilted behind a fence.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6453,8 +7089,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/2010_eruptions_of_Eyjafjallaj%C3%B6kull",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Eyjafjallajokull-April-17.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Árni Friðriksson",
+        "alt": "A thick gray ash cloud pours from a snow-covered volcano above brown fields.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6497,8 +7138,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/2010_Pakistan_floods",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pakistan_2010_Floods.jpg",
+        "license": "Public domain",
+        "credit": "NASA",
+        "alt": "A satellite view in false colors of a dry plain crossed by a wide river in flood.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6541,8 +7186,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/2011_Christchurch_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:ChristchurchBasilicaPostEarthquake_gobeirne.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Greg O'Beirne",
+        "alt": "A damaged stone basilica with a green dome stands beside a crane and safety fencing.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6585,8 +7235,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/2011_T%C5%8Dhoku_earthquake_and_tsunami",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:SH-60B_helicopter_flies_over_Sendai.jpg",
+        "license": "Public domain",
+        "credit": "U.S. Navy",
+        "alt": "A coast seen from a helicopter, with flooded land, floating debris and a column of dark smoke.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6629,8 +7283,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Chelyabinsk_meteor",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:2013_Chelyabinsk_meteor_trace.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Alex Alishevskikh",
+        "alt": "A bright double trail of smoke slants across a dawn sky above dark trees and roofs.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6674,8 +7333,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Typhoon_Haiyan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Haiyan_2013-11-07_1345Z_(alternate,_borderless).png",
+        "license": "Public domain",
+        "credit": "NASA, processed by Supportstorm",
+        "alt": "A satellite view of a huge round white storm with a small, sharp eye.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6718,8 +7381,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Western_African_Ebola_epidemic",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ebola_virus_particles.jpg",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+        "credit": "Thomas W. Geisbert, Boston University School of Medicine",
+        "alt": "Colored microscope picture of long, looping virus threads in pink and orange on black.",
+        "shows": "the virus under an electron microscope",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6762,8 +7430,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/April_2015_Nepal_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:2015_Nepal_depremi_(7).jpg",
+        "license": "Public domain",
+        "credit": "Hilmi Hacaloğlu",
+        "alt": "Heaps of brick, timber and metal sheets lie between half-collapsed brick houses.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6806,8 +7478,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/2017_Sierra_Leone_mudslides",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Landslide_SierraLeone_August2017.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Trocaire",
+        "alt": "A broad red scar of bare earth runs down a green hillside towards scattered houses.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6851,8 +7528,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Hurricane_Maria",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Maria_2017-09-20_0238Z_(Coastline-less).jpg",
+        "license": "Public domain",
+        "credit": "NASA Worldview",
+        "alt": "A satellite view of a tight white hurricane with a small, dark eye.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6895,8 +7576,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/2018_Sulawesi_earthquake_and_tsunami",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Petobo_portrait_after_Sulawesi_earthquake_3.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Devina Andiviaty",
+        "alt": "A blue minibus sits on top of a wide field of broken timber and metal sheets.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6938,8 +7624,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cyclone_Idai",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Idai_2019-03-14_1135Z.jpg",
+        "license": "Public domain",
+        "credit": "NASA",
+        "alt": "A satellite view of a white spiral storm with a clear eye close to a green coast.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6982,8 +7672,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/2019%E2%80%9320_Australian_bushfire_season",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bushfires_in_New_South_Wales,_Australia_-_December_26th,_2019_(49278191838).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Pierre Markuse",
+        "alt": "A satellite view of burnt red-brown land and thick white smoke drifting towards the sea.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7026,8 +7721,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/COVID-19_pandemic",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Novel_Coronavirus_SARS-CoV-2.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "NIAID-RML",
+        "alt": "Colored microscope picture of round red and yellow virus particles with spiky edges.",
+        "shows": "the virus under an electron microscope",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7071,8 +7771,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/2022_Hunga_Tonga%E2%80%93Hunga_Ha%CA%BBapai_eruption_and_tsunami",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:ISS-66_Atmospheric_plume_from_2022_Hunga_Tonga_eruption_-_edited.jpg",
+        "license": "Public domain",
+        "credit": "NASA, Kayla Barron",
+        "alt": "The curved edge of the Earth from space, with a gray-brown haze above blue sea and cloud.",
+        "shows": "the ash plume seen from the space station",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7115,8 +7819,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/2022_Pakistan_floods",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:2022_Pakistan_Floods_-_August_27,_2021_vs._August_27,_2022_in_Sindh.jpg",
+        "license": "Public domain",
+        "credit": "NASA",
+        "alt": "Two satellite views side by side: a green river valley in 2021, and the same valley flooded in 2022.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7159,8 +7867,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/2023_Turkey%E2%80%93Syria_earthquakes",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Street_with_collapsed_buildings_and_mountains,_Hatay,_Turkey,_2024.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Middle East Minorities",
+        "alt": "Low rubble of fallen buildings beside a road with a parked car, with green hills behind.",
+        "shows": "ruins in Hatay in 2024",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7203,8 +7916,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/2023_Hawaii_wildfires",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:2023_Maui_fires_-_Lahaina_damage_via_Coast_Guard.jpg",
+        "license": "Public domain",
+        "credit": "U.S. Coast Guard",
+        "alt": "A harbor at night under an orange, smoky glow, with small flames near the water.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7247,8 +7964,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/2023_Al_Haouz_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Amerzeggan_%E2%B4%B0%E2%B5%8E%E2%B5%94%E2%B5%A3%E2%B4%B3%E2%B4%B3%E2%B4%B0%E2%B5%8F_viyaedje_distr%C3%BBt_hosmint_tere_Hawse.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Lucyin",
+        "alt": "A damaged hilltop village of stone and mud houses above terraces, with bare mountains behind.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7290,8 +8012,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Storm_Daniel",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Daniel_2023-09-09_1200Z.jpg",
+        "license": "Public domain",
+        "credit": "NOAA",
+        "alt": "A satellite view of a white spiral storm over dark sea just off a sandy coast.",
+        "shows": "the storm on 9 September",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7334,8 +8060,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/January_2025_Southern_California_wildfires",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Palisades_Fire_(54254705864).jpg",
+        "license": "Public domain",
+        "credit": "CAL FIRE",
+        "alt": "Orange flames and smoke light up the hills above a dark shore and seaside houses.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7385,8 +8115,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/2025_Myanmar_earthquake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Collapsed_Ava_Bridge_(2).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Ninjastrikers",
+        "alt": "A steel truss bridge over a wide river, with several of its spans fallen into the water.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7430,8 +8165,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Hurricane_Melissa",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Melissa_2025-10-28_1200z.png",
+        "license": "Public domain",
+        "credit": "NOAA",
+        "alt": "A satellite view of a large white hurricane with a clear round eye.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,

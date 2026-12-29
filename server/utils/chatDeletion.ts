@@ -173,6 +173,10 @@ export async function deleteThreadText(thread: OwnThread, messageId: number) {
       where: { threadId: thread.id, askedById: message.id, status: 'PROPOSED' },
       data: { status: 'DROPPED' },
     })
+    // The picture itself stays in the account's own private art.
+    await tx.chatDrawing.deleteMany({
+      where: { threadId: thread.id, pictureMessageId: message.id },
+    })
     await trimHandoffs(tx, thread, message.content)
     await tx.chatMessage.deleteMany({
       where: { id: message.id, threadId: thread.id },

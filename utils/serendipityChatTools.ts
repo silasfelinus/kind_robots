@@ -15,6 +15,7 @@ import { asksAboutFiles, pathsIn } from './serendipityFolders'
 import { isLibrary, libraryTopic } from './serendipityLibraryTopic'
 import { mediaAsk } from './serendipityMediaRequest'
 import { SERVICE_DETAIL_MARK } from './serendipityServiceDetail'
+import { lookAsked } from './serendipityUnlooked'
 
 export { SERVICE_DETAIL_MARK }
 
@@ -534,7 +535,10 @@ export function chatToolTurn(
         ),
       )
   }
-  if (!reads.length && !changes.length) return null
+  if (!reads.length && !changes.length)
+    return !namedOnly && !changing.length && lookAsked(input) === 'files'
+      ? { reads: [read('folder_files', null, input)], changes: [] }
+      : null
   return { reads: reads.slice(0, CHAT_TOOL_READ_LIMIT), changes }
 }
 

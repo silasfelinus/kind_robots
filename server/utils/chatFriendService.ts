@@ -25,6 +25,7 @@ import { recallForPrompt } from './chatFriendMemoryService'
 import {
   answerCompanionToolQuestion,
   chatToolHonesty,
+  unlookedReply,
 } from './serendipityChatTools'
 import {
   belongsToCompanionThread,
@@ -720,8 +721,19 @@ export async function syncThreadReplies(threadId: number) {
         })
         continue
       }
+      const onCall = message.kind === CALL_KIND
+      const honest = await unlookedReply(
+        threadId,
+        { id: message.id, onCall },
+        parts[0]!.content,
+      )
+      if (honest)
+        parts.splice(0, parts.length, {
+          content: honest,
+          expression: null,
+          speaker: null,
+        })
       await prisma.$transaction(async (tx) => {
-        const onCall = message.kind === CALL_KIND
         const claimed = await tx.chatMessage.updateMany({
           where: { id: message.id, status: { in: ['DELIVERED', 'READ'] } },
           data: {

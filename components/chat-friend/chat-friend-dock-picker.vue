@@ -63,7 +63,8 @@ async function openCompanion(companion: ChatCompanionMode) {
 }
 
 onMounted(() => {
-  if (user.isAdmin && !stageArt.images.serendipity && !stageArt.loading)
-    void stageArt.load(['serendipity', 'sabrina'])
+  if (!user.isAdmin) return
+  void stageArt.ensurePortrait('serendipity')
+  void stageArt.ensurePortrait('sabrina')
 })
 </script>

@@ -8,6 +8,7 @@
     <chat-friend-avatar
       :src="row.partner.imagePath"
       :name="row.partner.name"
+      :companion="row.partner.companion"
       size="sm"
     />
     <span class="min-w-0 flex-1">

@@ -23,6 +23,13 @@ import {
   type ChatToolContext,
   type ChatToolTurn,
 } from '@/utils/serendipityChatTools'
+import {
+  claimsALook,
+  lookAsked,
+  NOT_LOOKED,
+  NOT_LOOKED_ALOUD,
+  TOOK_IT_BACK,
+} from '@/utils/serendipityUnlooked'
 import { SERENDIPITY_PERSONA } from '@/utils/serendipityFolders'
 import { asksToUndo, FILE_CHANGE_TOOL } from '@/utils/serendipityFileChange'
 import {
@@ -312,7 +319,8 @@ async function answerOnce(
     if (choice === 'waiting') return true
     turn = choice
   }
-  if (!turn) return false
+  const unlooked = !turn && !!companion && !!lookAsked(target.content)
+  if (!turn && !unlooked) return false
 
   const caller = await freshCaller(auth)
   const mature = companion === 'sabrina'
@@ -335,6 +343,10 @@ async function answerOnce(
       mature,
       callId,
     })
+  if (!turn) {
+    await write(callId === undefined ? NOT_LOOKED : NOT_LOOKED_ALOUD)
+    return true
+  }
   const aboutFiles =
     turn.reads.length === 1 && turn.reads[0]!.name === 'folder_files'
   if (aboutFiles && callId === undefined && caller.isAdmin) {
@@ -652,7 +664,46 @@ export async function answerQuickToolQuestion(
         persona: mode === 'mature' ? 'companion:sabrina' : SERENDIPITY_PERSONA,
         allowed: async () => true,
       })
-    : null
+    : lookAsked(message)
+      ? NOT_LOOKED
+      : null
+}
+
+/** What lands in place of a companion's reply that says it looked at something
+ * when no tool did, or null when the reply may stand. A look that did happen
+ * here lately may be talked about. */
+export async function unlookedReply(
+  threadId: number,
+  answered: { id: number; onCall: boolean },
+  reply: string,
+): Promise<string | null> {
+  if (!claimsALook(reply)) return null
+  const thread = await prisma.chatThread.findUnique({
+    where: { id: threadId },
+    select: { botId: true, origin: true },
+  })
+  if (!thread?.botId || !['DIRECT', 'VOICE_NOTE'].includes(thread.origin))
+    return null
+  const [bot, pictures, looks] = await Promise.all([
+    prisma.bot.findUnique({
+      where: { id: thread.botId },
+      select: { slug: true },
+    }),
+    prisma.chatMessagePicture.count({
+      where: { message: { threadId }, messageId: { lte: answered.id } },
+    }),
+    prisma.chatMessage.count({
+      where: {
+        threadId,
+        sender: 'PARTNER',
+        clientId: { startsWith: RECEIPT_ID },
+        content: { notIn: [NOT_LOOKED, NOT_LOOKED_ALOUD] },
+        createdAt: { gte: new Date(Date.now() - FOLLOW_UP_MS) },
+      },
+    }),
+  ])
+  if (!companionOfSlug(bot?.slug) || pictures || looks) return null
+  return answered.onCall ? NOT_LOOKED_ALOUD : TOOK_IT_BACK
 }
 
 /** Told to a companion's chat model when a text sounds like it wants a live

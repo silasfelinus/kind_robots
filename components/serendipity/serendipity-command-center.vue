@@ -113,6 +113,7 @@
               <chat-friend-avatar
                 :src="thread.partner.imagePath"
                 :name="thread.partner.name"
+                :companion="thread.partner.companion"
                 size="sm"
               />
               <span class="min-w-0 flex-1">

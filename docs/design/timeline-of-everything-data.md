@@ -222,6 +222,13 @@ System. A deep-time pin marks today's place of the rocks or fossils, and the
 card says so. Events without a place on Earth have a symbolic pin that names
 what it shows.
 
+## Society, animals and plants (2026-12-29)
+
+`society-v1.json` is new: 138 events on law, rights, the end of slavery, labor,
+money, health, schools, cities and protest, on the layer for societies. The
+animals have 117 more, 24 of them on plants and crops. A crop's origin is told
+only where an article gives a date or a range for it.
+
 ## Pictures (t-007)
 
 - A record's picture is a file on Wikimedia Commons. `image.page` is its file page,

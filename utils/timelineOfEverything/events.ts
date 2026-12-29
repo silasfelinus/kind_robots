@@ -12,6 +12,7 @@ import discoveries from './fixtures/discoveries-v1.json'
 import culture from './fixtures/culture-v1.json'
 import states from './fixtures/states-v1.json'
 import migration from './fixtures/migration-v1.json'
+import society from './fixtures/society-v1.json'
 import { validateAtlasDataset, type AtlasRecord } from './schema'
 
 export type AtlasLayerId =
@@ -385,7 +386,7 @@ export const ATLAS_EVENTS = atlasEventsFromDataset(
   validateAtlasDataset({
     ...pilot,
     dataset: 'timeline-of-everything-private-atlas',
-    version: '2.16.0',
+    version: '2.17.0',
     events: [
       pilot,
       deepTime,
@@ -399,6 +400,7 @@ export const ATLAS_EVENTS = atlasEventsFromDataset(
       culture,
       states,
       migration,
+      society,
     ].flatMap((part): unknown[] => part.events),
   }),
   ATLAS_PROTOTYPE_EVENTS,

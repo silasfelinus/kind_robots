@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import {
   InvalidRuntimeMeshQuery,
   runtimeMeshCatalogPage,
-} from '../server/utils/runtimeMeshCatalogPage.ts'
+} from '../server/utils/runtimeMeshCatalogPage'
 
 const allow = async () => undefined
 const runtime = { bytes: 256, sha256: 'a'.repeat(64), triangles: 16 }

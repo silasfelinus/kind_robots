@@ -34,8 +34,11 @@ import { curseChance, leftInBog, viewFor } from '~/utils/bogWitch/view'
 
 export type Pace = 'slow' | 'steady' | 'quick'
 
-const { match: MATCH_KEY, setup: SETUP_KEY, progress: PROGRESS_KEY } =
-  BOG_WITCH_SAVE_KEYS
+const {
+  match: MATCH_KEY,
+  setup: SETUP_KEY,
+  progress: PROGRESS_KEY,
+} = BOG_WITCH_SAVE_KEYS
 const YOU = 0
 const LOG_LENGTH = 60
 const PAUSE: Record<Pace, number> = { slow: 1500, steady: 800, quick: 250 }

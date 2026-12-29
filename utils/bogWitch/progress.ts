@@ -35,10 +35,12 @@ export function readBogProgress(raw: unknown): BogProgress {
   const data = raw as Partial<BogProgress>
   if (data.version !== 1) return emptyBogProgress()
   const games = count(data.games)
-  const collected = Array.isArray(data.collectedCards) ? data.collectedCards : []
-  const collectedCards = CARDS.filter((card) => collected.includes(card.id)).map(
-    (card) => card.id,
-  )
+  const collected = Array.isArray(data.collectedCards)
+    ? data.collectedCards
+    : []
+  const collectedCards = CARDS.filter((card) =>
+    collected.includes(card.id),
+  ).map((card) => card.id)
   return {
     version: 1,
     games,

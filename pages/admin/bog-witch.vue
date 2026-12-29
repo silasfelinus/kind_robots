@@ -28,14 +28,14 @@
     </p>
     <template v-else>
       <nav
-        class="grid shrink-0 grid-cols-3 gap-2 p-2 sm:p-3"
+        class="flex shrink-0 gap-2 overflow-x-auto p-2 sm:p-3"
         aria-label="Art styles"
       >
         <button
           v-for="option in BOG_STYLES"
           :key="option.id"
           type="button"
-          class="flex min-w-0 flex-col items-center gap-2 rounded-2xl border-2 bg-base-100 p-1.5 text-center sm:flex-row sm:text-left"
+          class="flex min-w-28 flex-1 flex-col items-center gap-2 rounded-2xl border-2 bg-base-100 p-1.5 text-center sm:flex-row sm:text-left"
           :class="
             option.id === style.id ? 'border-primary' : 'border-transparent'
           "
@@ -50,9 +50,9 @@
           <span class="min-w-0">
             <b class="block text-sm leading-tight">{{ option.name }}</b>
             <span
-              v-if="option.verdict === 'chosen'"
+              v-if="option.verdict !== 'passed'"
               class="block text-xs font-bold text-primary"
-              >Chosen</span
+              >{{ option.verdict === 'chosen' ? 'Chosen' : 'New' }}</span
             >
           </span>
         </button>
@@ -65,7 +65,7 @@
         <div class="mx-auto flex max-w-6xl flex-col gap-3">
           <p class="text-sm">{{ style.line }}</p>
           <section
-            v-for="row in ROWS"
+            v-for="row in rows"
             :key="row.kind"
             class="grid gap-2 sm:gap-3"
             :class="row.grid"
@@ -112,9 +112,9 @@ import { computed, ref, watch } from 'vue'
 import { useUserStore } from '~/stores/userStore'
 import type { BogSample } from '~/utils/bogWitch/styles'
 import {
-  BOG_SAMPLES,
   BOG_STYLES,
   bogSampleSource,
+  bogSamplesOf,
 } from '~/utils/bogWitch/styles'
 
 const ROWS: {
@@ -124,6 +124,12 @@ const ROWS: {
   image: string
 }[] = [
   { kind: 'splash', label: 'Splash screen', grid: 'grid-cols-1', image: '' },
+  {
+    kind: 'painting',
+    label: 'Card paintings',
+    grid: 'grid-cols-1 sm:grid-cols-2',
+    image: '',
+  },
   {
     kind: 'card',
     label: 'Cards',
@@ -148,7 +154,8 @@ const style = computed(
 const open = ref<BogSample | null>(null)
 const wall = ref<HTMLElement | null>(null)
 const samplesOf = (kind: BogSample['kind']) =>
-  BOG_SAMPLES.filter((sample) => sample.kind === kind)
+  bogSamplesOf(style.value).filter((sample) => sample.kind === kind)
+const rows = computed(() => ROWS.filter(({ kind }) => samplesOf(kind).length))
 
 watch(styleId, () => wall.value?.scrollTo({ top: 0 }))
 useHead({ title: 'Bog Witch art' })

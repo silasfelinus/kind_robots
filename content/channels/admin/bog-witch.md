@@ -16,9 +16,9 @@ tutorial:
   image: /bog-witch/styles/rotten-herbal/splash.webp
   title: Looking through the art
   body: >-
-    Pick a style at the top to see its pictures. Every style paints the same
+    Pick a style at the top to see its pictures. The styles paint the same
     subjects, so they are easy to compare. Tap any picture to enlarge it. The
-    chosen style is marked. Play opens the game itself, where an Art button
+    chosen style is marked, and new versions of it come first. Play opens the game itself, where an Art button
     brings administrators back here.
 ---
 

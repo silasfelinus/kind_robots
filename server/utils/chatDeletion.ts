@@ -21,6 +21,7 @@ import { parseScene, serializeScene } from '@/utils/chatFriendEncounter'
 import { replyJobKey } from '@/utils/chatFriend'
 import { CHAT_CALL_TURN_KIND } from '@/utils/chatFriendCall'
 
+type ChatTransaction = Parameters<Parameters<typeof prisma.$transaction>[0]>[0]
 type OwnThread = { id: number; userId: number; partnerKey: string }
 
 const JOB_BATCH = 100
@@ -37,7 +38,7 @@ async function requireNoLiveCall(threadId: number) {
 }
 
 async function cancelJobs(
-  tx: Prisma.TransactionClient,
+  tx: ChatTransaction,
   where: Prisma.TextJobWhereInput,
 ) {
   const now = new Date()
@@ -91,7 +92,7 @@ async function forgetJobs(thread: OwnThread, since?: Date) {
 
 /** Walk-ins from this thread were handed its last few lines. */
 async function trimHandoffs(
-  tx: Prisma.TransactionClient,
+  tx: ChatTransaction,
   thread: OwnThread,
   content: string | null,
 ) {

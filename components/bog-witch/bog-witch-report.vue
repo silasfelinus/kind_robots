@@ -26,7 +26,7 @@
               : `Kept ${account.harvest ?? 0} ingredient${account.harvest === 1 ? '' : 's'}.`
           }}
           <template v-if="account.claimed.length > 0">
-            Claimed {{ account.claimed.map(nameOf).join(', ') }}.
+            Claimed {{ account.claimed.map(nameOf).join(' and ') }}.
           </template>
         </p>
         <p v-if="account.hexed" class="leading-snug text-warning">

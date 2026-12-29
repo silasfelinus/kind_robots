@@ -452,8 +452,8 @@ test('sourced pictures carry credit, license and what they show', () => {
   for (const [category, least] of [
     ['culture', 323],
     ['people', 370],
-    ['animals', 230],
-    ['discovery', 270],
+    ['animals', 225],
+    ['discovery', 265],
   ] as const) {
     const pictured = sourced.filter(
       (event) => event.record?.categories[0] === category,

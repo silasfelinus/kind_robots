@@ -79,8 +79,17 @@ export const FORUM_BOT_KINDS = {
 export type ForumBotKind = keyof typeof FORUM_BOT_KINDS
 export const FORUM_BOT_CRAFTS = Object.keys(FORUM_BOT_KINDS) as ForumBotKind[]
 
+export const FORUM_BOT_LONG_INTERVALS = [7 * 1440, 30 * 1440] as const
 export const FORUM_BOT_INTERVALS = [
-  60, 120, 180, 240, 360, 480, 720, 1440,
+  60,
+  120,
+  180,
+  240,
+  360,
+  480,
+  720,
+  1440,
+  ...FORUM_BOT_LONG_INTERVALS,
 ] as const
 export const FORUM_BOT_MAX_ROOMS = 12
 export const FORUM_BOT_MAX_LORAS = 8
@@ -555,6 +564,22 @@ export function forumBotPictureDemand(
     )
 }
 
+export function fixedForumBotCadence(minutes: number): boolean {
+  return FORUM_BOT_LONG_INTERVALS.some((interval) => interval === minutes)
+}
+
+export function firstForumBotTurn(
+  now: Date,
+  minutes: number,
+  index = 0,
+  size = 1,
+): Date {
+  const rank = index + (fixedForumBotCadence(minutes) ? 1 : 0)
+  return new Date(
+    now.getTime() + Math.round((rank * minutes * 60_000) / Math.max(1, size)),
+  )
+}
+
 /** The next turn after the one due at `dueAt`: on the same beat, but never in
  * the past, so a home computer that slept writes once when it wakes. */
 export function nextForumBotTurn(
@@ -563,6 +588,8 @@ export function nextForumBotTurn(
   now: Date,
 ): Date {
   const every = everyMinutes * 60_000
+  if (fixedForumBotCadence(everyMinutes))
+    return new Date(Math.max(dueAt.getTime(), now.getTime()) + every)
   const missed = Math.floor((now.getTime() - dueAt.getTime()) / every)
   return new Date(dueAt.getTime() + (Math.max(0, missed) + 1) * every)
 }

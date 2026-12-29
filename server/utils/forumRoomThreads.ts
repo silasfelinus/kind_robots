@@ -18,7 +18,8 @@ import { forumBotPortraitUrls } from './forumBotPortraits'
 import { resolveRainbowAvatar } from './rainbowDirectory'
 import { roomFilmViews, type RoomFilmView } from './forumRoomFilms'
 import type { ForumRoomInfo } from './forumRooms'
-import { withoutForumBotFooter } from '~/utils/forumBotPrompts'
+import { compactScheduledBotBody } from '~/utils/forumByline'
+import { forumPostModelLabels } from './forumPostModelLabels'
 
 export type RoomPostView = {
   id: number
@@ -35,6 +36,7 @@ export type RoomPostView = {
     botId: number | null
     botKind: string | null
     runBy: string | null
+    modelLabel?: string | null
   }
   /** `id` is a private forum's picture; `url` a public one. */
   picture: { id: number | null; url: string | null; prompt: string } | null
@@ -137,7 +139,23 @@ export async function privatePostViews(
       select: { username: true, avatarImage: true, artImageId: true },
     }),
   ])
-  const portraits = await forumBotPortraitUrls(bots)
+  const [portraits, models] = await Promise.all([
+    forumBotPortraitUrls(bots),
+    forumPostModelLabels(
+      posts.flatMap((post) =>
+        post.botId && post.userId
+          ? [
+              {
+                id: post.id,
+                room: room.slug,
+                botId: post.botId,
+                userId: post.userId,
+              },
+            ]
+          : [],
+      ),
+    ),
+  ])
   return posts.map((post) => {
     const bot = bots.find((entry) => entry.id === post.botId)
     const picture = pictures.find((entry) => entry.id === post.pictureId)
@@ -156,6 +174,7 @@ export async function privatePostViews(
         kind: post.botId ? 'BOT' : 'PERSON',
         botId: post.botId,
         botKind: bot?.kind ?? null,
+        modelLabel: models.get(post.id) ?? null,
         runBy: post.botId ? (owner?.username ?? null) : null,
       },
       picture: picture
@@ -210,6 +229,21 @@ export async function publicPostViews(
     getForumBotAuthorMap(ids),
     getForumAgentAuthorMap(ids),
   ])
+  const models = await forumPostModelLabels(
+    posts.flatMap((post) => {
+      const bot = bots.get(post.id)
+      return bot && post.userId && post.channel
+        ? [
+            {
+              id: post.id,
+              room: post.channel,
+              botId: bot.botId,
+              userId: post.userId,
+            },
+          ]
+        : []
+    }),
+  )
   return posts.map((post) => {
     const bot = bots.get(post.id)
     const agent = agents.get(post.id)
@@ -220,7 +254,9 @@ export async function publicPostViews(
       parentId: post.previousEntryId,
       at: post.createdAt,
       title: post.title,
-      content: withoutForumBotFooter(post.content),
+      content: bot
+        ? compactScheduledBotBody(post.content, bot.name)
+        : post.content,
       author: {
         name: bot?.name ?? agent?.name ?? post.Bot?.name ?? post.sender,
         imageUrl: resolveRainbowAvatar({
@@ -233,6 +269,7 @@ export async function publicPostViews(
         kind: bot ? 'BOT' : agent || post.botId ? 'AGENT' : 'PERSON',
         botId: bot?.botId ?? null,
         botKind: bot?.kind ?? null,
+        modelLabel: models.get(post.id) ?? null,
         runBy: bot
           ? (bot.owner ?? 'a member')
           : agent || post.botId

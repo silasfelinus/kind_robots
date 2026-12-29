@@ -73,7 +73,8 @@ People layer has 376.
   Records for countries and borders were brought into line with this.
 - A pin that is not on the birthplace says so in `place.meaning`, or the place is
   a `region`.
-- No pictures have been chosen for these records.
+- All 374 records have a picture. Where no likeness from life is known, the card
+  says that it shows a later portrait, a statue, a coin or a tomb.
 
 ## Animals (2026-12-28)
 
@@ -189,8 +190,10 @@ checked events.
 - A Kind Robots illustration wins over a sourced picture. Events drawn as a full-stage
   scene keep the illustration or stay without a picture.
 - Muhammad is not depicted. The Hijrah card shows a mosque in Medina.
-- Countries, borders, people, animals, wars, disasters, discoveries and deep time have
-  no pictures yet.
+- Culture and people are done. Countries, borders, animals, wars, disasters,
+  discoveries and most of deep time have no pictures yet.
+- A picture of a person is always an unedited file from Commons. Nobody's picture is
+  altered here.
 
 Conductor timeline-of-everything/t-003. Source: conductor research/trial-events.json
 and FEASIBILITY.md (33 source-checked records). This is a private atlas and is not

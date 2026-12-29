@@ -638,6 +638,7 @@ watch(
   padding-inline: 0.5rem;
   font-size: 1rem;
   font-weight: 800;
+  line-height: 1.1;
 }
 .bog-button[aria-disabled='true'] {
   border-color: transparent;
@@ -674,7 +675,7 @@ watch(
     height: 3.2em;
   }
 }
-@container bog (min-width: 980px) {
+@container bog (min-width: 980px) or ((min-width: 640px) and (max-height: 430px)) {
   .bog-plate {
     grid-template:
       'face name state' auto

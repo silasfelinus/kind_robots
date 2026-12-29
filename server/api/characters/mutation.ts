@@ -3,59 +3,21 @@ import { coerceCardTheme } from '@/utils/entityTheme'
 import { Rarity, type Prisma } from '~/prisma/generated/prisma/client'
 import prisma from '@/server/utils/prisma'
 import { assertFound } from '~/server/utils/requestValues'
+import { startingCharacterMind } from '~/server/utils/forumBotMinds'
+import { CHARACTER_WRITABLE_FIELDS } from '~/utils/characterFields'
+import { FORUM_BOT_MIND_MOST } from '~/utils/forumBotMind'
 
 export const CHARACTER_RELATION_ID_LIMIT = 100
 export const CHARACTER_BATCH_LIMIT = 100
 export const CHARACTER_LONG_TEXT_LIMIT = 50_000
 export const CHARACTER_SHORT_TEXT_LIMIT = 764
 
-const characterScalarFields = [
-  'name',
-  'slug',
-  'honorific',
-  'title',
-  'role',
-  'class',
-  'species',
-  'gender',
-  'presentation',
-  'genre',
-  'alignment',
-  'personality',
-  'sampleResponse',
-  'voice',
-  'drive',
-  'backstory',
-  'achievements',
-  'quirks',
-  'luck',
-  'might',
-  'wits',
-  'grace',
-  'charm',
-  'empathy',
-  'artPrompt',
-  'imagePath',
-  'icon',
-  'allowReviews',
-  'experience',
-  'level',
-  'designer',
-  'isPublic',
-  'isMature',
-  'isActive',
-  'artImageId',
-  'rewardIds',
-  'scenarioIds',
-  'dreamIds',
-] as const
-
 const characterBatchRelationFields = ['Rewards', 'Scenarios', 'Dreams'] as const
 
-export const characterCreateFields = new Set<string>(characterScalarFields)
-export const characterPatchFields = new Set<string>(characterScalarFields)
+export const characterCreateFields = new Set<string>(CHARACTER_WRITABLE_FIELDS)
+export const characterPatchFields = new Set<string>(CHARACTER_WRITABLE_FIELDS)
 export const characterBatchCreateFields = new Set<string>([
-  ...characterScalarFields,
+  ...CHARACTER_WRITABLE_FIELDS,
   ...characterBatchRelationFields,
 ])
 
@@ -78,6 +40,9 @@ export type CharacterMutationInput = Record<string, unknown> & {
   backstory?: unknown
   achievements?: unknown
   quirks?: unknown
+  education?: unknown
+  philosophers?: unknown
+  philosophies?: unknown
   luck?: unknown
   might?: unknown
   wits?: unknown
@@ -132,6 +97,8 @@ const longTextFields = [
   'quirks',
   'artPrompt',
 ] as const
+
+const mindFields = ['education', 'philosophers', 'philosophies'] as const
 
 const rarityFields = [
   'luck',
@@ -223,6 +190,10 @@ export function assertCharacterMutationInput(
     }
   }
 
+  for (const field of mindFields) {
+    if (input[field] !== undefined) normalizeCharacterMind(input[field], field)
+  }
+
   for (const field of rarityFields) {
     if (input[field] !== undefined) {
       normalizeCharacterRarity(input[field], field)
@@ -303,6 +274,20 @@ export function normalizeCharacterNullableText(
   }
 
   return text || null
+}
+
+/** One part of what a Character learned and believes. Unlike other texts, an
+ * empty one is kept: it says that somebody wants none. */
+export function normalizeCharacterMind(
+  value: unknown,
+  field: (typeof mindFields)[number],
+): string | null {
+  const text = normalizeCharacterNullableText(
+    value,
+    field,
+    FORUM_BOT_MIND_MOST[field],
+  )
+  return text ?? (value === null || value === undefined ? null : '')
 }
 
 export function normalizeCharacterRarity(
@@ -601,6 +586,27 @@ export async function assertCharacterRelationsAttachable(
   }
 }
 
+/** What a new Character believes: what was sent, or one that suits its story
+ * when nobody was asked. */
+function mindToStartWith(body: CharacterMutationInput) {
+  const mind = {
+    education: normalizeCharacterMind(body.education, 'education'),
+    philosophers: normalizeCharacterMind(body.philosophers, 'philosophers'),
+    philosophies: normalizeCharacterMind(body.philosophies, 'philosophies'),
+  }
+  if (Object.values(mind).some((text) => text !== null)) return mind
+  const text = (value: unknown) => (typeof value === 'string' ? value : null)
+  return startingCharacterMind({
+    name: text(body.name) ?? '',
+    title: text(body.title),
+    role: text(body.role),
+    species: text(body.species),
+    personality: text(body.personality),
+    backstory: text(body.backstory),
+    quirks: text(body.quirks),
+  })
+}
+
 export async function buildCharacterCreateInput(options: {
   rawInput: unknown
   userId: number
@@ -738,6 +744,7 @@ export async function buildCharacterCreateInput(options: {
       'quirks',
       CHARACTER_LONG_TEXT_LIMIT,
     ),
+    ...mindToStartWith(body),
     luck: normalizeCharacterRarity(body.luck, 'luck', Rarity.COMMON),
     might: normalizeCharacterRarity(body.might, 'might', Rarity.COMMON),
     wits: normalizeCharacterRarity(body.wits, 'wits', Rarity.COMMON),
@@ -827,6 +834,10 @@ export async function buildCharacterUpdateInput(
         CHARACTER_LONG_TEXT_LIMIT,
       ) as never
     }
+  }
+
+  for (const field of mindFields) {
+    if (field in body) data[field] = normalizeCharacterMind(body[field], field)
   }
 
   for (const field of rarityFields) {

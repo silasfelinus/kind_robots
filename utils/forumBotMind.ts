@@ -19,6 +19,28 @@ export const FORUM_BOT_MIND_MOST = {
   philosophies: 700,
 } as const
 
+/** Each belief as its name and what it means to them, to show. */
+export function forumBotBeliefPairs(
+  philosophies: string | null | undefined,
+): Array<{ name: string; says: string }> {
+  return (philosophies ?? '')
+    .split(/[;\n]/)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => {
+      const [, name, says] = /^([^:]{2,60}):\s+(.+)$/.exec(part) ?? []
+      return name && says ? { name, says } : { name: part, says: '' }
+    })
+}
+
+/** Names out of a list like "Rumi, Laozi". */
+export function namesIn(list: string | null | undefined): string[] {
+  return (list ?? '')
+    .split(/[,;\n]/)
+    .map((name) => name.trim())
+    .filter(Boolean)
+}
+
 /** Each belief with its name taken off. Handed a name, a small model writes
  * about the name. */
 export function forumBotBeliefs(philosophies: string): string[] {

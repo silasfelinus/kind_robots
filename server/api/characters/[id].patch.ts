@@ -19,6 +19,10 @@ import {
 } from './compatibility'
 import { characterMutationSelect } from './selects'
 import { userIsAdmin } from '../../utils/authUser'
+import {
+  creativeIdentityOf,
+  followCharacter,
+} from '../../utils/creativeProfiles'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -123,6 +127,10 @@ export default defineEventHandler(async (event) => {
       })
     }
 
+    const before = await creativeIdentityOf({
+      chatBotId: null,
+      characterId: id,
+    })
     const updatedCharacter = await prisma.$transaction(async (tx) => {
       const character = await tx.character.update({
         where: { id },
@@ -138,6 +146,7 @@ export default defineEventHandler(async (event) => {
 
       return character
     })
+    await followCharacter(before)
 
     event.node.res.statusCode = 200
 

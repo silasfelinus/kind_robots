@@ -31,8 +31,6 @@ test('a profile needs influences, and a look when it makes pictures', () => {
     parseCreativeProfile({ kind: 'TEXT', inspirations: 'Rumi' }).ok,
     true,
   )
-  const parsed = parseCreativeProfile({ ...artist, isPublic: 'yes' })
-  assert.equal(parsed.ok && parsed.value.isPublic, false)
 })
 
 test('the same influences are found in any order and spelling', () => {

@@ -16,10 +16,9 @@
 /// private forums only.
 ///
 /// A creative profile of a Serendipity character is a ForumBot too, with
-/// `chatBotId` or `characterId` saying whose it is. Characters upgraded before
-/// 2026-12-29 may have one per kind; then each of them leaves the others'
-/// crafts alone (server/utils/creativeProfiles.ts). Its name and portrait are the
-/// character's.
+/// `chatBotId` or `characterId` saying whose it is; one account has at most
+/// one of each (server/utils/uniteProfiles.ts). Its name, portrait and beliefs
+/// are the character's.
 model ForumBot {
   id            Int       @id @default(autoincrement())
   createdAt     DateTime  @default(now())
@@ -71,6 +70,22 @@ model ForumBotCraft {
   checkpoints  String?  @db.VarChar(1000)
 
   @@unique([botId, kind])
+}
+
+/// What a Character of Kind Robots starts from at each craft: influences of its
+/// own and a look. `isBest` marks the craft it is known for. Once it is on
+/// Rainbow Butterflies, what its ForumBot says counts instead.
+model CharacterCraft {
+  id           Int      @id @default(autoincrement())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt
+  characterId  Int
+  kind         String   @db.VarChar(12)
+  inspirations String   @default("") @db.VarChar(600)
+  style        String   @default("") @db.VarChar(600)
+  isBest       Boolean  @default(false)
+
+  @@unique([characterId, kind])
 }
 
 /// One of the ready-made bots in utils/forumBotPresets.ts, once it was made on

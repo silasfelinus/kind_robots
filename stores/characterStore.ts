@@ -9,6 +9,8 @@ import {
   markSnapshotActive,
 } from '@/stores/helpers/snapshotLoader'
 import { mergeDefinedRecord } from '@/stores/helpers/recordMerge'
+import { forumBotBeliefPairs } from '@/utils/forumBotMind'
+import { CHARACTER_WRITABLE_FIELDS } from '@/utils/characterFields'
 import { useArtStore } from '@/stores/artStore'
 import { useUserStore } from '@/stores/userStore'
 import { useGeneratorStore } from '@/stores/generatorStore'
@@ -65,7 +67,10 @@ export type CharacterBrowse = Pick<
   | 'gender'
   | 'slug'
   | 'theme'
->
+> & {
+  /** What its beliefs are called. The rest is on its page. */
+  beliefs?: string[]
+}
 
 const charactersStorageKey = 'characters'
 const characterFormStorageKey = 'characterForm'
@@ -118,7 +123,7 @@ function safeParseCharacterBrowseArray(raw: string | null): CharacterBrowse[] {
   try {
     const parsed = JSON.parse(raw)
     return Array.isArray(parsed)
-      ? (parsed as Character[]).map(toCharacterBrowse)
+      ? (parsed as CharacterRecord[]).map(toCharacterBrowse)
       : []
   } catch {
     return []
@@ -132,8 +137,13 @@ function sortCharacters<T extends Pick<Character, 'name'>>(a: T, b: T): number {
   return aName.localeCompare(bName)
 }
 
-function toCharacterBrowse(character: Character): CharacterBrowse {
+type CharacterRecord = Character & Pick<CharacterBrowse, 'beliefs'>
+
+function toCharacterBrowse(character: CharacterRecord): CharacterBrowse {
   return {
+    beliefs:
+      character.beliefs ??
+      forumBotBeliefPairs(character.philosophies).map(({ name }) => name),
     id: character.id,
     name: character.name,
     alignment: character.alignment,
@@ -220,6 +230,8 @@ export const useCharacterStore = defineStore('characterStore', () => {
 
   const hasLoaded = ref(false)
   const generationMode = ref(false)
+  /** The character editor, open in place of the gallery or the page. */
+  const editorMode = ref<'add' | 'edit' | null>(null)
 
   const error = computed(() => lastError.value)
   const selectedCharacterId = computed(() => selectedCharacter.value?.id ?? 0)
@@ -270,16 +282,10 @@ export const useCharacterStore = defineStore('characterStore', () => {
   function toCharacterMutationPayload(
     character: Partial<Character>,
   ): Partial<Character> {
-    const {
-      id: _id,
-      userId: _userId,
-      createdAt: _createdAt,
-      updatedAt: _updatedAt,
-      User: _user,
-      ...payload
-    } = character as Partial<Character> & { User?: unknown }
-
-    return payload
+    const writable: ReadonlySet<string> = new Set(CHARACTER_WRITABLE_FIELDS)
+    return Object.fromEntries(
+      Object.entries(character).filter(([field]) => writable.has(field)),
+    ) as Partial<Character>
   }
 
   function setCharacterForm(updates: Partial<Character>): void {
@@ -995,6 +1001,7 @@ export const useCharacterStore = defineStore('characterStore', () => {
     lastError,
     error,
     generationMode,
+    editorMode,
     /*
      * Promise refs are deliberately NOT returned. In a Pinia setup store a
      * returned ref becomes state, Nuxt serializes state into the SSR payload

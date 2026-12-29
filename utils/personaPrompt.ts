@@ -23,6 +23,9 @@ export type CharacterPersona = {
   backstory?: string | null
   quirks?: string | null
   drive?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   presentation?: string | null
   voice?: string | null
   sampleResponse?: string | null
@@ -133,6 +136,12 @@ export function buildCharacterPersonaPrompt(
     labelled('Quirks', character.quirks),
     labelled('Drive', character.drive),
     labelled('Backstory', character.backstory),
+    labelled('What you learned', character.education),
+    labelled('Thinkers whose ideas you live by', character.philosophers),
+    labelled('What you believe', character.philosophies),
+    character.philosophies?.trim()
+      ? 'Let your beliefs decide what you notice and which side you take. Talk philosophy when somebody wants to, and never lecture.'
+      : null,
     labelled('Achievements', character.achievements),
     stats ? `Stats: ${stats}` : null,
     character.sampleResponse

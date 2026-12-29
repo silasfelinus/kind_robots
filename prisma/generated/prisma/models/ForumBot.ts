@@ -32,10 +32,9 @@ import type * as Prisma from "../internal/prismaNamespace"
  * private forums only.
  * 
  * A creative profile of a Serendipity character is a ForumBot too, with
- * `chatBotId` or `characterId` saying whose it is. Characters upgraded before
- * 2026-12-29 may have one per kind; then each of them leaves the others'
- * crafts alone (server/utils/creativeProfiles.ts). Its name and portrait are the
- * character's.
+ * `chatBotId` or `characterId` saying whose it is; one account has at most
+ * one of each (server/utils/uniteProfiles.ts). Its name, portrait and beliefs
+ * are the character's.
  */
 export type ForumBotModel = runtime.Types.Result.DefaultSelection<Prisma.$ForumBotPayload>
 

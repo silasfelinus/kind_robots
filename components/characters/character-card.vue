@@ -225,6 +225,8 @@ const props = withDefaults(
     /** Total karma this character has earned from reactions to it. Omit/undefined
      *  renders no badge — see components/wonderlab/reactable-card.vue. */
     earnedKarma?: number | null
+    /** Whether it is on Rainbow Butterflies too. */
+    onRainbow?: boolean
   }>(),
   {
     variant: 'card',
@@ -246,6 +248,7 @@ const props = withDefaults(
     fallbackImage: '',
     imageFit: 'cover',
     earnedKarma: undefined,
+    onRainbow: false,
   },
 )
 
@@ -355,11 +358,18 @@ const attemptedArtSrc = computed(
 const { pending: artPending } = useArtPendingState(() => attemptedArtSrc.value)
 
 const badges = computed<EntityCardChip[]>(() => {
-  const result: EntityCardChip[] = [
-    props.character.isPublic
-      ? { label: 'Public', class: 'badge-success' }
-      : { label: 'Private', class: 'badge-warning' },
-  ]
+  const result: EntityCardChip[] = []
+  if (props.onRainbow) {
+    result.push({
+      label: 'Rainbow',
+      icon: 'kind-icon:butterfly',
+      class: 'badge-secondary',
+      title: 'On Rainbow Butterflies',
+    })
+  }
+  if (!props.character.isPublic) {
+    result.push({ label: 'Private', class: 'badge-warning' })
+  }
   if (activeSelected.value) {
     result.push({ label: 'Selected', class: 'badge-primary' })
   }
@@ -367,15 +377,13 @@ const badges = computed<EntityCardChip[]>(() => {
 })
 
 const metaChips = computed<EntityCardChip[]>(() => {
+  const { beliefs, species } = props.character
+  const is = props.character.class
   const result: EntityCardChip[] = []
-  if (props.character.class) {
-    result.push({ label: props.character.class, class: 'badge-outline' })
-  }
-  if (props.character.species) {
-    result.push({ label: props.character.species, class: 'badge-ghost' })
-  }
-  if (props.character.genre) {
-    result.push({ label: props.character.genre, class: 'badge-primary' })
+  if (is) result.push({ label: is, class: 'badge-outline' })
+  if (species) result.push({ label: species, class: 'badge-ghost' })
+  for (const label of (beliefs ?? []).slice(0, 2)) {
+    result.push({ label, class: 'badge-primary badge-outline' })
   }
   return result
 })

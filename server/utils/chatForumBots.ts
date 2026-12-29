@@ -1,20 +1,20 @@
 // server/utils/chatForumBots.ts
 //
 // Rainbow Butterflies' writers, artists and directors as chat partners in
-// Serendipity, and what a character with creative profiles knows about its
-// own work. forumBotsShownTo() decides who may text a bot, so a private one
+// Serendipity, and what a character who is there too knows about its own
+// work. forumBotsShownTo() decides who may text a bot, so a private one
 // answers its maker only, and a mature one only while mature content is on.
 //
-// A creative profile is not a partner of its own: texting it opens its
-// character. What a bot made comes from its public posts alone, and the jobs
+// A character of Kind Robots is not a partner twice: texting it there opens
+// the character itself. What a bot made comes from its public posts alone, and the jobs
 // that write for a private bot are sealed like a private forum's, because
 // admins can list the text queue.
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
 import type { AuthGuardResult } from './authGuard'
 import { viewerShowsMature } from './contentAccess'
-import { creativeLink } from './creativeProfiles'
-import { forumBotCrafts, type StoredCraft } from './forumBotCrafts'
+import { creativeLink, rainbowSelf } from './creativeProfiles'
+import { forumBotCrafts } from './forumBotCrafts'
 import { forumBotsShownTo } from './forumBotStore'
 import { forumBotWorks } from './forumBotWorks'
 import { resolveRainbowAvatar } from './rainbowDirectory'
@@ -29,11 +29,7 @@ import {
   forumBotPersonaPrompt,
   recentWorkPrompt,
 } from '@/utils/creativeProfiles'
-import {
-  FORUM_BOT_CRAFTS,
-  FORUM_BOT_KINDS,
-  isForumBotKind,
-} from '@/utils/forumBots'
+import { FORUM_BOT_KINDS, isForumBotKind } from '@/utils/forumBots'
 
 type BotRow = Prisma.ForumBotGetPayload<Record<string, never>>
 type ThreadPartner = Partial<ChatPartnerColumns>
@@ -108,8 +104,8 @@ export async function loadForumBotPartner(auth: AuthGuardResult, id: number) {
   }
 }
 
-/** The character a creative profile stands for, when this viewer may meet the
- * profile. Null for a bot that is only itself. */
+/** The character of Kind Robots a bot is, when this viewer may meet it. Null
+ * for a bot that is only itself. */
 export async function characterBehindBot(auth: AuthGuardResult, id: number) {
   const bot = await prisma.forumBot.findFirst({
     where: { AND: [{ id }, await textableBots(auth)] },
@@ -132,57 +128,29 @@ export async function forumBotPartnerCards(
   return rows.map(forumBotPartnerCard)
 }
 
-/** The creative profiles of a character this viewer may see, their own first,
- * one of each kind. */
-export async function creativeProfilesOf(
+async function selfOf(
   auth: AuthGuardResult,
   kind: 'BOT' | 'CHARACTER',
   id: number,
-): Promise<BotRow[]> {
-  const link = creativeLink(kind, id)
-  if (!link) return []
-  const linked = { ...link, isActive: true }
-  if (!(await prisma.forumBot.count({ where: linked }))) return []
-  const rows = await prisma.forumBot.findMany({
-    where: { AND: [linked, await textableBots(auth)] },
-    orderBy: { id: 'asc' },
-  })
-  const mine = (row: BotRow) => Number(row.userId === auth.user.id)
-  return [
-    ...new Map(
-      rows
-        .sort((a, b) => mine(a) - mine(b) || b.id - a.id)
-        .map((row) => [row.kind, row] as const),
-    ).values(),
-  ].sort((a, b) => b.kind.localeCompare(a.kind))
+): Promise<BotRow | null> {
+  return rainbowSelf(
+    creativeLink(kind, id),
+    await textableBots(auth),
+    auth.user.id,
+  )
 }
 
+/** What a partner knows about its own work on Rainbow Butterflies. What a
+ * Character believes is part of its persona already. */
 export async function creativePersona(
   auth: AuthGuardResult,
   kind: 'BOT' | 'CHARACTER',
   id: number,
 ): Promise<string> {
-  const crafts = await creativeCraftsOf(auth, kind, id)
-  return creativeProfilesPrompt(
-    crafts.map(({ craft }) => craft),
-    crafts.find(({ bot }) => bot.philosophies)?.bot,
-  )
-}
-
-/** Each craft of a character once it has a profile, and the bot behind it. */
-export async function creativeCraftsOf(
-  auth: AuthGuardResult,
-  kind: 'BOT' | 'CHARACTER',
-  id: number,
-): Promise<Array<{ bot: BotRow; craft: StoredCraft }>> {
-  const rows = await creativeProfilesOf(auth, kind, id)
-  const crafts = await forumBotCrafts(rows)
-  const main = rows.find((row) => row.userId === auth.user.id) ?? rows[0]
-  return FORUM_BOT_CRAFTS.flatMap((name) => {
-    const bot = rows.find((row) => row.kind === name) ?? main
-    const craft = bot && crafts.get(bot.id)?.find((c) => c.kind === name)
-    return bot && craft ? [{ bot, craft }] : []
-  })
+  const bot = await selfOf(auth, kind, id)
+  if (!bot) return ''
+  const crafts = (await forumBotCrafts([bot])).get(bot.id) ?? []
+  return creativeProfilesPrompt(crafts, kind === 'BOT' ? bot : {})
 }
 
 /** What the partner made lately, from public forums only. */
@@ -190,25 +158,24 @@ export async function recentWorkNote(
   auth: AuthGuardResult,
   thread: ThreadPartner,
 ): Promise<string> {
-  const ids = thread.forumBotId
-    ? [thread.forumBotId]
-    : thread.botId
-      ? (await creativeProfilesOf(auth, 'BOT', thread.botId)).map((b) => b.id)
+  const botId =
+    thread.forumBotId ??
+    (thread.botId
+      ? await selfOf(auth, 'BOT', thread.botId)
       : thread.characterId
-        ? (await creativeProfilesOf(auth, 'CHARACTER', thread.characterId)).map(
-            (bot) => bot.id,
-          )
-        : []
-  if (!ids.length) return ''
-  const pages = await Promise.all(
-    ids.map((botId) =>
-      forumBotWorks({ botId, auth: null, type: 'all', before: null }),
-    ),
-  )
+        ? await selfOf(auth, 'CHARACTER', thread.characterId)
+        : null
+    )?.id
+  if (!botId) return ''
+  const { works } = await forumBotWorks({
+    botId,
+    auth: null,
+    type: 'all',
+    before: null,
+  })
   return recentWorkPrompt(
-    pages
-      .flatMap((page) => page.works)
-      .sort((a, b) => b.post.at.getTime() - a.post.at.getTime())
+    works
+      .toSorted((a, b) => b.post.at.getTime() - a.post.at.getTime())
       .slice(0, RECENT_WORKS)
       .map((work) => ({
         type: work.type,

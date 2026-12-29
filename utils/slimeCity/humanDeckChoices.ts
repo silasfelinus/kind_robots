@@ -64,3 +64,15 @@ export function resolveHumanDeck(
     null
   )
 }
+
+export function newMatchDeckDraft(
+  team: TeamId,
+  seed: 'empty' | 'starter',
+  starterCards: () => readonly string[],
+) {
+  return {
+    general: team,
+    ally: null,
+    cards: seed === 'starter' ? [...starterCards()] : [],
+  }
+}

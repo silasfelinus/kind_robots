@@ -229,7 +229,7 @@
         >
       </h3>
       <div class="vs-lobby-tools">
-        <SlimeCityHumanDeckPicker />
+        <SlimeCityHumanDeckPicker manage />
         <button
           type="button"
           class="vs-more vs-invite-tile"

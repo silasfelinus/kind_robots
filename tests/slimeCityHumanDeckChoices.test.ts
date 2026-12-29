@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
   humanDeckChoices,
+  newMatchDeckDraft,
   resolveHumanDeck,
 } from '../utils/slimeCity/humanDeckChoices'
 import type { ClashRewardSetup } from '../utils/slimeCity/clashRewards'
@@ -59,4 +60,15 @@ test('uses a valid default if a saved deck disappears, and handles no playable d
     'starter:riot',
   )
   assert.equal(resolveHumanDeck([], 'saved:deleted', 'riot'), null)
+})
+
+test('New deck starts at zero cards while Edit starter copies without altering the original', () => {
+  const starter = ['starter-1', 'starter-2']
+  const blank = newMatchDeckDraft('riot', 'empty', () => {
+    throw new Error('A blank deck must not read starter cards')
+  })
+  assert.deepEqual(blank, { general: 'riot', ally: null, cards: [] })
+  const copy = newMatchDeckDraft('riot', 'starter', () => starter)
+  copy.cards.pop()
+  assert.deepEqual(starter, ['starter-1', 'starter-2'])
 })

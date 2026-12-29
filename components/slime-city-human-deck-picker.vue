@@ -1,7 +1,8 @@
 <template>
-  <label class="sc-human-deck">
-    <span class="sc-human-deck-label">YOUR MATCH DECK</span>
+  <div class="sc-human-deck">
+    <label class="sc-human-deck-label" :for="selectId">YOUR MATCH DECK</label>
     <select
+      :id="selectId"
       class="select w-full"
       aria-label="Your match deck"
       data-testid="slime-human-deck-select"
@@ -21,16 +22,33 @@
         </option>
       </optgroup>
     </select>
-  </label>
+    <div v-if="manage" class="sc-human-deck-actions">
+      <button
+        type="button"
+        :disabled="!choice || pvp.sending"
+        @click="openEditor('edit')"
+      >
+        {{ choice?.starter ? 'Edit starter copy' : 'Edit deck' }}
+      </button>
+      <button type="button" :disabled="pvp.sending" @click="openEditor('new')">
+        + New deck
+      </button>
+    </div>
+    <p v-if="editorNotice" class="sc-human-deck-notice" role="status">
+      {{ editorNotice }}
+    </p>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, useId } from 'vue'
 import { useSlimeCityStore } from '~/stores/slimeCity'
 import { useSlimeCityPvpStore } from '~/stores/slimeCityPvp'
 import type { TeamId } from '~/utils/slimeCity/prototypes'
 
-const props = defineProps<{ preferredTeam?: TeamId }>()
+const props = defineProps<{ preferredTeam?: TeamId; manage?: boolean }>()
+const selectId = useId()
+const editorNotice = ref('')
 const lab = useSlimeCityStore()
 const pvp = useSlimeCityPvpStore()
 const saved = computed(() =>
@@ -46,6 +64,17 @@ function pickDeck(event: Event) {
   const key = (event.target as HTMLSelectElement).value
   if (lab.matchDeckOptions.some((option) => option.id === key))
     pvp.matchDeckKey = key
+}
+function openEditor(mode: 'edit' | 'new') {
+  const current = choice.value
+  const id = lab.openMatchDeckEditor(current, mode)
+  if (!id) {
+    editorNotice.value = lab.deckMessage || 'Could not open the deck editor.'
+    return
+  }
+  editorNotice.value = ''
+  if (current) pvp.matchDeckKey = current.id
+  pvp.deckEditorId = id
 }
 </script>
 
@@ -75,6 +104,33 @@ function pickDeck(event: Event) {
   font-size: 0.95rem;
   font-weight: 750;
 }
+.sc-human-deck-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.sc-human-deck-actions button {
+  min-height: 44px;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid #b697c6;
+  border-radius: 0.4rem;
+  background-color: #2a1537;
+  color: #fff;
+  font-weight: 800;
+}
+.sc-human-deck-actions button:last-child {
+  background-color: #f4d7ff;
+  color: #251733;
+}
+.sc-human-deck-actions button:disabled {
+  opacity: 0.55;
+}
+.sc-human-deck-notice {
+  margin: 0;
+  color: #ffe4b1;
+  font-size: 0.78rem;
+}
+.sc-human-deck button:focus-visible,
 .sc-human-deck select:focus-visible {
   outline: 2px solid #fff0ae;
   outline-offset: 2px;

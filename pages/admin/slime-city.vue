@@ -474,6 +474,15 @@
                   @picked="lab.setDeckAlly($event)"
                 />
               </div>
+              <button
+                v-if="pvp.deckEditorId"
+                type="button"
+                class="sc-face"
+                data-testid="slime-deck-back-to-human"
+                @click="backToHumanMatches"
+              >
+                ← Back to VS Human
+              </button>
               <div class="sc-builder-bar" data-testid="slime-unified-workbench">
                 <strong
                   class="sc-builder-count"
@@ -703,7 +712,7 @@
                   >
                     <strong aria-hidden="true">＋</strong>
                     <b>NEW DECK</b>
-                    <small>START FROM A CREW</small>
+                    <small>START WITH NO CARDS</small>
                   </button>
                 </div>
               </details>
@@ -1187,6 +1196,14 @@ onMounted(() => {
   if (tutorialReady.value) coach.offerIfNew()
 })
 const pvp = useSlimeCityPvpStore()
+function backToHumanMatches() {
+  const id = pvp.deckEditorId
+  const key = 'saved:' + id
+  if (id && lab.matchDeckOptions.some((option) => option.id === key))
+    pvp.matchDeckKey = key
+  pvp.deckEditorId = null
+  lab.showVs('games')
+}
 watch(
   () => pvp.tally,
   (tally) => lab.notePvpGames(tally.win + tally.loss + tally.draw),

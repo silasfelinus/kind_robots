@@ -74,10 +74,12 @@ export const useSlimeCityPvpStore = defineStore('slimeCityPvp', () => {
     userStore.isLoggedIn ? userStore.userId : null,
   )
   const matchDeckKey = ref('')
+  const deckEditorId = ref<string | null>(null)
   watch(
     accountId,
     () => {
       matchDeckKey.value = ''
+      deckEditorId.value = null
     },
     { flush: 'sync' },
   )
@@ -514,6 +516,7 @@ export const useSlimeCityPvpStore = defineStore('slimeCityPvp', () => {
     duel,
     games,
     matchDeckKey,
+    deckEditorId,
     tally,
     gamesLoaded,
     gamesError,

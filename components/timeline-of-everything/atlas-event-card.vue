@@ -58,7 +58,7 @@
           :aria-label="`Read more: ${event.title}`"
         >
           <span class="is-label truncate">Read more</span>
-          <Icon name="kind-icon:external-link" class="size-3.5 shrink-0" />
+          <Icon name="kind-icon:external-link" class="is-tiny-only size-4" />
         </a>
         <a
           v-if="
@@ -72,7 +72,7 @@
           class="atlas-source-image"
         >
           <span class="is-label">Image</span>
-          <Icon name="kind-icon:external-link" class="size-3.5 shrink-0" />
+          <Icon name="kind-icon:image" class="is-small-only size-4" />
         </a>
         <button
           v-if="!event.fake"
@@ -85,6 +85,15 @@
             :name="copied ? 'kind-icon:check' : 'kind-icon:copy'"
             class="size-4"
           />
+        </button>
+        <button
+          v-if="!event.fake"
+          type="button"
+          aria-label="Report a problem with this event"
+          title="Report a problem"
+          @click="emit('report')"
+        >
+          <Icon name="kind-icon:warning" class="size-4" />
         </button>
         <button
           type="button"
@@ -109,7 +118,7 @@ const props = defineProps<{
   saved: boolean
   address: string
 }>()
-const emit = defineEmits<{ save: [] }>()
+const emit = defineEmits<{ save: []; report: [] }>()
 const copied = ref(false)
 let timer: ReturnType<typeof setTimeout> | null = null
 
@@ -248,6 +257,12 @@ h2 {
   color: #f4e9cf;
 }
 
+.is-small-only,
+.is-tiny-only {
+  display: none;
+  filter: grayscale(1) brightness(0.35);
+}
+
 .is-fake {
   background: #fff7d1;
   color: #2a0d1a;
@@ -309,8 +324,12 @@ h2 {
     left: 0.4rem;
     font-size: 0.75rem;
   }
-  .atlas-source-image .is-label {
+  .atlas-source-image .is-label,
+  .atlas-card-actions button .is-label {
     display: none;
+  }
+  .is-small-only {
+    display: inline-block;
   }
   .atlas-card-art figcaption {
     right: auto;
@@ -391,6 +410,10 @@ h2 {
   }
   .atlas-card-actions .is-label {
     display: none;
+  }
+  .is-small-only,
+  .is-tiny-only {
+    display: inline-block;
   }
 }
 </style>

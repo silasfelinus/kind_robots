@@ -297,6 +297,8 @@ export const ModelName = {
   TextSchedule: 'TextSchedule',
   TextScheduleRun: 'TextScheduleRun',
   TextTodoReceipt: 'TextTodoReceipt',
+  TimelineReport: 'TimelineReport',
+  TimelineReportAction: 'TimelineReportAction',
   TzaddikCandidate: 'TzaddikCandidate',
   TzaddikCandidateTag: 'TzaddikCandidateTag',
   TzaddikRecheckRequest: 'TzaddikRecheckRequest'
@@ -4784,6 +4786,39 @@ export const TextTodoReceiptScalarFieldEnum = {
 export type TextTodoReceiptScalarFieldEnum = (typeof TextTodoReceiptScalarFieldEnum)[keyof typeof TextTodoReceiptScalarFieldEnum]
 
 
+export const TimelineReportScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  code: 'code',
+  userId: 'userId',
+  kind: 'kind',
+  eventId: 'eventId',
+  reason: 'reason',
+  title: 'title',
+  whenText: 'whenText',
+  placeText: 'placeText',
+  link: 'link',
+  comment: 'comment',
+  status: 'status',
+  reviewNote: 'reviewNote'
+} as const
+
+export type TimelineReportScalarFieldEnum = (typeof TimelineReportScalarFieldEnum)[keyof typeof TimelineReportScalarFieldEnum]
+
+
+export const TimelineReportActionScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  reportId: 'reportId',
+  actorId: 'actorId',
+  action: 'action',
+  note: 'note'
+} as const
+
+export type TimelineReportActionScalarFieldEnum = (typeof TimelineReportActionScalarFieldEnum)[keyof typeof TimelineReportActionScalarFieldEnum]
+
+
 export const TzaddikCandidateScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -7391,6 +7426,31 @@ export const TextTodoReceiptOrderByRelevanceFieldEnum = {
 } as const
 
 export type TextTodoReceiptOrderByRelevanceFieldEnum = (typeof TextTodoReceiptOrderByRelevanceFieldEnum)[keyof typeof TextTodoReceiptOrderByRelevanceFieldEnum]
+
+
+export const TimelineReportOrderByRelevanceFieldEnum = {
+  code: 'code',
+  kind: 'kind',
+  eventId: 'eventId',
+  reason: 'reason',
+  title: 'title',
+  whenText: 'whenText',
+  placeText: 'placeText',
+  link: 'link',
+  comment: 'comment',
+  status: 'status',
+  reviewNote: 'reviewNote'
+} as const
+
+export type TimelineReportOrderByRelevanceFieldEnum = (typeof TimelineReportOrderByRelevanceFieldEnum)[keyof typeof TimelineReportOrderByRelevanceFieldEnum]
+
+
+export const TimelineReportActionOrderByRelevanceFieldEnum = {
+  action: 'action',
+  note: 'note'
+} as const
+
+export type TimelineReportActionOrderByRelevanceFieldEnum = (typeof TimelineReportActionOrderByRelevanceFieldEnum)[keyof typeof TimelineReportActionOrderByRelevanceFieldEnum]
 
 
 export const TzaddikCandidateOrderByRelevanceFieldEnum = {

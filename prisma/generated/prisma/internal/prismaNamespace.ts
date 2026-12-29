@@ -643,6 +643,8 @@ export const ModelName = {
   TextSchedule: 'TextSchedule',
   TextScheduleRun: 'TextScheduleRun',
   TextTodoReceipt: 'TextTodoReceipt',
+  TimelineReport: 'TimelineReport',
+  TimelineReportAction: 'TimelineReportAction',
   TzaddikCandidate: 'TzaddikCandidate',
   TzaddikCandidateTag: 'TzaddikCandidateTag',
   TzaddikRecheckRequest: 'TzaddikRecheckRequest'
@@ -661,7 +663,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "agentAutoPost" | "agentAutoPostRun" | "agentAutoPostCast" | "agentAutoPostMemory" | "forumCharacterAuthor" | "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "plumberCourseTime" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatDrawing" | "chatThread" | "chatMessage" | "chatMessagePicture" | "partnerMemory" | "partnerBond" | "chatCall" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "dailyDreamPreset" | "dailyDreamPresetBatchLine" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fifteenSecondsFilm" | "fifteenSecondsSettings" | "forumBot" | "forumBotCraft" | "characterCraft" | "forumBotPreset" | "forumBotSchedule" | "forumBotRun" | "forumArtIdea" | "forumArtIdeaVote" | "forumBotAuthor" | "forumBotControl" | "forumBotFilmLook" | "forumRoom" | "forumRoomPost" | "forumRoomPicture" | "forumRoomFilmFile" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "plumberCourse" | "plumberCourseVersion" | "plumberCoursePlay" | "plumberCourseReport" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerRequest" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "globalOverridePreset" | "globalOverrideState" | "globalOverrideAudit" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "holodeckPlayerAvatar" | "holodeckCompanionAvatar" | "holodeckSisterMakeover" | "holodeckWalkthroughAnswer" | "holodeckWalkthroughStage" | "soundWorkshopVerdict" | "soundWorkshopRequest" | "dailyDreamRecipeRun" | "startupLoop" | "startupLoopRequest" | "loadingMessage" | "screenFxSetting" | "serendipityHost" | "serendipityFolderGrant" | "serendipityFullFolder" | "serendipityFolderChange" | "serendipityNote" | "serendipityNoteAction" | "serendipityRequest" | "serendipityWorkerRun" | "serviceCheck" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
+    modelProps: "agentAutoPost" | "agentAutoPostRun" | "agentAutoPostCast" | "agentAutoPostMemory" | "forumCharacterAuthor" | "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "plumberCourseTime" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatDrawing" | "chatThread" | "chatMessage" | "chatMessagePicture" | "partnerMemory" | "partnerBond" | "chatCall" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "dailyDreamPreset" | "dailyDreamPresetBatchLine" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fifteenSecondsFilm" | "fifteenSecondsSettings" | "forumBot" | "forumBotCraft" | "characterCraft" | "forumBotPreset" | "forumBotSchedule" | "forumBotRun" | "forumArtIdea" | "forumArtIdeaVote" | "forumBotAuthor" | "forumBotControl" | "forumBotFilmLook" | "forumRoom" | "forumRoomPost" | "forumRoomPicture" | "forumRoomFilmFile" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "plumberCourse" | "plumberCourseVersion" | "plumberCoursePlay" | "plumberCourseReport" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerRequest" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "globalOverridePreset" | "globalOverrideState" | "globalOverrideAudit" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "holodeckPlayerAvatar" | "holodeckCompanionAvatar" | "holodeckSisterMakeover" | "holodeckWalkthroughAnswer" | "holodeckWalkthroughStage" | "soundWorkshopVerdict" | "soundWorkshopRequest" | "dailyDreamRecipeRun" | "startupLoop" | "startupLoopRequest" | "loadingMessage" | "screenFxSetting" | "serendipityHost" | "serendipityFolderGrant" | "serendipityFullFolder" | "serendipityFolderChange" | "serendipityNote" | "serendipityNoteAction" | "serendipityRequest" | "serendipityWorkerRun" | "serviceCheck" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "timelineReport" | "timelineReportAction" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -16901,6 +16903,138 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    TimelineReport: {
+      payload: Prisma.$TimelineReportPayload<ExtArgs>
+      fields: Prisma.TimelineReportFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TimelineReportFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineReportPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TimelineReportFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineReportPayload>
+        }
+        findFirst: {
+          args: Prisma.TimelineReportFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineReportPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TimelineReportFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineReportPayload>
+        }
+        findMany: {
+          args: Prisma.TimelineReportFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineReportPayload>[]
+        }
+        create: {
+          args: Prisma.TimelineReportCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineReportPayload>
+        }
+        createMany: {
+          args: Prisma.TimelineReportCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.TimelineReportDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineReportPayload>
+        }
+        update: {
+          args: Prisma.TimelineReportUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineReportPayload>
+        }
+        deleteMany: {
+          args: Prisma.TimelineReportDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TimelineReportUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.TimelineReportUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineReportPayload>
+        }
+        aggregate: {
+          args: Prisma.TimelineReportAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTimelineReport>
+        }
+        groupBy: {
+          args: Prisma.TimelineReportGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TimelineReportGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TimelineReportCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TimelineReportCountAggregateOutputType> | number
+        }
+      }
+    }
+    TimelineReportAction: {
+      payload: Prisma.$TimelineReportActionPayload<ExtArgs>
+      fields: Prisma.TimelineReportActionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TimelineReportActionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineReportActionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TimelineReportActionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineReportActionPayload>
+        }
+        findFirst: {
+          args: Prisma.TimelineReportActionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineReportActionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TimelineReportActionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineReportActionPayload>
+        }
+        findMany: {
+          args: Prisma.TimelineReportActionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineReportActionPayload>[]
+        }
+        create: {
+          args: Prisma.TimelineReportActionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineReportActionPayload>
+        }
+        createMany: {
+          args: Prisma.TimelineReportActionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.TimelineReportActionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineReportActionPayload>
+        }
+        update: {
+          args: Prisma.TimelineReportActionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineReportActionPayload>
+        }
+        deleteMany: {
+          args: Prisma.TimelineReportActionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TimelineReportActionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.TimelineReportActionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TimelineReportActionPayload>
+        }
+        aggregate: {
+          args: Prisma.TimelineReportActionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTimelineReportAction>
+        }
+        groupBy: {
+          args: Prisma.TimelineReportActionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TimelineReportActionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TimelineReportActionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TimelineReportActionCountAggregateOutputType> | number
+        }
+      }
+    }
     TzaddikCandidate: {
       payload: Prisma.$TzaddikCandidatePayload<ExtArgs>
       fields: Prisma.TzaddikCandidateFieldRefs
@@ -21604,6 +21738,39 @@ export const TextTodoReceiptScalarFieldEnum = {
 export type TextTodoReceiptScalarFieldEnum = (typeof TextTodoReceiptScalarFieldEnum)[keyof typeof TextTodoReceiptScalarFieldEnum]
 
 
+export const TimelineReportScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  code: 'code',
+  userId: 'userId',
+  kind: 'kind',
+  eventId: 'eventId',
+  reason: 'reason',
+  title: 'title',
+  whenText: 'whenText',
+  placeText: 'placeText',
+  link: 'link',
+  comment: 'comment',
+  status: 'status',
+  reviewNote: 'reviewNote'
+} as const
+
+export type TimelineReportScalarFieldEnum = (typeof TimelineReportScalarFieldEnum)[keyof typeof TimelineReportScalarFieldEnum]
+
+
+export const TimelineReportActionScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  reportId: 'reportId',
+  actorId: 'actorId',
+  action: 'action',
+  note: 'note'
+} as const
+
+export type TimelineReportActionScalarFieldEnum = (typeof TimelineReportActionScalarFieldEnum)[keyof typeof TimelineReportActionScalarFieldEnum]
+
+
 export const TzaddikCandidateScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -24213,6 +24380,31 @@ export const TextTodoReceiptOrderByRelevanceFieldEnum = {
 export type TextTodoReceiptOrderByRelevanceFieldEnum = (typeof TextTodoReceiptOrderByRelevanceFieldEnum)[keyof typeof TextTodoReceiptOrderByRelevanceFieldEnum]
 
 
+export const TimelineReportOrderByRelevanceFieldEnum = {
+  code: 'code',
+  kind: 'kind',
+  eventId: 'eventId',
+  reason: 'reason',
+  title: 'title',
+  whenText: 'whenText',
+  placeText: 'placeText',
+  link: 'link',
+  comment: 'comment',
+  status: 'status',
+  reviewNote: 'reviewNote'
+} as const
+
+export type TimelineReportOrderByRelevanceFieldEnum = (typeof TimelineReportOrderByRelevanceFieldEnum)[keyof typeof TimelineReportOrderByRelevanceFieldEnum]
+
+
+export const TimelineReportActionOrderByRelevanceFieldEnum = {
+  action: 'action',
+  note: 'note'
+} as const
+
+export type TimelineReportActionOrderByRelevanceFieldEnum = (typeof TimelineReportActionOrderByRelevanceFieldEnum)[keyof typeof TimelineReportActionOrderByRelevanceFieldEnum]
+
+
 export const TzaddikCandidateOrderByRelevanceFieldEnum = {
   displayName: 'displayName',
   slug: 'slug',
@@ -25257,6 +25449,8 @@ export type GlobalOmitConfig = {
   textSchedule?: Prisma.TextScheduleOmit
   textScheduleRun?: Prisma.TextScheduleRunOmit
   textTodoReceipt?: Prisma.TextTodoReceiptOmit
+  timelineReport?: Prisma.TimelineReportOmit
+  timelineReportAction?: Prisma.TimelineReportActionOmit
   tzaddikCandidate?: Prisma.TzaddikCandidateOmit
   tzaddikCandidateTag?: Prisma.TzaddikCandidateTagOmit
   tzaddikRecheckRequest?: Prisma.TzaddikRecheckRequestOmit

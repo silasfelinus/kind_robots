@@ -88,12 +88,25 @@
         <p v-else>
           No event matches that. Try a place, an era or a kind of event.
         </p>
+        <button
+          v-if="panel === 'search'"
+          type="button"
+          class="atlas-tell"
+          @click="store.report(null)"
+        >
+          Is something missing? Tell us
+        </button>
         <kr-save-panel
           v-if="panel === 'saved'"
           game="timeline-of-everything"
           class="mt-4"
         />
       </template>
+
+      <atlas-report
+        v-else-if="panel === 'report'"
+        :key="store.reportingId ?? 'missing'"
+      />
 
       <template v-else-if="panel === 'layers'">
         <p class="atlas-tally" aria-live="polite">
@@ -266,6 +279,7 @@ const TITLES: Record<AtlasPanel, string> = {
   layers: 'What to show',
   view: 'The map',
   saved: 'Saved events',
+  report: 'Tell us about it',
 }
 const SHAPES: { id: AtlasProjection; name: string; note: string }[] = [
   { id: 'equal-earth', name: 'Equal Earth', note: 'Land at its true size' },
@@ -417,6 +431,12 @@ input::placeholder {
   border-radius: 0.7rem;
   background: var(--color-primary);
   color: var(--color-primary-content);
+  font-weight: 700;
+}
+.atlas-tell {
+  min-height: 2.75rem;
+  margin-top: 0.6rem;
+  color: var(--color-primary);
   font-weight: 700;
 }
 .atlas-credit {

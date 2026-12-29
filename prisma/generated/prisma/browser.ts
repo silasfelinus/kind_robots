@@ -1983,6 +1983,16 @@ export type TextScheduleRun = Prisma.TextScheduleRunModel
  */
 export type TextTodoReceipt = Prisma.TextTodoReceiptModel
 /**
+ * Model TimelineReport
+ * 
+ */
+export type TimelineReport = Prisma.TimelineReportModel
+/**
+ * Model TimelineReportAction
+ * 
+ */
+export type TimelineReportAction = Prisma.TimelineReportActionModel
+/**
  * Model TzaddikCandidate
  * 
  */

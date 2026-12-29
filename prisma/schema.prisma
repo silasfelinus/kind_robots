@@ -2001,6 +2001,7 @@ model User {
   PlumberCourses         PlumberCourse[]
   PlumberCoursePlays     PlumberCoursePlay[]
   PlumberCourseReports   PlumberCourseReport[]
+  TimelineReports        TimelineReport[]
   SpaceCouchAlienGuide    SpaceCouchAlienGuide?
   SpaceCouchVoyageSave    SpaceCouchVoyageSave?
   SlimeCityMatches       SlimeCityMatch[]

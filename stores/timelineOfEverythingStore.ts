@@ -55,7 +55,7 @@ export type AtlasFocus =
   | 'europe'
   | 'oceania'
   | 'antarctica'
-export type AtlasPanel = 'search' | 'layers' | 'view' | 'saved'
+export type AtlasPanel = 'search' | 'layers' | 'view' | 'saved' | 'report'
 
 type SavedView = {
   projection: AtlasProjection | 'auto'
@@ -73,6 +73,7 @@ export const useTimelineOfEverythingStore = defineStore(
     const saved = ref<string[]>([])
     const query = ref('')
     const panel = ref<AtlasPanel | null>(null)
+    const reportingId = ref<string | null>(null)
     const playing = ref(false)
     const collection = ref(false)
     const selectedId = ref<string | null>(null)
@@ -348,6 +349,12 @@ export const useTimelineOfEverythingStore = defineStore(
       safeSetLocalStorage(VIEW_KEY, JSON.stringify(view.value))
     }
 
+    function report(id: string | null) {
+      stop()
+      reportingId.value = id
+      panel.value = 'report'
+    }
+
     function togglePanel(name: AtlasPanel) {
       panel.value = panel.value === name ? null : name
     }
@@ -403,6 +410,8 @@ export const useTimelineOfEverythingStore = defineStore(
       toggleFakeNews,
       setView,
       togglePanel,
+      reportingId,
+      report,
     }
   },
 )

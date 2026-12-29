@@ -8,6 +8,7 @@
       v-if="message.picture"
       :thread-id="threadId"
       :message-id="message.id"
+      :drawn="message.picture.drawn"
     />
     <div
       class="flex w-full items-center gap-0.5"
@@ -90,6 +91,10 @@
         {{ reaction }}
       </button>
     </div>
+    <chat-friend-drawing
+      v-if="message.drawing && message.drawing.state !== 'done'"
+      :drawing="message.drawing"
+    />
     <span
       v-if="receipt"
       class="px-2 pt-0.5 text-[11px]"

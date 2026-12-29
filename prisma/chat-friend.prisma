@@ -45,6 +45,7 @@ model ChatThread {
   replyTokens    Int?
   Project        Project?      @relation(fields: [projectId], references: [id], onDelete: SetNull)
   messages       ChatMessage[]
+  drawings       ChatDrawing[]
 
   @@unique([userId, partnerKey])
   @@index([userId, lastMessageAt])

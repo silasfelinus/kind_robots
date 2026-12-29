@@ -36,6 +36,7 @@ import { supportedQwenSpeechRevisions } from '~/utils/qwenSpeechArtJob'
 import prisma from '../../../utils/prisma'
 import { artHeldForCall } from '../../../utils/chatFriendCallService'
 import { chatArtDelay } from '../../../utils/chatArtDelay'
+import { waitingChatDrawingJobs } from '../../../utils/chatDrawings'
 import { chatArtHold } from '../../../utils/chatArtHold'
 import { errorHandler } from '../../../utils/error'
 import { requireMachineUser } from '../../../utils/authGuard'
@@ -278,7 +279,11 @@ export default defineEventHandler(async (event) => {
       }
     }
 
-    if ((await chatArtDelay()).waiting) {
+    // A picture someone asked for in the chat is drawn during the wait too.
+    // Everything else on the queue keeps waiting.
+    const delayed = (await chatArtDelay()).waiting
+    const askedInChat = delayed ? await waitingChatDrawingJobs() : []
+    if (delayed && !askedInChat.length) {
       return {
         success: true,
         message: 'Art waits a few minutes after a companion texts.',
@@ -314,7 +319,7 @@ export default defineEventHandler(async (event) => {
     // There are normally 0-1 pilots; do not let priority -100 bury one
     // behind thousands of still images. A relay without the capability
     // always skips this block and can never claim a VACE pilot.
-    if (supportsVideoRestyle && engines.includes('COMFY')) {
+    if (!delayed && supportsVideoRestyle && engines.includes('COMFY')) {
       const pilots = await prisma.artJob.findMany({
         where: {
           projectSlug: 'coat-dance',
@@ -472,7 +477,10 @@ export default defineEventHandler(async (event) => {
         where: {
           engine: { in: engines },
           attempts: { lt: ART_JOB_MAX_ATTEMPTS },
-          id: { notIn: skippedIds },
+          id: {
+            notIn: skippedIds,
+            ...(delayed ? { in: askedInChat } : {}),
+          },
           OR: [
             { status: 'PENDING' },
             {

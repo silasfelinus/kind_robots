@@ -77,6 +77,7 @@ export const ModelName = {
   BrainstormCandidate: 'BrainstormCandidate',
   BrainstormRiff: 'BrainstormRiff',
   BrainstormLine: 'BrainstormLine',
+  ChatDrawing: 'ChatDrawing',
   ChatThread: 'ChatThread',
   ChatMessage: 'ChatMessage',
   ChatMessagePicture: 'ChatMessagePicture',
@@ -749,6 +750,24 @@ export const BrainstormLineScalarFieldEnum = {
 } as const
 
 export type BrainstormLineScalarFieldEnum = (typeof BrainstormLineScalarFieldEnum)[keyof typeof BrainstormLineScalarFieldEnum]
+
+
+export const ChatDrawingScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  userId: 'userId',
+  threadId: 'threadId',
+  askedById: 'askedById',
+  messageId: 'messageId',
+  artJobId: 'artJobId',
+  subject: 'subject',
+  isMature: 'isMature',
+  landedAt: 'landedAt',
+  artImageId: 'artImageId',
+  pictureMessageId: 'pictureMessageId'
+} as const
+
+export type ChatDrawingScalarFieldEnum = (typeof ChatDrawingScalarFieldEnum)[keyof typeof ChatDrawingScalarFieldEnum]
 
 
 export const ChatThreadScalarFieldEnum = {
@@ -5103,6 +5122,13 @@ export const BrainstormLineOrderByRelevanceFieldEnum = {
 } as const
 
 export type BrainstormLineOrderByRelevanceFieldEnum = (typeof BrainstormLineOrderByRelevanceFieldEnum)[keyof typeof BrainstormLineOrderByRelevanceFieldEnum]
+
+
+export const ChatDrawingOrderByRelevanceFieldEnum = {
+  subject: 'subject'
+} as const
+
+export type ChatDrawingOrderByRelevanceFieldEnum = (typeof ChatDrawingOrderByRelevanceFieldEnum)[keyof typeof ChatDrawingOrderByRelevanceFieldEnum]
 
 
 export const ChatThreadOrderByRelevanceFieldEnum = {

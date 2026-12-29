@@ -307,7 +307,11 @@ async function answerOnce(
     if (choice === 'waiting') return true
     turn = choice
   }
-  const unlooked = !turn && !!companion && !!lookAsked(target.content)
+  const unlooked =
+    !turn &&
+    !!companion &&
+    !!lookAsked(target.content) &&
+    !(await isWholeVoiceNote(threadId, thread.origin, target))
   if (!turn && !unlooked) return false
 
   const caller = await freshCaller(auth)
@@ -361,6 +365,22 @@ async function answerOnce(
         : content,
     )
   return true
+}
+
+/** A spoken note of several sentences gets its own answer, even when one of
+ * them mentions something to check. */
+async function isWholeVoiceNote(
+  threadId: number,
+  origin: string,
+  target: Target,
+) {
+  return (
+    origin === 'VOICE_NOTE' &&
+    /[.?!]\s+\S/.test(target.content) &&
+    !(await prisma.chatMessage.count({
+      where: { threadId, id: { lt: target.id } },
+    }))
+  )
 }
 
 const TEXT_ME_THAT =

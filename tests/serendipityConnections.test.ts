@@ -76,6 +76,32 @@ test('one card per service, the worst first, with what is missing', () => {
   assert.match(report, /GitHub: Not answering\. GitHub is set up/)
 })
 
+test('apps nobody set up wait apart, and leave once they are', () => {
+  const missing = {
+    optional: true,
+    configured: false,
+    requirements: [{ name: 'SERENDIPITY_TANDOOR_API_KEY', present: false }],
+  }
+  const cards = connectionsFrom([
+    tool('recipes', 'Tandoor', 'unconfigured', missing),
+    tool('server_drives', 'Netdata', 'unauthorized', {
+      optional: true,
+      requirements: [{ name: 'SERENDIPITY_NETDATA_URL', present: true }],
+    }),
+  ])
+  assert.deepEqual(
+    cards.map(({ label, waiting }) => [label, waiting]),
+    [
+      ['Tandoor', true],
+      ['Netdata', false],
+    ],
+  )
+  assert.match(cards[0]!.steps[0]!, /new token/)
+  const report = connectionsReport(cards, 'today')
+  assert.match(report, /Not set up: Tandoor$/)
+  assert.doesNotMatch(report, /Missing/)
+})
+
 test('a saved look survives a restart and a newer one wins', () => {
   const tracker = createToolHealthTracker()
   const saved = {

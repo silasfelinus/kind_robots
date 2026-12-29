@@ -67,8 +67,15 @@ export const useSerendipityConnectionsStore = defineStore(
           }
         : null,
     )
+    const everything = computed(() => connectionsFrom(tools.value))
+    /** Apps on Alexandria that nobody has set up yet. */
+    const waiting = computed(() =>
+      everything.value.filter((connection) => connection.waiting),
+    )
     const connections = computed(() => {
-      const services = connectionsFrom(tools.value)
+      const services = everything.value.filter(
+        (connection) => !connection.waiting,
+      )
       if (!library.value || !tools.value.length) return services
       return library.value.state === 'working'
         ? [...services, library.value]
@@ -196,7 +203,11 @@ export const useSerendipityConnectionsStore = defineStore(
     async function checkAll() {
       if (busy.value) return
       await Promise.all([
-        checkMany(tools.value.map(({ name }) => name)),
+        checkMany(
+          tools.value
+            .filter((tool) => !tool.optional || tool.configured !== false)
+            .map(({ name }) => name),
+        ),
         checkLibrary(),
       ])
     }
@@ -220,7 +231,7 @@ export const useSerendipityConnectionsStore = defineStore(
 
     function report() {
       return connectionsReport(
-        connections.value,
+        [...connections.value, ...waiting.value],
         new Date().toLocaleString([], {
           dateStyle: 'medium',
           timeStyle: 'short',
@@ -228,19 +239,21 @@ export const useSerendipityConnectionsStore = defineStore(
       )
     }
 
-    async function copyReport() {
+    async function copyText(text: string) {
       try {
-        await navigator.clipboard.writeText(report())
+        await navigator.clipboard.writeText(text)
         return true
       } catch {
         return false
       }
     }
+    const copyReport = () => copyText(report())
 
     watch(account, reset, { flush: 'sync' })
 
     return {
       connections,
+      waiting,
       working,
       loading,
       loaded,
@@ -256,6 +269,7 @@ export const useSerendipityConnectionsStore = defineStore(
       checkAll,
       report,
       copyReport,
+      copyText,
     }
   },
 )

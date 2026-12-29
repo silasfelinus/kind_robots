@@ -52,6 +52,14 @@ import {
   type FolderPassage,
 } from './serendipityFolderTool'
 import { listTextWorkers } from './textWorkerRegistry'
+import {
+  ALEXANDRIA_SERVICES,
+  readAlexandriaService,
+  serviceSettings,
+  type AlexandriaService,
+} from './alexandriaServices'
+import { GLOBAL_OVERRIDE_OWNER_ID } from './globalOverrides'
+import { libraryTopic } from '@/utils/serendipityLibraryTopic'
 
 export type SerendipityToolCaller = {
   userId: number
@@ -83,6 +91,13 @@ type Tool = NoteToolOffer & {
   /** A question that uses it, for the connections list. */
   ask: string
   adminOnly: boolean
+  /** Only the household’s own account, because it shows other people’s
+   * photos, requests or viewing. Other administrators don’t see it exists. */
+  ownerOnly?: boolean
+  /** An app on the home server that may never be set up. */
+  optional?: boolean
+  /** Holds mature titles, so only Sabrina answers from it. */
+  mature?: boolean
   configuration?: () => { name: string; present: boolean }[]
   probeArg?: string
   /** Names `arg` may take, to find one in the note when none was given. */
@@ -131,10 +146,12 @@ async function serviceProblem(
   state: 'unconfigured' | 'unauthorized' | 'unavailable',
   address = '',
   port = 80,
+  hasKey = true,
 ): Promise<SerendipityToolOutcome> {
   // An address that is saved but unusable is a fault to name, not a setting
   // that is missing.
-  const saved = !!address && settings.split(' and ').every((name) => env(name))
+  const saved =
+    !!address && settings.split(/, | and /).every((name) => env(name))
   if (saved && state !== 'unauthorized')
     return {
       state: 'unavailable',
@@ -148,7 +165,9 @@ async function serviceProblem(
     state,
     detail: {
       unconfigured: `${label} isn’t connected on this server. It needs ${settings} set there. Connections on the Serendipity page has the steps.`,
-      unauthorized: `${label} refused the saved key. A new ${settings.split(' and ').at(-1)} is needed on the server.`,
+      unauthorized: hasKey
+        ? `${label} refused the saved key. A new ${settings.split(' and ').at(-1)} is needed on the server.`
+        : `${label} wants a sign-in before it answers, and I don’t have one for it.`,
       unavailable: `${label} is set up but didn’t answer. It may be off or unreachable from the server.`,
     }[state],
   }
@@ -693,7 +712,20 @@ const size = (bytes: number) =>
 
 /** What the machine this site runs on says about itself. Production runs on
  * Alexandria, where a container reads the host's own load and memory. */
-async function serverHealth(): Promise<SerendipityToolOutcome> {
+async function serverHealth(
+  _arg: string | null,
+  caller: SerendipityToolCaller,
+): Promise<SerendipityToolOutcome> {
+  const extras = await Promise.all(
+    ['server_drives', 'server_containers'].map(async (name) =>
+      serendipityToolIsIdle(name, caller)
+        ? null
+        : runSerendipityTool(name, null, caller),
+    ),
+  )
+  const seen = extras.flatMap((outcome) =>
+    outcome?.state === 'ok' ? [outcome.result] : [],
+  )
   const total = totalmem()
   const [memory, disk] = await Promise.all([
     readFile('/proc/meminfo', 'utf8').then(
@@ -711,7 +743,7 @@ async function serverHealth(): Promise<SerendipityToolOutcome> {
   const low = !!space && free !== null && free / space < 0.1
   const tight = Number.isFinite(memory) && memory / total < 0.08
   return ok({
-    summary: `Alexandria is up and ${busy > 1 ? 'very busy' : busy > 0.6 ? 'busy' : 'not working hard'}.${tight ? ' It is nearly out of memory.' : ''}${low ? ' The drive the site runs from is nearly full.' : ''}`,
+    summary: `Alexandria is up and ${busy > 1 ? 'very busy' : busy > 0.6 ? 'busy' : 'not working hard'}.${tight ? ' It is nearly out of memory.' : ''}${low ? ' The drive the site runs from is nearly full.' : ''}${seen.map((extra) => ` ${extra.summary}`).join('')}`,
     lines: [
       `Load: ${load.toFixed(1)} across ${plural(cores, 'processor thread')}.`,
       Number.isFinite(memory)
@@ -721,10 +753,77 @@ async function serverHealth(): Promise<SerendipityToolOutcome> {
         ? `Space where the site runs: ${size(free)} free of ${size(space)}.`
         : '',
       `Running for ${days ? plural(days, 'day') : 'less than a day'}.`,
-      'I can’t see its media drives, other containers or logs yet.',
+      ...seen.flatMap(({ lines }) => lines ?? []),
+      ...extras.flatMap((outcome) =>
+        outcome && 'detail' in outcome ? [outcome.detail] : [],
+      ),
+      extras.some((outcome) => outcome)
+        ? ''
+        : 'I can’t see its media drives or other apps yet.',
     ].filter(Boolean),
   })
 }
+
+const SABRINA = 'companion:sabrina'
+const NEEDS_SABRINA =
+  'Jellyfin is Sabrina’s to look in, with mature content on. Ask her in a text.'
+
+/** One app on Alexandria as a tool. */
+function alexandriaTool(service: AlexandriaService): Tool {
+  return {
+    name: service.name,
+    label: service.label,
+    ask: service.ask,
+    use: service.use,
+    ...(service.arg ? { arg: service.arg } : {}),
+    ...(service.change ? { change: service.change } : {}),
+    adminOnly: true,
+    ownerOnly: true,
+    optional: true,
+    ...(service.mature ? { mature: true } : {}),
+    probeArg: SERVICE_PROBE,
+    configuration: () => requiredSettings(...serviceSettings(service)),
+    run: async (arg, caller, note) => {
+      const probing = arg === SERVICE_PROBE
+      // Only a chat with Sabrina has already checked for mature content.
+      if (service.mature && !probing && caller.persona !== SABRINA)
+        return { state: 'forbidden', detail: NEEDS_SABRINA }
+      const outcome = await readAlexandriaService(
+        service,
+        {
+          topic: probing
+            ? null
+            : arg?.trim() || (note ? libraryTopic(service.name, note) : null),
+          text: note,
+          now: new Date(),
+        },
+        env,
+      )
+      if (outcome.state !== 'ok')
+        return serviceProblem(
+          service.label,
+          joinedNames(serviceSettings(service)),
+          outcome.state,
+          env(`${service.prefix}_URL`),
+          service.port,
+          service.secrets.length > 0,
+        )
+      return ok(
+        {
+          summary: outcome.summary,
+          ...(outcome.lines ? { lines: outcome.lines } : {}),
+        },
+        undefined,
+        outcome.partial,
+      )
+    },
+  }
+}
+const SERVICE_PROBE = 'service:check'
+const joinedNames = (names: readonly string[]) =>
+  names.length < 2
+    ? names.join('')
+    : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
 
 /** Looks at every connection this account may use, or at the one it names. */
 async function connections(
@@ -734,7 +833,8 @@ async function connections(
   const mine = TOOLS.filter(
     (tool) =>
       tool.name !== 'connections' &&
-      (caller.isAdmin || !tool.adminOnly) &&
+      mayUse(tool, caller) &&
+      (!!arg || !tool.optional || isConfigured(tool)) &&
       (!arg || tool.label.toLowerCase() === arg.toLowerCase()),
   )
   const checked = await Promise.all(
@@ -869,6 +969,7 @@ const TOOLS: readonly Tool[] = [
     adminOnly: true,
     run: serverHealth,
   },
+  ...ALEXANDRIA_SERVICES.map(alexandriaTool),
   {
     name: 'connections',
     label: 'Connections',
@@ -886,18 +987,40 @@ const TOOLS: readonly Tool[] = [
   },
 ]
 
-/** What this caller may use, as the planner sees it. */
+function mayUse(tool: Tool, caller: SerendipityToolCaller) {
+  return (
+    (caller.isAdmin || !tool.adminOnly) &&
+    (!tool.ownerOnly || caller.userId === GLOBAL_OVERRIDE_OWNER_ID)
+  )
+}
+const isConfigured = (tool: Tool) =>
+  tool.configuration?.().every(({ present }) => present) ?? true
+
+/** Whether a question that never named this service should leave it alone. */
+export function serendipityToolIsIdle(
+  name: string,
+  caller: SerendipityToolCaller,
+) {
+  const tool = TOOLS.find((entry) => entry.name === name)
+  return !!tool?.optional && (!mayUse(tool, caller) || !isConfigured(tool))
+}
+
+/** What this caller may use, as the planner sees it. Apps that were never set
+ * up are left out, so a small model has fewer names to confuse. */
 export function serendipityToolOffers(
   caller: SerendipityToolCaller,
 ): NoteToolOffer[] {
-  return TOOLS.filter((tool) => caller.isAdmin || !tool.adminOnly).map(
-    ({ name, use, arg, change }) => ({
-      name,
-      use,
-      ...(arg ? { arg } : {}),
-      ...(change ? { change } : {}),
-    }),
-  )
+  return TOOLS.filter(
+    (tool) =>
+      mayUse(tool, caller) &&
+      (!tool.optional || isConfigured(tool)) &&
+      (!tool.mature || caller.persona === SABRINA),
+  ).map(({ name, use, arg, change }) => ({
+    name,
+    use,
+    ...(arg ? { arg } : {}),
+    ...(change ? { change } : {}),
+  }))
 }
 
 const health = createToolHealthTracker()
@@ -922,6 +1045,7 @@ function toolDescription(tool: Tool, caller: SerendipityToolCaller) {
     use: tool.use,
     input: tool.arg ?? null,
     requiredRole: tool.adminOnly ? 'ADMIN' : 'FAMILY_OR_ADMIN',
+    optional: !!tool.optional,
     readOnly: true as const,
     configured,
     requirements,
@@ -937,7 +1061,7 @@ function restoreHealth(caller: SerendipityToolCaller) {
   let work = restored.get(account)
   if (!work) {
     work = prisma.serviceCheck
-      .findMany({ where: { userId: caller.userId }, take: 100 })
+      .findMany({ where: { userId: caller.userId }, take: 200 })
       .then((rows) => {
         for (const row of rows) {
           const state = TOOL_READ_STATES.find((known) => known === row.state)
@@ -988,8 +1112,7 @@ async function saveHealth(
 export async function serendipityToolHealth(caller: SerendipityToolCaller) {
   await restoreHealth(caller)
   return TOOLS.filter(
-    (tool) =>
-      tool.name !== 'connections' && (caller.isAdmin || !tool.adminOnly),
+    (tool) => tool.name !== 'connections' && mayUse(tool, caller),
   ).map((tool) => toolDescription(tool, caller))
 }
 
@@ -1000,7 +1123,7 @@ export async function checkSerendipityTool(
   caller: SerendipityToolCaller,
 ) {
   const tool = TOOLS.find(
-    (entry) => entry.name === name && (caller.isAdmin || !entry.adminOnly),
+    (entry) => entry.name === name && mayUse(entry, caller),
   )
   if (!tool) return null
   await restoreHealth(caller)
@@ -1048,6 +1171,11 @@ export async function runSerendipityTool(
     return {
       state: 'forbidden',
       detail: 'Only an administrator account can use this.',
+    }
+  if (!mayUse(tool, caller))
+    return {
+      state: 'forbidden',
+      detail: 'Only the home server owner’s account can use this.',
     }
   const ticket = health.begin(toolHealthKey(caller, name))
   let outcome: SerendipityToolOutcome

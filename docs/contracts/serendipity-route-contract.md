@@ -588,3 +588,25 @@ revision, and the computer refuses on its own what it must never allow.
   that" reaches the changes of the last day in that chat.
 - Waiting questions live in memory. A site restart drops them, and the thread
   picks up at the step it had reached.
+
+## Apps on the home server (t-049, t-074)
+
+`server/utils/alexandriaServices.ts` adds read-only look-ups for the apps that
+run beside the site. Each is one entry in the tool registry, so chat, calls,
+the notebook and the Connections page share it.
+
+- Owner's account only: other administrators and Family neither see nor reach
+  them, because they show the household's photos, viewing and requests.
+- An app that was never set up is idle: a question in ordinary words goes back
+  to ordinary chat, and the local model is not offered it.
+- Jellyfin answers only in a chat with Sabrina, which already requires mature
+  content to be on.
+- Words from an app go into `lines`, never into `summary`, so no model reads
+  them.
+- The container view starts from a list of apps it knows by image. Anything
+  else, such as websites and databases, is left out and never mentioned. Do not
+  turn that into a list of exceptions.
+- Settings are `SERENDIPITY_<APP>_URL` and, where the app wants one, `_API_KEY`
+  (qBittorrent: `_USERNAME` and `_PASSWORD`; Podgrab: an optional `_PASSWORD`).
+  `scripts/connect-alexandria-services.sh`, run by the owner on the server,
+  fills them in without printing one.

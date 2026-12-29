@@ -124,6 +124,7 @@ export type ToolConnection = ToolHealth & {
   input: string | null
   requiredRole: 'ADMIN' | 'FAMILY_OR_ADMIN'
   readOnly: true
+  optional?: boolean
   configured: boolean | null
   requirements: { name: string; present: boolean }[] | null
   checking: boolean

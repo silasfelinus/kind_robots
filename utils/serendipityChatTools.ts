@@ -349,7 +349,9 @@ const escaped = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const PROGRESS_BEFORE =
   '(?:how(?:s| is| are| goes)|status (?:of|on|for)|state of|progress (?:of|on|with|in)|latest (?:with|on|in)|(?:rundown|summary|update) (?:on|of)|updates? (?:on|for)|(?:far along|close|done|far) (?:is|are)|(?:left|next|remaining)(?: to do| to finish)? (?:on|in|for|with|before)|doing (?:with|on)|we (?:at )?(?:on|with|at)|up with|news on|happening (?:with|on|in)|going on (?:with|in))'
 const PROGRESS_AFTER =
-  '(?:going|coming (?:along|on)|doing|status|progress|looking|done|finished|moving|along)'
+  '(?:going|coming (?:along|on)|doing|status|progress|looking|done|finished|moving|along|(?:release |build )?blockers?)'
+const BLOCKING_BEFORE =
+  '(?:what(?:s| is| are)? (?:blocking|holding up)|(?:blockers?|holdup) (?:for|on|in))'
 
 function projectsIn(text: string, projects: readonly string[]) {
   return projects.filter((name) => {
@@ -359,7 +361,7 @@ function projectsIn(text: string, projects: readonly string[]) {
     )
     if (!words) return false
     return new RegExp(
-      `\\b${PROGRESS_BEFORE} (?:the |my |our )*${words}\\b|\\b${words}(?: project)? ${PROGRESS_AFTER}\\b`,
+      `\\b(?:${PROGRESS_BEFORE}|${BLOCKING_BEFORE}) (?:the |my |our )*${words}\\b|\\b${words}(?: project)? ${PROGRESS_AFTER}\\b`,
     ).test(text)
   })
 }
@@ -515,7 +517,10 @@ export function chatToolTurn(
     if (!namedOnly && CONNECTIONS.test(words)) names = ['connections']
     const topic = namedOnly ? null : newsTopic(words)
     if (topic && !names.length) reads.push(read('news_search', topic, input))
-    const projects = projectsIn(words, context.projects ?? [])
+    const projects =
+      lookAsked(input) === 'files' || namedOnly
+        ? []
+        : projectsIn(words, context.projects ?? [])
     for (const name of projects) reads.push(read('project_status', name, input))
     if (
       !projects.length &&
@@ -547,6 +552,7 @@ export function chatToolTurn(
 export function soundsOperational(input: string) {
   const text = spoken(plain(input))
   return (
+    !!lookAsked(input) ||
     !!mediaAsk(input)?.kind ||
     // Talking about a recipe or a book is not asking for a live look.
     topicsIn(text, false).some(
@@ -673,7 +679,8 @@ const WONDERS =
 /** A question that may want a tool although no pattern settled it. Only these
  * are worth asking the local model about, because that costs a wait. */
 export function maybeToolQuestion(input: string): boolean {
-  if (!input.trim() || input.length > MAX_CHARS) return false
+  if (!input.trim() || input.length > MAX_CHARS || lookAsked(input))
+    return false
   const full = plain(input)
   const text = opening(spoken(full))
   return (

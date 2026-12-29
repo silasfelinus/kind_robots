@@ -28,7 +28,7 @@ import type { Cost } from '~/utils/bogWitch/types'
 import { INGREDIENTS } from '~/utils/bogWitch/types'
 
 const props = defineProps<{ cost: Cost; compact?: boolean }>()
-const words = computed(() => costText(props.cost))
+const words = computed(() => costText(props.cost).replace(/^Any/, 'any'))
 const needs = computed(() =>
   INGREDIENTS.flatMap((kind) => {
     const count = props.cost.needs?.[kind] ?? 0

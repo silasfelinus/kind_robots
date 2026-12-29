@@ -111,14 +111,14 @@ button.bog-card:focus-visible {
   overflow: hidden;
 }
 .bog-card-name {
-  padding: 0 0.6em;
+  padding: 0 calc(0.6em / 1.12);
   font-size: 1.12em;
   font-weight: 800;
   line-height: 1.12;
   text-wrap: balance;
 }
 .bog-card-cost {
-  padding: 0 0.6em;
+  padding: 0 calc(0.6em / 0.94);
   font-size: 0.94em;
 }
 .bog-card-text {

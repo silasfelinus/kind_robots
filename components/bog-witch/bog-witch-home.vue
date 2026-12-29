@@ -177,6 +177,12 @@ const PACES: { id: Pace; label: string }[] = [
   width: min(100%, 64rem);
   margin-inline: auto;
 }
+.bog-home-body > :first-child {
+  margin-top: auto;
+}
+.bog-home-body > :last-child {
+  margin-bottom: auto;
+}
 .bog-title {
   font-size: clamp(2rem, 6cqmin + 0.8rem, 4.5rem);
   font-weight: 900;
@@ -186,6 +192,7 @@ const PACES: { id: Pace; label: string }[] = [
 .bog-tagline {
   margin-top: 0.3rem;
   font-style: italic;
+  line-height: 1.35;
 }
 .bog-badge {
   display: inline-block;

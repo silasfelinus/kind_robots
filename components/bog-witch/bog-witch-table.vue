@@ -27,7 +27,9 @@
               v-if="match.phase === 'forage' && witch.status === 'foraging'"
               class="bog-pips"
               role="img"
-              :aria-label="`${witch.curses} curses`"
+              :aria-label="
+                witch.curses === 1 ? '1 curse' : `${witch.curses} curses`
+              "
             >
               <span
                 v-for="step in match.rules.curseLimit"
@@ -45,6 +47,7 @@
       <h2 class="bog-stage-title">{{ stageTitle }}</h2>
       <div
         class="bog-market"
+        :class="{ 'bog-hexes': choosingHex && shownCards.length <= 3 }"
         :style="{
           '--cards': choosingHex ? shownCards.length : marketSize,
           '--narrow': narrowColumns,
@@ -80,7 +83,7 @@
             :count="entry.count"
           />
           <span v-if="pouch.length === 0" key="none" class="opacity-70">
-            {{ you.status === 'burst' ? 'Gone. All of it.' : 'Empty so far' }}
+            {{ emptyPouch }}
           </span>
         </TransitionGroup>
       </div>
@@ -106,7 +109,10 @@
         @click="looking = 0"
       >
         <span class="bog-label">Familiars</span>
-        <span class="truncate">{{ familiarNames }}</span>
+        <span class="bog-familiar-names">{{ familiarNames }}</span>
+        <b class="bog-familiar-count" aria-hidden="true">{{
+          you.familiars.length
+        }}</b>
       </button>
       <button
         v-for="id in hexesOnYou"
@@ -116,7 +122,8 @@
         @click="picked = id"
       >
         <span class="bog-label">Hexed</span>
-        <span class="truncate">{{ cardOf(id).name }}</span>
+        <span class="bog-familiar-names">{{ cardOf(id).name }}</span>
+        <b class="bog-familiar-count" aria-hidden="true">1</b>
       </button>
     </section>
 
@@ -280,6 +287,10 @@ const pouch = computed(() =>
     count: you.value?.pouch[kind] ?? 0,
   })).filter((entry) => entry.count > 0),
 )
+const emptyPouch = computed(() => {
+  if (you.value?.status === 'burst') return 'Gone. All of it.'
+  return match.value?.phase === 'forage' ? 'Empty so far' : 'All spent'
+})
 const familiarNames = computed(() =>
   (you.value?.familiars ?? []).map((id) => cardOf(id).name).join(', '),
 )
@@ -320,9 +331,12 @@ const mustRelease = computed(
     (you.value?.familiars.length ?? 0) >=
       (match.value?.rules.familiarLimit ?? 3),
 )
-const stageTitle = computed(() =>
-  choosingHex.value ? 'Your hexes. Play one?' : 'The Bog Market',
-)
+const stageTitle = computed(() => {
+  if (choosingHex.value) return 'Your hexes. Play one?'
+  return match.value?.night === match.value?.rules.nights
+    ? 'The Great Bog Sabbath. Potions and stew count double.'
+    : 'The Bog Market'
+})
 
 const can = (type: Move['type']) =>
   store.moves.some((move) => move.type === type)
@@ -585,6 +599,14 @@ watch(
   text-align: left;
   cursor: pointer;
 }
+.bog-familiar-names {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bog-familiar-count {
+  display: none;
+}
 .bog-hexed .bog-label {
   color: var(--color-warning);
   opacity: 1;
@@ -594,7 +616,9 @@ watch(
 }
 .bog-line {
   display: grid;
-  min-height: 2.6em;
+  min-height: 2.5em;
+  padding-bottom: 0.4em;
+  box-sizing: content-box;
   place-items: center;
   font-size: 1.05em;
   font-weight: 600;
@@ -614,10 +638,13 @@ watch(
   padding-inline: 0.5rem;
   font-size: 1rem;
   font-weight: 800;
+  line-height: 1.1;
 }
 .bog-button[aria-disabled='true'] {
+  border-color: transparent;
+  background: var(--color-base-100);
+  color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
   cursor: default;
-  opacity: 0.4;
 }
 .bog-waiting {
   flex: 1;
@@ -638,11 +665,25 @@ watch(
 @container bog (min-width: 640px) {
   .bog-plate {
     grid-template:
+      'face name' auto
+      'face renown' auto
+      'face state' minmax(1.25em, auto) / auto minmax(0, 1fr);
+  }
+  .bog-plate-face {
+    display: block;
+    width: 3.2em;
+    height: 3.2em;
+  }
+}
+@container bog (min-width: 980px) or ((min-width: 640px) and (max-height: 430px)) {
+  .bog-plate {
+    grid-template:
       'face name state' auto
       'face renown state' auto / auto minmax(0, 1fr) auto;
   }
   .bog-plate-face {
-    display: block;
+    width: 2.5em;
+    height: 2.5em;
   }
   .bog-plate-state {
     flex-direction: column;
@@ -663,13 +704,27 @@ watch(
     place-content: center;
   }
 }
-@container bog (max-width: 460px) and (max-height: 640px) {
+@container bog (max-width: 460px) {
+  .bog-harvest {
+    flex-wrap: nowrap;
+    gap: 0.9em;
+  }
+  .bog-familiars {
+    flex: none;
+  }
+  .bog-familiar-names {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .bog-familiar-count {
+    display: block;
+    line-height: 1.55;
+  }
+}
+@container bog (max-width: 460px) and (max-height: 590px) {
   .bog-stage-title,
   .bog-market :deep(.bog-card-art) {
     display: none;
-  }
-  .bog-line {
-    min-height: 2.4em;
   }
 }
 @container bog (min-width: 620px) and (max-height: 430px) {
@@ -705,6 +760,15 @@ watch(
     width: min(100%, 44rem);
     justify-self: center;
   }
+}
+.bog-market.bog-hexes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bog-hexes > * {
+  height: min(100%, 22rem);
+  flex: 0 1 min(48%, 15rem);
 }
 @media (prefers-reduced-motion: reduce) {
   .bog-drop-enter-active {

@@ -1,7 +1,7 @@
 <!-- /app.vue -->
 <template>
   <div
-    class="kr-shell relative h-dvh min-h-dvh min-w-0 overflow-hidden text-base-content"
+    class="kr-shell relative h-dvh min-h-dvh min-w-0 overflow-clip text-base-content"
     :class="showLoader ? 'bg-black' : 'bg-base-100'"
     :style="shellVars"
     :data-kr-backdrop="hasPageBackdrop ? '' : undefined"
@@ -61,14 +61,14 @@
     </ClientOnly>
 
     <section
-      class="relative flex h-full min-h-0 w-full flex-col overflow-hidden rounded-2xl p-3 sm:p-4"
+      class="relative flex h-full min-h-0 w-full flex-col overflow-clip rounded-2xl p-3 sm:p-4"
     >
       <workspace-header
         class="relative z-30"
         :slime-city-standalone="slimeCityStandalone"
       />
 
-      <section class="relative z-10 min-h-0 flex-1 overflow-hidden">
+      <section class="relative z-10 min-h-0 flex-1 overflow-clip">
         <!--
           The "?" that opened this sheet USED TO LIVE HERE, as `absolute left-0
           top-0 z-40`. It is now the left-most button in workspace-header.vue --

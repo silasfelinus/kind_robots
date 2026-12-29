@@ -46,13 +46,23 @@ function pick(ev,art,budget){
   if(q.get('s')){const rows=await fetch('d/s'+q.get('s')+'.json').then(r=>r.json());const arts=await Promise.all(rows.map(async(r,i)=>{await new Promise(z=>setTimeout(z,i*200));return read(r.a[0])}))
     rows.forEach((r,i)=>say('p',r.id+' || '+r.d+' || '+arts[i].sents.filter(x=>/temporal|range|\bMa\b|million years/i.test(x.t)&&(x.k==='box'||/lived|fossil|range|from|ago/i.test(x.t))).slice(0,5).map(x=>x.t.slice(0,220)).join(' ## ')))
     say('p','DATES '+q.get('s')+' END');return}
-  const rows=await fetch('d/'+q.get('p')+'.json').then(r=>r.json())
+  if(q.get('h')){
+    const list=q.get('h').split(',').flatMap(x=>{const[a,b=a]=x.split('-').map(Number);return Array.from({length:b-a+1},(_,i)=>a+i)})
+    const secs=list.map(n=>{const e=document.createElement('section');e.setAttribute('aria-label','PAGE '+n);e.textContent='waiting';main.append(e);return e})
+    document.title='hub'
+    for(let i=0;i<list.length;i++){await show(list[i],secs[i]).catch(e=>{secs[i].append('ERROR '+e)});await new Promise(z=>setTimeout(z,900))}
+    document.title='hub full';return}
+  await show(q.get('p'),main);document.title='done'
+})()
+async function show(n,box){
+  const put=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;hold.push(e)},hold=[]
+  const rows=await fetch('d/'+n+'.json').then(r=>r.json())
   const arts=await Promise.all(rows.map(async(r,i)=>{await new Promise(z=>setTimeout(z,i*150));const o=[];for(const a of r.a)o.push(await read(a).catch(e=>({title:a,rev:'ERROR '+e,lead:'',sents:[]})));return o}))
   rows.forEach((r,i)=>{
-    say('h2',r.id)
-    say('p',`CLAIM ${r.t} || ${r.d} || ${r.p} || ${r.s} || ${r.c}${r.x?' || NOT SETTLED: '+r.x:''}`)
-    arts[i].forEach((a,k)=>say('p',`WIKI ${a.title}${norm(a.title)!==norm(r.a[k])?' (asked: '+r.a[k]+')':''} r${a.rev} :: ${a.lead} ## ${pick(r,a,k?600:1400).join(' ## ')}`))
+    put('h2',r.id)
+    put('p',`CLAIM ${r.t} || ${r.d} || ${r.p} || ${r.s} || ${r.c}${r.x?' || NOT SETTLED: '+r.x:''}`)
+    arts[i].forEach((a,k)=>put('p',`WIKI ${a.title}${norm(a.title)!==norm(r.a[k])?' (asked: '+r.a[k]+')':''} r${a.rev} :: ${a.lead} ## ${pick(r,a,k?700:1700).join(' ## ')}`))
   })
-  say('p','PAGE '+q.get('p')+' END');document.title='done'
-})()
+  put('p','PAGE '+n+' END');box.replaceChildren(...hold)
+}
 </script>

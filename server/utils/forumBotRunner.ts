@@ -70,6 +70,7 @@ import {
   type ForumBotAction,
 } from '~/utils/forumBots'
 import { forumBotAim, forumBotOwnNote } from '~/utils/forumBotJobs'
+import { forumBotThought } from '~/utils/forumBotMind'
 import {
   FORUM_BOT_GUIDES,
   forumNewsSource,
@@ -478,8 +479,12 @@ async function planTurn(input: {
     form,
     count: schedule.count,
   })
+  const nod = form === 'REPLY' && (length === 'WORDS' || length === 'SHORT')
+  const thought = nod
+    ? null
+    : forumBotThought(bot.philosophies, bot.id, now.getTime())
   if (turn?.kind === 'REPLY') {
-    const ask = { form, length, slug: room.slug, ...turn }
+    const ask = { form, length, slug: room.slug, thought, ...turn }
     const empty = forumBotUserPrompt({ ...ask, reading: '' })
     const conversation = packRoomConversation({
       posts,
@@ -514,6 +519,7 @@ async function planTurn(input: {
     ideas,
     pitch,
     ownTopic,
+    thought,
   }
   // Told to leave the talk alone, the home model still writes about it. So a
   // turn with its own subject does not get to see it.

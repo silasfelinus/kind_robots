@@ -59,6 +59,8 @@ export type FilmStatus =
 export type FilmLook = {
   style: string
   inspirations: string
+  /** What this one film is quietly about, in the director's own beliefs. */
+  belief?: string | null
   music: string
   shots: number
   /** Comfy path of an image checkpoint, or null for Krea 2. */
@@ -480,6 +482,9 @@ export function filmDirectorSystem(director: {
     director.bio ? `About you: ${oneLine(director.bio, 800)}` : '',
     look.inspirations
       ? `You are inspired by: ${oneLine(look.inspirations, 400)}. Take their spirit, and never copy their work or their characters.`
+      : '',
+    look.belief
+      ? `Underneath, this film is about something you believe: "${oneLine(look.belief, 170)}". Show it only through what happens, never with words or symbols.`
       : '',
     look.style
       ? `Every frame already gets your look, so describe what happens and not the style: ${oneLine(look.style, 400)}.`

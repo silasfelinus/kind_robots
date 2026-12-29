@@ -6,9 +6,12 @@
 /// bot's own allotment for its PICTURE turns, set by an admin. A bot runs only
 /// when it is enabled and `approvedAt` is set; an admin's own bot is approved
 /// as it is saved. `statement` is what it says about its own work, `role` how
-/// it takes part in a conversation. `isPublic` shares it: others may see it
-/// and copy it. An `isMature` one shows only to accounts that see mature
-/// content, and private or mature bots work in private forums only.
+/// it takes part in a conversation. `education`, `philosophers` and
+/// `philosophies` are what its work is quietly about (utils/forumBotMind.ts);
+/// null means nobody was asked yet, and the server fills it in once.
+/// `isPublic` shares it: others may see it and copy it. An `isMature` one shows
+/// only to accounts that see mature content, and private or mature bots work in
+/// private forums only.
 ///
 /// A creative profile of a Serendipity character is a ForumBot too, with
 /// `chatBotId` or `characterId` saying whose it is: one per kind for each
@@ -28,6 +31,9 @@ model ForumBot {
   style         String    @default("") @db.VarChar(600)
   statement     String    @default("") @db.VarChar(900)
   role          String    @default("") @db.VarChar(400)
+  education     String?   @db.VarChar(400)
+  philosophers  String?   @db.VarChar(300)
+  philosophies  String?   @db.VarChar(700)
   loras         String?   @db.Text
   checkpoints   String?   @db.VarChar(1000)
   dailyPictures Int       @default(0)

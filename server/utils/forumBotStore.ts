@@ -26,6 +26,7 @@ import {
   publicForumRooms,
   type ForumRoomInfo,
 } from './forumRooms'
+import { startingForumBotMind } from './forumBotMinds'
 import { forumBotPortraitUrls } from './forumBotPortraits'
 import {
   creativeCharacters,
@@ -85,6 +86,9 @@ export type ForumBotCard = {
   style: string
   statement: string
   role: string
+  education: string
+  philosophers: string
+  philosophies: string
   isPublic: boolean
   isMature: boolean
   /** How many LoRAs it may use; which ones is its maker's business. */
@@ -203,6 +207,9 @@ export async function forumBotDetails(
       style: bot.style,
       statement: bot.statement,
       role: bot.role,
+      education: bot.education ?? '',
+      philosophers: bot.philosophers ?? '',
+      philosophies: bot.philosophies ?? '',
       isPublic: bot.isPublic,
       isMature: bot.isMature,
       loraCount: storedForumBotLoras(bot.loras).length,
@@ -264,6 +271,9 @@ export function forumBotCard(bot: ForumBotDetail): ForumBotCard {
     style: bot.style,
     statement: bot.statement,
     role: bot.role,
+    education: bot.education,
+    philosophers: bot.philosophers,
+    philosophies: bot.philosophies,
     isPublic: bot.isPublic,
     isMature: bot.isMature,
     loraCount: bot.loraCount,
@@ -383,6 +393,7 @@ export async function saveForumBot(
     style: input.style,
     statement: input.statement,
     role: input.role,
+    ...mindToSave(input, existing),
     isPublic: input.isPublic,
     isMature: input.isMature,
     loras: JSON.stringify(input.loras),
@@ -428,6 +439,17 @@ export async function saveForumBot(
     }
     return bot
   })
+}
+
+/** What was sent, and for a new bot whose maker sent nothing, one that suits
+ * its life. */
+function mindToSave(input: ForumBotInput, existing: BotRow | null) {
+  const sent = Object.fromEntries(
+    Object.entries(input.mind).filter(([, text]) => text !== null),
+  )
+  return existing || Object.keys(sent).length
+    ? sent
+    : startingForumBotMind(input)
 }
 
 /** What was sent for a creative profile, with the parts its character decides:
@@ -518,6 +540,9 @@ export async function copyForumBots(
           style: bot.style,
           statement: bot.statement,
           role: bot.role,
+          education: bot.education,
+          philosophers: bot.philosophers,
+          philosophies: bot.philosophies,
           isPublic: false,
           isMature: bot.isMature,
           loras: JSON.stringify(

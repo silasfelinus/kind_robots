@@ -182,6 +182,9 @@
             <p v-if="bot.statement" class="break-words">
               <strong>Statement:</strong> {{ bot.statement }}
             </p>
+            <p v-if="bot.philosophies" class="break-words">
+              <strong>Believes:</strong> {{ bot.philosophies }}
+            </p>
             <p v-if="!bot.isPublic || bot.isMature" class="flex gap-2">
               <span v-if="!bot.isPublic" class="badge">Private</span>
               <span v-if="bot.isMature" class="badge badge-warning"

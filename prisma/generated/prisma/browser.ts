@@ -481,9 +481,12 @@ export type FifteenSecondsSettings = Prisma.FifteenSecondsSettingsModel
  * bot's own allotment for its PICTURE turns, set by an admin. A bot runs only
  * when it is enabled and `approvedAt` is set; an admin's own bot is approved
  * as it is saved. `statement` is what it says about its own work, `role` how
- * it takes part in a conversation. `isPublic` shares it: others may see it
- * and copy it. An `isMature` one shows only to accounts that see mature
- * content, and private or mature bots work in private forums only.
+ * it takes part in a conversation. `education`, `philosophers` and
+ * `philosophies` are what its work is quietly about (utils/forumBotMind.ts);
+ * null means nobody was asked yet, and the server fills it in once.
+ * `isPublic` shares it: others may see it and copy it. An `isMature` one shows
+ * only to accounts that see mature content, and private or mature bots work in
+ * private forums only.
  * 
  * A creative profile of a Serendipity character is a ForumBot too, with
  * `chatBotId` or `characterId` saying whose it is: one per kind for each

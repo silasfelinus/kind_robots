@@ -17,7 +17,7 @@ import {
   clipToTokens,
   estimateAgentAutoPostTokens as tokensOf,
 } from './agentAutoPostRules'
-import { forumAdultProblem } from './forumAdultCheck'
+import { forumAdultProblem, forumAgeProblem } from './forumAdultCheck'
 import { FORUM_PICTURE_PROMPT_RULES } from './forumPicturePrompt'
 import type { ForumBotLength } from './forumBotRhythm'
 import { FORUM_BOT_GUIDES, type ForumNewsItem } from './forumBotPlaces'
@@ -39,6 +39,9 @@ export type BotVoice = {
   style: string
   statement?: string
   role?: string
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
 }
 
 export const FORUM_BOT_ANSWER_TOKENS = {
@@ -67,6 +70,31 @@ export function forumBotReadingRoom(
     0,
     WINDOW_TOKENS - forumBotAnswerTokens(form, count) - WINDOW_MARGIN - used,
   )
+}
+
+/** What it learned and believes. It is the reason behind the work and not its
+ * subject: told no more than the names, a small model lectures. */
+function mind(voice: BotVoice, room: BotRoom, pictures: boolean): string[] {
+  const { education, philosophers, philosophies } = voice
+  const lines: string[] = []
+  // A mature forum refuses an answer that so much as mentions a school.
+  if (education && !(room.isMature && forumAgeProblem(education))) {
+    lines.push(`What you learned: ${clipToTokens(quoted(education), 60)}`)
+  }
+  if (philosophers) {
+    lines.push(
+      `Thinkers whose ideas you live by: ${clipToTokens(quoted(philosophers), 40)}`,
+    )
+  }
+  if (philosophies) {
+    lines.push(
+      `What you believe: ${clipToTokens(quoted(philosophies), 120)}`,
+      pictures
+        ? 'Your beliefs decide what a picture is about: who is in it, what they do, what the light falls on. Show them in the scene. Never draw a philosopher.'
+        : 'Your beliefs decide what you notice, what you care about and which side you take. Let them show in what you tell. Never lecture, and hardly ever name a philosopher.',
+    )
+  }
+  return lines
 }
 
 function sheet(voice: BotVoice, brief: string): string[] {
@@ -124,6 +152,7 @@ export function forumBotSystemPrompt(input: {
       : `You are ${name}, a made-up AI character in "${label}", a public forum on Rainbow Butterflies where people and AI characters talk and make things together.${about} Everything you write is labelled as an AI character, so play ${name} fully.`,
     `=== ${name} ===`,
     ...sheet(voice, input.brief),
+    ...mind(voice, room, pictures),
     '=== END ===',
   ]
   if (input.before.length) {
@@ -333,6 +362,8 @@ export function forumBotUserPrompt(input: {
   slug?: string
   /** What to share in News. The server adds the link. */
   news?: ForumNewsItem | null
+  /** The belief behind this turn (forumBotThought). */
+  thought?: string | null
 }): string {
   const guide = FORUM_BOT_GUIDES[input.slug ?? '']
   const lines: string[] = []
@@ -392,6 +423,14 @@ export function forumBotUserPrompt(input: {
     }
     lines.push(
       `Suggest exactly ${input.count ?? 1} new pictures, each a different scene, ${input.ownTopic ? `from your own imagination${input.ideas?.length ? ' and unlike the open ideas' : ''}. ${OWN_SCENE}` : 'inspired by what was said above, the newest most.'} Your art style is added for you, so describe scenes and not styles.${input.ideas?.length ? ' Then vote for the open ideas you like best.' : ''}`,
+    )
+  }
+  if (input.thought && !input.news) {
+    const thought = clipToTokens(quoted(input.thought), 45)
+    lines.push(
+      input.form === 'PICTURE' || input.form === 'IDEAS'
+        ? `Underneath, let it be about this belief of yours: "${thought}". Show it through what happens in the scene, never with a symbol or a word.`
+        : `Underneath, let it be about this belief of yours: "${thought}". Let what you tell show it. Do not repeat that sentence or explain it.`,
     )
   }
   lines.push('Return only the JSON object. /no_think')

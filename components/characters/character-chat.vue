@@ -420,9 +420,14 @@ const creative = useCreativeProfileStore()
 const route = useRoute()
 
 /* A link to a character opens on who they are; Chat on a card, on the chat. */
-const activeMode = ref<CharacterInteractMode>(
-  route.query.character || route.query.characterId ? 'about' : 'chat',
-)
+/* A link to somebody shows who they are; picking them in the gallery, where
+ * that was already on the card, starts the chat. */
+const openingMode = (): CharacterInteractMode =>
+  Number(route.query.character ?? route.query.characterId) ===
+  characterStore.selectedCharacter?.id
+    ? 'about'
+    : 'chat'
+const activeMode = ref<CharacterInteractMode>(openingMode())
 const chatMessage = ref('')
 /* Scope key for the session signal the router reads. See chatStore. */
 const SESSION_SCOPE = 'character'
@@ -829,7 +834,7 @@ watch(
   () => {
     clearChatMessages()
     clearSelectedPrompt()
-    activeMode.value = 'chat'
+    activeMode.value = openingMode()
   },
 )
 </script>

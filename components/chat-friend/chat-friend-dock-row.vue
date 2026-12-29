@@ -74,6 +74,11 @@
 import { computed, ref } from 'vue'
 import { useChatFriendDockStore } from '@/stores/chatFriendDockStore'
 import type { ChatFriendThreadSummary } from '@/stores/chatFriendStore'
+import {
+  CHAT_DRIFT_KIND,
+  visitLine,
+  visitorName,
+} from '@/utils/chatFriendEncounter'
 
 const props = defineProps<{ row: ChatFriendThreadSummary }>()
 const dock = useChatFriendDockStore()
@@ -85,6 +90,8 @@ const preview = computed(() => {
     return `${props.row.partner.name} is typing…`
   const last = props.row.lastMessage
   if (!last) return props.row.partner.label || 'Say hi'
+  if (last.sender === 'SYSTEM' && last.kind === CHAT_DRIFT_KIND)
+    return visitLine(visitorName(last.content))
   return (last.sender === 'USER' ? 'You: ' : '') + last.content
 })
 </script>

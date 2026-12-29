@@ -8,12 +8,18 @@
     >
       <section
         v-if="dock.visible && dock.open"
-        class="chat-friend-drawer fixed inset-x-2 bottom-2 z-40 flex h-[78dvh] min-h-0 flex-col gap-2 rounded-2xl border border-base-content/10 bg-base-100 p-2 text-base-content shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:bottom-auto sm:mt-2 sm:h-[min(36rem,72dvh)] sm:w-[23rem]"
+        ref="drawer"
+        class="chat-friend-drawer fixed z-40 flex min-h-0 flex-col gap-2 rounded-2xl border border-base-content/10 bg-base-100 p-2 text-base-content shadow-2xl"
+        :class="
+          dock.expanded
+            ? 'inset-2 sm:inset-4'
+            : 'is-small inset-x-2 bottom-2 h-[78dvh] sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:bottom-auto sm:mt-2 sm:h-[min(36rem,72dvh)] sm:w-[23rem]'
+        "
         role="dialog"
         aria-label="Messages"
         data-testid="chat-friend-drawer"
         @keydown.stop
-        @keydown.esc="dock.close()"
+        @keydown.esc="dock.expanded ? toggleSize() : dock.close()"
         @keyup.stop
       >
         <header class="flex items-center gap-1 px-1">
@@ -50,14 +56,34 @@
           <nuxt-link
             v-if="userStore.isAdmin"
             :to="fullPageLink"
-            class="btn btn-ghost btn-sm btn-square"
-            aria-label="Open in Serendipity"
-            title="Open in Serendipity"
+            class="btn btn-ghost btn-sm"
+            :class="dock.expanded ? '' : 'btn-square'"
+            aria-label="Open the Serendipity page"
+            title="Open the Serendipity page"
             data-testid="chat-friend-drawer-full-page"
             @click="dock.close()"
           >
-            <icon name="kind-icon:expand" class="size-4" />
+            <icon name="kind-icon:external-link" class="size-4" />
+            <span v-if="dock.expanded" class="max-sm:hidden">
+              Serendipity page
+            </span>
           </nuxt-link>
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm btn-square"
+            :aria-label="sizeLabel"
+            :title="sizeLabel"
+            :aria-pressed="dock.expanded"
+            data-testid="chat-friend-drawer-size"
+            @click="toggleSize"
+          >
+            <icon
+              :name="
+                dock.expanded ? 'kind-icon:minimize' : 'kind-icon:fullscreen'
+              "
+              class="size-4"
+            />
+          </button>
           <button
             type="button"
             class="btn btn-ghost btn-sm btn-square"
@@ -75,7 +101,10 @@
         >
           {{ chat.error }}
         </p>
-        <div class="@container flex min-h-0 flex-1 flex-col">
+        <div
+          class="@container flex min-h-0 w-full flex-1 flex-col"
+          :class="dock.expanded ? 'mx-auto max-w-5xl' : ''"
+        >
           <chat-friend-conversation
             v-if="dock.view === 'thread'"
             class="min-h-0 flex-1"
@@ -147,7 +176,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useChatFriendDockStore } from '@/stores/chatFriendDockStore'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
@@ -174,6 +203,33 @@ const buttonLabel = computed(() => {
   const unread = dock.badge ? `${base}, ${dock.badge} unread` : base
   return wake.listening ? unread + ', listening for hey Serendipity' : unread
 })
+
+const drawer = ref<HTMLElement | null>(null)
+const sizeLabel = computed(() =>
+  dock.expanded ? 'Make this window smaller' : 'Make this window bigger',
+)
+
+/** Grows or shrinks the window where it is. The same text stays at the top,
+ * because a new width wraps every text differently. */
+async function toggleSize() {
+  const scroller = drawer.value?.querySelector<HTMLElement>(
+    '[data-chat-scroller]',
+  )
+  const top = () => scroller?.getBoundingClientRect().top ?? 0
+  const atEnd =
+    !!scroller &&
+    scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 64
+  const anchor = [...(scroller?.querySelectorAll('li') ?? [])].find(
+    (row) => row.getBoundingClientRect().bottom > top(),
+  )
+  const before = (anchor?.getBoundingClientRect().top ?? 0) - top()
+  dock.expanded = !dock.expanded
+  await nextTick()
+  if (!scroller) return
+  if (atEnd) scroller.scrollTop = scroller.scrollHeight
+  else if (anchor)
+    scroller.scrollTop += anchor.getBoundingClientRect().top - top() - before
+}
 
 let pressTimer: ReturnType<typeof setTimeout> | null = null
 let longPressed = false
@@ -243,14 +299,14 @@ onBeforeUnmount(() => {
 }
 
 @media (min-width: 640px) {
-  :root[data-kr-keyboard='tall'] .chat-friend-drawer {
+  :root[data-kr-keyboard='tall'] .chat-friend-drawer.is-small {
     position: absolute;
     top: 100%;
     height: min(36rem, calc(var(--kr-visible-height) - 6rem));
     margin-top: 0.5rem;
   }
 
-  :root[data-kr-keyboard='short'] .chat-friend-drawer {
+  :root[data-kr-keyboard='short'] .chat-friend-drawer.is-small {
     right: 1rem;
     width: min(36rem, calc(100vw - 2rem));
   }

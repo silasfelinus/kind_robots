@@ -266,9 +266,9 @@ export function sceneInstruction(scene: ChatScene, viewerName: string): string {
   if (scene.hook) lines.push('What just happened: ' + scene.hook + '.')
   if (scene.handoff) {
     lines.push(
-      `You just walked in on ${viewerName} talking with ${scene.handoff.fromName}` +
+      `You dropped by while ${viewerName} was talking with ${scene.handoff.fromName}` +
         (scene.handoff.topic ? ` about ${scene.handoff.topic}` : '') +
-        '. You heard the end of it and have something to add.',
+        `. You heard the end of it and have something to add. ${scene.handoff.fromName} is still there and has not left, and ${viewerName} can go on talking with them at any time. You two are texting separately, so never say that ${scene.handoff.fromName} left, stepped away or is busy, and never speak for them.`,
     )
   }
   lines.push(
@@ -460,9 +460,9 @@ export function openerRequest(
       ? scene.handoff.lines.join('\n')
       : '(you only caught the tail end)'
     return [
-      `You walk in while ${viewerName} and ${scene.handoff.fromName} are texting. The last few texts:`,
+      `You drop by while ${viewerName} and ${scene.handoff.fromName} are texting. The last few texts:`,
       said,
-      `${scene.handoff.fromName} has stepped away. Text ${viewerName} first: say hi, show you heard, and add your own take.`,
+      `${scene.handoff.fromName} is still there. Text ${viewerName} first: say who you are, show you heard, add your own take, and leave it up to ${viewerName} whether to chat with you too.`,
     ].join('\n')
   }
   if (names.guest)
@@ -484,12 +484,23 @@ export function threadPartnerName(
 export function originLabel(origin: string): string {
   if (origin === 'CHANCE_ENCOUNTER') return 'Chance encounter'
   if (origin === 'CROSSOVER') return 'Crossover'
-  if (origin === 'DRIFT') return 'Walked in'
+  if (origin === 'DRIFT') return 'Dropped by'
   if (origin === VOICE_NOTE_ORIGIN) return 'Voice note'
   return ''
 }
 
-/** The pill left in the old chat when someone walks in. */
-export function walkInLine(name: string, from: string): string {
-  return `${name} walked in. ${from} stepped away.`
+/** The note left in a chat when someone new drops by. The chat goes on with
+ * the partner it has; the newcomer has a chat of their own to open. */
+export function visitLine(name: string): string {
+  return `${name} dropped by and would like to chat too.`
+}
+
+/** Who a visit note is about. Notes from before 2026-12-29 said that they
+ * walked in and that the partner stepped away. */
+export function visitorName(note: string): string {
+  return (
+    /^(.+?) (?:dropped by and would|walked in\. .+ stepped away)/.exec(
+      note,
+    )?.[1] ?? 'Someone new'
+  )
 }

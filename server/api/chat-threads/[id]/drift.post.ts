@@ -37,13 +37,13 @@ export default defineEventHandler(async (event) => {
     if (thread.origin === 'CROSSOVER')
       throw createError({
         statusCode: 409,
-        message: 'Nobody else can walk into a crossover.',
+        message: 'Nobody else can join a crossover.',
       })
     const walked = await walkIn(auth, thread, partner.card, null)
     if (!walked)
       throw createError({
         statusCode: 404,
-        message: 'Nobody new is around to walk in right now.',
+        message: 'Nobody new is around to drop by right now.',
       })
     event.node.res.statusCode = 201
     return { success: true, data: walked, statusCode: 201 }
@@ -52,7 +52,7 @@ export default defineEventHandler(async (event) => {
     event.node.res.statusCode = handled.statusCode || 500
     return {
       success: false,
-      message: handled.message || 'Nobody could walk in.',
+      message: handled.message || 'Nobody could drop by.',
       statusCode: event.node.res.statusCode,
     }
   }

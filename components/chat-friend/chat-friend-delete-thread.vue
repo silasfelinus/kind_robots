@@ -9,8 +9,9 @@
   >
     <p class="font-bold break-words">Delete “{{ label }}”?</p>
     <p class="text-xs text-base-content/70">
-      Every text and picture in this chat goes, and so does what
-      {{ partnerName }} learned from it. You can’t undo this.
+      Every text and screenshot in this chat goes, and so does what
+      {{ partnerName }} learned from it. Pictures drawn for you stay in your own
+      art. You can’t undo this.
     </p>
     <div class="flex flex-wrap justify-end gap-2">
       <button

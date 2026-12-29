@@ -6,8 +6,8 @@
 // page it also browses Characters, bots and narrators to add, saves fresh
 // partners people design, and queues the art request for a fresh avatar.
 // Serendipity encounters: deal a chance encounter or a crossover, pass on
-// one for the next ("Next"), keep one, and follow a drifting chat when
-// someone new walks in.
+// one for the next ("Next"), keep one, and let someone new drop by a chat
+// without leaving it.
 import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
@@ -563,14 +563,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     active.value = response.data
     enabled.value = response.data.enabled
     mergeSummary(response.data)
-    const walked = response.data.walkedIn
-    if (walked) {
-      void fetchThreads()
-      void openThread(walked.threadId).then(() => {
-        notice.value = walked.name + ' walked in.'
-      })
-      return false
-    }
+    if (response.data.walkedIn) void fetchThreads()
     schedulePoll()
     return true
   }
@@ -1080,7 +1073,8 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
       active.value.thread.drift = response.data.drift
   }
 
-  /** Someone new walks into the open chat now. */
+  /** Someone new drops by the open chat now. The chat stays open, with a note
+   * that links to theirs. */
   async function walkIn() {
     const detail = active.value
     if (!detail?.thread.canDrift || dealing.value) return
@@ -1092,13 +1086,11 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
         { method: 'POST' },
       )
       if (!response.success || !response.data) {
-        error.value = response.message || 'Nobody could walk in.'
+        error.value = response.message || 'Nobody could drop by.'
         return
       }
-      const walked = response.data
       void fetchThreads()
-      await openThread(walked.threadId)
-      notice.value = walked.name + ' walked in.'
+      if (active.value?.thread.id === detail.thread.id) await refreshActive()
     } finally {
       dealing.value = null
     }

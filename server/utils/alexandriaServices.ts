@@ -1226,6 +1226,22 @@ export const serviceSettings = (service: AlexandriaService) => [
   ...service.secrets.map((name) => `${service.prefix}_${name}`),
 ]
 
+/** The way in to one app, for the one thing the owner may confirm there. */
+export function alexandriaReader(
+  name: string,
+  env: (name: string) => string,
+  request?: typeof fetch,
+) {
+  const service = ALEXANDRIA_SERVICES.find((entry) => entry.name === name)
+  if (!service || serviceSettings(service).some((one) => !env(one))) return null
+  const setting = (one: string) => env(`${service.prefix}_${one}`)
+  return serviceReader({
+    ...service.access(setting),
+    endpoint: setting('URL'),
+    request,
+  })
+}
+
 export type AlexandriaOutcome =
   | ({ state: 'ok' } & AlexandriaAnswer)
   | { state: 'unconfigured' | 'unauthorized' | 'unavailable' }
@@ -1241,11 +1257,7 @@ export async function readAlexandriaService(
     return { state: 'unconfigured' }
   const setting = (name: string) => env(`${service.prefix}_${name}`)
   try {
-    const from = serviceReader({
-      ...service.access(setting),
-      endpoint: setting('URL'),
-      request,
-    })
+    const from = alexandriaReader(service.name, env, request)!
     return { state: 'ok', ...(await service.read(from, question, setting)) }
   } catch (error) {
     return {

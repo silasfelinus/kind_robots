@@ -1,0 +1,24 @@
+/// One film, show or audiobook Serendipity offered to request, and what came
+/// of it (serendipity/t-072). `askedById` is the text that asked, `choices`
+/// the exact items she showed, as JSON, and `choice` the one the owner
+/// confirmed with the text `confirmedById`. status: PROPOSED, CONFIRMED (sent,
+/// answer not known yet), DONE, FAILED or DROPPED. `userId` and `threadId` are
+/// indexed ownership scalars, like SerendipityNote.
+model SerendipityRequest {
+  id            Int      @id @default(autoincrement())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  userId        Int
+  threadId      Int
+  askedById     Int      @unique
+  confirmedById Int?     @unique
+  service       String   @db.VarChar(20)
+  choices       String   @db.Text
+  choice        Int?
+  status        String   @default("PROPOSED") @db.VarChar(16)
+  detail        String?  @db.VarChar(300)
+  expiresAt     DateTime
+
+  @@index([userId, createdAt])
+  @@index([threadId, status])
+}

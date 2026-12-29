@@ -13,6 +13,7 @@ import {
 } from './serendipityFileChange'
 import { asksAboutFiles } from './serendipityFolders'
 import { isLibrary, libraryTopic } from './serendipityLibraryTopic'
+import { mediaAsk } from './serendipityMediaRequest'
 import { SERVICE_DETAIL_MARK } from './serendipityServiceDetail'
 
 export { SERVICE_DETAIL_MARK }
@@ -540,6 +541,7 @@ export function chatToolTurn(
 export function soundsOperational(input: string) {
   const text = spoken(plain(input))
   return (
+    !!mediaAsk(input)?.kind ||
     // Talking about a recipe or a book is not asking for a live look.
     topicsIn(text, false).some(
       (name) => !isLibrary(name) || isNamed(name, text),
@@ -551,7 +553,7 @@ export function soundsOperational(input: string) {
 }
 
 export const CHAT_TOOL_HONESTY =
-  'You have not checked any live service for this text: not files, downloads, Plex, pictures, GitHub, projects, tasks or computers. Do not make up a status, and never say you did or changed something. If they want to know, tell them to ask you to check it by name, such as "check Radarr".'
+  'You have not checked any live service for this text: not files, downloads, requests, Plex, pictures, GitHub, projects, tasks or computers. Do not make up a status, and never say you did, requested or changed something. If they want to know, tell them to ask you to check it by name, such as "check Radarr".'
 
 const CHANGE_LINES: Record<string, string> = {
   art_queue:
@@ -588,14 +590,14 @@ const CHANGE_LINES: Record<string, string> = {
   prowlarr_health:
     'I can see whether your indexers work, but I can’t change them.',
   media_requests:
-    'I can see what has been requested, but I can’t approve or decline a request.',
+    'I can’t approve or decline a request. To put one in, text me “request” and the title, and I’ll show you the exact one to confirm.',
   plex_history: 'I can see what was watched, but I can’t change that history.',
   missing_subtitles:
     'I can see which subtitles are missing, but I can’t fetch or change any.',
   audiobooks:
     'I can find audiobooks on your shelf, but I can’t play or change anything there.',
   audiobook_requests:
-    'I can see which audiobooks were requested, but I can’t change those requests.',
+    'I can’t change those requests. To put one in, text me “request the audiobook” and its title, and I’ll show you the exact one to confirm.',
   ebooks: 'I can find your ebooks, but I can’t add or change any.',
   recipes:
     'I can read your recipes, meal plan and shopping list, but I can’t change them yet.',

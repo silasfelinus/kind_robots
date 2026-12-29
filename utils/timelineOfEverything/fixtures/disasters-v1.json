@@ -151,7 +151,7 @@
     {
       "id": "toe-last-interglacial",
       "title": "Hippos wander into northern England",
-      "categories": ["climate", "climate"],
+      "categories": ["climate", "climate shift"],
       "regions": ["global", "Europe"],
       "time": {
         "start": -128050,
@@ -725,7 +725,7 @@
     {
       "id": "toe-african-humid-period",
       "title": "The Sahara turns green",
-      "categories": ["climate", "climate"],
+      "categories": ["climate", "climate shift"],
       "regions": ["North Africa", "Africa", "West Africa", "Central Africa"],
       "time": {
         "start": -12650,
@@ -918,7 +918,7 @@
     {
       "id": "toe-younger-dryas",
       "title": "The cold comes back",
-      "categories": ["climate", "climate"],
+      "categories": ["climate", "climate shift"],
       "regions": ["global", "North America", "Europe"],
       "time": {
         "start": -10950,
@@ -1113,7 +1113,7 @@
     {
       "id": "toe-8-2-kiloyear-event",
       "title": "A great lake empties and chills the north",
-      "categories": ["climate", "climate"],
+      "categories": ["climate", "climate shift"],
       "regions": ["global", "North America", "Europe"],
       "time": {
         "start": -6250,
@@ -2472,7 +2472,7 @@
     {
       "id": "toe-late-antique-little-ice-age",
       "title": "The Late Antique Little Ice Age",
-      "categories": ["climate", "climate"],
+      "categories": ["climate", "climate shift"],
       "regions": ["global", "Europe", "North Asia", "Asia"],
       "time": {
         "start": 501,
@@ -3098,7 +3098,7 @@
     {
       "id": "toe-medieval-warm-period",
       "title": "Warm centuries around the North Atlantic",
-      "categories": ["climate", "climate"],
+      "categories": ["climate", "climate shift"],
       "regions": ["Europe", "North America"],
       "time": {
         "start": 950,
@@ -3486,7 +3486,7 @@
     {
       "id": "toe-little-ice-age",
       "title": "The Little Ice Age",
-      "categories": ["climate", "climate"],
+      "categories": ["climate", "climate shift"],
       "regions": ["Europe", "North America", "global"],
       "time": {
         "start": 1300,
@@ -13107,7 +13107,7 @@
     {
       "id": "toe-great-barrier-reef",
       "title": "The Great Barrier Reef turns white",
-      "categories": ["climate", "climate"],
+      "categories": ["climate", "climate shift"],
       "regions": ["Oceania"],
       "time": {
         "start": 2016,

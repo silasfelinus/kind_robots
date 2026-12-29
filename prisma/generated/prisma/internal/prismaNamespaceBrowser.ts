@@ -1265,6 +1265,9 @@ export const ForumBotScalarFieldEnum = {
   style: 'style',
   statement: 'statement',
   role: 'role',
+  education: 'education',
+  philosophers: 'philosophers',
+  philosophies: 'philosophies',
   loras: 'loras',
   checkpoints: 'checkpoints',
   dailyPictures: 'dailyPictures',
@@ -5337,6 +5340,9 @@ export const ForumBotOrderByRelevanceFieldEnum = {
   style: 'style',
   statement: 'statement',
   role: 'role',
+  education: 'education',
+  philosophers: 'philosophers',
+  philosophies: 'philosophies',
   loras: 'loras',
   checkpoints: 'checkpoints'
 } as const

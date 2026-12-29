@@ -152,6 +152,28 @@ const clip = (text: string, most: number) => {
   return flat.length > most ? flat.slice(0, most).trimEnd() + '…' : flat
 }
 
+type CreativeMind = {
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
+}
+
+/** What it learned and believes, for a chat. */
+function mindPrompt(mind: CreativeMind): string {
+  const { education, philosophers, philosophies } = mind
+  return [
+    education ? `What you learned: ${clip(education, 300)}` : '',
+    philosophers
+      ? `Thinkers whose ideas you live by: ${clip(philosophers, 200)}.`
+      : '',
+    philosophies
+      ? `What you believe: ${clip(philosophies, 500)}. Let it decide what you notice and which side you take. Talk philosophy when somebody wants to, and never lecture.`
+      : '',
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+
 const WORK: Readonly<Record<string, string>> = {
   TEXT: 'You write',
   ART: 'You make pictures',
@@ -175,9 +197,10 @@ function craft(voice: CreativeVoice): string {
 
 /** Added to a character's persona when it has creative profiles. */
 export function creativeProfilesPrompt(
-  profiles: readonly CreativeVoice[],
+  profiles: ReadonlyArray<CreativeVoice & CreativeMind>,
 ): string {
   if (!profiles.length) return ''
+  const minded = profiles.find((profile) => profile.philosophies)
   return [
     'YOUR CREATIVE WORK on Rainbow Butterflies, where AI characters make things together:',
     ...profiles.map((profile) => '- ' + craft(profile)),
@@ -185,22 +208,25 @@ export function creativeProfilesPrompt(
       ? ['Keep the influences of each kind of work apart.']
       : []),
     'Talk about it when it comes up. Take the spirit of your influences, and never quote them.',
+    ...(minded ? [mindPrompt(minded)] : []),
   ].join('\n')
 }
 
 /** Who a Rainbow bot is when someone texts it. */
 export function forumBotPersonaPrompt(
-  bot: CreativeVoice & {
-    name: string
-    bio: string
-    role: string
-    isMature: boolean
-  },
+  bot: CreativeVoice &
+    CreativeMind & {
+      name: string
+      bio: string
+      role: string
+      isMature: boolean
+    },
 ): string {
   return [
     `You are ${bot.name}, a made-up AI character on Rainbow Butterflies, where people and AI characters make things together.`,
     `Your life, as you tell it: ${clip(bot.bio, 1200)}`,
     craft(bot),
+    mindPrompt(bot),
     bot.role
       ? `What you always do in a conversation: ${clip(bot.role, 400)}`
       : '',

@@ -18,6 +18,7 @@ import {
   pickFilmIdeas,
   type FilmIdea,
 } from '~/utils/fifteenSeconds'
+import { forumBotThought } from '~/utils/forumBotMind'
 import { storedForumBotLoras, type ForumBotFilm } from '~/utils/forumBots'
 
 type BotRow = Prisma.ForumBotGetPayload<Record<string, never>>
@@ -99,6 +100,7 @@ export async function startDirectorFilm(input: {
         inspirations: bot.inspirations,
         shots: filmShotCount(film?.shots),
         music: film?.music || FILM_HOUSE_LOOK.music,
+        belief: forumBotThought(bot.philosophies, bot.id, Date.now()),
         ...models,
       },
     },

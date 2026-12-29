@@ -9,6 +9,7 @@
 // its own actions, then handle those actions in server/utils/forumBotRunner.ts.
 import { agentAutoPostNeedsHuman } from './agentAutoPostCast'
 import { forumAgeProblem } from './forumAdultCheck'
+import { FORUM_BOT_MIND_MOST, type ForumBotMind } from './forumBotMind'
 import { NEWS_ROOM } from './forumBotPlaces'
 import {
   FIFTEEN_SECONDS_BOARD,
@@ -180,6 +181,8 @@ export type ForumBotInput = {
   style: string
   statement: string
   role: string
+  /** Null for what was not sent, which stays as it is. */
+  mind: { [Part in keyof ForumBotMind]: string | null }
   loras: ForumBotLora[]
   checkpoints: number[]
   film: ForumBotFilm | null
@@ -211,6 +214,16 @@ function field(
   return text.length > most
     ? { ok: false, reason: `${label} can be at most ${most} characters.` }
     : { ok: true, value: text }
+}
+
+function mindPart(
+  raw: Record<string, unknown>,
+  part: keyof ForumBotMind,
+  label: string,
+): Checked<string | null> {
+  return raw[part] === undefined || raw[part] === null
+    ? { ok: true, value: null }
+    : field(raw[part], label, 0, FORUM_BOT_MIND_MOST[part])
 }
 
 /** A picture address: https, or a path on Kind Robots itself. */
@@ -346,10 +359,18 @@ export function parseForumBotInput(body: unknown): Checked<ForumBotInput> {
   if (!statement.ok) return statement
   const role = field(art ? '' : raw.role, 'How they take part', 0, 400)
   if (!role.ok) return role
+  const education = mindPart(raw, 'education', 'The education')
+  if (!education.ok) return education
+  const philosophers = mindPart(raw, 'philosophers', 'The philosophers')
+  if (!philosophers.ok) return philosophers
+  const philosophies = mindPart(raw, 'philosophies', 'The philosophies')
+  if (!philosophies.ok) return philosophies
   const isMature = raw.isMature === true
   if (isMature) {
     const problem = forumAgeProblem(
-      [bio, style, statement, role].map((part) => part.value).join('\n'),
+      [bio, style, statement, role, philosophies]
+        .map((part) => part.value)
+        .join('\n'),
     )
     if (problem) return { ok: false, reason: problem }
   }
@@ -413,6 +434,11 @@ export function parseForumBotInput(body: unknown): Checked<ForumBotInput> {
       style: style.value,
       statement: statement.value,
       role: role.value,
+      mind: {
+        education: education.value,
+        philosophers: philosophers.value,
+        philosophies: philosophies.value,
+      },
       isPublic,
       isMature,
       loras,

@@ -2,6 +2,7 @@
 //
 // The drawers the bot maker's random mix pulls from. Lives are written in the
 // first person and name nobody, so any life fits any name, look and taste.
+import { FORUM_BOT_SCHOOLS } from './forumBotMind'
 import type { ForumBotKind } from './forumBots'
 
 export type ForumBotLook = { style: string; loraTerms?: readonly string[] }
@@ -307,6 +308,13 @@ export function forumBotMixDrawers(kind: ForumBotKind) {
     lives: LIVES,
     statements: STATEMENTS[kind],
     inspirations: TASTES,
+    minds: FORUM_BOT_SCHOOLS.map(
+      ({ education, philosophers, philosophies }) => ({
+        education,
+        philosophers,
+        philosophies,
+      }),
+    ),
     roles: kind === 'TEXT' ? FORUM_BOT_MIX_ROLES : [],
     music: kind === 'DIRECTOR' ? FORUM_BOT_MIX_MUSIC : [],
   }

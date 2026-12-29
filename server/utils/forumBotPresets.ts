@@ -7,6 +7,7 @@
 // row outlives the bot, so an edited bot is never touched and a removed one
 // never comes back. A portrait is set only on a bot that still has none.
 import prisma from './prisma'
+import { startingForumBotMind } from './forumBotMinds'
 import { userIsAdmin } from './authUser'
 import { enqueueArtForUser } from './artEnqueueForUser'
 import { forumArtModels } from './forumBotArt'
@@ -63,12 +64,20 @@ export async function plantForumBotPresets(): Promise<number> {
   let planted = 0
   for (const preset of missing) {
     const input = presetInput(preset, models)
-    const { film, schedules: _none, loras, checkpoints, ...bot } = input
+    const {
+      film,
+      mind: _unasked,
+      schedules: _none,
+      loras,
+      checkpoints,
+      ...bot
+    } = input
     try {
       await prisma.$transaction(async (tx) => {
         const { id } = await tx.forumBot.create({
           data: {
             ...bot,
+            ...startingForumBotMind(bot, preset.key),
             userId: owner.id,
             loras: JSON.stringify(loras),
             checkpoints: JSON.stringify(checkpoints),

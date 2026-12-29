@@ -71,7 +71,6 @@ test('a reply that claims a look is caught, and an honest one is not', () => {
     assert.ok(!claimsALook(reply), reply)
 })
 
-
 test('ordinary named-project release questions use the scoped roadmap read', () => {
   for (const input of [
     "What's blocking Holodeck release?",

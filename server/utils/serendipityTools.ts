@@ -1198,4 +1198,3 @@ export async function runSerendipityTool(
   }
   return outcome
 }
-

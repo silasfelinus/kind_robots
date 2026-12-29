@@ -52,6 +52,26 @@ async function cancelJobs(
   })
 }
 
+/** Pictures asked for in a deleted text: one that waits is no longer drawn.
+ * A finished one stays in the account's own private art. */
+async function forgetDrawings(
+  tx: ChatTransaction,
+  where: Prisma.ChatDrawingWhereInput,
+) {
+  const rows = await tx.chatDrawing.findMany({
+    where,
+    select: { id: true, artJobId: true },
+  })
+  if (!rows.length) return
+  await tx.artJob.updateMany({
+    where: { id: { in: rows.map((row) => row.artJobId) }, status: 'PENDING' },
+    data: { status: 'CANCELLED', error: 'The text that asked was deleted.' },
+  })
+  await tx.chatDrawing.deleteMany({
+    where: { id: { in: rows.map((row) => row.id) } },
+  })
+}
+
 /** Takes the words out of a thread's finished jobs, oldest first. */
 async function emptyJobs(thread: OwnThread, since?: Date) {
   let after = 0
@@ -174,6 +194,14 @@ export async function deleteThreadText(thread: OwnThread, messageId: number) {
       data: { status: 'DROPPED' },
     })
     await trimHandoffs(tx, thread, message.content)
+    await forgetDrawings(tx, {
+      threadId: thread.id,
+      OR: [
+        { messageId: message.id },
+        { pictureMessageId: message.id },
+        { askedById: message.id, landedAt: null },
+      ],
+    })
     await tx.chatMessage.deleteMany({
       where: { id: message.id, threadId: thread.id },
     })
@@ -263,6 +291,7 @@ export async function deleteThread(thread: OwnThread) {
         })
       }
     }
+    await forgetDrawings(tx, { threadId: thread.id })
     await tx.chatThread.deleteMany({
       where: { id: thread.id, userId: thread.userId },
     })

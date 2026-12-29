@@ -42,6 +42,20 @@
           >
             Fake news is on
           </button>
+          <button
+            v-if="store.collection"
+            type="button"
+            @click="store.leaveCollection()"
+          >
+            Only your saved events. Show all
+          </button>
+          <button
+            v-else-if="store.filterCount"
+            type="button"
+            @click="store.togglePanel('layers')"
+          >
+            {{ store.events.length.toLocaleString('en-US') }} events shown
+          </button>
         </p>
       </header>
 
@@ -78,8 +92,15 @@
             :key="store.selected.id"
             :event="store.selected"
             :saved="store.saved.includes(store.selected.id)"
+            :address="address"
             @save="store.toggleSaved(store.selected.id)"
           />
+          <p v-else-if="!store.events.length" class="atlas-quiet">
+            <span>No event fits these choices.</span>
+            <button type="button" @click="store.clearFilters()">
+              Show everything
+            </button>
+          </p>
           <p v-else class="atlas-quiet">
             <span>{{
               store.moment >= PRESENT
@@ -108,17 +129,20 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useGameSaveStore } from '~/stores/gameSaveStore'
 import {
   useTimelineOfEverythingStore,
   type AtlasFocus,
 } from '~/stores/timelineOfEverythingStore'
+import { safeParseArray } from '~/stores/helpers/safeStorage'
 import { ATLAS_EVENTS } from '~/utils/timelineOfEverything/events'
 import { atlasEventName } from '~/utils/timelineOfEverything/fakeNews'
 import type {
   AtlasProjection,
   AtlasView,
 } from '~/utils/timelineOfEverything/projection'
+import { ATLAS_SAVED_KEY } from '~/utils/timelineOfEverything/savedKey'
 import { formatMoment, PRESENT } from '~/utils/timelineOfEverything/time'
 
 const CENTERS: Record<Exclude<AtlasFocus, 'story'>, [number, number]> = {
@@ -131,13 +155,20 @@ const CENTERS: Record<Exclude<AtlasFocus, 'story'>, [number, number]> = {
   antarctica: [0, -78],
 }
 const SMALL = 640
+const SAVE = 'timeline-of-everything'
+const LINK_KEYS = ['event', 'at', 'in', 'era', 'hide', 'kind']
 
 const store = useTimelineOfEverythingStore()
+const saves = useGameSaveStore()
+const route = useRoute()
+const router = useRouter()
 const root = ref<HTMLElement | null>(null)
 const width = ref(0)
 const lostScenes = ref<string[]>([])
 const resting = ref<[number, number]>([150, 0])
 let observer: ResizeObserver | null = null
+let written = ''
+let addressTimer: ReturnType<typeof setTimeout> | null = null
 
 const label = computed(() => formatMoment(store.moment))
 const projection = computed<AtlasProjection>(() => {
@@ -195,6 +226,39 @@ const provenance = computed(() => {
   return `Nearest model snapshot · ${at.value} ${at.unit}`
 })
 
+const address = computed(
+  () => router.resolve({ path: route.path, query: store.link }).href,
+)
+
+function writeAddress() {
+  const rest = Object.fromEntries(
+    Object.entries(route.query).filter(([name]) => !LINK_KEYS.includes(name)),
+  )
+  const query = { ...rest, ...store.link }
+  written = router.resolve({ query }).fullPath
+  void router.replace({ query })
+}
+
+async function openSearch() {
+  store.panel = 'search'
+  await nextTick()
+  root.value?.querySelector<HTMLElement>('input[type=search]')?.focus()
+}
+
+async function syncSaved() {
+  await saves.prepare(SAVE)
+  const { phase, remote } = saves.statusFor(SAVE)
+  store.readSaved()
+  if (phase === 'conflict' && remote) {
+    store.writeSaved([
+      ...safeParseArray<string>(remote.data[ATLAS_SAVED_KEY] ?? null),
+      ...store.saved,
+    ])
+    await saves.resolve(SAVE, 'device')
+  }
+  saves.watch(SAVE)
+}
+
 function centerMap(point: [number, number]) {
   resting.value = point
   store.setView({ focus: 'story' })
@@ -209,6 +273,9 @@ function key(event: KeyboardEvent) {
   const on = event.target as HTMLElement
   if (
     event.defaultPrevented ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.altKey ||
     on.closest('input, select, textarea, button, a, [role=slider]')
   )
     return
@@ -219,6 +286,9 @@ function key(event: KeyboardEvent) {
   else if (event.key === 'Home') store.jumpStart()
   else if (event.key === 'End') store.jumpEnd()
   else if (event.key === 'Escape') store.panel = null
+  else if (event.key === '/') void openSearch()
+  else if (event.key === 's' && store.selected)
+    store.toggleSaved(store.selected.id)
   else return
   event.preventDefault()
 }
@@ -230,9 +300,26 @@ watch(
   },
   { immediate: true },
 )
+watch(
+  () => store.link,
+  () => {
+    if (addressTimer) clearTimeout(addressTimer)
+    addressTimer = setTimeout(writeAddress, 400)
+  },
+)
+watch(
+  () => route.fullPath,
+  (path) => {
+    if (path === written || !LINK_KEYS.some((name) => name in route.query))
+      return
+    store.stop()
+    store.follow(route.query)
+  },
+)
 
 onMounted(() => {
-  store.initialize()
+  store.initialize(route.query)
+  void syncSaved()
   observer = new ResizeObserver(([entry]) => {
     if (entry) width.value = entry.contentRect.width
   })
@@ -241,6 +328,9 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   store.stop()
+  if (addressTimer) clearTimeout(addressTimer)
+  saves.unwatch(SAVE)
+  void saves.autosave(SAVE)
   observer?.disconnect()
   window.removeEventListener('keydown', key)
 })

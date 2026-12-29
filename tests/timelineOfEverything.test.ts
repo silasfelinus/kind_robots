@@ -42,6 +42,16 @@ import {
   withFakeEvents,
 } from '../utils/timelineOfEverything/fakeNews'
 import {
+  atlasKinds,
+  atlasLinkQuery,
+  countFilters,
+  filterAtlasEvents,
+  noFilters,
+  readAtlasLink,
+  searchAtlasEvents,
+  type AtlasFilters,
+} from '../utils/timelineOfEverything/filters'
+import {
   atlasMapPoint,
   migrateAtlasBookmarks,
   commonsPicture,
@@ -526,5 +536,69 @@ test('fake news never mixes with the real atlas and always says it is fake', () 
     both.every(
       (event, index) => !index || event.moment >= both[index - 1]!.moment,
     ),
+  )
+})
+
+test('filters combine by layer, region, era and kind', () => {
+  const only = (change: Partial<AtlasFilters>) =>
+    filterAtlasEvents(ATLAS_EVENTS, { ...noFilters(), ...change })
+  assert.equal(only({}).length, ATLAS_EVENTS.length)
+  const oceania = only({ regions: ['Oceania'] })
+  assert.ok(oceania.length > 90)
+  assert.ok(oceania.every(({ record }) => record!.regions.includes('Oceania')))
+  const early = only({ regions: ['Africa', 'Asia'], eras: ['settled'] })
+  assert.ok(early.length > 100)
+  assert.ok(early.every(({ moment }) => chapterAt(moment).id === 'settled'))
+  assert.ok(only({ hidden: ['war'] }).every(({ layer }) => layer !== 'war'))
+  const [kind, number] = atlasKinds(ATLAS_EVENTS).find(
+    ([name]) => name === 'music',
+  )!
+  assert.equal(only({ kind }).length, number)
+  assert.equal(only({ kind: 'no such kind' }).length, 0)
+  assert.equal(countFilters({ ...noFilters(), kind, eras: ['settled'] }), 2)
+})
+
+test('search needs every word, ignores accents and puts titles first', () => {
+  const ids = (query: string) =>
+    searchAtlasEvents(ATLAS_EVENTS, query).map((event) => event.id)
+  assert.equal(ids('  ').length, ATLAS_EVENTS.length)
+  assert.deepEqual(ids('astrid lindgren'), ids('Lindgren ASTRID'))
+  assert.ok(ids('edith piaf').length > 0)
+  assert.deepEqual(ids('édith piaf'), ids('edith piaf'))
+  assert.ok(ids('haiti').length > 1)
+  assert.match(searchAtlasEvents(ATLAS_EVENTS, 'haiti')[0]!.title, /haiti/i)
+  assert.equal(ids('zzzz haiti').length, 0)
+})
+
+test('an atlas address opens what it was copied from', () => {
+  const filters = {
+    hidden: ['war' as const],
+    regions: ['Africa', 'Oceania'],
+    eras: ['settled'],
+    kind: 'music',
+  }
+  const query = atlasLinkQuery({ event: 'toe-haiti', at: 1804, filters })
+  assert.equal(query.at, undefined)
+  assert.deepEqual(readAtlasLink(query), {
+    event: 'toe-haiti',
+    at: undefined,
+    filters,
+  })
+  const deep = atlasLinkQuery({ at: BIG_BANG, filters: noFilters() })
+  assert.deepEqual(readAtlasLink(deep), {
+    event: undefined,
+    at: BIG_BANG,
+    filters: noFilters(),
+  })
+  assert.deepEqual(
+    readAtlasLink({
+      event: '<script>',
+      at: 'soon',
+      in: 'Atlantis',
+      era: 'never',
+      hide: 'fake',
+      kind: ['a'],
+    }),
+    { event: undefined, at: undefined, filters: noFilters() },
   )
 })

@@ -15,7 +15,18 @@ import {
   neighboringAtlasEvent,
   nearestAtlasEvent,
 } from '~/utils/timelineOfEverything/eventAdapter'
-import { layerFor, withFakeEvents } from '~/utils/timelineOfEverything/fakeNews'
+import { withFakeEvents } from '~/utils/timelineOfEverything/fakeNews'
+import {
+  atlasLinkQuery,
+  cleanFilters,
+  countFilters,
+  filterAtlasEvents,
+  noFilters,
+  readAtlasLink,
+  searchAtlasEvents,
+  type AtlasFilters,
+} from '~/utils/timelineOfEverything/filters'
+import { ATLAS_SAVED_KEY } from '~/utils/timelineOfEverything/savedKey'
 import { mapFor } from '~/utils/timelineOfEverything/maps'
 import type { AtlasProjection } from '~/utils/timelineOfEverything/projection'
 import {
@@ -29,9 +40,10 @@ import {
   niceStep,
 } from '~/utils/timelineOfEverything/time'
 
-const SAVED_KEY = 'timeline-of-everything:saved'
 const VIEW_KEY = 'timeline-of-everything:view'
+const FILTERS_KEY = 'timeline-of-everything:filters'
 const DWELL_MS = 7000
+export const SPEEDS = [0.5, 1, 2, 4]
 const EVENTS_WITH_FAKES = withFakeEvents(ATLAS_EVENTS)
 
 export type AtlasFocus =
@@ -51,17 +63,18 @@ type SavedView = {
   focus: AtlasFocus
   zoom: number
   fakeNews: boolean
+  speed: number
 }
 
 export const useTimelineOfEverythingStore = defineStore(
   'timelineOfEverything',
   () => {
-    const hidden = ref<AtlasLayerId[]>([])
+    const filters = ref<AtlasFilters>(noFilters())
     const saved = ref<string[]>([])
     const query = ref('')
     const panel = ref<AtlasPanel | null>(null)
     const playing = ref(false)
-    const speed = ref(1)
+    const collection = ref(false)
     const selectedId = ref<string | null>(null)
     const moment = ref(0)
     const span = ref(1000)
@@ -71,6 +84,7 @@ export const useTimelineOfEverythingStore = defineStore(
       focus: 'story',
       zoom: 1,
       fakeNews: false,
+      speed: 1,
     })
     let timer: ReturnType<typeof setTimeout> | null = null
     let ready = false
@@ -79,8 +93,9 @@ export const useTimelineOfEverythingStore = defineStore(
       view.value.fakeNews ? EVENTS_WITH_FAKES : ATLAS_EVENTS,
     )
     const events = computed(() =>
-      catalog.value.filter((event) => !hidden.value.includes(event.layer)),
+      filterAtlasEvents(catalog.value, filters.value),
     )
+    const filterCount = computed(() => countFilters(filters.value))
     const selected = computed(
       () =>
         catalog.value.find((event) => event.id === selectedId.value) ?? null,
@@ -91,14 +106,20 @@ export const useTimelineOfEverythingStore = defineStore(
         ? null
         : mapFor(moment.value),
     )
+    const savedEvents = computed(() =>
+      catalog.value.filter((event) => saved.value.includes(event.id)),
+    )
+    const track = computed(() =>
+      collection.value ? savedEvents.value : events.value,
+    )
     const previous = computed(() =>
-      neighboringAtlasEvent(events.value, selectedId.value, moment.value, -1),
+      neighboringAtlasEvent(track.value, selectedId.value, moment.value, -1),
     )
     const next = computed(() =>
-      neighboringAtlasEvent(events.value, selectedId.value, moment.value, 1),
+      neighboringAtlasEvent(track.value, selectedId.value, moment.value, 1),
     )
     const nearby = computed(() =>
-      events.value.filter(
+      track.value.filter(
         (event) => Math.abs(event.moment - moment.value) <= span.value / 2,
       ),
     )
@@ -107,37 +128,38 @@ export const useTimelineOfEverythingStore = defineStore(
         (event) => event.at && mapFor(event.moment)?.id === map.value?.id,
       ),
     )
-    const savedEvents = computed(() =>
-      catalog.value.filter((event) => saved.value.includes(event.id)),
+    const found = computed(() => searchAtlasEvents(catalog.value, query.value))
+    const link = computed(() =>
+      atlasLinkQuery({
+        event: selected.value?.id,
+        at: moment.value,
+        filters: filters.value,
+      }),
     )
-    const found = computed(() => {
-      const words = query.value.trim().toLowerCase()
-      if (!words) return catalog.value
-      return catalog.value.filter((event) =>
-        [
-          event.title,
-          event.place,
-          event.when,
-          event.text,
-          event.dispute ?? '',
-          ...(event.record?.regions ?? []),
-          ...(event.record?.categories ?? []),
-          chapterAt(event.moment).name,
-          layerFor(event.layer)?.name ?? '',
-        ]
-          .join(' ')
-          .toLowerCase()
-          .includes(words),
-      )
-    })
 
-    function initialize() {
-      if (ready) return
-      ready = true
+    function readSaved() {
       saved.value = migrateAtlasBookmarks(
-        safeParseArray<string>(safeGetLocalStorage(SAVED_KEY)),
+        safeParseArray<string>(safeGetLocalStorage(ATLAS_SAVED_KEY)),
       )
-      safeSetLocalStorage(SAVED_KEY, JSON.stringify(saved.value))
+    }
+
+    function writeSaved(ids: string[]) {
+      saved.value = [...new Set(ids)]
+      safeSetLocalStorage(ATLAS_SAVED_KEY, JSON.stringify(saved.value))
+      if (!saved.value.length) leaveCollection()
+    }
+
+    function initialize(address: Record<string, unknown> = {}) {
+      if (ready) return follow(address)
+      ready = true
+      readSaved()
+      writeSaved(saved.value)
+      filters.value = cleanFilters(
+        safeParseObject<Partial<AtlasFilters>>(
+          safeGetLocalStorage(FILTERS_KEY),
+          {},
+        ),
+      )
       view.value = {
         ...view.value,
         ...safeParseObject<Partial<SavedView>>(
@@ -165,15 +187,25 @@ export const useTimelineOfEverythingStore = defineStore(
       view.value.zoom = Number.isFinite(view.value.zoom)
         ? Math.min(4, Math.max(1, view.value.zoom))
         : 1
+      if (!SPEEDS.includes(view.value.speed)) view.value.speed = 1
       jumpStart()
+      follow(address)
+    }
+
+    function follow(address: Record<string, unknown>) {
+      const to = readAtlasLink(address)
+      if (countFilters(to.filters)) filters.value = to.filters
+      if (to.event) select(migrateAtlasBookmarks([to.event])[0]!)
+      else if (to.at !== undefined) jumpTo(to.at)
     }
 
     function select(id: string) {
       const event = catalog.value.find((entry) => entry.id === id)
       if (!event) return
-      const shown = events.value.includes(event)
-        ? events.value
-        : [...events.value, event].sort((a, b) => a.moment - b.moment)
+      if (!saved.value.includes(id)) leaveCollection()
+      const shown = track.value.includes(event)
+        ? track.value
+        : [...track.value, event].sort((a, b) => a.moment - b.moment)
       selectedId.value = id
       moment.value = event.moment
       span.value = spanAround(
@@ -186,7 +218,7 @@ export const useTimelineOfEverythingStore = defineStore(
       stop()
       moment.value = clampMoment(to)
       const close = nearestAtlasEvent(
-        events.value,
+        track.value,
         moment.value,
         span.value * 0.012,
       )
@@ -214,9 +246,10 @@ export const useTimelineOfEverythingStore = defineStore(
 
     function jumpStart() {
       stop()
-      const first = events.value[0]
-      if (first && first.moment - BIG_BANG < 1e6) select(first.id)
-      else selectedId.value = null
+      const first = track.value[0]
+      if (first && (collection.value || first.moment - BIG_BANG < 1e6))
+        return select(first.id)
+      selectedId.value = null
       moment.value = BIG_BANG
       span.value = clampSpan((CHAPTERS[0]!.to - BIG_BANG) * 0.1)
     }
@@ -229,8 +262,8 @@ export const useTimelineOfEverythingStore = defineStore(
     }
 
     function setSpeed(value: number) {
-      if (![0.5, 1, 2, 4].includes(value)) return
-      speed.value = value
+      if (!SPEEDS.includes(value)) return
+      setView({ speed: value })
       if (playing.value) {
         if (timer) clearTimeout(timer)
         queueNext()
@@ -246,12 +279,13 @@ export const useTimelineOfEverythingStore = defineStore(
     function queueNext() {
       timer = setTimeout(() => {
         if (step(1)) queueNext()
+        else if (collection.value) stop()
         else jumpEnd()
-      }, DWELL_MS / speed.value)
+      }, DWELL_MS / view.value.speed)
     }
 
     function play() {
-      if (playing.value || !events.value.length) return
+      if (playing.value || !track.value.length) return
       if (!next.value) jumpStart()
       if (!selectedId.value) step(1)
       playing.value = true
@@ -264,18 +298,42 @@ export const useTimelineOfEverythingStore = defineStore(
       playing.value = false
     }
 
-    function toggleSaved(id: string) {
-      saved.value = saved.value.includes(id)
-        ? saved.value.filter((entry) => entry !== id)
-        : [...saved.value, id]
-      safeSetLocalStorage(SAVED_KEY, JSON.stringify(saved.value))
+    function playCollection() {
+      stop()
+      if (!savedEvents.value.length) return
+      collection.value = true
+      jumpStart()
+      play()
     }
 
-    function toggleLayer(id: AtlasLayerId) {
-      hidden.value = hidden.value.includes(id)
-        ? hidden.value.filter((entry) => entry !== id)
-        : [...hidden.value, id]
+    function leaveCollection() {
+      if (!collection.value) return
+      stop()
+      collection.value = false
     }
+
+    const toggled = <T>(list: T[], item: T) =>
+      list.includes(item)
+        ? list.filter((entry) => entry !== item)
+        : [...list, item]
+
+    function toggleSaved(id: string) {
+      writeSaved(toggled(saved.value, id))
+    }
+
+    function setFilters(change: Partial<AtlasFilters>) {
+      stop()
+      filters.value = cleanFilters({ ...filters.value, ...change })
+      safeSetLocalStorage(FILTERS_KEY, JSON.stringify(filters.value))
+    }
+
+    const toggleLayer = (id: AtlasLayerId) =>
+      setFilters({ hidden: toggled(filters.value.hidden, id) })
+    const toggleRegion = (region: string) =>
+      setFilters({ regions: toggled(filters.value.regions, region) })
+    const toggleEra = (era: string) =>
+      setFilters({ eras: toggled(filters.value.eras, era) })
+    const clearFilters = () => setFilters(noFilters())
 
     function toggleFakeNews() {
       if (selected.value?.fake) selectedId.value = null
@@ -295,12 +353,15 @@ export const useTimelineOfEverythingStore = defineStore(
     }
 
     return {
-      hidden,
+      filters,
+      filterCount,
+      collection,
+      link,
+      catalog,
       saved,
       query,
       panel,
       playing,
-      speed,
       selectedId,
       moment,
       span,
@@ -316,6 +377,11 @@ export const useTimelineOfEverythingStore = defineStore(
       savedEvents,
       found,
       initialize,
+      follow,
+      readSaved,
+      writeSaved,
+      playCollection,
+      leaveCollection,
       select,
       scrub,
       zoom,
@@ -329,7 +395,11 @@ export const useTimelineOfEverythingStore = defineStore(
       play,
       stop,
       toggleSaved,
+      setFilters,
       toggleLayer,
+      toggleRegion,
+      toggleEra,
+      clearFilters,
       toggleFakeNews,
       setView,
       togglePanel,

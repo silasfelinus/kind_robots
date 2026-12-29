@@ -283,6 +283,19 @@ export type BrainstormRiff = Prisma.BrainstormRiffModel
  */
 export type BrainstormLine = Prisma.BrainstormLineModel
 /**
+ * Model ChatDrawing
+ * A picture someone asked Serendipity or Sabrina for in a text
+ * (utils/chatDrawing.ts). The art queue draws it as artJobId, and how far it
+ * is comes from that job. askedById is the text that asked, messageId her
+ * answer that shows the progress, and pictureMessageId her text that carries
+ * the finished picture artImageId. landedAt is set once, when that text is
+ * written, so a picture never lands twice. subject is what was asked for in
+ * words, which "again" draws once more. The ids are indexed scalars, except
+ * the thread, whose drawings go with it. The ArtImage stays in the account's
+ * own private art.
+ */
+export type ChatDrawing = Prisma.ChatDrawingModel
+/**
  * Model ChatThread
  * Chat Friend texting. Direct and encounter keys keep their original identity.
  * Named conversations use an opaque named: key for independent memory and

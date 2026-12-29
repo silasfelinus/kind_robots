@@ -1,0 +1,27 @@
+/// A picture someone asked Serendipity or Sabrina for in a text
+/// (utils/chatDrawing.ts). The art queue draws it as artJobId, and how far it
+/// is comes from that job. askedById is the text that asked, messageId her
+/// answer that shows the progress, and pictureMessageId her text that carries
+/// the finished picture artImageId. landedAt is set once, when that text is
+/// written, so a picture never lands twice. subject is what was asked for in
+/// words, which "again" draws once more. The ids are indexed scalars, except
+/// the thread, whose drawings go with it. The ArtImage stays in the account's
+/// own private art.
+model ChatDrawing {
+  id               Int        @id @default(autoincrement())
+  createdAt        DateTime   @default(now())
+  userId           Int
+  threadId         Int
+  askedById        Int        @unique
+  messageId        Int        @unique
+  artJobId         Int        @unique
+  subject          String     @db.Text
+  isMature         Boolean    @default(false)
+  landedAt         DateTime?
+  artImageId       Int?
+  pictureMessageId Int?       @unique
+  thread           ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([userId, landedAt, createdAt])
+  @@index([threadId, id])
+}

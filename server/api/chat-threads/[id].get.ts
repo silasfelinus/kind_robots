@@ -10,6 +10,7 @@ import {
 } from 'h3'
 import prisma from '@/server/utils/prisma'
 import { errorHandler } from '@/server/utils/error'
+import { chatDrawingsOf, landChatDrawings } from '@/server/utils/chatDrawings'
 import {
   chatFriendEnabled,
   encounterCard,
@@ -54,6 +55,7 @@ export default defineEventHandler(async (event) => {
     if (!thread || !ref || !partner)
       throw createError({ statusCode: 404, message: 'Chat not found.' })
     await syncThreadReplies(thread.id)
+    await landChatDrawings(auth.user.id, thread.id)
     await landFirstText(thread)
     const opening = await landOpener(thread)
     const enabled = await chatFriendEnabled()
@@ -97,6 +99,7 @@ export default defineEventHandler(async (event) => {
       take: 120,
       include: { picture: { select: { isMature: true } } },
     })
+    const drawings = await chatDrawingsOf(auth.user.id, messages)
     const [live, protect] = await Promise.all([liveCall(), protectArtState()])
     const { activity, awayLine, problem, previewText } = await threadActivity(
       thread.id,
@@ -140,6 +143,7 @@ export default defineEventHandler(async (event) => {
         expressionArt: await expressionArt(ref.kind, ref.id),
         messages: messages.reverse().map((row) => ({
           ...publicChatMessage(row),
+          ...drawings.get(row.id),
           ...(row.sender === 'USER' &&
           /^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i.test(
             row.clientId ?? '',

@@ -8,6 +8,7 @@
       v-if="message.picture"
       :thread-id="threadId"
       :message-id="message.id"
+      :drawn="message.picture.drawn"
     />
     <div class="relative max-w-[85%]" :class="badge ? 'mb-3' : ''">
       <p
@@ -39,6 +40,10 @@
         >{{ badge }}</span
       >
     </div>
+    <chat-friend-drawing
+      v-if="message.drawing && message.drawing.state !== 'done'"
+      :drawing="message.drawing"
+    />
     <span
       v-if="receipt"
       class="px-2 pt-0.5 text-[11px]"

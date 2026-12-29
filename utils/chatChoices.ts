@@ -29,8 +29,10 @@ export function choicesInstruction(viewerName: string): string {
   ].join('\n')
 }
 
-const MARK = /(^|\n|[.?!:)*]\s+)[*_#>\s]*(CHOICES|Choices|choices|OPTIONS)\s*[*_]*\s*:[*_]*/
-const BULLET = /^\s*(?:[-*•◦▢○]|\(\s?\)|\[\s?\]|\(?[1-9][.)]|\(?[A-Ea-e][.)])\s+/
+const MARK =
+  /(^|\n|[.?!:)*]\s+)[*_#>\s]*(CHOICES|Choices|choices|OPTIONS)\s*[*_]*\s*:[*_]*/
+const BULLET =
+  /^\s*(?:[-*•◦▢○]|\(\s?\)|\[\s?\]|\(?[1-9][.)]|\(?[A-Ea-e][.)])\s+/
 const CATCH_ALL =
   /^(?:others?|something else|anything else|none of (?:these|those|the above)|(?:type |write )?(?:my|your) own(?: answer)?|custom|other \(.*\))$/i
 
@@ -55,7 +57,8 @@ function cleanOptions(raw: readonly string[]): string[] | null {
     if (!options.some((known) => known.toLowerCase() === option.toLowerCase()))
       options.push(option)
   }
-  return options.length >= CHAT_CHOICES_MIN && options.length <= CHAT_CHOICES_MAX
+  return options.length >= CHAT_CHOICES_MIN &&
+    options.length <= CHAT_CHOICES_MAX
     ? options
     : null
 }
@@ -76,8 +79,7 @@ function marked(text: string): { raw: string[]; rest: string[] } {
   const row = split(lines[0] ?? '')
   if (row.length > 1) return { raw: row, rest: lines.slice(1) }
   const below = lines.findIndex((line, at) => at > 0 && !BULLET.test(line))
-  const end =
-    below < 0 || !BULLET.test(lines[1] ?? '') ? lines.length : below
+  const end = below < 0 || !BULLET.test(lines[1] ?? '') ? lines.length : below
   return { raw: lines.slice(0, end), rest: lines.slice(end) }
 }
 

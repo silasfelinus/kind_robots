@@ -81,11 +81,7 @@
 import { computed, ref } from 'vue'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
 import { CHAT_FRIEND_MAX_TEXT } from '@/utils/chatFriend'
-import {
-  choiceSays,
-  choicesState,
-  type ChatChoices,
-} from '@/utils/chatChoices'
+import { choiceSays, choicesState, type ChatChoices } from '@/utils/chatChoices'
 
 const props = defineProps<{ messageId: number; choices: ChatChoices }>()
 

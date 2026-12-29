@@ -1122,8 +1122,7 @@ export async function threadActivity(
     preview && viewer && viewer.origin !== 'CROSSOVER'
       ? withoutOpenChoices(
           replyParts(
-            splitGeneratedThreadTitle(preview.replace(/\[[^\]\n]*$/, ''))
-              .reply,
+            splitGeneratedThreadTitle(preview.replace(/\[[^\]\n]*$/, '')).reply,
             viewer,
           )[0]?.content ?? '',
         )

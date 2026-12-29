@@ -37,7 +37,8 @@ const env = (name: string) => process.env[name]?.trim() ?? ''
 
 export type MediaStep = { ask: MediaAsk } | { answer: MediaAnswer }
 /** An offer comes with its answers to tap. */
-export type MediaSaid = string | { content: string; choices: ChatChoices | null }
+export type MediaSaid =
+  string | { content: string; choices: ChatChoices | null }
 
 const shown = (
   choices: ReturnType<typeof parseMediaChoices>,

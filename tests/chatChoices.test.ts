@@ -48,13 +48,17 @@ test('answers are read however the chat model lays them out', () => {
       ['Pick a moon!\nTake your time.', 'Titan', 'Europa', 'Io'],
     ],
     ['Tea?\nCHOICES: Yes, please | No', ['Tea?', 'Yes, please', 'No']],
-    ['Tea?\nCHOICES: green, black, or mint', ['Tea?', 'green', 'black', 'mint']],
+    [
+      'Tea?\nCHOICES: green, black, or mint',
+      ['Tea?', 'green', 'black', 'mint'],
+    ],
     [
       'Which name do you like?\nA) Bolt\nB) Whiskers',
       ['Which name do you like?', 'Bolt', 'Whiskers'],
     ],
   ]
-  for (const [raw, expected] of asked) assert.deepEqual(read(raw), expected, raw)
+  for (const [raw, expected] of asked)
+    assert.deepEqual(read(raw), expected, raw)
 })
 
 test('anything else stays a plain text without the mark', () => {

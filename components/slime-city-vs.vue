@@ -115,7 +115,7 @@
           </button>
           <div class="vs-cpu" data-testid="slime-vs-cpu">
             <SlimeCityDuelDeckPicker
-              v-model="duelDeck"
+              v-model="cpuDeck"
               :team="lab.activeTeam"
               cpu
               shared
@@ -195,7 +195,7 @@
               class="vs-go"
               :class="{ 'is-quiet': lab.vsBout }"
               data-testid="slime-vs-fight-cpu"
-              :disabled="lab.progressBusy || !duelDeck"
+              :disabled="lab.progressBusy || !cpuDeck"
               @click="fightCpu"
             >
               FIGHT THE CPU ›
@@ -229,23 +229,7 @@
         >
       </h3>
       <div class="vs-lobby-tools">
-        <button
-          type="button"
-          class="vs-more vs-deck-tile"
-          @click="selectView('cpu')"
-        >
-          <SlimeCityArtwork
-            :image-id="slimeArtId('crews', lab.activeTeam)"
-            alt=""
-            :fallback="lab.team.insignia"
-            compact
-          />
-          <span>
-            <small>YOUR MATCH DECK</small>
-            <b>{{ lab.team.name }}</b>
-          </span>
-          <span>CHANGE ›</span>
-        </button>
+        <SlimeCityHumanDeckPicker />
         <button
           type="button"
           class="vs-more vs-invite-tile"
@@ -271,7 +255,7 @@
             <button
               type="button"
               class="vs-friend"
-              :disabled="pvp.sending || !duelDeck"
+              :disabled="pvp.sending || !humanDeck"
               :title="'Challenge ' + friend.username"
               :data-testid="'slime-vs-friend-' + friend.id"
               @click="challengeFriend(friend.id)"
@@ -489,7 +473,7 @@
           class="vs-go"
           title="Listed here for any player to join"
           data-testid="slime-vs-open-challenge"
-          :disabled="pvp.sending || !duelDeck"
+          :disabled="pvp.sending || !humanDeck"
           @click="challenge(true)"
         >
           OPEN CHALLENGE ›
@@ -499,7 +483,7 @@
           class="vs-go is-quiet"
           title="Only someone with your link can join"
           data-testid="slime-vs-challenge"
-          :disabled="pvp.sending || !duelDeck"
+          :disabled="pvp.sending || !humanDeck"
           @click="challenge(false)"
         >
           PRIVATE LINK ›
@@ -609,7 +593,7 @@ function selectCrew(id: TeamId): void {
 
 /** A player's very first VS game gets the tutorial offer once more. */
 function fightCpu(): void {
-  const deck = duelDeck.value
+  const deck = cpuDeck.value
   if (!deck) return
   const fight = () => lab.playClashFormat(deck.format, deck)
   if (!coach.offerBeforeFirstGame(fight)) fight()
@@ -647,7 +631,8 @@ function open(id: string): void {
 function joinInvite(): void {
   if (inviteId.value) open(inviteId.value)
 }
-const duelDeck = ref<ClashRewardSetup | null>(null)
+const cpuDeck = ref<ClashRewardSetup | null>(null)
+const humanDeck = computed(() => lab.matchDeck(pvp.matchDeckKey))
 
 /**
  * Who the CPU fields (Silas, 2026-12-07 PT: "We should be able to choose the
@@ -712,10 +697,11 @@ const foeNote = computed(() => {
   return archetype?.blurb ?? ''
 })
 async function challenge(isPublic: boolean): Promise<void> {
-  if (!duelDeck.value) return
-  const duel = await pvp.start(lab.activeTeam, {
+  const choice = humanDeck.value
+  if (!choice) return
+  const duel = await pvp.start(choice.team, {
     isPublic,
-    deck: duelDeck.value,
+    deck: choice.setup,
   })
   if (duel) await Promise.all([pvp.loadGames(), pvp.loadOpen()])
 }
@@ -731,11 +717,12 @@ async function cancelGame(id: string): Promise<void> {
 }
 /** Challenge a friend: they get a notification that opens the duel. */
 async function challengeFriend(friendId: number): Promise<void> {
-  if (!duelDeck.value) return
+  const choice = humanDeck.value
+  if (!choice) return
   challenging.value = friendId
-  const duel = await pvp.start(lab.activeTeam, {
+  const duel = await pvp.start(choice.team, {
     friendId,
-    deck: duelDeck.value,
+    deck: choice.setup,
   })
   challenging.value = null
   if (duel) await pvp.loadGames()
@@ -1614,7 +1601,6 @@ onMounted(() => {
   font-size: 0.7rem;
   color: #c1d8ce;
 }
-.vs-deck-tile :deep(.slime-art),
 .vs-invite-symbol {
   flex: none;
   width: 3.5rem;
@@ -1666,7 +1652,6 @@ onMounted(() => {
   .vs-lobby-tools .vs-more {
     padding: 0.35rem;
   }
-  .vs-deck-tile :deep(.slime-art),
   .vs-invite-symbol {
     width: 2rem;
     height: 2rem;

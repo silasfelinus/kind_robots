@@ -1,3 +1,7 @@
+import {
+  humanDeckChoices,
+  resolveHumanDeck,
+} from '~/utils/slimeCity/humanDeckChoices'
 import type { ClashRewardSetup } from '~/utils/slimeCity/clashRewards'
 import {
   CLASH_SPEEDS,
@@ -2267,6 +2271,17 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
   const playSolo = computed<string[]>(
     () => savedSolo.value[activeTeam.value] ?? soloStarter(activeTeam.value),
   )
+  const matchDeckOptions = computed(() =>
+    humanDeckChoices({ teams: TEAMS, library: library.value, duelDeck }),
+  )
+  function matchDeck(key: string, preferredTeam: TeamId = activeTeam.value) {
+    return resolveHumanDeck(
+      matchDeckOptions.value,
+      key,
+      preferredTeam,
+      libraryId.value,
+    )
+  }
   function duelDeck(
     team: TeamId,
     mode: 'faction-classic' | 'faction-constructed' | 'alliance',
@@ -4092,6 +4107,8 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     currentSolo,
     currentSoloProblems,
     playSolo,
+    matchDeck,
+    matchDeckOptions,
     duelDeck,
     soloCards,
     toggleSoloCard,

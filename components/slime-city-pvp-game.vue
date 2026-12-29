@@ -61,22 +61,16 @@
                     ? (pvp.duel!.challenge ? 'Your friend' : 'Your rival') +
                       ' brings ' +
                       nameOf(pvp.duel!.hostTeam) +
-                      '. Pick your crew, then enter the pit.'
+                      '. Choose your deck, then enter the pit.'
                     : invitedId
-                      ? 'Pick your crew, then enter the pit.'
+                      ? 'Choose your deck, then enter the pit.'
                       : 'Choose a crew, create a private duel, and send your opponent the invitation.'
               }}
             </p>
           </div>
         </div>
         <div class="scpvp-lobby-tools">
-          <SlimeCityCrewSelect
-            class="scpvp-lobby-crew"
-            label="Your crew"
-            :team-id="selectedTeam"
-            @picked="selectedTeam = $event"
-          />
-          <SlimeCityDuelDeckPicker v-model="duelDeck" :team="selectedTeam" />
+          <SlimeCityHumanDeckPicker :preferred-team="rematchTeam" />
           <div class="scpvp-lobby-power">
             <b>{{ factionPower(selectedTeam).name }}</b>
             <p>{{ factionPower(selectedTeam).text }}</p>
@@ -778,7 +772,6 @@ import {
   visibleClashTrapAt,
   type PvpBoard,
 } from '~/utils/slimeCity/pvp'
-import type { ClashRewardSetup } from '~/utils/slimeCity/clashRewards'
 import { useSlimeCityStore } from '~/stores/slimeCity'
 import { CLASH_SPEED_PACE } from '~/stores/helpers/slimeCityClashPreference'
 import { factionPower } from '~/utils/slimeCity/factionPowers'
@@ -801,7 +794,12 @@ const backHref = computed(() =>
     : '/play/slime-city?vs=1',
 )
 let disposed = false
-const selectedTeam = ref<TeamId>('catgirls')
+const rematchTeam = ref<TeamId>()
+const matchDeck = computed(() =>
+  lab.matchDeck(pvp.matchDeckKey, rematchTeam.value),
+)
+const selectedTeam = computed(() => matchDeck.value?.team ?? lab.activeTeam)
+const duelDeck = computed(() => matchDeck.value?.setup ?? null)
 const choosingRematch = ref(false)
 /** A friend's challenge waiting for this player to pick a crew and join. */
 const answering = computed(
@@ -861,7 +859,7 @@ watch(
 function chooseRematch() {
   const duel = pvp.duel
   if (!duel || !pvp.canRematch || pvp.sending) return
-  selectedTeam.value = teamOf(duel.seat)
+  rematchTeam.value = teamOf(duel.seat)
   choosingRematch.value = true
 }
 
@@ -871,7 +869,7 @@ async function sendRematch() {
   if (!data) return
   choosingRematch.value = false
   reviewBoard.value = false
-  await navigateTo('/play/slime-city?vs=1')
+  await navigateTo('/play/slime-city?vs=games')
 }
 async function befriendRival() {
   const id = pvp.duel?.rivalId
@@ -1417,7 +1415,6 @@ watch(
     void firePower(team)
   },
 )
-const duelDeck = ref<ClashRewardSetup | null>(null)
 const pace = computed(() => {
   const chosen = CLASH_SPEED_PACE[lab.clashSpeed] ?? 1
   return lab.reducedMotion ? Math.min(chosen, CLASH_SPEED_PACE.quick) : chosen
@@ -1614,7 +1611,7 @@ async function cancelDuel() {
   }
   cancelArmed.value = false
   pvp.stopWatching()
-  if (await pvp.cancel(id)) await navigateTo('/play/slime-city?vs=1')
+  if (await pvp.cancel(id)) await navigateTo('/play/slime-city?vs=games')
   else pvp.watchDuel(id)
 }
 async function start() {
@@ -1623,7 +1620,7 @@ async function start() {
     isPublic: openDuel.value,
     deck: duelDeck.value,
   })
-  if (data) await navigateTo('/play/slime-city?vs=1')
+  if (data) await navigateTo('/play/slime-city?vs=games')
 }
 async function join() {
   if (!invitedId.value || !duelDeck.value) return
@@ -1871,18 +1868,6 @@ watch(
   flex-direction: column;
   justify-content: center;
   gap: 1rem;
-}
-.scpvp-lobby-crew :deep(.scs-current) {
-  width: 100%;
-  min-height: 3.5rem;
-}
-.scpvp-lobby-crew :deep(.scs-current .slime-art) {
-  width: 3rem;
-  height: 3rem;
-}
-.scpvp-lobby-crew :deep(.scs-name b) {
-  max-width: none;
-  font-size: 1rem;
 }
 .scpvp-lobby-power {
   padding: 0.65rem;

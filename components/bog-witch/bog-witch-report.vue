@@ -25,9 +25,9 @@
               ? 'Bogburst. Lost the lot.'
               : `Kept ${account.harvest ?? 0} ingredients.`
           }}
-        </p>
-        <p v-if="account.claimed.length > 0" class="opacity-80">
-          Claimed {{ account.claimed.map(nameOf).join(', ') }}.
+          <template v-if="account.claimed.length > 0">
+            Claimed {{ account.claimed.map(nameOf).join(', ') }}.
+          </template>
         </p>
         <p v-if="account.hexed" class="text-warning">
           {{ store.names[account.hexed.by] }} played

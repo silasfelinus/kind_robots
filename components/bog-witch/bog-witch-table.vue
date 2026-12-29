@@ -27,7 +27,9 @@
               v-if="match.phase === 'forage' && witch.status === 'foraging'"
               class="bog-pips"
               role="img"
-              :aria-label="`${witch.curses} curses`"
+              :aria-label="
+                witch.curses === 1 ? '1 curse' : `${witch.curses} curses`
+              "
             >
               <span
                 v-for="step in match.rules.curseLimit"
@@ -594,7 +596,9 @@ watch(
 }
 .bog-line {
   display: grid;
-  min-height: 2.6em;
+  min-height: 2.5em;
+  padding-bottom: 0.4em;
+  box-sizing: content-box;
   place-items: center;
   font-size: 1.05em;
   font-weight: 600;
@@ -616,8 +620,10 @@ watch(
   font-weight: 800;
 }
 .bog-button[aria-disabled='true'] {
+  border-color: transparent;
+  background: var(--color-base-100);
+  color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
   cursor: default;
-  opacity: 0.4;
 }
 .bog-waiting {
   flex: 1;
@@ -663,13 +669,10 @@ watch(
     place-content: center;
   }
 }
-@container bog (max-width: 460px) and (max-height: 640px) {
+@container bog (max-width: 460px) and (max-height: 590px) {
   .bog-stage-title,
   .bog-market :deep(.bog-card-art) {
     display: none;
-  }
-  .bog-line {
-    min-height: 2.4em;
   }
 }
 @container bog (min-width: 620px) and (max-height: 430px) {

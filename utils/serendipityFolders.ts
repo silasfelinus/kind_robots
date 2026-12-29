@@ -31,6 +31,8 @@ export type FolderPlace = {
   label: string
   /** The drive letter a share also goes by on the computer. */
   alias?: string | null
+  /** Set on a single folder that is open inside a closed drive or share. */
+  inside?: FolderSpot
 }
 /** A folder or file in one: `path` uses forward slashes and may be empty. */
 export type FolderSpot = { place: string; path: string }
@@ -44,6 +46,8 @@ export type PlaceView = FolderPlace & {
   /** Whether the computer has listed what is in it. */
   mapped: boolean
   files: number
+  /** Why the computer won't open it, for a single folder. */
+  why: string
 }
 
 export type FullFolderView = FolderSpot & {
@@ -61,6 +65,10 @@ export type FolderHostView = {
   revision: number
   places: PlaceView[]
   full: FullFolderView[]
+  /** Whether this computer can open one folder in a closed place yet. */
+  opens: boolean
+  /** What the computer itself keeps away from her, on every drive. */
+  leftOut: string[]
 }
 
 export const FOLDER_SETUP_COMMAND =
@@ -98,6 +106,27 @@ export function cleanSpot(value: unknown): FolderSpot | null {
     /\/\//.test(path)
     ? null
     : { place: row.place, path }
+}
+
+const lower = (path: string) => `${path}/`.toLowerCase()
+/** Whether one spot lies at or below another. */
+export const covers = (outer: FolderSpot, inner: FolderSpot) =>
+  outer.place === inner.place &&
+  (!outer.path || lower(inner.path).startsWith(lower(outer.path)))
+
+/** A folder that is open by itself is a place of its own, so a spot in it is
+ * said from there. */
+export function settledSpot(
+  spot: FolderSpot,
+  places: readonly FolderPlace[],
+): FolderSpot {
+  const open = places.find(({ inside }) => inside && covers(inside, spot))
+  return open
+    ? {
+        place: open.id,
+        path: spot.path.slice(open.inside!.path.length).replace(/^\//, ''),
+      }
+    : spot
 }
 
 /** What the home computer is asked to look for. */
@@ -210,9 +239,10 @@ export function pathSpot(
     : share
       ? `share-${share[1]!.toLowerCase()}`
       : ''
-  return places.some((place) => place.id === id)
+  const spot = places.some((place) => place.id === id)
     ? cleanSpot({ place: id, path: (drive ?? share)![2] })
     : null
+  return spot && settledSpot(spot, places)
 }
 
 /** Whether a text asks for something from the files on the home computer. */
@@ -283,7 +313,12 @@ export function folderQuestion(
     while (words.length && ANY_FOLDER.has(words[0]!)) words.shift()
     const called = words.join(' ')
     if (called && !words.every((word) => STOP.has(word))) {
-      folders.push(called)
+      const open = places.find(
+        ({ inside }) =>
+          inside && plain(inside.path.split('/').at(-1) ?? '') === called,
+      )
+      if (open) within.push({ place: open.id, path: '' })
+      else folders.push(called)
       rest = rest.replace(called, ' ')
     }
   }
@@ -336,6 +371,8 @@ export type FolderFound = {
   files: number
   folders: number
   complete: boolean
+  /** It was asked for something that is kept away from her altogether. */
+  kept: boolean
 }
 
 const record = (value: unknown) =>
@@ -405,6 +442,7 @@ export function parseFolderFound(
     files: whole(row.files),
     folders: whole(row.folders),
     complete: row.complete === true,
+    kept: row.kept === true,
   }
 }
 

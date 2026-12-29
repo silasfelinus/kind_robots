@@ -11,7 +11,7 @@ import {
   asksToUndo,
   FILE_CHANGE_TOOL,
 } from './serendipityFileChange'
-import { asksAboutFiles } from './serendipityFolders'
+import { asksAboutFiles, pathsIn } from './serendipityFolders'
 import { isLibrary, libraryTopic } from './serendipityLibraryTopic'
 import { SERVICE_DETAIL_MARK } from './serendipityServiceDetail'
 
@@ -471,8 +471,10 @@ export function chatToolTurn(
   const changes = [
     ...new Set(changing.flatMap((clause) => topicsIn(clause, namedOnly, true))),
   ]
+  // A full path is about files, even when it runs through a service's name.
   if (
-    changes.every((name) => isLibrary(name) && !isNamed(name, text)) &&
+    (changes.every((name) => isLibrary(name) && !isNamed(name, text)) ||
+      pathsIn(input).length > 0) &&
     !namedOnly &&
     asksForFileChange(input)
   )

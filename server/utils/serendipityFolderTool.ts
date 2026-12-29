@@ -131,7 +131,7 @@ export async function readFolders(
     )
     .map(({ name, access: state }) =>
       state === 'closed'
-        ? `You’ve stopped me from reading ${name}. You can change that under ${WHERE}.`
+        ? `${name} is closed to me. You can open it, or one folder in it, under ${WHERE}.`
         : state === 'kept-out'
           ? `You’ve kept ${name} from me, so I haven’t looked there.`
           : `${computer} hasn’t confirmed ${name} yet, so I haven’t looked there.`,
@@ -170,6 +170,8 @@ export async function readFolders(
   }
 
   const { found } = outcome
+  if (found.kept)
+    return no('You’ve kept that away from me, so I haven’t looked there.')
   const label = (place: string, path: string) =>
     spotLabel(access.places, { place, path })
   if (found.missing.length && !found.where.length && !found.matches.length)

@@ -570,6 +570,16 @@ revision, and the computer refuses on its own what it must never allow.
   machine credential. `GET`/`POST /api/serendipity/folders` and
   `POST /api/serendipity/folders/browse` take a signed-in administrator's own
   session only, so no key or agent can widen what she may do.
+- In a drive or share that is closed as a whole, the owner can open single
+  folders. Each is a `SerendipityFullFolder` row with `readOnly` and counts as
+  a place of its own, `open-<id>`, so the computer lists, maps and reads only
+  that folder. Who is kept out of the place around it is kept out of it too.
+  Opening the whole place takes its folders in, with their full access. The
+  computer says in `opens` whether its version can do this.
+- Some names are kept away from her on every drive, whatever is chosen here.
+  The computer holds that list (digests in `files_index.py`), reports only
+  short labels for the page (`leftOut`), and answers `kept` when she is asked
+  for one of them.
 - One choice covers Serendipity and every companion. `except` can keep a
   sister out of a drive, and out of its full-access folders, and never adds
   access.

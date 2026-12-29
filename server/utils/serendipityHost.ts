@@ -22,6 +22,7 @@ import {
 } from '@/utils/serendipityHostPolicy'
 import {
   cleanSpot,
+  covers,
   FOLDER_PERSONAS,
   parseFolderFound,
   SERENDIPITY_PERSONA,
@@ -42,7 +43,8 @@ const LOOK_WAIT_MS = 24_000
 const MAX_WAIT_S = 20
 const LAST_SEEN_MS = 10 * 60_000
 const MAX_HOSTS = 8
-const MAX_PLACES = 40
+const MAX_PLACES = 60
+const MAX_OPENED = 20
 const MAX_FULL = 60
 const WAITING_LIMIT = 8
 
@@ -68,6 +70,8 @@ type Report = {
   confirmed: string[]
   full: string[]
   refused: Map<string, string>
+  leftOut: string[]
+  opens: boolean
   wait: number
 }
 /** What the computer can be asked. Each kind has its own fixed fields there. */
@@ -110,6 +114,8 @@ type Live = {
   places: Place[]
   revision: number
   refused: Map<string, string>
+  leftOut: string[]
+  opens: boolean
   ack: { revision: number; confirmed: string[]; full: string[]; at: number }
   waiting: Map<string, Waiting>
   wake: Set<() => void>
@@ -218,16 +224,23 @@ export function parseHostReport(value: unknown): Report {
         },
       ),
     ),
+    leftOut: (Array.isArray(row.leftOut) ? row.leftOut.slice(0, 10) : [])
+      .map((entry) => words(entry, 60))
+      .filter(Boolean),
+    opens: row.opens === true,
     wait: Math.min(MAX_WAIT_S, count(row.wait, 60)),
   }
 }
 
 const exceptions = (value: string) => value.split(',').filter(Boolean)
 const fullId = (id: number) => `full-${id}`
+const openId = (id: number) => `open-${id}`
+const isOpened = (id: string) => id.startsWith('open-')
+const joinPath = (...parts: string[]) => parts.filter(Boolean).join('/')
 
-function savedPlaces(
-  host: Pick<SerendipityHost, 'folders'>,
-): Omit<Place, 'ready' | 'mapped' | 'files'>[] {
+type SavedPlace = Omit<Place, 'ready' | 'mapped' | 'files'>
+
+function savedPlaces(host: Pick<SerendipityHost, 'folders'>): SavedPlace[] {
   try {
     const rows: unknown = JSON.parse(host.folders)
     return Array.isArray(rows)
@@ -256,6 +269,26 @@ function savedPlaces(
   }
 }
 
+/** The drives and shares, each followed by the single folders opened in it. */
+function withOpened(
+  saved: readonly SavedPlace[],
+  opened: readonly { id: number; place: string; path: string }[],
+): SavedPlace[] {
+  return saved.flatMap((place) => [
+    place,
+    ...opened
+      .filter((row) => row.place === place.id)
+      .map((row) => ({
+        id: openId(row.id),
+        name: `${row.path.split('/').at(-1)} in ${place.name}`,
+        label: spotLabel([place], row),
+        alias: null,
+        change: place.change,
+        inside: { place: row.place, path: row.path },
+      })),
+  ])
+}
+
 /** The owner's choices as they stand: every place but appdata is read unless he
  * said otherwise, and nothing has full access unless he gave it. */
 async function policyOf(hostKey: string) {
@@ -265,28 +298,54 @@ async function policyOf(hostKey: string) {
     })
     const mine = { hostKey, userId: host.userId ?? 0 }
     const rows = await tx.serendipityFolderGrant.findMany({ where: mine })
-    const full = await tx.serendipityFullFolder.findMany({
+    const folders = await tx.serendipityFullFolder.findMany({
       where: mine,
       orderBy: { path: 'asc' },
-      take: MAX_FULL,
+      take: MAX_FULL + MAX_OPENED,
+    })
+    const saved = savedPlaces(host)
+    const reads = saved.map(({ id }) => {
+      const row = rows.find(({ folderId }) => folderId === id)
+      return {
+        place: id,
+        enabled: host.userId !== null && (row?.enabled ?? readByDefault(id)),
+        except: exceptions(row?.except ?? ''),
+      }
+    })
+    // A single folder counts while the drive or share around it is closed. Who
+    // is kept out of that is kept out of the folder.
+    const opened = folders.flatMap((row) => {
+      const around = reads.find(({ place }) => place === row.place)
+      return row.readOnly && around && !around.enabled && host.userId !== null
+        ? [{ ...row, except: around.except }]
+        : []
     })
     return {
       revision: host.policyRevision,
       userId: host.userId,
-      reads: savedPlaces(host).map(({ id }) => {
-        const row = rows.find(({ folderId }) => folderId === id)
-        return {
-          place: id,
-          enabled: host.userId !== null && (row?.enabled ?? readByDefault(id)),
-          except: exceptions(row?.except ?? ''),
-        }
-      }),
-      full: full.map(({ id, place, path }) => ({
-        id: fullId(id),
-        row: id,
+      places: withOpened(saved, opened),
+      reads: [
+        ...reads,
+        ...opened.map(({ id, except }) => ({
+          place: openId(id),
+          enabled: true,
+          except,
+        })),
+      ],
+      open: opened.map(({ id, place, path, except }) => ({
+        id: openId(id),
         place,
         path,
+        except,
       })),
+      full: folders
+        .filter(({ readOnly }) => !readOnly)
+        .map(({ id, place, path }) => ({
+          id: fullId(id),
+          row: id,
+          place,
+          path,
+        })),
     }
   })
 }
@@ -295,13 +354,15 @@ type Policy = Awaited<ReturnType<typeof policyOf>>
 
 async function saveInventory(report: Report, ownerId: number) {
   const folders = JSON.stringify(
-    report.places.map(({ id, name, label, alias, change }) => ({
-      id,
-      name,
-      label,
-      alias,
-      change,
-    })),
+    report.places
+      .filter(({ id }) => !isOpened(id))
+      .map(({ id, name, label, alias, change }) => ({
+        id,
+        name,
+        label,
+        alias,
+        change,
+      })),
   )
   const now = new Date()
   const known = await prisma.serendipityHost.findUnique({
@@ -385,6 +446,8 @@ export async function pollHost(value: unknown, ownerId: number) {
       places: [],
       revision: 0,
       refused: new Map(),
+      leftOut: [],
+      opens: false,
       ack: { revision: 0, confirmed: [], full: [], at: 0 },
       waiting: new Map(),
       wake: new Set(),
@@ -403,6 +466,8 @@ export async function pollHost(value: unknown, ownerId: number) {
     places: report.places,
     revision: report.revision,
     refused: report.refused,
+    leftOut: report.leftOut,
+    opens: report.opens,
     ack: {
       revision: report.policyRevision,
       confirmed: report.confirmed,
@@ -437,8 +502,9 @@ export async function pollHost(value: unknown, ownerId: number) {
     policy: {
       revision: policy.revision,
       read: policy.reads
-        .filter(({ enabled }) => enabled)
+        .filter(({ place, enabled }) => enabled && !isOpened(place))
         .map(({ place, except }) => ({ id: place, except })),
+      open: policy.open,
       full: policy.full.map(({ id, place, path }) => ({ id, place, path })),
     },
     requests,
@@ -483,7 +549,7 @@ function stateOf(
   const here = live.get(host.hostKey)
   const forever = now + ACK_MS
   const scopes = [
-    ...savedPlaces(host).map(({ id }) => ({
+    ...policy.places.map(({ id }) => ({
       id,
       action: 'folder-read' as const,
     })),
@@ -609,7 +675,7 @@ export async function folderHosts(userId: number): Promise<FolderHostView[]> {
               ? 'confirming'
               : 'offline'
             : 'closed'
-      const places = savedPlaces(host)
+      const { places } = policy
       return {
         key: host.hostKey,
         name: host.name,
@@ -618,7 +684,10 @@ export async function folderHosts(userId: number): Promise<FolderHostView[]> {
           Math.max(host.lastSeenAt.getTime(), here?.seenAt ?? 0),
         ).toISOString(),
         revision: policy.revision,
-        places: places.map(({ id, name, label, change }) => {
+        leftOut: here?.leftOut ?? [],
+        opens: here?.opens ?? false,
+        places: places.map(({ id, name, label, change, inside }) => {
+          const why = here?.refused.get(id) ?? ''
           const there = here?.places.find((place) => place.id === id)
           const state = shown(
             stateOf(host, policy, id, 'folder-read', null, userId),
@@ -629,7 +698,9 @@ export async function folderHosts(userId: number): Promise<FolderHostView[]> {
             name,
             label,
             change,
-            state,
+            ...(inside ? { inside } : {}),
+            why,
+            state: why && state === 'confirming' ? ('gone' as const) : state,
             enabled: state !== 'closed',
             except:
               policy.reads.find(({ place }) => place === id)?.except ?? [],
@@ -659,7 +730,7 @@ export async function folderHosts(userId: number): Promise<FolderHostView[]> {
 
 type Choice = { host: string; revision: number } & (
   | { do: 'read'; place: string; enabled: boolean; except: string[] }
-  | { do: 'give'; spot: FolderSpot }
+  | { do: 'give' | 'open'; spot: FolderSpot }
   | { do: 'end'; id: string }
 )
 
@@ -696,10 +767,10 @@ export function parseFolderChoice(value: unknown): Choice {
       except: [...new Set(row.except as string[])].sort(),
     }
   }
-  if (row.do === 'give') {
+  if (row.do === 'give' || row.do === 'open') {
     const spot = cleanSpot(row.spot)
     if (fields !== 'do,host,revision,spot' || !spot) throw no()
-    return { ...base, do: 'give', spot }
+    return { ...base, do: row.do, spot }
   }
   if (
     row.do !== 'end' ||
@@ -720,7 +791,10 @@ export async function chooseFolder(userId: number, choice: Choice) {
       where: { hostKey: choice.host },
     })
     if (!host || host.userId !== userId) throw missing()
-    const places = savedPlaces(host)
+    const mine = { hostKey: choice.host, userId }
+    const rows = await tx.serendipityFullFolder.findMany({ where: mine })
+    const opened = rows.filter(({ readOnly }) => readOnly)
+    const places = withOpened(savedPlaces(host), opened)
     const revision = choice.revision + 1
     const won = await tx.serendipityHost.updateMany({
       where: {
@@ -745,9 +819,38 @@ export async function chooseFolder(userId: number, choice: Choice) {
           policyRevision: revision,
         },
       })
+    /** What had full access in these single folders keeps it, said from the
+     * wider place that takes them in. */
+    const takeIn = async (
+      folders: typeof opened,
+      into: string,
+      below: string,
+    ) => {
+      for (const folder of folders) {
+        const start = folder.path.slice(below.length).replace(/^\//, '')
+        for (const row of rows.filter(
+          ({ place }) => place === openId(folder.id),
+        ))
+          await tx.serendipityFullFolder.update({
+            where: { id: row.id },
+            data: { place: into, path: joinPath(start, row.path) },
+          })
+        await tx.serendipityFullFolder.deleteMany({
+          where: { ...mine, id: folder.id },
+        })
+      }
+    }
     if (choice.do === 'read') {
-      const place = places.find(({ id }) => id === choice.place)
+      const place = places.find(
+        ({ id, inside }) => id === choice.place && !inside,
+      )
       if (!place) throw missing()
+      if (choice.enabled)
+        await takeIn(
+          opened.filter((row) => row.place === place.id),
+          place.id,
+          '',
+        )
       const where = {
         hostKey_folderId: { hostKey: choice.host, folderId: choice.place },
       }
@@ -776,38 +879,67 @@ export async function chooseFolder(userId: number, choice: Choice) {
       return
     }
     if (choice.do === 'end') {
-      const row = Number(/^full-(\d{1,9})$/.exec(choice.id)?.[1] ?? 0)
-      const mine = { id: row, hostKey: choice.host, userId }
-      const known = await tx.serendipityFullFolder.findFirst({ where: mine })
+      const [, kind, row] = /^(full|open)-(\d{1,9})$/.exec(choice.id) ?? []
+      const known = rows.find(
+        ({ id, readOnly }) =>
+          id === Number(row) && readOnly === (kind === 'open'),
+      )
       if (!known) throw missing()
-      await tx.serendipityFullFolder.deleteMany({ where: mine })
-      await change(choice.id, spotLabel(places, known), 'full-ended')
+      await tx.serendipityFullFolder.deleteMany({
+        where: {
+          ...mine,
+          // Full access in a single folder ends with it.
+          OR: [
+            { id: known.id },
+            ...(known.readOnly ? [{ place: choice.id }] : []),
+          ],
+        },
+      })
+      await change(
+        choice.id,
+        spotLabel(places, known),
+        known.readOnly ? 'closed' : 'full-ended',
+      )
       return
     }
     const { spot } = choice
     const place = places.find(({ id }) => id === spot.place)
     if (!place) throw missing()
+    if (choice.do === 'open') {
+      if (place.inside || !spot.path)
+        throw no('Pick a folder in it, or open all of it.')
+      const grant = await tx.serendipityFolderGrant.findUnique({
+        where: {
+          hostKey_folderId: { hostKey: choice.host, folderId: place.id },
+        },
+      })
+      if (grant?.enabled ?? readByDefault(place.id))
+        throw no(`She can already read all of ${place.name}.`)
+      if (opened.some((row) => covers(row, spot)))
+        throw no('She can already read that folder.')
+      const inside = opened.filter((row) => covers(spot, row))
+      if (opened.length - inside.length >= MAX_OPENED)
+        throw no(`That is the most folders there can be, ${MAX_OPENED}.`)
+      const made = await tx.serendipityFullFolder.create({
+        data: { ...mine, ...spot, readOnly: true },
+      })
+      await takeIn(inside, openId(made.id), spot.path)
+      await change(openId(made.id), spotLabel(places, spot), 'opened')
+      return
+    }
     if (!place.change)
       throw no(`Windows runs from ${place.label}, so it stays read only.`)
-    if (place.change === 'full' && !spot.path)
+    if (place.change === 'full' && !spot.path && !place.inside)
       throw no('Pick a folder on the drive, not the whole drive.')
-    const rows = await tx.serendipityFullFolder.findMany({
-      where: { hostKey: choice.host, userId },
-    })
-    const covers = (outer: FolderSpot, inner: FolderSpot) =>
-      outer.place === inner.place &&
-      (!outer.path ||
-        `${inner.path}/`
-          .toLowerCase()
-          .startsWith(`${outer.path}/`.toLowerCase()))
-    const already = rows.find((row) => covers(row, spot))
+    const full = rows.filter(({ readOnly }) => !readOnly)
+    const already = full.find((row) => covers(row, spot))
     if (already)
       throw no(
         `She already has full access there, through ${spotLabel(places, already)}.`,
       )
     // A wider folder takes the place of the ones inside it.
-    const inside = rows.filter((row) => covers(spot, row))
-    if (rows.length - inside.length >= MAX_FULL)
+    const inside = full.filter((row) => covers(spot, row))
+    if (full.length - inside.length >= MAX_FULL)
       throw no(`That is the most folders there can be, ${MAX_FULL}.`)
     await tx.serendipityFullFolder.deleteMany({
       where: { id: { in: inside.map(({ id }) => id) } },
@@ -852,7 +984,7 @@ export async function folderAccess(
     host,
     online,
     revision: policy.revision,
-    places: savedPlaces(host).map(({ id, name, label, alias }) => {
+    places: policy.places.map(({ id, name, label, alias, inside }) => {
       const mine = stateOf(host, policy, id, 'folder-read', persona, userId)
       const any = stateOf(host, policy, id, 'folder-read', null, userId)
       const there = here?.places.find((place) => place.id === id)
@@ -861,6 +993,7 @@ export async function folderAccess(
         name,
         label,
         alias,
+        ...(inside ? { inside } : {}),
         mapped: there?.mapped ?? false,
         files: there?.files ?? 0,
         access:
@@ -901,7 +1034,8 @@ export async function computerElsewhere(userId: number) {
 /** The drives and shares for recognizing a question. Never fails a chat. */
 export async function offeredPlaces(userId: number): Promise<FolderPlace[]> {
   try {
-    return (await hostsOf(userId)).slice(0, 1).flatMap(savedPlaces)
+    const [host] = await hostsOf(userId)
+    return host ? (await policyOf(host.hostKey)).places : []
   } catch {
     return []
   }

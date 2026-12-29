@@ -38,12 +38,25 @@
         >
           <div class="flex items-center gap-3">
             <div class="min-w-0 flex-1">
-              <p class="break-words font-semibold">{{ place.name }}</p>
+              <p class="break-words font-semibold">
+                {{ place.inside ? place.label : place.name }}
+              </p>
               <p class="text-xs" :class="TONES[place.state]">
                 {{ about(place) }}
               </p>
             </div>
             <button
+              v-if="place.inside"
+              type="button"
+              class="btn btn-outline btn-sm min-h-11"
+              :disabled="!!store.saving"
+              :aria-label="'Close ' + place.label"
+              @click="store.choose(host, { do: 'end', id: place.id })"
+            >
+              Close
+            </button>
+            <button
+              v-else
               type="button"
               class="btn btn-sm min-h-11"
               :class="place.enabled ? 'btn-outline' : 'btn-primary'"
@@ -57,7 +70,16 @@
               {{ place.enabled ? 'Stop' : 'Let her read' }}
             </button>
           </div>
-          <details v-if="place.enabled" class="text-sm">
+          <button
+            v-if="!place.enabled && host.opens"
+            type="button"
+            class="btn btn-ghost btn-sm min-h-11"
+            :disabled="!!store.saving || !host.online"
+            @click="startOpening(host, place)"
+          >
+            Open one folder in it
+          </button>
+          <details v-if="place.enabled && !place.inside" class="text-sm">
             <summary class="flex min-h-11 cursor-pointer items-center">
               Who can read it
             </summary>
@@ -127,9 +149,13 @@
       </button>
       <div
         v-else
+        ref="picker"
         class="mt-2 rounded-xl border border-base-300 bg-base-100 p-3"
         data-testid="serendipity-folder-picker"
       >
+        <p v-if="opening" class="text-sm">
+          Pick the folder she may read. The rest stays closed.
+        </p>
         <template v-if="!spot">
           <p class="text-sm">Where is the folder?</p>
           <div class="mt-2 flex flex-wrap gap-2">
@@ -182,16 +208,27 @@
                 </li>
               </ul>
               <p v-else class="mt-2 text-sm">No folders inside.</p>
-              <p v-if="why" class="mt-2 text-sm">{{ why }}</p>
+              <p v-if="why && !opening" class="mt-2 text-sm">{{ why }}</p>
             </template>
             <div class="mt-2 flex flex-wrap gap-2">
               <button
                 type="button"
                 class="btn btn-primary btn-sm min-h-11"
-                :disabled="looking || failed || !!why"
-                @click="sure = true"
+                :disabled="
+                  !!store.saving ||
+                  looking ||
+                  failed ||
+                  (opening ? !spot.path : !!why)
+                "
+                @click="opening ? openIt(host) : (sure = true)"
               >
-                Use this folder
+                {{
+                  !opening
+                    ? 'Use this folder'
+                    : store.saving === 'open'
+                      ? 'Saving…'
+                      : 'Let her read this folder'
+                }}
               </button>
               <button
                 type="button"
@@ -246,6 +283,14 @@
         Files that look like they hold keys or passwords are found by name but
         never opened.
       </p>
+      <p
+        v-if="host.leftOut.length"
+        class="mt-1 text-xs"
+        data-testid="serendipity-folders-left-out"
+      >
+        Always left out, on every drive: {{ joined(host.leftOut) }}. She can’t
+        find, read or change them. It goes by the names of files and folders.
+      </p>
     </template>
 
     <p v-if="store.elsewhere" class="mt-2 text-sm">
@@ -262,8 +307,9 @@
       </summary>
       <p>
         On Ferngrotto, open PowerShell the usual way and paste this line. After
-        that she can read every drive there and Alexandria’s pc, appdata and
-        personal shares.
+        that she can read every drive there and Alexandria’s pc and personal
+        shares. Alexandria’s appdata stays closed until you open it, or single
+        folders in it.
       </p>
       <pre
         class="kr-scroll mt-2 overflow-x-auto rounded-xl bg-base-300 p-3 text-xs"
@@ -280,7 +326,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useSerendipityFoldersStore } from '@/stores/serendipityFoldersStore'
 import { agoLabel } from '@/utils/serendipityConnections'
 import {
@@ -319,13 +365,16 @@ const why = ref('')
 const looking = ref(false)
 const failed = ref(false)
 const sure = ref(false)
+/** Picking a folder to read, not one for full access. */
+const opening = ref(false)
+const picker = ref<HTMLElement[] | null>(null)
 let turn = 0
 
 const headline = computed(() => {
   if (!store.loaded) return store.loading ? 'Loading…' : ''
   if (!store.hosts.length) return 'She can’t reach your files yet.'
   const open = store.places.filter(({ enabled }) => enabled)
-  if (!open.length) return 'You’ve stopped her from reading every drive.'
+  if (!open.length) return 'Every drive is closed to her.'
   const full = store.full.length
   return `She can read ${open.length === store.places.length ? 'every drive' : joined(open.map(({ name }) => name))}, and has full access to ${full ? `${full} folder${full === 1 ? '' : 's'}` : 'none of the folders yet'}.`
 })
@@ -337,13 +386,15 @@ function about(place: PlaceView) {
   const kept = names.length ? `, but not ${joined(names)}` : ''
   switch (place.state) {
     case 'closed':
-      return 'You stopped her from reading it'
+      return store.places.some(({ inside }) => inside?.place === place.id)
+        ? 'Closed, apart from what you opened in it'
+        : 'Closed to her'
     case 'confirming':
       return 'Waiting for Ferngrotto'
     case 'offline':
       return 'Ferngrotto is off'
     case 'gone':
-      return 'Ferngrotto can’t reach it right now'
+      return place.why || 'Ferngrotto can’t reach it right now'
     default:
       return place.mapped
         ? `She can read it${kept}. ${place.files.toLocaleString('en-US')} files`
@@ -380,10 +431,26 @@ const child = (at: FolderSpot, name: string): FolderSpot => ({
 
 function startPicking(host: FolderHostView) {
   picking.value = true
+  opening.value = false
   sure.value = false
   spot.value = null
   const places = givable(host)
   if (places.length === 1) void go(host, { place: places[0]!.id, path: '' })
+}
+
+async function startOpening(host: FolderHostView, place: PlaceView) {
+  picking.value = true
+  opening.value = true
+  sure.value = false
+  void go(host, { place: place.id, path: '' })
+  await nextTick()
+  picker.value?.[0]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+}
+
+async function openIt(host: FolderHostView) {
+  if (!spot.value) return
+  const saved = await store.choose(host, { do: 'open', spot: spot.value })
+  if (saved) picking.value = false
 }
 
 async function go(host: FolderHostView, to: FolderSpot) {
@@ -403,7 +470,8 @@ async function go(host: FolderHostView, to: FolderSpot) {
 
 function up(host: FolderHostView) {
   const at = spot.value
-  if (!at?.path) {
+  if (!at?.path && opening.value) picking.value = false
+  else if (!at?.path) {
     turn++
     looking.value = false
     spot.value = null

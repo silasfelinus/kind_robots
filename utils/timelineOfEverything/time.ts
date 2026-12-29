@@ -182,15 +182,19 @@ export function ticksFor(center: number, span: number, wanted = 5): Tick[] {
     if (deep && moment >= PRESENT_EPOCH) continue
     ticks.push({
       moment,
-      label: tickLabel(moment, deep),
+      label: tickLabel(moment, deep, step),
       offset: (moment - center) / span,
     })
   }
   return ticks
 }
 
-function tickLabel(moment: number, deep: boolean): string {
+function tickLabel(moment: number, deep: boolean, step: number): string {
   const ago = PRESENT_EPOCH - moment
+  const [size, name] = ago >= 1e9 ? [1e9, 'billion'] : [1e6, 'million']
+  const decimals = Math.ceil(Math.log10(size / step))
+  if (ago >= 1e6 && decimals > 3)
+    return `${(ago / size).toFixed(Math.min(decimals, 6))} ${name}`
   if (deep && ago < 1e6) return `${trim(ago, 4)} ago`
   const label = formatMoment(moment, 4)
   return `${label.value} ${label.unit.replace(' years ago', '')}`

@@ -103,8 +103,9 @@ export function atlasEventsFromDataset(
     )
     const source = record.sources[0]!
     const scene = record.place.body === 'moon' || !mapFor(record.time.start)
-    const sourced = !illustration?.image && !scene
-    const picture = sourced ? commonsPicture(record, 960) : undefined
+    const picture = illustration?.image
+      ? undefined
+      : commonsPicture(record, 960)
     return {
       id: record.id,
       layer: layerOf(record),

@@ -1,9 +1,15 @@
 <template>
   <article
     class="atlas-card"
-    :class="{ 'is-scene': event.scene, 'is-fake': event.fake }"
+    :class="{
+      'is-scene': event.scene && !event.picture,
+      'is-fake': event.fake,
+    }"
   >
-    <figure v-if="event.image && !event.scene" class="atlas-card-art">
+    <figure
+      v-if="event.image && (!event.scene || event.picture)"
+      class="atlas-card-art"
+    >
       <atlas-picture
         :key="event.id"
         :src="event.image"

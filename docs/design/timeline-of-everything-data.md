@@ -344,3 +344,18 @@ word such as "never" or "nobody", 27 needed a correction and 5 of those were
 contradicted. Everything found was corrected. By that measure about 2 in 100
 unread events still hold a wrong detail, and about 1 in 5 could be worded more
 exactly or say more about what is not settled.
+
+## Guided tours
+
+`tour.ts` holds three tours from the Big Bang to today: 76 chosen stops, about 250
+stops spread evenly over eras, regions and layers, and every event. The same
+data always gives the same tour. Each stop is held for as long as its words take
+to read, a card opens each chapter, and the map moves to the event and comes
+closer when the place is a point. A tour can be paused, skipped, stopped and
+moved to any stop, at four speeds. Playback runs on a timer and never waits for a
+picture. With reduced motion, the map jumps instead of gliding.
+
+`npx tsx scripts/timeline_tour_export.ts OUT [tour] [stops]` writes the shot
+list, timed captions, credits, chapter marks and ffmpeg playlist for a private
+video. The frames are screenshots of the atlas. A sample of 20 stops was made
+this way on 2026-12-29. Nothing is uploaded.

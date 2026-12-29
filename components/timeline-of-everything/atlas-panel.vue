@@ -57,20 +57,64 @@
               <strong>Step on</strong>
             </button>
           </div>
-          <h3>Playback speed</h3>
-          <div class="atlas-choices is-four">
-            <button
-              v-for="rate in SPEEDS"
-              :key="rate"
-              type="button"
-              :aria-pressed="store.view.speed === rate"
-              @click="store.setSpeed(rate)"
-            >
-              <strong>{{ rate }}×</strong>
-            </button>
-          </div>
         </div>
         <h3 aria-live="polite">{{ count(store.found.length) }}</h3>
+      </template>
+
+      <template v-if="panel === 'tour'">
+        <template v-if="store.tour">
+          <h3>{{ store.tour.name }}</h3>
+          <label class="atlas-seek">
+            Stop {{ Math.max(1, store.tourStop) }} of
+            {{ store.tourStops.length.toLocaleString('en-US') }}
+            <input
+              type="range"
+              min="1"
+              :max="store.tourStops.length"
+              :value="Math.max(1, store.tourStop)"
+              :aria-valuetext="`${store.selected?.when ?? ''}, ${store.selected?.title ?? ''}`"
+              @change="seek"
+            />
+          </label>
+          <button type="button" class="atlas-wide" @click="resume">
+            <Icon
+              :name="store.playing ? 'kind-icon:pause' : 'kind-icon:play'"
+              class="size-5"
+            />
+            {{ store.playing ? 'Pause' : 'Go on' }}
+          </button>
+          <button type="button" class="atlas-tell" @click="leaveTour">
+            Leave the tour
+          </button>
+        </template>
+        <p v-else>From the Big Bang to today, one event after another.</p>
+        <h3>
+          {{ store.tour ? 'Or start another' : 'How long have you got?' }}
+        </h3>
+        <div class="atlas-tours">
+          <button
+            v-for="tour in tours"
+            :key="tour.id"
+            type="button"
+            @click="startTour(tour.id)"
+          >
+            <strong>{{ tour.name }}</strong>
+            <span>{{ tour.stops }} stops, {{ tour.length }}</span>
+            <small>{{ tour.note }}</small>
+          </button>
+        </div>
+        <h3>Speed</h3>
+        <div class="atlas-choices is-four">
+          <button
+            v-for="rate in SPEEDS"
+            :key="rate"
+            type="button"
+            :aria-pressed="store.view.speed === rate"
+            @click="store.setSpeed(rate)"
+          >
+            <strong>{{ rate }}×</strong>
+          </button>
+        </div>
       </template>
 
       <template v-if="panel === 'saved' && list.length">
@@ -188,7 +232,7 @@
         />
       </template>
 
-      <template v-else>
+      <template v-else-if="panel === 'view'">
         <h3>Shape</h3>
         <div class="atlas-choices">
           <button
@@ -265,12 +309,19 @@ import {
   type AtlasFocus,
   type AtlasPanel,
 } from '~/stores/timelineOfEverythingStore'
-import { ATLAS_LAYERS } from '~/utils/timelineOfEverything/events'
+import { ATLAS_EVENTS, ATLAS_LAYERS } from '~/utils/timelineOfEverything/events'
 import { FAKE_EVENTS, FAKE_LAYER } from '~/utils/timelineOfEverything/fakeNews'
 import { atlasKinds, ATLAS_REGIONS } from '~/utils/timelineOfEverything/filters'
 import { mapCaption } from '~/utils/timelineOfEverything/maps'
 import type { AtlasProjection } from '~/utils/timelineOfEverything/projection'
 import { CHAPTERS, parseAtlasMoment } from '~/utils/timelineOfEverything/time'
+import {
+  formatLength,
+  tourEvents,
+  tourLength,
+  TOURS,
+  type TourId,
+} from '~/utils/timelineOfEverything/tour'
 
 const props = defineProps<{ panel: AtlasPanel; projection: AtlasProjection }>()
 
@@ -278,6 +329,7 @@ const TITLES: Record<AtlasPanel, string> = {
   search: 'Find an event',
   layers: 'What to show',
   view: 'The map',
+  tour: 'Take the tour',
   saved: 'Saved events',
   report: 'Tell us about it',
 }
@@ -307,12 +359,42 @@ const list = computed(() =>
   props.panel === 'saved' ? store.savedEvents : store.found,
 )
 
+const tours = computed(() =>
+  TOURS.map((tour) => {
+    const events = tourEvents(ATLAS_EVENTS, tour.id)
+    return {
+      ...tour,
+      stops: events.length.toLocaleString('en-US'),
+      length: formatLength(tourLength(events) / store.view.speed),
+    }
+  }),
+)
 const kinds = computed(() => atlasKinds(store.catalog))
 const count = (events: number) =>
   events === 1 ? '1 event' : `${events.toLocaleString('en-US')} events`
 
 function pickKind(event: Event) {
   store.setFilters({ kind: (event.target as HTMLSelectElement).value || null })
+}
+
+function startTour(id: TourId) {
+  store.panel = null
+  store.playTour(id)
+}
+
+function seek(event: Event) {
+  store.seekTour(Number((event.target as HTMLInputElement).value))
+}
+
+function resume() {
+  if (store.playing) return store.stop()
+  store.panel = null
+  store.play()
+}
+
+function leaveTour() {
+  store.panel = null
+  store.leavePlaylist()
 }
 
 function playSaved() {
@@ -394,6 +476,34 @@ input {
   border-radius: 0.7rem;
   background: var(--color-base-200);
   font-size: 1rem;
+}
+.atlas-seek {
+  display: grid;
+  gap: 0.3rem;
+  margin-bottom: 0.7rem;
+}
+.atlas-seek input {
+  height: 2rem;
+  padding: 0;
+  accent-color: var(--color-primary);
+}
+.atlas-tours {
+  display: grid;
+  gap: 0.5rem;
+}
+.atlas-tours button {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.8rem;
+  background: var(--color-base-200);
+  text-align: left;
+}
+.atlas-tours button:hover {
+  background: var(--color-base-300);
+}
+.atlas-tours small {
+  color: color-mix(in oklab, var(--color-base-content) 75%, transparent);
 }
 input::placeholder {
   color: color-mix(in oklab, var(--color-base-content) 65%, transparent);

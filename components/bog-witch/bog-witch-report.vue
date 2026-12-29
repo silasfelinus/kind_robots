@@ -23,7 +23,7 @@
           {{
             account.burst && account.harvest === null
               ? 'Bogburst. Lost the lot.'
-              : `Kept ${account.harvest ?? 0} ingredients.`
+              : `Kept ${account.harvest ?? 0} ingredient${account.harvest === 1 ? '' : 's'}.`
           }}
           <template v-if="account.claimed.length > 0">
             Claimed {{ account.claimed.map(nameOf).join(', ') }}.

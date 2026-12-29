@@ -44,6 +44,8 @@ type Target = { id: number; content: string; kind: string }
 
 const roles = { UserRoles: { select: { role: true } } } as const
 const RECEIPT_ID = 'tool:'
+/** An answer about a picture, which is no look at anything. */
+const DRAWING_ID = 'draw:'
 /** How long "check again" and "what about Sonarr" still mean the last look. */
 const FOLLOW_UP_MS = 30 * 60_000
 /** How long "undo that" reaches back in a chat. */
@@ -382,6 +384,7 @@ async function drawPicture(
     ...step,
     mature,
     callId,
+    clientId: DRAWING_ID + target.id,
   })
   return true
 }
@@ -520,6 +523,7 @@ async function writeAnswer(
     mature: boolean
     callId?: number
     drawing?: DrawingStep['drawing']
+    clientId?: string
   },
 ) {
   const { content, mature, callId, drawing } = answer
@@ -581,7 +585,7 @@ async function writeAnswer(
         content,
         status: 'DONE',
         replyToId: target.id,
-        clientId: RECEIPT_ID + target.id,
+        clientId: answer.clientId ?? RECEIPT_ID + target.id,
         createdAt: now,
       },
       select: { id: true },

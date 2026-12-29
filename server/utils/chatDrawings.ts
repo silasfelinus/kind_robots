@@ -228,6 +228,17 @@ async function landFinished(userId: number, threadId?: number) {
   for (const drawing of open) {
     const job = jobs.find((row) => row.id === drawing.artJobId)
     if (!job) continue
+    // Whoever deleted the request, or her answer to it, took it back.
+    const asked = [drawing.askedById, drawing.messageId]
+    const kept = await prisma.chatMessage.count({
+      where: { id: { in: asked }, threadId: drawing.threadId },
+    })
+    if (kept < asked.length) {
+      await prisma.chatDrawing.deleteMany({
+        where: { id: drawing.id, landedAt: null },
+      })
+      continue
+    }
     await prisma.$transaction(async (tx) => {
       const now = new Date()
       const claimed = await tx.chatDrawing.updateMany({

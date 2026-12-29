@@ -11,7 +11,7 @@ async function read(title){
   const j=await api({action:'parse',page:title,prop:'text|revid',redirects:1,disabletoc:1,disableeditsection:1})
   if(!j.parse)return{title,rev:'MISSING',lead:'',sents:[]}
   const d=new DOMParser().parseFromString(j.parse.text,'text/html')
-  d.querySelectorAll('sup.reference,style,script,.navbox,.reflist,.references,.hatnote,.mw-editsection,.ambox,.metadata,.sidebar,.noprint').forEach(e=>e.remove())
+  d.querySelectorAll('sup.reference,style,script,.navbox,.reflist,.references,.hatnote,.mw-editsection,.ambox,.metadata,.sidebar').forEach(e=>e.remove())
   const END=/^(references|notes|citations|sources|further reading|external links|bibliography|see also|works cited|footnotes|publications|explanatory notes|general sources|notes and references|discography|filmography)$/i;let off=false;const dead=new Set();d.querySelectorAll('h2,h3,p,li,dd,tr,blockquote,figcaption').forEach(e=>{if(e.matches('h2'))off=END.test(clean(e.textContent));if(off)dead.add(e)})
   const seen=new Set(),sents=[],push=(k,t)=>{t=clean(t);if(t.length>12&&!seen.has(t)){seen.add(t);sents.push({k,t:t.slice(0,420)})}}
   d.querySelectorAll('.infobox tr').forEach(r=>push('box',r.textContent))
@@ -43,6 +43,9 @@ function pick(ev,art,budget){
     say('h2',art.title+' r'+art.rev);say('p',art.lead)
     let size=0;art.sents.forEach(s=>{if((!w.length||w.some(x=>norm(s.t).includes(x)))&&size<14000){size+=s.t.length;say('p',(s.k?s.k+': ':'')+s.t)}})
     say('p','SEARCH END');document.title='done';return}
+  if(q.get('s')){const rows=await fetch('d/s'+q.get('s')+'.json').then(r=>r.json());const arts=await Promise.all(rows.map(async(r,i)=>{await new Promise(z=>setTimeout(z,i*200));return read(r.a[0])}))
+    rows.forEach((r,i)=>say('p',r.id+' || '+r.d+' || '+arts[i].sents.filter(x=>/temporal|range|\bMa\b|million years/i.test(x.t)&&(x.k==='box'||/lived|fossil|range|from|ago/i.test(x.t))).slice(0,5).map(x=>x.t.slice(0,220)).join(' ## ')))
+    say('p','DATES '+q.get('s')+' END');return}
   const rows=await fetch('d/'+q.get('p')+'.json').then(r=>r.json())
   const arts=await Promise.all(rows.map(async(r,i)=>{await new Promise(z=>setTimeout(z,i*150));const o=[];for(const a of r.a)o.push(await read(a).catch(e=>({title:a,rev:'ERROR '+e,lead:'',sents:[]})));return o}))
   rows.forEach((r,i)=>{

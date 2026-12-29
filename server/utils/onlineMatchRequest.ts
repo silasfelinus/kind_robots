@@ -9,6 +9,7 @@ export type MatchRequest =
       game:
         | 'game-of-captains'
         | 'deepheart'
+        | 'bog-witch'
         | 'checkmate-chaos-draft'
         | 'checkmate-chaos-compact-draft'
         | 'checkmate-chaos-constructed'
@@ -45,6 +46,7 @@ export function parseMatchRequest(body: unknown): MatchRequest | null {
     if (
       !exact(body, ['action', 'game', 'opponents']) ||
       (body.game !== 'deepheart' &&
+        body.game !== 'bog-witch' &&
         body.game !== 'game-of-captains' &&
         body.game !== 'checkmate-chaos-draft' &&
         body.game !== 'checkmate-chaos-compact-draft' &&
@@ -72,6 +74,7 @@ export function parseMatchRequest(body: unknown): MatchRequest | null {
       (body.opponents.length !== 1 || body.opponents.includes(10))
     )
       return null
+    if (body.game === 'bog-witch' && body.opponents.includes(10)) return null
     return { action: 'create', game: body.game, opponents: body.opponents }
   }
   if (!validId(body.id)) return null

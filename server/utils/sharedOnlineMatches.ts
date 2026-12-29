@@ -24,6 +24,7 @@ import {
   ONLINE_CONSTRUCTED_RULES,
 } from '../../utils/checkmateChaos/onlineDraft'
 
+import { BOG_WITCH_ONLINE_RULES } from '../../utils/bogWitch/online'
 import { ONLINE_PUBLIC_RULES } from '../../utils/checkmateChaos/onlinePublic'
 import { resolveAccountDeck } from './checkmateChaosDeckSetup'
 import { creditOnlineChaosQuests } from './checkmateChaosCollection'
@@ -129,6 +130,8 @@ const store: OnlineMatchStore = {
 // The registry is the sole trusted runtime dispatch. The erased generic is
 // internal to storage: no client supplies rules, state, seed or seat ownership.
 const resolve: ResolveRules = (game, config) => {
+  if (game === BOG_WITCH_ONLINE_RULES.game)
+    return BOG_WITCH_ONLINE_RULES as ReturnType<ResolveRules>
   const rules =
     game === SPACE_COUCH_RULES.game
       ? expeditionRulesFor(config)

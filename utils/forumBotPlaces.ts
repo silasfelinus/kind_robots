@@ -133,10 +133,13 @@ export type ForumBotPlaceChoice = {
   toPerson: boolean
   /** Its own first hello. */
   hello: boolean
+  /** Someone here cannot start work without a new post. */
+  needed?: boolean
 }
 
 /** Where a bot that works in every forum goes this turn: to a person who is
- * waiting, else to say hello, else somewhere it has not just been. It answers
+ * waiting, else to say hello, else to where a post is needed, else somewhere
+ * it has not just been. It answers
  * others at least as often as it starts something. */
 export function pickForumBotPlace(input: {
   choices: readonly ForumBotPlaceChoice[]
@@ -149,7 +152,8 @@ export function pickForumBotPlace(input: {
   const { choices, botId, seed, before } = input
   const first =
     choices.find((choice) => choice.toPerson) ??
-    choices.find((choice) => choice.hello)
+    choices.find((choice) => choice.hello) ??
+    choices.find((choice) => choice.needed)
   if (first) return first
   const wanted =
     input.aim ??

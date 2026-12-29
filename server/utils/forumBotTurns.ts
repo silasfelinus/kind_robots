@@ -2,8 +2,10 @@
 //
 // Where a bot's turn happens. Most jobs name their forum. One in every forum
 // looks at all the public ones and goes where it is wanted most: to a person
-// who waits, to say hello once, or somewhere it has not just been.
+// who waits, to say hello once, to a director short of pitches, or somewhere
+// it has not just been.
 import prisma from './prisma'
+import { needsFilmPitch } from './forumBotFilms'
 import { publicForumRooms, roomPosts, type ForumRoomInfo } from './forumRooms'
 import { cachedSourceItems, collectNewsSources } from './newsfeed'
 import type { FeedSourceDefinition } from '~/stores/helpers/newsfeed'
@@ -163,7 +165,8 @@ async function lookAround(input: {
   }
   const introductions = room.slug === INTRODUCTIONS_ROOM
   const hello = introductions && !(await saidHello(bot.id))
-  const starts = introductions && !hello ? [] : [{ ...start, hello }]
+  const needed = action === 'POST' && (await needsFilmPitch(room, now))
+  const starts = introductions && !hello ? [] : [{ ...start, hello, needed }]
   if (action !== 'POST') return starts
 
   const posts = await roomPosts(room, now)

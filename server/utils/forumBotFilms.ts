@@ -56,6 +56,44 @@ export async function openFilmIdeas(
   ).slice(0, FILM_IDEAS_SHOWN)
 }
 
+/** Pitches a director should have to choose from. */
+const PITCHES_READY = 3
+
+/** Whether a director films from this forum and has too few ideas for it. A
+ * writer that works in every forum came here about once a day by chance, so
+ * the director mostly had nothing to film. */
+export async function needsFilmPitch(
+  room: ForumRoomInfo,
+  now: Date,
+): Promise<boolean> {
+  if (!room.isFilms) return false
+  const jobs = await prisma.forumBotSchedule.findMany({
+    where: { room: room.slug, action: 'FILM', nextRunAt: { not: null } },
+    select: { botId: true },
+  })
+  const directors = await prisma.forumBot.count({
+    where: {
+      id: { in: jobs.map(({ botId }) => botId) },
+      isActive: true,
+      enabled: true,
+    },
+  })
+  if (!directors) return false
+  // Pitches still being written, and any that failed. Writers must not all be
+  // sent here one after the other when something is wrong with pitching.
+  const lately = await prisma.forumBotRun.count({
+    where: {
+      room: room.slug,
+      action: 'POST',
+      parentId: null,
+      outcome: { not: 'POSTED' },
+      createdAt: { gte: new Date(now.getTime() - 6 * 3_600_000) },
+    },
+  })
+  const ideas = await openFilmIdeas(now, room)
+  return ideas.length + lately < PITCHES_READY
+}
+
 export async function forumBotFilmLooks(
   botIds: readonly number[],
 ): Promise<Map<number, ForumBotFilm>> {

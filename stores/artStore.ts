@@ -75,6 +75,8 @@ export type ArtImageChange = {
 
 type ArtImageFetchOptions = {
   force?: boolean
+  /** Say nothing when it can't be had: the caller has something else to show. */
+  quiet?: boolean
   includeImageData?: boolean
   includeThumbnailData?: boolean
   includeDreams?: boolean
@@ -1056,6 +1058,7 @@ export const useArtStore = defineStore('artStore', () => {
         }
         throw new Error(response.message || `Failed to fetch art image ${imageId}.`)
       } catch (error) {
+        if (options.quiet) return undefined
         handleError(error, 'fetching single art image')
         setError(error, `Failed to fetch art image ${imageId}.`)
         return undefined

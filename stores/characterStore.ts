@@ -624,16 +624,15 @@ export const useCharacterStore = defineStore('characterStore', () => {
     }
 
     try {
-      const image = await artStore.getArtImageById(artImageId)
+      const image = await artStore.getArtImageById(artImageId, { quiet: true })
 
       // Path-first: prefer the stored path, fall back to inline base64 only for
       // pathless art, then the placeholder.
-      const resolved = resolveArtImageSrc(image)
-      if (resolved) {
-        artImagePath.value = resolved
-      } else {
-        artImagePath.value = characterPlaceholder
-      }
+      artImagePath.value =
+        resolveArtImageSrc(image) ||
+        selectedCharacter.value?.imagePath ||
+        characterForm.value.imagePath ||
+        characterPlaceholder
     } catch (error) {
       handleError(error, 'updating character art image path')
       artImagePath.value = characterPlaceholder

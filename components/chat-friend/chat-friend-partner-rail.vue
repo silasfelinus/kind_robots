@@ -58,6 +58,7 @@
         <chat-friend-avatar
           :src="row.partner.imagePath"
           :name="row.partner.name"
+          :companion="row.partner.companion"
           size="lg"
         />
       </span>

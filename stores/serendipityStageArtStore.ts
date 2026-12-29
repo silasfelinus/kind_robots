@@ -1,10 +1,11 @@
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
 import {
   SERENDIPITY_STAGE_SLOTS,
   type SerendipityStageSlot,
 } from '@/utils/serendipityStageArt'
+import type { Companion } from '@/utils/voiceNote'
 
 export const useSerendipityStageArtStore = defineStore(
   'serendipityStageArt',
@@ -15,6 +16,7 @@ export const useSerendipityStageArtStore = defineStore(
     let generation = 0
     let controller: AbortController | null = null
     const urls = new Set<string>()
+    const fetching = new Set<SerendipityStageSlot>()
 
     function allowed() {
       return user.isLoggedIn && (user.isAdmin || user.isFamily)
@@ -30,25 +32,28 @@ export const useSerendipityStageArtStore = defineStore(
       controller = null
       for (const url of urls) URL.revokeObjectURL(url)
       urls.clear()
+      fetching.clear()
       images.value = {}
       loading.value = false
     }
 
-    async function load(
-      slots: readonly SerendipityStageSlot[] = SERENDIPITY_STAGE_SLOTS,
-    ) {
-      clear()
+    async function fetchSlots(slots: readonly SerendipityStageSlot[]) {
       const actor = user.user?.id
       const token = user.token || user.user?.token
       if (!import.meta.client || !actor || !token || !allowed()) return
+      const wanted = slots.filter(
+        (slot) => !images.value[slot] && !fetching.has(slot),
+      )
+      if (!wanted.length) return
       const version = generation
-      const abort = new AbortController()
-      controller = abort
+      controller ??= new AbortController()
+      const { signal } = controller
+      for (const slot of wanted) fetching.add(slot)
       loading.value = true
       const current = () =>
         version === generation && user.user?.id === actor && allowed()
       try {
-        for (const slot of slots) {
+        for (const slot of wanted) {
           if (!current()) return
           if (slot === 'sabrina' && !mature()) continue
           try {
@@ -58,7 +63,7 @@ export const useSerendipityStageArtStore = defineStore(
                 headers: { Authorization: 'Bearer ' + token },
                 cache: 'no-store',
                 redirect: 'error',
-                signal: abort.signal,
+                signal,
               },
             )
             if (
@@ -77,10 +82,37 @@ export const useSerendipityStageArtStore = defineStore(
           }
         }
       } finally {
-        if (current()) loading.value = false
+        if (version === generation) {
+          for (const slot of wanted) fetching.delete(slot)
+          loading.value = fetching.size > 0
+        }
       }
     }
 
-    return { images, loading, load, clear }
+    async function load(
+      slots: readonly SerendipityStageSlot[] = SERENDIPITY_STAGE_SLOTS,
+    ) {
+      clear()
+      await fetchSlots(slots)
+    }
+
+    /** One sister's portrait for a chat tile, fetched the first time a tile
+     * needs it. Sabrina's is only there while mature content is on. */
+    function portrait(companion: Companion): string | null {
+      if (companion === 'sabrina' && !mature()) return null
+      return images.value[companion] ?? null
+    }
+
+    function ensurePortrait(companion: Companion) {
+      return fetchSlots([companion])
+    }
+
+    watch(
+      () => user.user?.id,
+      () => clear(),
+      { flush: 'sync' },
+    )
+
+    return { images, loading, load, clear, portrait, ensurePortrait }
   },
 )

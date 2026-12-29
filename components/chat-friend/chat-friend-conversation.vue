@@ -33,6 +33,7 @@
           <chat-friend-avatar
             :src="chat.activeExpression"
             :name="detail.partner.name"
+            :companion="detail.partner.companion"
             size="lg"
           />
         </div>
@@ -434,6 +435,7 @@
     <chat-friend-call
       v-if="onCall"
       :partner-name="detail.partner.name"
+      :companion="detail.partner.companion"
       :thread-id="detail.thread.id"
     />
     <chat-friend-memory-panel

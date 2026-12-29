@@ -6,6 +6,9 @@
 // Casanova also shows mature ones), and the rules for a fresh partner the
 // viewer designs, including the art request that draws its avatar.
 
+import { MOUTH_BOXES } from './serendipityMouthArt'
+import type { Companion } from './voiceNote'
+
 export const CHAT_PARTNER_SOURCES = [
   'character',
   'bot',
@@ -21,6 +24,25 @@ export const CHAT_COMPANIONS = [
   { mode: 'standard', name: 'Serendipity', slot: 'serendipity' },
   { mode: 'mature', name: 'Sabrina Casanova', slot: 'sabrina' },
 ] as const
+
+/** How far down a square tile the mouth sits, which leaves room for the hair. */
+const TILE_MOUTH = 0.65
+const TILE_ZOOM = 2
+const PORTRAIT_RATIO = 3 / 2
+
+/** Places a sister's full-length portrait (2:3) in a square tile so that her
+ * face fills it, measured from where her mouth is drawn. */
+export function companionFaceStyle(companion: Companion) {
+  const { left, top, right, bottom } = MOUTH_BOXES[companion]
+  const across = (left + right) / 2
+  const down = (top + bottom) / 2
+  const percent = (value: number) => Math.round(value * 1000) / 10 + '%'
+  return {
+    width: percent(TILE_ZOOM),
+    left: percent(0.5 - across * TILE_ZOOM),
+    top: percent(TILE_MOUTH - down * TILE_ZOOM * PORTRAIT_RATIO),
+  }
+}
 
 export type ChatCompanionCard = {
   mode: ChatCompanionMode

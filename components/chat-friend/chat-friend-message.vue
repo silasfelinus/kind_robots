@@ -9,35 +9,86 @@
       :thread-id="threadId"
       :message-id="message.id"
     />
-    <div class="relative max-w-[85%]" :class="badge ? 'mb-3' : ''">
-      <p
-        class="cursor-pointer whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        :class="[
-          mine
-            ? 'rounded-br-md bg-primary text-primary-content'
-            : 'rounded-bl-md bg-base-300',
-          message.kind === 'CALL' ? 'italic opacity-80' : '',
-        ]"
-        :title="message.kind === 'CALL' ? 'Said on a call' : undefined"
-        role="button"
-        tabindex="0"
-        :aria-expanded="open"
-        data-testid="chat-friend-text"
-        @click="toggle"
-        @keydown.enter.prevent="emit('toggle')"
-        @keydown.space.prevent="emit('toggle')"
+    <div
+      class="flex w-full items-center gap-0.5"
+      :class="[mine ? 'flex-row-reverse' : '', badge ? 'mb-3' : '']"
+    >
+      <div class="relative max-w-[min(85%,calc(100%-4.75rem))]">
+        <p
+          class="cursor-pointer whitespace-pre-wrap break-words rounded-2xl px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          :class="[
+            mine
+              ? 'rounded-br-md bg-primary text-primary-content'
+              : 'rounded-bl-md bg-base-300',
+            message.kind === 'CALL' ? 'italic opacity-80' : '',
+          ]"
+          :title="message.kind === 'CALL' ? 'Said on a call' : undefined"
+          role="button"
+          tabindex="0"
+          :aria-expanded="open"
+          data-testid="chat-friend-text"
+          @click="toggle"
+          @keydown.enter.prevent="emit('toggle')"
+          @keydown.space.prevent="emit('toggle')"
+        >
+          {{ message.content }}
+        </p>
+        <span
+          v-if="badge"
+          class="absolute -bottom-3.5 rounded-full border border-base-content/15 bg-base-100 px-1.5 text-base leading-6 shadow"
+          :class="mine ? 'left-1' : 'right-1'"
+          role="img"
+          :aria-label="badgeLabel"
+          data-testid="chat-friend-reaction"
+          >{{ badge }}</span
+        >
+      </div>
+      <div v-if="!message.pending" class="flex shrink-0">
+        <button
+          v-if="!mine"
+          type="button"
+          class="grid size-9 place-items-center rounded-full text-base-content/60 hover:bg-base-content/10 hover:text-base-content"
+          :class="reacting ? 'bg-base-content/10 text-base-content' : ''"
+          aria-label="React"
+          title="React"
+          :aria-expanded="reacting"
+          data-testid="chat-friend-react-button"
+          @click="reacting = !reacting"
+        >
+          <icon name="kind-icon:emoji" class="size-5" />
+        </button>
+        <button
+          type="button"
+          class="grid size-9 place-items-center rounded-full text-lg leading-none font-black text-base-content/60 hover:bg-base-content/10 hover:text-base-content"
+          aria-label="More about this text"
+          title="More"
+          :aria-expanded="open"
+          data-testid="chat-friend-more-button"
+          @click="emit('toggle')"
+        >
+          ⋯
+        </button>
+      </div>
+    </div>
+    <div
+      v-if="!mine && (reacting || open)"
+      class="mt-1 flex max-w-full flex-wrap rounded-3xl border border-base-content/15 bg-base-100 px-1 shadow"
+      role="group"
+      aria-label="React to this text"
+      data-testid="chat-friend-react-row"
+    >
+      <button
+        v-for="reaction in CHAT_REACTIONS"
+        :key="reaction"
+        type="button"
+        class="grid size-11 place-items-center rounded-full text-xl hover:bg-base-content/10"
+        :class="message.reaction === reaction ? 'bg-primary/30' : ''"
+        :aria-label="'React with ' + reactionName(reaction)"
+        :aria-pressed="message.reaction === reaction"
+        @click="react(reaction)"
       >
-        {{ message.content }}
-      </p>
-      <span
-        v-if="badge"
-        class="absolute -bottom-3.5 rounded-full border border-base-content/15 bg-base-100 px-1.5 text-base leading-6 shadow"
-        :class="mine ? 'left-1' : 'right-1'"
-        role="img"
-        :aria-label="badgeLabel"
-        data-testid="chat-friend-reaction"
-        >{{ badge }}</span
-      >
+        {{ reaction }}
+      </button>
     </div>
     <span
       v-if="receipt"
@@ -52,25 +103,6 @@
       class="mt-1 flex max-w-full flex-col gap-1.5 rounded-xl bg-base-300/50 px-2 py-1.5 text-xs @lg:max-w-[85%]"
       data-testid="chat-friend-text-details"
     >
-      <div
-        v-if="!mine"
-        class="flex flex-wrap"
-        role="group"
-        aria-label="React to this text"
-      >
-        <button
-          v-for="reaction in CHAT_REACTIONS"
-          :key="reaction"
-          type="button"
-          class="grid size-11 place-items-center rounded-full text-xl hover:bg-base-content/10"
-          :class="message.reaction === reaction ? 'bg-primary/30' : ''"
-          :aria-label="'React with ' + reactionName(reaction)"
-          :aria-pressed="message.reaction === reaction"
-          @click="react(reaction)"
-        >
-          {{ reaction }}
-        </button>
-      </div>
       <time class="px-1" :datetime="message.createdAt">{{ sentAt }}</time>
       <template v-if="!mine">
         <p v-if="loading" class="px-1 opacity-70" role="status">
@@ -132,6 +164,7 @@ const chat = useChatFriendStore()
 const root = ref<HTMLElement | null>(null)
 const details = ref<ChatReplyDetails | null>(null)
 const loading = ref(false)
+const reacting = ref(false)
 
 const mine = computed(() => props.message.sender === 'USER')
 const latest = computed(() => props.message.id === chat.lastUserTextId)
@@ -182,6 +215,7 @@ function toggle() {
 }
 
 function react(reaction: ChatReaction) {
+  reacting.value = false
   void chat.react(
     props.message.id,
     props.message.reaction === reaction ? null : reaction,
@@ -192,6 +226,10 @@ async function reveal() {
   await nextTick()
   root.value?.scrollIntoView({ block: 'nearest' })
 }
+
+watch(reacting, (shown) => {
+  if (shown) void reveal()
+})
 
 watch(
   () => props.open,

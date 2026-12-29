@@ -9,6 +9,7 @@
         <chat-friend-avatar
           :src="call.partnerExpression"
           :name="partnerName"
+          :companion="companion"
           size="lg"
         />
       </div>
@@ -250,8 +251,13 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useChatFriendCallStore } from '@/stores/chatFriendCallStore'
 import { CHAT_CALL_MAX_TURN, isCallVoice } from '@/utils/chatFriendCall'
+import type { Companion } from '@/utils/voiceNote'
 
-const props = defineProps<{ partnerName: string; threadId: number }>()
+const props = defineProps<{
+  partnerName: string
+  threadId: number
+  companion?: Companion
+}>()
 const call = useChatFriendCallStore()
 const typed = ref('')
 const scroller = ref<HTMLElement | null>(null)

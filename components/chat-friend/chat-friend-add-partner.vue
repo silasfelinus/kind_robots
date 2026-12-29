@@ -113,6 +113,7 @@
               <chat-friend-avatar
                 :src="card.imagePath"
                 :name="card.name"
+                :companion="card.companion"
                 size="lg"
               />
             </span>

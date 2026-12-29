@@ -213,6 +213,15 @@ An event is told once. When a person's moment is also a state's, a war's or a
 work's, one record stays, and the ID of the other one points to it in
 `LEGACY_EVENT_IDS`, so saved events and links keep working.
 
+## Past climates, culture and deep time (2026-12-29)
+
+Disasters now include 31 climate episodes, on the Earth and Moon layer. Culture
+has 135 more events, thin regions first. Deep time has 133 more: life, plants,
+fossil sites, supercontinents, mountains, impacts, hominins and the Solar
+System. A deep-time pin marks today's place of the rocks or fossils, and the
+card says so. Events without a place on Earth have a symbolic pin that names
+what it shows.
+
 ## Pictures (t-007)
 
 - A record's picture is a file on Wikimedia Commons. `image.page` is its file page,

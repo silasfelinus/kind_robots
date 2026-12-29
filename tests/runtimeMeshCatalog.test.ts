@@ -18,7 +18,9 @@ const read = async ({
   take: number
 }) =>
   rows
-    .filter((row) => (id === undefined ? row.id < (before ?? 51) : row.id === id))
+    .filter((row) =>
+      id === undefined ? row.id < (before ?? 51) : row.id === id,
+    )
     .slice(0, take)
 
 test('runtime catalogue denies before any data access, even for an exact ID', async () => {
@@ -27,8 +29,11 @@ test('runtime catalogue denies before any data access, even for an exact ID', as
   }
   for (const query of [{}, { id: '5' }, { before: '27' }])
     await assert.rejects(
-      runtimeMeshCatalogPage(query, deny, async () => assert.fail(), () =>
-        assert.fail(),
+      runtimeMeshCatalogPage(
+        query,
+        deny,
+        async () => assert.fail(),
+        () => assert.fail(),
       ),
       /Admin required/,
     )
@@ -75,7 +80,10 @@ test('sparse bounded windows advance without leaking unreviewed, private or over
     read,
     candidate,
   )
-  assert.deepEqual(third.data.map((row) => row.id), [2, 1])
+  assert.deepEqual(
+    third.data.map((row) => row.id),
+    [2, 1],
+  )
   assert.equal(third.next, null)
   const exact = await runtimeMeshCatalogPage(
     { id: '2' },
@@ -100,8 +108,11 @@ test('SQL Int overflow and malformed positions are rejected before reading', asy
     { before: '50', id: '5' },
   ])
     await assert.rejects(
-      runtimeMeshCatalogPage(query, allow, async () => assert.fail(), () =>
-        assert.fail(),
+      runtimeMeshCatalogPage(
+        query,
+        allow,
+        async () => assert.fail(),
+        () => assert.fail(),
       ),
       InvalidRuntimeMeshQuery,
     )

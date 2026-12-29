@@ -47,6 +47,7 @@
       <h2 class="bog-stage-title">{{ stageTitle }}</h2>
       <div
         class="bog-market"
+        :class="{ 'bog-hexes': choosingHex && shownCards.length <= 3 }"
         :style="{
           '--cards': choosingHex ? shownCards.length : marketSize,
           '--narrow': narrowColumns,
@@ -82,7 +83,7 @@
             :count="entry.count"
           />
           <span v-if="pouch.length === 0" key="none" class="opacity-70">
-            {{ you.status === 'burst' ? 'Gone. All of it.' : 'Empty so far' }}
+            {{ emptyPouch }}
           </span>
         </TransitionGroup>
       </div>
@@ -286,6 +287,10 @@ const pouch = computed(() =>
     count: you.value?.pouch[kind] ?? 0,
   })).filter((entry) => entry.count > 0),
 )
+const emptyPouch = computed(() => {
+  if (you.value?.status === 'burst') return 'Gone. All of it.'
+  return match.value?.phase === 'forage' ? 'Empty so far' : 'All spent'
+})
 const familiarNames = computed(() =>
   (you.value?.familiars ?? []).map((id) => cardOf(id).name).join(', '),
 )
@@ -751,6 +756,15 @@ watch(
     width: min(100%, 44rem);
     justify-self: center;
   }
+}
+.bog-market.bog-hexes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bog-hexes > * {
+  height: min(100%, 22rem);
+  flex: 0 1 min(48%, 15rem);
 }
 @media (prefers-reduced-motion: reduce) {
   .bog-drop-enter-active {

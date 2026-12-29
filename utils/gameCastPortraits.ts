@@ -8,13 +8,14 @@
 // (server/utils/characterPortraits.ts).
 //
 // Space Couch aliens are looked up on the server, where their finished ArtJobs
-// can be read. Images that no game has wired stand in FOUND_PORTRAITS.
+// can be read. Pictures that no game has wired stand in FOUND_PORTRAITS
+// (utils/characterPortraits.ts).
 import { PLUMBER_ART } from './arcade/games/savePlumberArt'
+import { ecotoneReviewedArtKey } from './ecotone/reviewHold'
 import { characterPortraitPath } from './rulerHooked/characterArt'
 import { COUCH_PAINTED_ART_IDS } from './gameOfCaptains/paintedArt'
 import { slimeArtId, slimeCardArtId } from './slimeCity/artManifest'
 import { CAST_WAVES } from './gameCastBackfill/waves'
-import { CHARACTER_PORTRAITS_HELD, FOUND_PORTRAITS } from './characterPortraits'
 
 export type FoundPortrait =
   { artImageId: number; imagePath?: never } | { imagePath: string }
@@ -48,6 +49,13 @@ const byId = (artImageId: number | null | undefined): FoundPortrait | null =>
 const FROM_THE_GAME: Readonly<
   Record<string, (key: string) => FoundPortrait | null>
 > = {
+  // Mara's reviewed design. Her earlier pictures stay withheld.
+  ecotone: (key) => {
+    const reviewed = ecotoneReviewedArtKey(`companions/${key}`)
+    return reviewed
+      ? { imagePath: `/ecotone/styles/krea2/${reviewed}.webp` }
+      : null
+  },
   'slime-city': (key) =>
     byId(
       slimeArtId('bosses', CREW_BOSS_PICTURES[key] ?? '') ??
@@ -86,9 +94,7 @@ export function gameCastPortrait(
   key: string,
 ): FoundPortrait | null {
   const character = CAST.get(`${gameKey}/${key}`)
-  if (!character || CHARACTER_PORTRAITS_HELD.has(character.slug)) return null
-  const found = byId(FOUND_PORTRAITS[character.slug])
-  if (found) return found
+  if (!character) return null
   const { imagePath } = character.fields
   return imagePath ? { imagePath } : (FROM_THE_GAME[gameKey]?.(key) ?? null)
 }

@@ -19,7 +19,7 @@ import {
 } from './entityArt'
 import { resolveCouchAlienArtEntries } from './spaceCouchAlienArt'
 import {
-  CHARACTER_PORTRAITS_HELD,
+  FOUND_PORTRAITS,
   PORTRAITS_BY_HAND_BEFORE,
   PORTRAITS_TO_LOOK_AT,
 } from '~/utils/characterPortraits'
@@ -46,11 +46,9 @@ const WITHOUT_PORTRAIT = {
 
 /** Whose turn it is to be drawn without anyone asking. */
 export function drawsItself(
-  character: { slug: string | null; isPublic: boolean; createdAt: Date },
+  character: { isPublic: boolean; createdAt: Date },
   now: Date,
 ): boolean {
-  if (character.slug && CHARACTER_PORTRAITS_HELD.has(character.slug))
-    return false
   if (now.getTime() - character.createdAt.getTime() < SETTLING_MS) return false
   return !character.isPublic || character.createdAt >= PORTRAITS_BY_HAND_BEFORE
 }
@@ -95,31 +93,37 @@ async function givePortrait(
   return count > 0
 }
 
-/** Connect every portrait a game already has. Returns how many were new. */
+/** Connect every portrait that was looked at or that a game already has.
+ * Returns how many were new. */
 export async function connectCharacterPortraits(): Promise<number> {
-  const characters = (
-    await prisma.character.findMany({
-      where: WITHOUT_PORTRAIT,
-      select: { id: true, slug: true, isPublic: true, isMature: true },
-    })
-  ).filter(({ slug }) => !slug || !CHARACTER_PORTRAITS_HELD.has(slug))
-  const appearances = characters.length
+  const characters = await prisma.character.findMany({
+    where: WITHOUT_PORTRAIT,
+    select: { id: true, slug: true, isPublic: true, isMature: true },
+  })
+  let connected = 0
+  const waiting: typeof characters = []
+  for (const character of characters) {
+    const artImageId = character.slug && FOUND_PORTRAITS[character.slug]
+    if (artImageId && (await givePortrait(character, { artImageId })))
+      connected += 1
+    else waiting.push(character)
+  }
+  const appearances = waiting.length
     ? await prisma.gameAppearance.findMany({
         where: {
           entityType: 'character',
-          entityId: { in: characters.map((character) => character.id) },
+          entityId: { in: waiting.map((character) => character.id) },
           gameEntityKey: { not: null },
         },
         orderBy: { id: 'asc' },
         select: { entityId: true, gameKey: true, gameEntityKey: true },
       })
     : []
-  if (!appearances.length) return 0
+  if (!appearances.length) return connected
   // The casts read every game's writing: loaded only when somebody needs it.
   const { gameCastPortrait } = await import('~/utils/gameCastPortraits')
   const aliens = new Map(await resolveCouchAlienArtEntries())
-  let connected = 0
-  for (const character of characters) {
+  for (const character of waiting) {
     for (const { entityId, gameKey, gameEntityKey } of appearances) {
       if (entityId !== character.id || !gameEntityKey) continue
       const alien =

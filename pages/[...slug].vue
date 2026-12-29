@@ -81,8 +81,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, watch } from 'vue'
-import { navigateTo, useRequestEvent, useRoute, useSeoMeta } from '#app'
+import { computed, onMounted, ref, watch } from 'vue'
+import {
+  navigateTo,
+  useNuxtApp,
+  useRequestEvent,
+  useRoute,
+  useSeoMeta,
+} from '#app'
 import { setResponseStatus } from 'h3'
 import type { ContentCollectionItem } from '@nuxt/content'
 import { preloadModelCards } from '@/stores/helpers/modelCards'
@@ -110,6 +116,12 @@ type CardContentPage = ContentCollectionItem & {
 const route = useRoute()
 const pageStore = usePageStore()
 const userStore = useUserStore()
+
+/** False until the server's HTML has been taken over in the browser. */
+const settled = ref(!useNuxtApp().isHydrating)
+onMounted(() => {
+  settled.value = true
+})
 
 const contentPath = computed(() => {
   const path = route.path.replace(/\/+$/, '')
@@ -192,11 +204,17 @@ const activePage = computed(() => {
   return normalizePageNarrator(pagePayload.value?.page ?? null)
 })
 
+/*
+ * The server never knows who is signed in, so it sends an admin page locked, as
+ * a bare <div>. When sign-in finished before the page was taken over, Vue put
+ * the unlocked page inside that same <div> without its classes, and the page
+ * lost its height and its scrolling. So it stays locked until then.
+ */
 const adminContentLocked = computed(
   () =>
     contentPath.value.startsWith('/admin/') &&
     activePage.value?.requiredRole === 'ADMIN' &&
-    !userStore.isAdmin,
+    !(settled.value && userStore.isAdmin),
 )
 
 /*

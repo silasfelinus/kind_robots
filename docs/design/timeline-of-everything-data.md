@@ -229,6 +229,13 @@ money, health, schools, cities and protest, on the layer for societies. The
 animals have 117 more, 24 of them on plants and crops. A crop's origin is told
 only where an article gives a date or a range for it.
 
+## Inventions and journeys, and the first full set (2026-12-29)
+
+128 more discoveries and inventions, half of them from before 1700. The journeys
+have 124 more in the thinnest places: Antarctica, Oceania, South America, Central
+Asia and Siberia, Africa south of the Sahara, and the Arctic. That completes the
+first full set of about 5,000 events.
+
 ## Pictures (t-007)
 
 - A record's picture is a file on Wikimedia Commons. `image.page` is its file page,

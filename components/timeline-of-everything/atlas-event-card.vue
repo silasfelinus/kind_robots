@@ -71,9 +71,21 @@
           aria-label="View the credited source image"
           class="atlas-source-image"
         >
-          <span class="is-label">Source image</span>
+          <span class="is-label">Image</span>
           <Icon name="kind-icon:external-link" class="size-3.5 shrink-0" />
         </a>
+        <button
+          v-if="!event.fake"
+          type="button"
+          :aria-label="copied ? 'Link copied' : 'Copy a link to this event'"
+          :title="copied ? 'Link copied' : 'Copy link'"
+          @click="copyLink"
+        >
+          <Icon
+            :name="copied ? 'kind-icon:check' : 'kind-icon:copy'"
+            class="size-4"
+          />
+        </button>
         <button
           type="button"
           :aria-pressed="saved"
@@ -89,10 +101,33 @@
 </template>
 
 <script setup lang="ts">
+import { onBeforeUnmount, ref } from 'vue'
 import type { AtlasEvent } from '~/utils/timelineOfEverything/events'
 
-defineProps<{ event: AtlasEvent; saved: boolean }>()
+const props = defineProps<{
+  event: AtlasEvent
+  saved: boolean
+  address: string
+}>()
 const emit = defineEmits<{ save: [] }>()
+const copied = ref(false)
+let timer: ReturnType<typeof setTimeout> | null = null
+
+async function copyLink() {
+  try {
+    await navigator.clipboard.writeText(
+      new URL(props.address, window.location.origin).href,
+    )
+  } catch {
+    return
+  }
+  copied.value = true
+  if (timer) clearTimeout(timer)
+  timer = setTimeout(() => (copied.value = false), 2000)
+}
+onBeforeUnmount(() => {
+  if (timer) clearTimeout(timer)
+})
 </script>
 
 <style scoped>
@@ -177,7 +212,7 @@ h2 {
 }
 .atlas-card-actions {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.4rem;
   margin-top: 0.25rem;
 }
 .atlas-card-actions > * {
@@ -185,8 +220,8 @@ h2 {
   min-width: 0;
   min-height: 2.5rem;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0 0.8rem;
+  gap: 0.35rem;
+  padding: 0 0.6rem;
   border-radius: 0.6rem;
   background: rgb(42 28 20 / 0.09);
   font-size: 0.8125rem;
@@ -200,6 +235,12 @@ h2 {
 }
 .atlas-card-actions button {
   flex-shrink: 0;
+}
+.atlas-card-actions > * {
+  white-space: nowrap;
+}
+.atlas-card-actions a + button,
+.atlas-card-actions span + button {
   margin-left: auto;
 }
 .atlas-card-actions button[aria-pressed='true'] {

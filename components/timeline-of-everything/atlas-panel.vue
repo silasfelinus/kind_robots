@@ -21,54 +21,63 @@
 
     <div class="kr-scroll atlas-panel-body">
       <template v-if="panel === 'search'">
-        <h3>Jump through time</h3>
-        <form class="flex gap-2" @submit.prevent="jumpDate">
-          <input
-            v-model="dateInput"
-            aria-label="Date, BCE, CE or years ago"
-            placeholder="3000 BCE or 66 million years ago"
-            class="input input-bordered input-sm min-w-0 flex-1"
-          />
-          <button type="submit" class="btn btn-sm">Go</button>
-        </form>
-        <p v-if="dateError" role="alert">{{ dateError }}</p>
-        <select
-          aria-label="Jump to an era"
-          class="select select-bordered w-full"
-          @change="jumpEra"
-        >
-          <option value="">Choose an era</option>
-          <option v-for="era in CHAPTERS" :key="era.id" :value="era.id">
-            {{ era.name }}
-          </option>
-        </select>
-        <div class="atlas-choices">
-          <button type="button" @click="jumpBoundary('start')">
-            <strong>Beginning</strong>
-          </button>
-          <button type="button" @click="jumpBoundary('end')">
-            <strong>Today</strong>
-          </button>
-          <button type="button" @click="store.stepTime(-1)">
-            <strong>Step back by time</strong>
-          </button>
-          <button type="button" @click="store.stepTime(1)">
-            <strong>Step forward by time</strong>
-          </button>
-        </div>
-        <h3>Playback speed</h3>
-        <div class="atlas-choices">
-          <button
-            v-for="rate in SPEEDS"
-            :key="rate"
-            type="button"
-            :aria-pressed="store.speed === rate"
-            @click="store.setSpeed(rate)"
+        <div v-if="!store.query.trim()">
+          <h3>Jump through time</h3>
+          <form class="flex gap-2" @submit.prevent="jumpDate">
+            <input
+              v-model="dateInput"
+              aria-label="Date, BCE, CE or years ago"
+              placeholder="3000 BCE or 66 million years ago"
+              class="input input-bordered input-sm min-w-0 flex-1"
+            />
+            <button type="submit" class="btn btn-sm">Go</button>
+          </form>
+          <p v-if="dateError" role="alert">{{ dateError }}</p>
+          <select
+            aria-label="Jump to an era"
+            class="select select-bordered atlas-era w-full"
+            @change="jumpEra"
           >
-            <strong>{{ rate }}×</strong>
-          </button>
+            <option value="">Choose an era</option>
+            <option v-for="era in CHAPTERS" :key="era.id" :value="era.id">
+              {{ era.name }}
+            </option>
+          </select>
+          <div class="atlas-choices is-four">
+            <button type="button" @click="jumpBoundary('start')">
+              <strong>Beginning</strong>
+            </button>
+            <button type="button" @click="jumpBoundary('end')">
+              <strong>Today</strong>
+            </button>
+            <button type="button" @click="store.stepTime(-1)">
+              <strong>Step back</strong>
+            </button>
+            <button type="button" @click="store.stepTime(1)">
+              <strong>Step on</strong>
+            </button>
+          </div>
+          <h3>Playback speed</h3>
+          <div class="atlas-choices is-four">
+            <button
+              v-for="rate in SPEEDS"
+              :key="rate"
+              type="button"
+              :aria-pressed="store.view.speed === rate"
+              @click="store.setSpeed(rate)"
+            >
+              <strong>{{ rate }}×</strong>
+            </button>
+          </div>
         </div>
-        <h3>Events</h3>
+        <h3 aria-live="polite">{{ count(store.found.length) }}</h3>
+      </template>
+
+      <template v-if="panel === 'saved' && list.length">
+        <button type="button" class="atlas-wide" @click="playSaved">
+          <Icon name="kind-icon:play" class="size-5" />
+          Play {{ list.length === 1 ? 'it' : `all ${list.length} in order` }}
+        </button>
       </template>
 
       <template v-if="panel === 'search' || panel === 'saved'">
@@ -79,14 +88,29 @@
         <p v-else>
           No event matches that. Try a place, an era or a kind of event.
         </p>
+        <kr-save-panel
+          v-if="panel === 'saved'"
+          game="timeline-of-everything"
+          class="mt-4"
+        />
       </template>
 
       <template v-else-if="panel === 'layers'">
+        <p class="atlas-tally" aria-live="polite">
+          {{ count(store.events.length) }}
+          <button
+            v-if="store.filterCount"
+            type="button"
+            @click="store.clearFilters()"
+          >
+            Show everything
+          </button>
+        </p>
         <ul class="atlas-layers">
           <li v-for="layer in ATLAS_LAYERS" :key="layer.id">
             <button
               type="button"
-              :aria-pressed="!store.hidden.includes(layer.id)"
+              :aria-pressed="!store.filters.hidden.includes(layer.id)"
               @click="store.toggleLayer(layer.id)"
             >
               <Icon :name="layer.icon" class="size-6" />
@@ -94,6 +118,42 @@
             </button>
           </li>
         </ul>
+        <h3>Where</h3>
+        <div class="atlas-choices">
+          <button
+            v-for="region in ATLAS_REGIONS"
+            :key="region"
+            type="button"
+            :aria-pressed="store.filters.regions.includes(region)"
+            @click="store.toggleRegion(region)"
+          >
+            <strong>{{ region }}</strong>
+          </button>
+        </div>
+        <h3>When</h3>
+        <div class="atlas-choices">
+          <button
+            v-for="era in CHAPTERS"
+            :key="era.id"
+            type="button"
+            :aria-pressed="store.filters.eras.includes(era.id)"
+            @click="store.toggleEra(era.id)"
+          >
+            <strong>{{ era.name }}</strong>
+          </button>
+        </div>
+        <h3>What kind</h3>
+        <select
+          aria-label="Only one kind of event"
+          class="select select-bordered w-full"
+          :value="store.filters.kind ?? ''"
+          @change="pickKind"
+        >
+          <option value="">Every kind</option>
+          <option v-for="[kind, number] in kinds" :key="kind" :value="kind">
+            {{ kind[0]!.toUpperCase() + kind.slice(1) }} ({{ number }})
+          </option>
+        </select>
         <button
           type="button"
           role="switch"
@@ -187,12 +247,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import {
+  SPEEDS,
   useTimelineOfEverythingStore,
   type AtlasFocus,
   type AtlasPanel,
 } from '~/stores/timelineOfEverythingStore'
 import { ATLAS_LAYERS } from '~/utils/timelineOfEverything/events'
 import { FAKE_EVENTS, FAKE_LAYER } from '~/utils/timelineOfEverything/fakeNews'
+import { atlasKinds, ATLAS_REGIONS } from '~/utils/timelineOfEverything/filters'
 import { mapCaption } from '~/utils/timelineOfEverything/maps'
 import type { AtlasProjection } from '~/utils/timelineOfEverything/projection'
 import { CHAPTERS, parseAtlasMoment } from '~/utils/timelineOfEverything/time'
@@ -225,12 +287,24 @@ const FOCUSES: { id: AtlasFocus; name: string }[] = [
 ]
 
 const store = useTimelineOfEverythingStore()
-const SPEEDS = [0.5, 1, 2, 4]
 const dateInput = ref('')
 const dateError = ref('')
 const list = computed(() =>
   props.panel === 'saved' ? store.savedEvents : store.found,
 )
+
+const kinds = computed(() => atlasKinds(store.catalog))
+const count = (events: number) =>
+  events === 1 ? '1 event' : `${events.toLocaleString('en-US')} events`
+
+function pickKind(event: Event) {
+  store.setFilters({ kind: (event.target as HTMLSelectElement).value || null })
+}
+
+function playSaved() {
+  store.panel = null
+  store.playCollection()
+}
 
 function jumpDate() {
   const moment = parseAtlasMoment(dateInput.value)
@@ -318,6 +392,32 @@ input::placeholder {
 .atlas-panel-body > p {
   font-size: 0.9375rem;
   line-height: 1.5;
+}
+.atlas-tally {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font-weight: 600;
+}
+.atlas-tally button {
+  min-height: 2.75rem;
+  color: var(--color-primary);
+  font-weight: 700;
+}
+.atlas-wide {
+  display: flex;
+  width: 100%;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+  border-radius: 0.7rem;
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+  font-weight: 700;
 }
 .atlas-credit {
   margin-top: 0.4rem;
@@ -409,6 +509,17 @@ small {
 }
 .atlas-choices {
   grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+}
+.atlas-choices.is-four {
+  gap: 0.4rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.is-four button {
+  padding: 0.4rem 0.2rem;
+  font-size: 0.8125rem;
+}
+.atlas-era {
+  margin: 0.6rem 0;
 }
 .atlas-shape {
   height: 2.2rem;

@@ -9,6 +9,12 @@
         @click="store.togglePanel(tool.id)"
       >
         <Icon :name="tool.icon" class="size-5" />
+        <i
+          v-if="tool.id === 'layers' && store.filterCount"
+          class="atlas-tool-on"
+          :aria-label="`${store.filterCount} choices on`"
+          >{{ store.filterCount }}</i
+        >
         <span>{{ tool.name }}</span>
       </button>
     </nav>
@@ -239,8 +245,11 @@ const marks = computed(() => {
   return shown
 })
 
+const track = computed(() =>
+  store.collection ? store.savedEvents : store.events,
+)
 const bars = computed(() =>
-  store.events.flatMap(({ id, moment, until }) => {
+  track.value.flatMap(({ id, moment, until }) => {
     if (until === undefined) return []
     const at = (value: number) =>
       Math.min(
@@ -356,6 +365,7 @@ onBeforeUnmount(() => observer?.disconnect())
   gap: 0.35rem;
 }
 .atlas-tools button {
+  position: relative;
   display: grid;
   width: 3.6rem;
   height: 3.4rem;
@@ -365,6 +375,20 @@ onBeforeUnmount(() => observer?.disconnect())
   border-radius: 0.8rem;
   font-size: 0.75rem;
   font-weight: 600;
+}
+.atlas-tool-on {
+  position: absolute;
+  top: 0.1rem;
+  right: 0.2rem;
+  min-width: 1.15rem;
+  padding: 0 0.25rem;
+  border-radius: 999px;
+  background: #e8472b;
+  color: #fff;
+  font-size: 0.6875rem;
+  font-style: normal;
+  font-weight: 700;
+  text-align: center;
 }
 .atlas-tools button :first-child {
   filter: grayscale(1) brightness(1.5);

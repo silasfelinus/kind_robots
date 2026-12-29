@@ -24,6 +24,7 @@ import { MEMORY_PROGRESS_KEYS } from '../memoryDungeon/resetProgress'
 import { SOLO_RUN_SAVE_KEY } from '../checkmateChaos/rogueliteSave'
 import { SCRAPBOOK_KEY } from '../checkmateChaos/scrapbook'
 import { EMPEROR_STORAGE_KEYS } from '../emperorOfDust/fortress/storageKeys'
+import { ATLAS_SAVED_KEY } from '../timelineOfEverything/savedKey'
 
 export type GameSaveSpec = {
   /** Conductor project slug; also the route parameter. */
@@ -168,6 +169,12 @@ const specs: GameSaveSpec[] = [
     // The tank itself is server-authoritative (/api/aquarium); only the
     // shared quest board's device progress needs carrying.
     keys: [questStorageKey('cthulhuquarium')],
+  },
+  {
+    slug: 'timeline-of-everything',
+    title: 'A Timeline of Everything',
+    // Only the saved events travel; map and filter settings stay per device.
+    keys: [ATLAS_SAVED_KEY],
   },
 ]
 

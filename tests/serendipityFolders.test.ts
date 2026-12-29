@@ -110,6 +110,31 @@ test('a spot never climbs out of its drive', () => {
   assert.equal(spotLabel(places, { place: 'drive-d', path: '' }), 'D:\\')
 })
 
+test('a folder opened by itself is a place of its own', () => {
+  const some = [
+    { id: 'share-appdata', name: 'Alexandria appdata', label: 'x' },
+    {
+      id: 'open-4',
+      name: 'radio in Alexandria appdata',
+      label: 'Alexandria\\appdata\\radio',
+      inside: { place: 'share-appdata', path: 'radio' },
+    },
+  ]
+  const within = (text: string) => folderQuestion(text, some).within
+  assert.deepEqual(within('what’s in Alexandria\\appdata\\Radio\\logs?'), [
+    { place: 'open-4', path: 'logs' },
+  ])
+  assert.deepEqual(within('what’s in Alexandria\\appdata\\radios?'), [
+    { place: 'share-appdata', path: 'radios' },
+  ])
+  assert.deepEqual(within('what’s in my radio folder?'), [
+    { place: 'open-4', path: '' },
+  ])
+  assert.deepEqual(reads('add ten to Alexandria\\appdata\\radarr\\notes.txt'), [
+    'file_change',
+  ])
+})
+
 test('an answer about a place the computer doesn’t have is dropped', () => {
   const found = parseFolderFound(
     {
@@ -136,6 +161,11 @@ test('an answer about a place the computer doesn’t have is dropped', () => {
   ])
   assert.deepEqual(found?.entries, [])
   assert.deepEqual(found?.where, [])
+  assert.equal(found?.kept, false)
+  assert.equal(
+    parseFolderFound({ matches: [], entries: [], kept: true }, [])?.kept,
+    true,
+  )
   assert.equal(parseFolderFound({ matches: 'x' }, ['drive-d']), null)
 })
 

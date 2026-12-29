@@ -33,6 +33,7 @@ import {
 } from '@/utils/serendipityFileChange'
 import {
   cleanSpot,
+  covers,
   pathSpot,
   pathsIn,
   spotLabel,
@@ -165,11 +166,6 @@ async function host(here: Here, request: HostAsk) {
             : `${computer} didn’t finish looking, so I changed nothing. Give me the whole path and I’ll try again.`,
   )
 }
-
-const covers = (outer: FolderSpot, inner: FolderSpot) =>
-  outer.place === inner.place &&
-  (!outer.path ||
-    `${inner.path}/`.toLowerCase().startsWith(`${outer.path}/`.toLowerCase()))
 
 /** What a name in the text stands for, as one spot she may change. */
 async function find(

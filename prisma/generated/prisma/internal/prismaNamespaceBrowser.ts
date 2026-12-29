@@ -4518,7 +4518,8 @@ export const SerendipityFullFolderScalarFieldEnum = {
   userId: 'userId',
   hostKey: 'hostKey',
   place: 'place',
-  path: 'path'
+  path: 'path',
+  readOnly: 'readOnly'
 } as const
 
 export type SerendipityFullFolderScalarFieldEnum = (typeof SerendipityFullFolderScalarFieldEnum)[keyof typeof SerendipityFullFolderScalarFieldEnum]

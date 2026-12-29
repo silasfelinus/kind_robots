@@ -26,7 +26,7 @@ type Browsed = {
 }
 export type FolderChoice =
   | { do: 'read'; place: string; enabled: boolean; except: string[] }
-  | { do: 'give'; spot: FolderSpot }
+  | { do: 'give' | 'open'; spot: FolderSpot }
   | { do: 'end'; id: string }
 
 export const useSerendipityFoldersStore = defineStore(
@@ -131,7 +131,7 @@ export const useSerendipityFoldersStore = defineStore(
           ? choice.place
           : choice.do === 'end'
             ? choice.id
-            : 'give'
+            : choice.do
       error.value = ''
       const answer = await ask({
         host: host.key,

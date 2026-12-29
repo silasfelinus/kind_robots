@@ -1853,7 +1853,7 @@ export type SerendipityHost = Prisma.SerendipityHostModel
 /**
  * Model SerendipityFolderGrant
  * The owner's choice about reading one drive or share (`folderId`). No row
- * means she reads it. `except` lists companions kept out of it, comma
+ * means she reads it, except for Alexandria's appdata. `except` lists companions kept out of it, comma
  * separated; it can only narrow the choice.
  */
 export type SerendipityFolderGrant = Prisma.SerendipityFolderGrantModel
@@ -1861,7 +1861,10 @@ export type SerendipityFolderGrant = Prisma.SerendipityFolderGrantModel
  * Model SerendipityFullFolder
  * One folder in which she may change files and run programs without asking
  * each time. The computer checks it again before every change. `path` is the
- * part below the drive or share named by `place`.
+ * part below the drive or share named by `place`. With `readOnly` it is
+ * instead one folder she may read in a drive or share that is closed as a
+ * whole. That one counts as a place of its own, `open-<id>`, and other rows
+ * can point into it.
  */
 export type SerendipityFullFolder = Prisma.SerendipityFullFolderModel
 /**

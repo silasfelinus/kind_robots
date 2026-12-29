@@ -393,19 +393,19 @@ async function answerOnce(
 const IN_YOUR_WORDS =
   'That would change something on your computer, and those were my words, so I did nothing. Text me what you want in your own words and I’ll do it.'
 
-/** Whether a text is an answer her chat model worded. Tapping one never counts
- * as asking for a file to be changed or a program to be run. */
+/** Whether a text is the answer to a question, in words her chat model wrote.
+ * That never counts as asking for a file to be changed or a program to be
+ * run. The same words typed again after that are the person's own. */
 async function tappedModelChoice(threadId: number, target: Target) {
-  const asked = await prisma.chatMessage.findFirst({
-    where: {
-      threadId,
-      sender: 'PARTNER',
-      id: { lt: target.id },
-      choices: { not: null },
-    },
+  const before = await prisma.chatMessage.findMany({
+    where: { threadId, id: { lt: target.id } },
     orderBy: { id: 'desc' },
-    select: { choices: true },
+    take: 10,
+    select: { sender: true, choices: true },
   })
+  const asked = before.find(
+    ({ sender, choices }) => sender === 'USER' || choices,
+  )
   return pickedModelChoice(parseChoices(asked?.choices), target.content)
 }
 

@@ -7,7 +7,7 @@ import { characterPortraitArtId } from './characterCatalogPortrait'
 import prisma from './prisma'
 
 const STATIC_PORTRAIT =
-  /^\/(?:images\/(?:avatars|characters|dreams|ruler-hooked|arcade\/save-the-plumber\/(?:cast|bosses))|avatars|game-of-captains\/(?:redshirts|portraits|antagonists)|comet-city-academy\/identities|emperor-of-dust\/cast|monstress-convention\/portraits|crystal-street\/(?:villains|companions|avatars)|shifting-lands\/portraits|ecotone\/companions|zuzu-gamebook\/scenes|rainbow-princess-art\/comms|rainbow-princess-portraits|zuzu-showdown-portraits)\/(?:[a-z0-9_-]+\/)*[a-z0-9_.-]+\.(?:webp|png|jpe?g)$/i
+  /^\/(?:images\/(?:avatars|characters|dreams|ruler-hooked|arcade\/save-the-plumber\/(?:cast|bosses))|avatars|game-of-captains\/(?:redshirts|portraits|antagonists)|comet-city-academy\/identities|emperor-of-dust\/cast|monstress-convention\/portraits|crystal-street\/(?:villains|companions|avatars)|shifting-lands\/portraits|ecotone\/(?:companions|styles\/krea2\/reviewed\/companions)|zuzu-gamebook\/scenes|rainbow-princess-art\/comms|rainbow-princess-portraits|zuzu-showdown-portraits)\/(?:[a-z0-9_-]+\/)*[a-z0-9_.-]+\.(?:webp|png|jpe?g)$/i
 const PUBLIC_ART_API =
   /^\/api\/(?:art\/images\/[1-9]\d{0,9}\/file|deepheart\/art\/[1-9]\d{0,9})$/
 

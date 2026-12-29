@@ -222,19 +222,19 @@
                 :class="showMemory ? 'text-secondary' : 'opacity-50'"
               />
             </button>
-            <button
-              type="button"
-              class="btn btn-ghost btn-sm btn-square"
-              aria-label="Delete this chat"
-              title="Delete this chat"
-              :aria-expanded="deletingThread"
-              data-testid="chat-friend-delete-thread-button"
-              @click="deletingThread = !deletingThread"
-            >
-              <icon name="kind-icon:trash" class="size-5 opacity-60" />
-            </button>
           </div>
         </component>
+        <button
+          type="button"
+          class="btn btn-ghost size-11 shrink-0"
+          aria-label="Delete this chat"
+          title="Delete this chat"
+          :aria-expanded="deletingThread"
+          data-testid="chat-friend-delete-thread-button"
+          @click="deletingThread = !deletingThread"
+        >
+          <icon name="kind-icon:trash" class="size-5 text-base-content/85" />
+        </button>
       </div>
     </header>
 

@@ -13,6 +13,7 @@
       {{ partnerName }} learned from it. Pictures drawn for you stay in your own
       art. You can’t undo this.
     </p>
+    <p v-if="failure" role="alert" class="text-xs text-error">{{ failure }}</p>
     <div class="flex flex-wrap justify-end gap-2">
       <button
         ref="keep"
@@ -50,6 +51,7 @@ const emit = defineEmits<{ close: [] }>()
 const chat = useChatFriendStore()
 const root = ref<HTMLElement | null>(null)
 const keep = ref<HTMLButtonElement | null>(null)
+const failure = ref('')
 
 onMounted(() => {
   root.value?.scrollIntoView({ block: 'nearest' })
@@ -57,7 +59,12 @@ onMounted(() => {
 })
 
 async function remove() {
-  await chat.deleteThread(props.threadId)
-  emit('close')
+  failure.value = ''
+  try {
+    if (await chat.deleteThread(props.threadId)) emit('close')
+    else failure.value = chat.error || 'Could not delete this chat. Try again.'
+  } catch {
+    failure.value = 'Could not delete this chat. Try again.'
+  }
 }
 </script>

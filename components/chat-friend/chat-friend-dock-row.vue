@@ -3,9 +3,12 @@
     <div class="flex items-center gap-1">
       <button
         type="button"
-        class="flex min-w-0 flex-1 items-center gap-3 rounded-2xl p-2 text-left hover:bg-base-200"
+        class="flex min-w-0 flex-1 [touch-action:pan-y_pinch-zoom] items-center gap-3 rounded-2xl p-2 text-left hover:bg-base-200"
         :data-testid="`chat-friend-drawer-thread-${row.id}`"
-        @click="dock.openSummary(row)"
+        @pointerdown="startSwipe"
+        @pointerup="endSwipe"
+        @pointercancel="swipe = null"
+        @click="openThread"
       >
         <chat-friend-avatar
           :src="row.partner.imagePath"
@@ -49,7 +52,7 @@
       </button>
       <button
         type="button"
-        class="grid size-9 shrink-0 place-items-center rounded-full text-base-content/50 hover:bg-error/15 hover:text-error"
+        class="grid size-11 shrink-0 place-items-center rounded-full text-base-content/80 hover:bg-error/15 hover:text-error focus-visible:outline"
         :aria-label="'Delete the chat ' + label"
         title="Delete chat"
         :aria-expanded="deleting"
@@ -72,6 +75,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { isChatDeleteSwipe } from '@/utils/chatDeleteSwipe'
 import { useChatFriendDockStore } from '@/stores/chatFriendDockStore'
 import type { ChatFriendThreadSummary } from '@/stores/chatFriendStore'
 import {
@@ -83,6 +87,34 @@ import {
 const props = defineProps<{ row: ChatFriendThreadSummary }>()
 const dock = useChatFriendDockStore()
 const deleting = ref(false)
+let swipe: { id: number; x: number; y: number } | null = null
+let suppressClickUntil = 0
+
+function startSwipe(event: PointerEvent) {
+  suppressClickUntil = 0
+  swipe =
+    event.isPrimary && event.pointerType === 'touch'
+      ? { id: event.pointerId, x: event.clientX, y: event.clientY }
+      : null
+}
+
+function endSwipe(event: PointerEvent) {
+  const start = swipe
+  swipe = null
+  if (
+    !start ||
+    start.id !== event.pointerId ||
+    !isChatDeleteSwipe(event.clientX - start.x, event.clientY - start.y)
+  )
+    return
+  suppressClickUntil = performance.now() + 500
+  deleting.value = true
+}
+
+function openThread(event: MouseEvent) {
+  if (event.detail !== 0 && performance.now() < suppressClickUntil) return
+  dock.openSummary(props.row)
+}
 const label = computed(() => props.row.title || props.row.partner.name)
 
 const preview = computed(() => {

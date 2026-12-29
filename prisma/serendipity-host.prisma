@@ -18,7 +18,7 @@ model SerendipityHost {
 }
 
 /// The owner's choice about reading one drive or share (`folderId`). No row
-/// means she reads it. `except` lists companions kept out of it, comma
+/// means she reads it, except for Alexandria's appdata. `except` lists companions kept out of it, comma
 /// separated; it can only narrow the choice.
 model SerendipityFolderGrant {
   id        Int      @id @default(autoincrement())
@@ -36,7 +36,10 @@ model SerendipityFolderGrant {
 
 /// One folder in which she may change files and run programs without asking
 /// each time. The computer checks it again before every change. `path` is the
-/// part below the drive or share named by `place`.
+/// part below the drive or share named by `place`. With `readOnly` it is
+/// instead one folder she may read in a drive or share that is closed as a
+/// whole. That one counts as a place of its own, `open-<id>`, and other rows
+/// can point into it.
 model SerendipityFullFolder {
   id        Int      @id @default(autoincrement())
   createdAt DateTime @default(now())
@@ -44,6 +47,7 @@ model SerendipityFullFolder {
   hostKey   String   @db.VarChar(40)
   place     String   @db.VarChar(40)
   path      String   @db.VarChar(500)
+  readOnly  Boolean  @default(false)
 
   @@index([hostKey])
   @@index([userId])

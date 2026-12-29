@@ -15,7 +15,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 /**
  * Model SerendipityFolderGrant
  * The owner's choice about reading one drive or share (`folderId`). No row
- * means she reads it. `except` lists companions kept out of it, comma
+ * means she reads it, except for Alexandria's appdata. `except` lists companions kept out of it, comma
  * separated; it can only narrow the choice.
  */
 export type SerendipityFolderGrantModel = runtime.Types.Result.DefaultSelection<Prisma.$SerendipityFolderGrantPayload>

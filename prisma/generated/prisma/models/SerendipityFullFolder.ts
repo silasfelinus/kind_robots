@@ -16,7 +16,10 @@ import type * as Prisma from "../internal/prismaNamespace"
  * Model SerendipityFullFolder
  * One folder in which she may change files and run programs without asking
  * each time. The computer checks it again before every change. `path` is the
- * part below the drive or share named by `place`.
+ * part below the drive or share named by `place`. With `readOnly` it is
+ * instead one folder she may read in a drive or share that is closed as a
+ * whole. That one counts as a place of its own, `open-<id>`, and other rows
+ * can point into it.
  */
 export type SerendipityFullFolderModel = runtime.Types.Result.DefaultSelection<Prisma.$SerendipityFullFolderPayload>
 
@@ -45,6 +48,7 @@ export type SerendipityFullFolderMinAggregateOutputType = {
   hostKey: string | null
   place: string | null
   path: string | null
+  readOnly: boolean | null
 }
 
 export type SerendipityFullFolderMaxAggregateOutputType = {
@@ -54,6 +58,7 @@ export type SerendipityFullFolderMaxAggregateOutputType = {
   hostKey: string | null
   place: string | null
   path: string | null
+  readOnly: boolean | null
 }
 
 export type SerendipityFullFolderCountAggregateOutputType = {
@@ -63,6 +68,7 @@ export type SerendipityFullFolderCountAggregateOutputType = {
   hostKey: number
   place: number
   path: number
+  readOnly: number
   _all: number
 }
 
@@ -84,6 +90,7 @@ export type SerendipityFullFolderMinAggregateInputType = {
   hostKey?: true
   place?: true
   path?: true
+  readOnly?: true
 }
 
 export type SerendipityFullFolderMaxAggregateInputType = {
@@ -93,6 +100,7 @@ export type SerendipityFullFolderMaxAggregateInputType = {
   hostKey?: true
   place?: true
   path?: true
+  readOnly?: true
 }
 
 export type SerendipityFullFolderCountAggregateInputType = {
@@ -102,6 +110,7 @@ export type SerendipityFullFolderCountAggregateInputType = {
   hostKey?: true
   place?: true
   path?: true
+  readOnly?: true
   _all?: true
 }
 
@@ -198,6 +207,7 @@ export type SerendipityFullFolderGroupByOutputType = {
   hostKey: string
   place: string
   path: string
+  readOnly: boolean
   _count: SerendipityFullFolderCountAggregateOutputType | null
   _avg: SerendipityFullFolderAvgAggregateOutputType | null
   _sum: SerendipityFullFolderSumAggregateOutputType | null
@@ -230,6 +240,7 @@ export type SerendipityFullFolderWhereInput = {
   hostKey?: Prisma.StringFilter<"SerendipityFullFolder"> | string
   place?: Prisma.StringFilter<"SerendipityFullFolder"> | string
   path?: Prisma.StringFilter<"SerendipityFullFolder"> | string
+  readOnly?: Prisma.BoolFilter<"SerendipityFullFolder"> | boolean
 }
 
 export type SerendipityFullFolderOrderByWithRelationInput = {
@@ -239,6 +250,7 @@ export type SerendipityFullFolderOrderByWithRelationInput = {
   hostKey?: Prisma.SortOrder
   place?: Prisma.SortOrder
   path?: Prisma.SortOrder
+  readOnly?: Prisma.SortOrder
   _relevance?: Prisma.SerendipityFullFolderOrderByRelevanceInput
 }
 
@@ -252,6 +264,7 @@ export type SerendipityFullFolderWhereUniqueInput = Prisma.AtLeast<{
   hostKey?: Prisma.StringFilter<"SerendipityFullFolder"> | string
   place?: Prisma.StringFilter<"SerendipityFullFolder"> | string
   path?: Prisma.StringFilter<"SerendipityFullFolder"> | string
+  readOnly?: Prisma.BoolFilter<"SerendipityFullFolder"> | boolean
 }, "id">
 
 export type SerendipityFullFolderOrderByWithAggregationInput = {
@@ -261,6 +274,7 @@ export type SerendipityFullFolderOrderByWithAggregationInput = {
   hostKey?: Prisma.SortOrder
   place?: Prisma.SortOrder
   path?: Prisma.SortOrder
+  readOnly?: Prisma.SortOrder
   _count?: Prisma.SerendipityFullFolderCountOrderByAggregateInput
   _avg?: Prisma.SerendipityFullFolderAvgOrderByAggregateInput
   _max?: Prisma.SerendipityFullFolderMaxOrderByAggregateInput
@@ -278,6 +292,7 @@ export type SerendipityFullFolderScalarWhereWithAggregatesInput = {
   hostKey?: Prisma.StringWithAggregatesFilter<"SerendipityFullFolder"> | string
   place?: Prisma.StringWithAggregatesFilter<"SerendipityFullFolder"> | string
   path?: Prisma.StringWithAggregatesFilter<"SerendipityFullFolder"> | string
+  readOnly?: Prisma.BoolWithAggregatesFilter<"SerendipityFullFolder"> | boolean
 }
 
 export type SerendipityFullFolderCreateInput = {
@@ -286,6 +301,7 @@ export type SerendipityFullFolderCreateInput = {
   hostKey: string
   place: string
   path: string
+  readOnly?: boolean
 }
 
 export type SerendipityFullFolderUncheckedCreateInput = {
@@ -295,6 +311,7 @@ export type SerendipityFullFolderUncheckedCreateInput = {
   hostKey: string
   place: string
   path: string
+  readOnly?: boolean
 }
 
 export type SerendipityFullFolderUpdateInput = {
@@ -303,6 +320,7 @@ export type SerendipityFullFolderUpdateInput = {
   hostKey?: Prisma.StringFieldUpdateOperationsInput | string
   place?: Prisma.StringFieldUpdateOperationsInput | string
   path?: Prisma.StringFieldUpdateOperationsInput | string
+  readOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type SerendipityFullFolderUncheckedUpdateInput = {
@@ -312,6 +330,7 @@ export type SerendipityFullFolderUncheckedUpdateInput = {
   hostKey?: Prisma.StringFieldUpdateOperationsInput | string
   place?: Prisma.StringFieldUpdateOperationsInput | string
   path?: Prisma.StringFieldUpdateOperationsInput | string
+  readOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type SerendipityFullFolderCreateManyInput = {
@@ -321,6 +340,7 @@ export type SerendipityFullFolderCreateManyInput = {
   hostKey: string
   place: string
   path: string
+  readOnly?: boolean
 }
 
 export type SerendipityFullFolderUpdateManyMutationInput = {
@@ -329,6 +349,7 @@ export type SerendipityFullFolderUpdateManyMutationInput = {
   hostKey?: Prisma.StringFieldUpdateOperationsInput | string
   place?: Prisma.StringFieldUpdateOperationsInput | string
   path?: Prisma.StringFieldUpdateOperationsInput | string
+  readOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type SerendipityFullFolderUncheckedUpdateManyInput = {
@@ -338,6 +359,7 @@ export type SerendipityFullFolderUncheckedUpdateManyInput = {
   hostKey?: Prisma.StringFieldUpdateOperationsInput | string
   place?: Prisma.StringFieldUpdateOperationsInput | string
   path?: Prisma.StringFieldUpdateOperationsInput | string
+  readOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type SerendipityFullFolderOrderByRelevanceInput = {
@@ -353,6 +375,7 @@ export type SerendipityFullFolderCountOrderByAggregateInput = {
   hostKey?: Prisma.SortOrder
   place?: Prisma.SortOrder
   path?: Prisma.SortOrder
+  readOnly?: Prisma.SortOrder
 }
 
 export type SerendipityFullFolderAvgOrderByAggregateInput = {
@@ -367,6 +390,7 @@ export type SerendipityFullFolderMaxOrderByAggregateInput = {
   hostKey?: Prisma.SortOrder
   place?: Prisma.SortOrder
   path?: Prisma.SortOrder
+  readOnly?: Prisma.SortOrder
 }
 
 export type SerendipityFullFolderMinOrderByAggregateInput = {
@@ -376,6 +400,7 @@ export type SerendipityFullFolderMinOrderByAggregateInput = {
   hostKey?: Prisma.SortOrder
   place?: Prisma.SortOrder
   path?: Prisma.SortOrder
+  readOnly?: Prisma.SortOrder
 }
 
 export type SerendipityFullFolderSumOrderByAggregateInput = {
@@ -392,6 +417,7 @@ export type SerendipityFullFolderSelect<ExtArgs extends runtime.Types.Extensions
   hostKey?: boolean
   place?: boolean
   path?: boolean
+  readOnly?: boolean
 }, ExtArgs["result"]["serendipityFullFolder"]>
 
 
@@ -403,9 +429,10 @@ export type SerendipityFullFolderSelectScalar = {
   hostKey?: boolean
   place?: boolean
   path?: boolean
+  readOnly?: boolean
 }
 
-export type SerendipityFullFolderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "userId" | "hostKey" | "place" | "path", ExtArgs["result"]["serendipityFullFolder"]>
+export type SerendipityFullFolderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "userId" | "hostKey" | "place" | "path" | "readOnly", ExtArgs["result"]["serendipityFullFolder"]>
 
 export type $SerendipityFullFolderPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SerendipityFullFolder"
@@ -417,6 +444,7 @@ export type $SerendipityFullFolderPayload<ExtArgs extends runtime.Types.Extensio
     hostKey: string
     place: string
     path: string
+    readOnly: boolean
   }, ExtArgs["result"]["serendipityFullFolder"]>
   composites: {}
 }
@@ -792,6 +820,7 @@ export interface SerendipityFullFolderFieldRefs {
   readonly hostKey: Prisma.FieldRef<"SerendipityFullFolder", 'String'>
   readonly place: Prisma.FieldRef<"SerendipityFullFolder", 'String'>
   readonly path: Prisma.FieldRef<"SerendipityFullFolder", 'String'>
+  readonly readOnly: Prisma.FieldRef<"SerendipityFullFolder", 'Boolean'>
 }
     
 

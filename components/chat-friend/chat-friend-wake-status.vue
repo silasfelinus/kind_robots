@@ -35,8 +35,8 @@ const line = computed(() => {
 })
 
 const tone = computed(() => {
-  if (wake.problem) return 'border border-error/50 text-error'
+  if (wake.problem) return 'border border-error/50 text-base-content'
   if (wake.action || wake.armedVia) return 'bg-secondary/15 text-base-content'
-  return 'bg-base-200 text-base-content/70'
+  return 'bg-base-200 text-base-content/90'
 })
 </script>

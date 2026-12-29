@@ -19,7 +19,7 @@
       :style="faceStyle"
       data-testid="chat-friend-avatar-portrait"
     />
-    <span v-else class="text-lg font-black text-base-content/60">
+    <span v-else class="text-lg font-black text-base-content/90">
       {{ initial }}
     </span>
   </span>

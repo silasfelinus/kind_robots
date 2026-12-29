@@ -1,7 +1,7 @@
 // GET /api/chat-threads/:id — one thread with its texts, the partner's
 // expression art and current activity. Opening it marks the replies read,
-// lands a waiting first text or encounter opener, lets someone walk in when
-// a drifting chat changed subject, and keeps the partner's memory up to date.
+// lands a waiting first text or encounter opener, and keeps the partner's
+// memory up to date.
 import {
   createError,
   defineEventHandler,
@@ -35,7 +35,6 @@ import {
   protectArtState,
   threadCallVoice,
 } from '@/server/utils/chatFriendCallService'
-import { walkIn } from '@/server/utils/chatFriendEncounterService'
 import { originLabel, parseScene } from '@/utils/chatFriendEncounter'
 import { chatReplyTokens } from '@/utils/chatReplyControls'
 import { isUnnamedThread } from '@/utils/chatThreadTitle'
@@ -68,20 +67,9 @@ export default defineEventHandler(async (event) => {
         title: true,
         origin: true,
         scene: true,
-        drift: true,
-        driftPending: true,
         passedAt: true,
       },
     })
-    const walkedIn =
-      enabled && shape.driftPending
-        ? await walkIn(
-            auth,
-            { id: thread.id, ...shape },
-            partner.card,
-            shape.driftPending,
-          )
-        : null
     const scene = parseScene(shape.scene)
     const crossover = shape.origin === 'CROSSOVER' && !!scene?.guest
     const now = new Date()
@@ -125,8 +113,6 @@ export default defineEventHandler(async (event) => {
           origin: shape.origin,
           originLabel: originLabel(shape.origin),
           scene,
-          drift: shape.drift,
-          canDrift: shape.origin !== 'CROSSOVER',
           passed: !!shape.passedAt,
           opening,
           responder: auth.isAdmin ? thread.responder : null,
@@ -138,7 +124,6 @@ export default defineEventHandler(async (event) => {
         partner: encounterCard(partner.card, { ...thread, ...shape }),
         host: crossover ? partner.card : null,
         guest: crossover ? scene!.guest : null,
-        walkedIn,
         voiceSubject: crossover ? null : await partnerVoiceSubject(thread),
         expressionArt: await expressionArt(ref.kind, ref.id),
         messages: messages.reverse().map((row) => ({
@@ -155,10 +140,8 @@ export default defineEventHandler(async (event) => {
         awayLine,
         problem,
         previewText,
-        canEditAwayLines: auth.isAdmin && ref.kind !== 'FORUM_BOT',
         canDrawAvatar: !!partner.fresh?.canDraw,
         avatarLook: partner.fresh?.canDraw ? partner.fresh.look : '',
-        awayLines: auth.isAdmin ? partner.awayLines : [],
         calls: {
           available: !crossover,
           voice: await threadCallVoice(thread),

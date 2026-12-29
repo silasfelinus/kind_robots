@@ -4,9 +4,8 @@
 // the store and the contract test. A chance encounter deals a Character the
 // viewer has not met yet into a scene (a place, a vibe and a hook) and has
 // them speak first. Crossover drops two Characters who have never met into a
-// scene together, with the viewer as the third voice. Drift lets a new
-// Character walk in when the conversation changes subject, carrying a short
-// handoff of what was said.
+// scene together, with the viewer as the third voice. Nobody drops by a chat
+// any more (Silas, 2026-12-29); chats and notes from earlier visits still show.
 
 import { cleanReply, type ChatExpression } from './chatFriend'
 import { withoutReasoning } from './replyReasoning'
@@ -26,8 +25,6 @@ export type EncounterKind = (typeof ENCOUNTER_KINDS)[number]
 
 export const CHAT_DRIFT_KIND = 'DRIFT'
 export const CHAT_SCENE_KIND = 'SCENE'
-export const CHAT_DRIFT_MIN_TEXTS = 6
-export const CHAT_DRIFT_TOPIC_MAX = 60
 export const ENCOUNTER_OPENER_TOKENS = 220
 export const ENCOUNTER_OPENER_PRIORITY = 85
 export const ENCOUNTER_OPENER_DEADLINE_MS = 45 * 60_000
@@ -277,15 +274,6 @@ export function sceneInstruction(scene: ChatScene, viewerName: string): string {
   return lines.join('\n')
 }
 
-/** Tells the model it may flag a change of subject so someone new walks in. */
-export function driftInstruction(): string {
-  return (
-    'If the conversation has clearly moved on to a brand new subject, ' +
-    'add [DRIFT: the new subject in a few words] just before your mood tag. ' +
-    'Most replies should not have it.'
-  )
-}
-
 export function trimPersona(text: string): string {
   return text.length > ENCOUNTER_PERSONA_CHARS
     ? text.slice(0, ENCOUNTER_PERSONA_CHARS).trimEnd() + '…'
@@ -373,79 +361,29 @@ export type LandedPart = {
 
 /** Turns a finished reply job's text into the texts that land in a thread:
  * a crossover splits into one text per speaker (the guest's carry the guest
- * key in speaker), anything else is one text. A [DRIFT: subject] flag is
- * taken out and returned so a walk-in can follow. */
+ * key in speaker), anything else is one text. A [DRIFT: subject] flag from
+ * when visits were on is taken out. */
 export function replyParts(
   raw: string,
   thread: { origin: string; scene: string | null },
-): { parts: LandedPart[]; driftTopic: string | null } {
-  const { text, topic } = takeDriftTag(withoutReasoning(raw))
+): LandedPart[] {
+  const text = withoutReasoning(raw).replace(
+    /\[\s*DRIFT\s*(?::[^\]\n]{0,80})?\]/gi,
+    '',
+  )
   const scene = thread.origin === 'CROSSOVER' ? parseScene(thread.scene) : null
   if (scene?.host && scene.guest) {
     const guest = scene.guest
-    const parts = splitCrossoverReply(text, scene.host.name, guest.name).map(
+    return splitCrossoverReply(text, scene.host.name, guest.name).map(
       (part) => ({
         content: part.content,
         expression: part.expression,
         speaker: part.speaker === 'guest' ? guest.key : null,
       }),
     )
-    return { parts, driftTopic: null }
   }
   const clean = cleanReply(text)
-  return {
-    parts: clean.content ? [{ ...clean, speaker: null }] : [],
-    driftTopic: topic,
-  }
-}
-
-/** Pulls a [DRIFT: subject] flag out of a reply. */
-export function takeDriftTag(raw: string): {
-  text: string
-  topic: string | null
-} {
-  let topic: string | null = null
-  const text = raw.replace(
-    /\[\s*DRIFT\s*(?::\s*([^\]\n]{0,80}))?\]/gi,
-    (_match, subject?: string) => {
-      const cleaned = oneLine(subject ?? '', CHAT_DRIFT_TOPIC_MAX)
-      topic = cleaned || topic || 'something new'
-      return ''
-    },
-  )
-  return { text, topic }
-}
-
-/** A walk-in waits until enough has been said since the last one. */
-export function driftAllowed(userTextsSinceLastDrift: number): boolean {
-  return userTextsSinceLastDrift >= CHAT_DRIFT_MIN_TEXTS
-}
-
-/** Words worth searching Characters for, from a drift subject. */
-export function topicWords(topic: string): string[] {
-  const skip = new Set([
-    'the',
-    'and',
-    'about',
-    'with',
-    'something',
-    'new',
-    'their',
-    'your',
-    'from',
-    'into',
-    'that',
-    'this',
-  ])
-  return [
-    ...new Set(
-      topic
-        .toLowerCase()
-        .replace(/[^a-z0-9\s-]/g, ' ')
-        .split(/\s+/)
-        .filter((word) => word.length >= 4 && !skip.has(word)),
-    ),
-  ].slice(0, 4)
+  return clean.content ? [{ ...clean, speaker: null }] : []
 }
 
 /** How a new partner opens: mid-scene for an encounter, joining in for a

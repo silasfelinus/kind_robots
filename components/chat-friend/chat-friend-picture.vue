@@ -12,7 +12,7 @@
     </button>
     <p
       v-else
-      class="rounded-2xl bg-base-300/70 px-3 py-2 text-xs text-base-content/70"
+      class="rounded-2xl bg-base-300/70 px-3 py-2 text-xs text-base-content/90"
     >
       {{ failed ? 'This picture cannot be shown now.' : 'Loading a picture…' }}
     </p>

@@ -9,7 +9,7 @@
         <p class="text-sm font-black">{{ memory.closeness }}</p>
         <span
           v-if="memory.bond?.digesting"
-          class="flex items-center gap-1 text-xs text-base-content/60"
+          class="flex items-center gap-1 text-xs text-base-content/90"
         >
           <span class="loading loading-dots loading-xs" />
           Thinking over your last chat
@@ -21,7 +21,7 @@
         max="100"
         :aria-label="'Closeness with ' + partnerName"
       />
-      <p class="mt-1 text-xs text-base-content/60">
+      <p class="mt-1 text-xs text-base-content/90">
         {{ statsLine }}
       </p>
     </div>
@@ -121,7 +121,7 @@
       </div>
     </form>
 
-    <p v-if="memory.error" class="px-1 text-xs text-error">
+    <p v-if="memory.error" class="kr-says-error mx-1 text-xs">
       {{ memory.error }}
     </p>
     <div v-if="memory.loading && !memory.memories.length" class="grid p-6">
@@ -129,7 +129,7 @@
     </div>
     <p
       v-else-if="!memory.memories.length"
-      class="p-4 text-center text-sm text-base-content/60"
+      class="p-4 text-center text-sm text-base-content/90"
     >
       {{ partnerName }} hasn't remembered anything yet. Memories show up here
       after a chat goes quiet.
@@ -206,7 +206,7 @@
               <icon
                 name="kind-icon:pin"
                 class="size-3.5"
-                :class="row.pinned ? 'text-secondary' : 'opacity-50'"
+                :class="row.pinned ? '' : 'opacity-50'"
               />
             </button>
             <button
@@ -226,7 +226,7 @@
       <button
         type="button"
         class="btn btn-xs"
-        :class="confirmingClear ? 'btn-error' : 'btn-ghost text-error'"
+        :class="confirmingClear ? 'btn-error' : 'btn-outline border-error'"
         data-testid="chat-friend-memory-clear"
         @click="clearAll"
       >

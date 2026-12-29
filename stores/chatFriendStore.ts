@@ -100,8 +100,6 @@ type ThreadDetail = {
     origin?: string
     originLabel?: string
     scene?: ChatScene | null
-    drift?: boolean
-    canDrift?: boolean
     passed?: boolean
     opening?: boolean
     responder?: string | null
@@ -111,7 +109,6 @@ type ThreadDetail = {
   partner: ChatPartnerCard
   host?: ChatPartnerCard | null
   guest?: SceneGuest | null
-  walkedIn?: { threadId: number; name: string } | null
   voiceSubject?: { kind: 'bot' | 'character' | 'assistant'; id: string } | null
   expressionArt: Record<string, string>
   messages: ChatFriendMessage[]
@@ -120,8 +117,6 @@ type ThreadDetail = {
   /** Set while the home computer itself cannot answer. */
   problem?: string | null
   previewText?: string
-  canEditAwayLines: boolean
-  awayLines: string[]
   canDrawAvatar?: boolean
   avatarLook?: string
   calls?: {
@@ -563,7 +558,6 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     active.value = response.data
     enabled.value = response.data.enabled
     mergeSummary(response.data)
-    if (response.data.walkedIn) void fetchThreads()
     schedulePoll()
     return true
   }
@@ -1058,44 +1052,6 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     await toggleFavorite(detail.thread.id)
   }
 
-  async function setDrift(next: boolean) {
-    const detail = active.value
-    if (!detail?.thread.canDrift) return
-    const response = await performFetch<{ drift: boolean }>(
-      '/api/chat-threads/' + detail.thread.id,
-      { method: 'PATCH', body: JSON.stringify({ drift: next }) },
-    )
-    if (!response.success || !response.data) {
-      error.value = response.message || 'Could not change drift.'
-      return
-    }
-    if (active.value?.thread.id === detail.thread.id)
-      active.value.thread.drift = response.data.drift
-  }
-
-  /** Someone new drops by the open chat now. The chat stays open, with a note
-   * that links to theirs. */
-  async function walkIn() {
-    const detail = active.value
-    if (!detail?.thread.canDrift || dealing.value) return
-    dealing.value = 'chance'
-    error.value = ''
-    try {
-      const response = await performFetch<{ threadId: number; name: string }>(
-        `/api/chat-threads/${detail.thread.id}/drift`,
-        { method: 'POST' },
-      )
-      if (!response.success || !response.data) {
-        error.value = response.message || 'Nobody could drop by.'
-        return
-      }
-      void fetchThreads()
-      if (active.value?.thread.id === detail.thread.id) await refreshActive()
-    } finally {
-      dealing.value = null
-    }
-  }
-
   async function fetchResponders() {
     if (!allowed.value || !user.isAdmin) return false
     const account = user.user?.id
@@ -1169,22 +1125,6 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
 
   function setReplyTokens(replyTokens: number | null) {
     return saveReplyControls({ replyTokens })
-  }
-
-  async function saveAwayLines(lines: string[]): Promise<boolean> {
-    const thread = active.value
-    if (!thread?.canEditAwayLines) return false
-    const response = await performFetch<{ awayLines: string[] }>(
-      `/api/chat-threads/${thread.thread.id}/away-lines`,
-      { method: 'PATCH', body: JSON.stringify({ lines }) },
-    )
-    if (!response.success || !response.data) {
-      error.value = response.message || 'Could not save the away lines.'
-      return false
-    }
-    if (active.value?.thread.id === thread.thread.id)
-      active.value.awayLines = response.data.awayLines
-    return true
   }
 
   watch(
@@ -1284,9 +1224,6 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     startEncounter,
     nextEncounter,
     keepEncounter,
-    setDrift,
-    walkIn,
-    saveAwayLines,
     fetchResponders,
     setResponder,
     setReplyTokens,

@@ -73,7 +73,7 @@
         </p>
         <p
           v-else-if="!cards.length && !shownCompanions.length"
-          class="p-3 text-sm text-base-content/60"
+          class="p-3 text-sm text-base-content/90"
         >
           Nobody matches yet.
         </p>
@@ -122,7 +122,7 @@
             </span>
             <span
               v-if="card.label"
-              class="w-full truncate text-center text-[0.65rem] text-base-content/60"
+              class="w-full truncate text-center text-[0.65rem] text-base-content/90"
             >
               {{ card.label }}
             </span>

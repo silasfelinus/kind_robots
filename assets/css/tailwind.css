@@ -1195,6 +1195,23 @@ section:has(div[class*='xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]'])
    * by the `one-header` rule in utils/scripts/verifyLayoutContract.ts.
    */
 
+  /* A problem, warning or success in words. In light themes like retro the
+     status colors nearly vanish as text, so the words keep the normal text
+     color and the edge carries the meaning. */
+  .kr-says-error,
+  .kr-says-warning,
+  .kr-says-success {
+    border-inline-start: 3px solid var(--color-error);
+    padding-inline-start: 0.5rem;
+    color: var(--color-base-content);
+  }
+  .kr-says-warning {
+    border-color: var(--color-warning);
+  }
+  .kr-says-success {
+    border-color: var(--color-success);
+  }
+
   /* Page shell — vertical stack with the standard page gutter. */
   .kr-page {
     @apply flex min-h-0 w-full flex-col gap-6 p-4 sm:p-6;

@@ -11,7 +11,7 @@
       :class="
         portalLayout
           ? 'relative z-10 grid shrink-0 gap-0.5 px-1'
-          : 'flex flex-wrap items-center gap-2 px-2 py-1'
+          : 'flex flex-wrap items-center gap-1 px-2 py-1'
       "
     >
       <div
@@ -42,7 +42,7 @@
             class="w-full text-lg font-black"
             :fallback="detail.partner.name"
           />
-          <p class="truncate text-xs text-base-content/60">
+          <p class="truncate text-xs text-base-content/90">
             {{
               detail.thread.title
                 ? detail.partner.name
@@ -55,11 +55,6 @@
           </p>
           <p
             class="mt-1 h-4 truncate text-xs"
-            :class="
-              detail.activity === 'busy'
-                ? 'text-warning'
-                : 'text-base-content/70'
-            "
             aria-live="polite"
             data-testid="chat-friend-activity"
           >
@@ -86,52 +81,16 @@
             "
           >
             <button
-              v-if="detail.canEditAwayLines"
+              v-if="!portalLayout"
               type="button"
-              class="btn btn-ghost btn-sm btn-square"
-              aria-label="Edit away lines"
-              title="Edit away lines"
-              :aria-pressed="editingAway"
-              data-testid="chat-friend-away-edit"
-              @click="toggleAwayEditor"
+              class="btn btn-primary btn-sm px-2"
+              :title="'Start a new thread with ' + freshName"
+              :disabled="startingFresh"
+              data-testid="chat-friend-new-thread"
+              @click="startFresh"
             >
-              <icon name="kind-icon:pen" class="size-4" />
-            </button>
-            <button
-              v-if="detail.thread.canDrift"
-              type="button"
-              class="btn btn-ghost btn-sm btn-square"
-              :aria-label="
-                detail.thread.drift
-                  ? 'Stop inviting someone new to drop by'
-                  : 'Let someone new drop by when the subject changes'
-              "
-              :title="
-                detail.thread.drift
-                  ? 'Visitors on: someone new may drop by when the subject changes'
-                  : 'Visitors off'
-              "
-              :aria-pressed="!!detail.thread.drift"
-              data-testid="chat-friend-drift-toggle"
-              @click="chat.setDrift(!detail.thread.drift)"
-            >
-              <icon
-                name="kind-icon:shuffle"
-                class="size-5"
-                :class="detail.thread.drift ? 'text-accent' : 'opacity-50'"
-              />
-            </button>
-            <button
-              v-if="detail.thread.canDrift"
-              type="button"
-              class="btn btn-ghost btn-sm btn-square"
-              aria-label="Invite someone new to drop by"
-              title="Invite someone new to drop by"
-              :disabled="!detail.enabled || !!chat.dealing"
-              data-testid="chat-friend-walk-in"
-              @click="chat.walkIn()"
-            >
-              <icon name="kind-icon:door" class="size-5 opacity-70" />
+              <icon name="kind-icon:add" class="size-4" />
+              New thread
             </button>
             <button
               v-if="detail.calls?.available !== false"
@@ -179,7 +138,7 @@
                 name="kind-icon:star"
                 class="size-5"
                 :class="
-                  detail.thread.isFavorite ? 'text-warning' : 'opacity-50'
+                  detail.thread.isFavorite ? 'text-warning' : 'opacity-70'
                 "
               />
             </button>
@@ -187,6 +146,7 @@
               v-if="!detail.guest"
               type="button"
               class="btn btn-ghost btn-sm btn-square"
+              :class="{ 'btn-active': showCreative }"
               :aria-label="
                 showCreative
                   ? 'Back to texts'
@@ -200,12 +160,13 @@
               <icon
                 name="kind-icon:butterfly"
                 class="size-5"
-                :class="showCreative ? 'text-secondary' : 'opacity-50'"
+                :class="showCreative ? '' : 'opacity-70'"
               />
             </button>
             <button
               type="button"
               class="btn btn-ghost btn-sm btn-square"
+              :class="{ 'btn-active': showMemory }"
               :aria-label="
                 showMemory
                   ? 'Back to texts'
@@ -219,21 +180,22 @@
               <icon
                 name="kind-icon:brain"
                 class="size-5"
-                :class="showMemory ? 'text-secondary' : 'opacity-50'"
+                :class="showMemory ? '' : 'opacity-70'"
               />
             </button>
           </div>
         </component>
         <button
           type="button"
-          class="btn btn-ghost size-11 shrink-0"
+          class="btn btn-ghost shrink-0"
+          :class="portalLayout ? 'size-11' : 'btn-sm btn-square'"
           aria-label="Delete this chat"
           title="Delete this chat"
           :aria-expanded="deletingThread"
           data-testid="chat-friend-delete-thread-button"
           @click="deletingThread = !deletingThread"
         >
-          <icon name="kind-icon:trash" class="size-5 text-base-content/85" />
+          <icon name="kind-icon:trash" class="size-5 text-base-content/90" />
         </button>
       </div>
     </header>
@@ -255,20 +217,20 @@
       <icon name="kind-icon:map-pin" class="mt-0.5 size-4 shrink-0" />
       <div class="min-w-0 flex-1">
         <p class="font-semibold">
-          <span v-if="detail.thread.originLabel" class="text-accent"
+          <span v-if="detail.thread.originLabel" class="font-black"
             >{{ detail.thread.originLabel }} ·
           </span>
           {{ scene.location.title }} · {{ scene.vibe.title }}
         </p>
-        <p v-if="scene.hook" class="text-base-content/70 italic">
+        <p v-if="scene.hook" class="text-base-content/90 italic">
           {{ scene.hook }}
         </p>
-        <p v-if="scene.handoff" class="text-base-content/70">
+        <p v-if="scene.handoff" class="text-base-content/90">
           Dropped by while you were chatting with
           <button
             v-if="hostThreadId"
             type="button"
-            class="link link-primary"
+            class="link"
             data-testid="chat-friend-visit-back"
             @click="chat.openThread(hostThreadId)"
           >
@@ -331,7 +293,7 @@
       <p
         v-if="isVoiceNote && voiceImportStatus === 'failed'"
         role="alert"
-        class="text-error"
+        class="kr-says-error"
       >
         Could not add this voice note. Try again.
       </p>
@@ -382,7 +344,7 @@
           <span>Max tokens</span>
           <input
             v-model="replyTokensDraft"
-            class="input input-bordered input-sm min-h-9 w-full min-w-0 placeholder:text-base-content/65"
+            class="input input-bordered input-sm min-h-9 w-full min-w-0 placeholder:text-base-content/75"
             type="number"
             :min="CHAT_REPLY_MIN_TOKENS"
             :max="CHAT_REPLY_MAX_TOKENS"
@@ -401,7 +363,7 @@
         </label>
         <span
           v-if="replyControlsStatus"
-          class="col-span-2 text-xs text-base-content/65"
+          class="col-span-2 text-xs text-base-content/90"
           role="status"
           >{{ replyControlsStatus }}</span
         >
@@ -421,43 +383,9 @@
       </div>
     </Teleport>
 
-    <form
-      v-if="editingAway"
-      class="flex flex-col gap-2 rounded-2xl bg-base-300/60 p-2"
-      data-testid="chat-friend-away-form"
-      @submit.prevent="saveAway"
-    >
-      <label class="text-xs font-semibold" for="chat-friend-away-lines">
-        Away lines, one per line. Use {name} for the partner's name. Leave it
-        empty for the shared lines.
-      </label>
-      <textarea
-        id="chat-friend-away-lines"
-        v-model="awayDraft"
-        class="textarea textarea-bordered textarea-sm"
-        rows="4"
-      />
-      <div class="flex justify-end gap-2">
-        <button
-          type="button"
-          class="btn btn-ghost btn-xs"
-          @click="editingAway = false"
-        >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          class="btn btn-primary btn-xs"
-          :disabled="savingAway"
-        >
-          Save
-        </button>
-      </div>
-    </form>
-
     <p
       v-if="callBlocked && !onCall && detail.enabled"
-      class="px-2 text-xs text-base-content/60"
+      class="px-2 text-xs text-base-content/90"
       data-testid="chat-friend-call-blocked"
     >
       {{ callBlocked }}
@@ -486,7 +414,7 @@
     >
       <p
         v-if="!chat.activeMessages.length && !detail.thread.opening"
-        class="p-6 text-center text-sm text-base-content/60"
+        class="p-6 text-center text-sm text-base-content/90"
       >
         Send {{ detail.partner.name }} a text to start.
       </p>
@@ -499,13 +427,13 @@
         >
           <p
             v-if="isWalkIn(message)"
-            class="self-center rounded-2xl bg-base-300/70 px-3 py-1.5 text-center text-xs text-base-content/70"
+            class="self-center rounded-2xl bg-base-300/70 px-3 py-1.5 text-center text-xs text-base-content/90"
             data-testid="chat-friend-walk-in-note"
           >
             <button
               v-if="message.linkThreadId"
               type="button"
-              class="link link-primary font-bold"
+              class="link font-bold"
               data-testid="chat-friend-visitor-link"
               @click="chat.openThread(message.linkThreadId)"
             >
@@ -517,14 +445,14 @@
           </p>
           <p
             v-else-if="message.kind === 'BRANCH'"
-            class="self-center px-3 py-1 text-center text-xs text-base-content/70"
+            class="self-center px-3 py-1 text-center text-xs text-base-content/90"
             data-testid="chat-friend-branch-note"
           >
             {{ message.content }}
             <button
               v-if="message.linkThreadId"
               type="button"
-              class="link link-primary"
+              class="link"
               @click="chat.openThread(message.linkThreadId)"
             >
               Go back to it
@@ -532,7 +460,7 @@
           </p>
           <p
             v-else-if="message.kind === 'CALL_SUMMARY'"
-            class="flex items-center gap-1 self-center rounded-full bg-base-300/70 px-3 py-1 text-xs text-base-content/70"
+            class="flex items-center gap-1 self-center rounded-full bg-base-300/70 px-3 py-1 text-xs text-base-content/90"
             data-testid="chat-friend-call-summary"
           >
             <icon name="kind-icon:phone" class="size-3" />
@@ -540,7 +468,7 @@
           </p>
           <span
             v-if="detail.guest && message.sender === 'PARTNER'"
-            class="px-2 text-[11px] font-semibold text-base-content/60"
+            class="px-2 text-[11px] font-semibold text-base-content/90"
             >{{ speakerName(message) }}</span
           >
           <chat-friend-message
@@ -565,7 +493,7 @@
         </li>
         <li
           v-if="detail.activity === 'typing'"
-          class="flex items-center gap-2 px-2 py-1 text-sm text-base-content/70"
+          class="flex items-center gap-2 px-2 py-1 text-sm text-base-content/90"
           role="status"
           data-testid="chat-friend-typing"
         >
@@ -580,13 +508,13 @@
 
     <p
       v-if="detail.problem && !onCall"
-      class="px-2 text-xs text-warning"
+      class="kr-says-warning mx-2 text-xs"
       role="status"
       data-testid="chat-friend-problem"
     >
       {{ detail.problem }}
     </p>
-    <p v-if="chat.notice && !onCall" class="px-2 text-xs text-warning">
+    <p v-if="chat.notice && !onCall" class="kr-says-warning mx-2 text-xs">
       {{ chat.notice }}
     </p>
     <div v-if="chat.canRetry && !onCall" class="flex justify-end px-1">
@@ -602,7 +530,7 @@
 
     <p
       v-if="portalLayout && !onCall && (chat.error || !detail.enabled)"
-      class="px-2 text-sm text-error"
+      class="kr-says-error mx-2 text-sm"
       role="alert"
     >
       {{
@@ -626,7 +554,7 @@
       >
         {{ workSaving ? 'Saving request…' : 'Work through it' }}
       </button>
-      <p v-if="workError" role="alert" class="text-xs text-error">
+      <p v-if="workError" role="alert" class="kr-says-error text-xs">
         {{ workError }}
       </p>
     </div>
@@ -664,7 +592,7 @@
   </section>
   <section
     v-else
-    class="grid h-full min-h-0 place-items-center rounded-2xl border border-dashed border-base-content/20 p-6 text-center text-sm text-base-content/60"
+    class="grid h-full min-h-0 place-items-center rounded-2xl border border-dashed border-base-content/20 p-6 text-center text-sm text-base-content/90"
   >
     Pick a chat or start a new one.
   </section>
@@ -941,21 +869,20 @@ function speakerName(message: ChatFriendMessage) {
 
 const openText = ref<number | null>(null)
 const deletingThread = ref(false)
-const editingAway = ref(false)
-const awayDraft = ref('')
-const savingAway = ref(false)
+const startingFresh = ref(false)
+const freshName = computed(
+  () => detail.value?.host?.name ?? detail.value?.partner.name ?? '',
+)
 
-function toggleAwayEditor() {
-  editingAway.value = !editingAway.value
-  if (editingAway.value)
-    awayDraft.value = (detail.value?.awayLines ?? []).join('\n')
-}
-
-async function saveAway() {
-  savingAway.value = true
-  const ok = await chat.saveAwayLines(awayDraft.value.split('\n'))
-  savingAway.value = false
-  if (ok) editingAway.value = false
+/** Another conversation with the same partner; this one stays in the list. */
+async function startFresh() {
+  if (!detail.value || startingFresh.value) return
+  startingFresh.value = true
+  try {
+    await chat.openFreshThread(detail.value.partner)
+  } finally {
+    startingFresh.value = false
+  }
 }
 
 const call = useChatFriendCallStore()
@@ -1033,7 +960,6 @@ watch(
   () => detail.value?.thread.id ?? null,
   (id) => {
     openText.value = null
-    editingAway.value = false
     deletingThread.value = false
     memory.forThread(id)
     creative.threadId = null

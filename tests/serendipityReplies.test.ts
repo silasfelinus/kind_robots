@@ -20,10 +20,7 @@ const LEAKED =
 test('reasoning never reaches a reply', () => {
   assert.equal(withoutReasoning(LEAKED), '')
   assert.equal(cleanReply(LEAKED).content, '')
-  assert.deepEqual(
-    replyParts(LEAKED, { origin: 'DIRECT', scene: null }).parts,
-    [],
-  )
+  assert.deepEqual(replyParts(LEAKED, { origin: 'DIRECT', scene: null }), [])
   assert.equal(
     withoutReasoning(LEAKED + '\n</think>\n\nHello!').trim(),
     'Hello!',

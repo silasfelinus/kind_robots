@@ -15,6 +15,7 @@ import { runAgentAutoPosts } from './agentAutoPostRunner'
 import { runFilms } from './fifteenSecondsRunner'
 import { runForumBots } from './forumBotRunner'
 import { tendForumBotPortraitsSometimes } from './forumBotPresets'
+import { tendCharacterPortraitsSometimes } from './characterPortraits'
 import { maybeAdvanceSerendipityNotebook } from './serendipityNotebookRunner'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
 import {
@@ -194,6 +195,7 @@ export async function maybeMaterializeTextSchedules(now: Date = new Date()) {
       // So do the bots members made for the forums.
       const forumBots = await runForumBots(now)
       await tendForumBotPortraitsSometimes(now)
+      await tendCharacterPortraitsSometimes(now)
       return { ...summary, todos, autoPosts, films, forumBots }
     })
     .catch((error) => {

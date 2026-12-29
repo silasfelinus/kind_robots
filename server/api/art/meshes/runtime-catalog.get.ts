@@ -44,7 +44,11 @@ export default defineEventHandler(async (event) => {
         artImageId: null,
         ...MESH_NOT_DELETED,
         attemptFingerprint: { startsWith: MESH3D_FINGERPRINT_PREFIX },
-        id: id ?? (before === undefined ? undefined : { lt: before }),
+        ...(id !== undefined
+          ? { id }
+          : before !== undefined
+            ? { id: { lt: before } }
+            : {}),
       },
       orderBy: { id: 'desc' },
       take: id === undefined ? PAGE + 1 : 1,
@@ -61,15 +65,17 @@ export default defineEventHandler(async (event) => {
         item.runtime.triangles > 10000
       )
         return []
-      return [{
-        id: item.jobId,
-        title: item.catalog.title,
-        runtime: {
-          bytes: item.runtime.bytes,
-          sha256: item.runtime.sha256,
-          triangles: item.runtime.triangles,
+      return [
+        {
+          id: item.jobId,
+          title: item.catalog.title,
+          runtime: {
+            bytes: item.runtime.bytes,
+            sha256: item.runtime.sha256,
+            triangles: item.runtime.triangles,
+          },
         },
-      }]
+      ]
     })
     return {
       success: true,

@@ -331,9 +331,12 @@ const mustRelease = computed(
     (you.value?.familiars.length ?? 0) >=
       (match.value?.rules.familiarLimit ?? 3),
 )
-const stageTitle = computed(() =>
-  choosingHex.value ? 'Your hexes. Play one?' : 'The Bog Market',
-)
+const stageTitle = computed(() => {
+  if (choosingHex.value) return 'Your hexes. Play one?'
+  return match.value?.night === match.value?.rules.nights
+    ? 'The Great Bog Sabbath. Potions and stew count double.'
+    : 'The Bog Market'
+})
 
 const can = (type: Move['type']) =>
   store.moves.some((move) => move.type === type)

@@ -20,6 +20,11 @@ export const LEGACY_EVENT_IDS: Record<string, string> = {
   smallpox: 'toe-last-smallpox',
   lapita: 'toe-lapita',
   curie: 'toe-marie-curie',
+  'toe-astadhyayi': 'toe-panini',
+  'toe-kabuki': 'toe-izumo-no-okuni',
+  'toe-tsardom-of-russia': 'toe-russia-formed',
+  'toe-pachacuti': 'toe-inca-empire',
+  'toe-mamluk-dynasty-delhi': 'toe-delhi-sultanate',
 }
 
 export function migrateAtlasBookmarks(ids: string[]): string[] {

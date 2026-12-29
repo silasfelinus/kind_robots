@@ -106,6 +106,7 @@ export const ModelName = {
   FifteenSecondsSettings: 'FifteenSecondsSettings',
   ForumBot: 'ForumBot',
   ForumBotCraft: 'ForumBotCraft',
+  CharacterCraft: 'CharacterCraft',
   ForumBotPreset: 'ForumBotPreset',
   ForumBotSchedule: 'ForumBotSchedule',
   ForumBotRun: 'ForumBotRun',
@@ -1302,6 +1303,20 @@ export const ForumBotCraftScalarFieldEnum = {
 export type ForumBotCraftScalarFieldEnum = (typeof ForumBotCraftScalarFieldEnum)[keyof typeof ForumBotCraftScalarFieldEnum]
 
 
+export const CharacterCraftScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  characterId: 'characterId',
+  kind: 'kind',
+  inspirations: 'inspirations',
+  style: 'style',
+  isBest: 'isBest'
+} as const
+
+export type CharacterCraftScalarFieldEnum = (typeof CharacterCraftScalarFieldEnum)[keyof typeof CharacterCraftScalarFieldEnum]
+
+
 export const ForumBotPresetScalarFieldEnum = {
   key: 'key',
   createdAt: 'createdAt',
@@ -2060,6 +2075,9 @@ export const CharacterScalarFieldEnum = {
   awayLines: 'awayLines',
   drive: 'drive',
   quirks: 'quirks',
+  education: 'education',
+  philosophers: 'philosophers',
+  philosophies: 'philosophies',
   genre: 'genre',
   artImageId: 'artImageId',
   isPublic: 'isPublic',
@@ -5401,6 +5419,15 @@ export const ForumBotCraftOrderByRelevanceFieldEnum = {
 export type ForumBotCraftOrderByRelevanceFieldEnum = (typeof ForumBotCraftOrderByRelevanceFieldEnum)[keyof typeof ForumBotCraftOrderByRelevanceFieldEnum]
 
 
+export const CharacterCraftOrderByRelevanceFieldEnum = {
+  kind: 'kind',
+  inspirations: 'inspirations',
+  style: 'style'
+} as const
+
+export type CharacterCraftOrderByRelevanceFieldEnum = (typeof CharacterCraftOrderByRelevanceFieldEnum)[keyof typeof CharacterCraftOrderByRelevanceFieldEnum]
+
+
 export const ForumBotPresetOrderByRelevanceFieldEnum = {
   key: 'key'
 } as const
@@ -5866,6 +5893,9 @@ export const CharacterOrderByRelevanceFieldEnum = {
   awayLines: 'awayLines',
   drive: 'drive',
   quirks: 'quirks',
+  education: 'education',
+  philosophers: 'philosophers',
+  philosophies: 'philosophies',
   genre: 'genre',
   artPrompt: 'artPrompt',
   compactArtPrompt: 'compactArtPrompt',

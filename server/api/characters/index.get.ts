@@ -9,6 +9,7 @@ import {
   viewablePackIds,
 } from '../../utils/contentAccess'
 import { characterBrowseSelect } from './selects'
+import { forumBotBeliefPairs } from '~/utils/forumBotMind'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -80,11 +81,16 @@ export default defineEventHandler(async (event) => {
     // The complete catalog is text-first/card-first. Long-form Character detail
     // is loaded explicitly from /api/characters/:id when a caller opens,
     // selects, edits, clones, or stages a Character.
-    const data = await prisma.character.findMany({
+    const rows = await prisma.character.findMany({
       where,
-      select: characterBrowseSelect,
+      select: { ...characterBrowseSelect, philosophies: true },
       orderBy: { name: 'asc' },
     })
+    // Only what a belief is called: a card has no room for more.
+    const data = rows.map(({ philosophies, ...row }) => ({
+      ...row,
+      beliefs: forumBotBeliefPairs(philosophies).map(({ name }) => name),
+    }))
 
     return {
       success: true,

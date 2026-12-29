@@ -189,15 +189,15 @@
               :aria-label="
                 showCreative
                   ? 'Back to texts'
-                  : 'Creative profiles of ' + detail.partner.name
+                  : 'Beliefs and work of ' + detail.partner.name
               "
-              :title="showCreative ? 'Back to texts' : 'Creative profiles'"
+              :title="showCreative ? 'Back to texts' : 'Beliefs and work'"
               :aria-pressed="showCreative"
               data-testid="chat-friend-creative-toggle"
               @click="toggleCreative"
             >
               <icon
-                name="kind-icon:palette"
+                name="kind-icon:butterfly"
                 class="size-5"
                 :class="showCreative ? 'text-secondary' : 'opacity-50'"
               />

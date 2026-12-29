@@ -1,160 +1,290 @@
 // /server/utils/creativeProfileRoute.ts
 //
-// What Serendipity's creative profile panel reads and saves. Saving goes
-// through saveForumBot, so every rule for a bot holds for a profile too.
+// A character of Kind Robots and its life on Rainbow Butterflies, as its card,
+// its page and Serendipity show it: what it makes, whether it is there, and
+// bringing one or several over. Saving goes through saveForumBot, so every
+// rule for a bot holds here too.
+import type { H3Event } from 'h3'
 import type { AuthGuardResult } from './authGuard'
-import { creativeCraftsOf } from './chatForumBots'
+import { userIsAdmin } from './authUser'
+import { loadChatPartner, requireChatFriendUser } from './chatFriendService'
+import { canViewWithMaturity } from './contentAccess'
 import {
   creativeIdentityOf,
   creativeLink,
   isLinked,
-  mayGiveProfile,
-  refreshProfileIdentity,
+  mayBringOver,
+  rainbowSelf,
   type CreativeIdentity,
 } from './creativeProfiles'
+import { errorHandler } from './error'
+import { startingCrafts, type StoredCraft } from './forumBotCrafts'
 import { refuse } from './forumBotRoute'
+import { personAsking } from './forumRooms'
 import {
   forumBotDetails,
+  forumBotsShownTo,
   ownForumBot,
   removeForumBot,
   saveForumBot,
-  wakeForumBot,
+  type ForumBotDetail,
 } from './forumBotStore'
-import { loadChatPartner } from './chatFriendService'
 import prisma from './prisma'
 import { parsePartnerRef } from '~/utils/chatFriend'
 import { parseCreativeProfile } from '~/utils/creativeProfiles'
-import { userIsAdmin } from './authUser'
-import { forumBotCraftFor } from '~/utils/forumBots'
+import {
+  FORUM_BOTS_AT_ONCE,
+  forumBotCraftFor,
+  type ForumBotKind,
+} from '~/utils/forumBots'
+import type { ForumBotMind } from '~/utils/forumBotMind'
 
 type Ref = { kind: 'BOT' | 'CHARACTER'; id: number }
 
-export type CreativeProfileView = {
-  /** The bot behind it, which may stand behind the others too. */
-  id: number
-  kind: string
+export type CreativeCraftView = {
+  kind: ForumBotKind
   inspirations: string
   style: string
   statement: string
-  /** Filled in to start with; nobody wrote it yet. */
+  /** Filled in to start with; nobody changed it yet. */
   isSuggested: boolean
-  /** What the bot was made for. Removing that removes the bot. */
-  isMain: boolean
-  isPublic: boolean
-  isMature: boolean
-  mine: boolean
-  madeBy: string
-  approved: boolean
   jobs: number
 }
 
 export type CreativePanelView = {
+  partnerKind: Ref['kind']
+  partnerId: number
   name: string
-  /** Whether this viewer may add profiles to the character. */
-  canEdit: boolean
-  /** A private character's profiles are private too. */
+  /** Whether this viewer may bring the character over. */
+  canBring: boolean
+  /** A private character is private there too. */
   canShare: boolean
   isMature: boolean
-  /** Another member's profile works once an admin has approved it. */
+  /** Another member's character works once an admin has approved it. */
   needsApproval: boolean
-  profiles: CreativeProfileView[]
+  mind: ForumBotMind | null
+  /** What it does, the craft it is known for first. */
+  crafts: CreativeCraftView[]
+  /** Who it is on Rainbow Butterflies, once it is there. */
+  rainbow: {
+    id: number
+    mine: boolean
+    madeBy: string
+    isPublic: boolean
+    approved: boolean
+  } | null
+}
+
+export type BroughtOver = {
+  joined: Array<{ id: number; characterId: number | null; name: string }>
+  skipped: Array<{ name: string; reason: string }>
+}
+
+function refOf(value: unknown): Ref {
+  const ref = parsePartnerRef(value)
+  if (!ref || ref.kind === 'FORUM_BOT') refuse(400, 'Pick a character.')
+  return { kind: ref.kind, id: ref.id }
+}
+
+/** Who asks about this one. Characters have a public page; the Bots who can be
+ * texted are Serendipity's. */
+export async function whoAsks(
+  event: H3Event,
+  value: unknown,
+): Promise<AuthGuardResult | null> {
+  return refOf(value).kind === 'BOT'
+    ? requireChatFriendUser(event)
+    : personAsking(event)
 }
 
 async function characterOf(
-  auth: AuthGuardResult,
-  value: unknown,
-): Promise<{ ref: Ref; character: CreativeIdentity }> {
-  const ref = parsePartnerRef(value)
-  if (!ref || ref.kind === 'FORUM_BOT') refuse(400, 'Pick a character.')
-  const link = creativeLink(ref.kind, ref.id)
-  const [partner, character] = await Promise.all([
-    loadChatPartner(auth, ref.kind, ref.id),
-    link && creativeIdentityOf(link),
-  ])
-  if (!partner || !character) refuse(404, 'That character was not found.')
-  return { ref: { kind: ref.kind, id: ref.id }, character }
+  auth: AuthGuardResult | null,
+  ref: Ref,
+): Promise<CreativeIdentity> {
+  const character = await creativeIdentityOf(creativeLink(ref.kind, ref.id)!)
+  const shown =
+    ref.kind === 'BOT'
+      ? auth && (await loadChatPartner(auth, 'BOT', ref.id))
+      : await characterShownTo(auth, ref.id)
+  if (!character?.isActive || !shown) {
+    refuse(404, 'That character was not found.')
+  }
+  return character
+}
+
+async function characterShownTo(
+  auth: AuthGuardResult | null,
+  id: number,
+): Promise<boolean> {
+  const row = await prisma.character.findUnique({ where: { id } })
+  return row !== null && (await canViewWithMaturity(row, null, auth?.user))
 }
 
 export async function creativePanel(
-  auth: AuthGuardResult,
+  auth: AuthGuardResult | null,
   value: unknown,
 ): Promise<CreativePanelView> {
-  const { ref, character } = await characterOf(auth, value)
-  await refreshProfileIdentity(character)
-  const crafts = await creativeCraftsOf(auth, ref.kind, ref.id)
-  const details = await forumBotDetails(
-    [...new Map(crafts.map(({ bot }) => [bot.id, bot])).values()],
-    auth,
+  const ref = refOf(value)
+  const character = await characterOf(auth, ref)
+  const row = await rainbowSelf(
+    character.link,
+    await forumBotsShownTo(auth),
+    auth?.user.id ?? null,
   )
+  const bot = row && (await forumBotDetails([row], auth))[0]!
+  const crafts: ReadonlyArray<
+    Pick<StoredCraft, 'inspirations' | 'style' | 'statement'> & {
+      kind: string
+      isSuggested: boolean
+    }
+  > =
+    bot?.crafts ??
+    (await startingCrafts({
+      name: character.name,
+      characterId: character.link.characterId,
+    }))
   return {
+    partnerKind: ref.kind,
+    partnerId: ref.id,
     name: character.shownName,
-    canEdit: mayGiveProfile(auth, character),
+    canBring: auth !== null && mayBringOver(auth, character),
     canShare: character.isPublic,
     isMature: character.isMature,
-    needsApproval: !userIsAdmin(auth.user),
-    profiles: crafts.map(({ bot: { id }, craft }) => {
-      const bot = details.find((entry) => entry.id === id)!
-      return {
-        id,
-        kind: craft.kind,
-        inspirations: craft.inspirations,
-        style: craft.style,
-        statement: craft.statement,
-        isSuggested: craft.isSuggested,
-        isMain: craft.kind === bot.kind,
-        isPublic: bot.isPublic,
-        isMature: bot.isMature,
-        mine: bot.mine,
-        madeBy: bot.madeBy,
-        approved: bot.approved,
-        jobs: bot.schedules.filter(
+    needsApproval: auth !== null && !userIsAdmin(auth.user),
+    mind: character.mind ?? (bot && mindShown(bot)),
+    crafts: crafts.map((craft) => ({
+      kind: craft.kind as ForumBotKind,
+      inspirations: craft.inspirations,
+      style: craft.style,
+      statement: craft.statement,
+      isSuggested: craft.isSuggested,
+      jobs:
+        bot?.schedules.filter(
           (job) => forumBotCraftFor(job.action) === craft.kind,
-        ).length,
-      }
-    }),
+        ).length ?? 0,
+    })),
+    rainbow: bot && {
+      id: bot.id,
+      mine: bot.mine,
+      madeBy: bot.madeBy,
+      isPublic: bot.isPublic,
+      approved: bot.approved,
+    },
   }
 }
 
-/** Give a character a profile, or change the one it has. */
+function mindShown(bot: ForumBotDetail): ForumBotMind {
+  const { education, philosophers, philosophies } = bot
+  return { education, philosophers, philosophies }
+}
+
+/** Change one craft of a character that is there, or whether it is shared. */
 export async function saveCreativeProfile(
   auth: AuthGuardResult,
   value: unknown,
 ): Promise<CreativePanelView> {
-  const { character } = await characterOf(auth, value)
-  if (!mayGiveProfile(auth, character)) {
-    refuse(403, 'Only the owner of this character can give it a profile.')
+  const ref = refOf(value)
+  const character = await characterOf(auth, ref)
+  const own = await prisma.forumBot.findFirst({
+    where: { ...character.link, userId: auth.user.id, isActive: true },
+    orderBy: { id: 'asc' },
+  })
+  if (!own) refuse(404, 'Bring them to Rainbow Butterflies first.')
+  const before = (await forumBotDetails([own], auth))[0]!
+  const { kind, isPublic } = value as { kind?: unknown; isPublic?: unknown }
+  if (kind === undefined && typeof isPublic === 'boolean') {
+    await saveForumBot(auth, { ...before, crafts: [], isPublic }, own)
+    return creativePanel(auth, value)
   }
   const parsed = parseCreativeProfile(value)
   if (!parsed.ok) refuse(400, parsed.reason)
   const input = parsed.value
-  const own = await prisma.forumBot.findMany({
-    where: { ...character.link, userId: auth.user.id, isActive: true },
-    orderBy: { id: 'asc' },
-  })
-  // The bot that is known for this craft, else the one that has it as well.
-  const existing = own.find((bot) => bot.kind === input.kind) ?? own[0] ?? null
-  const before = existing && (await forumBotDetails([existing], auth))[0]!
-  const bot = await saveForumBot(
+  await saveForumBot(
     auth,
-    before
-      ? before.kind === input.kind
-        ? { ...before, crafts: [], ...input }
-        : {
-            ...before,
-            isPublic: input.isPublic,
-            crafts: [
-              {
-                ...before.crafts.find(({ kind }) => kind === input.kind),
-                ...input,
-              },
-            ],
-          }
-      : { bio: character.bio, enabled: true, ...input },
-    existing,
-    character.link,
+    before.kind === input.kind
+      ? { ...before, crafts: [], ...input }
+      : {
+          ...before,
+          crafts: [
+            {
+              ...before.crafts.find((craft) => craft.kind === input.kind),
+              ...input,
+            },
+          ],
+        },
+    own,
   )
-  if (bot.enabled) await wakeForumBot(bot.id)
   return creativePanel(auth, value)
+}
+
+/** Bring characters to Rainbow Butterflies, each as one Character who writes,
+ * makes art and makes films. They get no jobs: those are their owner's to
+ * give. One that can't come never stops the others. */
+export async function bringOver(
+  auth: AuthGuardResult,
+  value: unknown,
+): Promise<BroughtOver> {
+  const sent = (value as { partners?: unknown } | null)?.partners
+  const refs = new Map(
+    (Array.isArray(sent) ? sent : []).map((entry) => {
+      const ref = refOf(entry)
+      return [`${ref.kind}:${ref.id}`, ref] as const
+    }),
+  )
+  if (!refs.size) refuse(400, 'Choose at least one character.')
+  if (refs.size > FORUM_BOTS_AT_ONCE) {
+    refuse(400, `Choose at most ${FORUM_BOTS_AT_ONCE} at once.`)
+  }
+  const done: BroughtOver = { joined: [], skipped: [] }
+  for (const ref of refs.values()) {
+    const character = await creativeIdentityOf(creativeLink(ref.kind, ref.id)!)
+    if (!character || !mayBringOver(auth, character)) {
+      done.skipped.push({
+        name: character?.isPublic ? character.shownName : 'One of them',
+        reason: 'Only their owner can bring them.',
+      })
+      continue
+    }
+    const { link, shownName: name, bio, isPublic, isMature } = character
+    const [best] = await startingCrafts({
+      name: character.name,
+      characterId: link.characterId,
+    })
+    try {
+      const bot = await saveForumBot(
+        auth,
+        { ...best, bio, isPublic, isMature, enabled: true },
+        null,
+        link,
+      )
+      done.joined.push({ id: bot.id, characterId: link.characterId, name })
+    } catch (error) {
+      const { message, statusCode } = errorHandler(error)
+      if ((statusCode ?? 500) >= 500) throw error
+      done.skipped.push({ name, reason: message })
+    }
+  }
+  return done
+}
+
+/** The characters that are on Rainbow Butterflies already, by Character id. */
+export async function charactersThere(
+  auth: AuthGuardResult | null,
+): Promise<Array<{ characterId: number; botId: number }>> {
+  const rows = await prisma.forumBot.findMany({
+    where: {
+      AND: [{ characterId: { not: null } }, await forumBotsShownTo(auth)],
+    },
+    orderBy: { id: 'asc' },
+    select: { id: true, userId: true, characterId: true },
+  })
+  const there = new Map<number, number>()
+  for (const row of rows) {
+    if (row.userId === auth?.user.id || !there.has(row.characterId!)) {
+      there.set(row.characterId!, row.id)
+    }
+  }
+  return [...there].map(([characterId, botId]) => ({ characterId, botId }))
 }
 
 export async function removeCreativeProfile(
@@ -162,6 +292,6 @@ export async function removeCreativeProfile(
   id: number,
 ): Promise<void> {
   const bot = await ownForumBot(auth, id)
-  if (!isLinked(bot)) refuse(404, 'That profile was not found.')
+  if (!isLinked(bot)) refuse(404, 'That character was not found.')
   await removeForumBot(bot)
 }

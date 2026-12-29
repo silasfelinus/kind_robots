@@ -452,6 +452,7 @@ export const ModelName = {
   FifteenSecondsSettings: 'FifteenSecondsSettings',
   ForumBot: 'ForumBot',
   ForumBotCraft: 'ForumBotCraft',
+  CharacterCraft: 'CharacterCraft',
   ForumBotPreset: 'ForumBotPreset',
   ForumBotSchedule: 'ForumBotSchedule',
   ForumBotRun: 'ForumBotRun',
@@ -659,7 +660,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "agentAutoPost" | "agentAutoPostRun" | "agentAutoPostCast" | "agentAutoPostMemory" | "forumCharacterAuthor" | "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "plumberCourseTime" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatThread" | "chatMessage" | "chatMessagePicture" | "partnerMemory" | "partnerBond" | "chatCall" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "dailyDreamPreset" | "dailyDreamPresetBatchLine" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fifteenSecondsFilm" | "fifteenSecondsSettings" | "forumBot" | "forumBotCraft" | "forumBotPreset" | "forumBotSchedule" | "forumBotRun" | "forumArtIdea" | "forumArtIdeaVote" | "forumBotAuthor" | "forumBotControl" | "forumBotFilmLook" | "forumRoom" | "forumRoomPost" | "forumRoomPicture" | "forumRoomFilmFile" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "plumberCourse" | "plumberCourseVersion" | "plumberCoursePlay" | "plumberCourseReport" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerRequest" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "globalOverridePreset" | "globalOverrideState" | "globalOverrideAudit" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "holodeckPlayerAvatar" | "holodeckCompanionAvatar" | "holodeckSisterMakeover" | "holodeckWalkthroughAnswer" | "holodeckWalkthroughStage" | "soundWorkshopVerdict" | "soundWorkshopRequest" | "dailyDreamRecipeRun" | "startupLoop" | "startupLoopRequest" | "loadingMessage" | "screenFxSetting" | "serendipityHost" | "serendipityFolderGrant" | "serendipityFullFolder" | "serendipityFolderChange" | "serendipityNote" | "serendipityNoteAction" | "serendipityRequest" | "serendipityWorkerRun" | "serviceCheck" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
+    modelProps: "agentAutoPost" | "agentAutoPostRun" | "agentAutoPostCast" | "agentAutoPostMemory" | "forumCharacterAuthor" | "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "plumberCourseTime" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatThread" | "chatMessage" | "chatMessagePicture" | "partnerMemory" | "partnerBond" | "chatCall" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "dailyDreamPreset" | "dailyDreamPresetBatchLine" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fifteenSecondsFilm" | "fifteenSecondsSettings" | "forumBot" | "forumBotCraft" | "characterCraft" | "forumBotPreset" | "forumBotSchedule" | "forumBotRun" | "forumArtIdea" | "forumArtIdeaVote" | "forumBotAuthor" | "forumBotControl" | "forumBotFilmLook" | "forumRoom" | "forumRoomPost" | "forumRoomPicture" | "forumRoomFilmFile" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "plumberCourse" | "plumberCourseVersion" | "plumberCoursePlay" | "plumberCourseReport" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerRequest" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "globalOverridePreset" | "globalOverrideState" | "globalOverrideAudit" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "holodeckPlayerAvatar" | "holodeckCompanionAvatar" | "holodeckSisterMakeover" | "holodeckWalkthroughAnswer" | "holodeckWalkthroughStage" | "soundWorkshopVerdict" | "soundWorkshopRequest" | "dailyDreamRecipeRun" | "startupLoop" | "startupLoopRequest" | "loadingMessage" | "screenFxSetting" | "serendipityHost" | "serendipityFolderGrant" | "serendipityFullFolder" | "serendipityFolderChange" | "serendipityNote" | "serendipityNoteAction" | "serendipityRequest" | "serendipityWorkerRun" | "serviceCheck" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4290,6 +4291,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ForumBotCraftCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ForumBotCraftCountAggregateOutputType> | number
+        }
+      }
+    }
+    CharacterCraft: {
+      payload: Prisma.$CharacterCraftPayload<ExtArgs>
+      fields: Prisma.CharacterCraftFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.CharacterCraftFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CharacterCraftPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.CharacterCraftFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CharacterCraftPayload>
+        }
+        findFirst: {
+          args: Prisma.CharacterCraftFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CharacterCraftPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.CharacterCraftFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CharacterCraftPayload>
+        }
+        findMany: {
+          args: Prisma.CharacterCraftFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CharacterCraftPayload>[]
+        }
+        create: {
+          args: Prisma.CharacterCraftCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CharacterCraftPayload>
+        }
+        createMany: {
+          args: Prisma.CharacterCraftCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.CharacterCraftDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CharacterCraftPayload>
+        }
+        update: {
+          args: Prisma.CharacterCraftUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CharacterCraftPayload>
+        }
+        deleteMany: {
+          args: Prisma.CharacterCraftDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.CharacterCraftUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.CharacterCraftUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$CharacterCraftPayload>
+        }
+        aggregate: {
+          args: Prisma.CharacterCraftAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateCharacterCraft>
+        }
+        groupBy: {
+          args: Prisma.CharacterCraftGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CharacterCraftGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.CharacterCraftCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.CharacterCraftCountAggregateOutputType> | number
         }
       }
     }
@@ -17990,6 +18057,20 @@ export const ForumBotCraftScalarFieldEnum = {
 export type ForumBotCraftScalarFieldEnum = (typeof ForumBotCraftScalarFieldEnum)[keyof typeof ForumBotCraftScalarFieldEnum]
 
 
+export const CharacterCraftScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  characterId: 'characterId',
+  kind: 'kind',
+  inspirations: 'inspirations',
+  style: 'style',
+  isBest: 'isBest'
+} as const
+
+export type CharacterCraftScalarFieldEnum = (typeof CharacterCraftScalarFieldEnum)[keyof typeof CharacterCraftScalarFieldEnum]
+
+
 export const ForumBotPresetScalarFieldEnum = {
   key: 'key',
   createdAt: 'createdAt',
@@ -18748,6 +18829,9 @@ export const CharacterScalarFieldEnum = {
   awayLines: 'awayLines',
   drive: 'drive',
   quirks: 'quirks',
+  education: 'education',
+  philosophers: 'philosophers',
+  philosophies: 'philosophies',
   genre: 'genre',
   artImageId: 'artImageId',
   isPublic: 'isPublic',
@@ -22089,6 +22173,15 @@ export const ForumBotCraftOrderByRelevanceFieldEnum = {
 export type ForumBotCraftOrderByRelevanceFieldEnum = (typeof ForumBotCraftOrderByRelevanceFieldEnum)[keyof typeof ForumBotCraftOrderByRelevanceFieldEnum]
 
 
+export const CharacterCraftOrderByRelevanceFieldEnum = {
+  kind: 'kind',
+  inspirations: 'inspirations',
+  style: 'style'
+} as const
+
+export type CharacterCraftOrderByRelevanceFieldEnum = (typeof CharacterCraftOrderByRelevanceFieldEnum)[keyof typeof CharacterCraftOrderByRelevanceFieldEnum]
+
+
 export const ForumBotPresetOrderByRelevanceFieldEnum = {
   key: 'key'
 } as const
@@ -22554,6 +22647,9 @@ export const CharacterOrderByRelevanceFieldEnum = {
   awayLines: 'awayLines',
   drive: 'drive',
   quirks: 'quirks',
+  education: 'education',
+  philosophers: 'philosophers',
+  philosophies: 'philosophies',
   genre: 'genre',
   artPrompt: 'artPrompt',
   compactArtPrompt: 'compactArtPrompt',
@@ -24877,6 +24973,7 @@ export type GlobalOmitConfig = {
   fifteenSecondsSettings?: Prisma.FifteenSecondsSettingsOmit
   forumBot?: Prisma.ForumBotOmit
   forumBotCraft?: Prisma.ForumBotCraftOmit
+  characterCraft?: Prisma.CharacterCraftOmit
   forumBotPreset?: Prisma.ForumBotPresetOmit
   forumBotSchedule?: Prisma.ForumBotScheduleOmit
   forumBotRun?: Prisma.ForumBotRunOmit

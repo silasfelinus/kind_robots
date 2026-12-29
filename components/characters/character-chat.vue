@@ -31,129 +31,55 @@
     <section
       class="kr-panes grid-cols-1 xl:grid-cols-[minmax(320px,440px)_minmax(0,1fr)]"
     >
-      <aside class="kr-pane-scroll flex flex-col gap-4">
-        <section class="kr-panel-flat p-3">
-          <div class="mb-3 flex items-center justify-between gap-3">
-            <div class="min-w-0">
-              <h2 class="kr-text-black-xl truncate text-base-content">
-                {{ selectedCharacterName }}
-              </h2>
-
-              <p class="kr-text-dim-sm truncate">Selected character cockpit.</p>
-            </div>
-
-            <button
-              class="kr-btn-ghost"
-              type="button"
-              :disabled="isSendingChat"
-              @click="clearSelectedCharacter"
-            >
-              <Icon name="kind-icon:x" class="kr-icon-4" />
-              Clear
-            </button>
-          </div>
-
-          <character-card
-            v-if="characterStore.selectedCharacter"
-            :character="characterStore.selectedCharacter"
-            :selected="true"
-            :show-actions="false"
-            :show-mode-buttons="false"
-            :show-stats="false"
-            image-fit="contain"
-          />
-
-          <div v-else class="kr-note kr-note-warning">
-            No character selected. Return to the gallery and pick a beautiful
-            little problem.
-          </div>
-        </section>
-
-        <EntityArtManager
-          v-if="characterStore.selectedCharacter"
-          entity-type="character"
-          :entity="characterStore.selectedCharacter"
+      <aside
+        v-if="character"
+        class="kr-pane-scroll hidden flex-col gap-4 xl:flex"
+      >
+        <character-card
+          :character="character"
+          :selected="true"
+          :show-actions="false"
+          :show-description="false"
+          :show-mode-buttons="false"
+          :on-rainbow="Boolean(creative.there[character.id])"
+          image-fit="contain"
         />
-
-        <section
-          v-if="characterStore.selectedCharacter"
-          class="kr-panel-flat p-4"
-        >
-          <h2 class="kr-text-bold-lg text-base-content">Stats</h2>
-
-          <div class="mt-3 grid grid-cols-2 gap-2">
-            <div
-              v-for="stat in selectedCharacterStats"
-              :key="stat.key"
-              class="kr-panel-muted-sm"
-            >
-              <p class="kr-text-eyebrow-bold kr-text-dim-xs">
-                {{ stat.label }}
-              </p>
-
-              <p class="kr-text-black-lg mt-1 text-primary">
-                {{ stat.value }}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section class="kr-panel-flat p-4">
-          <h2 class="kr-text-bold-lg text-base-content">Interaction Summary</h2>
-
-          <div class="mt-3 grid gap-2 text-sm">
-            <div class="kr-tile-md">
-              <p class="kr-text-eyebrow-bold kr-text-dim-xs">Character</p>
-
-              <p class="mt-1 font-semibold">
-                {{ selectedCharacterName }}
-              </p>
-            </div>
-
-            <div class="kr-tile-md">
-              <p class="kr-text-eyebrow-bold kr-text-dim-xs">Scenario</p>
-
-              <p class="mt-1 font-semibold">
-                {{ selectedScenarioTitle }}
-              </p>
-            </div>
-
-            <div class="kr-tile-md">
-              <p class="kr-text-eyebrow-bold kr-text-dim-xs">Reward</p>
-
-              <p class="mt-1 font-semibold">
-                {{ selectedRewardTitle }}
-              </p>
-            </div>
-
-            <div class="kr-tile-md">
-              <p class="kr-text-eyebrow-bold kr-text-dim-xs">Text Server</p>
-
-              <p class="mt-1 font-semibold">
-                {{ activeTextServerName }}
-              </p>
-            </div>
-
-            <div
-              v-if="selectedPrompt"
-              class="rounded-2xl border border-primary/30 bg-primary/10 p-3"
-            >
-              <p class="kr-text-eyebrow-bold text-xs text-primary">
-                Active Prompt
-              </p>
-
-              <p class="mt-1 text-sm text-base-content/80">
-                {{ selectedPrompt }}
-              </p>
-            </div>
-          </div>
-        </section>
       </aside>
 
       <main class="kr-pane gap-4">
+        <header class="flex shrink-0 items-center gap-3 kr-panel-flat p-2">
+          <button
+            class="kr-btn-ghost shrink-0"
+            type="button"
+            :disabled="isSendingChat"
+            @click="clearSelectedCharacter"
+          >
+            <Icon name="kind-icon:arrow-left" class="kr-icon-4" />
+            <span class="hidden sm:inline">Everyone</span>
+          </button>
+          <img
+            v-if="characterStore.artImagePath"
+            :src="characterStore.artImagePath"
+            alt=""
+            class="size-12 shrink-0 rounded-xl object-cover xl:hidden"
+          />
+          <h2 class="kr-text-black-xl min-w-0 flex-1 truncate">
+            {{ selectedCharacterName }}
+          </h2>
+          <button
+            v-if="canEdit"
+            class="kr-btn btn-outline shrink-0"
+            type="button"
+            @click="characterStore.editorMode = 'edit'"
+          >
+            <Icon name="kind-icon:edit" class="kr-icon-4" />
+            Edit
+          </button>
+        </header>
+
         <div class="flex shrink-0 flex-wrap gap-2 kr-panel-flat p-2">
           <button
-            v-for="tab in modeTabs"
+            v-for="tab in shownTabs"
             :key="tab.key"
             type="button"
             class="kr-btn-2xl"
@@ -168,7 +94,18 @@
         </div>
 
         <section class="kr-pane-scroll">
-          <article v-if="activeMode === 'chat'" class="kr-panel-flat p-4">
+          <div
+            v-if="activeMode === 'about' && character"
+            class="flex flex-col gap-4"
+          >
+            <character-profile
+              :character="character"
+              class="kr-panel-flat p-4"
+            />
+            <EntityArtManager entity-type="character" :entity="character" />
+          </div>
+
+          <article v-else-if="activeMode === 'chat'" class="kr-panel-flat p-4">
             <div
               class="mb-3 flex flex-col gap-2 md:flex-row md:items-center md:justify-between"
             >
@@ -445,8 +382,10 @@ import { useChatStore } from '@/stores/chatStore'
 import { useRewardStore } from '@/stores/rewardStore'
 import { useScenarioStore } from '@/stores/scenarioStore'
 import { useServerStore } from '@/stores/serverStore'
+import { useUserStore } from '@/stores/userStore'
+import { useCreativeProfileStore } from '@/stores/creativeProfileStore'
 
-type CharacterInteractMode = 'chat' | 'adventure' | 'prompt' | 'debug'
+type CharacterInteractMode = 'about' | 'chat' | 'adventure' | 'prompt' | 'debug'
 type ChatRole = 'user' | 'assistant'
 
 type LocalChatMessage = {
@@ -465,8 +404,14 @@ const chatStore = useChatStore()
 const rewardStore = useRewardStore()
 const scenarioStore = useScenarioStore()
 const serverStore = useServerStore()
+const userStore = useUserStore()
+const creative = useCreativeProfileStore()
+const route = useRoute()
 
-const activeMode = ref<CharacterInteractMode>('chat')
+/* A link to a character opens on who they are; Chat on a card, on the chat. */
+const activeMode = ref<CharacterInteractMode>(
+  route.query.character || route.query.characterId ? 'about' : 'chat',
+)
 const chatMessage = ref('')
 /* Scope key for the session signal the router reads. See chatStore. */
 const SESSION_SCOPE = 'character'
@@ -486,11 +431,16 @@ const modeTabs: Array<{
   label: string
   icon: string
 }> = [
+  { key: 'about', label: 'About', icon: 'kind-icon:person' },
   { key: 'chat', label: 'Chat', icon: 'kind-icon:message' },
   { key: 'adventure', label: 'Adventure', icon: 'kind-icon:compass' },
   { key: 'prompt', label: 'Prompt', icon: 'kind-icon:quote' },
   { key: 'debug', label: 'Debug', icon: 'kind-icon:bug' },
 ]
+
+const shownTabs = computed(() =>
+  modeTabs.filter(({ key }) => key !== 'debug' || userStore.isAdmin),
+)
 
 const presetPrompts = [
   'Introduce yourself like you are absolutely hiding something.',
@@ -526,48 +476,26 @@ const gettingToKnowYouQuestions = [
   'What question are you hoping I do not ask next?',
 ] as const
 
+const character = computed(() => characterStore.selectedCharacter)
+
 const selectedCharacterName = computed(() => {
   const character = characterStore.selectedCharacter
+  const honorific = character?.honorific?.trim()
 
   if (!character) return 'No character selected'
 
   return character.name
     ? `${character.name} ${
-        character.honorific ? `the ${character.honorific}` : ''
+        honorific && honorific !== 'adventurer' ? `the ${honorific}` : ''
       }`.trim()
     : 'Unnamed Character'
 })
 
-const selectedCharacterStats = computed(() => {
-  const character = characterStore.selectedCharacter
-
-  return [
-    { key: 'charm', label: 'Charm', value: character?.charm || 'COMMON' },
-    { key: 'empathy', label: 'Empathy', value: character?.empathy || 'COMMON' },
-    { key: 'grace', label: 'Grace', value: character?.grace || 'COMMON' },
-    { key: 'luck', label: 'Luck', value: character?.luck || 'COMMON' },
-    { key: 'might', label: 'Might', value: character?.might || 'COMMON' },
-    { key: 'wits', label: 'Wits', value: character?.wits || 'COMMON' },
-  ]
-})
-
-const selectedScenarioTitle = computed(() => {
-  return scenarioStore.selectedScenario?.title || 'No scenario selected'
-})
-
-const selectedRewardTitle = computed(() => {
-  const reward = rewardStore.selectedReward
-
-  if (!reward) return 'No reward selected'
-
-  return reward.name || reward.description || 'Unnamed reward'
-})
-
-const activeTextServerName = computed(() => {
-  const server = serverStore.activeTextServer
-
-  return server?.label || server?.title || 'Platform text route'
-})
+const canEdit = computed(
+  () =>
+    userStore.isAdmin ||
+    (userStore.userId !== null && character.value?.userId === userStore.userId),
+)
 
 const canSendChat = computed(() => {
   return Boolean(

@@ -40,7 +40,7 @@ import { filmRoom } from './fifteenSecondsRunner'
 import { erasePrivateFilms } from './forumRoomFilms'
 import { deliverRainbowNotification } from './rainbowNotificationDelivery'
 import { effectiveShowMature } from './contentAccess'
-import { profileMayWork } from './creativeProfiles'
+import { asTheyAre, profileMayWork } from './creativeProfiles'
 import {
   FIFTEEN_SECONDS_BOARD,
   FILM_OPEN_STATUSES,
@@ -148,9 +148,11 @@ export function forumBotModel(now: Date): string | null {
   return models.includes(model) ? model : null
 }
 
-/** The bot at the craft this job is part of, or null when it can't do it. */
-function atWork(bot: BotRow, action: string): Promise<BotRow | null> {
-  return forumBotAs(bot, forumBotCraftFor(action))
+/** The bot at the craft this job is part of, or null when it can't do it. A
+ * character of Kind Robots comes as it is there now. */
+async function atWork(bot: BotRow, action: string): Promise<BotRow | null> {
+  const [now] = await asTheyAre([bot])
+  return forumBotAs(now!, forumBotCraftFor(action))
 }
 
 type Owner = {

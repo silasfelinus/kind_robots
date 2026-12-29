@@ -32,13 +32,17 @@ import {
   type StoredCraft,
 } from './forumBotCrafts'
 import { startingForumBotMind } from './forumBotMinds'
+import { suggestForumBotMind, type ForumBotMind } from '~/utils/forumBotMind'
 import { forumBotPortraitUrls } from './forumBotPortraits'
 import {
+  asTheyAre,
   creativeCharacters,
   creativeIdentityOf,
   isLinked,
+  mayBringOver,
   withdrawnProfiles,
   type CreativeCharacter,
+  type CreativeIdentity,
   type CreativeLink,
 } from './creativeProfiles'
 import {
@@ -47,7 +51,6 @@ import {
   FORUM_BOT_MAX_ROOMS,
   FORUM_BOTS_PER_ADMIN,
   FORUM_BOTS_PER_PERSON,
-  forumBotCraftFor,
   forumBotCraftTwins,
   forumBotPictureDemand,
   forumBotRoomProblem,
@@ -120,10 +123,8 @@ export type ForumBotCard = {
   enabled: boolean
   approved: boolean
   schedules: ForumBotScheduleView[]
-  /** Set when it is a creative profile of a Kind Robots character. */
+  /** Set when it is a character of Kind Robots. */
   character: CreativeCharacter | null
-  /** The character's other profiles this viewer may see. */
-  siblings: Array<{ id: number; kind: string }>
   /** Whether this viewer can text it on Serendipity's own page. */
   canText: boolean
 }
@@ -172,58 +173,27 @@ export async function visibleRooms(
 }
 
 export async function forumBotDetails(
-  bots: readonly BotRow[],
+  rows: readonly BotRow[],
   auth: AuthGuardResult | null,
 ): Promise<ForumBotDetail[]> {
+  const bots = await asTheyAre(rows)
   const linked = bots.filter(isLinked)
-  const [
-    crafts,
-    characters,
-    siblings,
-    portraits,
-    films,
-    rooms,
-    schedules,
-    owners,
-  ] = await Promise.all([
-    forumBotCrafts(bots),
-    creativeCharacters(linked),
-    linked.length
-      ? prisma.forumBot.findMany({
-          where: {
-            AND: [
-              await forumBotsShownTo(auth),
-              {
-                OR: linked.map(({ userId, chatBotId, characterId }) => ({
-                  userId,
-                  chatBotId,
-                  characterId,
-                })),
-              },
-            ],
-          },
-          orderBy: { id: 'asc' },
-          select: {
-            id: true,
-            kind: true,
-            userId: true,
-            chatBotId: true,
-            characterId: true,
-          },
-        })
-      : [],
-    forumBotPortraitUrls(bots),
-    forumBotFilmLooks(bots.map((bot) => bot.id)),
-    visibleRooms(auth),
-    prisma.forumBotSchedule.findMany({
-      where: { botId: { in: bots.map((bot) => bot.id) } },
-      orderBy: { id: 'asc' },
-    }),
-    prisma.user.findMany({
-      where: { id: { in: [...new Set(bots.map((bot) => bot.userId))] } },
-      select: { id: true, username: true },
-    }),
-  ])
+  const [crafts, characters, portraits, films, rooms, schedules, owners] =
+    await Promise.all([
+      forumBotCrafts(bots),
+      creativeCharacters(linked),
+      forumBotPortraitUrls(bots),
+      forumBotFilmLooks(bots.map((bot) => bot.id)),
+      visibleRooms(auth),
+      prisma.forumBotSchedule.findMany({
+        where: { botId: { in: bots.map((bot) => bot.id) } },
+        orderBy: { id: 'asc' },
+      }),
+      prisma.user.findMany({
+        where: { id: { in: [...new Set(bots.map((bot) => bot.userId))] } },
+        select: { id: true, username: true },
+      }),
+    ])
   // Serendipity's page is for admins, so nobody else gets a link to it.
   const texts = auth !== null && userIsAdmin(auth.user)
   return bots.map((bot) => {
@@ -256,17 +226,6 @@ export async function forumBotDetails(
       checkpoints: storedForumBotCheckpoints(bot.checkpoints),
       film: films.get(bot.id) ?? { ...suggestedFilm(bot.name), videoLoras: [] },
       character: characters.get(bot.id) ?? null,
-      siblings: isLinked(bot)
-        ? siblings
-            .filter(
-              (entry) =>
-                entry.id !== bot.id &&
-                entry.userId === bot.userId &&
-                entry.chatBotId === bot.chatBotId &&
-                entry.characterId === bot.characterId,
-            )
-            .map(({ id, kind }) => ({ id, kind }))
-        : [],
       canText:
         texts && (!bot.isMature || viewerShowsMature(auth?.user ?? null)),
       dailyPictures: bot.dailyPictures,
@@ -329,7 +288,6 @@ export function forumBotCard(bot: ForumBotDetail): ForumBotCard {
     enabled: bot.enabled,
     approved: bot.approved,
     character: bot.character,
-    siblings: bot.siblings,
     canText: bot.canText,
     schedules: bot.schedules
       .filter((schedule) => bot.mine || !schedule.isPrivate)
@@ -416,7 +374,8 @@ export async function saveForumBot(
 ): Promise<BotRow> {
   if (auth.user.isRestricted) refuse(403, 'This account can’t make characters.')
   const link = existing ?? newLink
-  const body = link && isLinked(link) ? await asCharacter(link, sent) : sent
+  const character = link && isLinked(link) ? await activeCharacter(link) : null
+  const body = character ? asCharacter(character, sent) : sent
   const parsed = parseForumBotInput(body)
   if (!parsed.ok) refuse(400, parsed.reason)
   const input = parsed.value
@@ -438,6 +397,9 @@ export async function saveForumBot(
   const isAdmin = userIsAdmin(auth.user)
   const raw = body as { dailyPictures?: unknown; enabled?: unknown }
   const now = new Date()
+  const mind = character?.link.characterId
+    ? characterMind(auth, character, input)
+    : null
   const data = {
     name: input.name,
     avatarImage: input.avatarImage,
@@ -446,7 +408,7 @@ export async function saveForumBot(
     style: input.style,
     statement: input.statement,
     role: input.role,
-    ...mindToSave(input, existing),
+    ...(mind ?? mindToSave(input, existing)),
     isPublic: input.isPublic,
     isMature: input.isMature,
     loras: JSON.stringify(input.loras),
@@ -458,9 +420,12 @@ export async function saveForumBot(
       : {}),
   }
   return prisma.$transaction(async (tx) => {
+    if (character && mind && mayBringOver(auth, character)) {
+      await saveCharacterMind(tx, character, mind)
+    }
     if (!existing) {
       await makeRoomForBots(tx, auth.user.id, isAdmin, 1)
-      if (newLink) await refuseSecondProfile(tx, auth, newLink, input.kind)
+      if (newLink) await refuseSecondBot(tx, auth, newLink)
     }
     const bot = existing
       ? await tx.forumBot.update({ where: { id: existing.id }, data })
@@ -504,17 +469,9 @@ export async function saveForumBot(
 }
 
 /** What a save can't know about the crafts it left out: that their influences
- * stay apart from the new ones, and which another profile of the same
- * character does. */
+ * stay apart from the new ones. */
 async function checkCrafts(bot: BotRow, input: ForumBotInput): Promise<void> {
   const have = (await forumBotCrafts([bot])).get(bot.id) ?? []
-  const can = (kind: string | null) => have.some((craft) => craft.kind === kind)
-  if (
-    input.crafts.some(({ kind }) => !can(kind)) ||
-    input.schedules.some(({ action }) => !can(forumBotCraftFor(action)))
-  ) {
-    refuse(400, 'Another profile of this character does that.')
-  }
   const sent = [input, ...input.crafts]
   const twins = forumBotCraftTwins([
     ...have.filter(
@@ -537,11 +494,15 @@ function mindToSave(input: ForumBotInput, existing: BotRow | null) {
     : startingForumBotMind(input)
 }
 
-/** What was sent for a creative profile, with the parts its character decides:
- * who it is, and that it is no less private or mature. */
-async function asCharacter(link: CreativeLink, sent: unknown) {
+async function activeCharacter(link: CreativeLink): Promise<CreativeIdentity> {
   const character = await creativeIdentityOf(link)
   if (!character?.isActive) refuse(404, 'That character was not found.')
+  return character
+}
+
+/** What was sent for a character of Kind Robots, with the parts it decides
+ * itself: who it is, and that it is no less private or mature. */
+function asCharacter(character: CreativeIdentity, sent: unknown) {
   const body = (sent ?? {}) as Record<string, unknown>
   return {
     ...body,
@@ -552,22 +513,54 @@ async function asCharacter(link: CreativeLink, sent: unknown) {
   }
 }
 
-async function refuseSecondProfile(
+/** What a character believes after this save. Its own page and this one show
+ * the same, so whoever may not change the Character changes nothing here. */
+function characterMind(
+  auth: AuthGuardResult,
+  character: CreativeIdentity,
+  input: ForumBotInput,
+): ForumBotMind {
+  const before = character.mind ?? suggestForumBotMind(character)
+  if (!mayBringOver(auth, character)) return before
+  return {
+    education: input.mind.education ?? before.education,
+    philosophers: input.mind.philosophers ?? before.philosophers,
+    philosophies: input.mind.philosophies ?? before.philosophies,
+  }
+}
+
+async function saveCharacterMind(
+  tx: Tx,
+  { link, mind }: CreativeIdentity,
+  { education, philosophers, philosophies }: ForumBotMind,
+): Promise<void> {
+  if (
+    mind?.education === education &&
+    mind?.philosophers === philosophers &&
+    mind?.philosophies === philosophies
+  ) {
+    return
+  }
+  await tx.character.update({
+    where: { id: link.characterId! },
+    data: { education, philosophers, philosophies },
+  })
+}
+
+async function refuseSecondBot(
   tx: Tx,
   auth: AuthGuardResult,
   link: CreativeLink,
-  kind: string,
 ): Promise<void> {
   const have = await tx.forumBot.count({
     where: {
       userId: auth.user.id,
       chatBotId: link.chatBotId,
       characterId: link.characterId,
-      kind,
       isActive: true,
     },
   })
-  if (have) refuse(409, 'This character already has that profile.')
+  if (have) refuse(409, 'They are on Rainbow Butterflies already.')
 }
 
 /** Lock the maker's row, so two saves at once can't pass the limit. */
@@ -694,12 +687,8 @@ export async function giveForumBotsJob(
   const bots = await ownForumBots(auth, ids)
   const isAdmin = userIsAdmin(auth.user)
   const skipped: ForumBotJobResult['skipped'] = []
-  const crafts = await forumBotCrafts(bots)
-  const craft = forumBotCraftFor(job.action)
   const able = bots.filter((bot) => {
-    const reason = crafts.get(bot.id)?.some(({ kind }) => kind === craft)
-      ? forumBotRoomProblem(bot, job.room)
-      : 'Another profile of this character does that.'
+    const reason = forumBotRoomProblem(bot, job.room)
     if (reason) skipped.push({ name: bot.name, reason })
     return !reason
   })

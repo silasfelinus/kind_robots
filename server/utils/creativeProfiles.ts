@@ -1,16 +1,17 @@
 // /server/utils/creativeProfiles.ts
 //
-// The author, artist and director profiles of Serendipity's characters. Each
-// one is a ForumBot with `chatBotId` or `characterId` set, so its jobs, limits
-// and approval are those of every other bot (forumBotStore.ts). What is
-// special here is whose it is:
+// Characters of Kind Robots on Rainbow Butterflies. One that joined is a
+// ForumBot with `characterId` set, or `chatBotId` for a Bot who can be texted
+// in Serendipity, so its jobs, limits and approval are those of every other
+// bot (forumBotStore.ts). What is special here is whose it is:
 //
-//   - only the character's owner or an admin can give it a profile, and an
-//     admin can't use somebody else's private character;
-//   - its name and portrait are the character's;
-//   - a private character's profile stays private and a mature one's stays
-//     mature. When a character turns private, mature or is removed later, its
-//     shared profile disappears for others and stops working in public.
+//   - only the character's owner or an admin can bring it over, and an admin
+//     can't use somebody else's private character;
+//   - its name, its portrait and what it believes are the Character's. The
+//     bot carries copies, which asTheyAre() brings up to date;
+//   - a private character stays private there and a mature one stays mature.
+//     When a character turns private, mature or is removed later, it
+//     disappears for others and stops working in public.
 //
 // Nothing here reads chats or PartnerMemory, so what someone tells a character
 // in private never reaches its forum work.
@@ -19,9 +20,16 @@ import prisma from './prisma'
 import type { AuthGuardResult } from './authGuard'
 import { userIsAdmin } from './authUser'
 import { viewerShowsMature } from './contentAccess'
-import { creativeBio, creativeName } from '~/utils/creativeProfiles'
+import {
+  characterFacts,
+  creativeBio,
+  creativeName,
+} from '~/utils/creativeProfiles'
+import type { ForumBotMind } from '~/utils/forumBotMind'
 import { forumBotAvatar } from '~/utils/forumBots'
 import { companionOfSlug } from '~/utils/voiceNote'
+
+type BotRow = Prisma.ForumBotGetPayload<Record<string, never>>
 
 export type CreativeLink = {
   chatBotId: number | null
@@ -36,6 +44,9 @@ export type CreativeIdentity = {
   shownName: string
   avatarImage: string | null
   bio: string
+  /** What the Character believes, or null when nobody was asked yet. A chat
+   * bot has none of its own. */
+  mind: ForumBotMind | null
   isActive: boolean
   isPublic: boolean
   isMature: boolean
@@ -55,6 +66,20 @@ const linkKey = (link: CreativeLink) =>
 function portrait(path: string | null): string | null {
   const checked = forumBotAvatar(path)
   return checked.ok ? checked.value : null
+}
+
+/** What a Character believes, or null when nobody was asked yet. */
+export function mindOf(row: {
+  [Part in keyof ForumBotMind]: string | null
+}): ForumBotMind | null {
+  const { education, philosophers, philosophies } = row
+  return education === null && philosophers === null && philosophies === null
+    ? null
+    : {
+        education: education ?? '',
+        philosophers: philosophers ?? '',
+        philosophies: philosophies ?? '',
+      }
 }
 
 /** The characters these profiles belong to, by profile. */
@@ -96,6 +121,9 @@ async function identities(
             personality: true,
             backstory: true,
             quirks: true,
+            education: true,
+            philosophers: true,
+            philosophies: true,
             imagePath: true,
             isActive: true,
             isPublic: true,
@@ -116,6 +144,7 @@ async function identities(
       shownName: bot.name,
       avatarImage: portrait(bot.avatarImage || bot.imagePath),
       bio: creativeBio(bot.name, [bot.subtitle, about, bot.personality]),
+      mind: null,
       isActive: bot.isActive,
       // The sisters are kept out of the bot catalogue, not secret.
       isPublic: bot.isPublic || companionOfSlug(bot.slug) !== null,
@@ -130,12 +159,8 @@ async function identities(
       name: creativeName(row.name),
       shownName: row.name,
       avatarImage: portrait(row.imagePath),
-      bio: creativeBio(row.name, [
-        [row.title, row.role, row.species].filter(Boolean).join(', '),
-        row.personality,
-        row.backstory,
-        row.quirks,
-      ]),
+      bio: creativeBio(row.name, characterFacts(row)),
+      mind: mindOf(row),
       isActive: row.isActive,
       isPublic: row.isPublic,
       isMature: row.isMature,
@@ -151,8 +176,8 @@ export async function creativeIdentityOf(
   return (await identities([link])).get(linkKey(link)) ?? null
 }
 
-/** Whether this person may give the character a profile. */
-export function mayGiveProfile(
+/** Whether this person may bring the character to Rainbow Butterflies. */
+export function mayBringOver(
   auth: AuthGuardResult,
   character: CreativeIdentity,
 ): boolean {
@@ -206,29 +231,71 @@ export async function profileMayWork(
   return room.isPrivate || fitsInPublic(bot, character)
 }
 
-/** The character's name and portrait on its profiles, after a change. */
-export async function refreshProfileIdentity(
-  character: CreativeIdentity,
-): Promise<void> {
-  const { name, avatarImage } = character
-  await prisma.forumBot.updateMany({
-    where: {
-      ...character.link,
-      isActive: true,
-      OR: [
-        { name: { not: name } },
-        avatarImage === null
-          ? { avatarImage: { not: null } }
-          : {
-              OR: [
-                { avatarImage: null },
-                { avatarImage: { not: avatarImage } },
-              ],
-            },
-      ],
-    },
-    data: { name, avatarImage },
+/** What the character decides about its bot. */
+function copied(character: CreativeIdentity) {
+  const { name, avatarImage, mind } = character
+  return { name, avatarImage, ...(mind ?? {}) }
+}
+
+/** These bots as their characters are now, saved wherever that is news. Every
+ * reader goes through here, so the two never drift apart. */
+export async function asTheyAre<T extends BotRow>(
+  bots: readonly T[],
+): Promise<T[]> {
+  const linked = bots.filter(isLinked)
+  if (!linked.length) return [...bots]
+  const known = await identities(linked)
+  return Promise.all(
+    bots.map(async (bot) => {
+      const character = isLinked(bot) ? known.get(linkKey(bot)) : null
+      if (!character) return bot
+      const now = copied(character)
+      const news = Object.entries(now).some(
+        ([part, value]) => bot[part as keyof typeof now] !== value,
+      )
+      if (!news) return bot
+      await prisma.forumBot.updateMany({ where: { id: bot.id }, data: now })
+      return { ...bot, ...now }
+    }),
+  )
+}
+
+/** Who a character is on Rainbow Butterflies for this viewer: their own bot
+ * of it, else the first one they may see. */
+export async function rainbowSelf(
+  link: CreativeLink | null,
+  shown: Prisma.ForumBotWhereInput,
+  viewerId: number | null,
+): Promise<BotRow | null> {
+  if (!link || !isLinked(link)) return null
+  const rows = await prisma.forumBot.findMany({
+    where: { AND: [{ ...link, isActive: true }, shown] },
+    orderBy: { id: 'asc' },
   })
+  const row = rows.find((bot) => bot.userId === viewerId) ?? rows[0]
+  return row ? (await asTheyAre([row]))[0]! : null
+}
+
+/** After a Character was saved: its bot follows, and so does the story it
+ * tells there, unless somebody wrote that one a new one. */
+export async function followCharacter(
+  before: CreativeIdentity | null,
+): Promise<void> {
+  if (!before) return
+  const after = await creativeIdentityOf(before.link)
+  if (!after) return
+  const own = { ...after.link, isActive: true }
+  await prisma.$transaction([
+    prisma.forumBot.updateMany({ where: own, data: copied(after) }),
+    ...(after.bio === before.bio
+      ? []
+      : [
+          prisma.forumBot.updateMany({
+            where: { ...own, bio: before.bio },
+            data: { bio: after.bio },
+          }),
+        ]),
+  ])
 }
 
 export type CreativeCharacter = {

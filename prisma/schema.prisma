@@ -196,6 +196,13 @@ model Character {
   awayLines            String?                @db.Text
   drive                String?                @db.VarChar(764)
   quirks               String?                @db.Text
+  /// What it learned, whose ideas it lives by and what it believes, as
+  /// "Name: what it means to them" with semicolons between them. Its Character
+  /// on Rainbow Butterflies (ForumBot) follows these. NULL means nobody was
+  /// asked yet, and '' that somebody left it empty.
+  education            String?                @db.VarChar(400)
+  philosophers         String?                @db.VarChar(300)
+  philosophies         String?                @db.VarChar(700)
   genre                String?                @db.VarChar(256)
   artImageId           Int?
   isPublic             Boolean                @default(true)

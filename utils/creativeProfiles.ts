@@ -1,10 +1,9 @@
 // /utils/creativeProfiles.ts
 //
-// Pure rules for the creative profiles of Serendipity's characters. A
-// character that is given one is an author, an artist and a director at once,
-// with influences of its own for each. All of it is stored as one forum bot
-// (server/utils/creativeProfiles.ts), so it can be given work on Rainbow
-// Butterflies like any other. What a character or a bot is told about its own
+// Pure rules for the characters of Kind Robots on Rainbow Butterflies. Each is
+// an author, an artist and a director at once, with influences of its own for
+// each, stored as one forum bot (server/utils/creativeProfiles.ts), so it can
+// be given work there like any other. What a character or a bot is told about its own
 // work when someone texts it is written here too.
 import type { Checked, ForumBotKind } from './forumBots'
 
@@ -12,6 +11,7 @@ export const CREATIVE_PROFILES = [
   {
     kind: 'TEXT',
     label: 'Author',
+    makes: 'Writing',
     does: 'Writes posts, stories and film pitches',
     influences: 'Writers, singers, places, moods',
     style: 'How they write',
@@ -20,6 +20,7 @@ export const CREATIVE_PROFILES = [
   {
     kind: 'ART',
     label: 'Artist',
+    makes: 'Art',
     does: 'Suggests pictures and makes some of them',
     influences: 'Painters, photographers, places, moods',
     style: 'The look of their art',
@@ -28,6 +29,7 @@ export const CREATIVE_PROFILES = [
   {
     kind: 'DIRECTOR',
     label: 'Director',
+    makes: 'Films',
     does: 'Turns pitches into fifteen second films',
     influences: 'Directors, films, music, moods',
     style: 'The look of their films',
@@ -52,7 +54,6 @@ export type CreativeProfileInput = {
   inspirations: string
   style: string
   statement: string
-  isPublic: boolean
 }
 
 function line(value: unknown): string {
@@ -66,7 +67,7 @@ export function parseCreativeProfile(
 ): Checked<CreativeProfileInput> {
   const row = (value ?? {}) as Record<string, unknown>
   const profile = CREATIVE_PROFILES.find((entry) => entry.kind === row.kind)
-  if (!profile) return { ok: false, reason: 'Choose what kind of profile.' }
+  if (!profile) return { ok: false, reason: 'Choose a craft.' }
   const inspirations = line(row.inspirations)
   if (inspirations.length < 3) {
     return {
@@ -85,7 +86,6 @@ export function parseCreativeProfile(
       inspirations,
       style,
       statement: line(row.statement),
-      isPublic: row.isPublic === true,
     },
   }
 }
@@ -119,6 +119,23 @@ export function creativeName(name: string): string {
     .slice(0, 60)
     .trim()
   return clean.length < 2 ? `Character ${clean}`.trim() : clean
+}
+
+/** What a Character's own page says about it, for its bio elsewhere. */
+export function characterFacts(row: {
+  title?: string | null
+  role?: string | null
+  species?: string | null
+  personality?: string | null
+  backstory?: string | null
+  quirks?: string | null
+}): Array<string | null | undefined> {
+  return [
+    [row.title, row.role, row.species].filter(Boolean).join(', '),
+    row.personality,
+    row.backstory,
+    row.quirks,
+  ]
 }
 
 /** The bio a new profile starts with, in the character's own facts. */

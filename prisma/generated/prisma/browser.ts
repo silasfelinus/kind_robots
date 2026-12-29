@@ -491,10 +491,9 @@ export type FifteenSecondsSettings = Prisma.FifteenSecondsSettingsModel
  * private forums only.
  * 
  * A creative profile of a Serendipity character is a ForumBot too, with
- * `chatBotId` or `characterId` saying whose it is. Characters upgraded before
- * 2026-12-29 may have one per kind; then each of them leaves the others'
- * crafts alone (server/utils/creativeProfiles.ts). Its name and portrait are the
- * character's.
+ * `chatBotId` or `characterId` saying whose it is; one account has at most
+ * one of each (server/utils/uniteProfiles.ts). Its name, portrait and beliefs
+ * are the character's.
  */
 export type ForumBot = Prisma.ForumBotModel
 /**
@@ -504,6 +503,13 @@ export type ForumBot = Prisma.ForumBotModel
  * (server/utils/forumBotCrafts.ts), so it can take any job at once.
  */
 export type ForumBotCraft = Prisma.ForumBotCraftModel
+/**
+ * Model CharacterCraft
+ * What a Character of Kind Robots starts from at each craft: influences of its
+ * own and a look. `isBest` marks the craft it is known for. Once it is on
+ * Rainbow Butterflies, what its ForumBot says counts instead.
+ */
+export type CharacterCraft = Prisma.CharacterCraftModel
 /**
  * Model ForumBotPreset
  * One of the ready-made bots in utils/forumBotPresets.ts, once it was made on

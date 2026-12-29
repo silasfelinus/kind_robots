@@ -1705,7 +1705,7 @@
                   : popup === 'threads' && history.partner
                     ? history.partner.name + ' · Threads'
                     : popup === 'creative' && history.partner
-                      ? history.partner.name + ' · Creative profiles'
+                      ? history.partner.name + ' · Beliefs and work'
                       : popupTitles[popup]
               }}
             </h2>
@@ -1818,8 +1818,8 @@
               data-testid="serendipity-open-creative"
               @click="openPopup('creative')"
             >
-              <Icon name="kind-icon:palette" class="size-5" />
-              Creative profiles
+              <Icon name="kind-icon:butterfly" class="size-5" />
+              Beliefs and work
             </button>
             <button
               type="button"
@@ -2226,7 +2226,7 @@ const popupTitles = {
   gallery: 'Partner gallery',
   history: 'Earlier quick chats',
   threads: 'Saved threads',
-  creative: 'Creative profiles',
+  creative: 'Beliefs and work',
   voices: 'Voice settings',
   effects: 'Effects',
   research: 'Search news sources',

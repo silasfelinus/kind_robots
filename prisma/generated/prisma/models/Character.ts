@@ -61,6 +61,9 @@ export type CharacterMinAggregateOutputType = {
   awayLines: string | null
   drive: string | null
   quirks: string | null
+  education: string | null
+  philosophers: string | null
+  philosophies: string | null
   genre: string | null
   artImageId: number | null
   isPublic: boolean | null
@@ -108,6 +111,9 @@ export type CharacterMaxAggregateOutputType = {
   awayLines: string | null
   drive: string | null
   quirks: string | null
+  education: string | null
+  philosophers: string | null
+  philosophies: string | null
   genre: string | null
   artImageId: number | null
   isPublic: boolean | null
@@ -155,6 +161,9 @@ export type CharacterCountAggregateOutputType = {
   awayLines: number
   drive: number
   quirks: number
+  education: number
+  philosophers: number
+  philosophies: number
   genre: number
   artImageId: number
   isPublic: number
@@ -224,6 +233,9 @@ export type CharacterMinAggregateInputType = {
   awayLines?: true
   drive?: true
   quirks?: true
+  education?: true
+  philosophers?: true
+  philosophies?: true
   genre?: true
   artImageId?: true
   isPublic?: true
@@ -271,6 +283,9 @@ export type CharacterMaxAggregateInputType = {
   awayLines?: true
   drive?: true
   quirks?: true
+  education?: true
+  philosophers?: true
+  philosophies?: true
   genre?: true
   artImageId?: true
   isPublic?: true
@@ -318,6 +333,9 @@ export type CharacterCountAggregateInputType = {
   awayLines?: true
   drive?: true
   quirks?: true
+  education?: true
+  philosophers?: true
+  philosophies?: true
   genre?: true
   artImageId?: true
   isPublic?: true
@@ -452,6 +470,9 @@ export type CharacterGroupByOutputType = {
   awayLines: string | null
   drive: string | null
   quirks: string | null
+  education: string | null
+  philosophers: string | null
+  philosophies: string | null
   genre: string | null
   artImageId: number | null
   isPublic: boolean
@@ -522,6 +543,9 @@ export type CharacterWhereInput = {
   awayLines?: Prisma.StringNullableFilter<"Character"> | string | null
   drive?: Prisma.StringNullableFilter<"Character"> | string | null
   quirks?: Prisma.StringNullableFilter<"Character"> | string | null
+  education?: Prisma.StringNullableFilter<"Character"> | string | null
+  philosophers?: Prisma.StringNullableFilter<"Character"> | string | null
+  philosophies?: Prisma.StringNullableFilter<"Character"> | string | null
   genre?: Prisma.StringNullableFilter<"Character"> | string | null
   artImageId?: Prisma.IntNullableFilter<"Character"> | number | null
   isPublic?: Prisma.BoolFilter<"Character"> | boolean
@@ -584,6 +608,9 @@ export type CharacterOrderByWithRelationInput = {
   awayLines?: Prisma.SortOrderInput | Prisma.SortOrder
   drive?: Prisma.SortOrderInput | Prisma.SortOrder
   quirks?: Prisma.SortOrderInput | Prisma.SortOrder
+  education?: Prisma.SortOrderInput | Prisma.SortOrder
+  philosophers?: Prisma.SortOrderInput | Prisma.SortOrder
+  philosophies?: Prisma.SortOrderInput | Prisma.SortOrder
   genre?: Prisma.SortOrderInput | Prisma.SortOrder
   artImageId?: Prisma.SortOrderInput | Prisma.SortOrder
   isPublic?: Prisma.SortOrder
@@ -651,6 +678,9 @@ export type CharacterWhereUniqueInput = Prisma.AtLeast<{
   awayLines?: Prisma.StringNullableFilter<"Character"> | string | null
   drive?: Prisma.StringNullableFilter<"Character"> | string | null
   quirks?: Prisma.StringNullableFilter<"Character"> | string | null
+  education?: Prisma.StringNullableFilter<"Character"> | string | null
+  philosophers?: Prisma.StringNullableFilter<"Character"> | string | null
+  philosophies?: Prisma.StringNullableFilter<"Character"> | string | null
   genre?: Prisma.StringNullableFilter<"Character"> | string | null
   artImageId?: Prisma.IntNullableFilter<"Character"> | number | null
   isPublic?: Prisma.BoolFilter<"Character"> | boolean
@@ -712,6 +742,9 @@ export type CharacterOrderByWithAggregationInput = {
   awayLines?: Prisma.SortOrderInput | Prisma.SortOrder
   drive?: Prisma.SortOrderInput | Prisma.SortOrder
   quirks?: Prisma.SortOrderInput | Prisma.SortOrder
+  education?: Prisma.SortOrderInput | Prisma.SortOrder
+  philosophers?: Prisma.SortOrderInput | Prisma.SortOrder
+  philosophies?: Prisma.SortOrderInput | Prisma.SortOrder
   genre?: Prisma.SortOrderInput | Prisma.SortOrder
   artImageId?: Prisma.SortOrderInput | Prisma.SortOrder
   isPublic?: Prisma.SortOrder
@@ -767,6 +800,9 @@ export type CharacterScalarWhereWithAggregatesInput = {
   awayLines?: Prisma.StringNullableWithAggregatesFilter<"Character"> | string | null
   drive?: Prisma.StringNullableWithAggregatesFilter<"Character"> | string | null
   quirks?: Prisma.StringNullableWithAggregatesFilter<"Character"> | string | null
+  education?: Prisma.StringNullableWithAggregatesFilter<"Character"> | string | null
+  philosophers?: Prisma.StringNullableWithAggregatesFilter<"Character"> | string | null
+  philosophies?: Prisma.StringNullableWithAggregatesFilter<"Character"> | string | null
   genre?: Prisma.StringNullableWithAggregatesFilter<"Character"> | string | null
   artImageId?: Prisma.IntNullableWithAggregatesFilter<"Character"> | number | null
   isPublic?: Prisma.BoolWithAggregatesFilter<"Character"> | boolean
@@ -813,6 +849,9 @@ export type CharacterCreateInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
@@ -871,6 +910,9 @@ export type CharacterUncheckedCreateInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   artImageId?: number | null
   isPublic?: boolean
@@ -928,6 +970,9 @@ export type CharacterUpdateInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -986,6 +1031,9 @@ export type CharacterUncheckedUpdateInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1044,6 +1092,9 @@ export type CharacterCreateManyInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   artImageId?: number | null
   isPublic?: boolean
@@ -1090,6 +1141,9 @@ export type CharacterUpdateManyMutationInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1133,6 +1187,9 @@ export type CharacterUncheckedUpdateManyInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1201,6 +1258,9 @@ export type CharacterCountOrderByAggregateInput = {
   awayLines?: Prisma.SortOrder
   drive?: Prisma.SortOrder
   quirks?: Prisma.SortOrder
+  education?: Prisma.SortOrder
+  philosophers?: Prisma.SortOrder
+  philosophies?: Prisma.SortOrder
   genre?: Prisma.SortOrder
   artImageId?: Prisma.SortOrder
   isPublic?: Prisma.SortOrder
@@ -1258,6 +1318,9 @@ export type CharacterMaxOrderByAggregateInput = {
   awayLines?: Prisma.SortOrder
   drive?: Prisma.SortOrder
   quirks?: Prisma.SortOrder
+  education?: Prisma.SortOrder
+  philosophers?: Prisma.SortOrder
+  philosophies?: Prisma.SortOrder
   genre?: Prisma.SortOrder
   artImageId?: Prisma.SortOrder
   isPublic?: Prisma.SortOrder
@@ -1305,6 +1368,9 @@ export type CharacterMinOrderByAggregateInput = {
   awayLines?: Prisma.SortOrder
   drive?: Prisma.SortOrder
   quirks?: Prisma.SortOrder
+  education?: Prisma.SortOrder
+  philosophers?: Prisma.SortOrder
+  philosophies?: Prisma.SortOrder
   genre?: Prisma.SortOrder
   artImageId?: Prisma.SortOrder
   isPublic?: Prisma.SortOrder
@@ -1778,6 +1844,9 @@ export type CharacterCreateWithoutFacetLinksInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
@@ -1835,6 +1904,9 @@ export type CharacterUncheckedCreateWithoutFacetLinksInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   artImageId?: number | null
   isPublic?: boolean
@@ -1907,6 +1979,9 @@ export type CharacterUpdateWithoutFacetLinksInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1964,6 +2039,9 @@ export type CharacterUncheckedUpdateWithoutFacetLinksInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2020,6 +2098,9 @@ export type CharacterCreateWithoutArtImageInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
@@ -2077,6 +2158,9 @@ export type CharacterUncheckedCreateWithoutArtImageInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   isPublic?: boolean
   userId?: number | null
@@ -2163,6 +2247,9 @@ export type CharacterScalarWhereInput = {
   awayLines?: Prisma.StringNullableFilter<"Character"> | string | null
   drive?: Prisma.StringNullableFilter<"Character"> | string | null
   quirks?: Prisma.StringNullableFilter<"Character"> | string | null
+  education?: Prisma.StringNullableFilter<"Character"> | string | null
+  philosophers?: Prisma.StringNullableFilter<"Character"> | string | null
+  philosophies?: Prisma.StringNullableFilter<"Character"> | string | null
   genre?: Prisma.StringNullableFilter<"Character"> | string | null
   artImageId?: Prisma.IntNullableFilter<"Character"> | number | null
   isPublic?: Prisma.BoolFilter<"Character"> | boolean
@@ -2209,6 +2296,9 @@ export type CharacterCreateWithoutChatsInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
@@ -2266,6 +2356,9 @@ export type CharacterUncheckedCreateWithoutChatsInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   artImageId?: number | null
   isPublic?: boolean
@@ -2338,6 +2431,9 @@ export type CharacterUpdateWithoutChatsInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2395,6 +2491,9 @@ export type CharacterUncheckedUpdateWithoutChatsInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2451,6 +2550,9 @@ export type CharacterCreateWithoutDreamsInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
@@ -2508,6 +2610,9 @@ export type CharacterUncheckedCreateWithoutDreamsInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   artImageId?: number | null
   isPublic?: boolean
@@ -2585,6 +2690,9 @@ export type CharacterCreateWithoutExpressionMediaInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
@@ -2642,6 +2750,9 @@ export type CharacterUncheckedCreateWithoutExpressionMediaInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   artImageId?: number | null
   isPublic?: boolean
@@ -2714,6 +2825,9 @@ export type CharacterUpdateWithoutExpressionMediaInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2771,6 +2885,9 @@ export type CharacterUncheckedUpdateWithoutExpressionMediaInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2827,6 +2944,9 @@ export type CharacterCreateWithoutExpressionTransitionInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
@@ -2884,6 +3004,9 @@ export type CharacterUncheckedCreateWithoutExpressionTransitionInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   artImageId?: number | null
   isPublic?: boolean
@@ -2956,6 +3079,9 @@ export type CharacterUpdateWithoutExpressionTransitionInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3013,6 +3139,9 @@ export type CharacterUncheckedUpdateWithoutExpressionTransitionInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3069,6 +3198,9 @@ export type CharacterCreateWithoutUnlockAchievementInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
@@ -3126,6 +3258,9 @@ export type CharacterUncheckedCreateWithoutUnlockAchievementInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   artImageId?: number | null
   isPublic?: boolean
@@ -3208,6 +3343,9 @@ export type CharacterCreateWithoutPackInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
@@ -3265,6 +3403,9 @@ export type CharacterUncheckedCreateWithoutPackInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   artImageId?: number | null
   isPublic?: boolean
@@ -3347,6 +3488,9 @@ export type CharacterCreateWithoutReactionsInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
@@ -3404,6 +3548,9 @@ export type CharacterUncheckedCreateWithoutReactionsInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   artImageId?: number | null
   isPublic?: boolean
@@ -3465,6 +3612,9 @@ export type CharacterCreateWithoutAuthoredReactionsInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
@@ -3522,6 +3672,9 @@ export type CharacterUncheckedCreateWithoutAuthoredReactionsInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   artImageId?: number | null
   isPublic?: boolean
@@ -3594,6 +3747,9 @@ export type CharacterUpdateWithoutReactionsInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3651,6 +3807,9 @@ export type CharacterUncheckedUpdateWithoutReactionsInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3718,6 +3877,9 @@ export type CharacterUpdateWithoutAuthoredReactionsInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3775,6 +3937,9 @@ export type CharacterUncheckedUpdateWithoutAuthoredReactionsInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3831,6 +3996,9 @@ export type CharacterCreateWithoutRewardsInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
@@ -3888,6 +4056,9 @@ export type CharacterUncheckedCreateWithoutRewardsInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   artImageId?: number | null
   isPublic?: boolean
@@ -3965,6 +4136,9 @@ export type CharacterCreateWithoutScenariosInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
@@ -4022,6 +4196,9 @@ export type CharacterUncheckedCreateWithoutScenariosInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   artImageId?: number | null
   isPublic?: boolean
@@ -4099,6 +4276,9 @@ export type CharacterCreateWithoutUserInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
@@ -4156,6 +4336,9 @@ export type CharacterUncheckedCreateWithoutUserInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   artImageId?: number | null
   isPublic?: boolean
@@ -4238,6 +4421,9 @@ export type CharacterCreateWithoutChallengeSubmissionsInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
@@ -4295,6 +4481,9 @@ export type CharacterUncheckedCreateWithoutChallengeSubmissionsInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   artImageId?: number | null
   isPublic?: boolean
@@ -4367,6 +4556,9 @@ export type CharacterUpdateWithoutChallengeSubmissionsInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4424,6 +4616,9 @@ export type CharacterUncheckedUpdateWithoutChallengeSubmissionsInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4480,6 +4675,9 @@ export type CharacterCreateWithoutLifeRunsInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   isPublic?: boolean
   artPrompt?: string | null
@@ -4537,6 +4735,9 @@ export type CharacterUncheckedCreateWithoutLifeRunsInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   artImageId?: number | null
   isPublic?: boolean
@@ -4609,6 +4810,9 @@ export type CharacterUpdateWithoutLifeRunsInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4666,6 +4870,9 @@ export type CharacterUncheckedUpdateWithoutLifeRunsInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4723,6 +4930,9 @@ export type CharacterCreateManyArtImageInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   isPublic?: boolean
   userId?: number | null
@@ -4768,6 +4978,9 @@ export type CharacterUpdateWithoutArtImageInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4825,6 +5038,9 @@ export type CharacterUncheckedUpdateWithoutArtImageInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -4882,6 +5098,9 @@ export type CharacterUncheckedUpdateManyWithoutArtImageInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -4927,6 +5146,9 @@ export type CharacterUpdateWithoutDreamsInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4984,6 +5206,9 @@ export type CharacterUncheckedUpdateWithoutDreamsInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5041,6 +5266,9 @@ export type CharacterUncheckedUpdateManyWithoutDreamsInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5088,6 +5316,9 @@ export type CharacterCreateManyUnlockAchievementInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   artImageId?: number | null
   isPublic?: boolean
@@ -5133,6 +5364,9 @@ export type CharacterUpdateWithoutUnlockAchievementInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5190,6 +5424,9 @@ export type CharacterUncheckedUpdateWithoutUnlockAchievementInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5247,6 +5484,9 @@ export type CharacterUncheckedUpdateManyWithoutUnlockAchievementInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5293,6 +5533,9 @@ export type CharacterCreateManyPackInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   artImageId?: number | null
   isPublic?: boolean
@@ -5338,6 +5581,9 @@ export type CharacterUpdateWithoutPackInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5395,6 +5641,9 @@ export type CharacterUncheckedUpdateWithoutPackInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5452,6 +5701,9 @@ export type CharacterUncheckedUpdateManyWithoutPackInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5497,6 +5749,9 @@ export type CharacterUpdateWithoutRewardsInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5554,6 +5809,9 @@ export type CharacterUncheckedUpdateWithoutRewardsInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5611,6 +5869,9 @@ export type CharacterUncheckedUpdateManyWithoutRewardsInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5657,6 +5918,9 @@ export type CharacterUpdateWithoutScenariosInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5714,6 +5978,9 @@ export type CharacterUncheckedUpdateWithoutScenariosInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5771,6 +6038,9 @@ export type CharacterUncheckedUpdateManyWithoutScenariosInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5818,6 +6088,9 @@ export type CharacterCreateManyUserInput = {
   awayLines?: string | null
   drive?: string | null
   quirks?: string | null
+  education?: string | null
+  philosophers?: string | null
+  philosophies?: string | null
   genre?: string | null
   artImageId?: number | null
   isPublic?: boolean
@@ -5863,6 +6136,9 @@ export type CharacterUpdateWithoutUserInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
   artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5920,6 +6196,9 @@ export type CharacterUncheckedUpdateWithoutUserInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -5977,6 +6256,9 @@ export type CharacterUncheckedUpdateManyWithoutUserInput = {
   awayLines?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   drive?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   quirks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  education?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophers?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  philosophies?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   genre?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -6144,6 +6426,9 @@ export type CharacterSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   awayLines?: boolean
   drive?: boolean
   quirks?: boolean
+  education?: boolean
+  philosophers?: boolean
+  philosophies?: boolean
   genre?: boolean
   artImageId?: boolean
   isPublic?: boolean
@@ -6209,6 +6494,9 @@ export type CharacterSelectScalar = {
   awayLines?: boolean
   drive?: boolean
   quirks?: boolean
+  education?: boolean
+  philosophers?: boolean
+  philosophies?: boolean
   genre?: boolean
   artImageId?: boolean
   isPublic?: boolean
@@ -6241,7 +6529,7 @@ export type CharacterSelectScalar = {
   unlockAchievementId?: boolean
 }
 
-export type CharacterOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "name" | "achievements" | "alignment" | "experience" | "level" | "class" | "species" | "backstory" | "awayLines" | "drive" | "quirks" | "genre" | "artImageId" | "isPublic" | "userId" | "packId" | "artPrompt" | "compactArtPrompt" | "honorific" | "imagePath" | "icon" | "allowReviews" | "designer" | "personality" | "sampleResponse" | "voice" | "isMature" | "isActive" | "charm" | "empathy" | "grace" | "luck" | "might" | "presentation" | "role" | "title" | "wits" | "gender" | "slug" | "theme" | "unlockAchievementId", ExtArgs["result"]["character"]>
+export type CharacterOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "updatedAt" | "name" | "achievements" | "alignment" | "experience" | "level" | "class" | "species" | "backstory" | "awayLines" | "drive" | "quirks" | "education" | "philosophers" | "philosophies" | "genre" | "artImageId" | "isPublic" | "userId" | "packId" | "artPrompt" | "compactArtPrompt" | "honorific" | "imagePath" | "icon" | "allowReviews" | "designer" | "personality" | "sampleResponse" | "voice" | "isMature" | "isActive" | "charm" | "empathy" | "grace" | "luck" | "might" | "presentation" | "role" | "title" | "wits" | "gender" | "slug" | "theme" | "unlockAchievementId", ExtArgs["result"]["character"]>
 export type CharacterInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   ChallengeSubmissions?: boolean | Prisma.Character$ChallengeSubmissionsArgs<ExtArgs>
   ArtImage?: boolean | Prisma.Character$ArtImageArgs<ExtArgs>
@@ -6298,6 +6586,15 @@ export type $CharacterPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     awayLines: string | null
     drive: string | null
     quirks: string | null
+    /**
+     * What it learned, whose ideas it lives by and what it believes, as
+     * "Name: what it means to them" with semicolons between them. Its Character
+     * on Rainbow Butterflies (ForumBot) follows these. NULL means nobody was
+     * asked yet, and '' that somebody left it empty.
+     */
+    education: string | null
+    philosophers: string | null
+    philosophies: string | null
     genre: string | null
     artImageId: number | null
     isPublic: boolean
@@ -6737,6 +7034,9 @@ export interface CharacterFieldRefs {
   readonly awayLines: Prisma.FieldRef<"Character", 'String'>
   readonly drive: Prisma.FieldRef<"Character", 'String'>
   readonly quirks: Prisma.FieldRef<"Character", 'String'>
+  readonly education: Prisma.FieldRef<"Character", 'String'>
+  readonly philosophers: Prisma.FieldRef<"Character", 'String'>
+  readonly philosophies: Prisma.FieldRef<"Character", 'String'>
   readonly genre: Prisma.FieldRef<"Character", 'String'>
   readonly artImageId: Prisma.FieldRef<"Character", 'Int'>
   readonly isPublic: Prisma.FieldRef<"Character", 'Boolean'>

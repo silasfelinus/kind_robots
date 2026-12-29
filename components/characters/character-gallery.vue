@@ -41,8 +41,7 @@
           v-model:editing="infoCharacterEditing"
           entity-type="character"
           :title="infoCharacter.name || 'Unnamed Character'"
-          :subtitle="infoCharacter.honorific || ''"
-          :description="infoCharacter.backstory || ''"
+          :subtitle="infoCharacterSubtitle"
           :source="infoCharacter"
           :art-src="infoCharacter.imagePath || ''"
           :badges="infoCharacterBadges"
@@ -53,24 +52,19 @@
           @interact="interactWithInfoCharacter"
         >
           <template #details>
-            <dl class="grid grid-cols-2 gap-2 text-xs">
-              <div v-if="infoCharacter.class">
-                <dt class="kr-text-eyebrow opacity-55">Class</dt>
-                <dd>{{ infoCharacter.class }}</dd>
-              </div>
-              <div v-if="infoCharacter.genre">
-                <dt class="kr-text-eyebrow opacity-55">Genre</dt>
-                <dd>{{ infoCharacter.genre }}</dd>
-              </div>
-              <div v-if="infoCharacter.charm">
-                <dt class="kr-text-eyebrow opacity-55">Charm</dt>
-                <dd>{{ infoCharacter.charm }}</dd>
-              </div>
-              <div v-if="infoCharacter.empathy">
-                <dt class="kr-text-eyebrow opacity-55">Empathy</dt>
-                <dd>{{ infoCharacter.empathy }}</dd>
-              </div>
-            </dl>
+            <character-profile :character="infoCharacter" />
+          </template>
+
+          <template #actions>
+            <button
+              v-if="canEditInfoCharacter"
+              type="button"
+              class="kr-btn btn-outline"
+              @click="editInfoCharacter"
+            >
+              <Icon name="kind-icon:edit" class="kr-icon-4" />
+              Edit
+            </button>
           </template>
 
           <!--
@@ -348,20 +342,162 @@
         empty-label="characters"
         @update:mode="galleryMode = $event"
       >
+        <template #toolbar>
+          <div class="flex flex-wrap items-center gap-2">
+            <label
+              class="input input-bordered input-sm flex min-w-40 flex-1 items-center gap-2 rounded-xl"
+            >
+              <Icon name="kind-icon:search" class="kr-icon-4 opacity-60" />
+              <input
+                v-model="searchQuery"
+                type="search"
+                class="w-full text-base"
+                placeholder="Find a character"
+                aria-label="Find a character"
+              />
+            </label>
+            <select
+              v-model="selectedGenre"
+              class="select select-bordered select-sm max-w-44 rounded-xl"
+              aria-label="Which world"
+            >
+              <option value="all">Every world</option>
+              <option
+                v-for="genre in characterGenres"
+                :key="genre"
+                :value="genre"
+              >
+                {{ genre }}
+              </option>
+            </select>
+            <template v-if="isEditable">
+              <button
+                v-if="allowAdd"
+                type="button"
+                class="btn btn-sm btn-ghost rounded-xl"
+                @click="startAddingCharacter"
+              >
+                <Icon name="kind-icon:plus" class="kr-icon-4" />
+                New
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm rounded-xl"
+                :class="choosing ? 'btn-secondary' : 'btn-outline'"
+                :aria-pressed="choosing"
+                data-testid="character-choose"
+                @click="toggleChoosing"
+              >
+                <Icon name="kind-icon:butterfly" class="kr-icon-4" />
+                {{ choosing ? 'Cancel' : 'Bring to Rainbow' }}
+              </button>
+            </template>
+          </div>
+          <div
+            v-if="choosing || creative.brought || creative.error"
+            class="mt-2 flex flex-wrap items-center gap-2 rounded-2xl bg-secondary/15 p-2 text-sm"
+            role="status"
+          >
+            <template v-if="choosing">
+              <span class="min-w-0 flex-1">
+                {{
+                  chosen.size
+                    ? `${chosen.size} chosen`
+                    : 'Tap everyone who should come.'
+                }}
+              </span>
+              <button
+                type="button"
+                class="btn btn-sm btn-primary min-h-11 rounded-xl"
+                :disabled="!chosen.size || creative.saving"
+                data-testid="character-bring-chosen"
+                @click="bringChosen"
+              >
+                {{
+                  creative.saving ? 'Bringing them over…' : 'Bring them over'
+                }}
+              </button>
+            </template>
+            <template v-else-if="creative.brought">
+              <span class="min-w-0 flex-1">
+                {{ broughtLine }}
+                <template
+                  v-for="row in creative.brought.skipped"
+                  :key="row.name"
+                >
+                  <br />{{ row.name }}: {{ row.reason }}
+                </template>
+              </span>
+              <a
+                v-if="creative.brought.joined.length"
+                class="btn btn-sm btn-primary min-h-11 rounded-xl"
+                href="https://rainbowbutterflies.org/characters?show=mine"
+                target="_blank"
+                rel="noopener"
+              >
+                Give them jobs
+              </a>
+              <button
+                type="button"
+                class="btn btn-sm btn-ghost min-h-11 rounded-xl"
+                @click="creative.brought = null"
+              >
+                Done
+              </button>
+            </template>
+            <span v-if="creative.error" class="w-full text-error" role="alert">
+              {{ creative.error }}
+            </span>
+          </div>
+        </template>
         <template #item="{ item }">
-          <character-card
+          <div
             v-if="characterById.get(Number(item.id))"
-            :character="characterById.get(Number(item.id))!"
-            :selected="characterStore.selectedCharacter?.id === item.id"
-            :is-selected="characterStore.selectedCharacter?.id === item.id"
-            :earned-karma="earnedKarmaByCharacterId[Number(item.id)]"
-            :variant="MODE_VARIANT[galleryMode]"
-            v-bind="characterCardProps"
-            @edit="startEditingCharacterById"
-            @clone="cloneCharacterById"
-            @delete="handleCharacterDeleted"
-            @open="openCharacter"
-          />
+            class="relative h-full"
+          >
+            <character-card
+              :character="characterById.get(Number(item.id))!"
+              :selected="characterStore.selectedCharacter?.id === item.id"
+              :is-selected="characterStore.selectedCharacter?.id === item.id"
+              :earned-karma="earnedKarmaByCharacterId[Number(item.id)]"
+              :variant="MODE_VARIANT[galleryMode]"
+              :on-rainbow="Boolean(creative.there[Number(item.id)])"
+              v-bind="characterCardProps"
+              @edit="startEditingCharacterById"
+              @clone="cloneCharacterById"
+              @delete="handleCharacterDeleted"
+              @open="openCharacter"
+            />
+            <button
+              v-if="choosing"
+              type="button"
+              class="absolute inset-0 z-10 flex items-start justify-end rounded-2xl p-2"
+              :class="
+                chosen.has(Number(item.id))
+                  ? 'ring-4 ring-secondary'
+                  : canChoose(Number(item.id))
+                    ? ''
+                    : 'cursor-not-allowed bg-base-300/70'
+              "
+              :disabled="!canChoose(Number(item.id))"
+              :aria-pressed="chosen.has(Number(item.id))"
+              :aria-label="'Bring ' + item.title"
+              @click="choose(Number(item.id))"
+            >
+              <span
+                class="grid size-9 place-items-center rounded-full border-2 border-white shadow"
+                :class="
+                  chosen.has(Number(item.id)) ? 'bg-secondary' : 'bg-black/40'
+                "
+              >
+                <Icon
+                  v-if="chosen.has(Number(item.id))"
+                  name="kind-icon:check"
+                  class="kr-icon-4 text-secondary-content"
+                />
+              </span>
+            </button>
+          </div>
         </template>
       </kr-gallery>
     </section>
@@ -379,6 +515,8 @@ import {
 } from '@/stores/characterStore'
 import { useAccountStore } from '@/stores/accountStore'
 import { useUserStore } from '@/stores/userStore'
+import { useCreativeProfileStore } from '@/stores/creativeProfileStore'
+import { FORUM_BOTS_AT_ONCE } from '@/utils/forumBots'
 
 type GalleryVariant = 'dashboard' | 'row' | 'dropdown'
 
@@ -434,6 +572,7 @@ const props = withDefaults(
 )
 
 const characterStore = useCharacterStore()
+const creative = useCreativeProfileStore()
 const userStore = useUserStore()
 const accountStore = useAccountStore()
 
@@ -748,6 +887,7 @@ const emptyStateDetails = computed(() => {
 })
 
 onMounted(async () => {
+  if (!isDropdownMode.value) void creative.loadThere()
   if (props.autoLoad) {
     await refreshCharacters()
   }
@@ -827,6 +967,57 @@ function interactWithInfoCharacter() {
 }
 
 /*
+ * BRINGING SEVERAL TO RAINBOW BUTTERFLIES. Choosing puts a tick over every card
+ * that may go; who is there already, or belongs to somebody else, is dimmed.
+ */
+const isEditable = computed(
+  () => props.variant === 'dashboard' && currentUserId.value !== null,
+)
+const choosing = ref(false)
+const chosen = ref(new Set<number>())
+
+const broughtLine = computed(() => {
+  const count = creative.brought?.joined.length ?? 0
+  if (!count) return 'Nobody new came over.'
+  return count === 1
+    ? `${creative.brought!.joined[0]!.name} joined Rainbow Butterflies.`
+    : `${count} characters joined Rainbow Butterflies.`
+})
+
+function canChoose(id: number) {
+  const character = characterById.value.get(id)
+  return Boolean(
+    character &&
+    !creative.there[id] &&
+    (character.userId === currentUserId.value ||
+      (userStore.isAdmin && character.isPublic)),
+  )
+}
+
+function toggleChoosing() {
+  choosing.value = !choosing.value
+  chosen.value = new Set()
+  creative.brought = null
+  creative.error = ''
+}
+
+function choose(id: number) {
+  const next = new Set(chosen.value)
+  if (!next.delete(id) && next.size < FORUM_BOTS_AT_ONCE) next.add(id)
+  chosen.value = next
+}
+
+async function bringChosen() {
+  const partners = [...chosen.value].map((id) => ({
+    kind: 'CHARACTER' as const,
+    id,
+  }))
+  if (!(await creative.bring(partners))) return
+  choosing.value = false
+  chosen.value = new Set()
+}
+
+/*
  * INFO FIRST, INTERACTION AFTER -- the same frame Bots, Resources, Rewards and
  * Scenarios use, and the reason kr-card-back is one component rather than one
  * per gallery.
@@ -847,6 +1038,25 @@ const infoCharacter = computed(
     ) ?? null,
 )
 
+const infoCharacterSubtitle = computed(() => {
+  const honorific = infoCharacter.value?.honorific?.trim() ?? ''
+  return honorific === 'adventurer' ? '' : honorific
+})
+
+const canEditInfoCharacter = computed(() =>
+  Boolean(
+    props.allowEdit &&
+    infoCharacter.value &&
+    (userStore.isAdmin || infoCharacter.value.userId === currentUserId.value),
+  ),
+)
+
+function editInfoCharacter() {
+  const id = infoCharacterId.value
+  infoCharacterOpen.value = false
+  if (id) void startEditingCharacterById(id)
+}
+
 const infoCharacterOpen = computed({
   get: () => infoCharacterId.value !== null,
   set: (value: boolean) => {
@@ -861,9 +1071,11 @@ const infoCharacterBadges = computed(() => {
   const character = infoCharacter.value
   if (!character) return []
 
-  return [character.class, character.genre, character.honorific]
-    .map((entry) => String(entry ?? '').trim())
-    .filter((entry) => entry.length > 0)
+  return [
+    character.genre ?? '',
+    character.isPublic ? '' : 'Private',
+    character.isMature ? 'Mature' : '',
+  ].filter(Boolean)
 })
 
 function selectCharacterFromEvent(event: Event) {
@@ -884,10 +1096,20 @@ function selectCharacterFromEvent(event: Event) {
   void characterStore.selectCharacter(id)
 }
 
+/* On the characters page the editor takes the whole surface: opening it
+ * selects the character, and that leaves this gallery (character-interact). */
+function openForm(mode: 'add' | 'edit') {
+  if (props.variant === 'dashboard') {
+    characterStore.editorMode = mode
+    return
+  }
+  formMode.value = mode
+  showCharacterForm.value = true
+}
+
 function startAddingCharacter() {
   characterStore.startAddingCharacter()
-  formMode.value = 'add'
-  showCharacterForm.value = true
+  openForm('add')
 }
 
 async function startEditingSelectedCharacter() {
@@ -903,8 +1125,7 @@ async function startEditingCharacterById(id: number) {
 
   if (!character) return
 
-  formMode.value = 'edit'
-  showCharacterForm.value = true
+  openForm('edit')
 }
 
 function cloneSelectedCharacter() {
@@ -920,8 +1141,7 @@ async function cloneCharacterById(id: number) {
 
   if (!character) return
 
-  formMode.value = 'add'
-  showCharacterForm.value = true
+  openForm('add')
 }
 
 function clearSelectedCharacter() {

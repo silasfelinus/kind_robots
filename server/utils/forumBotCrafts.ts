@@ -9,11 +9,10 @@
 // forumBotAs() turns a bot into itself at one craft. Whatever writes a prompt
 // or draws a picture gets that one and never has to know which craft it is.
 //
-// A character that was given several profiles before this keeps them: each
-// leaves alone what another one of them is known for.
+// A Character of Kind Robots starts from the influences written for it there
+// (CharacterCraft).
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
-import { isLinked } from './creativeProfiles'
 import { sameInfluences } from '~/utils/creativeProfiles'
 import { FILM_DEFAULT_SHOTS } from '~/utils/fifteenSeconds'
 import {
@@ -61,21 +60,25 @@ function drawn<T>(list: readonly T[], ...seed: string[]): T {
   return list[Math.floor(forumChance(...seed) * list.length)]!
 }
 
-function suggestedCraft(
-  bot: BotRow,
+/** What was written for a craft before anybody changed it. */
+type Written = Pick<ForumBotPresetCraft, 'inspirations' | 'style' | 'role'>
+
+/** A craft nobody wrote for this bot, the same one every time. */
+export function suggestedCraft(
+  bot: { name: string },
   kind: ForumBotKind,
   taken: readonly string[],
+  written: Written | null,
 ): StoredCraft {
-  const written = presetCraft(bot.name, kind)
   const drawers = forumBotMixDrawers(kind)
   const free = drawers.inspirations.filter(
     (taste) => !taken.some((other) => sameInfluences(other, taste)),
   )
   return {
     kind,
-    inspirations: written?.inspirations ?? drawn(free, 'taste', bot.name, kind),
+    inspirations: written?.inspirations || drawn(free, 'taste', bot.name, kind),
     style:
-      written?.style ??
+      written?.style ||
       drawn(forumBotMixLooks(kind), 'look', bot.name, kind).style,
     statement: '',
     role:
@@ -85,6 +88,34 @@ function suggestedCraft(
     checkpoints: null,
     isSuggested: true,
   }
+}
+
+/** The crafts of a character that is not on Rainbow Butterflies yet, the one
+ * it is known for first. */
+export async function startingCrafts(bot: {
+  name: string
+  characterId: number | null
+}): Promise<StoredCraft[]> {
+  const written = bot.characterId
+    ? await prisma.characterCraft.findMany({
+        where: { characterId: bot.characterId },
+      })
+    : []
+  const best = written.find((row) => row.isBest)?.kind ?? 'TEXT'
+  const crafts: StoredCraft[] = []
+  for (const kind of [...FORUM_BOT_CRAFTS].sort(
+    (a, b) => Number(b === best) - Number(a === best),
+  )) {
+    crafts.push(
+      suggestedCraft(
+        bot,
+        kind,
+        crafts.map((craft) => craft.inspirations),
+        written.find((row) => row.kind === kind) ?? null,
+      ),
+    )
+  }
+  return crafts
 }
 
 /** How a bot's films are cut and sound when nobody chose yet. */
@@ -102,28 +133,14 @@ export async function forumBotCrafts(
   bots: readonly BotRow[],
 ): Promise<Map<number, StoredCraft[]>> {
   if (!bots.length) return new Map()
-  const linked = bots.filter(isLinked)
-  const [rows, siblings] = await Promise.all([
+  const characterIds = bots.flatMap((bot) => bot.characterId ?? [])
+  const [rows, written] = await Promise.all([
     prisma.forumBotCraft.findMany({
       where: { botId: { in: bots.map((bot) => bot.id) } },
     }),
-    linked.length
-      ? prisma.forumBot.findMany({
-          where: {
-            isActive: true,
-            OR: linked.map(({ userId, chatBotId, characterId }) => ({
-              userId,
-              chatBotId,
-              characterId,
-            })),
-          },
-          select: {
-            id: true,
-            kind: true,
-            userId: true,
-            chatBotId: true,
-            characterId: true,
-          },
+    characterIds.length
+      ? prisma.characterCraft.findMany({
+          where: { characterId: { in: characterIds } },
         })
       : [],
   ])
@@ -140,19 +157,9 @@ export async function forumBotCrafts(
         isSuggested: false,
       }
       const crafts = [own]
-      const elsewhere = isLinked(bot)
-        ? siblings.filter(
-            (other) =>
-              other.id !== bot.id &&
-              other.userId === bot.userId &&
-              other.chatBotId === bot.chatBotId &&
-              other.characterId === bot.characterId,
-          )
-        : []
       const stored = rows.filter((row) => row.botId === bot.id)
       for (const kind of FORUM_BOT_CRAFTS) {
         if (kind === bot.kind) continue
-        if (elsewhere.some((other) => other.kind === kind)) continue
         const row = stored.find((entry) => entry.kind === kind)
         crafts.push(
           row
@@ -166,10 +173,21 @@ export async function forumBotCrafts(
                 checkpoints: row.checkpoints,
                 isSuggested: false,
               }
-            : suggestedCraft(bot, kind, [
-                ...crafts.map((craft) => craft.inspirations),
-                ...stored.map((entry) => entry.inspirations),
-              ]),
+            : suggestedCraft(
+                bot,
+                kind,
+                [
+                  ...crafts.map((craft) => craft.inspirations),
+                  ...stored.map((entry) => entry.inspirations),
+                ],
+                bot.characterId
+                  ? (written.find(
+                      (entry) =>
+                        entry.characterId === bot.characterId &&
+                        entry.kind === kind,
+                    ) ?? null)
+                  : presetCraft(bot.name, kind),
+              ),
         )
       }
       return [bot.id, crafts] as const
@@ -177,9 +195,8 @@ export async function forumBotCrafts(
   )
 }
 
-/** The bot at one craft, or null when another profile of its character does
- * that. What it says about its work holds for every craft without words of
- * its own. */
+/** The bot at one craft, or null when there is no such craft. What it says
+ * about its work holds for every craft without words of its own. */
 export async function forumBotAs(
   bot: BotRow,
   kind: string | null,

@@ -4,7 +4,7 @@ import {
   OWN_RUN_PAGE_SIZE,
   ownForumRunPage,
   ownRunCursor,
-} from '../utils/ownForumBotRuns.ts'
+} from '../utils/ownForumBotRuns'
 
 const at = new Date('2030-01-01T12:00:00.000Z')
 const bot = (id: number, extra = {}) => ({

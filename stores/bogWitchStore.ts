@@ -8,6 +8,16 @@ import {
   safeRemoveLocalStorage,
   safeSetLocalStorage,
 } from '~/stores/helpers/safeStorage'
+import {
+  accountStorageKey,
+  gameProgressOwner,
+} from '~/utils/gameSaves/accountStorage'
+import {
+  advanceBogProgress,
+  BOG_WITCH_SAVE_KEYS,
+  emptyBogProgress,
+  readBogProgress,
+} from '~/utils/bogWitch/progress'
 import type { Skill } from '~/utils/bogWitch/cpu'
 import { chooseMove, CPU_WITCHES, temperament } from '~/utils/bogWitch/cpu'
 import {
@@ -24,8 +34,11 @@ import { curseChance, leftInBog, viewFor } from '~/utils/bogWitch/view'
 
 export type Pace = 'slow' | 'steady' | 'quick'
 
-const MATCH_KEY = 'kr-bog-witch-match-v1'
-const SETUP_KEY = 'kr-bog-witch-setup-v1'
+const {
+  match: MATCH_KEY,
+  setup: SETUP_KEY,
+  progress: PROGRESS_KEY,
+} = BOG_WITCH_SAVE_KEYS
 const YOU = 0
 const LOG_LENGTH = 60
 const PAUSE: Record<Pace, number> = { slow: 1500, steady: 800, quick: 250 }
@@ -43,6 +56,8 @@ interface SavedMatch {
   skill: Skill
   nightEvents: BogEvent[]
   renownAtDusk: number[]
+  report?: NightReport | null
+  log?: Line[]
 }
 
 export interface NightReport {
@@ -60,11 +75,11 @@ function readJson<T>(key: string): T | null {
   }
 }
 
-function readSetup(): Setup {
-  const kept = readJson<Partial<Setup>>(SETUP_KEY)
-  const rivals = (kept?.rivals ?? []).filter((id) =>
-    CPU_WITCHES.some((witch) => witch.id === id),
-  )
+function readSetup(key?: string): Setup {
+  const kept = key ? readJson<Partial<Setup>>(key) : null
+  const rivals = [
+    ...new Set(Array.isArray(kept?.rivals) ? kept.rivals : []),
+  ].filter((id) => CPU_WITCHES.some((witch) => witch.id === id))
   return {
     rivals:
       rivals.length > 0 ? rivals.slice(0, 3) : ['granny-rot', 'mad-mabel'],
@@ -78,13 +93,16 @@ function readSetup(): Setup {
 }
 
 export const useBogWitchStore = defineStore('bogWitch', () => {
+  let owner = 'guest'
+  const key = (name: string) => accountStorageKey(owner, name)
   const setup = ref<Setup>(readSetup())
+  const progress = ref(emptyBogProgress())
   const match = ref<MatchState | null>(null)
   const cast = ref<string[]>([])
   const skill = ref<Skill>('murky')
   const log = ref<Line[]>([])
   const report = ref<NightReport | null>(null)
-  const hasSaved = ref(readJson<SavedMatch>(MATCH_KEY)?.version === 1)
+  const hasSaved = ref(false)
   let nightEvents: BogEvent[] = []
   let renownAtDusk: number[] = []
   let timer: ReturnType<typeof setTimeout> | null = null
@@ -112,13 +130,31 @@ export const useBogWitchStore = defineStore('bogWitch', () => {
   )
   const latest = computed(() => log.value.at(-1) ?? null)
 
+  function initialize(userId: number | null | undefined) {
+    leave()
+    owner = gameProgressOwner(userId)
+    if (owner === 'guest') {
+      for (const name of [MATCH_KEY, SETUP_KEY]) {
+        const legacy = safeGetLocalStorage(name)
+        if (legacy !== null && safeGetLocalStorage(key(name)) === null) {
+          safeSetLocalStorage(key(name), legacy)
+          if (safeGetLocalStorage(key(name)) === legacy)
+            safeRemoveLocalStorage(name)
+        }
+      }
+    }
+    setup.value = readSetup(key(SETUP_KEY))
+    progress.value = readBogProgress(readJson(key(PROGRESS_KEY)))
+    hasSaved.value = readJson<SavedMatch>(key(MATCH_KEY))?.version === 1
+  }
+
   function saveSetup() {
-    safeSetLocalStorage(SETUP_KEY, JSON.stringify(setup.value))
+    safeSetLocalStorage(key(SETUP_KEY), JSON.stringify(setup.value))
   }
 
   function save() {
     if (!match.value || match.value.phase === 'over') {
-      safeRemoveLocalStorage(MATCH_KEY)
+      safeRemoveLocalStorage(key(MATCH_KEY))
       hasSaved.value = false
       return
     }
@@ -129,8 +165,10 @@ export const useBogWitchStore = defineStore('bogWitch', () => {
       skill: skill.value,
       nightEvents,
       renownAtDusk,
+      report: report.value,
+      log: log.value,
     }
-    safeSetLocalStorage(MATCH_KEY, JSON.stringify(saved))
+    safeSetLocalStorage(key(MATCH_KEY), JSON.stringify(saved))
     hasSaved.value = true
   }
 
@@ -168,14 +206,15 @@ export const useBogWitchStore = defineStore('bogWitch', () => {
     nightEvents = []
     renownAtDusk = begun.state.witches.map((witch) => witch.renown)
     hear(begun.events)
+    saveSetup()
     save()
     think()
   }
 
   function resume(): boolean {
-    const saved = readJson<SavedMatch>(MATCH_KEY)
+    const saved = readJson<SavedMatch>(key(MATCH_KEY))
     if (saved?.version !== 1 || !saved.match?.witches) {
-      safeRemoveLocalStorage(MATCH_KEY)
+      safeRemoveLocalStorage(key(MATCH_KEY))
       hasSaved.value = false
       return false
     }
@@ -185,9 +224,8 @@ export const useBogWitchStore = defineStore('bogWitch', () => {
     skill.value = saved.skill
     nightEvents = saved.nightEvents
     renownAtDusk = saved.renownAtDusk
-    log.value = []
-    report.value = null
-    hear([])
+    log.value = saved.log ?? []
+    report.value = saved.report ?? null
     think()
     return true
   }
@@ -218,6 +256,8 @@ export const useBogWitchStore = defineStore('bogWitch', () => {
       nightEvents = dusk < 0 ? [] : events.slice(dusk)
       renownAtDusk = state.witches.map((witch) => witch.renown)
     }
+    progress.value = advanceBogProgress(progress.value, before, state, events)
+    safeSetLocalStorage(key(PROGRESS_KEY), JSON.stringify(progress.value))
     save()
     think()
   }
@@ -229,6 +269,7 @@ export const useBogWitchStore = defineStore('bogWitch', () => {
   function onward() {
     if (report.value?.final) return
     report.value = null
+    save()
     think()
   }
 
@@ -268,6 +309,8 @@ export const useBogWitchStore = defineStore('bogWitch', () => {
 
   return {
     setup,
+    progress,
+    initialize,
     match,
     cast,
     log,

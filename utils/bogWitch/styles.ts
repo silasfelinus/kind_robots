@@ -39,7 +39,7 @@ export const BOG_STYLES: readonly BogStyle[] = [
     name: 'Recipe Pen and Wash',
     line: 'Rotten Herbal loosened up: scratchy brown pen under the washes.',
     verdict: 'comparing',
-    files: ['witch', 'art-toadness', 'art-moonshine'],
+    files: ['splash', 'witch', 'art-toadness', 'art-moonshine'],
   },
   {
     id: 'rotten-herbal',

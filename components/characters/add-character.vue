@@ -436,6 +436,7 @@ import { useArtStore } from '@/stores/artStore'
 import { useCharacterStore } from '@/stores/characterStore'
 import { useCharacterFacetStore } from '@/stores/characterFacetStore'
 import { useUploadStore } from '@/stores/uploadStore'
+import { CHARACTER_PLACEHOLDER } from '@/utils/characterFields'
 import { characterFacts, creativeBio } from '@/utils/creativeProfiles'
 import { FORUM_BOT_MIND_MOST, suggestForumBotMind } from '@/utils/forumBotMind'
 
@@ -489,7 +490,7 @@ const characterImage = computed(() => {
   return (
     characterStore.artImagePath ||
     characterStore.characterForm.imagePath ||
-    '/images/character-placeholder.webp'
+    CHARACTER_PLACEHOLDER
   )
 })
 const currentCharacterId = computed(

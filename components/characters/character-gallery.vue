@@ -116,7 +116,7 @@
       </template>
     </kr-card-flip>
 
-    <section class="min-h-0 flex-1 overflow-auto">
+    <section class="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-1">
       <div
         v-if="isLoading || characterStore.loading"
         class="flex h-full items-center justify-center py-12"
@@ -516,6 +516,7 @@ import {
 import { useAccountStore } from '@/stores/accountStore'
 import { useUserStore } from '@/stores/userStore'
 import { useCreativeProfileStore } from '@/stores/creativeProfileStore'
+import { characterFullName } from '@/utils/characterFields'
 import { FORUM_BOTS_AT_ONCE } from '@/utils/forumBots'
 
 type GalleryVariant = 'dashboard' | 'row' | 'dropdown'
@@ -917,11 +918,7 @@ function characterMatchesSearch(character: CharacterBrowse, query: string) {
 }
 
 function getCharacterTitle(character: Character | CharacterBrowse) {
-  if (character.name && character.honorific) {
-    return `${character.name} the ${character.honorific}`
-  }
-
-  return character.name || character.honorific || `Character ${character.id}`
+  return characterFullName(character) || `Character ${character.id}`
 }
 
 async function refreshCharacters(force = false) {

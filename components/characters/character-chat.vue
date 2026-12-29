@@ -58,12 +58,12 @@
             <span class="hidden sm:inline">Everyone</span>
           </button>
           <img
-            v-if="characterStore.artImagePath"
-            :src="characterStore.artImagePath"
+            v-if="portrait"
+            :src="portrait"
             alt=""
             class="size-12 shrink-0 rounded-xl object-cover xl:hidden"
           />
-          <h2 class="kr-text-black-xl min-w-0 flex-1 truncate">
+          <h2 class="kr-text-black-xl line-clamp-2 min-w-0 flex-1">
             {{ selectedCharacterName }}
           </h2>
           <button
@@ -102,7 +102,17 @@
               :character="character"
               class="kr-panel-flat p-4"
             />
-            <EntityArtManager entity-type="character" :entity="character" />
+            <EntityArtManager
+              v-if="canEdit"
+              entity-type="character"
+              :entity="character"
+            />
+            <img
+              v-else-if="portrait"
+              :src="portrait"
+              :alt="selectedCharacterName"
+              class="max-h-[32rem] w-full rounded-2xl object-contain xl:hidden"
+            />
           </div>
 
           <article v-else-if="activeMode === 'chat'" class="kr-panel-flat p-4">
@@ -147,7 +157,7 @@
               <button
                 v-for="prompt in presetPrompts"
                 :key="prompt"
-                class="btn btn-outline btn-sm justify-start rounded-xl text-left"
+                class="btn btn-outline btn-sm h-auto min-h-11 justify-start rounded-xl py-2 text-left"
                 :class="
                   selectedPrompt === prompt ? 'btn-primary text-white' : ''
                 "
@@ -384,6 +394,7 @@ import { useScenarioStore } from '@/stores/scenarioStore'
 import { useServerStore } from '@/stores/serverStore'
 import { useUserStore } from '@/stores/userStore'
 import { useCreativeProfileStore } from '@/stores/creativeProfileStore'
+import { characterFullName } from '@/utils/characterFields'
 
 type CharacterInteractMode = 'about' | 'chat' | 'adventure' | 'prompt' | 'debug'
 type ChatRole = 'user' | 'assistant'
@@ -478,18 +489,15 @@ const gettingToKnowYouQuestions = [
 
 const character = computed(() => characterStore.selectedCharacter)
 
-const selectedCharacterName = computed(() => {
-  const character = characterStore.selectedCharacter
-  const honorific = character?.honorific?.trim()
+const selectedCharacterName = computed(() =>
+  character.value
+    ? characterFullName(character.value) || 'Unnamed Character'
+    : 'No character selected',
+)
 
-  if (!character) return 'No character selected'
-
-  return character.name
-    ? `${character.name} ${
-        honorific && honorific !== 'adventurer' ? `the ${honorific}` : ''
-      }`.trim()
-    : 'Unnamed Character'
-})
+const portrait = computed(
+  () => character.value?.imagePath || characterStore.artImagePath,
+)
 
 const canEdit = computed(
   () =>

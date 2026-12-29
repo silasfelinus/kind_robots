@@ -181,6 +181,7 @@ import {
   type CharacterBrowse,
 } from '@/stores/characterStore'
 import { useUserStore } from '@/stores/userStore'
+import { characterFullName } from '@/utils/characterFields'
 
 type CharacterMode = 'chat' | 'adventure'
 type CharacterCardRecord = CharacterBrowse &
@@ -302,16 +303,9 @@ const canDelete = computed(() => {
   )
 })
 
-const displayName = computed(() => {
-  const name = props.character.name?.trim()
-  const honorific = props.character.honorific?.trim()
-
-  if (!name && !honorific) return 'Unnamed Hero'
-  if (!name) return honorific || 'Unnamed Hero'
-  if (!honorific) return name
-
-  return `${name} ${honorific}`.trim()
-})
+const displayName = computed(
+  () => characterFullName(props.character) || 'Unnamed Hero',
+)
 
 const rotatingFallbackImage = computed(() => {
   if (props.fallbackImage) return props.fallbackImage

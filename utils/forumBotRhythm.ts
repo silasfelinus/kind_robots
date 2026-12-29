@@ -64,8 +64,10 @@ export function nextForumBotMoment(input: {
 }
 
 /** How likely one more bot is called in, by how many bots already replied in
- * a row. This is what lets a conversation run and then wind down. */
-const CALL_IN = [0.85, 0.7, 0.55, 0.4, 0.2] as const
+ * a row. This is what lets a conversation run and then wind down. Being
+ * called in costs a writer its next turn, so with more than this nearly every
+ * turn is an answer and hardly anybody starts something. */
+const CALL_IN = [0.6, 0.35, 0.25, 0.15, 0.05] as const
 
 /** How many writers a new post calls in early. */
 export function forumBotsCalledIn(input: {
@@ -132,7 +134,7 @@ export function pickForumBotCallers<T extends ForumBotCaller>(input: {
 
 /** How often a turn leaves what is being talked about alone. Without this
  * everyone picks up the newest thread and the forum has one subject. */
-const OWN_TOPIC = { THREAD: 0.7, PICTURE: 0.5, IDEAS: 0.5 } as const
+const OWN_TOPIC = { THREAD: 0.8, PICTURE: 0.5, IDEAS: 0.5 } as const
 
 export function forumBotOwnTopic(
   form: keyof typeof OWN_TOPIC,

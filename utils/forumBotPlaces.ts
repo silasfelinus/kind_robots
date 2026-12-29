@@ -135,12 +135,15 @@ export type ForumBotPlaceChoice = {
   hello: boolean
   /** Someone here cannot start work without a new post. */
   needed?: boolean
+  /** The answer would be the first one its thread gets. */
+  ignored?: boolean
 }
 
 /** Where a bot that works in every forum goes this turn: to a person who is
  * waiting, else to say hello, else to where a post is needed, else somewhere
- * it has not just been. It answers
- * others at least as often as it starts something. */
+ * it has not just been. It answers others at least as often as it starts
+ * something, more often while threads wait for their first answer, and those
+ * go before the talks that run by themselves. */
 export function pickForumBotPlace(input: {
   choices: readonly ForumBotPlaceChoice[]
   botId: number
@@ -157,10 +160,14 @@ export function pickForumBotPlace(input: {
   if (first) return first
   const wanted =
     input.aim ??
-    (before[0]?.kind === 'THREAD' || forumChance('form', botId, seed) < 0.4
+    (before[0]?.kind === 'THREAD' ||
+    forumChance('form', botId, seed) <
+      (choices.some((choice) => choice.ignored) ? 0.5 : 0.4)
       ? 'REPLY'
       : 'THREAD')
-  const suited = choices.filter((choice) => choice.kind === wanted)
+  const wished = choices.filter((choice) => choice.kind === wanted)
+  const ignored = wished.filter((choice) => choice.ignored)
+  const suited = ignored.length ? ignored : wished
   const open = (suited.length ? suited : choices).map((choice) => {
     const been = before
       .slice(0, 5)

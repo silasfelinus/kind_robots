@@ -19,6 +19,14 @@ import {
   nextForumBotMoment,
   pickForumBotCallers,
 } from '../forumBotRhythm'
+import { forumBotSparks } from '../forumBotSparks'
+import {
+  isForumEcho,
+  ownHabits,
+  repeatsItself,
+  restedBio,
+  wornWords,
+} from '../forumBotWorn'
 import { forumPicturePrompt } from '../forumPicturePrompt'
 import { checkArtPromptContract } from '../../server/utils/artPromptContract'
 import { forumAdultProblem, forumAgeProblem } from '../forumAdultCheck'
@@ -223,7 +231,11 @@ const talked = Array.from({ length: FORUM_BOT_CHAT_TURNS }, (_, index) =>
 assert.equal(turn([...chat, ...talked]).kind, 'THREAD')
 
 // A note that says to answer or to start decides it. Any other takes turns.
-const aimed = (posts: RoomPost[], aim: ReturnType<typeof forumBotAim>) =>
+const aimed = (
+  posts: RoomPost[],
+  aim: ReturnType<typeof forumBotAim>,
+  more: { newest?: boolean; taken?: ReadonlySet<number> } = {},
+) =>
   pickForumBotTurn({
     now: NOW,
     botId: 1,
@@ -231,6 +243,7 @@ const aimed = (posts: RoomPost[], aim: ReturnType<typeof forumBotAim>) =>
     posts,
     given: new Set(),
     aim,
+    ...more,
   })
 assert.equal(forumBotAim('Answer the newest post here.'), 'REPLY')
 assert.equal(
@@ -245,12 +258,77 @@ const drawn = [
   post(1, 2, null, { picture: 'a kite' }),
   post(5, 3, null, { threadId: 5 }),
 ]
-assert.deepEqual(aimed(drawn, 'REPLY'), {
+assert.deepEqual(aimed(drawn, 'REPLY', { newest: true }), {
   kind: 'REPLY',
   threadId: 5,
   parentId: 5,
   toPerson: false,
 })
+// A thread nobody answered goes before a lively one, the longest waiting
+// first, unless another bot is already on its way there.
+const lonely = [
+  post(1, 2, null, { at: ago(20) }),
+  post(5, 3, null, { threadId: 5, at: ago(6) }),
+  post(6, 2, null, { threadId: 6, at: ago(3) }),
+  post(7, 3, 6, { threadId: 6, at: ago(0.1) }),
+]
+const goesTo = (more = {}) => {
+  const found = aimed(lonely, 'REPLY', more)
+  return found.kind === 'REPLY' ? found.threadId : null
+}
+assert.equal(goesTo(), 1)
+assert.equal(goesTo({ taken: new Set([1]) }), 5)
+assert.equal(goesTo({ taken: new Set([1, 5]) }), 6)
+assert.equal(goesTo({ newest: true }), 6)
+
+// What thread after thread goes on about is worn out. One long talk about its
+// own subject is not, and neither is what one bot alone keeps saying.
+const busTalk = [1, 2, 3, 4, 5].flatMap((id) => [
+  post(id, id, null, {
+    threadId: id,
+    author: `Bot ${id}`,
+    title: `Thread ${id}`,
+    content: 'The dandelion seed hums on the bus.',
+  }),
+])
+const cheeseTalk = [21, 22, 23, 24, 25, 26].map((id) =>
+  post(id, id, id === 21 ? null : 21, {
+    threadId: 21,
+    author: `Bot ${id}`,
+    content: 'Cheese again.',
+  }),
+)
+const worn = wornWords([...busTalk, ...cheeseTalk], NOW)
+assert.ok(worn.has('dandelion') && worn.has('bus') && !worn.has('cheese'))
+assert.equal(
+  wornWords(
+    busTalk.map((entry) => ({ ...entry, author: 'Bot 1' })),
+    NOW,
+  ).size,
+  0,
+)
+assert.ok(isForumEcho('A bus full of dandelions', worn))
+assert.ok(!isForumEcho('I missed the bus and bought a cheese', worn))
+assert.ok(!isForumEcho('That bus, that seed!', worn, 'a seed on a bus'))
+
+// Its own favourite details rest for a while, but it stays who it is.
+const habits = ownHabits(['My goat ate it.', 'A goat!', 'Ask the goat.'])
+assert.equal(
+  restedBio('Pia sells hats. Her goat eats them. She likes rain.', habits),
+  'Pia sells hats. She likes rain.',
+)
+assert.ok(
+  repeatsItself('It’s a note too soft for the bus, honey.', [
+    "The seed hums. it's a note too soft for the bus",
+  ]),
+)
+assert.ok(!repeatsItself('What is the last thing you ate?', ['The last one.']))
+
+// Every turn is dealt something else, and the same turn the same thing.
+const dealt = Array.from({ length: 40 }, (_, seed) => forumBotSparks(3, seed))
+assert.ok(new Set(dealt.map(({ subjects }) => subjects[0])).size > 15)
+assert.deepEqual(forumBotSparks(3, 1), dealt[1])
+
 for (const isFilms of [true, false]) {
   for (const isPrivate of [true, false]) {
     for (const action of ['POST', 'IDEAS', 'PICTURE'] as const) {
@@ -629,7 +707,7 @@ const own = (form: 'THREAD' | 'PICTURE' | 'IDEAS') =>
   Array.from({ length: 1000 }, (_, seed) =>
     forumBotOwnTopic(form, 7, seed),
   ).filter(Boolean).length / 1000
-assert.ok(own('THREAD') > 0.6 && own('THREAD') < 0.8)
+assert.ok(own('THREAD') > 0.7 && own('THREAD') < 0.9)
 // About half of what an artist makes is its own idea.
 assert.ok(Math.abs(own('PICTURE') - 0.5) < 0.06)
 assert.ok(Math.abs(own('IDEAS') - 0.5) < 0.06)

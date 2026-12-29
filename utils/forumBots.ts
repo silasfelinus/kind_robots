@@ -632,6 +632,21 @@ export function roomThreads(posts: readonly RoomPost[]): RoomPost[][] {
 
 const isPerson = (post: RoomPost) => post.botId === null && !post.byAgent
 
+/** How long a new thread has before somebody ought to look after it. The
+ * writers a new post calls in come sooner than that. */
+const IGNORED_AFTER_MS = 60 * 60_000
+
+/** Whether nobody has answered a thread, a good while after it was started. */
+export function isIgnoredThread(
+  thread: readonly RoomPost[],
+  now: Date,
+): boolean {
+  return (
+    thread.length === 1 &&
+    now.getTime() - thread[0]!.at.getTime() >= IGNORED_AFTER_MS
+  )
+}
+
 /** Bot replies in a thread since a person last spoke in it. */
 export function forumBotStreak(
   posts: readonly RoomPost[],
@@ -669,9 +684,11 @@ export function forumReplyFits(input: {
 
 /** What a writer does with its turn: answer a person who is waiting, else
  * take turns between joining a conversation and starting one. A job that aims
- * at one of the two does that one: THREAD always starts, and REPLY answers
- * the newest post, and starts a thread only when there is none to answer. One
- * that was called in answers in that thread, or not at all (THREAD). */
+ * at one of the two does that one: THREAD always starts, and REPLY starts a
+ * thread only when there is none to answer. A thread nobody has answered goes
+ * first, unless the job asks for the newest post, and an answered one that
+ * only says what the whole forum keeps saying is left to rest. One called in
+ * answers in that thread, or not at all (THREAD). */
 export function pickForumBotTurn(input: {
   now: Date
   botId: number
@@ -682,6 +699,12 @@ export function pickForumBotTurn(input: {
   aim?: 'REPLY' | 'THREAD' | null
   /** The lively thread that called this writer in early, if one did. */
   calledTo?: number | null
+  /** The job's note asks for the newest post, whatever else is waiting. */
+  newest?: boolean
+  /** Threads another bot is writing an answer in right now. */
+  taken?: ReadonlySet<number>
+  /** Whether a thread only goes on about what everybody goes on about. */
+  isStale?: (thread: readonly RoomPost[]) => boolean
 }): ForumBotTurn {
   const { now, botId, posts, aim, calledTo } = input
   if (aim === 'THREAD') return { kind: 'THREAD' }
@@ -732,21 +755,31 @@ export function pickForumBotTurn(input: {
       return (calledTo && latest.threadId !== calledTo) ||
         latest.botId === botId ||
         input.given.has(latest.id) ||
+        (!calledTo && input.taken?.has(latest.threadId)) ||
+        (thread.length > 1 && input.isStale?.(thread)) ||
         (person !== undefined && !input.isPrivate) ||
         chat.length >= FORUM_BOT_CHAT_TURNS ||
         thread.filter((p) => p.botId === botId && p.parentId !== null).length >=
           FORUM_BOT_OWN_REPLIES ||
         now.getTime() - latest.at.getTime() > CHAT_WAIT_MS
         ? []
-        : [{ latest, thread, chat: chat.length }]
+        : [
+            {
+              latest,
+              chat: chat.length,
+              ignored: isIgnoredThread(thread, now),
+              stale: input.isStale?.(thread) ?? false,
+            },
+          ]
     })
     .sort((a, b) =>
-      aim === 'REPLY'
+      input.newest
         ? b.latest.id - a.latest.id
-        : Number(b.thread[0]!.picture !== null && !b.chat) -
-            Number(a.thread[0]!.picture !== null && !a.chat) ||
-          a.chat - b.chat ||
-          b.latest.id - a.latest.id,
+        : Number(b.ignored) - Number(a.ignored) ||
+          Number(a.stale) - Number(b.stale) ||
+          (a.ignored
+            ? a.latest.id - b.latest.id
+            : a.chat - b.chat || b.latest.id - a.latest.id),
     )[0]
   return open
     ? {

@@ -94,6 +94,7 @@
             :saved="store.saved.includes(store.selected.id)"
             :address="address"
             @save="store.toggleSaved(store.selected.id)"
+            @report="store.report(store.selected.id)"
           />
           <p v-else-if="!store.events.length" class="atlas-quiet">
             <span>No event fits these choices.</span>

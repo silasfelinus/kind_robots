@@ -1,0 +1,35 @@
+model TimelineReport {
+  id         Int                    @id @default(autoincrement())
+  createdAt  DateTime               @default(now())
+  updatedAt  DateTime               @updatedAt
+  code       String                 @unique @db.VarChar(12)
+  userId     Int
+  kind       String                 @db.VarChar(8)
+  eventId    String?                @db.VarChar(120)
+  reason     String                 @db.VarChar(16)
+  title      String                 @default("") @db.VarChar(160)
+  whenText   String                 @default("") @db.VarChar(80)
+  placeText  String                 @default("") @db.VarChar(120)
+  link       String                 @default("") @db.VarChar(300)
+  comment    String                 @default("") @db.VarChar(1000)
+  status     String                 @default("OPEN") @db.VarChar(12)
+  reviewNote String                 @default("") @db.VarChar(500)
+  User       User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  Actions    TimelineReportAction[]
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+}
+
+model TimelineReportAction {
+  id        Int            @id @default(autoincrement())
+  createdAt DateTime       @default(now())
+  reportId  Int
+  actorId   Int?
+  action    String         @db.VarChar(12)
+  note      String         @default("") @db.VarChar(500)
+  Report    TimelineReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
+  @@index([actorId, action, createdAt])
+}

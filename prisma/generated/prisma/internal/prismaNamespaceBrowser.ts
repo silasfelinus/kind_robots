@@ -285,6 +285,7 @@ export const ModelName = {
   SerendipityFolderChange: 'SerendipityFolderChange',
   SerendipityNote: 'SerendipityNote',
   SerendipityNoteAction: 'SerendipityNoteAction',
+  SerendipityRequest: 'SerendipityRequest',
   SerendipityWorkerRun: 'SerendipityWorkerRun',
   ServiceCheck: 'ServiceCheck',
   SiteStatDaily: 'SiteStatDaily',
@@ -4564,6 +4565,25 @@ export const SerendipityNoteActionScalarFieldEnum = {
 export type SerendipityNoteActionScalarFieldEnum = (typeof SerendipityNoteActionScalarFieldEnum)[keyof typeof SerendipityNoteActionScalarFieldEnum]
 
 
+export const SerendipityRequestScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  userId: 'userId',
+  threadId: 'threadId',
+  askedById: 'askedById',
+  confirmedById: 'confirmedById',
+  service: 'service',
+  choices: 'choices',
+  choice: 'choice',
+  status: 'status',
+  detail: 'detail',
+  expiresAt: 'expiresAt'
+} as const
+
+export type SerendipityRequestScalarFieldEnum = (typeof SerendipityRequestScalarFieldEnum)[keyof typeof SerendipityRequestScalarFieldEnum]
+
+
 export const SerendipityWorkerRunScalarFieldEnum = {
   todoId: 'todoId',
   workerId: 'workerId',
@@ -7205,6 +7225,16 @@ export const SerendipityNoteActionOrderByRelevanceFieldEnum = {
 } as const
 
 export type SerendipityNoteActionOrderByRelevanceFieldEnum = (typeof SerendipityNoteActionOrderByRelevanceFieldEnum)[keyof typeof SerendipityNoteActionOrderByRelevanceFieldEnum]
+
+
+export const SerendipityRequestOrderByRelevanceFieldEnum = {
+  service: 'service',
+  choices: 'choices',
+  status: 'status',
+  detail: 'detail'
+} as const
+
+export type SerendipityRequestOrderByRelevanceFieldEnum = (typeof SerendipityRequestOrderByRelevanceFieldEnum)[keyof typeof SerendipityRequestOrderByRelevanceFieldEnum]
 
 
 export const SerendipityWorkerRunOrderByRelevanceFieldEnum = {

@@ -1881,6 +1881,16 @@ export type SerendipityNote = Prisma.SerendipityNoteModel
  */
 export type SerendipityNoteAction = Prisma.SerendipityNoteActionModel
 /**
+ * Model SerendipityRequest
+ * One film, show or audiobook Serendipity offered to request, and what came
+ * of it (serendipity/t-072). `askedById` is the text that asked, `choices`
+ * the exact items she showed, as JSON, and `choice` the one the owner
+ * confirmed with the text `confirmedById`. status: PROPOSED, CONFIRMED (sent,
+ * answer not known yet), DONE, FAILED or DROPPED. `userId` and `threadId` are
+ * indexed ownership scalars, like SerendipityNote.
+ */
+export type SerendipityRequest = Prisma.SerendipityRequestModel
+/**
  * Model SerendipityWorkerRun
  * One fenced execution receipt for an explicitly selected Serendipity Todo.
  * Older/untracked orders have no row; nothing on the ordinary Todo JSON exposes a fence.

@@ -219,7 +219,7 @@ export const NOT_CONNECTED_YET = [
   {
     label: 'Changing things for you',
     needs:
-      'Outside your files she only looks for now. Requesting, merging and restarting are still yours.',
+      'She can change your files and, with your yes each time, request a film, show or audiobook. Merging and restarting are still yours.',
   },
 ] as const
 

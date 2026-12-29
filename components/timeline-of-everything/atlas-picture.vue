@@ -13,10 +13,11 @@
   <span
     v-else
     class="grid h-full w-full place-items-center p-3 text-center text-xs"
-    role="img"
-    :aria-label="alt"
+    :role="alt ? 'img' : undefined"
+    :aria-label="alt || undefined"
+    :aria-hidden="alt ? undefined : true"
   >
-    Picture on its way
+    {{ alt ? 'Picture on its way' : '' }}
   </span>
 </template>
 

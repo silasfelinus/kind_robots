@@ -26,7 +26,7 @@
         <button
           type="button"
           class="atlas-date"
-          aria-label="Jump to a date or era"
+          :aria-label="`${label.value} ${label.unit}. Jump to a date or era`"
           @click="store.togglePanel('search')"
         >
           <strong>{{ label.value }}</strong> {{ label.unit }}
@@ -73,7 +73,7 @@
         v-if="store.map"
         type="button"
         class="atlas-compass"
-        :aria-label="`${store.view.southUp ? 'South' : 'North'} is up. Turn the map over`"
+        :aria-label="`${store.view.southUp ? 'South' : 'North'} up. Turn the map over`"
         @click="store.setView({ southUp: !store.view.southUp })"
       >
         <span :class="{ 'is-turned': store.view.southUp }">

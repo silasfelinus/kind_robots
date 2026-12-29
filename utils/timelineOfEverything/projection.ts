@@ -150,14 +150,29 @@ export function greatCircle(
 
 export function spreadPins<
   Pin extends { x: number; y: number; selected: boolean },
->(pins: Pin[], gap: number): Pin[] {
-  const kept: Pin[] = []
+>(pins: Pin[], gap: number): (Pin & { more: number })[] {
+  const kept: (Pin & { more: number })[] = []
+  const cells = new Map<string, (Pin & { more: number })[]>()
+  const near = (column: number, row: number) =>
+    [-1, 0, 1].flatMap((x) =>
+      [-1, 0, 1].flatMap((y) => cells.get(`${column + x} ${row + y}`) ?? []),
+    )
   for (const pin of [...pins].sort(
     (a, b) => Number(b.selected) - Number(a.selected),
-  ))
-    if (
-      !kept.some((other) => Math.hypot(other.x - pin.x, other.y - pin.y) < gap)
+  )) {
+    const column = Math.floor(pin.x / gap)
+    const row = Math.floor(pin.y / gap)
+    const over = near(column, row).find(
+      (other) => Math.hypot(other.x - pin.x, other.y - pin.y) < gap,
     )
-      kept.push(pin)
+    if (over) {
+      over.more += 1
+      continue
+    }
+    const shown = { ...pin, more: 0 }
+    const cell = `${column} ${row}`
+    kept.push(shown)
+    cells.set(cell, [...(cells.get(cell) ?? []), shown])
+  }
   return kept
 }

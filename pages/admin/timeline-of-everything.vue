@@ -18,7 +18,12 @@
       around.
     </p>
     <ClientOnly v-else>
-      <timeline-atlas />
+      <Suspense>
+        <lazy-timeline-atlas />
+        <template #fallback>
+          <p class="m-auto p-5 text-sm" role="status">Opening the atlas</p>
+        </template>
+      </Suspense>
     </ClientOnly>
   </main>
 </template>

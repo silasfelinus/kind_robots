@@ -33,7 +33,7 @@ export const CHAPTERS: Chapter[] = [
     name: 'First Earth',
     from: yearsAgo(4.567e9),
     to: yearsAgo(4e9),
-    color: '#d0417e',
+    color: '#e06a9c',
   },
   {
     id: 'microbes',
@@ -180,9 +180,11 @@ export function ticksFor(center: number, span: number, wanted = 5): Tick[] {
     const moment =
       origin + index * step + (!deep && index <= 0 && step > 1 ? 1 : 0)
     if (deep && moment >= PRESENT_EPOCH) continue
+    const label = tickLabel(moment, deep, step)
+    if (label === ticks.at(-1)?.label) continue
     ticks.push({
       moment,
-      label: tickLabel(moment, deep, step),
+      label,
       offset: (moment - center) / span,
     })
   }

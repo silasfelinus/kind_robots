@@ -23,7 +23,7 @@ The map is the stage, the date is the headline, and one control deck under them 
    coloured strip is ten equal chapters of very unequal length. Chapter colours tint the deck and
    stage. Paleozoic, Mesozoic and Microbes use the familiar geological chart colours.
 6. **Picture first, one or two sentences after.** Each event has one picture (labelled as an
-   illustration), a date, how firm that date is, and a link to its source. The joke is never on
+   illustration, or credited), a date, how firm that date is, and a link to its source. The joke is never on
    people who were hurt.
 
 7. **Spans are bars, moments are marks.** An event with an end date (Caral) draws a bar along the ruler
@@ -31,8 +31,8 @@ The map is the stage, the date is the headline, and one control deck under them 
 
 ## Asked for by the research pilot, for t-003 and t-004
 
-- **What the picture shows:** the caption chip on the picture carries it ("Illustration" today; "Place
-  today" or "Replica" once real pictures arrive). Credit and licence go beside the source link.
+- **What the picture shows:** the caption chip on the picture carries it ("Kind Robots illustration", or
+  "Place today", "Later copy" and the like on a real picture), with the credit and license under it.
 - **Solemn events:** same card and type. The text simply has no joke, as with Haiti and Tambora here.
 - **Moon events:** the stage shows a Moon globe through the same renderer, with its own map file.
 - **No border data:** borders are off by default. When someone turns them on for a year that has none,

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "dataset": "timeline-of-everything-culture",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "generated": "2026-12-28",
   "status": "private-research",
   "timeScale": "Signed astronomical Gregorian years; 0 = 1 BCE; BP epoch 1950. Source date and display precision are independent of sort values.",
@@ -39,8 +39,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Venus_of_Hohle_Fels",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:VenusHohlefels2.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Ramessos",
+        "alt": "Small carved ivory figure of a full-bodied woman, with a ring where the head would be.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -82,8 +87,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Lion-man_of_Hohlenstein-Stadel",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Loewenmensch1.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Dagmar Hollmann",
+        "alt": "Tall ivory figure standing upright, with a human body and a lion's head.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -125,8 +135,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Chauvet_Cave",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Paintings_from_the_Chauvet_cave_(museum_replica).jpg",
+        "license": "Public domain",
+        "credit": "HTO",
+        "alt": "Charcoal drawings of horses and other animals crowded together on a grey cave wall.",
+        "shows": "replica",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -169,8 +183,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cave_of_Altamira",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:9_Bisonte_Magdaleniense_pol%C3%ADcromo.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Museo de Altamira y D. Rodríguez",
+        "alt": "Red and black bison painted across a rocky cave ceiling.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -212,8 +231,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Apollo_11_Cave",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Apollo-11-cave-therianthrope.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Ratel",
+        "alt": "Broken stone slabs that together carry a painted animal.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -256,8 +280,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/J%C5%8Dmon_pottery",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Jomon_Flame_Style_Pottery,_3000_BC.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Netherzone",
+        "alt": "Clay pot with a tall rim shaped like leaping flames.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -300,8 +329,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Gwion_Gwion_rock_paintings",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bradshaw_rock_paintings.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "TimJN1",
+        "alt": "Slender red-brown figures with long headdresses, painted on rock.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -345,8 +379,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Tassili_n'Ajjer",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cave_painting_from_the_Tassili_n'Ajjer_mountains.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Herd of cattle and people painted in brown and white on rock.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -388,8 +426,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bhimbetka_rock_shelters",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Rock_Shelter_8,_Bhimbetka_02.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Bernard Gagnon",
+        "alt": "Rock hollow with faint red paintings on its pale walls.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -431,8 +474,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cueva_de_las_Manos",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:SantaCruz-CuevaManos-P2210651b.jpg",
+        "license": "Public domain",
+        "credit": "Mariano",
+        "alt": "Dozens of hands stencilled in red and white on a rock wall.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -474,8 +521,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ayn_Ghazal_statues",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ain_Ghazal_statue.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "ALFGRN",
+        "alt": "Pale plaster figure standing upright, with large painted eyes.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -517,8 +569,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Laas_Geel",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Laas_Geel.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Abdullah Geelah",
+        "alt": "Red and white cattle with curved horns painted on a rock face.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -560,8 +617,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Newgrange",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Irelands_history.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tjp finn",
+        "alt": "Low round mound with a white stone wall, on a green field.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -603,8 +665,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Standard_of_Ur",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Denis_Bourez_-_British_Museum,_London_(8747049029)_(2).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Denis Bourez",
+        "alt": "Inlaid panel with rows of small pale figures on blue.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -646,8 +713,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Great_Sphinx_of_Giza",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Sphinx_with_the_third_pyramid.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Hesham Ebaid",
+        "alt": "The Great Sphinx seen from the front, with a pyramid behind it.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -691,8 +763,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Epic_of_Gilgamesh",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:British_Museum_Flood_Tablet.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "via Wikimedia Commons",
+        "alt": "Broken clay tablet covered in small wedge-shaped writing.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -735,8 +812,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mesoamerican_ballgame",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:GreatBallCourt-interior.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Brian Snelson",
+        "alt": "Long grassy court between two high stone walls at Chichen Itza.",
+        "shows": "a later ball court",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -779,8 +861,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Rigveda",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Rigveda_MS2097.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Manuscript page of Sanskrit in black and red ink.",
+        "shows": "later copy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -823,8 +909,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Zoroastrianism",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Faravahar_on_Fire_Temple,_Yazd.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Bernard Gagnon",
+        "alt": "Winged figure in blue and gold on the front of a fire temple in Yazd.",
+        "shows": "later building",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -867,8 +958,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Atenism",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:La_salle_dAkhenaton_(1356-1340_av_J.C.)_(Mus%C3%A9e_du_Caire)_(2076972086).jpg",
+        "license": "Public domain",
+        "credit": "Jean-Pierre Dalbéra",
+        "alt": "Carved relief of Akhenaten under a sun whose rays end in hands.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -910,8 +1005,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Nefertiti_Bust",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Nofretete_Neues_Museum.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Philip Pikart",
+        "alt": "Painted bust of Nefertiti in a tall blue crown.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -953,8 +1053,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mask_of_Tutankhamun",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:CairoEgMuseumTaaMaskMostlyPhotographed.jpg",
+        "license": "Public domain",
+        "credit": "Roland Unger",
+        "alt": "Gold mask with blue stripes, a cobra and a vulture on the brow, and a long beard.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -996,8 +1100,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Abu_Simbel",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ramsis,_Aswan_Governorate,_Egypt_-_panoramio.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "youssef_alam",
+        "alt": "Temple front cut into a cliff, with giant seated figures.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1039,8 +1148,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Chav%C3%ADn_de_Hu%C3%A1ntar",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Chav%C3%ADn_de_Hu%C3%A1ntar_-_51149086708.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Apollo",
+        "alt": "Stone ruins on the green floor of a mountain valley.",
+        "shows": "place today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1083,8 +1197,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Classic_of_Poetry",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Shi_Jing.jpg",
+        "license": "Public domain",
+        "credit": "via Wikimedia Commons",
+        "alt": "Album page of calligraphy beside a painted landscape.",
+        "shows": "later copy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1127,8 +1245,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Olmec_colossal_heads",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:San_Lorenzo_Monument_4_crop.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Marshall Astor",
+        "alt": "Huge basalt head with a broad face and a close-fitting helmet.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1170,8 +1293,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ancient_Olympic_Games",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:GR-olympia-palaestra.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Bgabel",
+        "alt": "Two rows of standing columns among trees at Olympia.",
+        "shows": "place today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1214,8 +1342,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Iliad",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Illiad_fragmented_papyrus.png",
+        "license": "Public domain",
+        "credit": "Unknown scribe",
+        "alt": "Torn pieces of papyrus with lines of Greek writing.",
+        "shows": "later copy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1258,8 +1390,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Nubian_pyramids",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Sudan_Meroe_Pyramids_2001.JPG",
+        "license": "CC BY-SA 1.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/1.0/",
+        "credit": "B N Chagny",
+        "alt": "Steep dark pyramids in desert sand, seen from the air.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1302,8 +1439,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ramayana",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:R%C4%81ma_slays_R%C4%81va%E1%B9%87a.png",
+        "license": "Public domain",
+        "credit": "Workshops of the Kingdom of Mewar",
+        "alt": "Manuscript painting of a crowded battle in bright colours.",
+        "shows": "later copy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1347,8 +1488,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Buddhism",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mahabodhitemple.jpg",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
+        "credit": "Bpilgrim",
+        "alt": "Tall brick temple tower at Bodh Gaya, narrowing to a point.",
+        "shows": "place today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1391,8 +1537,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Jainism",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Palitana.jpg",
+        "license": "GFDL",
+        "licenseUrl": "https://www.gnu.org/copyleft/fdl.html",
+        "credit": "Malaiya",
+        "alt": "Hill covered in pale carved temples at Palitana.",
+        "shows": "later temples",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1436,8 +1587,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Torah",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:%D0%A2%D0%BE%D1%80%D0%B0._%D0%9D%D0%B0%D1%86%D1%8B%D1%8F%D0%BD%D0%B0%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F_%D0%B1%D1%96%D0%B1%D0%BB%D1%96%D1%8F%D1%82%D1%8D%D0%BA%D0%B0_%D0%91%D0%B5%D0%BB%D0%B0%D1%80%D1%83%D1%81%D1%96.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Open scroll with columns of Hebrew writing.",
+        "shows": "later copy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1480,8 +1635,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ishtar_Gate",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Berl%C3%ADn,_Museo_de_P%C3%A9rgamo_05.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "LBM1948",
+        "alt": "Tall gate of blue glazed brick with rows of bulls and dragons.",
+        "shows": "rebuilt gate",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1523,8 +1683,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Nazca_lines",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:L%C3%ADneas_de_Nazca,_Nazca,_Per%C3%BA,_2015-07-29,_DD_49.JPG",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Diego Delso",
+        "alt": "Pale lines drawn across brown desert, seen from the air.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1567,8 +1732,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Analects",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Rongo_Analects_02.jpg",
+        "license": "Public domain",
+        "credit": "Confucius and his disciples",
+        "alt": "Pages of an old printed book in Chinese characters.",
+        "shows": "later copy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1610,8 +1779,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Persians",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Dariuslarge.jpg",
+        "license": "Public domain",
+        "credit": "George Romney",
+        "alt": "Drawing of a ghostly king rising over sleeping figures.",
+        "shows": "later drawing",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1653,8 +1826,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Parthenon",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_Parthenon_in_Athens.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Steve Swayne",
+        "alt": "The Parthenon, a long temple with columns, on its rocky hill.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1697,8 +1875,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Tao_Te_Ching",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mawangdui_LaoTsu_Ms2.JPG",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Dark silk covered in columns of fine Chinese writing.",
+        "shows": "later copy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1741,8 +1923,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Platonic_Academy",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:MANNapoli_124545_plato's_academy_mosaic.jpg",
+        "license": "Public domain",
+        "credit": "via Wikimedia Commons",
+        "alt": "Mosaic of bearded men talking under a tree.",
+        "shows": "later picture",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1785,8 +1971,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mahabharata",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kurukshetra.jpg",
+        "license": "Public domain",
+        "credit": "via Wikimedia Commons",
+        "alt": "Painted manuscript scene of archers and a chariot in battle.",
+        "shows": "later copy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1828,8 +2018,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Septuagint",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Codex_Vaticanus_(1_Esdras_1-55_to_2-5)_(The_S.S._Teacher's_Edition-The_Holy_Bible).jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Narrow strip of a page with Greek writing.",
+        "shows": "later copy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1871,8 +2065,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Colossus_of_Rhodes",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Colosse_de_Rhodes_(Barclay).jpg",
+        "license": "Public domain",
+        "credit": "Sidney Barclay",
+        "alt": "Engraving of a giant statue standing over a harbour, with ships passing between its legs.",
+        "shows": "imagined later",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1914,8 +2112,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sanchi_Stupa",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:East_Gateway_-_Stupa_1_-_Sanchi_Hill_2013-02-21_4398.JPG",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Biswarup Ganguly",
+        "alt": "Richly carved stone gateway in front of a great round dome.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1958,8 +2161,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Natya_Shastra",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Shiva_as_the_Lord_of_Dance_LACMA_edit.jpg",
+        "license": "Public domain",
+        "credit": "via Wikimedia Commons",
+        "alt": "Bronze Shiva dancing inside a ring of flames.",
+        "shows": "later sculpture",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2002,8 +2209,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ajanta_Caves",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ajanta_(63).jpg",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+        "credit": "Soman",
+        "alt": "Row of cave entrances cut into a curving cliff.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2045,8 +2257,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Venus_de_Milo",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Front_views_of_the_Venus_de_Milo.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Livioandronico2013",
+        "alt": "Marble statue of a woman without arms, draped from the hips down.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2088,8 +2305,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Aeneid",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Aeneas'_Flight_from_Troy_by_Federico_Barocci.jpg",
+        "license": "Public domain",
+        "credit": "Federico Barocci",
+        "alt": "Painting of Aeneas carrying his father out of a burning city.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2131,8 +2352,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Al-Khazneh",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Al_khazneh.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Susanahajer",
+        "alt": "Tall columned front cut into a rock wall, lit at night by rows of candles.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2174,8 +2400,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Crucifixion_of_Jesus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cristo_crucificado.jpg",
+        "license": "Public domain",
+        "credit": "Diego Velázquez",
+        "alt": "Painting of Jesus on the cross against a dark background.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2218,8 +2448,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Colosseum",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "FeaturedPics",
+        "alt": "The Colosseum, a huge oval of stone arches with one side broken away.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2261,8 +2496,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pantheon,_Rome",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pantheon_(Rome)_-_Right_side_and_front.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "NikonZ7II",
+        "alt": "The Pantheon's columned porch and round drum, with a crowd in front.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2305,8 +2545,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mishnah",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Adolf_Behrman_-_Talmudysci.jpg",
+        "license": "Public domain",
+        "credit": "Adolf Behrman",
+        "alt": "Painting of bearded men bent over large books.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2348,8 +2592,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pyramid_of_the_Sun",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:2020-02-11_Teotihuacan_la_Avenida_de_los_Muertos_y_la_Pir%C3%A1mide_del_Sol.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Burkhard Mücke",
+        "alt": "Broad stepped pyramid beyond a row of stone platforms, with a hill behind.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2392,8 +2641,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kama_Sutra",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:3rd_or_4th_century_CE_Kamasutra,_Vatsyayana,_13th-century_Jayamangala_commentary_of_Yashodhara,_Bendall_purchase_1885CE_in_Nepal,_Sanskrit,_Devanagari.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Ms Sarah Welch",
+        "alt": "Long palm-leaf strips covered in Sanskrit writing.",
+        "shows": "later copy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2436,8 +2690,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Obelisk_of_Axum",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Rome_Stele.jpg",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+        "credit": "Ondřej Žváček",
+        "alt": "Tall carved stone pillar against a blue sky.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2479,8 +2738,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Edict_of_Milan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Constantine_Chiaramonti_Inv1749.jpg",
+        "license": "Public domain",
+        "credit": "Marie-Lan Nguyen",
+        "alt": "Marble head of the emperor Constantine.",
+        "shows": "the emperor",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2522,8 +2785,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/First_Council_of_Nicaea",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:%CE%9C%CE%B9%CF%87%CE%B1%CE%AE%CE%BB_%CE%94%CE%B1%CE%BC%CE%B1%CF%83%CE%BA%CE%B7%CE%BD%CF%8C%CF%82_-_%CE%91%CE%84_%CE%9F%CE%B9%CE%BA%CE%BF%CF%85%CE%BC%CE%B5%CE%BD%CE%B9%CE%BA%CE%AE_%CE%A3%CF%8D%CE%BD%CE%BF%CE%B4%CE%BF%CF%82_7741.jpg",
+        "license": "Public domain",
+        "credit": "Michael Damaskinos, photo by C messier",
+        "alt": "Icon of robed bishops seated in close rows.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2566,8 +2833,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Vulgate",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cod._Sangallensis_63_(277).jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Manuscript page of Latin in brown ink.",
+        "shows": "later copy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2609,8 +2880,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Garima_Gospels",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Illumination-from-Abba-Garima-gospel.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Painted figure of a gospel writer seated at a stand, writing.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2652,8 +2927,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Longmen_Grottoes",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:27427-Luoyang_(49067744628).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "xiquinhosilva",
+        "alt": "Giant Buddhas carved into a cliff, with visitors far below.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2695,8 +2975,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Hagia_Sophia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Hagia_Sophia_(228968325).jpeg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Adli Wahid",
+        "alt": "Great domed building with four minarets.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2738,8 +3023,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Buddhas_of_Bamiyan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Buddha_of_Bamiyan.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "James Gordon",
+        "alt": "Tall standing Buddha carved in a niche in a sandstone cliff.",
+        "shows": "before it was destroyed",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2781,8 +3071,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Tiwanaku",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:PUERTA_DEL_SOL_TIWANAKU.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "CLAUDIOLD",
+        "alt": "Gate of the Sun, a doorway cut from one carved stone.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2824,8 +3119,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/H%C5%8Dry%C5%AB-ji",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Horyu-ji11s3200.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "663highland",
+        "alt": "Wooden temple hall and a five-storey pagoda.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2867,8 +3167,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Quran",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Birmingham_Quran_manuscript_full.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Two parchment pages of early Arabic script in brown ink.",
+        "shows": "early copy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2910,8 +3214,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Hijrah",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Quba_Mosque_(2024).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Kaliper1",
+        "alt": "White mosque in Medina with domes and minarets.",
+        "shows": "place today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2953,8 +3262,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Great_Mosque_of_Kairouan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Great_Mosque_of_Kairouan_Panorama_-_Grande_Mosqu%C3%A9e_de_Kairouan_Panorama.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Marek Szarejko",
+        "alt": "Square minaret above long yellow stone walls.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2996,8 +3310,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Dome_of_the_Rock",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Jerusalem_DomeoftheRock_J65_(cropped).JPG",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Ludvig14",
+        "alt": "Gold dome above an eight-sided building covered in blue tiles.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3040,8 +3359,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/El_Castillo,_Chichen_Itza",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Chichen_Itza_3.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Daniel Schwen",
+        "alt": "Stepped stone pyramid with a stairway up each side and a small temple on top.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3083,8 +3407,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Leshan_Giant_Buddha",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Leshan_Buddha_Statue_View.JPG",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
+        "credit": "Ariel Steiner",
+        "alt": "Giant seated Buddha cut into a red cliff.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3127,8 +3456,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kailasa_Temple,_Ellora",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kailash_temple_(Ellora_cave_no_15)_at_Verul.png",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Jawale Kiran",
+        "alt": "Temple cut down into solid rock, seen from the cliff above.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3170,8 +3504,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Man'y%C5%8Dsh%C5%AB",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Genryaku_Manyosyu.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "ReijiYamashina, Tokyo National Museum",
+        "alt": "Handwritten Japanese poems on decorated paper.",
+        "shows": "later copy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3213,8 +3552,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Samye",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:A_grand_view_of_Samye.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Nathan Freitas",
+        "alt": "Tibetan monastery with gold roofs, white walls and hills behind.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3256,8 +3600,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mosque%E2%80%93Cathedral_of_C%C3%B3rdoba",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mezquita_de_C%C3%B3rdoba_desde_el_aire_(C%C3%B3rdoba,_Espa%C3%B1a).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Toni Castillo Quero",
+        "alt": "The mosque-cathedral from the air, a long roof filling a block of the old town.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3300,8 +3649,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Book_of_Kells",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:KellsFol032vChristEnthroned.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Ornate page with Christ on a throne, framed in knots and angels.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3344,8 +3697,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Archaeology_of_Igbo-Ukwu",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bronze_ornamental_staff_head,_9th_century,_Igbo-Ukwu.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Ochiwar",
+        "alt": "Dark bronze staff head shaped like a shell, wound with fine coils.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3388,8 +3746,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Borobudur",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pradaksina.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Heri nugroho",
+        "alt": "Terraces of Borobudur with a line of people in orange and white robes.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3432,8 +3795,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/One_Thousand_and_One_Nights",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cassim.jpg",
+        "license": "Public domain",
+        "credit": "Maxfield Parrish",
+        "alt": "Dim painting of a man in a cave beside glowing treasure.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3475,8 +3842,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Prambanan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Yogyakarta_Indonesia_Prambanan-temple-complex-02.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Uwe Aranas",
+        "alt": "Row of tall pointed temple towers.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3518,8 +3890,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pueblo_Bonito",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pueblo_Bonito_Aerial.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Bob Adams",
+        "alt": "Ruins of a huge half-round building with many small rooms, from the air.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3561,8 +3938,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Khajuraho_Group_of_Monuments",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:1_Khajuraho.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "PLBechly",
+        "alt": "Carved sandstone temples on a green lawn.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3604,8 +3986,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Chan_Chan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Chan_chan_view1.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Håkan Svensson",
+        "alt": "Long walls and ruins of sandy mud brick.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3648,8 +4035,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Beowulf",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Beowulf_Cotton_MS_Vitellius_A_XV_f._132r.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Worn first page of Beowulf, in Old English handwriting.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3692,8 +4083,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Shahnameh",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_Court_of_Gayumars_(Cropped).jpg",
+        "license": "Public domain",
+        "credit": "Attributed to Sultan Muhammad",
+        "alt": "Persian painting of a king and a crowded court among rocks and trees.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3735,8 +4130,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Tale_of_Genji",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Genji_emaki_azumaya.jpg",
+        "license": "Public domain",
+        "credit": "Imperial court in Kyoto",
+        "alt": "Painted scroll of court women in long robes indoors.",
+        "shows": "12th-century picture",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3779,8 +4178,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Water_puppetry",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Thang_Long_Water_Puppet_Theatre2.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Gryffindor",
+        "alt": "Water puppets in front of a red pavilion stage.",
+        "shows": "a show today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3822,8 +4226,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Brihadisvara_Temple",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Brihadisvara_Temple_during_Maha_Shivaratri-WUS03611_(edit).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Rainer Halama, edited by UnpetitproleX",
+        "alt": "Tall temple tower lit up at dusk.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3865,8 +4274,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cahokia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Monks_Mound_-_Summer_2024.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Skubasteve834",
+        "alt": "Broad grassy mound under a blue sky.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3908,8 +4322,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Great_Schism_(1054)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Michael_Keroularios.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Medieval drawing of two robed men under arches, one of them seated.",
+        "shows": "later picture",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3951,8 +4369,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Serpent_Mound",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Serpent_Mound,_Peebles,_Ohio_04.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Stephanie A. Terry",
+        "alt": "Low grassy ridge winding across a lawn like a snake.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3996,8 +4419,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Lacrosse",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:UNC_Lacrosse.jpg",
+        "license": "Public domain",
+        "credit": "Wgreaves",
+        "alt": "Modern players in helmets running with netted sticks.",
+        "shows": "the game today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4039,8 +4466,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Angkor_Wat",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Angkor_Wat.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Bjørn Christian Tørrissen",
+        "alt": "The towers of Angkor Wat reflected in a pond.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4082,8 +4514,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Notre-Dame_de_Paris",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Notre-Dame_de_Paris,_4_October_2017.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Ali Sabbagh",
+        "alt": "Notre-Dame from the side, with its thin spire.",
+        "shows": "in 2017, before the fire",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4125,8 +4562,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Nan_Madol",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Nan_madol.jpg",
+        "license": "Public domain",
+        "credit": "NOAA",
+        "alt": "High walls of stacked stone logs among palms.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4168,8 +4609,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Rock-Hewn_Churches,_Lalibela",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lalibela,_san_giorgio,_esterno_24.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Sailko",
+        "alt": "Church shaped like a cross, standing in a deep square pit.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4211,8 +4657,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cliff_Palace",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cliff_Palace-Colorado-Mesa_Verde_NP.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tobi 87",
+        "alt": "Stone houses and towers under a cliff overhang.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4254,8 +4705,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ha%CA%BBamonga_%CA%BBa_Maui",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ha%CA%BBamonga.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Tauʻolunga",
+        "alt": "Gateway made of two upright stones with a third across the top.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4298,8 +4754,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Prose_Edda",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Edda.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Decorated title page of an 18th-century Edda manuscript, ringed with small round pictures.",
+        "shows": "later copy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4342,8 +4802,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Epic_of_Sundiata",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Djenne_Terracotta_Archer_(13th-15th_cent).jpg",
+        "license": "Public domain",
+        "credit": "Franko Khoury",
+        "alt": "Standing clay figure of an archer.",
+        "shows": "from Mali, about that time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4385,8 +4849,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Alhambra",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Granada_-_View_from_Mirador_de_San_Nicol%C3%A1s_-_02.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Diego Delso",
+        "alt": "The Alhambra's red walls and towers in front of snowy mountains.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4428,8 +4897,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Konark_Sun_Temple",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Konarka_Temple.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Subham9423",
+        "alt": "Carved stone temple rising in tiers behind a garden.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4471,8 +4945,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Moai",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:AhuTongariki.JPG",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+        "credit": "Ian Sewell",
+        "alt": "Row of fifteen stone statues on a platform.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4514,8 +4993,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/K%C5%8Dtoku-in",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Templo_K%C5%8Dtoku-in,_Kamakura_-_2026_-_05.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "ProtoplasmaKid",
+        "alt": "Large seated bronze Buddha in the open air, with visitors.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4557,8 +5041,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Masnavi",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Turkey.Konya049.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Georges Jansoone",
+        "alt": "Open book with gold decoration in a glass case.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4601,8 +5090,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Noh",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Noh_Performance_(235951661).jpeg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Yoshiyuki Ito",
+        "alt": "Actors in robes on a lit wooden stage at night.",
+        "shows": "a performance today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4644,8 +5138,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bronze_Head_from_Ife",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Arte_yoruba,_nigeria,_testa_da_ife,_12-15mo_secolo.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Sailko",
+        "alt": "Bronze head of a man with a crown and fine lines down the face.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4687,8 +5186,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Benin_Bronzes",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Benin_brass_plaque_03_(cropped).jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Michel wal",
+        "alt": "Brass plaque with a warrior in high relief.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4731,8 +5235,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Divine_Comedy",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Dante_Domenico_di_Michelino.jpg",
+        "license": "Public domain",
+        "credit": "Domenico di Michelino",
+        "alt": "Painting of Dante holding his book, with Florence, hell and a mountain behind.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4774,8 +5282,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Djinguereber_Mosque",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Djingareiber_cour.jpg",
+        "license": "CC BY-SA 2.0 FR",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en",
+        "credit": "KaTeznik",
+        "alt": "Mosque tower of brown mud brick, studded with wooden beams.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4817,8 +5330,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Canterbury_Tales",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Chaucer_manuscrit_portrait_(d%C3%A9tail).jpeg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Portrait of Chaucer with a grey beard, dressed in black.",
+        "shows": "later portrait",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4860,8 +5377,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Forbidden_City",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_Forbidden_City_-_View_from_Coal_Hill.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Pixelflake",
+        "alt": "Golden roofs of the Forbidden City seen from a hill.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4903,8 +5425,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Arnolfini_Portrait",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_Arnolfini_portrait_(1434).jpg",
+        "license": "Public domain",
+        "credit": "Jan van Eyck",
+        "alt": "Painting of a man in a dark hat holding the hand of a woman in green.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4946,8 +5472,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Florence_Cathedral",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cattedrale_di_Santa_Maria_del_Fiore_%E2%80%93_Il_Duomo_di_Firenze.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Gary Campbell-Hall",
+        "alt": "Cathedral with a great red dome and a tall bell tower.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4989,8 +5520,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Machu_Picchu",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Machu_Picchu,_2023_(012).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Draceane",
+        "alt": "Stone ruins on a ridge below a steep green peak.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5032,8 +5568,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ry%C5%8Dan-ji",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kare-sansui_zen_garden,_Ry%C5%8Dan-ji,_Kyoto_20190416_1.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "DXR",
+        "alt": "Raked white gravel with small groups of rocks and moss.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5076,8 +5617,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Birth_of_Venus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Sandro_Botticelli_-_La_nascita_di_Venere_-_Google_Art_Project_-_edited.jpg",
+        "license": "Public domain",
+        "credit": "Sandro Botticelli",
+        "alt": "Painting of Venus standing on a shell at the edge of the sea.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5120,8 +5665,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sikhism",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mural_painting_of_Guru_Nanak_from_Gurdwara_Baba_Atal_Rai.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Amritpal Singh Mann",
+        "alt": "Wall painting of Guru Nanak seated, dressed in red.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5163,8 +5713,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Last_Supper_(Leonardo)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_Last_Supper_-_Leonardo_Da_Vinci_-_High_Resolution_32x16.jpg",
+        "license": "Public domain",
+        "credit": "Leonardo da Vinci",
+        "alt": "Wall painting of Jesus and his followers along one side of a table.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5207,8 +5761,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Haitian_Vodou",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:VoodooValris.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Sam Fentress",
+        "alt": "Vodou flag of bright sequins, with looping signs on a red border.",
+        "shows": "later flag",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5250,8 +5809,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Aztec_sun_stone",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Monolito_de_la_Piedra_del_Sol.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "El Comandante",
+        "alt": "Great round stone carved with a face and rings of signs.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5293,8 +5857,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mona_Lisa",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg",
+        "license": "Public domain",
+        "credit": "Leonardo da Vinci",
+        "alt": "Portrait of a woman with folded hands and a slight smile.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5337,8 +5905,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/David_(Michelangelo)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Michelangelo's_David_-_right_view_2.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Commonists",
+        "alt": "Marble statue of David, seen from the side.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5380,8 +5953,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Laoco%C3%B6n_and_His_Sons",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Laoco%C3%B6n_and_his_sons_group.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Wilfredo Rodríguez",
+        "alt": "Marble group of a man and two boys fighting off snakes.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5423,8 +6001,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sistine_Chapel_ceiling",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Sistine_Chapel_ceiling_02_(brightened).jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Antoine Taveneaux",
+        "alt": "Chapel ceiling covered in painted scenes and figures.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5466,8 +6049,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ninety-five_Theses",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Luther_95_Thesen.png",
+        "license": "Public domain",
+        "credit": "Martin Luther",
+        "alt": "Printed sheet with columns of numbered points in Latin.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5510,8 +6097,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/S%C3%BCleymaniye_Mosque",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:S%C3%BCleymaniyeMosqueIstanbul_(cropped).jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Hunanuk",
+        "alt": "Large mosque with four minarets above the water of Istanbul.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5554,8 +6146,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Popol_Vuh",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Popol_vuh.jpg",
+        "license": "Public domain",
+        "credit": "Francisco Ximénez",
+        "alt": "Handwritten page in two columns, one in Kʼicheʼ and one in Spanish.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5597,8 +6193,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Saint_Basil's_Cathedral",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Saint_Basil's_Cathedral_in_Moscow.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tsy1980",
+        "alt": "Church with a cluster of brightly patterned onion domes.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5641,8 +6242,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ramcharitmanas",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:R%C4%81macaritam%C4%81nasa_manuscript_(19th_century).png",
+        "license": "Public domain",
+        "credit": "Jānak De",
+        "alt": "Two manuscript pages of Hindi verse.",
+        "shows": "later copy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5684,8 +6289,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Golden_Temple",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_Golden_Temple_of_Amrithsar_7.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Shagil Kannur",
+        "alt": "Golden temple standing in the middle of a wide pool.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5727,8 +6337,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Journey_to_the_West",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Evl53201b_pic.jpg",
+        "license": "Public domain",
+        "credit": "via Wikimedia Commons",
+        "alt": "Page of an old Chinese printed book.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5771,8 +6385,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Hamlet",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Edwin_Booth_Hamlet_1870.jpg",
+        "license": "Public domain",
+        "credit": "J. Gurney & Son",
+        "alt": "Photograph from 1870 of the actor Edwin Booth, seated in costume as Hamlet.",
+        "shows": "a later Hamlet",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5814,8 +6432,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Himeji_Castle",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Himeji_castle_in_may_2015.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Nikos Kitsakis",
+        "alt": "White castle with stacked curved roofs.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5857,8 +6480,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kabuki",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kikugor%C5%8D_Onoe_VI_as_Ume%C5%8D-maru.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Black and white photograph of an actor in a huge checked costume and painted face.",
+        "shows": "a later actor",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5900,8 +6527,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Don_Quixote",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Title_page_first_edition_Don_Quijote.jpg",
+        "license": "Public domain",
+        "credit": "Juan de la Cuesta",
+        "alt": "Title page of Don Quixote, dated 1605.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5943,8 +6574,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/L'Orfeo",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cesare_Gennari_Orfeo.jpg",
+        "license": "Public domain",
+        "credit": "Cesare Gennari",
+        "alt": "Painting of Orpheus holding a violin.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5986,8 +6621,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/King_James_Version",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:KJV-King-James-Version-Bible-first-edition-title-page-1611.jpg",
+        "license": "Public domain",
+        "credit": "Church of England",
+        "alt": "Engraved title page crowded with figures from the Bible.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6029,8 +6668,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/First_Folio",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:William_Shakespeare_-_First_Folio_1623.jpg",
+        "license": "Public domain",
+        "credit": "via Wikimedia Commons",
+        "alt": "Title page of the First Folio, with a portrait of Shakespeare.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6072,8 +6715,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Taj_Mahal",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Taj_Mahal_(Edited).jpeg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Yann, edited by Jim Carter",
+        "alt": "The Taj Mahal, a white marble dome with four minarets.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6115,8 +6763,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Night_Watch",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:La_ronda_de_noche,_por_Rembrandt_van_Rijn.jpg",
+        "license": "Public domain",
+        "credit": "Rembrandt",
+        "alt": "Painting of a company of guards stepping out of shadow into light.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6158,8 +6810,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Potala_Palace",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Potala.jpg",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+        "credit": "Ondřej Žváček",
+        "alt": "The Potala, a white and red palace covering a hill.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6202,8 +6859,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Las_Meninas",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Las_Meninas,_by_Diego_Vel%C3%A1zquez,_from_Prado_in_Google_Earth.jpg",
+        "license": "Public domain",
+        "credit": "Diego Velázquez",
+        "alt": "Painting of a young princess with her attendants and the painter at his easel.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6245,8 +6906,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Girl_with_a_Pearl_Earring",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:1665_Girl_with_a_Pearl_Earring.jpg",
+        "license": "Public domain",
+        "credit": "Johannes Vermeer",
+        "alt": "Painting of a girl in a blue and yellow headscarf, looking over her shoulder.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6289,8 +6954,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Palace_of_Versailles",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Versailles_Palace_(FRA)_%E2%80%93_Equestrian_Olympic_Venue.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "ToucanWings",
+        "alt": "The palace of Versailles and its gardens from the air.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6332,8 +7002,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Khalsa",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Khanda_(Sikh_Symbol).svg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Shubhdeep Sandhu",
+        "alt": "Blue Khanda, a double-edged sword and a ring between two curved swords.",
+        "shows": "the Sikh emblem",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6375,8 +7050,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Golden_Stool",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Golden_stool_31_January_1935.jpg",
+        "license": "Public domain",
+        "credit": "UK government",
+        "alt": "Photograph of the Golden Stool raised on a chair, with a crowd around it.",
+        "shows": "in 1935",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6419,8 +7098,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Oku_no_Hosomichi",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Basho_by_Hokusai-small.jpg",
+        "license": "Public domain",
+        "credit": "Hokusai",
+        "alt": "Drawing of the poet Bashō, seated.",
+        "shows": "later drawing",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6463,8 +7146,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Robinson_Crusoe",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Robinson_Crusoe_1719_1st_edition.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Opening pages of Robinson Crusoe, with a picture of a man in furs carrying guns.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6506,8 +7193,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Rio_Carnival",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Desfile_Portela_2014_(906185).jpg",
+        "license": "CC BY 3.0 BR",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/br/deed.en",
+        "credit": "Fernando Frazão, Agência Brasil",
+        "alt": "Huge blue and gold float in a night carnival parade.",
+        "shows": "carnival in 2014",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6549,8 +7241,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Four_Seasons_(Vivaldi)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Antonio_Vivaldi_2.jpg",
+        "license": "Public domain",
+        "credit": "François Morellon la Cave",
+        "alt": "Engraving of Antonio Vivaldi holding a sheet of music.",
+        "shows": "the composer",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6592,8 +7288,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/St_Matthew_Passion",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Leipzig_Thomaskirche.jpg",
+        "license": "Public domain",
+        "credit": "Dirk Goldhahn",
+        "alt": "St Thomas Church in Leipzig, with a steep roof and one tower.",
+        "shows": "place today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6635,8 +7335,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Hasidic_Judaism",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Boyan_tish,_Sukkot_2009.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Eli Segal",
+        "alt": "Men in black hats and coats around a long table.",
+        "shows": "a gathering in 2009",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6679,8 +7384,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Messiah_(Handel)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Messiah-titlepage.jpg",
+        "license": "Public domain",
+        "credit": "George Frideric Handel",
+        "alt": "The words Messiah, an Oratorio, in handwriting.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6722,8 +7431,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Laws_of_Cricket",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cricket_Match_Played_by_the_Countess_of_Derby_and_Other_Ladies,_1779.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Painting of women in long dresses playing cricket.",
+        "shows": "a match in 1779",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6765,8 +7478,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/British_Museum",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:British_Museum_from_NE_2.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Ham",
+        "alt": "Front of the British Museum, with a row of tall columns.",
+        "shows": "place today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6809,8 +7527,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Capoeira",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Rugendasroda.jpg",
+        "license": "Public domain",
+        "credit": "Johann Moritz Rugendas",
+        "alt": "Painting of two men facing off in capoeira while others drum and watch.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6852,8 +7574,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Peking_opera",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:IMGP0739_(19415725842).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "陈文",
+        "alt": "Opera performer in bright armour and a tall headdress, holding a spear.",
+        "shows": "a performance today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6895,8 +7622,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Dream_of_the_Red_Chamber",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Hongloumeng2.jpg",
+        "license": "Public domain",
+        "credit": "via Wikimedia Commons",
+        "alt": "Painting of a woman at a table in a garden.",
+        "shows": "later picture",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6939,8 +7670,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Magic_Flute",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mozart_magic_flute.jpg",
+        "license": "Public domain",
+        "credit": "Karl Friedrich Schinkel",
+        "alt": "Stage design of the Queen of the Night standing on a moon under a dome of stars.",
+        "shows": "later stage design",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6982,8 +7717,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/A_Vindication_of_the_Rights_of_Woman",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:A_Vindication_of_the_Rights_of_Woman_title_page.jpg",
+        "license": "Public domain",
+        "credit": "Mary Wollstonecraft",
+        "alt": "Title page of A Vindication of the Rights of Woman.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7025,8 +7764,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/La_Marseillaise",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Paris_July_2011-16a.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "François Rude, photo by Alvesgaspar",
+        "alt": "Stone figures marching under a winged woman, on the Arc de Triomphe.",
+        "shows": "later sculpture",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7069,8 +7813,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Tale_of_Kieu",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kim_V%C3%A2n_Ki%E1%BB%81u_t%C3%A2n_truy%E1%BB%87n.jpg",
+        "license": "Public domain",
+        "credit": "Nôm Foundation",
+        "alt": "Printed title page in Vietnamese characters.",
+        "shows": "later copy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7113,8 +7861,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Grimms'_Fairy_Tales",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Grimm's_Kinder-_und_Hausm%C3%A4rchen,_Erster_Theil_(1812).cover.jpg",
+        "license": "Public domain",
+        "credit": "via Wikimedia Commons",
+        "alt": "Title page of the Grimms' tales from 1812, with a wreath of flowers.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7156,8 +7908,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pride_and_Prejudice",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:PrideAndPrejudiceTitlePage.jpg",
+        "license": "Public domain",
+        "credit": "via Wikimedia Commons",
+        "alt": "Title page of Pride and Prejudice, by the author of Sense and Sensibility.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7200,8 +7956,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Frankenstein",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Christie's_auction_scan_of_Frankenstein_1818.jpg",
+        "license": "Public domain",
+        "credit": "via Wikimedia Commons",
+        "alt": "Title page of Frankenstein, dated 1818.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7244,8 +8004,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Silent_Night",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Stille_nacht.jpg",
+        "license": "Public domain",
+        "credit": "Franz Xaver Gruber",
+        "alt": "Handwritten music for Silent Night.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7288,8 +8052,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ka_Mate",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Te_Raparaha,_chief_of_the_Kawias,_watercolour_by_R._Hall,_c._1840s.jpg",
+        "license": "Public domain",
+        "credit": "R. Hall",
+        "alt": "Watercolour of Te Rauparaha in a cloak.",
+        "shows": "the composer",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7332,8 +8100,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Symphony_No._9_(Beethoven)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_Premiere_of_Symphony_No._9.jpg",
+        "license": "Public domain",
+        "credit": "Carl Offterdinger",
+        "alt": "Drawing of a crowded concert hall.",
+        "shows": "later picture",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7375,8 +8147,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Book_of_Mormon",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mormon-book.jpg",
+        "license": "Public domain",
+        "credit": "101heather",
+        "alt": "Blue cover of a modern copy of the Book of Mormon.",
+        "shows": "a copy today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7419,8 +8195,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Great_Wave_off_Kanagawa",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg",
+        "license": "Public domain",
+        "credit": "Katsushika Hokusai",
+        "alt": "Print of a huge curling wave over small boats, with Mount Fuji far behind.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7462,8 +8242,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Eugene_Onegin",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Eugene_Onegin_book_edition.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "JohnnysNewCar",
+        "alt": "Title page of Eugene Onegin, in Russian.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7505,8 +8290,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Knickerbocker_Rules",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Alexander_Cartwright_1855_Daguerreotype.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Early photograph of Alexander Cartwright with a full beard.",
+        "shows": "Alexander Cartwright",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7549,8 +8338,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Moby-Dick",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Moby-Dick_FE_title_page.jpg",
+        "license": "Public domain",
+        "credit": "via Wikimedia Commons",
+        "alt": "Title page of Moby-Dick, or The Whale.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7592,8 +8385,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Uncle_Tom's_Cabin",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Harriet_Beecher_Stowe,_Uncle_Tom's_Cabin,_vol._1,_1852,_title_page.jpg",
+        "license": "Public domain",
+        "credit": "via Wikimedia Commons",
+        "alt": "Title page of Uncle Tom's Cabin, with a drawing of a cabin.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7636,8 +8433,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Jingle_Bells",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:One_Horse_Open_Sleigh_title_page.jpg",
+        "license": "Public domain",
+        "credit": "James Lord Pierpont",
+        "alt": "Sheet music cover for One Horse Open Sleigh.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7680,8 +8481,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1860_Open_Championship",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:James_Ogilvie_Fairlie_1840s_salt_paper_(calotype).PNG",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Early photograph of James Ogilvie Fairlie, seated.",
+        "shows": "the organizer",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7724,8 +8529,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Les_Mis%C3%A9rables",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Monsieur_Madeleine_par_Gustave_Brion.jpg",
+        "license": "Public domain",
+        "credit": "Gustave Brion",
+        "alt": "Drawing of a man in a long coat, from Les Misérables.",
+        "shows": "a book illustration",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7767,8 +8576,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bah%C3%A1%CA%BC%C3%AD_Faith",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Seat_of_the_House_of_Justice.jpg",
+        "license": "Public domain",
+        "credit": "Sarah Haslip",
+        "alt": "White building with columns above red flower beds in Haifa.",
+        "shows": "place today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7810,8 +8623,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Laws_of_the_Game_(association_football)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ebenezer_Morley_1913.png",
+        "license": "Public domain",
+        "credit": "L.N.A.",
+        "alt": "Photograph of Ebenezer Morley as an old man in a cap, with a pipe.",
+        "shows": "the rule writer",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7853,8 +8670,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Alice's_Adventures_in_Wonderland",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Alice's_Adventures_in_Wonderland_cover_(1865).jpg",
+        "license": "Public domain",
+        "credit": "via Wikimedia Commons",
+        "alt": "Red book cover with a small gold circle in the middle.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7896,8 +8717,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/War_and_Peace",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tolstoy_-_War_and_Peace_-_first_edition,_1869.jpg",
+        "license": "Public domain",
+        "credit": "via Wikimedia Commons",
+        "alt": "Title page of War and Peace, in Russian.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7939,8 +8764,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mart%C3%ADn_Fierro",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:El_gaucho_martinfierro_1872.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Pale paper cover of El Gaucho Martín Fierro.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7982,8 +8811,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Impression,_Sunrise",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Monet_-_Impression,_Sunrise.jpg",
+        "license": "Public domain",
+        "credit": "Claude Monet",
+        "alt": "Painting of a hazy blue harbour with a small orange sun.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8026,8 +8859,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Swan_Lake",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Swanlakedecor.jpg",
+        "license": "Public domain",
+        "credit": "via Wikimedia Commons",
+        "alt": "Dark engraving of a stage set with trees and a ruined archway.",
+        "shows": "the 1877 stage set",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8069,8 +8906,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1877_Wimbledon_Championship",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Wimbledon_Championship_1877.jpg",
+        "license": "Public domain",
+        "credit": "H.W.P.",
+        "alt": "Drawing of a crowd around a grass tennis court in 1877.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8112,8 +8953,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Tango",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tango_dancers_in_Montevideo.png",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Coquimbo58",
+        "alt": "Couple dancing tango in front of a crowd in Montevideo.",
+        "shows": "dancers today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8155,8 +9001,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Judo",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Jigoro_Kano_and_Kyuzo_Mifune_(restoration).jpg",
+        "license": "Public domain",
+        "credit": "Baseball Magazine Sha",
+        "alt": "Two men in judo clothes gripping each other's jackets.",
+        "shows": "the founder, practising",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8199,8 +9049,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sagrada_Fam%C3%ADlia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Fachada_de_la_Sagrada_Familia_-_2026_-_a.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "ProtoplasmaKid",
+        "alt": "Tall patterned church towers above green trees.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8243,8 +9098,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Statue_of_Liberty",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Front_view_of_Statue_of_Liberty_(cropped).jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "AskALotl",
+        "alt": "The Statue of Liberty from the front, torch raised.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8286,8 +9146,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/A_Study_in_Scarlet",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:ArthurConanDoyle_AStudyInScarlet_annual.jpg",
+        "license": "Public domain",
+        "credit": "David Henry Friston",
+        "alt": "Cover of Beeton's Christmas Annual in red and yellow, with a man lighting a lamp.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8330,8 +9194,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Noli_Me_T%C3%A1ngere_(novel)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Noli_Me_Tangere.jpg",
+        "license": "Public domain",
+        "credit": "José Rizal",
+        "alt": "Worn cover of Noli Me Tangere.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8373,8 +9241,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Eiffel_Tower",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tour_Eiffel_Wikimedia_Commons_(cropped).jpg",
+        "license": "Public domain",
+        "credit": "Benh Lieu Song",
+        "alt": "The Eiffel Tower seen from its gardens.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8416,8 +9288,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Starry_Night",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:VanGogh-starry_night_ballance1.jpg",
+        "license": "Public domain",
+        "credit": "Vincent van Gogh",
+        "alt": "Painting of a swirling blue night sky over a village.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8459,8 +9335,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Basketball",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:USA_vs._China_Mens_Basketball_-_Beijing_2008_Olympic_Games_(2751923597).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "kris krüg",
+        "alt": "Basketball players jumping at the hoop at the 2008 Olympics.",
+        "shows": "the game today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8503,8 +9384,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Nutcracker",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Nutcracker1892.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Photograph from 1892 of two dancers in costume with a veil.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8546,8 +9431,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Scream",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Edvard_Munch,_1893,_The_Scream,_oil,_tempera_and_pastel_on_cardboard,_91_x_73_cm,_National_Gallery_of_Norway.jpg",
+        "license": "Public domain",
+        "credit": "Edvard Munch",
+        "alt": "Painting of a figure holding its face on a bridge under an orange sky.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8589,8 +9478,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1896_Summer_Olympics",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Commemorative_album_of_1896_Olympic_Games_-_cover_by_E._Gilli%C3%A9ron.jpg",
+        "license": "Public domain",
+        "credit": "Émile Gilliéron",
+        "alt": "Cover of an album for the 1896 Olympic Games, with a goddess and the Acropolis.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8632,8 +9525,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Dracula",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Dracula-First-Edition-1897.jpg",
+        "license": "Public domain",
+        "credit": "British Library",
+        "alt": "Yellow book cover with Dracula in red letters.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8675,8 +9572,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Nkosi_Sikelel'_iAfrika",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Nkosi_Sikelel'_iAfrika.png",
+        "license": "Public domain",
+        "credit": "Enoch Sontonga",
+        "alt": "Sheet music for Nkosi Sikelel' iAfrika.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8718,8 +9619,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/A_Trip_to_the_Moon",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Le_Voyage_dans_la_lune.jpg",
+        "license": "Public domain",
+        "credit": "Georges Méliès",
+        "alt": "The Moon with a face and a rocket stuck in its eye.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8762,8 +9667,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1903_Tour_de_France",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Maurice_Garin_Meurisse_BNF_Gallica.jpg",
+        "license": "Public domain",
+        "credit": "Agence Meurisse",
+        "alt": "Photograph of Maurice Garin with a dark moustache.",
+        "shows": "the winner",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8805,8 +9714,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Great_Mosque_of_Djenn%C3%A9",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Djenne_great_mud_mosque.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Ruud Zwart",
+        "alt": "Great mosque of brown mud with three towers and rows of wooden beams.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8848,8 +9762,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Les_Demoiselles_d'Avignon",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pablo_picasso_1.jpg",
+        "license": "Public domain",
+        "credit": "Vea y Lea magazine",
+        "alt": "Photograph of an older Pablo Picasso in a flat cap.",
+        "shows": "the painter, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8891,8 +9809,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Gitanjali",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tagore_gitanjali_kurtwolff1921.jpg",
+        "license": "Public domain",
+        "credit": "via Wikimedia Commons",
+        "alt": "Plain cover of a German edition of Gitanjali.",
+        "shows": "a 1921 edition",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8935,8 +9857,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Raja_Harishchandra",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Publicity_poster_for_film,_Raja_Harishchandra_(1913).jpg",
+        "license": "Public domain",
+        "credit": "Dadasaheb Phalke",
+        "alt": "Printed notice for showings of Raja Harishchandra.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8979,8 +9905,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Rite_of_Spring",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Roerich_Rite_of_Spring.jpg",
+        "license": "Public domain",
+        "credit": "Nicholas Roerich",
+        "alt": "Stage design of a bright landscape with a large bare tree beside water.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9023,8 +9953,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Crossword",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:CrosswordUSA.svg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Michael J",
+        "alt": "Blank crossword grid in black and white.",
+        "shows": "an empty grid",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9066,8 +10001,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Metamorphosis",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Franz_Kafka,_1923.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Photograph of Franz Kafka in a suit.",
+        "shows": "the writer",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9110,8 +10049,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pelo_Telefone",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ernesto_Santos_(Donga)_2_(1972).jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Photograph of Donga from the side, in 1972.",
+        "shows": "the songwriter, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9155,8 +10098,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Livery_Stable_Blues",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Livery-stable.jpg",
+        "license": "Public domain",
+        "credit": "via Wikimedia Commons",
+        "alt": "Black record label for Livery Stable Blues.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9198,8 +10145,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Fountain_(Duchamp)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Marcel_Duchamp,_1917,_Fountain,_photograph_by_Alfred_Stieglitz.jpg",
+        "license": "Public domain",
+        "credit": "Alfred Stieglitz",
+        "alt": "Photograph of a white urinal on its back, signed R. Mutt 1917.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9242,8 +10193,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Harlem_Renaissance",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Three_Harlem_Women,_ca._1925.png",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Unknown author",
+        "alt": "Three women in fur-trimmed coats and hats.",
+        "shows": "Harlem, about 1925",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9286,8 +10242,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Crazy_Blues",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Crazy_blues.jpg",
+        "license": "Public domain",
+        "credit": "via Wikimedia Commons",
+        "alt": "Blue sheet music cover for Crazy Blues.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9329,8 +10289,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mexican_muralism",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Diego_Rivera_1932.jpg",
+        "license": "Public domain",
+        "credit": "Carl Van Vechten",
+        "alt": "Photograph of Diego Rivera in 1932, looking to one side.",
+        "shows": "one of the painters",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9373,8 +10337,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ulysses_(novel)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:JoyceUlysses2.jpg",
+        "license": "Public domain",
+        "credit": "via Wikimedia Commons",
+        "alt": "Plain blue cover of Ulysses.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9416,8 +10384,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Modern_Art_Week",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Teatro_Municipal_de_S%C3%A3o_Paulo_8.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Wilfredo Rodríguez",
+        "alt": "Ornate front of the Municipal Theatre in São Paulo.",
+        "shows": "place today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9460,8 +10433,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Metropolis_(1927_film)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Horst_von_Harbou_-_Metropolis_Maschinenmensch.jpg",
+        "license": "Public domain",
+        "credit": "Horst von Harbou",
+        "alt": "Metal robot shaped like a woman, against a dark background.",
+        "shows": "photo from the set",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9504,8 +10481,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Jazz_Singer",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_Jazz_Singer_1927_Poster.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Poster for The Jazz Singer.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9548,8 +10529,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Steamboat_Willie",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Steamboat_Willie_1928_Poster.png",
+        "license": "Public domain",
+        "credit": "Walt Disney and Ub Iwerks",
+        "alt": "Poster for Steamboat Willie, with Mickey Mouse.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9592,8 +10577,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1st_Academy_Awards",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:1stOscars_1929.jpg",
+        "license": "Public domain",
+        "credit": "Academy of Motion Picture Arts and Sciences",
+        "alt": "Photograph of a crowded banquet room.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9635,8 +10624,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Rastafari",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Haile_Selassie_in_full_dress_(3x4_cropped).jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Portrait of Haile Selassie in uniform with medals.",
+        "shows": "Haile Selassie",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9678,8 +10671,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Steelpan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Steelpan_Instruments_at_Trinidad_and_Tobago_Carnival.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Kip1234",
+        "alt": "Steel drum players in yellow at Carnival in Trinidad.",
+        "shows": "players today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9721,8 +10719,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1930_FIFA_World_Cup",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Uruguay_1930_World_Cup.jpg",
+        "license": "Public domain",
+        "credit": "Guillermo Laborde",
+        "alt": "Poster for the 1930 World Cup, with a goalkeeper reaching for the ball.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9764,8 +10766,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Olympic_flame",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Olympiadenkmal-Hellendorf.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "SchiDD",
+        "alt": "Weathered stone memorial in a wood at Hellendorf.",
+        "shows": "memorial to the relay",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9807,8 +10814,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1936_Summer_Olympics",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Jesse_Owens_1936.jpg",
+        "license": "Public domain",
+        "credit": "Acme News Photos",
+        "alt": "Photograph of Jesse Owens smiling in his running vest.",
+        "shows": "Jesse Owens",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9850,8 +10861,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Guernica_(Picasso)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-H25224,_Guernica,_Ruinen.jpg",
+        "license": "CC BY-SA 3.0 DE",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+        "credit": "Unknown author, German Federal Archives",
+        "alt": "Photograph of ruined buildings in Guernica after the bombing.",
+        "shows": "the town in 1937",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9894,8 +10910,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Snow_White_and_the_Seven_Dwarfs_(film)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Snow_White_and_the_Seven_Dwarfs_(Style_B)_poster.jpg",
+        "license": "Public domain",
+        "credit": "Gustaf Tenggren",
+        "alt": "Poster for Snow White and the Seven Dwarfs.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9937,8 +10957,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Action_Comics_1",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Jerry_Siegel_in_Uniform_ca1943_cropped.jpg",
+        "license": "Public domain",
+        "credit": "US Army",
+        "alt": "Photograph of Jerry Siegel in army uniform.",
+        "shows": "one of the creators",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9980,8 +11004,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Lion_Sleeps_Tonight",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Solomon-linda.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Photograph of Solomon Linda in a dark hat.",
+        "shows": "the songwriter",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10023,8 +11051,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Two_Fridas",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Frida_Kahlo,_by_Guillermo_Kahlo.jpg",
+        "license": "Public domain",
+        "credit": "Guillermo Kahlo",
+        "alt": "Photograph of Frida Kahlo, taken by her father.",
+        "shows": "the painter",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10066,8 +11098,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Wizard_of_Oz",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Wizard_of_oz_movie_poster.jpg",
+        "license": "Public domain",
+        "credit": "MGM",
+        "alt": "Poster for The Wizard of Oz.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10110,8 +11146,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Citizen_Kane",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Citizen_Kane_poster,_1941_(Style_B,_unrestored).jpg",
+        "license": "Public domain",
+        "credit": "William Rose",
+        "alt": "Poster for Citizen Kane.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10153,8 +11193,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Little_Prince",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Antoine_de_Saint-Euxpery_(1920).jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Photograph of a young Antoine de Saint-Exupéry in a dark suit.",
+        "shows": "the writer, when young",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10196,8 +11240,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Edinburgh_Festival_Fringe",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Edinburgh_Fringe_037.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Festival Fringe Society",
+        "alt": "Street performer in front of a crowd in Edinburgh.",
+        "shows": "the Fringe today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10240,8 +11289,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Diary_of_a_Young_Girl",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Amsterdam_(NL),_Anne-Frank-Huis_--_2015_--_7185.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Dietmar Rabich",
+        "alt": "Houses along an Amsterdam canal, with the Anne Frank House among them.",
+        "shows": "place today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10284,8 +11338,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Nineteen_Eighty-Four",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:George_Orwell_press_photo.jpg",
+        "license": "Public domain",
+        "credit": "National Union of Journalists",
+        "alt": "Photograph of George Orwell with a thin moustache.",
+        "shows": "the writer",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10328,8 +11386,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/4%E2%80%B233%E2%80%B3",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:John_Cage_(1988).jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Rob Bogaerts, Anefo",
+        "alt": "Photograph of John Cage in 1988.",
+        "shows": "the composer, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10371,8 +11434,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Lord_of_the_Rings",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:J._R._R._Tolkien,_ca._1925.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Photograph of J. R. R. Tolkien in about 1925.",
+        "shows": "the writer, earlier",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10415,8 +11482,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Rock_Around_the_Clock",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bill_Haley_and_the_Comets1956.jpg",
+        "license": "Public domain",
+        "credit": "Decca Records",
+        "alt": "Photograph of Bill Haley and his band in 1956.",
+        "shows": "the band",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10459,8 +11530,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Seven_Samurai",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Akirakurosawa-onthesetof7samurai-1953-page88.jpg",
+        "license": "Public domain",
+        "credit": "Eiga no tomo",
+        "alt": "Photograph of Akira Kurosawa in a white hat.",
+        "shows": "on the set",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10503,8 +11578,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Godzilla_(1954_film)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Gojira_1954_Japanese_poster.jpg",
+        "license": "Public domain",
+        "credit": "Toho",
+        "alt": "Japanese poster for the first Godzilla film.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10547,8 +11626,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pather_Panchali",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Satyajit_Ray_in_New_York_(cropped).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Dinu Alam Newyork",
+        "alt": "Photograph of Satyajit Ray.",
+        "shows": "the director, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10590,8 +11674,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cairo_Trilogy",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Naguib_Mahfouz_HR.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Photograph of Naguib Mahfouz in large dark-rimmed glasses.",
+        "shows": "the writer",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10634,8 +11722,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Eurovision_Song_Contest_1956",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lys_Assia_(1957).jpg",
+        "license": "CC BY-SA 3.0 NL",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/nl/deed.en",
+        "credit": "J.D. Noske, Anefo",
+        "alt": "Photograph of Lys Assia with tulips in 1957.",
+        "shows": "the first winner, a year later",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10677,8 +11770,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bossa_nova",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Jo%C3%A3o_Gilberto.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Tuca Vieira",
+        "alt": "João Gilberto playing the guitar.",
+        "shows": "the singer, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10721,8 +11819,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Lego",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lego_Color_Bricks.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Alan Chia",
+        "alt": "Pile of Lego bricks in many colours.",
+        "shows": "bricks today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10765,8 +11868,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Things_Fall_Apart",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Chinua_Achebe,_1966.jpg",
+        "license": "Public domain",
+        "credit": "Carlo Bavagnoli",
+        "alt": "Photograph of Chinua Achebe sitting outdoors in 1966.",
+        "shows": "the writer",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10809,8 +11916,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Barbie",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ruth_Handler_1961_(cropped).jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Los Angeles Times, restored by Adam Cuerden",
+        "alt": "Photograph of Ruth Handler in 1961, with dolls in front of her.",
+        "shows": "the inventor",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10853,8 +11965,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kind_of_Blue",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Miles_Davis_by_Palumbo_cropped.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Tom Palumbo",
+        "alt": "Photograph of Miles Davis laughing.",
+        "shows": "the trumpeter",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10897,8 +12014,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bras%C3%ADlia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Planalto_Central_(cropped).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Arturdiasr",
+        "alt": "The long central axis of Brasília from the air.",
+        "shows": "place today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10941,8 +12063,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/To_Kill_a_Mockingbird",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Photo_portrait_of_Harper_Lee_(To_Kill_a_Mockingbird_dust_jacket,_1960).jpg",
+        "license": "Public domain",
+        "credit": "Truman Capote",
+        "alt": "Photograph of Harper Lee, from the 1960 book jacket.",
+        "shows": "the writer",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10984,8 +12110,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1960_Summer_Paralympics",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Paralimpiadi_di_Roma_1960_-_Antonio_Maglio_assiste_da_bordocampo_a_un_incontro_di_basket_34.jpg",
+        "license": "Public domain",
+        "credit": "INAIL",
+        "alt": "Photograph of athletes in wheelchairs on a running track, below a full stand.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11027,8 +12157,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Second_Vatican_Council",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Vatican_II_photo.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Carroll College",
+        "alt": "Rows of bishops filling the nave of St Peter's.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11071,8 +12206,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Doctor_Who",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tardis_in_Snow.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "BBC",
+        "alt": "Blue police box with lit windows, in snow at night.",
+        "shows": "the TARDIS, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11114,8 +12254,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Inta_Omri",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Umm_Kulthum_as_Fatimah.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Photograph of Umm Kulthum looking up, in a film role.",
+        "shows": "the singer, in an earlier film",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11159,8 +12303,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Beatles_on_The_Ed_Sullivan_Show",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_Beatles_performing_at_The_Ed_Sullivan_Show.jpg",
+        "license": "Public domain",
+        "credit": "Bernard Gotfryd",
+        "alt": "The Beatles on a television stage, with cameras in front.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11202,8 +12350,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Black_Girl_(1966_film)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ousmane_Semb%C3%A8ne_(1987)_by_Guenter_Prust.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Günter Prust",
+        "alt": "Photograph of Ousmane Sembène with a pipe in 1987.",
+        "shows": "the director, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11245,8 +12398,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Notting_Hill_Carnival",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Notting_Hill_Carnival_2018_(3).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "David Sedlecký",
+        "alt": "Dancer in purple feathers in a London street.",
+        "shows": "carnival in 2018",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11288,8 +12446,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/World_Festival_of_Black_Arts",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:UNESCO_History,_Visite_de_S._Exc._M._L%C3%A9opold_Sedar_Senghor,_Pr%C3%A9sident_de_la_R%C3%A9publique_du_S%C3%A9n%C3%A9gal_-_UNESCO_-_PHOTO0000002688_0001_(cropped).tiff",
+        "license": "CC BY-SA 3.0 IGO",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/igo/deed.en",
+        "credit": "Dominique Roger, UNESCO",
+        "alt": "Photograph of Léopold Sédar Senghor in a dark suit and glasses.",
+        "shows": "the host",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11332,8 +12495,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Star_Trek%3A_The_Original_Series",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Gene_roddenberry_1976.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Larry D. Moore",
+        "alt": "Photograph of Gene Roddenberry in 1976.",
+        "shows": "the creator",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11375,8 +12543,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/One_Hundred_Years_of_Solitude",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Gabriel_Garcia_Marquez.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Jose Lara",
+        "alt": "Gabriel García Márquez smiling.",
+        "shows": "the writer, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11418,8 +12591,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pata_Pata",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pata_Pata_by_Miriam_Makeba_(US_vinyl).png",
+        "license": "Public domain",
+        "credit": "Warner Bros. Records",
+        "alt": "Record label for Pata Pata by Miriam Makeba.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11462,8 +12639,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Super_Bowl_I",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Los_Angeles_Memorial_Coliseum.png",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Quintin Soloviev",
+        "alt": "Large oval stadium in Los Angeles from the air.",
+        "shows": "place today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11506,8 +12688,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sgt._Pepper's_Lonely_Hearts_Club_Band",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_Beatles_1963_Dezo_Hoffman_Capitol_Records_press_photo_2.jpg",
+        "license": "Public domain",
+        "credit": "Dezo Hoffmann",
+        "alt": "Photograph of the four Beatles in 1963.",
+        "shows": "the band, four years earlier",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11549,8 +12735,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Do_the_Reggay",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:TootsMaytals2011.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Michig",
+        "alt": "Toots and the Maytals on stage in 2011.",
+        "shows": "the band, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11593,8 +12784,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1968_Olympics_Black_Power_salute",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:John_Carlos,_Tommie_Smith,_Peter_Norman_1968cr.jpg",
+        "license": "Public domain",
+        "credit": "Angelo Cozzi",
+        "alt": "Three medallists on a podium, two with a gloved fist raised.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11636,8 +12831,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Panafrican_Film_and_Television_Festival_of_Ouagadougou",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Siege_FESPACO_Ouaga.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Sputniktilt",
+        "alt": "Office building of the film festival in Ouagadougou.",
+        "shows": "the festival office",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11680,8 +12880,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Stonewall_riots",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Stonewall_Inn_5_pride_weekend_2016.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Rhododendrites",
+        "alt": "Brick front of the Stonewall Inn, with a crowd outside.",
+        "shows": "place in 2016",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11723,8 +12928,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Woodstock",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Woodstock_redmond_crowd_(cropped).jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Derek Redmond and Paul Campbell",
+        "alt": "Crowd clapping and standing at Woodstock.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11767,8 +12977,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Monty_Python's_Flying_Circus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:All_six_members_of_Monty_Python_in_1978.jpg",
+        "license": "Public domain",
+        "credit": "Arista Records",
+        "alt": "Photograph of the six members of Monty Python under an umbrella.",
+        "shows": "in 1978",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11811,8 +13025,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sesame_Street",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Joan_Ganz_Cooney.JPG",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Photograph of Joan Ganz Cooney.",
+        "shows": "the founder",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11855,8 +13073,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Glastonbury_Festival",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Glastonbury_Tribute_(cropped_and_straightened).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Czampal",
+        "alt": "Large crowd across the festival field at Glastonbury.",
+        "shows": "a later year",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11898,8 +13121,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Merrie_Monarch_Festival",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Hula0081110.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Thomas Tunsch",
+        "alt": "Hula dancer in green leaf garlands, seen from the side.",
+        "shows": "a dancer today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11941,8 +13169,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Festival_of_Pacific_Arts",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:I-Kiribati_dancer.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Nomis Elaws",
+        "alt": "Dancer in traditional dress, with others fixing the costume.",
+        "shows": "a dancer from Kiribati",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11984,8 +13217,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Papunya_Tula",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Papunya_June2013.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Owensgranddad",
+        "alt": "Painted sign that welcomes visitors to Papunya.",
+        "shows": "place today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -12027,8 +13265,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/World_Chess_Championship_1972",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bobby_Fischer_1972.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Bert Verhoeff, Anefo",
+        "alt": "Photograph of Bobby Fischer in 1972.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -12070,8 +13313,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Catch_a_Fire",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bob_Marley_circa_1976_(cropped).jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Photograph of Bob Marley laughing.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -12114,8 +13361,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Enter_the_Dragon",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bruce_Lee_as_Chen_Zhen_(4x5_cropped).jpg",
+        "license": "Public domain",
+        "credit": "National General Pictures",
+        "alt": "Photograph of Bruce Lee, bare-chested, with his fist closed.",
+        "shows": "the star, in an earlier film",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -12158,8 +13409,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/DJ_Kool_Herc",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Dj_Kool_Herc-03.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Mika Väisänen",
+        "alt": "DJ Kool Herc holding up records.",
+        "shows": "the DJ, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -12202,8 +13458,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sydney_Opera_House",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Sydney_opera_house_side_view.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Matthew Field",
+        "alt": "The white shells of the Sydney Opera House beside the water.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -12245,8 +13506,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Dungeons_%26_Dragons",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:D%26D_Game_1.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Philip Mitchell",
+        "alt": "Dungeon map on a table with dice and small figures.",
+        "shows": "a game today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -12289,8 +13555,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Waterloo_(song)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:ABBA_-_TopPop_1974_5.png",
+        "license": "CC BY-SA 3.0 NL",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/nl/deed.en",
+        "credit": "AVRO",
+        "alt": "The four members of ABBA in 1974.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -12333,8 +13604,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Rumble_in_the_Jungle",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Muhammad_Ali_NYWTS.jpg",
+        "license": "Public domain",
+        "credit": "Ira Rosenberg",
+        "alt": "Close photograph of Muhammad Ali's face.",
+        "shows": "Muhammad Ali, earlier",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -12377,8 +13652,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Rocky_Horror_Picture_Show",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:UA_Cinema_Rocky_Horror_1978.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Robin Adams",
+        "alt": "Lit cinema sign for The Rocky Horror Picture Show.",
+        "shows": "a cinema in 1978",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -12421,8 +13701,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sholay",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ramanagara_.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "KshitizBathwal",
+        "alt": "Green plain with rocky hills in the distance at Ramanagara.",
+        "shows": "where it was filmed",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -12464,8 +13749,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Zombie_(album)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Fela_Kuti_circa_1986.jpg",
+        "license": "Public domain",
+        "credit": "Celluloid Records",
+        "alt": "Photograph of Fela Kuti with both arms raised.",
+        "shows": "the singer, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -12508,8 +13797,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Star_Wars_(film)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:George_Lucas_by_Gage_Skidmore.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Gage Skidmore",
+        "alt": "George Lucas with grey hair and a beard.",
+        "shows": "the director, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -12552,8 +13846,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Rainbow_flag_(LGBTQ)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Gay_Pride_Flag.svg",
+        "license": "Copyrighted free use",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:Gay_Pride_Flag.svg",
+        "credit": "Guanaco",
+        "alt": "Flag of six stripes, red, orange, yellow, green, blue and violet.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -12595,8 +13894,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Space_Invaders",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Space_Invaders.JPG",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+        "credit": "Tomomarusan",
+        "alt": "Space Invaders game built into a table.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -12638,8 +13942,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/So_Long_a_Letter",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mariama_B%C3%A2_vers_1958_Unesco_Domaine_public.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Photograph of Mariama Bâ in about 1958.",
+        "shows": "the writer, earlier",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -12681,8 +13989,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/This_Earth_of_Mankind",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pramoedya_Ananta_Toer_Kesusastraan_Indonesia_Modern_dalam_Kritik_dan_Essai_1_(1962)_p136.jpg",
+        "license": "Public domain",
+        "credit": "Indonesian Department of Information",
+        "alt": "Photograph of Pramoedya Ananta Toer from a 1962 book.",
+        "shows": "the writer, earlier",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -12725,8 +14037,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pac-Man",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Toru_Iwatani,_creator_of_Pac-Man,_at_GDC_2011.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Official GDC",
+        "alt": "Toru Iwatani on stage in 2011.",
+        "shows": "the creator, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -12768,8 +14085,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Midnight's_Children",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Salman_Rushdie,_2024.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Elena Ternovaja",
+        "alt": "Salman Rushdie in 2024, in glasses with one dark lens.",
+        "shows": "the writer, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -12812,8 +14134,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cats_(musical)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cats_musical_set_1999.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Robert, Zoetermeer",
+        "alt": "Stage set for Cats, a heap of oversized junk under a night sky.",
+        "shows": "a stage set in 1999",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -12856,8 +14183,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/MTV",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Buggles_-_Video_killed_the_radio_star.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Rouserouse",
+        "alt": "Photograph of three young men, the Buggles among them.",
+        "shows": "the first band shown",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -12899,8 +14231,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_House_of_the_Spirits",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Isabel_Allende_Frankfurter_Buchmesse_2015_(cropped).JPG",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Lesekreis",
+        "alt": "Isabel Allende at a book fair in 2015.",
+        "shows": "the writer, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -12943,8 +14280,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Thriller_(album)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Michael_Jackson_1983_(3x4_cropped)_(contrast).jpg",
+        "license": "Public domain",
+        "credit": "Matthew Rolston, Epic Records",
+        "alt": "Photograph of Michael Jackson in 1983.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -12987,8 +14328,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1983_Cricket_World_Cup",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kapil_Dev_at_Equation_sports_auction_(3x4_cropped).jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Bollywood Hungama",
+        "alt": "Kapil Dev with a moustache, in a pale jacket.",
+        "shows": "the captain, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -13030,8 +14376,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Bone_People",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Keri_Hulme_at_the_bar.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Philip Tremewan",
+        "alt": "Keri Hulme in a hat, with a pipe.",
+        "shows": "the writer",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -13073,8 +14424,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Tetris",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Alexey_Pajitnov_GDC_2024_(cropped).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Official GDC",
+        "alt": "Alexey Pajitnov in 2024, with grey hair and a beard.",
+        "shows": "the creator, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -13118,8 +14474,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Te_Maori",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Te_Maori_Exhibition_(9704496197).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Archives New Zealand",
+        "alt": "Four pictures from the Te Māori exhibition, one of them a carved face on a poster.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -13163,8 +14524,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Live_Aid",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Wembley_Stadium_Twin_Towers.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Merv Payne",
+        "alt": "The two white towers of the old Wembley Stadium.",
+        "shows": "the London stadium",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -13208,8 +14574,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Super_Mario_Bros.",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Shigeru_Miyamoto_20230526.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Japanese Ministry of Education",
+        "alt": "Shigeru Miyamoto in a dark suit in 2023.",
+        "shows": "the creator, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -13252,8 +14623,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Burning_Man",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Temple_du_Burning_Man_2016.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "RawWriter",
+        "alt": "Pale wooden temple at night, with streaks of coloured light around it.",
+        "shows": "Burning Man in 2016",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -13296,8 +14672,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Phantom_of_the_Opera_(musical)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:His_Majesty%E2%80%99s_Theatre_London_August_2023.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "AirshipJungleman29",
+        "alt": "Front of His Majesty's Theatre in London.",
+        "shows": "the theatre in 2023",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -13339,8 +14720,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Living_in_Bondage",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Shooting_a_nollywood_movie_in_Awka.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Bestvillage",
+        "alt": "Film crew standing around a camera outdoors in Awka, Nigeria.",
+        "shows": "a film crew today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -13383,8 +14769,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Toy_Story",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pixaranimationstudios.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Coolcaesar",
+        "alt": "Gate of the Pixar studio in California.",
+        "shows": "the studio, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -13427,8 +14818,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pok%C3%A9mon_Red,_Blue,_and_Yellow",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Game-Boy-FL.png",
+        "license": "Public domain",
+        "credit": "Evan-Amos",
+        "alt": "Grey Game Boy with red buttons.",
+        "shows": "the console it ran on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -13470,8 +14865,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Buena_Vista_Social_Club_(album)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:CompaySegundoSayingGoodbye.jpg",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+        "credit": "David Shankbone",
+        "alt": "Compay Segundo and his band on a red-lit stage.",
+        "shows": "one of the singers",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -13514,8 +14914,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Harry_Potter_and_the_Philosopher's_Stone",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:J._K._Rowling_2010.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Daniel Ogren",
+        "alt": "J. K. Rowling in 2010.",
+        "shows": "the writer, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -13558,8 +14963,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Guggenheim_Museum_Bilbao",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Museo_Guggenheim,_Bilbao_(31273245344).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Naotake Murayama",
+        "alt": "Curving metal museum beside a river in Bilbao.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -13602,8 +15012,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Titanic_(1997_film)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:James_Cameron_at_53rd_Saturn_Awards_2026-01_(cropped).jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Kevin Paul",
+        "alt": "James Cameron in a dark jacket in 2026.",
+        "shows": "the director, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -13646,8 +15061,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/2000_Summer_Olympics",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cathy_Freeman_(cropped).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Jason Pini, AusAID",
+        "alt": "Cathy Freeman smiling.",
+        "shows": "the runner, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -13690,8 +15110,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Spirited_Away",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:HayaoMiyazakiCCJuly09.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Natasha Baucas",
+        "alt": "Hayao Miyazaki in 2009, with white hair and beard.",
+        "shows": "the director, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -13735,8 +15160,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Whale_Rider",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Paikea_carving_at_Wh%C4%81ng%C4%81r%C4%81_Marae.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Sarajynx",
+        "alt": "Carved figure riding a whale on the roof of a meeting house.",
+        "shows": "the carving in Whāngārā",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -13779,8 +15209,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Minecraft",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:GDC_2016_awards_16-20_42_56-01-7D2_0739_(cropped).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Official GDC",
+        "alt": "Markus Persson in 2016, with a dark beard and a grey shirt.",
+        "shows": "the creator, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -13823,8 +15258,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/2010_FIFA_World_Cup",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:First_game_of_the_2010_FIFA_World_Cup,_South_Africa_vs_Mexico3.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Celso Flores",
+        "alt": "Football fans with South African flags in a full stadium.",
+        "shows": "the first match",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -13867,8 +15307,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Gangnam_Style",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:PSY_EMTV_logo_27_(8198008711).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Korea.net, Jeon Han",
+        "alt": "Psy in dark glasses holding an MTV award.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -13911,8 +15356,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Despacito",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Luis_Fonsi_2015_(cropped).JPG",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Nicolas Lacoste",
+        "alt": "Luis Fonsi in 2015.",
+        "shows": "the singer, earlier",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -13955,8 +15405,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Black_Panther_(film)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ryan_Coogler_-_Sinners_2025.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Kevin Paul",
+        "alt": "Ryan Coogler in 2025.",
+        "shows": "the director, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -13999,8 +15454,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Parasite_(2019_film)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bong_Joon_Ho_at_Busan_Film_Festival,_smaller_(cropped).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Jay Dixit",
+        "alt": "Bong Joon Ho at a film festival.",
+        "shows": "the director",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -14043,8 +15503,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Squid_Game_season_1",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:240305_Lee_Jung-jae_(cropped).jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "K-POPIT",
+        "alt": "Lee Jung-jae in 2024.",
+        "shows": "the lead actor, later on",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,

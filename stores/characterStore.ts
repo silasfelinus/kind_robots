@@ -10,7 +10,10 @@ import {
 } from '@/stores/helpers/snapshotLoader'
 import { mergeDefinedRecord } from '@/stores/helpers/recordMerge'
 import { forumBotBeliefPairs } from '@/utils/forumBotMind'
-import { CHARACTER_WRITABLE_FIELDS } from '@/utils/characterFields'
+import {
+  CHARACTER_PLACEHOLDER,
+  CHARACTER_WRITABLE_FIELDS,
+} from '@/utils/characterFields'
 import { useArtStore } from '@/stores/artStore'
 import { useUserStore } from '@/stores/userStore'
 import { useGeneratorStore } from '@/stores/generatorStore'
@@ -76,7 +79,7 @@ const charactersStorageKey = 'characters'
 const characterFormStorageKey = 'characterForm'
 const useGeneratedStorageKey = 'useGenerated'
 const selectedCharacterStorageKey = 'selectedCharacter'
-const characterPlaceholder = '/images/character-placeholder.webp'
+const characterPlaceholder = CHARACTER_PLACEHOLDER
 
 type CharacterStatKey =
   'luck' | 'might' | 'wits' | 'grace' | 'charm' | 'empathy'

@@ -516,6 +516,7 @@ import {
 import { useAccountStore } from '@/stores/accountStore'
 import { useUserStore } from '@/stores/userStore'
 import { useCreativeProfileStore } from '@/stores/creativeProfileStore'
+import { characterFullName } from '@/utils/characterFields'
 import { FORUM_BOTS_AT_ONCE } from '@/utils/forumBots'
 
 type GalleryVariant = 'dashboard' | 'row' | 'dropdown'
@@ -917,15 +918,7 @@ function characterMatchesSearch(character: CharacterBrowse, query: string) {
 }
 
 function getCharacterTitle(character: Character | CharacterBrowse) {
-  if (
-    character.name &&
-    character.honorific &&
-    character.honorific !== 'adventurer'
-  ) {
-    return `${character.name} the ${character.honorific}`
-  }
-
-  return character.name || character.honorific || `Character ${character.id}`
+  return characterFullName(character) || `Character ${character.id}`
 }
 
 async function refreshCharacters(force = false) {

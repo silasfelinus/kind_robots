@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "dataset": "timeline-of-everything-states",
-  "version": "1.1.0",
+  "version": "2.14.0",
   "generated": "2026-12-29",
   "status": "private-research",
   "timeScale": "Signed astronomical Gregorian years; 0 = 1 BCE; BP epoch 1950. Source date and display precision are independent of sort values.",
@@ -34008,55 +34008,6 @@
       }
     },
     {
-      "id": "toe-mamluk-dynasty-delhi",
-      "title": "Delhi's first sultans were once slaves",
-      "categories": ["states", "historical state"],
-      "regions": ["South Asia", "Asia"],
-      "time": {
-        "start": 1206,
-        "end": 1206,
-        "precision": "year",
-        "display": "1206",
-        "confidence": "established"
-      },
-      "place": {
-        "kind": "point",
-        "label": "Mehrauli, Delhi, India",
-        "body": "earth",
-        "point": [77.178, 28.516],
-        "basis": "coordinates in the Wikipedia article on the place shown",
-        "meaning": "Shown at the Qutb Minar in Mehrauli"
-      },
-      "summary": "Qutb al-Din Aibak, a former slave soldier, became ruler of northern India and founded the Mamluk dynasty in 1206.",
-      "caption": "He started the Qutb Minar tower and did not live to see it finished. In 1210 his horse fell under him in Lahore and the saddle killed him.",
-      "tone": "plain",
-      "sources": [
-        {
-          "title": "Mamluk dynasty (Delhi), Wikipedia",
-          "url": "https://en.wikipedia.org/wiki/Mamluk_dynasty_(Delhi)",
-          "supports": "date, place and claims",
-          "kind": "wikipedia",
-          "revision": 1385175187
-        }
-      ],
-      "moreInfo": "https://en.wikipedia.org/wiki/Mamluk_dynasty_(Delhi)",
-      "image": {
-        "page": "https://commons.wikimedia.org/wiki/File:Qutb_Minar_2011.jpg",
-        "license": "CC BY-SA 4.0",
-        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-        "credit": "Sfu",
-        "alt": "The tall, ribbed red stone tower of the Qutb Minar in Delhi.",
-        "shows": "tower begun by the founder",
-        "status": "viewed"
-      },
-      "review": {
-        "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
-    },
-    {
       "id": "toe-duchy-of-the-archipelago",
       "title": "Marco Sanudo borrows ships for a duchy",
       "categories": ["states", "historical state"],
@@ -45007,54 +44958,6 @@
         "credit": "Trịnh Quang Vũ",
         "alt": "Reddish painting of a bearded figure seated in robes.",
         "shows": "later painting of Trịnh Kiểm",
-        "status": "viewed"
-      },
-      "review": {
-        "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
-    },
-    {
-      "id": "toe-tsardom-of-russia",
-      "title": "Ivan is crowned tsar",
-      "categories": ["states", "historical state"],
-      "regions": ["Europe", "North Asia", "Asia"],
-      "time": {
-        "start": 1547,
-        "end": 1547,
-        "precision": "year",
-        "display": "1547",
-        "confidence": "established"
-      },
-      "place": {
-        "kind": "point",
-        "label": "Moscow, Russia",
-        "body": "earth",
-        "point": [37.618, 55.756],
-        "basis": "coordinates in the Wikipedia article on the place shown"
-      },
-      "summary": "Ivan IV of Moscow took the title of tsar in 1547.",
-      "caption": "From 1550 to 1700 Russia grew by an average of 35,000 square kilometers a year. The tsar's titles and the paperwork had to keep up.",
-      "tone": "plain",
-      "sources": [
-        {
-          "title": "Tsardom of Russia, Wikipedia",
-          "url": "https://en.wikipedia.org/wiki/Tsardom_of_Russia",
-          "supports": "date, place and claims",
-          "kind": "wikipedia",
-          "revision": 1382762635
-        }
-      ],
-      "moreInfo": "https://en.wikipedia.org/wiki/Tsardom_of_Russia",
-      "image": {
-        "page": "https://commons.wikimedia.org/wiki/File:Golden-cap.jpg",
-        "license": "CC0",
-        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
-        "credit": "Redaktic",
-        "alt": "Gold crown set with gems and pearls, with a cross on top and a dark fur rim.",
-        "shows": "crown of the tsars",
         "status": "viewed"
       },
       "review": {

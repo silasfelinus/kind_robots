@@ -203,6 +203,16 @@ goods, ships, railways and travelers. All land on the Journeys layer.
 - A movement over a wide area gets a `region` and one pin, and `place.meaning` says
   what it shows. No route is drawn, because the articles give no exact lines.
 
+## More people and wars, and one event per moment (2026-12-29)
+
+407 more people, thin regions first: Latin America and the Caribbean, Africa,
+Oceania and Asia, with more women and more lives before 1850. 141 more wars,
+sieges, revolts and peace agreements, most of them outside Europe.
+
+An event is told once. When a person's moment is also a state's, a war's or a
+work's, one record stays, and the ID of the other one points to it in
+`LEGACY_EVENT_IDS`, so saved events and links keep working.
+
 ## Pictures (t-007)
 
 - A record's picture is a file on Wikimedia Commons. `image.page` is its file page,

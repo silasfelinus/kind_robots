@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "dataset": "timeline-of-everything-culture",
-  "version": "1.1.0",
+  "version": "2.14.0",
   "generated": "2026-12-28",
   "status": "private-research",
   "timeScale": "Signed astronomical Gregorian years; 0 = 1 BCE; BP epoch 1950. Source date and display precision are independent of sort values.",
@@ -6438,53 +6438,6 @@
         "credit": "Nikos Kitsakis",
         "alt": "White castle with stacked curved roofs.",
         "shows": "subject",
-        "status": "viewed"
-      },
-      "review": {
-        "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
-    },
-    {
-      "id": "toe-kabuki",
-      "title": "Kabuki",
-      "categories": ["culture", "theatre"],
-      "regions": ["East Asia", "Asia"],
-      "time": {
-        "start": 1603,
-        "end": 1603,
-        "precision": "year",
-        "display": "1603",
-        "confidence": "established"
-      },
-      "place": {
-        "kind": "point",
-        "label": "Kyoto, Japan",
-        "body": "earth",
-        "point": [135.768, 35.012],
-        "basis": "coordinates in the Wikipedia article on the place shown"
-      },
-      "summary": "Izumo no Okuni began to perform the dances that became kabuki in 1603.",
-      "caption": "She does it in a dry river bed in Kyoto. The government bans women from the stage in 1629, so an art that a woman invented has been done by men ever since.",
-      "tone": "plain",
-      "sources": [
-        {
-          "title": "Kabuki, Wikipedia",
-          "url": "https://en.wikipedia.org/wiki/Kabuki",
-          "supports": "date, place and claims",
-          "kind": "wikipedia",
-          "revision": 1393239150
-        }
-      ],
-      "moreInfo": "https://en.wikipedia.org/wiki/Kabuki",
-      "image": {
-        "page": "https://commons.wikimedia.org/wiki/File:Kikugor%C5%8D_Onoe_VI_as_Ume%C5%8D-maru.jpg",
-        "license": "Public domain",
-        "credit": "Unknown author",
-        "alt": "Black and white photograph of an actor in a huge checked costume and painted face.",
-        "shows": "a later actor",
         "status": "viewed"
       },
       "review": {

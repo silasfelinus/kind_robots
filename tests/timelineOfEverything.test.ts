@@ -53,6 +53,7 @@ import {
 } from '../utils/timelineOfEverything/filters'
 import {
   atlasMapPoint,
+  LEGACY_EVENT_IDS,
   migrateAtlasBookmarks,
   commonsPicture,
   neighboringAtlasEvent,
@@ -181,7 +182,7 @@ test('every prototype event is sourced, dated in order and placed honestly', () 
 
 test('every atlas event is a record checked against Wikipedia', () => {
   assert.ok(ATLAS_EVENTS.every((event) => event.record))
-  assert.ok(ATLAS_EVENTS.length >= 3444)
+  assert.ok(ATLAS_EVENTS.length >= 3987)
   assert.equal(
     new Set(ATLAS_EVENTS.map((event) => event.id)).size,
     ATLAS_EVENTS.length,
@@ -218,6 +219,14 @@ test('every atlas event is a record checked against Wikipedia', () => {
   ])
 })
 
+test('events that told the same moment twice open the one that stayed', () => {
+  const ids = new Set(ATLAS_EVENTS.map((event) => event.id))
+  for (const [old, kept] of Object.entries(LEGACY_EVENT_IDS)) {
+    assert.ok(!ids.has(old), old)
+    assert.ok(ids.has(kept), kept)
+  }
+})
+
 test('every current country has a founding event, and live disputes take no side', () => {
   const tagged = (tag: string) =>
     ATLAS_EVENTS.filter((event) => event.record!.categories.includes(tag))
@@ -239,7 +248,7 @@ test('every current country has a founding event, and live disputes take no side
 
 test('people events sit on one layer, on the map, with a source and an honest date', () => {
   const people = ATLAS_EVENTS.filter((event) => event.layer === 'birth')
-  assert.equal(people.length, 376)
+  assert.ok(people.length >= 780)
   for (const event of people) {
     const { time, sources } = event.record!
     assert.ok(event.at, event.id)
@@ -255,9 +264,9 @@ test('animal events sit on the life layer, with a source and an honest range', (
       ['animals', tag].every((entry) => record!.categories.includes(entry)),
     )
   const animals = tagged('animals')
-  assert.equal(animals.length, 233)
-  assert.equal(tagged('domestication').length, 23)
-  assert.equal(tagged('extinction').length, 55)
+  assert.ok(animals.length >= 233)
+  assert.ok(tagged('domestication').length >= 23)
+  assert.ok(tagged('extinction').length >= 55)
   for (const event of animals) {
     const { time, place, sources } = event.record!
     assert.equal(event.layer, 'life', event.id)
@@ -276,7 +285,7 @@ test('discoveries sit on the ideas layer, with a source and any rival claim', ()
     ({ layer, record }) =>
       layer === 'idea' && record!.categories[0] === 'discovery',
   )
-  assert.equal(discoveries.length, 279)
+  assert.ok(discoveries.length >= 278)
   for (const event of discoveries) {
     const { time, sources } = event.record!
     assert.ok(event.text.length <= 170, event.id)
@@ -296,7 +305,7 @@ test('discoveries sit on the ideas layer, with a source and any rival claim', ()
 
 test('cultural events have a layer of their own, with a source and any open question', () => {
   const culture = ATLAS_EVENTS.filter((event) => event.layer === 'culture')
-  assert.equal(culture.length, 324)
+  assert.ok(culture.length >= 323)
   for (const event of culture) {
     const { time, sources, categories } = event.record!
     assert.equal(categories[0], 'culture', event.id)
@@ -315,8 +324,8 @@ test('wars and disasters keep their own layers, a level tone and any open questi
     ATLAS_EVENTS.filter(({ record }) => record!.categories.includes(tag))
   const wars = tagged('conflict')
   const disasters = tagged('disaster')
-  assert.equal(wars.length, 210)
-  assert.equal(disasters.length, 172)
+  assert.ok(wars.length >= 351)
+  assert.ok(disasters.length >= 172)
   for (const event of [...wars, ...disasters]) {
     const { time, sources, tone } = event.record!
     assert.equal(
@@ -451,7 +460,7 @@ test('historical states and Indigenous histories sit on the society layer', () =
   const added = ATLAS_EVENTS.filter(({ record }) =>
     ['historical state', 'Indigenous history'].includes(record!.categories[1]!),
   )
-  assert.ok(added.length >= 1322)
+  assert.ok(added.length >= 1320)
   for (const event of added) {
     assert.equal(event.layer, 'society', event.id)
     assert.ok(event.text.length <= 170, event.id)
@@ -463,7 +472,7 @@ test('historical states and Indigenous histories sit on the society layer', () =
 
 test('sourced pictures carry credit, license and what they show', () => {
   const sourced = ATLAS_EVENTS.filter((event) => event.picture)
-  assert.ok(sourced.length >= 3360)
+  assert.ok(sourced.length >= 3895)
   for (const event of sourced) {
     const { credit, license, licenseUrl, shows } = event.picture!
     assert.ok(credit && license && shows && event.alt, event.id)

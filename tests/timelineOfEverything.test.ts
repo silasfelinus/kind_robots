@@ -182,7 +182,7 @@ test('every prototype event is sourced, dated in order and placed honestly', () 
 
 test('every atlas event is a record checked against Wikipedia', () => {
   assert.ok(ATLAS_EVENTS.every((event) => event.record))
-  assert.ok(ATLAS_EVENTS.length >= 3987)
+  assert.ok(ATLAS_EVENTS.length >= 5000)
   assert.equal(
     new Set(ATLAS_EVENTS.map((event) => event.id)).size,
     ATLAS_EVENTS.length,
@@ -472,7 +472,7 @@ test('historical states and Indigenous histories sit on the society layer', () =
 
 test('sourced pictures carry credit, license and what they show', () => {
   const sourced = ATLAS_EVENTS.filter((event) => event.picture)
-  assert.ok(sourced.length >= 3895)
+  assert.ok(sourced.length >= 4900)
   for (const event of sourced) {
     const { credit, license, licenseUrl, shows } = event.picture!
     assert.ok(credit && license && shows && event.alt, event.id)

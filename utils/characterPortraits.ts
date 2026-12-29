@@ -135,6 +135,11 @@ export const FOUND_PORTRAITS: Readonly<Record<string, number>> = {
   'zuzu-drowned-ferryman': 291734,
   'zuzu-grave-marshal': 291735,
   'zuzu-storm-crow-matriarch': 291736,
+  'comet-city-henchman-miss-hemlock-stitch': 291765,
+  'emperor-of-dust-coal-harrow': 291761,
+  'slime-city-dr-bell': 291764,
+  'slime-city-pipkin': 291762,
+  'slime-city-qube': 291763,
 }
 
 /** Characters restricted to a separately reviewed portrait. */

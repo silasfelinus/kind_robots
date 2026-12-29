@@ -15,6 +15,7 @@ import {
   type NoteToolOffer,
 } from '@/utils/serendipityNotebook'
 import { commandCenterProjects } from '@/utils/serendipityCommandCenter'
+import { projectRoadmapReceipt } from '@/utils/serendipityProjectStatus'
 import {
   parseNewsResearchQuery,
   searchCachedNews,
@@ -595,21 +596,15 @@ async function projectStatus(
           .replace(/-/g, ' ')
           .replace(/\b[a-z]/g, (letter) => letter.toUpperCase())
       : project.name
+  const single = only
+    ? projectRoadmapReceipt(label(only), only.tasks, LINES)
+    : null
   return ok({
-    summary: only
-      ? `${label(only)} has ${plural(count(only.tasks, 'ready'), 'task')} ready, ${count(only.tasks, 'claimed')} being worked on and ${count(only.tasks, 'review')} in review.`
+    summary: single
+      ? single.summary
       : `${plural(found.length, 'active project')} in Conductor.`,
-    lines: only
-      ? only.tasks
-          .filter((task) =>
-            ['claimed', 'review', 'ready'].includes(task.status),
-          )
-          .sort(
-            (a, b) =>
-              Number(a.status === 'ready') - Number(b.status === 'ready'),
-          )
-          .slice(0, LINES)
-          .map((task) => `${task.title} (${task.status})`)
+    lines: single
+      ? single.lines
       : found
           .map((project) => ({
             name: label(project),
@@ -1203,3 +1198,4 @@ export async function runSerendipityTool(
   }
   return outcome
 }
+

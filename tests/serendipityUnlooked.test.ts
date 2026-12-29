@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { chatToolTurn } from '../utils/serendipityChatTools'
+import {
+  chatToolTurn,
+  maybeToolQuestion,
+  soundsOperational,
+} from '../utils/serendipityChatTools'
 import { folderQuestion } from '../utils/serendipityFolders'
 import { claimsALook, lookAsked } from '../utils/serendipityUnlooked'
 
@@ -65,4 +69,47 @@ test('a reply that claims a look is caught, and an honest one is not', () => {
     'Based on the way you talk, you need a nap.',
   ])
     assert.ok(!claimsALook(reply), reply)
+})
+
+
+test('ordinary named-project release questions use the scoped roadmap read', () => {
+  for (const input of [
+    "What's blocking Holodeck release?",
+    'What is holding up the Holodeck build?',
+    'Show me the Holodeck release blockers',
+  ]) {
+    const turn = chatToolTurn(input, { projects })
+    assert.deepEqual(
+      turn?.reads.map(({ name, arg }) => [name, arg]),
+      [['project_status', 'holodeck']],
+      input,
+    )
+  }
+  assert.equal(
+    chatToolTurn("What's blocking an unknown project?", { projects }),
+    null,
+  )
+  assert.equal(
+    chatToolTurn("What's blocking Holodeck release?", {
+      projects,
+      namedOnly: true,
+    }),
+    null,
+  )
+  assert.deepEqual(
+    reads('Find the Holodeck release notes and summarize the blockers'),
+    ['folder_files'],
+  )
+})
+
+test('explicit unsupported lookups fail honestly without an extra model choice', () => {
+  for (const input of [
+    'Check my calendar for tomorrow',
+    'Can you check the build?',
+    'Find the latest emails',
+  ]) {
+    assert.equal(reads(input), null, input)
+    assert.equal(maybeToolQuestion(input), false, input)
+    assert.equal(soundsOperational(input), true, input)
+  }
 })

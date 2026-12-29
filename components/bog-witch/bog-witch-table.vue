@@ -108,7 +108,10 @@
         @click="looking = 0"
       >
         <span class="bog-label">Familiars</span>
-        <span class="truncate">{{ familiarNames }}</span>
+        <span class="bog-familiar-names">{{ familiarNames }}</span>
+        <b class="bog-familiar-count" aria-hidden="true">{{
+          you.familiars.length
+        }}</b>
       </button>
       <button
         v-for="id in hexesOnYou"
@@ -118,7 +121,8 @@
         @click="picked = id"
       >
         <span class="bog-label">Hexed</span>
-        <span class="truncate">{{ cardOf(id).name }}</span>
+        <span class="bog-familiar-names">{{ cardOf(id).name }}</span>
+        <b class="bog-familiar-count" aria-hidden="true">1</b>
       </button>
     </section>
 
@@ -587,6 +591,14 @@ watch(
   text-align: left;
   cursor: pointer;
 }
+.bog-familiar-names {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bog-familiar-count {
+  display: none;
+}
 .bog-hexed .bog-label {
   color: var(--color-warning);
   opacity: 1;
@@ -667,6 +679,23 @@ watch(
     grid-template-columns: repeat(var(--cards), minmax(0, 15rem));
     grid-template-rows: minmax(0, 24rem);
     place-content: center;
+  }
+}
+@container bog (max-width: 460px) {
+  .bog-harvest {
+    flex-wrap: nowrap;
+    gap: 0.9em;
+  }
+  .bog-familiars {
+    flex: none;
+  }
+  .bog-familiar-names {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .bog-familiar-count {
+    display: block;
+    line-height: 1.55;
   }
 }
 @container bog (max-width: 460px) and (max-height: 590px) {

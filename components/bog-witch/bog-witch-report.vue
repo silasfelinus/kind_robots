@@ -19,7 +19,7 @@
             <b>{{ account.total }}</b> Renown
           </span>
         </p>
-        <p class="opacity-80">
+        <p class="leading-snug opacity-80">
           {{
             account.burst && account.harvest === null
               ? 'Bogburst. Lost the lot.'
@@ -29,7 +29,7 @@
             Claimed {{ account.claimed.map(nameOf).join(', ') }}.
           </template>
         </p>
-        <p v-if="account.hexed" class="text-warning">
+        <p v-if="account.hexed" class="leading-snug text-warning">
           {{ store.names[account.hexed.by] }} played
           {{ nameOf(account.hexed.card) }} here{{
             account.hexed.blocked ? ', and it bounced off' : ''

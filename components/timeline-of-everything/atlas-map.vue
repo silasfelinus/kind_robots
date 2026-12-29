@@ -33,8 +33,13 @@
       type="button"
       class="atlas-pin"
       :class="{ 'is-selected': pin.selected, 'is-fake': pin.event.fake }"
-      :style="{ left: `${pin.x}px`, top: `${pin.y}px` }"
-      :aria-label="`${atlasEventName(pin.event)}, ${pin.event.when}`"
+      :style="{
+        left: `${pin.x}px`,
+        top: `${pin.y}px`,
+        '--size': 1 + Math.min(0.6, Math.log2(1 + pin.more) * 0.15),
+      }"
+      :tabindex="pins.length > TAB_PINS && !pin.selected ? -1 : undefined"
+      :aria-label="pinLabel(pin)"
       :aria-current="pin.selected ? 'true' : undefined"
       @click="emit('select', pin.event.id)"
     >
@@ -77,6 +82,7 @@ const emit = defineEmits<{
 const TURN_MS = 1100
 const FADE_MS = 700
 const PIN_GAP_PX = 16
+const TAB_PINS = 12
 
 const frame = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
@@ -96,6 +102,8 @@ let turn: { from: AtlasView; started: number } | null = null
 let fadeStarted = 0
 let dragFrom: { x: number; y: number; view: AtlasView } | null = null
 
+const pinLabel = ({ event, more }: { event: AtlasEvent; more: number }) =>
+  `${atlasEventName(event)}, ${event.when}${more ? `, and ${more} more here` : ''}`
 const description = computed(() => `World map. ${props.map.caption}`)
 
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -304,8 +312,8 @@ onBeforeUnmount(() => {
   border-radius: 999px;
 }
 .atlas-pin-mark {
-  width: 0.8rem;
-  height: 0.8rem;
+  width: calc(0.8rem * var(--size, 1));
+  height: calc(0.8rem * var(--size, 1));
   border: 2px solid #20130c;
   border-radius: 999px;
   background: #ffe9b0;

@@ -74,7 +74,7 @@
           target="_blank"
           rel="noopener"
           :title="`${event.record.image.credit} · ${event.record.image.license}`"
-          aria-label="View the credited source image"
+          aria-label="Image source and credit"
           class="atlas-source-image"
         >
           <span class="is-label">Image</span>

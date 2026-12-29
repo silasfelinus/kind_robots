@@ -359,3 +359,65 @@ picture. With reduced motion, the map jumps instead of gliding.
 list, timed captions, credits, chapter marks and ffmpeg playlist for a private
 video. The frames are screenshots of the atlas. A sample of 20 stops was made
 this way on 2026-12-29. Nothing is uploaded.
+
+## Speed, accessibility and limits
+
+`node --expose-gc --import tsx scripts/timeline_benchmark.ts` times the data work
+without a screen, for the real set and for a synthetic set of 20,000 events made
+by repeating it with shifted dates. On 2026-12-29:
+
+|                      | Real set       | Synthetic set  |
+| -------------------- | -------------- | -------------- |
+| Events               | 5,034          | 20,000         |
+| Data, compressed     | 1.4 MB         | 5.7 MB         |
+| Memory held          | 14 MB          | 55 MB          |
+| Read the data        | 21 ms          | 98 ms          |
+| Check every record   | 27 ms          | 133 ms         |
+| Make the events      | 10 ms          | 40 ms          |
+| Filter               | 1 ms           | 2 ms           |
+| Search "new zealand" | 3 ms           | 8 ms           |
+| Spread the pins      | 2 ms for 1,191 | 8 ms for 4,664 |
+| Plan the long tour   | 6 ms           | 44 ms          |
+
+The components were then driven in a browser at 1440 by 900, in a test build
+outside the site. Script time for one step, median and 95th percentile:
+
+|                      | 5,034 events | 20,000 events |
+| -------------------- | ------------ | ------------- |
+| Choose an event      | 7 ms, 16 ms  | 11 ms, 22 ms  |
+| Move through time    | 6 ms, 14 ms  | 12 ms, 20 ms  |
+| Change the time span | 28 ms, 37 ms | 88 ms, 94 ms  |
+| Move the map         | 3 ms, 5 ms   | 6 ms, 8 ms    |
+| Search               | 11 ms, 49 ms | 16 ms, 84 ms  |
+| Page memory          | 128 MB       | 239 MB        |
+
+That browser has no graphics chip, so painting took 40 to 200 ms a frame and says
+nothing about a real device. A slow phone has not been tried. The first visit
+downloads about 1.7 MB of script and data. The admin page loads the atlas
+separately, so the rest of the site does not carry it.
+
+What keeps it quick: pins that would overlap are grouped on a grid and the pin
+says how many it stands for, the ruler draws at most 24 spans, and only events in
+the chosen time are drawn at all.
+
+The same build was checked with axe-core on the card, map, search, layers, view,
+tour, saved and chapter screens, with no violations left. When the map holds
+more than 12 pins, they leave the Tab order and the ruler, search and the earlier
+and later buttons reach every event. An automatic check finds only some faults,
+and nobody has tried the atlas with a screen reader.
+
+Known limits:
+
+- 22 events have no fitting free picture.
+- The event map starts 540 million years ago. Older times show an illustration.
+- Oceania, Antarctica and the early Americas are thin.
+- 119 historical states in the Cliopatria list have no event.
+- The signed-in page, account sync and the report queue have been tested in code
+  only, not on the live site.
+- Pictures load from Wikimedia, so one can vanish. The card then shows its text.
+
+Growing past this size: up to about 10,000 events the single download is fine.
+Beyond that, split the data by chapter and load a chapter when the time bar gets
+near it, with a small index of titles and dates for search and the ruler. Nothing
+here costs money to run: the data ships with the site and there are no paid
+services. The cost of growth is reading, not computing.

@@ -40,13 +40,6 @@
       <div
         ref="ruler"
         class="atlas-ruler"
-        role="slider"
-        tabindex="0"
-        aria-label="Time"
-        :aria-valuetext="`${label.value} ${label.unit}`"
-        :aria-valuenow="Math.round(overviewFraction(store.moment) * 1000)"
-        aria-valuemin="0"
-        aria-valuemax="1000"
         @pointerdown="startScrub"
         @pointermove="scrub"
         @pointerup="endScrub"
@@ -54,6 +47,16 @@
         @wheel.prevent="wheel"
         @keydown="key"
       >
+        <div
+          class="atlas-slider"
+          role="slider"
+          tabindex="0"
+          aria-label="Time"
+          :aria-valuetext="`${label.value} ${label.unit}`"
+          :aria-valuenow="Math.round(overviewFraction(store.moment) * 1000)"
+          aria-valuemin="0"
+          aria-valuemax="1000"
+        />
         <span
           v-for="tick in ticks"
           :key="tick.moment"
@@ -65,7 +68,7 @@
           v-for="bar in bars"
           :key="`span-${bar.id}`"
           class="atlas-span"
-          :class="{ 'is-selected': bar.id === store.selectedId }"
+          :class="{ 'is-selected': bar.chosen }"
           :style="{ left: `${bar.left}%`, width: `${bar.width}%` }"
           aria-hidden="true"
         />
@@ -197,6 +200,8 @@ const TOOLS: { id: AtlasPanel; name: string; icon: string }[] = [
 const THUMB_PX = 46
 const DOT_PX = 30
 const ZOOM_PX = 62
+const LETTER_PX = 7
+const MAX_BARS = 24
 
 const store = useTimelineOfEverythingStore()
 const ruler = ref<HTMLElement | null>(null)
@@ -208,11 +213,19 @@ let scrubbed = false
 let onCore = false
 
 const label = computed(() => formatMoment(store.moment))
-const ticks = computed(() =>
-  ticksFor(store.moment, store.span, width.value < 480 ? 3 : 6).filter(
-    (tick) => Math.abs(tick.offset) < 0.46,
-  ),
-)
+const ticks = computed(() => {
+  let free = -Infinity
+  return ticksFor(store.moment, store.span, width.value < 480 ? 3 : 6).filter(
+    ({ offset, label }) => {
+      const half = (label.length * LETTER_PX) / 2
+      const px = offset * width.value
+      if (Math.abs(px) + half > width.value / 2 || px - half < free)
+        return false
+      free = px + half + LETTER_PX
+      return true
+    },
+  )
+})
 
 const marks = computed(() => {
   type Mark = {
@@ -246,19 +259,20 @@ const marks = computed(() => {
   return shown
 })
 
-const bars = computed(() =>
-  store.track.flatMap(({ id, moment, until }) => {
-    if (until === undefined) return []
-    const at = (value: number) =>
-      Math.min(
-        100,
-        Math.max(0, 50 + ((value - store.moment) / store.span) * 100),
-      )
-    const left = at(moment)
-    const width = at(until) - left
-    return width > 0 ? [{ id, left, width }] : []
-  }),
-)
+const bars = computed(() => {
+  const at = (value: number) =>
+    Math.min(100, Math.max(0, 50 + ((value - store.moment) / store.span) * 100))
+  return store.track
+    .flatMap(({ id, moment, until }) => {
+      if (until === undefined) return []
+      const left = at(moment)
+      const width = at(until) - left
+      const chosen = id === store.selectedId
+      return width > (chosen ? 0 : 0.5) ? [{ id, left, width, chosen }] : []
+    })
+    .sort((a, b) => Number(b.chosen) - Number(a.chosen) || b.width - a.width)
+    .slice(0, MAX_BARS)
+})
 
 const gapTo = (moment: number) => {
   const gap = moment - store.moment
@@ -422,9 +436,17 @@ button:disabled {
   opacity: 0.4;
 }
 button:focus-visible,
-.atlas-ruler:focus-visible {
+.atlas-slider:focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: 2px;
+}
+.atlas-slider {
+  position: absolute;
+  inset: 0;
+  border-radius: 0.8rem;
+}
+.atlas-slider:focus-visible {
+  outline-offset: -3px;
 }
 .atlas-time {
   display: grid;

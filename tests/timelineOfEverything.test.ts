@@ -379,8 +379,14 @@ test('stepping forward visits every event once, shared dates included', () => {
 test('crowded pins thin out and the chosen one always stays', () => {
   const pin = (x: number, selected = false) => ({ x, y: 0, selected })
   assert.deepEqual(
-    spreadPins([pin(0), pin(5, true), pin(40)], 16).map(({ x }) => x),
-    [5, 40],
+    spreadPins([pin(0), pin(5, true), pin(40)], 16).map((kept) => [
+      kept.x,
+      kept.more,
+    ]),
+    [
+      [5, 1],
+      [40, 0],
+    ],
   )
 })
 

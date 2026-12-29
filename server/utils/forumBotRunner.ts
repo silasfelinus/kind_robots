@@ -24,16 +24,23 @@ import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
 import { enqueueSealedTextJob, enqueueTextJob } from './textJobQueue'
 import {
+  parseStoredTextJobRequest,
   parseTextJobEnqueue,
   TEXT_JOB_INTERACTIVE_PRIORITY,
   textJobDefaultsFromEnv,
+  type TextJobEnqueueInput,
 } from './textJobContract'
 import { listTextWorkers } from './textWorkerRegistry'
 import { userIsAdmin } from './authUser'
 import { openTextJobRequest, openTextJobResult } from './sealedJob'
 import { findForumRoom, roomPosts, type ForumRoomInfo } from './forumRooms'
 import { forumBotAs } from './forumBotCrafts'
-import { forumBotPlace, givenUp, type ForumBotPlace } from './forumBotTurns'
+import {
+  forumBotPlace,
+  givenUp,
+  threadsTaken,
+  type ForumBotPlace,
+} from './forumBotTurns'
 import { enqueueForumBotPicture } from './forumBotArt'
 import { openFilmIdeas, startDirectorFilm } from './forumBotFilms'
 import { filmRoom } from './fifteenSecondsRunner'
@@ -49,6 +56,15 @@ import {
   type FilmIdea,
 } from '~/utils/fifteenSeconds'
 import { filmPitchAsk } from '~/utils/filmSparks'
+import { forumBotSparks } from '~/utils/forumBotSparks'
+import {
+  isForumEcho,
+  ownHabits,
+  repeatsItself,
+  restedBio,
+  tellingWords,
+  wornWords,
+} from '~/utils/forumBotWorn'
 import { isForumNearDuplicate } from '~/utils/forumApiContract'
 import {
   AGENT_AUTOPOST_DEFAULT_MODEL,
@@ -65,6 +81,7 @@ import {
   isForumBotPublicRoom,
   nextForumBotTurn,
   nextForumPoolPicture,
+  roomThreads,
   forumDrawnLately,
   forumTalkToDraw,
   pickForumArtIdea,
@@ -120,6 +137,8 @@ const DRAFT_MINUTES = 90
 const WRITES_FIRST = 8
 const WRITES_FIRST_MS = 30 * 60_000
 const OPEN_IDEAS_SHOWN = 8
+/** Bot replies in a row after which an answer changes the subject. */
+const CIRCLING = 3
 const DONE = ['DRAWING', 'PUBLISHING', 'POSTED']
 
 export function forumBotKillSwitch(
@@ -262,6 +281,31 @@ async function spentToday(
     : null
 }
 
+/** What a public forum has said too often, apart from what it is there for or
+ * what this job asks for. A private one is its owner's: whatever keeps coming
+ * back there was asked for. Films have a check of their own. */
+function wornIn(
+  room: ForumRoomInfo,
+  posts: readonly RoomPost[],
+  now: Date,
+  brief = '',
+): Set<string> {
+  if (room.isPrivate || room.isFilms) return new Set()
+  const meant = tellingWords(
+    `${room.label} ${room.description} ${isFilledInNote(brief) ? '' : brief}`,
+  )
+  return new Set([...wornWords(posts, now)].filter((word) => !meant.has(word)))
+}
+
+const threadText = (thread: readonly RoomPost[]) =>
+  thread.map(({ title, content }) => `${title}\n${content}`).join('\n')
+
+/** Tells whether a thread goes on about what the whole forum goes on about. */
+function staleIn(...asked: Parameters<typeof wornIn>) {
+  const worn = wornIn(...asked)
+  return (thread: readonly RoomPost[]) => isForumEcho(threadText(thread), worn)
+}
+
 /** What this bot did in a forum, newest first. */
 function pastRuns(botId: number, room: string) {
   return prisma.forumBotRun.findMany({
@@ -279,11 +323,13 @@ async function canStillAnswer(
   schedule: ScheduleRow,
   now: Date,
 ): Promise<boolean> {
+  const posts = await roomPosts(room, now)
   const turn = pickForumBotTurn({
     now,
     botId: bot.id,
     isPrivate: room.isPrivate,
-    posts: await roomPosts(room, now),
+    posts,
+    isStale: staleIn(room, posts, now, schedule.brief),
     aim: forumBotAim(schedule.brief),
     given: givenUp(await pastRuns(bot.id, room.slug)),
     calledTo: schedule.calledTo,
@@ -330,6 +376,7 @@ export async function callForumBotsIn(
     const lastAt = new Map(
       last.map((row) => [row.scheduleId, row._max.createdAt]),
     )
+    const isStale = staleIn(room, posts, now)
     const callers = schedules.flatMap((schedule) => {
       const bot = bots.find((entry) => entry.id === schedule.botId)
       const turn =
@@ -342,6 +389,7 @@ export async function callForumBotsIn(
               aim: forumBotAim(schedule.brief),
               given: new Set(),
               calledTo: post.threadId,
+              isStale,
             })
           : null
       // A person's own post already called in whoever may answer them.
@@ -420,6 +468,8 @@ async function planTurn(input: {
   const action = schedule.action as ForumBotAction
   const posts = await roomPosts(room, now)
   const past = await pastRuns(bot.id, room.slug)
+  const worn = wornIn(room, posts, now, schedule.brief)
+  const isStale = staleIn(room, posts, now, schedule.brief)
   const turn =
     action === 'POST'
       ? pickForumBotTurn({
@@ -430,6 +480,9 @@ async function planTurn(input: {
           aim: place.aim ?? forumBotAim(schedule.brief),
           given: givenUp(past),
           calledTo: input.calledTo,
+          newest: forumBotAim(schedule.brief) === 'REPLY',
+          taken: await threadsTaken(),
+          isStale,
         })
       : null
   const form: BotDraftForm =
@@ -467,19 +520,36 @@ async function planTurn(input: {
       : undefined
   const ownNote = forumBotOwnNote(action, schedule.brief)
   const drawing = form === 'PICTURE' || form === 'IDEAS'
-  // An artist whose note asks for the talk itself gets all of it.
-  const talk = drawing && ownNote !== null ? forumTalkToDraw(posts) : posts
+  // Everybody sees the talk without what the forum has heard too often. An
+  // artist whose note asks for the talk itself gets all the rest of it.
+  const drawn = drawing && ownNote !== null
+  const talk = roomThreads(drawn ? forumTalkToDraw(posts) : posts)
+    .filter(
+      (thread) => !isStale(thread) && !(drawn && thread[0]!.botId === bot.id),
+    )
+    .flat()
+    // An artist who reads what another picture shows paints that one again.
+    .map((post) => (drawn ? { ...post, picture: null } : post))
   const hello = room.slug === INTRODUCTIONS_ROOM
   const ownTopic =
     form !== 'REPLY' &&
     !room.isFilms &&
     (hello ||
-      (ownNote !== null &&
-        (forumBotOwnTopic(form, bot.id, now.getTime()) ||
-          (drawing && !talk.some((post) => post.botId !== bot.id)))))
+      (ownNote !== null && forumBotOwnTopic(form, bot.id, now.getTime())) ||
+      !talk.some((post) => post.botId !== bot.id))
+  const done = past.filter((run) => DONE.includes(run.outcome))
+  const said = done.map((run) => `${run.title ?? ''} ${run.body ?? ''}`)
+  const toPerson = turn?.kind === 'REPLY' && turn.toPerson
   const system = forumBotSystemPrompt({
     length,
-    voice: bot,
+    // A person who asks gets the whole character, and so does a first hello.
+    voice:
+      toPerson || hello
+        ? bot
+        : {
+            ...bot,
+            bio: restedBio(bot.bio, new Set([...worn, ...ownHabits(said)])),
+          },
     room,
     // The forum's own instructions say it better than the filled-in note.
     brief: ownTopic
@@ -487,10 +557,17 @@ async function planTurn(input: {
       : isFilledInNote(schedule.brief)
         ? ''
         : schedule.brief,
-    before: past
-      .filter((run) => DONE.includes(run.outcome))
-      .flatMap((run) => run.title || run.body?.slice(0, 120) || [])
-      .filter((title) => !ownTopic || !forumDrawnLately(posts).isWorn(title)),
+    // Shown its old lines to avoid them, the home model writes them again. So
+    // a turn with something else to go on comes without them.
+    before:
+      form === 'REPLY' || ownTopic
+        ? []
+        : done
+            .flatMap((run) => run.title || run.body?.slice(0, 120) || [])
+            .filter(
+              (title) =>
+                ![...tellingWords(title)].some((word) => worn.has(word)),
+            ),
     form,
     count: schedule.count,
   })
@@ -500,14 +577,29 @@ async function planTurn(input: {
     nod || pitch
       ? null
       : forumBotThought(bot.philosophies, bot.id, now.getTime())
+  const sparks = forumBotSparks(bot.id, now.getTime())
   if (turn?.kind === 'REPLY') {
-    const ask = { form, length, slug: room.slug, thought, ...turn }
+    const stale =
+      !turn.toPerson &&
+      !room.isPrivate &&
+      !room.isFilms &&
+      forumBotStreak(posts, turn.threadId) >= CIRCLING
+    const ask = {
+      form,
+      length,
+      slug: room.slug,
+      thought,
+      sparks,
+      stale,
+      ...turn,
+    }
     const empty = forumBotUserPrompt({ ...ask, reading: '' })
     const conversation = packRoomConversation({
       posts,
       threadId: turn.threadId,
       parentId: turn.parentId,
       botId: bot.id,
+      lastOnly: stale,
       budget: forumBotReadingRoom(form, [system, empty]),
     })
     if (!conversation) throw new Error('The thread to answer has no text.')
@@ -524,7 +616,7 @@ async function planTurn(input: {
   const ideas =
     action === 'IDEAS'
       ? (await openIdeas(room.slug, bot.id, now))
-          .filter(isFreshIdea(posts))
+          .filter(isFreshIdea(posts, worn))
           .slice(0, OPEN_IDEAS_SHOWN)
       : []
   const news = form === 'THREAD' ? place.news : null
@@ -537,11 +629,14 @@ async function planTurn(input: {
     pitch: pitch ? filmPitchAsk(bot.id * 7919 + now.getTime()) : null,
     ownTopic,
     thought,
+    sparks,
   }
   // Told to leave the talk alone, the home model still writes about it. So a
   // turn with its own subject does not get to see it.
   const reading = packRoomReading({
     posts: ownTopic || pitch || news ? [] : talk,
+    // Shown many threads, a small model stirs them all into one post.
+    ...(form === 'THREAD' && !room.isPrivate ? { most: 1 } : {}),
     botId: bot.id,
     budget: forumBotReadingRoom(
       form,
@@ -587,11 +682,13 @@ async function openIdeas(
   return ideas.filter((idea) => !done.has(idea.id))
 }
 
-/** Leaves out the ideas that show what was just drawn. */
-function isFreshIdea(posts: readonly RoomPost[]) {
+/** Leaves out the ideas that show what was just drawn or said too often. */
+function isFreshIdea(posts: readonly RoomPost[], worn: ReadonlySet<string>) {
   const { isWorn } = forumDrawnLately(posts)
-  return (idea: { title: string; prompt: string }) =>
-    !isWorn(`${idea.title} ${idea.prompt}`)
+  return (idea: { title: string; prompt: string }) => {
+    const text = `${idea.title} ${idea.prompt}`
+    return !isWorn(text) && !isForumEcho(text, worn)
+  }
 }
 
 /** Why no film can start now, or the ideas to choose from. */
@@ -986,7 +1083,15 @@ async function finishWriting(now: Date): Promise<number> {
     const job = run.textJobId
       ? await prisma.textJob.findUnique({
           where: { id: run.textJobId },
-          select: { status: true, request: true, result: true },
+          select: {
+            status: true,
+            provider: true,
+            model: true,
+            priority: true,
+            idempotencyKey: true,
+            request: true,
+            result: true,
+          },
         })
       : null
     if (!job) {
@@ -1006,7 +1111,7 @@ async function finishWriting(now: Date): Promise<number> {
       continue
     }
     try {
-      await takeAnswer(run, answerText(job.result), askedPrompt(job.request))
+      await takeAnswer(run, job)
     } catch (error) {
       await prisma.forumBotRun.updateMany({
         where: { id: run.id, outcome: { in: ['WRITING', 'PUBLISHING'] } },
@@ -1025,7 +1130,52 @@ function newsOf(run: RunRow): ForumNewsItem | null {
     : null
 }
 
-async function takeAnswer(run: RunRow, raw: string, userPrompt: string) {
+type DoneJob = Pick<
+  Prisma.TextJobGetPayload<Record<string, never>>,
+  'provider' | 'model' | 'priority' | 'idempotencyKey' | 'request' | 'result'
+>
+
+const SECOND_TRY = ':2'
+const ECHOES = 'Only went on about what this forum has heard too often.'
+
+/** One more try for an answer that only said what was said before. */
+async function askAgain(
+  run: RunRow,
+  job: DoneJob,
+  bot: BotRow,
+  room: ForumRoomInfo,
+): Promise<boolean> {
+  if (job.idempotencyKey?.endsWith(SECOND_TRY)) return false
+  const request = parseStoredTextJobRequest(openTextJobRequest(job.request))
+  const enqueue: TextJobEnqueueInput = {
+    provider: job.provider as TextJobEnqueueInput['provider'],
+    model: job.model,
+    priority: job.priority,
+    deadlineAt: new Date(Date.now() + DRAFT_MINUTES * 60_000),
+    notBefore: null,
+    maxAttempts: 2,
+    idempotencyKey: `forumbot:${run.id}${SECOND_TRY}`,
+    request: {
+      ...request,
+      messages: request.messages.map((message) =>
+        message.role === 'user'
+          ? {
+              ...message,
+              content: `Your first try repeated what this forum has already heard. Say something else entirely this time.\n\n${message.content}`,
+            }
+          : message,
+      ),
+    },
+  }
+  const textJobId = room.isPrivate
+    ? await enqueueSealedTextJob(bot.userId, enqueue)
+    : (await enqueueTextJob(bot.userId, enqueue)).job.id
+  return settle(run, { textJobId })
+}
+
+async function takeAnswer(run: RunRow, job: DoneJob) {
+  const raw = answerText(job.result)
+  const userPrompt = askedPrompt(job.request)
   const row = await prisma.forumBot.findUnique({ where: { id: run.botId } })
   const bot = row && (await atWork(row, run.action))
   const owner = bot && (await runnableOwner(bot, run.trigger !== 'NOW'))
@@ -1039,6 +1189,18 @@ async function takeAnswer(run: RunRow, raw: string, userPrompt: string) {
   }
   const reject = (detail: string) =>
     settle(run, { outcome: 'REJECTED', detail: detail.slice(0, 300) })
+  const again = async (detail: string) =>
+    (await askAgain(run, job, bot, room)) || (await reject(detail))
+  const posts = await roomPosts(room, new Date())
+  const brief = run.scheduleId
+    ? (
+        await prisma.forumBotSchedule.findUnique({
+          where: { id: run.scheduleId },
+          select: { brief: true },
+        })
+      )?.brief
+    : ''
+  const worn = wornIn(room, posts, new Date(), brief)
 
   if (run.action === 'IDEAS') {
     const asked = JSON.parse(run.sources || '{}') as {
@@ -1054,7 +1216,11 @@ async function takeAnswer(run: RunRow, raw: string, userPrompt: string) {
       open: asked.ideas ?? [],
     })
     if (!verdict.ok) return void (await reject(verdict.reason))
-    const { ideas, votes } = verdict.draft
+    const { votes } = verdict.draft
+    const ideas = verdict.draft.ideas.filter(
+      (idea) => !isForumEcho(`${idea.title} ${idea.prompt}`, worn),
+    )
+    if (!ideas.length && !votes.length) return void (await again(ECHOES))
     if (!(await settle(run, { outcome: 'PUBLISHING' }))) return
     await prisma.$transaction([
       prisma.forumArtIdea.createMany({
@@ -1088,7 +1254,15 @@ async function takeAnswer(run: RunRow, raw: string, userPrompt: string) {
   }
 
   if (run.action === 'PICTURE') {
-    return void (await takePictures(run, { bot, owner, room, raw, reject }))
+    return void (await takePictures(run, {
+      bot,
+      owner,
+      room,
+      raw,
+      worn,
+      reject,
+      again,
+    }))
   }
 
   const reply = run.parentId !== null
@@ -1123,14 +1297,30 @@ async function takeAnswer(run: RunRow, raw: string, userPrompt: string) {
         (!reply && post.title?.toLowerCase() === title.toLowerCase()),
     )
   ) {
-    return void (await reject('Too close to something it wrote before.'))
+    return void (await again('Too close to something it wrote before.'))
+  }
+  const parent = posts.find((post) => post.id === run.parentId)
+  const byPerson = parent && parent.botId === null && !parent.byAgent
+  if (!byPerson && !news && !(room.isFilms && !reply)) {
+    const root = posts.find((post) => post.id === run.threadId)
+    const answered = threadText([root, parent].flatMap((post) => post ?? []))
+    if (isForumEcho(`${title} ${body}`, worn, answered)) {
+      return void (await again(ECHOES))
+    }
+    if (
+      repeatsItself(
+        body,
+        recent.map((post) => post.body ?? ''),
+      )
+    ) {
+      return void (await again('Says again what it said before.'))
+    }
   }
   if (!(await settle(run, { outcome: 'PUBLISHING', title, body }))) return
-  const now = new Date()
   if (
     reply &&
     !forumReplyFits({
-      posts: await roomPosts(room, now),
+      posts,
       isPrivate: room.isPrivate,
       threadId: run.threadId!,
       parentId: run.parentId!,
@@ -1175,7 +1365,9 @@ async function takePictures(
     owner: Owner
     room: ForumRoomInfo
     raw: string
+    worn: ReadonlySet<string>
     reject: (detail: string) => Promise<boolean>
+    again: (detail: string) => Promise<boolean>
   },
 ): Promise<void> {
   const { bot, owner, room } = input
@@ -1190,10 +1382,15 @@ async function takePictures(
     count: asked.n,
   })
   if (!verdict.ok) return void (await input.reject(verdict.reason))
+  const fresh = verdict.draft.filter(
+    ({ title, prompt, caption }) =>
+      !isForumEcho(`${title} ${prompt} ${caption}`, input.worn),
+  )
+  if (!fresh.length) return void (await input.again(ECHOES))
   if (!(await settle(run, { outcome: 'PUBLISHING' }))) return
   const drew = await drewSince(bot.id, new Date(Date.now() - DAY_MS))
   const more = Math.max(0, bot.dailyPictures - drew)
-  const [first, ...others] = verdict.draft
+  const [first, ...others] = fresh
   const row = ({ title, prompt, caption, from }: BotPicture) => {
     const inspiredBy = inspiration(asked.threads, from)
     return {
@@ -1469,8 +1666,9 @@ async function drawBestIdea(
   const count = new Map(votes.map((row) => [row.ideaId, row._count._all]))
   const made = new Map<number, number>()
   for (const { botId } of today) made.set(botId, (made.get(botId) ?? 0) + 1)
+  const posts = await roomPosts(room, now)
   let left = ideas
-    .filter(isFreshIdea(await roomPosts(room, now)))
+    .filter(isFreshIdea(posts, wornIn(room, posts, now)))
     .map((idea) => ({ ...idea, votes: count.get(idea.id) ?? 0 }))
   for (let tries = 0; tries < 3; tries += 1) {
     const idea = pickForumArtIdea(left, made, now)

@@ -22,7 +22,8 @@ type Place = { slug?: string; isFilms: boolean; isPrivate: boolean }
 const CHARACTER =
   'Who they are: bio, inspirations, style, and what they learned and believe'
 const TALK = 'What was said here in the last day, or a subject of their own'
-const BEFORE = 'What they did here before, so they do something new'
+const BEFORE =
+  'Something fresh to start from, and a check that they don’t repeat themselves'
 const RHYTHM =
   'Their own rhythm: busy and quiet stretches, from a few words to a long post'
 const RULES = 'The forum’s rules'

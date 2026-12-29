@@ -11,6 +11,8 @@ import { cachedSourceItems, collectNewsSources } from './newsfeed'
 import type { FeedSourceDefinition } from '~/stores/helpers/newsfeed'
 import {
   EVERY_FORUM,
+  isIgnoredThread,
+  roomThreads,
   forumRoomTakes,
   pickForumBotTurn,
   type ForumBotAction,
@@ -104,9 +106,13 @@ export async function forumBotPlace(
     select: { room: true, parentId: true, action: true, outcome: true },
   })
   const given = givenUp(past)
+  const newest = aim === 'REPLY'
+  const taken = await threadsTaken()
   const found = (
     await Promise.all(
-      rooms.map((room) => lookAround({ bot, room, action, given, now })),
+      rooms.map((room) =>
+        lookAround({ bot, room, action, given, taken, newest, now }),
+      ),
     )
   ).flat()
   const picked = pickForumBotPlace({
@@ -133,6 +139,16 @@ export async function forumBotPlace(
     : { room: only, aim: null, news: null, idle: nothingToDo(only) }
 }
 
+/** Threads that a bot is writing an answer in right now, so that two whose
+ * turns come together do not both rush to the same lonely one. */
+export async function threadsTaken(): Promise<Set<number>> {
+  const runs = await prisma.forumBotRun.findMany({
+    where: { outcome: 'WRITING', threadId: { not: null } },
+    select: { threadId: true },
+  })
+  return new Set(runs.flatMap(({ threadId }) => threadId ?? []))
+}
+
 /** Posts a bot failed to answer twice. */
 export function givenUp(
   past: ReadonlyArray<{ outcome: string; parentId: number | null }>,
@@ -153,9 +169,11 @@ async function lookAround(input: {
   room: ForumRoomInfo
   action: ForumBotAction
   given: ReadonlySet<number>
+  taken: ReadonlySet<number>
+  newest: boolean
   now: Date
 }): Promise<Found[]> {
-  const { bot, room, action, given, now } = input
+  const { bot, room, action, given, taken, newest, now } = input
   const start: Found = {
     room: room.slug,
     kind: 'THREAD',
@@ -176,11 +194,19 @@ async function lookAround(input: {
     isPrivate: room.isPrivate,
     posts,
     given,
+    taken,
+    newest,
     aim: 'REPLY',
   })
+  const ignored =
+    answer.kind === 'REPLY' &&
+    roomThreads(posts).some(
+      (thread) =>
+        thread[0]!.id === answer.threadId && isIgnoredThread(thread, now),
+    )
   const replies: Found[] =
     answer.kind === 'REPLY'
-      ? [{ ...start, kind: 'REPLY', toPerson: answer.toPerson }]
+      ? [{ ...start, kind: 'REPLY', toPerson: answer.toPerson, ignored }]
       : []
   if (room.slug !== NEWS_ROOM) return [...replies, ...starts]
   const news = await freshNews(posts, bot.id, now)

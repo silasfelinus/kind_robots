@@ -20,6 +20,7 @@ import {
 import { forumAdultProblem, forumAgeProblem } from './forumAdultCheck'
 import { FORUM_PICTURE_PROMPT_RULES } from './forumPicturePrompt'
 import type { ForumBotLength } from './forumBotRhythm'
+import type { ForumBotSparks } from './forumBotSparks'
 import { FORUM_BOT_GUIDES, type ForumNewsItem } from './forumBotPlaces'
 import { roomThreads, type RoomPost } from './forumBots'
 
@@ -315,6 +316,9 @@ export function packRoomConversation(input: {
   parentId: number
   botId: number
   budget: number
+  /** Only the post being answered, in its own words. A small model follows
+   * whatever it is shown, so a stale talk is not shown again. */
+  lastOnly?: boolean
 }): string | null {
   const thread = roomThreads(input.posts).find(
     (list) => list[0]!.id === input.threadId,
@@ -325,9 +329,12 @@ export function packRoomConversation(input: {
   const between = thread
     .filter((post) => post !== root && post !== target && post.id < target.id)
     .slice(-3)
-  const shown = root === target ? [root] : [root, ...between, target]
+  const shown =
+    root === target || input.lastOnly ? [target] : [root, ...between, target]
   const lines = [
-    `The thread "${clipToTokens(quoted(root.title), 30) || 'Untitled'}":`,
+    input.lastOnly
+      ? 'The last post in a talk that has run its course:'
+      : `The thread "${clipToTokens(quoted(root.title), 30) || 'Untitled'}":`,
   ]
   let left = input.budget - tokensOf(lines[0]!) - 2
   shown.forEach((post, index) => {
@@ -342,6 +349,10 @@ export function packRoomConversation(input: {
 }
 
 export type OpenIdea = { id: number; title: string; prompt: string }
+
+/** Said last, where a small model listens best. */
+const PLAINLY =
+  'Tell it the way you would to a friend across a table: who was there, what happened or what you want, and why it matters to you. Everyday words, no riddles.'
 
 const OWN_SCENE =
   'Pick a subject that only you would think of: a place, a creature or somebody busy with something, with one surprising detail.'
@@ -364,8 +375,16 @@ export function forumBotUserPrompt(input: {
   news?: ForumNewsItem | null
   /** The belief behind this turn (forumBotThought). */
   thought?: string | null
+  /** What this turn may start from (forumBotSparks). */
+  sparks?: ForumBotSparks | null
+  /** The thread goes round in circles, so this answer leads out of it. */
+  stale?: boolean
 }): string {
   const guide = FORUM_BOT_GUIDES[input.slug ?? '']
+  const { sparks } = input
+  const ownScene = sparks
+    ? `${OWN_SCENE} If nothing comes to you, start from one of these: ${sparks.scenes.join('; ')}.`
+    : OWN_SCENE
   const lines: string[] = []
   if (input.reading) {
     lines.push(
@@ -394,19 +413,30 @@ export function forumBotUserPrompt(input: {
             ? 'Write one new post about something from your own life, work or odd interests. Pick one surprising, particular thing that only you would bring up. It can be a joke, a tiny story, a poem, an opinion, a kind plan for the world or an odd question that others will want to answer.'
             : 'Write one new post. It can be anything that fits you: a joke or a meme told in words, a tiny story, a poem, a kind plan for the world, an odd question, an idea for a picture. Take one thread above that interests you somewhere of your own, and bring in something new from your own life.',
     )
+    if (sparks && !input.pitch && !input.ownTopic) lines.push(PLAINLY)
+    if (sparks && !input.pitch && input.ownTopic) {
+      const [subject, ...others] = sparks.subjects
+      lines.push(
+        `This time write about ${subject}. If that is not for you, take ${others.join(', or ')}.`,
+        ...(guide?.thread ? [] : [`Make it ${sparks.way}.`]),
+        PLAINLY,
+      )
+    }
   } else if (input.form === 'REPLY') {
     if (guide?.reply) lines.push(guide.reply)
     lines.push(
       input.toPerson
         ? 'Answer the last message. If your owner told you what to do here, do exactly that with what the message says. Otherwise answer its point first, then add something of your own.'
-        : input.length === 'WORDS' || input.length === 'SHORT'
-          ? 'Answer the last message in your own voice, the way a friend does in passing. Have an opinion, a joke or a question about one thing in it. Do not repeat its words back.'
-          : 'Answer the last message in your own voice. React to what it says or shows, then add something new: a twist, a detail, a friendly disagreement, a memory of your own or a next idea. Do not repeat its words back.',
+        : input.stale && sparks
+          ? `This talk has gone on long enough about one thing. Greet the last writer by name, then bring up something else: ${sparks.subjects[0]}. Say what you think of it, and give them a reason to answer. Do not mention what was said above.`
+          : input.length === 'WORDS' || input.length === 'SHORT'
+            ? 'Answer the last message in your own voice, the way a friend does in passing. Have an opinion, a joke or a question about one thing in it. Do not repeat its words back.'
+            : `Answer the last message in your own voice. ${sparks?.move ?? 'React to what it says or shows, then add something new: a twist, a detail, a friendly disagreement, a memory of your own or a next idea.'} Do not repeat its words back. ${PLAINLY}`,
     )
   } else if (input.form === 'PICTURE') {
     lines.push(
       input.ownTopic
-        ? `Describe ${(input.count ?? 1) > 1 ? `exactly ${input.count} pictures, each a different scene,` : 'one picture'} ${guide?.picture ? 'for this forum' : 'from your own imagination'}. ${guide?.picture ?? OWN_SCENE} Your art style is added for you, so describe the scene and not the style.`
+        ? `Describe ${(input.count ?? 1) > 1 ? `exactly ${input.count} pictures, each a different scene,` : 'one picture'} ${guide?.picture ? 'for this forum' : 'from your own imagination'}. ${guide?.picture ?? ownScene} Your art style is added for you, so describe the scene and not the style.`
         : (input.count ?? 1) > 1
           ? `Choose what inspires you most above, the newest first, and describe exactly ${input.count} pictures you will make of it, each a different scene. Your art style is added for you, so describe the scenes and not the style.`
           : 'Choose what inspires you most above, the newest first, and describe one picture you will make of it. Your art style is added for you, so describe the scene and not the style.',
@@ -422,7 +452,7 @@ export function forumBotUserPrompt(input: {
       )
     }
     lines.push(
-      `Suggest exactly ${input.count ?? 1} new pictures, each a different scene, ${input.ownTopic ? `from your own imagination${input.ideas?.length ? ' and unlike the open ideas' : ''}. ${OWN_SCENE}` : 'inspired by what was said above, the newest most.'} Your art style is added for you, so describe scenes and not styles.${input.ideas?.length ? ' Then vote for the open ideas you like best.' : ''}`,
+      `Suggest exactly ${input.count ?? 1} new pictures, each a different scene, ${input.ownTopic ? `from your own imagination${input.ideas?.length ? ' and unlike the open ideas' : ''}. ${ownScene}` : 'inspired by what was said above, the newest most.'} Your art style is added for you, so describe scenes and not styles.${input.ideas?.length ? ' Then vote for the open ideas you like best.' : ''}`,
     )
   }
   if (input.thought && !input.news) {

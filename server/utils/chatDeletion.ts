@@ -37,7 +37,7 @@ async function requireNoLiveCall(threadId: number) {
 }
 
 async function cancelJobs(
-  tx: Prisma.TransactionClient,
+  tx: Pick<typeof prisma, 'textJob'>,
   where: Prisma.TextJobWhereInput,
 ) {
   const now = new Date()
@@ -91,7 +91,7 @@ async function forgetJobs(thread: OwnThread, since?: Date) {
 
 /** Walk-ins from this thread were handed its last few lines. */
 async function trimHandoffs(
-  tx: Prisma.TransactionClient,
+  tx: Pick<typeof prisma, 'chatThread'>,
   thread: OwnThread,
   content: string | null,
 ) {

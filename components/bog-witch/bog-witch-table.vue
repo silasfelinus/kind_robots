@@ -656,11 +656,25 @@ watch(
 @container bog (min-width: 640px) {
   .bog-plate {
     grid-template:
+      'face name' auto
+      'face renown' auto
+      'face state' minmax(1.25em, auto) / auto minmax(0, 1fr);
+  }
+  .bog-plate-face {
+    display: block;
+    width: 3.2em;
+    height: 3.2em;
+  }
+}
+@container bog (min-width: 980px) {
+  .bog-plate {
+    grid-template:
       'face name state' auto
       'face renown state' auto / auto minmax(0, 1fr) auto;
   }
   .bog-plate-face {
-    display: block;
+    width: 2.5em;
+    height: 2.5em;
   }
   .bog-plate-state {
     flex-direction: column;

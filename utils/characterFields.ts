@@ -45,3 +45,22 @@ export const CHARACTER_WRITABLE_FIELDS = [
   'scenarioIds',
   'dreamIds',
 ] as const
+
+/** Shown when a Character has no picture, or the picture is gone. */
+export const CHARACTER_PLACEHOLDER =
+  '/images/characters/fallbacks/alien-01.webp'
+
+/** A name with its title: "Amica, Mascot Prime", "Ampersand the Conjunction".
+ * Everyone starts as an "adventurer", so only a title somebody gave shows. */
+export function characterFullName(character: {
+  name?: string | null
+  honorific?: string | null
+}): string {
+  const name = character.name?.trim() ?? ''
+  const title = character.honorific?.trim() ?? ''
+  if (!title || title === 'adventurer') return name
+  if (!name) return title
+  if (name.toLowerCase().includes(title.toLowerCase())) return name
+  if (/^[A-Z][a-z]+\.$/.test(title)) return `${title} ${name}`
+  return /^the\s/i.test(title) ? `${name} ${title}` : `${name}, ${title}`
+}

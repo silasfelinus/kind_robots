@@ -15,6 +15,7 @@ import { parsePartnerRef, partnerKey } from '../utils/chatFriend'
 import { ownedPartnerMemoryScope } from '../utils/chatFriendMemory'
 import { namedChatThreadKey } from '../utils/chatThreadProject'
 import { parseForumBotInput } from '../utils/forumBots'
+import { characterFullName } from '../utils/characterFields'
 
 const artist = {
   kind: 'ART',
@@ -106,4 +107,21 @@ test('a Rainbow bot is a partner with a memory of its own', () => {
   assert.equal(scope(partnerKey('FORUM_BOT', 8)), null)
   assert.equal(scope(own, { botId: 7 }), null)
   assert.equal(ownedPartnerMemoryScope(2, { ...thread, partnerKey: own }), null)
+})
+
+test('a title shows only when somebody gave one', () => {
+  const full = (name: string, honorific: string | null) =>
+    characterFullName({ name, honorific })
+  assert.equal(full('Zuzu', 'adventurer'), 'Zuzu')
+  assert.equal(full('Zuzu', null), 'Zuzu')
+  assert.equal(full('Captain Rex', 'Captain'), 'Captain Rex')
+  assert.equal(
+    full('Ampersand', 'the Conjunction'),
+    'Ampersand the Conjunction',
+  )
+  assert.equal(full('Amica', 'Mascot Prime'), 'Amica, Mascot Prime')
+  assert.equal(
+    full('Charlotte Fishmonger', 'Mrs.'),
+    'Mrs. Charlotte Fishmonger',
+  )
 })

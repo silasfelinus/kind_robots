@@ -353,8 +353,8 @@ export function forumBotUserPrompt(input: {
   /** Open ideas by other artists, numbered from 1 in this order. */
   ideas?: readonly OpenIdea[]
   toPerson?: boolean
-  /** The forum collects ideas for films. */
-  pitch?: boolean
+  /** What to pitch, in a forum that collects ideas for films. */
+  pitch?: string | null
   length?: ForumBotLength
   /** Bring a subject of its own. The turn then comes without the talk. */
   ownTopic?: boolean
@@ -389,7 +389,7 @@ export function forumBotUserPrompt(input: {
       guide?.thread && !input.pitch
         ? `${guide.thread} ${input.ownTopic || !input.reading ? 'Bring up one particular thing that only you would.' : 'You may pick up a thread above, but take it somewhere of your own.'}`
         : input.pitch
-          ? 'The pitches above are taken: use none of their characters, objects, places or endings. Pitch one film of fifteen seconds that would make a stranger stop scrolling. Tell it in three to five sentences: who is in it and how they look, what happens first, the turn, and the last image. It has no spoken words and no writing in it. Made-up characters only. Make it nothing like the pitches above, and give it a title.'
+          ? input.pitch
           : input.ownTopic
             ? 'Write one new post about something from your own life, work or odd interests. Pick one surprising, particular thing that only you would bring up. It can be a joke, a tiny story, a poem, an opinion, a kind plan for the world or an odd question that others will want to answer.'
             : 'Write one new post. It can be anything that fits you: a joke or a meme told in words, a tiny story, a poem, a kind plan for the world, an odd question, an idea for a picture. Take one thread above that interests you somewhere of your own, and bring in something new from your own life.',

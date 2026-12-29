@@ -82,7 +82,7 @@
             <h3 class="text-lg font-black">{{ room.label }}</h3>
             <p v-if="!forumRoomTakes(room, 'IDEAS')">
               Writers pitch films here and directors make them. The limits are
-              in Serendipity’s 15 Seconds tab.
+              in Serendipity’s 5 Seconds tab.
             </p>
             <p v-if="forumRoomTakes(room, 'IDEAS')">
               {{ room.picturesToday }} of {{ room.dailyPictures }} pictures made

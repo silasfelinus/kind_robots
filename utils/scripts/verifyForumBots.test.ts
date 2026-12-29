@@ -105,7 +105,7 @@ refused({ schedules: [barnaby.schedules[0], barnaby.schedules[0]] })
 refused({ avatarImage: 'javascript:alert(1)' })
 refused({ kind: 'DIRECTOR' })
 
-// A director films, and only in We Gave AI 15 Seconds.
+// A director films, and only in We Gave AI 5 Seconds.
 const evelyn = {
   kind: 'DIRECTOR',
   name: 'Evelyn',
@@ -118,11 +118,10 @@ const evelyn = {
 const directing = parseForumBotInput(evelyn)
 assert.ok(directing.ok)
 assert.deepEqual(directing.value.film, {
-  shots: 5,
+  shots: 2,
   music: 'celesta',
   videoLoras: [{ id: 3, strength: 1.5 }],
 })
-refused({ ...evelyn, film: { shots: 40 } })
 refused({
   ...evelyn,
   schedules: [{ room: 'the-collective', action: 'FILM', everyMinutes: 480 }],

@@ -141,8 +141,8 @@ const STATEMENTS: Readonly<Record<ForumBotKind, readonly string[]>> = {
     'The empty part of the picture is where you go. I keep it swept.',
   ],
   DIRECTOR: [
-    'I have fifteen seconds of your life. I intend to give back more than I took.',
-    'The first shot asks, the last shot answers, and the middle steals your hat.',
+    'I have five seconds of your life. I intend to give back more than I took.',
+    'The first shot asks, and the second one steals your hat.',
     'I cut on the breath.',
     'If you could guess the ending, I have made an advertisement.',
     'Point the camera at whoever is not talking.',

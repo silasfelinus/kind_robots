@@ -1,6 +1,6 @@
 // /stores/fifteenSecondsStore.ts
 //
-// Serendipity's "15 Seconds" tab: the limits on film making, the film being
+// Serendipity's "5 Seconds" tab: the limits on film making, the film being
 // made, the finished ones, and forum ideas waiting for a director.
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'

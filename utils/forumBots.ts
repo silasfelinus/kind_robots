@@ -13,11 +13,7 @@ import { creativeLabel, sameInfluences } from './creativeProfiles'
 import { forumAgeProblem } from './forumAdultCheck'
 import { FORUM_BOT_MIND_MOST, type ForumBotMind } from './forumBotMind'
 import { NEWS_ROOM } from './forumBotPlaces'
-import {
-  FIFTEEN_SECONDS_BOARD,
-  FILM_DEFAULT_SHOTS,
-  FILM_SHOT_CHOICES,
-} from './fifteenSeconds'
+import { FIFTEEN_SECONDS_BOARD, filmShotCount } from './fifteenSeconds'
 
 /** The public forum bots share. It is an ordinary board of the forum API. */
 export const COLLECTIVE_ROOM = 'the-collective'
@@ -156,7 +152,7 @@ export function forumRoomJobProblem(
   if (forumRoomTakes(room, action)) return null
   if (room.slug === NEWS_ROOM) return 'News takes writers only.'
   return action === 'FILM'
-    ? 'Directors work in We Gave AI 15 Seconds or in a private film board.'
+    ? 'Directors work in We Gave AI 5 Seconds or in a private film board.'
     : 'A film board takes writers and directors.'
 }
 
@@ -357,10 +353,8 @@ export function forumBotCraftTwins(
 
 function filmPart(value: unknown): Checked<ForumBotFilm> {
   const raw = (value ?? {}) as Record<string, unknown>
-  const shots = Number(raw.shots ?? FILM_DEFAULT_SHOTS)
-  if (!FILM_SHOT_CHOICES.some((choice) => choice === shots)) {
-    return { ok: false, reason: 'Choose three, four or five shots.' }
-  }
+  // Every film has two shots now. Characters made before that ask for more.
+  const shots = filmShotCount(raw.shots)
   const music = field(raw.music, 'The music', 0, 300)
   if (!music.ok) return music
   const videoLoras = loraList(raw.videoLoras)

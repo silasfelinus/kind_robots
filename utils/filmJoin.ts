@@ -1,15 +1,24 @@
 // /utils/filmJoin.ts
 //
-// How "We Gave AI 15 Seconds" joins a film: the opening card, then exactly
-// fifteen seconds of shots, one music track, and a corner label saying AI made
+// How "We Gave AI 5 Seconds" joins a film: the opening card, then exactly
+// five seconds of shots, one music track, and a corner label saying AI made
 // it. Pure: this only works out ffmpeg's arguments (server/utils/filmJoin.ts
 // runs them). A shot whose clip never arrived is shown as its still with a slow
 // push-in, so one failed render does not lose the film.
 
-export const FILM_SECONDS = 15
-export const FILM_CARD_SECONDS = 4
+export const FILM_SECONDS = 5
+export const FILM_CARD_SECONDS = 3
 export const FILM_FPS = 32
 export const FILM_TOTAL_SECONDS = FILM_CARD_SECONDS + FILM_SECONDS
+
+/** How long each shot is on screen. The first only sets the surprise up, so it
+ * is over as soon as everybody knows what they are looking at. */
+export function filmShotSeconds(shots: number): number[] {
+  const later = FILM_SECONDS / (shots - 0.2)
+  return Array.from({ length: shots }, (_, index) =>
+    shots === 1 ? FILM_SECONDS : index ? later : later * 0.8,
+  )
+}
 
 export type FilmShape = 'upright' | 'wide'
 
@@ -82,12 +91,12 @@ function shotFilter(
 export function filmJoinArgs(input: FilmJoinInput): string[] {
   if (!input.shots.length) throw new Error('A film needs at least one shot.')
   const { width, height } = FILM_SIZES[input.shape]
-  const length = FILM_SECONDS / input.shots.length
+  const lengths = filmShotSeconds(input.shots.length)
   const args = ['-y', '-v', 'error', '-nostdin', '-i', input.cardPath]
-  for (const shot of input.shots) {
+  for (const [index, shot] of input.shots.entries()) {
     if (shot.kind === 'still') {
       args.push('-loop', '1', '-framerate', String(FILM_FPS))
-      args.push('-t', seconds(length + 0.5))
+      args.push('-t', seconds(lengths[index]! + 0.5))
     }
     args.push('-i', shot.path)
   }
@@ -100,7 +109,7 @@ export function filmJoinArgs(input: FilmJoinInput): string[] {
   const filters = [
     `[0:v]fps=${FILM_FPS},scale=${width}:${height},format=yuv420p,setsar=1,trim=duration=${FILM_CARD_SECONDS},setpts=PTS-STARTPTS[card]`,
     ...input.shots.flatMap((shot, index) =>
-      shotFilter(shot, index + 1, index, input.shape, length),
+      shotFilter(shot, index + 1, index, input.shape, lengths[index]!),
     ),
     `[card]${joined}concat=n=${input.shots.length + 1}:v=1:a=0[film]`,
     `[film][${label}:v]overlay=${Math.round(width * 0.04)}:${Math.round(height * 0.035)}:enable='gte(t,${FILM_CARD_SECONDS})',format=yuv420p[v]`,

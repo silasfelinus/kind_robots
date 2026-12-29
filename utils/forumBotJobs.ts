@@ -79,7 +79,7 @@ const WRITE: readonly ForumBotNote[] = [
 const PITCH: readonly ForumBotNote[] = [
   {
     label: 'Pitch a film',
-    text: 'Pitch a new film with one character who wants something, one surprise, and a last image people will remember.',
+    text: 'Pitch a new film with one big surprise that you can see.',
   },
   {
     label: 'Pitch something funny',

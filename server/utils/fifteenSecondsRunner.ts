@@ -1,6 +1,6 @@
 // /server/utils/fifteenSecondsRunner.ts
 //
-// Makes the films of "We Gave AI 15 Seconds" (rainbow-butterflies). Poll-driven
+// Makes the films of "We Gave AI 5 Seconds" (rainbow-butterflies). Poll-driven
 // like the forum posters: the local text worker's polls call `runFilms`, so
 // nothing runs while the home machine is off. Each pass moves every open film
 // one step:

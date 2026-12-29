@@ -46,6 +46,10 @@ const MAX_PLACES = 40
 const MAX_FULL = 60
 const WAITING_LIMIT = 8
 
+/** Closed until the owner opens it. The apps on Alexandria keep their data and
+ * keys there, and she reaches them through their own services instead. */
+const readByDefault = (place: string) => place !== 'share-appdata'
+
 const OPAQUE = /^[A-Za-z0-9_-]{4,40}$/
 
 type Place = FolderPlace & {
@@ -252,8 +256,8 @@ function savedPlaces(
   }
 }
 
-/** The owner's choices as they stand: every place is read unless he said
- * otherwise, and nothing has full access unless he gave it. */
+/** The owner's choices as they stand: every place but appdata is read unless he
+ * said otherwise, and nothing has full access unless he gave it. */
 async function policyOf(hostKey: string) {
   return prisma.$transaction(async (tx) => {
     const host = await tx.serendipityHost.findUniqueOrThrow({
@@ -273,7 +277,7 @@ async function policyOf(hostKey: string) {
         const row = rows.find(({ folderId }) => folderId === id)
         return {
           place: id,
-          enabled: host.userId !== null && (row?.enabled ?? true),
+          enabled: host.userId !== null && (row?.enabled ?? readByDefault(id)),
           except: exceptions(row?.except ?? ''),
         }
       }),
@@ -765,7 +769,7 @@ export async function chooseFolder(userId: number, choice: Choice) {
         place.name,
         !choice.enabled
           ? 'closed'
-          : (before?.enabled ?? true)
+          : (before?.enabled ?? readByDefault(choice.place))
             ? 'changed'
             : 'opened',
       )

@@ -177,6 +177,22 @@ checked events.
   Oceania 13 and Africa 36.
 - All 323 records have a picture. See "Pictures" below.
 
+## Historical states and Indigenous histories (2026-12-29)
+
+`fixtures/states-v1.json` holds the beginnings of historical states outside Europe,
+from the list of named territories in Cliopatria, and 98 events in the histories of
+Indigenous and non-state societies in the Americas, the Arctic, Australia, New Zealand
+and the Pacific.
+
+- Cliopatria only says which names to look up. Every date comes from Wikipedia. A name
+  is left out when its article gives no beginning, when it covers a wider subject, or
+  when the atlas already has the event.
+- The categories are `states` with `historical state`, and `civilization` with
+  `Indigenous history`. Both land on the layer for states and societies.
+- A founding legend is told as a legend, and the dispute line says how sure the date is.
+- Pins stand at the capital or main town. Otherwise the place is a `region` and
+  `place.meaning` says what the pin shows.
+
 ## Pictures (t-007)
 
 - A record's picture is a file on Wikimedia Commons. `image.page` is its file page,

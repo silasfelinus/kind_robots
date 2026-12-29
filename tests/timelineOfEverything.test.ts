@@ -171,8 +171,11 @@ test('every prototype event is sourced, dated in order and placed honestly', () 
 
 test('every atlas event is a record checked against Wikipedia', () => {
   assert.ok(ATLAS_EVENTS.every((event) => event.record))
-  assert.equal(ATLAS_EVENTS.length, 1952)
-  assert.equal(new Set(ATLAS_EVENTS.map((event) => event.id)).size, 1952)
+  assert.ok(ATLAS_EVENTS.length >= 2807)
+  assert.equal(
+    new Set(ATLAS_EVENTS.map((event) => event.id)).size,
+    ATLAS_EVENTS.length,
+  )
   assert.equal(ATLAS_EVENTS[0]?.id, 'toe-big-bang')
   assert.ok(ATLAS_EVENTS.every((event) => event.reviewLabel))
   assert.ok(
@@ -434,9 +437,23 @@ test('deep-time extension preserves prototype bookmarks without misleading pins'
   )
 })
 
+test('historical states and Indigenous histories sit on the society layer', () => {
+  const added = ATLAS_EVENTS.filter(({ record }) =>
+    ['historical state', 'Indigenous history'].includes(record!.categories[1]!),
+  )
+  assert.ok(added.length >= 855)
+  for (const event of added) {
+    assert.equal(event.layer, 'society', event.id)
+    assert.ok(event.text.length <= 170, event.id)
+    assert.ok(event.record!.sources[0]!.revision, event.id)
+    if (event.record!.time.confidence === 'debated')
+      assert.ok(event.dispute, event.id)
+  }
+})
+
 test('sourced pictures carry credit, license and what they show', () => {
   const sourced = ATLAS_EVENTS.filter((event) => event.picture)
-  assert.ok(sourced.length >= 1880)
+  assert.ok(sourced.length >= 2730)
   for (const event of sourced) {
     const { credit, license, licenseUrl, shows } = event.picture!
     assert.ok(credit && license && shows && event.alt, event.id)
@@ -456,7 +473,7 @@ test('sourced pictures carry credit, license and what they show', () => {
     ['discovery', 265],
     ['conflict', 200],
     ['disaster', 160],
-    ['states', 300],
+    ['states', 1050],
   ] as const) {
     const pictured = sourced.filter(
       (event) => event.record?.categories[0] === category,

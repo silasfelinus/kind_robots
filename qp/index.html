@@ -1,0 +1,53 @@
+<!doctype html><meta charset="utf-8"><title>loading</title><style>body{font:12px sans-serif}</style><main></main>
+<script>
+const q=new URLSearchParams(location.search),main=document.querySelector('main')
+const api=p=>fetch('https://en.wikipedia.org/w/api.php?'+new URLSearchParams({format:'json',formatversion:2,origin:'*',...p})).then(async r=>{if(r.status===429||r.status>=500){await new Promise(z=>setTimeout(z,8000));return api(p)}return r.json()})
+const say=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;main.append(e)}
+const STOP=new Set('about after again against also among another around because been before being between both came come could does down each even every first from have having here into its itself just later less like many more most much never next only other over same several since some still such than that their them then there these they this those three through time took under until very were what when where which while whose will with without would year years your nobody nothing something century become became'.split(' '))
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+const terms=s=>[...new Set((norm(s).match(/\d[\d,.]*\d|\d|[a-z']{3,}/g)||[]).filter(w=>!STOP.has(w)).map(w=>/\d/.test(w)?w.replace(/,/g,''):w.replace(/'s?$/,'').slice(0,6)))]
+const clean=s=>s.replace(/\[[^\]]{0,24}\]/g,'').replace(/\s+/g,' ').trim()
+async function read(title){
+  const j=await api({action:'parse',page:title,prop:'text|revid',redirects:1,disabletoc:1,disableeditsection:1})
+  if(!j.parse)return{title,rev:'MISSING',lead:'',sents:[]}
+  const d=new DOMParser().parseFromString(j.parse.text,'text/html')
+  d.querySelectorAll('sup.reference,style,script,.navbox,.reflist,.references,.hatnote,.mw-editsection,.ambox,.metadata,.sidebar,.noprint').forEach(e=>e.remove())
+  const sents=[],push=(k,t)=>{t=clean(t);if(t.length>12)sents.push({k,t:t.slice(0,420)})}
+  d.querySelectorAll('.infobox tr').forEach(r=>push('box',r.textContent))
+  d.querySelectorAll('.infobox').forEach(e=>e.remove())
+  let lead=''
+  d.querySelectorAll('p,li,blockquote,dd,tr,figcaption').forEach(e=>{
+    if(e.matches('li,dd,tr')&&e.querySelector('p,li,tr'))return
+    if(e.matches('p')&&e.closest('li,td'))return
+    const t=clean(e.textContent); if(!t)return
+    if(e.matches('p')&&lead.length<450)lead+=t+' '
+    if(e.matches('tr')){push('row',t);return}
+    t.split(/(?<=[.!?]["”']?)\s+(?=[A-Z"“'0-9])/).forEach(x=>push('',x))
+  })
+  return{title:j.parse.title,rev:j.parse.revid,lead:lead.slice(0,650),sents}
+}
+function pick(ev,art,budget){
+  const n=art.sents.length||1,df={},ix=art.sents.map(s=>{const w=new Set(terms(s.t));w.forEach(x=>df[x]=(df[x]||0)+1);return w})
+  const idf=w=>df[w]?Math.log(1+n/df[w])*(/\d/.test(w)?1.5:1):0,used=new Set(),out=[]
+  const claims=[ev.d+' '+ev.s,...ev.c.split(/(?<=[.!?;])\s+/),ev.x,ev.p,ev.t].filter(Boolean)
+  const lists=claims.map(c=>{const w=terms(c);return ix.map((s,i)=>[w.reduce((a,x)=>a+(s.has(x)?idf(x):0),0)/(1+art.sents[i].t.length/600),i]).filter(x=>x[0]>2).sort((a,b)=>b[0]-a[0]).slice(0,5).map(x=>x[1])})
+  let size=0
+  for(let r=0;r<5;r++)for(const l of lists)if(l[r]!==undefined&&!used.has(l[r])&&!art.lead.includes(art.sents[l[r]].t.slice(0,60))&&size<budget){used.add(l[r]);size+=art.sents[l[r]].t.length}
+  return[...used].sort((a,b)=>a-b).map(i=>(art.sents[i].k?art.sents[i].k+': ':'')+art.sents[i].t)
+}
+(async()=>{
+  if(q.get('a')){ // whole article search: ?a=Title&w=words
+    const art=await read(q.get('a')),w=(q.get('w')||'').split(',').map(norm).filter(Boolean)
+    say('h2',art.title+' r'+art.rev);say('p',art.lead)
+    let size=0;art.sents.forEach(s=>{if((!w.length||w.some(x=>norm(s.t).includes(x)))&&size<14000){size+=s.t.length;say('p',(s.k?s.k+': ':'')+s.t)}})
+    document.title='done';return}
+  const rows=await fetch('d/'+q.get('p')+'.json').then(r=>r.json())
+  const arts=await Promise.all(rows.map(async(r,i)=>{await new Promise(z=>setTimeout(z,i*150));const o=[];for(const a of r.a)o.push(await read(a).catch(e=>({title:a,rev:'ERROR '+e,lead:'',sents:[]})));return o}))
+  rows.forEach((r,i)=>{
+    say('h2',r.id)
+    say('p',`CLAIM ${r.t} || ${r.d} || ${r.p} || ${r.s} || ${r.c}${r.x?' || NOT SETTLED: '+r.x:''}`)
+    arts[i].forEach((a,k)=>say('p',`WIKI ${a.title}${norm(a.title)!==norm(r.a[k])?' (asked: '+r.a[k]+')':''} r${a.rev} :: ${a.lead} ## ${pick(r,a,k?700:1700).join(' ## ')}`))
+  })
+  document.title='done'
+})()
+</script>

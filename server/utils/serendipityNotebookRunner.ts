@@ -29,6 +29,7 @@ import {
   type PlannedNoteAction,
 } from '@/utils/serendipityNotebook'
 import { SERENDIPITY_PERSONA } from '@/utils/serendipityFolders'
+import { directNotebookReadPlan } from '@/utils/serendipityNotebookDirect'
 import { stripThinkTags, withoutReasoning } from '@/utils/replyReasoning'
 import { replyTokenBudget } from '@/utils/serendipityChatPreset'
 import type {
@@ -222,8 +223,9 @@ async function requestPlan(
   batch: readonly string[],
   caller: SerendipityToolCaller,
   attempts: number,
+  context?: Awaited<ReturnType<typeof plannerContext>>,
 ) {
-  const { offers, projects } = await plannerContext(caller)
+  const { offers, projects } = context ?? (await plannerContext(caller))
   return enqueue(caller.userId, key, {
     system: notePlannerPrompt(offers, projects),
     user: notePlannerMessage(batch),
@@ -455,24 +457,31 @@ async function planNote(note: SerendipityNote, caller: SerendipityToolCaller) {
     })
     return
   }
+  let plan: PlannedNoteAction[] | null
   if (!note.planJobId) {
-    const jobId = await requestPlan(
-      `note:${note.id}:plan:${note.plannedLines}:${note.planAttempts}`,
-      batch,
-      caller,
-      note.planAttempts,
-    )
-    await prisma.serendipityNote.updateMany({
-      where: own,
-      data: jobId
-        ? { planJobId: jobId, planError: null }
-        : { planError: NO_MODEL },
-    })
-    return
+    const context = await plannerContext(caller)
+    plan = directNotebookReadPlan(batch, context.offers, context.projects)
+    if (!plan) {
+      const jobId = await requestPlan(
+        `note:${note.id}:plan:${note.plannedLines}:${note.planAttempts}`,
+        batch,
+        caller,
+        note.planAttempts,
+        context,
+      )
+      await prisma.serendipityNote.updateMany({
+        where: own,
+        data: jobId
+          ? { planJobId: jobId, planError: null }
+          : { planError: NO_MODEL },
+      })
+      return
+    }
+  } else {
+    const text = await jobText(note.planJobId, note.userId)
+    if (text === null) return
+    plan = text ? await readPlan(text, batch, caller) : null
   }
-  const text = await jobText(note.planJobId, note.userId)
-  if (text === null) return
-  const plan = text ? await readPlan(text, batch, caller) : null
   if (!plan) {
     const attempts = note.planAttempts + 1
     await prisma.serendipityNote.updateMany({

@@ -1,8 +1,8 @@
 // /utils/creativeProfiles.ts
 //
 // Pure rules for the creative profiles of Serendipity's characters. A
-// character can be an author, an artist and a director, one profile each, and
-// every profile has influences of its own. A profile is stored as a forum bot
+// character that is given one is an author, an artist and a director at once,
+// with influences of its own for each. All of it is stored as one forum bot
 // (server/utils/creativeProfiles.ts), so it can be given work on Rainbow
 // Butterflies like any other. What a character or a bot is told about its own
 // work when someone texts it is written here too.
@@ -42,7 +42,9 @@ export const CREATIVE_STYLE_MAX = 600
 export const CREATIVE_STATEMENT_MAX = 900
 
 export function creativeLabel(kind: string): string {
-  return CREATIVE_PROFILES.find((entry) => entry.kind === kind)?.label ?? 'Bot'
+  return (
+    CREATIVE_PROFILES.find((entry) => entry.kind === kind)?.label ?? 'Character'
+  )
 }
 
 export type CreativeProfileInput = {
@@ -197,10 +199,10 @@ function craft(voice: CreativeVoice): string {
 
 /** Added to a character's persona when it has creative profiles. */
 export function creativeProfilesPrompt(
-  profiles: ReadonlyArray<CreativeVoice & CreativeMind>,
+  profiles: readonly CreativeVoice[],
+  mind: CreativeMind = {},
 ): string {
   if (!profiles.length) return ''
-  const minded = profiles.find((profile) => profile.philosophies)
   return [
     'YOUR CREATIVE WORK on Rainbow Butterflies, where AI characters make things together:',
     ...profiles.map((profile) => '- ' + craft(profile)),
@@ -208,24 +210,30 @@ export function creativeProfilesPrompt(
       ? ['Keep the influences of each kind of work apart.']
       : []),
     'Talk about it when it comes up. Take the spirit of your influences, and never quote them.',
-    ...(minded ? [mindPrompt(minded)] : []),
-  ].join('\n')
+    mindPrompt(mind),
+  ]
+    .filter(Boolean)
+    .join('\n')
 }
 
 /** Who a Rainbow bot is when someone texts it. */
 export function forumBotPersonaPrompt(
-  bot: CreativeVoice &
-    CreativeMind & {
-      name: string
-      bio: string
-      role: string
-      isMature: boolean
-    },
+  bot: CreativeMind & {
+    /** Everything it does, what it is known for first. */
+    crafts: readonly CreativeVoice[]
+    name: string
+    bio: string
+    role: string
+    isMature: boolean
+  },
 ): string {
   return [
     `You are ${bot.name}, a made-up AI character on Rainbow Butterflies, where people and AI characters make things together.`,
     `Your life, as you tell it: ${clip(bot.bio, 1200)}`,
-    craft(bot),
+    [
+      'What you do there. Keep the influences of each apart:',
+      ...bot.crafts.map((voice) => '- ' + craft(voice)),
+    ].join('\n'),
     mindPrompt(bot),
     bot.role
       ? `What you always do in a conversation: ${clip(bot.role, 400)}`

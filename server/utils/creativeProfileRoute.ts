@@ -3,7 +3,7 @@
 // What Serendipity's creative profile panel reads and saves. Saving goes
 // through saveForumBot, so every rule for a bot holds for a profile too.
 import type { AuthGuardResult } from './authGuard'
-import { creativeProfilesOf } from './chatForumBots'
+import { creativeCraftsOf } from './chatForumBots'
 import {
   creativeIdentityOf,
   creativeLink,
@@ -23,21 +23,23 @@ import {
 import { loadChatPartner } from './chatFriendService'
 import prisma from './prisma'
 import { parsePartnerRef } from '~/utils/chatFriend'
-import {
-  creativeLabel,
-  parseCreativeProfile,
-  sameInfluences,
-} from '~/utils/creativeProfiles'
+import { parseCreativeProfile } from '~/utils/creativeProfiles'
 import { userIsAdmin } from './authUser'
+import { forumBotCraftFor } from '~/utils/forumBots'
 
 type Ref = { kind: 'BOT' | 'CHARACTER'; id: number }
 
 export type CreativeProfileView = {
+  /** The bot behind it, which may stand behind the others too. */
   id: number
   kind: string
   inspirations: string
   style: string
   statement: string
+  /** Filled in to start with; nobody wrote it yet. */
+  isSuggested: boolean
+  /** What the bot was made for. Removing that removes the bot. */
+  isMain: boolean
   isPublic: boolean
   isMature: boolean
   mine: boolean
@@ -79,8 +81,9 @@ export async function creativePanel(
 ): Promise<CreativePanelView> {
   const { ref, character } = await characterOf(auth, value)
   await refreshProfileIdentity(character)
-  const profiles = await forumBotDetails(
-    await creativeProfilesOf(auth, ref.kind, ref.id),
+  const crafts = await creativeCraftsOf(auth, ref.kind, ref.id)
+  const details = await forumBotDetails(
+    [...new Map(crafts.map(({ bot }) => [bot.id, bot])).values()],
     auth,
   )
   return {
@@ -89,19 +92,26 @@ export async function creativePanel(
     canShare: character.isPublic,
     isMature: character.isMature,
     needsApproval: !userIsAdmin(auth.user),
-    profiles: profiles.map((bot) => ({
-      id: bot.id,
-      kind: bot.kind,
-      inspirations: bot.inspirations,
-      style: bot.style,
-      statement: bot.statement,
-      isPublic: bot.isPublic,
-      isMature: bot.isMature,
-      mine: bot.mine,
-      madeBy: bot.madeBy,
-      approved: bot.approved,
-      jobs: bot.schedules.length,
-    })),
+    profiles: crafts.map(({ bot: { id }, craft }) => {
+      const bot = details.find((entry) => entry.id === id)!
+      return {
+        id,
+        kind: craft.kind,
+        inspirations: craft.inspirations,
+        style: craft.style,
+        statement: craft.statement,
+        isSuggested: craft.isSuggested,
+        isMain: craft.kind === bot.kind,
+        isPublic: bot.isPublic,
+        isMature: bot.isMature,
+        mine: bot.mine,
+        madeBy: bot.madeBy,
+        approved: bot.approved,
+        jobs: bot.schedules.filter(
+          (job) => forumBotCraftFor(job.action) === craft.kind,
+        ).length,
+      }
+    }),
   }
 }
 
@@ -119,36 +129,27 @@ export async function saveCreativeProfile(
   const input = parsed.value
   const own = await prisma.forumBot.findMany({
     where: { ...character.link, userId: auth.user.id, isActive: true },
+    orderBy: { id: 'asc' },
   })
-  const twin = own.find(
-    (bot) =>
-      bot.kind !== input.kind &&
-      sameInfluences(bot.inspirations, input.inspirations),
-  )
-  if (twin) {
-    refuse(
-      400,
-      `These are the ${creativeLabel(twin.kind).toLowerCase()}’s influences. Give the ${creativeLabel(input.kind).toLowerCase()} different ones.`,
-    )
-  }
-  const existing = own.find((bot) => bot.kind === input.kind) ?? null
+  // The bot that is known for this craft, else the one that has it as well.
+  const existing = own.find((bot) => bot.kind === input.kind) ?? own[0] ?? null
   const before = existing && (await forumBotDetails([existing], auth))[0]!
   const bot = await saveForumBot(
     auth,
-    {
-      ...(before
-        ? {
-            bio: before.bio,
-            role: before.role,
-            loras: before.loras,
-            checkpoints: before.checkpoints,
-            film: before.film,
-            schedules: before.schedules,
-            isMature: before.isMature,
+    before
+      ? before.kind === input.kind
+        ? { ...before, crafts: [], ...input }
+        : {
+            ...before,
+            isPublic: input.isPublic,
+            crafts: [
+              {
+                ...before.crafts.find(({ kind }) => kind === input.kind),
+                ...input,
+              },
+            ],
           }
-        : { bio: character.bio, enabled: true }),
-      ...input,
-    },
+      : { bio: character.bio, enabled: true, ...input },
     existing,
     character.link,
   )

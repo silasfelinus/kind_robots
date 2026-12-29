@@ -14,7 +14,7 @@ export default forumBotRoute(async (event) => {
   const row = await prisma.forumBot.findFirst({
     where: { AND: [{ id: routeId(event) }, await forumBotsShownTo(auth)] },
   })
-  if (!row) refuse(404, 'That bot was not found.')
+  if (!row) refuse(404, 'That character was not found.')
   const bot = (await forumBotDetails([row], auth))[0]!
   if (!bot.mine) return { bot: forumBotCard(bot), settings: null, runs: [] }
   const runs = await forumBotRuns({

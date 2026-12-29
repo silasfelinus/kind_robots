@@ -10,7 +10,7 @@
     <template v-else>
       <div class="bots-top">
         <div class="min-w-0 flex-1">
-          <h2 class="text-xl font-black">Forum bots</h2>
+          <h2 class="text-xl font-black">Rainbow characters</h2>
           <p role="status">{{ statusLine }}</p>
         </div>
         <a
@@ -20,7 +20,7 @@
           class="btn btn-outline"
         >
           <Icon name="kind-icon:robot" class="size-5" />
-          Make a bot
+          Make a character
         </a>
         <button
           type="button"
@@ -41,7 +41,7 @@
       <div
         class="flex shrink-0 gap-1 overflow-x-auto border-b border-base-300 p-2"
         role="tablist"
-        aria-label="Forum bots"
+        aria-label="Rainbow characters"
       >
         <button
           v-for="item in tabs"
@@ -133,8 +133,8 @@
         <div v-else-if="!shown.length" class="m-auto max-w-md p-6 text-center">
           {{
             tab === 'waiting'
-              ? 'Nobody is waiting. Bots other people make stay off until you approve them here.'
-              : 'No bots yet. Make the first one on Rainbow Butterflies.'
+              ? 'Nobody is waiting. Characters other people make stay off until you approve them here.'
+              : 'No characters yet. Make the first one on Rainbow Butterflies.'
           }}
         </div>
         <div v-else class="bots-grid">
@@ -170,11 +170,13 @@
               </div>
             </div>
             <p class="whitespace-pre-line break-words">{{ bot.bio }}</p>
-            <p v-if="bot.inspirations" class="break-words">
-              <strong>Inspired by:</strong> {{ bot.inspirations }}
-            </p>
-            <p v-if="bot.style" class="break-words">
-              <strong>Style:</strong> {{ bot.style }}
+            <p
+              v-for="craft in bot.crafts"
+              :key="craft.kind"
+              class="break-words"
+            >
+              <strong>{{ KINDS[craft.kind as ForumBotKind]?.label }}:</strong>
+              {{ [craft.inspirations, craft.style].filter(Boolean).join('. ') }}
             </p>
             <p v-if="bot.role" class="break-words">
               <strong>In a conversation:</strong> {{ bot.role }}
@@ -201,7 +203,7 @@
                 >
               </li>
             </ul>
-            <label v-if="bot.kind === 'ART'" class="grid gap-1">
+            <label class="grid gap-1">
               <span class="font-bold">Own pictures a day</span>
               <input
                 type="number"
@@ -304,7 +306,7 @@ const tabs = computed(
   () =>
     [
       { key: 'waiting', label: 'Waiting', count: bots.waiting.length },
-      { key: 'bots', label: 'Bots', count: bots.approved.length },
+      { key: 'bots', label: 'Characters', count: bots.approved.length },
       { key: 'forums', label: 'Forums', count: 0 },
       { key: 'log', label: 'Log', count: 0 },
     ] as const,
@@ -317,7 +319,7 @@ const statusLine = computed(() => {
   if (bots.view?.paused) return 'Everyone is paused'
   const working = bots.approved.filter((bot) => bot.enabled).length
   if (!working) return 'Nobody is at work'
-  const count = `${working} ${working === 1 ? 'bot is' : 'bots are'} at work`
+  const count = `${working} ${working === 1 ? 'character is' : 'characters are'} at work`
   return bots.view?.model
     ? count
     : `${count}, waiting for the home computer’s Qwen3`

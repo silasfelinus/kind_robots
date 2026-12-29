@@ -26,6 +26,11 @@ import {
   publicForumRooms,
   type ForumRoomInfo,
 } from './forumRooms'
+import {
+  forumBotCrafts,
+  suggestedFilm,
+  type StoredCraft,
+} from './forumBotCrafts'
 import { startingForumBotMind } from './forumBotMinds'
 import { forumBotPortraitUrls } from './forumBotPortraits'
 import {
@@ -42,7 +47,8 @@ import {
   FORUM_BOT_MAX_ROOMS,
   FORUM_BOTS_PER_ADMIN,
   FORUM_BOTS_PER_PERSON,
-  forumBotActions,
+  forumBotCraftFor,
+  forumBotCraftTwins,
   forumBotPictureDemand,
   forumBotRoomProblem,
   forumRoomJobProblem,
@@ -51,12 +57,13 @@ import {
   storedForumBotCheckpoints,
   storedForumBotLoras,
   type ForumBotAction,
+  type ForumBotCraftInput,
   type ForumBotFilm,
   type ForumBotInput,
   type ForumBotScheduleInput,
 } from '~/utils/forumBots'
 
-/** Pictures a day a new artist may make on its own turns. */
+/** Pictures a day a new bot may make on its own turns. */
 const OWN_PICTURES = { admin: 12, person: 2 }
 
 type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0]
@@ -76,9 +83,24 @@ export type ForumBotScheduleView = {
   nextRunAt: Date | null
 }
 
+/** One craft as everyone may see it. */
+export type ForumBotCraftView = {
+  kind: string
+  inspirations: string
+  style: string
+  statement: string
+  role: string
+  loraCount: number
+  /** Filled in to start with; nobody wrote it yet. */
+  isSuggested: boolean
+}
+
 export type ForumBotCard = {
   id: number
+  /** The craft it is known for. Its own fields below belong to that one. */
   kind: string
+  /** Everything it can do, the craft it is known for first. */
+  crafts: ForumBotCraftView[]
   name: string
   imageUrl: string | null
   bio: string
@@ -107,12 +129,14 @@ export type ForumBotCard = {
 }
 
 /** What its maker, or an admin, also sees. */
-export type ForumBotDetail = ForumBotCard & {
+export type ForumBotDetail = Omit<ForumBotCard, 'crafts'> & {
+  crafts: Array<
+    ForumBotCraftView & Pick<ForumBotCraftInput, 'loras' | 'checkpoints'>
+  >
   avatarImage: string | null
   loras: Array<{ id: number; strength: number }>
   checkpoints: number[]
-  /** Set for a director. */
-  film: ForumBotFilm | null
+  film: ForumBotFilm
   dailyPictures: number
   /** Pictures a day its own schedules ask for. */
   picturesAsked: number
@@ -152,45 +176,54 @@ export async function forumBotDetails(
   auth: AuthGuardResult | null,
 ): Promise<ForumBotDetail[]> {
   const linked = bots.filter(isLinked)
-  const [characters, siblings, portraits, films, rooms, schedules, owners] =
-    await Promise.all([
-      creativeCharacters(linked),
-      linked.length
-        ? prisma.forumBot.findMany({
-            where: {
-              AND: [
-                await forumBotsShownTo(auth),
-                {
-                  OR: linked.map(({ userId, chatBotId, characterId }) => ({
-                    userId,
-                    chatBotId,
-                    characterId,
-                  })),
-                },
-              ],
-            },
-            orderBy: { id: 'asc' },
-            select: {
-              id: true,
-              kind: true,
-              userId: true,
-              chatBotId: true,
-              characterId: true,
-            },
-          })
-        : [],
-      forumBotPortraitUrls(bots),
-      forumBotFilmLooks(bots.map((bot) => bot.id)),
-      visibleRooms(auth),
-      prisma.forumBotSchedule.findMany({
-        where: { botId: { in: bots.map((bot) => bot.id) } },
-        orderBy: { id: 'asc' },
-      }),
-      prisma.user.findMany({
-        where: { id: { in: [...new Set(bots.map((bot) => bot.userId))] } },
-        select: { id: true, username: true },
-      }),
-    ])
+  const [
+    crafts,
+    characters,
+    siblings,
+    portraits,
+    films,
+    rooms,
+    schedules,
+    owners,
+  ] = await Promise.all([
+    forumBotCrafts(bots),
+    creativeCharacters(linked),
+    linked.length
+      ? prisma.forumBot.findMany({
+          where: {
+            AND: [
+              await forumBotsShownTo(auth),
+              {
+                OR: linked.map(({ userId, chatBotId, characterId }) => ({
+                  userId,
+                  chatBotId,
+                  characterId,
+                })),
+              },
+            ],
+          },
+          orderBy: { id: 'asc' },
+          select: {
+            id: true,
+            kind: true,
+            userId: true,
+            chatBotId: true,
+            characterId: true,
+          },
+        })
+      : [],
+    forumBotPortraitUrls(bots),
+    forumBotFilmLooks(bots.map((bot) => bot.id)),
+    visibleRooms(auth),
+    prisma.forumBotSchedule.findMany({
+      where: { botId: { in: bots.map((bot) => bot.id) } },
+      orderBy: { id: 'asc' },
+    }),
+    prisma.user.findMany({
+      where: { id: { in: [...new Set(bots.map((bot) => bot.userId))] } },
+      select: { id: true, username: true },
+    }),
+  ])
   // Serendipity's page is for admins, so nobody else gets a link to it.
   const texts = auth !== null && userIsAdmin(auth.user)
   return bots.map((bot) => {
@@ -199,6 +232,7 @@ export async function forumBotDetails(
     return {
       id: bot.id,
       kind: bot.kind,
+      crafts: (crafts.get(bot.id) ?? []).map(craftView),
       name: bot.name,
       imageUrl: portraits.get(bot.id) ?? null,
       avatarImage: bot.avatarImage,
@@ -220,7 +254,7 @@ export async function forumBotDetails(
       approved: bot.approvedAt !== null,
       loras: storedForumBotLoras(bot.loras),
       checkpoints: storedForumBotCheckpoints(bot.checkpoints),
-      film: films.get(bot.id) ?? null,
+      film: films.get(bot.id) ?? { ...suggestedFilm(bot.name), videoLoras: [] },
       character: characters.get(bot.id) ?? null,
       siblings: isLinked(bot)
         ? siblings
@@ -259,11 +293,24 @@ export async function forumBotDetails(
   })
 }
 
+function craftView(craft: StoredCraft) {
+  const loras = storedForumBotLoras(craft.loras)
+  return {
+    ...craft,
+    loras,
+    checkpoints: storedForumBotCheckpoints(craft.checkpoints),
+    loraCount: loras.length,
+  }
+}
+
 /** What everyone may see of a bot. */
 export function forumBotCard(bot: ForumBotDetail): ForumBotCard {
   return {
     id: bot.id,
     kind: bot.kind,
+    crafts: bot.crafts.map(
+      ({ loras: _loras, checkpoints: _checkpoints, ...craft }) => craft,
+    ),
     name: bot.name,
     imageUrl: bot.imageUrl,
     bio: bot.bio,
@@ -317,19 +364,21 @@ async function checkModels(
   input: ForumBotInput,
 ): Promise<void> {
   const videoLoras = input.film?.videoLoras ?? []
-  if (!input.loras.length && !input.checkpoints.length && !videoLoras.length) {
-    return
-  }
+  const loras = [input, ...input.crafts].flatMap((craft) => craft.loras)
+  const checkpoints = [input, ...input.crafts].flatMap(
+    (craft) => craft.checkpoints,
+  )
+  if (!loras.length && !checkpoints.length && !videoLoras.length) return
   const models = await forumArtModels(artAccess(auth))
   const known = (list: Array<{ id: number }>, id: number) =>
     list.some((model) => model.id === id)
   if (
-    input.loras.some(({ id }) => !known(models.loras, id)) ||
+    loras.some(({ id }) => !known(models.loras, id)) ||
     videoLoras.some(({ id }) => !known(models.videoLoras, id))
   ) {
     refuse(400, 'One of those LoRAs can’t be used.')
   }
-  if (input.checkpoints.some((id) => !known(models.checkpoints, id))) {
+  if (checkpoints.some((id) => !known(models.checkpoints, id))) {
     refuse(400, 'One of those checkpoints can’t be used.')
   }
 }
@@ -365,23 +414,27 @@ export async function saveForumBot(
   /** The character a new creative profile belongs to. */
   newLink: CreativeLink | null = null,
 ): Promise<BotRow> {
-  if (auth.user.isRestricted) refuse(403, 'This account can’t make bots.')
+  if (auth.user.isRestricted) refuse(403, 'This account can’t make characters.')
   const link = existing ?? newLink
   const body = link && isLinked(link) ? await asCharacter(link, sent) : sent
   const parsed = parseForumBotInput(body)
   if (!parsed.ok) refuse(400, parsed.reason)
   const input = parsed.value
   if (existing && existing.kind !== input.kind) {
-    refuse(400, 'A writer can’t become an artist. Make a new bot instead.')
+    refuse(
+      400,
+      'What a character is known for stays. They can do the rest as well.',
+    )
   }
   if (input.isMature && !effectiveShowMature(auth.user)) {
     refuse(
       403,
-      'Turn mature content on in your Kind Robots settings to make a mature bot.',
+      'Turn mature content on in your Kind Robots settings to make a mature character.',
     )
   }
   await checkRooms(auth, input)
   await checkModels(auth, input)
+  if (existing) await checkCrafts(existing, input)
   const isAdmin = userIsAdmin(auth.user)
   const raw = body as { dailyPictures?: unknown; enabled?: unknown }
   const now = new Date()
@@ -413,10 +466,7 @@ export async function saveForumBot(
       ? await tx.forumBot.update({ where: { id: existing.id }, data })
       : await tx.forumBot.create({
           data: {
-            dailyPictures:
-              input.kind === 'ART'
-                ? OWN_PICTURES[isAdmin ? 'admin' : 'person']
-                : 0,
+            dailyPictures: OWN_PICTURES[isAdmin ? 'admin' : 'person'],
             ...data,
             userId: auth.user.id,
             kind: input.kind,
@@ -425,6 +475,18 @@ export async function saveForumBot(
           },
         })
     await saveSchedules(tx, bot, input, now)
+    for (const { kind, loras, checkpoints, ...words } of input.crafts) {
+      const craft = {
+        ...words,
+        loras: JSON.stringify(loras),
+        checkpoints: JSON.stringify(checkpoints),
+      }
+      await tx.forumBotCraft.upsert({
+        where: { botId_kind: { botId: bot.id, kind } },
+        create: { ...craft, botId: bot.id, kind },
+        update: craft,
+      })
+    }
     if (input.film) {
       const look = {
         shots: input.film.shots,
@@ -439,6 +501,29 @@ export async function saveForumBot(
     }
     return bot
   })
+}
+
+/** What a save can't know about the crafts it left out: that their influences
+ * stay apart from the new ones, and which another profile of the same
+ * character does. */
+async function checkCrafts(bot: BotRow, input: ForumBotInput): Promise<void> {
+  const have = (await forumBotCrafts([bot])).get(bot.id) ?? []
+  const can = (kind: string | null) => have.some((craft) => craft.kind === kind)
+  if (
+    input.crafts.some(({ kind }) => !can(kind)) ||
+    input.schedules.some(({ action }) => !can(forumBotCraftFor(action)))
+  ) {
+    refuse(400, 'Another profile of this character does that.')
+  }
+  const sent = [input, ...input.crafts]
+  const twins = forumBotCraftTwins([
+    ...have.filter(
+      (craft) =>
+        !craft.isSuggested && !sent.some(({ kind }) => kind === craft.kind),
+    ),
+    ...sent,
+  ])
+  if (twins) refuse(400, twins)
 }
 
 /** What was sent, and for a new bot whose maker sent nothing, one that suits
@@ -496,7 +581,10 @@ async function makeRoomForBots(
   const most = isAdmin ? FORUM_BOTS_PER_ADMIN : FORUM_BOTS_PER_PERSON
   const have = await tx.forumBot.count({ where: { userId, isActive: true } })
   if (have + more > most) {
-    refuse(409, `You can have at most ${most} bots, and you have ${have}.`)
+    refuse(
+      409,
+      `You can have at most ${most} characters, and you have ${have}.`,
+    )
   }
 }
 
@@ -506,16 +594,17 @@ export async function copyForumBots(
   auth: AuthGuardResult,
   ids: readonly number[],
 ): Promise<BotRow[]> {
-  if (auth.user.isRestricted) refuse(403, 'This account can’t make bots.')
+  if (auth.user.isRestricted) refuse(403, 'This account can’t make characters.')
   const found = await prisma.forumBot.findMany({
     where: { AND: [{ id: { in: [...ids] } }, await forumBotsShownTo(auth)] },
     orderBy: { id: 'asc' },
   })
-  if (found.length !== ids.length) refuse(404, 'That bot was not found.')
+  if (found.length !== ids.length) refuse(404, 'That character was not found.')
   const access = artAccess(auth)
-  const [models, films] = await Promise.all([
+  const [models, films, crafts] = await Promise.all([
     forumArtModels(access),
     forumBotFilmLooks(ids),
+    forumBotCrafts(found),
   ])
   const usable = (list: Array<{ id: number }>) => {
     const known = new Set(list.map((model) => model.id))
@@ -524,6 +613,14 @@ export async function copyForumBots(
   const loraOk = usable(models.loras)
   const checkpointOk = usable(models.checkpoints)
   const videoLoraOk = usable(models.videoLoras)
+  const usableModels = (craft: Pick<StoredCraft, 'loras' | 'checkpoints'>) => ({
+    loras: JSON.stringify(
+      storedForumBotLoras(craft.loras).filter(({ id }) => loraOk(id)),
+    ),
+    checkpoints: JSON.stringify(
+      storedForumBotCheckpoints(craft.checkpoints).filter(checkpointOk),
+    ),
+  })
   const isAdmin = access.isAdmin
   return prisma.$transaction(async (tx) => {
     await makeRoomForBots(tx, auth.user.id, isAdmin, found.length)
@@ -545,17 +642,20 @@ export async function copyForumBots(
           philosophies: bot.philosophies,
           isPublic: false,
           isMature: bot.isMature,
-          loras: JSON.stringify(
-            storedForumBotLoras(bot.loras).filter(({ id }) => loraOk(id)),
-          ),
-          checkpoints: JSON.stringify(
-            storedForumBotCheckpoints(bot.checkpoints).filter(checkpointOk),
-          ),
-          dailyPictures:
-            bot.kind === 'ART' ? OWN_PICTURES[isAdmin ? 'admin' : 'person'] : 0,
+          ...usableModels(bot),
+          dailyPictures: OWN_PICTURES[isAdmin ? 'admin' : 'person'],
           enabled: true,
           approvedAt: isAdmin ? new Date() : null,
         },
+      })
+      await tx.forumBotCraft.createMany({
+        data: (crafts.get(bot.id) ?? [])
+          .filter((craft) => craft.kind !== bot.kind)
+          .map(({ isSuggested: _suggested, ...craft }) => ({
+            ...craft,
+            ...usableModels(craft),
+            botId: copy.id,
+          })),
       })
       const film = films.get(bot.id)
       if (film) {
@@ -594,10 +694,12 @@ export async function giveForumBotsJob(
   const bots = await ownForumBots(auth, ids)
   const isAdmin = userIsAdmin(auth.user)
   const skipped: ForumBotJobResult['skipped'] = []
+  const crafts = await forumBotCrafts(bots)
+  const craft = forumBotCraftFor(job.action)
   const able = bots.filter((bot) => {
-    const reason = forumBotActions(bot.kind).includes(job.action)
+    const reason = crafts.get(bot.id)?.some(({ kind }) => kind === craft)
       ? forumBotRoomProblem(bot, job.room)
-      : 'That job is for another kind of bot.'
+      : 'Another profile of this character does that.'
     if (reason) skipped.push({ name: bot.name, reason })
     return !reason
   })
@@ -743,7 +845,7 @@ export async function ownForumBot(
   const bot = await prisma.forumBot.findFirst({
     where: { id, userId: auth.user.id, isActive: true },
   })
-  return bot ?? refuse(404, 'That bot was not found.')
+  return bot ?? refuse(404, 'That character was not found.')
 }
 
 async function ownForumBots(
@@ -754,7 +856,7 @@ async function ownForumBots(
     where: { id: { in: [...ids] }, userId: auth.user.id, isActive: true },
     orderBy: { id: 'asc' },
   })
-  if (bots.length !== ids.length) refuse(404, 'That bot was not found.')
+  if (bots.length !== ids.length) refuse(404, 'That character was not found.')
   return bots
 }
 

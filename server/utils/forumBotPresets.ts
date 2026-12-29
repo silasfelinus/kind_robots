@@ -14,6 +14,7 @@ import { forumArtModels } from './forumBotArt'
 import { parseForumBotInput, type ForumBotInput } from '~/utils/forumBots'
 import { suggestForumBotLook } from '~/utils/forumBotLooks'
 import { FORUM_BOT_PRESETS, type ForumBotPreset } from '~/utils/forumBotPresets'
+import { FORUM_BOT_PRESET_CRAFTS } from '~/utils/forumBotPresets/crafts'
 
 const SITE_OWNER = 1
 /** Pictures a day an artist may make on its own turns, once it has any. */
@@ -67,6 +68,7 @@ export async function plantForumBotPresets(): Promise<number> {
     const {
       film,
       mind: _unasked,
+      crafts: _later,
       schedules: _none,
       loras,
       checkpoints,
@@ -81,7 +83,7 @@ export async function plantForumBotPresets(): Promise<number> {
             userId: owner.id,
             loras: JSON.stringify(loras),
             checkpoints: JSON.stringify(checkpoints),
-            dailyPictures: preset.kind === 'ART' ? OWN_PICTURES : 0,
+            dailyPictures: OWN_PICTURES,
             enabled: true,
             approvedAt: new Date(),
           },
@@ -106,6 +108,71 @@ export async function plantForumBotPresets(): Promise<number> {
     }
   }
   return planted
+}
+
+/** Give the ready-made bots the two crafts they are not known for, with LoRAs
+ * out of the owner's library. Only what is missing is made, so whatever was
+ * changed since stays. Returns how many were new. */
+export async function plantForumBotPresetCrafts(): Promise<number> {
+  const rows = await prisma.forumBotPreset.findMany({
+    select: { key: true, botId: true },
+  })
+  const botId = { in: rows.map((row) => row.botId) }
+  const [bots, have, films] = await Promise.all([
+    prisma.forumBot.findMany({
+      where: { id: botId, isActive: true, userId: SITE_OWNER },
+      select: { id: true, isMature: true },
+    }),
+    prisma.forumBotCraft.findMany({
+      where: { botId },
+      select: { botId: true, kind: true },
+    }),
+    prisma.forumBotFilmLook.findMany({
+      where: { botId },
+      select: { botId: true },
+    }),
+  ])
+  const missing = bots.flatMap(({ id, isMature }) => {
+    const key = rows.find((row) => row.botId === id)!.key
+    return Object.entries(FORUM_BOT_PRESET_CRAFTS[key] ?? {})
+      .filter(
+        ([kind]) => !have.some((row) => row.botId === id && row.kind === kind),
+      )
+      .map(([kind, craft]) => ({ id, isMature, kind, craft }))
+  })
+  if (!missing.length) return 0
+  const models = await forumArtModels({
+    userId: SITE_OWNER,
+    isAdmin: true,
+    showMature: true,
+  })
+  const { count } = await prisma.forumBotCraft.createMany({
+    data: missing.map(({ id, isMature, kind, craft }) => {
+      const look =
+        kind === 'TEXT'
+          ? { loras: [], checkpoints: [] }
+          : suggestForumBotLook(craft, models, isMature)
+      return {
+        botId: id,
+        kind,
+        inspirations: craft.inspirations,
+        style: craft.style,
+        role: craft.role ?? '',
+        loras: JSON.stringify(look.loras),
+        checkpoints: JSON.stringify(look.checkpoints),
+      }
+    }),
+    skipDuplicates: true,
+  })
+  await prisma.forumBotFilmLook.createMany({
+    data: missing.flatMap(({ id, craft }) =>
+      craft.film && !films.some((film) => film.botId === id)
+        ? [{ botId: id, ...craft.film, videoLoras: '[]' }]
+        : [],
+    ),
+    skipDuplicates: true,
+  })
+  return count
 }
 
 let tending: Promise<void> | null = null

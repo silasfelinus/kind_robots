@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model ForumBotFilmLook
- * What a director bot adds to its look: how many shots its films have, their
+ * What a bot that films adds to its look: how many shots its films have, their
  * music, and LoRAs for the moving clips as JSON [{id, strength}].
  */
 export type ForumBotFilmLookModel = runtime.Types.Result.DefaultSelection<Prisma.$ForumBotFilmLookPayload>

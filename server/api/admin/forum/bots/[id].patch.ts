@@ -33,7 +33,7 @@ export default forumBotRoute(async (event) => {
     OR: [{ isPublic: true }, { userId: auth.user.id }],
   }
   if (!(await prisma.forumBot.count({ where }))) {
-    refuse(404, 'That bot was not found.')
+    refuse(404, 'That character was not found.')
   }
   const bot = await prisma.forumBot.update({ where, data })
   if (bot.enabled && bot.approvedAt) await wakeForumBot(bot.id)

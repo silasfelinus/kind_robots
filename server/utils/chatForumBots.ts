@@ -14,6 +14,7 @@ import prisma from './prisma'
 import type { AuthGuardResult } from './authGuard'
 import { viewerShowsMature } from './contentAccess'
 import { creativeLink } from './creativeProfiles'
+import { forumBotCrafts, type StoredCraft } from './forumBotCrafts'
 import { forumBotsShownTo } from './forumBotStore'
 import { forumBotWorks } from './forumBotWorks'
 import { resolveRainbowAvatar } from './rainbowDirectory'
@@ -28,7 +29,11 @@ import {
   forumBotPersonaPrompt,
   recentWorkPrompt,
 } from '@/utils/creativeProfiles'
-import { FORUM_BOT_KINDS, isForumBotKind } from '@/utils/forumBots'
+import {
+  FORUM_BOT_CRAFTS,
+  FORUM_BOT_KINDS,
+  isForumBotKind,
+} from '@/utils/forumBots'
 
 type BotRow = Prisma.ForumBotGetPayload<Record<string, never>>
 type ThreadPartner = Partial<ChatPartnerColumns>
@@ -48,7 +53,7 @@ async function textableBots(
 }
 
 function kindLabel(kind: string): string {
-  return isForumBotKind(kind) ? FORUM_BOT_KINDS[kind].label : 'Bot'
+  return isForumBotKind(kind) ? FORUM_BOT_KINDS[kind].label : 'Character'
 }
 
 function forumBotPartnerCard(bot: BotRow): ChatPartnerCard {
@@ -95,9 +100,12 @@ export async function loadForumBotPartner(auth: AuthGuardResult, id: number) {
   const bot = await prisma.forumBot.findFirst({
     where: { AND: [{ id }, await textableBots(auth)] },
   })
-  return bot
-    ? { card: forumBotPartnerCard(bot), system: forumBotPersonaPrompt(bot) }
-    : null
+  if (!bot) return null
+  const crafts = (await forumBotCrafts([bot])).get(bot.id) ?? []
+  return {
+    card: forumBotPartnerCard(bot),
+    system: forumBotPersonaPrompt({ ...bot, crafts }),
+  }
 }
 
 /** The character a creative profile stands for, when this viewer may meet the
@@ -154,7 +162,27 @@ export async function creativePersona(
   kind: 'BOT' | 'CHARACTER',
   id: number,
 ): Promise<string> {
-  return creativeProfilesPrompt(await creativeProfilesOf(auth, kind, id))
+  const crafts = await creativeCraftsOf(auth, kind, id)
+  return creativeProfilesPrompt(
+    crafts.map(({ craft }) => craft),
+    crafts.find(({ bot }) => bot.philosophies)?.bot,
+  )
+}
+
+/** Each craft of a character once it has a profile, and the bot behind it. */
+export async function creativeCraftsOf(
+  auth: AuthGuardResult,
+  kind: 'BOT' | 'CHARACTER',
+  id: number,
+): Promise<Array<{ bot: BotRow; craft: StoredCraft }>> {
+  const rows = await creativeProfilesOf(auth, kind, id)
+  const crafts = await forumBotCrafts(rows)
+  const main = rows.find((row) => row.userId === auth.user.id) ?? rows[0]
+  return FORUM_BOT_CRAFTS.flatMap((name) => {
+    const bot = rows.find((row) => row.kind === name) ?? main
+    const craft = bot && crafts.get(bot.id)?.find((c) => c.kind === name)
+    return bot && craft ? [{ bot, craft }] : []
+  })
 }
 
 /** What the partner made lately, from public forums only. */

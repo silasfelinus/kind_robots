@@ -2908,7 +2908,7 @@ const panels = [
   { key: 'costumes', label: 'Costume catalogue' },
   { key: 'ami', label: 'AMI posts' },
   { key: 'films', label: '15 Seconds' },
-  { key: 'bots', label: 'Forum bots' },
+  { key: 'bots', label: 'Rainbow characters' },
 ] as const
 const adminPanels: readonly string[] = [
   'operations',

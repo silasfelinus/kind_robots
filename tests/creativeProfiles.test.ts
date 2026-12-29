@@ -74,7 +74,7 @@ test('a character hears each profile with its own influences', () => {
 })
 
 test('a Rainbow bot never claims to be human, and stays all ages', () => {
-  const bot = { ...artist, name: 'Lin', bio: 'A cloud.', role: '' }
+  const bot = { crafts: [artist], name: 'Lin', bio: 'A cloud.', role: '' }
   const tame = forumBotPersonaPrompt({ ...bot, isMature: false })
   assert.match(tame, /never claim to be a real human/)
   assert.match(tame, /suitable for all ages/)

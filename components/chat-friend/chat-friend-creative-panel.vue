@@ -119,13 +119,17 @@
         </p>
         <div class="flex flex-wrap justify-end gap-2">
           <button
-            v-if="current"
+            v-if="current?.isMain"
             type="button"
             class="btn btn-ghost me-auto min-h-11 text-error"
             :disabled="creative.saving"
             @click="remove"
           >
-            {{ confirming ? 'Tap again to remove it' : 'Remove' }}
+            {{
+              confirming
+                ? 'Tap again to take away all their creative work'
+                : 'Remove'
+            }}
           </button>
           <button
             type="button"
@@ -148,6 +152,12 @@
         v-else-if="creative.view"
         class="grid grid-cols-1 gap-3 @2xl:grid-cols-3"
       >
+        <p
+          v-if="creative.view.canEdit && !creative.view.profiles.length"
+          class="px-1 text-sm text-base-content/70 @2xl:col-span-3"
+        >
+          Start with one, and {{ partner.name }} can do the other two as well.
+        </p>
         <article
           v-for="card in creative.cards"
           :key="card.kind"
@@ -181,6 +191,12 @@
             </p>
             <p v-if="card.profile.statement" class="text-sm italic">
               “{{ card.profile.statement }}”
+            </p>
+            <p
+              v-if="card.profile.isSuggested && card.profile.mine"
+              class="text-sm text-base-content/70"
+            >
+              Filled in to start with. Change it any way you like.
             </p>
             <p v-if="!card.profile.mine" class="text-sm text-base-content/70">
               Made by {{ card.profile.madeBy }}
@@ -236,7 +252,7 @@
         v-if="creative.view && !creative.view.canEdit && !editing"
         class="px-1 text-sm text-base-content/70"
       >
-        Only the owner of {{ partner.name }} can add a profile.
+        Only the owner of {{ partner.name }} can add creative work.
       </p>
     </template>
   </section>

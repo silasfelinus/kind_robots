@@ -5,9 +5,11 @@
 // gets made. No Prisma, no network, no Date.now(): every function takes its
 // inputs. Prompts and draft checks are in forumBotPrompts.ts.
 //
-// Adding a kind (a director, say): give it an entry in FORUM_BOT_KINDS with
-// its own actions, then handle those actions in server/utils/forumBotRunner.ts.
+// Every bot has all the kinds of FORUM_BOT_KINDS as crafts, and is known for
+// one of them. Adding a craft: give it an entry there with its own actions,
+// then handle those actions in server/utils/forumBotRunner.ts.
 import { agentAutoPostNeedsHuman } from './agentAutoPostCast'
+import { creativeLabel, sameInfluences } from './creativeProfiles'
 import { forumAgeProblem } from './forumAdultCheck'
 import { FORUM_BOT_MIND_MOST, type ForumBotMind } from './forumBotMind'
 import { NEWS_ROOM } from './forumBotPlaces'
@@ -75,6 +77,7 @@ export const FORUM_BOT_KINDS = {
   { label: string; actions: readonly ForumBotAction[] }
 >
 export type ForumBotKind = keyof typeof FORUM_BOT_KINDS
+export const FORUM_BOT_CRAFTS = Object.keys(FORUM_BOT_KINDS) as ForumBotKind[]
 
 export const FORUM_BOT_INTERVALS = [
   60, 120, 180, 240, 360, 480, 720, 1440,
@@ -102,6 +105,15 @@ export function isForumBotKind(value: unknown): value is ForumBotKind {
 
 export function forumBotActions(kind: string): readonly ForumBotAction[] {
   return isForumBotKind(kind) ? FORUM_BOT_KINDS[kind].actions : []
+}
+
+/** The craft a job belongs to. */
+export function forumBotCraftFor(action: string): ForumBotKind | null {
+  return (
+    FORUM_BOT_CRAFTS.find((kind) =>
+      forumBotActions(kind).some((name) => name === action),
+    ) ?? null
+  )
 }
 
 type Place = {
@@ -161,8 +173,10 @@ export function forumBotRoomProblem(
   room: string,
 ): string | null {
   if (!isForumBotPublicRoom(room) && room !== EVERY_FORUM) return null
-  if (bot.isMature) return 'A mature bot works in private forums only.'
-  return bot.isPublic ? null : 'A private bot works in private forums only.'
+  if (bot.isMature) return 'A mature character works in private forums only.'
+  return bot.isPublic
+    ? null
+    : 'A private character works in private forums only.'
 }
 
 /** What a director's films add to its look: how many shots, the music, and
@@ -172,19 +186,25 @@ export type ForumBotFilm = {
   music: string
   videoLoras: ForumBotLora[]
 }
-export type ForumBotInput = {
+/** What a bot brings to one craft. */
+export type ForumBotCraftInput = {
   kind: ForumBotKind
-  name: string
-  avatarImage: string | null
-  bio: string
   inspirations: string
   style: string
   statement: string
   role: string
-  /** Null for what was not sent, which stays as it is. */
-  mind: { [Part in keyof ForumBotMind]: string | null }
   loras: ForumBotLora[]
   checkpoints: number[]
+}
+export type ForumBotInput = ForumBotCraftInput & {
+  name: string
+  avatarImage: string | null
+  bio: string
+  /** The crafts it is not known for. One that was not sent stays as it is. */
+  crafts: ForumBotCraftInput[]
+  /** Null for what was not sent, which stays as it is. */
+  mind: { [Part in keyof ForumBotMind]: string | null }
+  /** Null when it was not sent. */
   film: ForumBotFilm | null
   schedules: ForumBotScheduleInput[]
 } & ForumBotSharing
@@ -266,6 +286,66 @@ function loraList(value: unknown): Checked<ForumBotLora[]> {
     : { ok: true, value: loras }
 }
 
+function checkpointList(value: unknown): Checked<number[]> {
+  const ids = [...new Set((Array.isArray(value) ? value : []).map(Number))]
+  if (ids.some((id) => !Number.isInteger(id) || id < 0)) {
+    return { ok: false, reason: 'A checkpoint in the list is not valid.' }
+  }
+  return ids.length > FORUM_BOT_MAX_CHECKPOINTS
+    ? {
+        ok: false,
+        reason: `Choose at most ${FORUM_BOT_MAX_CHECKPOINTS} checkpoints.`,
+      }
+    : { ok: true, value: ids }
+}
+
+function craftPart(
+  raw: Record<string, unknown>,
+  kind: ForumBotKind,
+): Checked<ForumBotCraftInput> {
+  const art = kind !== 'TEXT'
+  const inspirations = field(raw.inspirations, 'Inspirations', 0, 600)
+  if (!inspirations.ok) return inspirations
+  const style = field(raw.style, 'The style', art ? 3 : 0, 600)
+  if (!style.ok) return style
+  const statement = field(raw.statement, 'The statement', 0, 900)
+  if (!statement.ok) return statement
+  const role = field(art ? '' : raw.role, 'How they take part', 0, 400)
+  if (!role.ok) return role
+  const loras = loraList(art ? raw.loras : [])
+  if (!loras.ok) return loras
+  const checkpoints = checkpointList(art ? raw.checkpoints : [])
+  if (!checkpoints.ok) return checkpoints
+  return {
+    ok: true,
+    value: {
+      kind,
+      inspirations: inspirations.value,
+      style: style.value,
+      statement: statement.value,
+      role: role.value,
+      loras: loras.value,
+      checkpoints: checkpoints.value,
+    },
+  }
+}
+
+/** Why these crafts can't belong to one bot, or null: Silas, 2026-12-28,
+ * "They should have different influences for each though". */
+export function forumBotCraftTwins(
+  crafts: ReadonlyArray<Pick<ForumBotCraftInput, 'kind' | 'inspirations'>>,
+): string | null {
+  for (const [index, craft] of crafts.entries()) {
+    const twin = crafts
+      .slice(0, index)
+      .find((other) => sameInfluences(other.inspirations, craft.inspirations))
+    if (twin) {
+      return `These are the ${creativeLabel(twin.kind).toLowerCase()}’s influences. Give the ${creativeLabel(craft.kind).toLowerCase()} different ones.`
+    }
+  }
+  return null
+}
+
 function filmPart(value: unknown): Checked<ForumBotFilm> {
   const raw = (value ?? {}) as Record<string, unknown>
   const shots = Number(raw.shots ?? FILM_DEFAULT_SHOTS)
@@ -285,13 +365,14 @@ function filmPart(value: unknown): Checked<ForumBotFilm> {
 /** One job in one forum, for one bot or for several at once. */
 export function parseForumBotJob(
   value: unknown,
-  kind: string,
 ): Checked<ForumBotScheduleInput> {
   const row = (value ?? {}) as Record<string, unknown>
-  const action = forumBotActions(kind).find((name) => name === row.action)
+  const action = FORUM_BOT_CRAFTS.flatMap(forumBotActions).find(
+    (name) => name === row.action,
+  )
   const room = plain(row.room)
   if (!action || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(room)) {
-    return { ok: false, reason: 'A schedule is not valid for this bot.' }
+    return { ok: false, reason: 'A job is not valid for this character.' }
   }
   // What a private forum takes is checked against its row afterwards.
   const misplaced = isForumBotPublicRoom(room)
@@ -321,9 +402,10 @@ export function parseForumBotJob(
 /** Bot ids a press named, without repeats. */
 export function parseForumBotIds(value: unknown): Checked<number[]> {
   const ids = [...new Set((Array.isArray(value) ? value : []).map(Number))]
-  if (!ids.length) return { ok: false, reason: 'Choose at least one bot.' }
+  if (!ids.length)
+    return { ok: false, reason: 'Choose at least one character.' }
   if (ids.some((id) => !Number.isInteger(id) || id <= 0)) {
-    return { ok: false, reason: 'A bot in the list is not valid.' }
+    return { ok: false, reason: 'A character in the list is not valid.' }
   }
   return ids.length > FORUM_BOTS_AT_ONCE
     ? { ok: false, reason: `Choose at most ${FORUM_BOTS_AT_ONCE} at once.` }
@@ -334,14 +416,13 @@ export function parseForumBotIds(value: unknown): Checked<number[]> {
  * use, and which models exist, is checked against the database afterwards. */
 export function parseForumBotInput(body: unknown): Checked<ForumBotInput> {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
-    return { ok: false, reason: 'A bot is required.' }
+    return { ok: false, reason: 'A character is required.' }
   }
   const raw = body as Record<string, unknown>
   if (!isForumBotKind(raw.kind)) {
-    return { ok: false, reason: 'Choose what kind of bot to make.' }
+    return { ok: false, reason: 'Choose what they are known for.' }
   }
-  const kind = raw.kind
-  const art = kind !== 'TEXT'
+  const { kind } = raw
   const name = field(raw.name, 'The name', 2, 60)
   if (!name.ok) return name
   if (/[\n<>{}[\]"@]/.test(name.value)) {
@@ -351,14 +432,24 @@ export function parseForumBotInput(body: unknown): Checked<ForumBotInput> {
   if (!avatar.ok) return avatar
   const bio = field(raw.bio, 'The bio', 10, 1500)
   if (!bio.ok) return bio
-  const inspirations = field(raw.inspirations, 'Inspirations', 0, 600)
-  if (!inspirations.ok) return inspirations
-  const style = field(raw.style, 'The style', art ? 3 : 0, 600)
-  if (!style.ok) return style
-  const statement = field(raw.statement, 'The statement', 0, 900)
-  if (!statement.ok) return statement
-  const role = field(art ? '' : raw.role, 'How they take part', 0, 400)
-  if (!role.ok) return role
+  const main = craftPart(raw, kind)
+  if (!main.ok) return main
+  const crafts: ForumBotCraftInput[] = []
+  for (const entry of Array.isArray(raw.crafts) ? raw.crafts : []) {
+    const sent = (entry ?? {}) as Record<string, unknown>
+    if (sent.kind === kind) continue
+    if (
+      !isForumBotKind(sent.kind) ||
+      crafts.some((craft) => craft.kind === sent.kind)
+    ) {
+      return { ok: false, reason: 'A craft in the list is not valid.' }
+    }
+    const craft = craftPart(sent, sent.kind)
+    if (!craft.ok) return craft
+    crafts.push(craft.value)
+  }
+  const twins = forumBotCraftTwins([main.value, ...crafts])
+  if (twins) return { ok: false, reason: twins }
   const education = mindPart(raw, 'education', 'The education')
   if (!education.ok) return education
   const philosophers = mindPart(raw, 'philosophers', 'The philosophers')
@@ -368,38 +459,24 @@ export function parseForumBotInput(body: unknown): Checked<ForumBotInput> {
   const isMature = raw.isMature === true
   if (isMature) {
     const problem = forumAgeProblem(
-      [bio, style, statement, role, philosophies]
-        .map((part) => part.value)
-        .join('\n'),
+      [
+        bio.value,
+        philosophies.value,
+        ...[main.value, ...crafts].flatMap(({ style, statement, role }) => [
+          style,
+          statement,
+          role,
+        ]),
+      ].join('\n'),
     )
     if (problem) return { ok: false, reason: problem }
   }
-
-  const loraChoice = loraList(art ? raw.loras : [])
-  if (!loraChoice.ok) return loraChoice
-  const loras = loraChoice.value
-  const film = kind === 'DIRECTOR' ? filmPart(raw.film) : null
+  const film = kind === 'DIRECTOR' || raw.film ? filmPart(raw.film) : null
   if (film && !film.ok) return film
-  const checkpoints = [
-    ...new Set(
-      (art && Array.isArray(raw.checkpoints) ? raw.checkpoints : []).map(
-        Number,
-      ),
-    ),
-  ]
-  if (checkpoints.some((id) => !Number.isInteger(id) || id < 0)) {
-    return { ok: false, reason: 'A checkpoint in the list is not valid.' }
-  }
-  if (checkpoints.length > FORUM_BOT_MAX_CHECKPOINTS) {
-    return {
-      ok: false,
-      reason: `Choose at most ${FORUM_BOT_MAX_CHECKPOINTS} checkpoints.`,
-    }
-  }
 
   const schedules: ForumBotScheduleInput[] = []
   for (const entry of Array.isArray(raw.schedules) ? raw.schedules : []) {
-    const job = parseForumBotJob(entry, kind)
+    const job = parseForumBotJob(entry)
     if (!job.ok) return job
     const { room, action } = job.value
     if (schedules.some((s) => s.room === room && s.action === action)) {
@@ -420,20 +497,17 @@ export function parseForumBotInput(body: unknown): Checked<ForumBotInput> {
   if (new Set(schedules.map((s) => s.room)).size > FORUM_BOT_MAX_ROOMS) {
     return {
       ok: false,
-      reason: `A bot can work in at most ${FORUM_BOT_MAX_ROOMS} forums.`,
+      reason: `A character can work in at most ${FORUM_BOT_MAX_ROOMS} forums.`,
     }
   }
   return {
     ok: true,
     value: {
-      kind,
+      ...main.value,
       name: name.value,
       avatarImage: avatar.value,
       bio: bio.value,
-      inspirations: inspirations.value,
-      style: style.value,
-      statement: statement.value,
-      role: role.value,
+      crafts,
       mind: {
         education: education.value,
         philosophers: philosophers.value,
@@ -441,8 +515,6 @@ export function parseForumBotInput(body: unknown): Checked<ForumBotInput> {
       },
       isPublic,
       isMature,
-      loras,
-      checkpoints,
       film: film?.value ?? null,
       schedules,
     },

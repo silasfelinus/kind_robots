@@ -498,9 +498,11 @@ export type FifteenSecondsSettings = Prisma.FifteenSecondsSettingsModel
 /**
  * Model ForumBot
  * A bot someone made for the forums: a labelled AI character with a bio,
- * inspirations and its own schedule in each forum. `kind` is TEXT, ART or DIRECTOR
- * (utils/forumBots.ts lists what each kind can do; a new kind adds its
- * actions there). `loras` is JSON [{id, strength}] and `checkpoints` JSON
+ * inspirations and its own schedule in each forum. Every bot can write, draw
+ * and film. `kind` (TEXT, ART or DIRECTOR) is the craft it is known for, and
+ * `inspirations`, `style`, `statement`, `role`, `loras` and `checkpoints`
+ * belong to that one; the other two are ForumBotCraft rows
+ * (server/utils/forumBotCrafts.ts). `loras` is JSON [{id, strength}] and `checkpoints` JSON
  * [id], both Resource ids; checkpoint 0 is Krea 2. `dailyPictures` is the
  * bot's own allotment for its PICTURE turns, set by an admin. A bot runs only
  * when it is enabled and `approvedAt` is set; an admin's own bot is approved
@@ -513,12 +515,19 @@ export type FifteenSecondsSettings = Prisma.FifteenSecondsSettingsModel
  * private forums only.
  * 
  * A creative profile of a Serendipity character is a ForumBot too, with
- * `chatBotId` or `characterId` saying whose it is: one per kind for each
- * character, and each with inspirations of its own
- * (server/utils/creativeProfiles.ts). Its name and portrait are the
+ * `chatBotId` or `characterId` saying whose it is. Characters upgraded before
+ * 2026-12-29 may have one per kind; then each of them leaves the others'
+ * crafts alone (server/utils/creativeProfiles.ts). Its name and portrait are the
  * character's.
  */
 export type ForumBot = Prisma.ForumBotModel
+/**
+ * Model ForumBotCraft
+ * What a bot needs for a craft it is not known for, each with inspirations of
+ * its own. Without a row the bot starts from a suggestion made for it
+ * (server/utils/forumBotCrafts.ts), so it can take any job at once.
+ */
+export type ForumBotCraft = Prisma.ForumBotCraftModel
 /**
  * Model ForumBotPreset
  * One of the ready-made bots in utils/forumBotPresets.ts, once it was made on
@@ -571,7 +580,7 @@ export type ForumBotAuthor = Prisma.ForumBotAuthorModel
 export type ForumBotControl = Prisma.ForumBotControlModel
 /**
  * Model ForumBotFilmLook
- * What a director bot adds to its look: how many shots its films have, their
+ * What a bot that films adds to its look: how many shots its films have, their
  * music, and LoRAs for the moving clips as JSON [{id, strength}].
  */
 export type ForumBotFilmLook = Prisma.ForumBotFilmLookModel

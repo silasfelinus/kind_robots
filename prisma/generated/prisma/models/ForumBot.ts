@@ -15,9 +15,11 @@ import type * as Prisma from "../internal/prismaNamespace"
 /**
  * Model ForumBot
  * A bot someone made for the forums: a labelled AI character with a bio,
- * inspirations and its own schedule in each forum. `kind` is TEXT, ART or DIRECTOR
- * (utils/forumBots.ts lists what each kind can do; a new kind adds its
- * actions there). `loras` is JSON [{id, strength}] and `checkpoints` JSON
+ * inspirations and its own schedule in each forum. Every bot can write, draw
+ * and film. `kind` (TEXT, ART or DIRECTOR) is the craft it is known for, and
+ * `inspirations`, `style`, `statement`, `role`, `loras` and `checkpoints`
+ * belong to that one; the other two are ForumBotCraft rows
+ * (server/utils/forumBotCrafts.ts). `loras` is JSON [{id, strength}] and `checkpoints` JSON
  * [id], both Resource ids; checkpoint 0 is Krea 2. `dailyPictures` is the
  * bot's own allotment for its PICTURE turns, set by an admin. A bot runs only
  * when it is enabled and `approvedAt` is set; an admin's own bot is approved
@@ -30,9 +32,9 @@ import type * as Prisma from "../internal/prismaNamespace"
  * private forums only.
  * 
  * A creative profile of a Serendipity character is a ForumBot too, with
- * `chatBotId` or `characterId` saying whose it is: one per kind for each
- * character, and each with inspirations of its own
- * (server/utils/creativeProfiles.ts). Its name and portrait are the
+ * `chatBotId` or `characterId` saying whose it is. Characters upgraded before
+ * 2026-12-29 may have one per kind; then each of them leaves the others'
+ * crafts alone (server/utils/creativeProfiles.ts). Its name and portrait are the
  * character's.
  */
 export type ForumBotModel = runtime.Types.Result.DefaultSelection<Prisma.$ForumBotPayload>

@@ -131,6 +131,44 @@
           {{ chat.branching ? 'Starting…' : 'New thread from here' }}
         </button>
       </template>
+      <button
+        v-if="!removing"
+        type="button"
+        class="btn btn-ghost btn-sm min-h-11 self-start text-error"
+        data-testid="chat-friend-delete-text"
+        @click="removing = true"
+      >
+        <icon name="kind-icon:trash" class="size-4" />
+        Delete
+      </button>
+      <div
+        v-else
+        class="flex flex-wrap items-center gap-2 px-1"
+        role="group"
+        aria-label="Delete this text"
+      >
+        <span class="w-full">
+          Delete this text for good? What {{ partnerName }} already remembers
+          stays under Conversation memory.
+        </span>
+        <button
+          type="button"
+          class="btn btn-error btn-sm min-h-11"
+          :disabled="chat.deleting"
+          data-testid="chat-friend-delete-text-confirm"
+          @click="chat.deleteText(message.id)"
+        >
+          {{ chat.deleting ? 'Deleting…' : 'Delete text' }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-ghost btn-sm min-h-11"
+          :disabled="chat.deleting"
+          @click="removing = false"
+        >
+          Keep it
+        </button>
+      </div>
     </div>
   </div>
 </template>
@@ -165,6 +203,7 @@ const root = ref<HTMLElement | null>(null)
 const details = ref<ChatReplyDetails | null>(null)
 const loading = ref(false)
 const reacting = ref(false)
+const removing = ref(false)
 
 const mine = computed(() => props.message.sender === 'USER')
 const latest = computed(() => props.message.id === chat.lastUserTextId)
@@ -234,6 +273,7 @@ watch(reacting, (shown) => {
 watch(
   () => props.open,
   async (open) => {
+    removing.value = false
     if (!open) return
     void reveal()
     if (mine.value || details.value) return

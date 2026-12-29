@@ -222,10 +222,30 @@
                 :class="showMemory ? 'text-secondary' : 'opacity-50'"
               />
             </button>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm btn-square"
+              aria-label="Delete this chat"
+              title="Delete this chat"
+              :aria-expanded="deletingThread"
+              data-testid="chat-friend-delete-thread-button"
+              @click="deletingThread = !deletingThread"
+            >
+              <icon name="kind-icon:trash" class="size-5 opacity-60" />
+            </button>
           </div>
         </component>
       </div>
     </header>
+
+    <chat-friend-delete-thread
+      v-if="deletingThread"
+      class="shrink-0"
+      :thread-id="detail.thread.id"
+      :label="detail.thread.title || detail.partner.name"
+      :partner-name="detail.partner.name"
+      @close="deletingThread = false"
+    />
 
     <div
       v-if="scene"
@@ -898,6 +918,7 @@ function speakerName(message: ChatFriendMessage) {
 }
 
 const openText = ref<number | null>(null)
+const deletingThread = ref(false)
 const editingAway = ref(false)
 const awayDraft = ref('')
 const savingAway = ref(false)
@@ -991,6 +1012,7 @@ watch(
   (id) => {
     openText.value = null
     editingAway.value = false
+    deletingThread.value = false
     memory.forThread(id)
     creative.threadId = null
     if (!call.live && call.call?.threadId !== id) call.dismiss()

@@ -881,6 +881,59 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     return false
   }
 
+  const deleting = ref(false)
+  /** Deletes one text of the open thread for good. */
+  async function deleteText(messageId: number) {
+    const thread = active.value
+    if (!thread || deleting.value) return false
+    const id = thread.thread.id
+    deleting.value = true
+    error.value = ''
+    try {
+      const response = await performFetch<{ id: number }>(
+        `/api/chat-threads/${id}/messages/${messageId}`,
+        { method: 'DELETE' },
+      )
+      if (active.value?.thread.id !== id) return response.success
+      if (!response.success) {
+        error.value = response.message || 'Could not delete the text.'
+        return false
+      }
+      active.value.messages = active.value.messages.filter(
+        (row) => row.id !== messageId,
+      )
+      await refreshActive()
+      return true
+    } finally {
+      deleting.value = false
+    }
+  }
+
+  /** Deletes one of the viewer's threads, and everything in it, for good. */
+  async function deleteThread(id: number) {
+    const account = user.user?.id
+    if (!account || !allowed.value || deleting.value) return false
+    deleting.value = true
+    error.value = ''
+    try {
+      const response = await performFetch<{ id: number }>(
+        '/api/chat-threads/' + id,
+        { method: 'DELETE' },
+      )
+      if (account !== user.user?.id) return false
+      if (!response.success) {
+        error.value = response.message || 'Could not delete the chat.'
+        return false
+      }
+      threads.value = threads.value.filter((row) => row.id !== id)
+      if (active.value?.thread.id === id) closeThread()
+      void fetchThreads()
+      return true
+    } finally {
+      deleting.value = false
+    }
+  }
+
   /** How a partner's text was written, or null when it cannot be read. */
   async function loadReplyDetails(messageId: number) {
     const thread = active.value
@@ -1191,6 +1244,9 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     activeExpression,
     activeSpeaker,
     isEncounter,
+    deleting,
+    deleteText,
+    deleteThread,
     lastUserTextId,
     canRetry,
     unreadTotal,

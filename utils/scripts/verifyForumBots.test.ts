@@ -711,6 +711,15 @@ const go = (
 const person = place('news', 'REPLY', { toPerson: true })
 assert.equal(go([...everywhereNow, hello, person]), person)
 assert.equal(go([...everywhereNow, hello]), hello)
+// A director without a pitch gets one from the next writer, whatever it did
+// last, but a person and a first hello still come first.
+const pitching = place('fifteen-seconds', 'THREAD', { needed: true })
+for (let seed = 0; seed < 20; seed += 1) {
+  const last = [{ room: 'fifteen-seconds', kind: 'THREAD' as const }]
+  assert.equal(go([...everywhereNow, pitching], seed, last), pitching)
+}
+assert.equal(go([pitching, hello]), hello)
+assert.equal(go([pitching, hello, person]), person)
 const visits: string[] = []
 const trail: Array<{ room: string; kind: 'THREAD' | 'REPLY' }> = []
 for (let seed = 0; seed < 120; seed += 1) {

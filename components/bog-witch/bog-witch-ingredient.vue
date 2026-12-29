@@ -29,9 +29,9 @@ const name = computed(() => {
   gap: 0.3em;
   padding: 0.1em 0.45em;
   border-radius: 0.4em;
-  border: 1px solid color-mix(in oklch, var(--tint) 55%, transparent);
-  background: color-mix(in oklch, var(--tint) 16%, var(--color-base-100));
-  color: color-mix(in oklch, var(--tint) 45%, var(--color-base-content));
+  border: 1px solid color-mix(in oklab, var(--tint) 55%, transparent);
+  background: color-mix(in oklab, var(--tint) 16%, var(--color-base-100));
+  color: color-mix(in oklab, var(--tint) 45%, var(--color-base-content));
   line-height: 1.25;
   white-space: nowrap;
 }

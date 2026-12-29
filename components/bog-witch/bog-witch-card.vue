@@ -10,19 +10,24 @@
   >
     <span class="bog-card-band">
       <span>{{ CATEGORY_LABEL[card.category] }}</span>
-      <span v-if="ready" class="bog-card-ready">Can claim</span>
+      <span v-if="ready" class="bog-card-ready">{{
+        playing ? 'Can play' : 'Can claim'
+      }}</span>
     </span>
     <span class="bog-card-art">
       <BogWitchPicture
         :asset="`card/${card.id}`"
         :label="full ? card.name : ''"
       >
-        {{ full ? 'Picture to come' : '' }}
+        Picture to come
       </BogWitchPicture>
     </span>
     <span class="bog-card-name">{{ card.name }}</span>
-    <BogWitchCost :cost="card.cost" class="bog-card-cost" />
+    <BogWitchCost :cost="card.cost" :compact="!full" class="bog-card-cost" />
     <span class="bog-card-text">{{ cardText(card) }}</span>
+    <span v-if="full && card.category === 'hex'" class="bog-card-text">
+      Playing any hex also gains you {{ RULES.hexRenown }} Renown.
+    </span>
     <span v-if="full" class="bog-card-flavor">{{ card.flavor }}</span>
   </component>
 </template>
@@ -30,11 +35,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { cardOf, cardText, CATEGORY_LABEL } from '~/utils/bogWitch/cards'
+import { RULES } from '~/utils/bogWitch/engine'
 
 const props = defineProps<{
   id: string
   full?: boolean
   ready?: boolean
+  playing?: boolean
   dim?: boolean
 }>()
 const card = computed(() => cardOf(props.id))
@@ -51,7 +58,7 @@ const card = computed(() => cardOf(props.id))
   gap: 0.28em;
   overflow: hidden;
   padding: 0 0 0.45em;
-  border: 2px solid color-mix(in oklch, var(--tint) 50%, var(--color-base-300));
+  border: 2px solid color-mix(in oklab, var(--tint) 50%, var(--color-base-300));
   border-radius: 0.7em;
   background: var(--color-base-100);
   color: var(--color-base-content);
@@ -90,7 +97,7 @@ button.bog-card:focus-visible {
   justify-content: space-between;
   gap: 0.4em;
   padding: 0.12em 0.6em;
-  background: color-mix(in oklch, var(--tint) 30%, var(--color-base-100));
+  background: color-mix(in oklab, var(--tint) 30%, var(--color-base-100));
   font-size: 0.82em;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -130,6 +137,15 @@ button.bog-card:focus-visible {
 .bog-card-full .bog-card-art {
   flex: none;
   height: min(12rem, 26cqh);
+}
+@container bog (max-width: 460px) {
+  .bog-card:not(.bog-card-full) {
+    gap: 0.2em;
+    line-height: 1.18;
+  }
+  .bog-card:not(.bog-card-full) > :not(.bog-card-band, .bog-card-art) {
+    padding-inline: 0.45em;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   button.bog-card {

@@ -168,6 +168,8 @@ export interface NightAccount {
   gained: number
   total: number
   lines: { label: string; amount: number }[]
+  claimed: string[]
+  hexed: { by: number; card: string; blocked: boolean } | null
 }
 
 export function accountOfNight(
@@ -181,12 +183,23 @@ export function accountOfNight(
     gained: 0,
     total: renown,
     lines: [],
+    claimed: [],
+    hexed: null,
   }))
   for (const event of events) {
     if (!('seat' in event)) continue
     const account = accounts[event.seat]
     if (!account) continue
-    if (event.type === 'keep') account.harvest = event.harvest
+    if (event.type === 'claim') account.claimed.push(event.card)
+    else if (event.type === 'hex') {
+      const target = accounts[event.target]
+      if (target)
+        target.hexed = {
+          by: event.seat,
+          card: event.card,
+          blocked: event.blocked,
+        }
+    } else if (event.type === 'keep') account.harvest = event.harvest
     else if (event.type === 'burst') account.burst = true
     else if (event.type === 'renown') {
       account.gained += event.amount

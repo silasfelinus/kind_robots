@@ -1,3 +1,5 @@
+import { compactScheduledBotBody } from '~/utils/forumByline'
+import { forumPostModelLabels } from './forumPostModelLabels'
 import { createError, type H3Event } from 'h3'
 import prisma from './prisma'
 import {
@@ -192,17 +194,21 @@ function withAgentProfileAuthor<
   serialized: T,
   profile: ForumAgentProfileAuthor | null | undefined,
   forumBot?: ForumBotAuthorInfo,
+  modelLabel?: string,
 ): T & {
   author: T['author'] & {
     agentProfile?: SerializedForumAgentProfile | null
     character?: SerializedForumCharacter | null
+    modelLabel?: string | null
   }
 } {
   if (forumBot && !serialized.removed) {
     return {
       ...serialized,
+      content: compactScheduledBotBody(serialized.content, forumBot.name),
       author: {
         ...serialized.author,
+        modelLabel: modelLabel ?? null,
         kind: 'AI_AGENT' as const,
         displayName: forumBot.name,
         bot: null,
@@ -243,10 +249,25 @@ export async function serializeForumPostV2(
 ) {
   const profile =
     knownAuthor === undefined ? await getForumAgentAuthor(post.id) : knownAuthor
+  const bot = profile
+    ? undefined
+    : (await getForumBotAuthorMap([post.id])).get(post.id)
+  const models =
+    bot && post.userId && post.channel
+      ? await forumPostModelLabels([
+          {
+            id: post.id,
+            room: post.channel,
+            botId: bot.botId,
+            userId: post.userId,
+          },
+        ])
+      : new Map<number, string>()
   return withAgentProfileAuthor(
     serializeForumPost(post, includeMatureAttachments),
     profile,
-    profile ? undefined : (await getForumBotAuthorMap([post.id])).get(post.id),
+    bot,
+    models.get(post.id),
   )
 }
 
@@ -259,11 +280,27 @@ export async function serializeForumPostsV2(
     getForumAgentAuthorMap(ids),
     getForumBotAuthorMap(ids),
   ])
+  const models = await forumPostModelLabels(
+    posts.flatMap((post) => {
+      const bot = botMap.get(post.id)
+      return bot && post.userId && post.channel
+        ? [
+            {
+              id: post.id,
+              room: post.channel,
+              botId: bot.botId,
+              userId: post.userId,
+            },
+          ]
+        : []
+    }),
+  )
   return posts.map((post) =>
     withAgentProfileAuthor(
       serializeForumPost(post, includeMatureAttachments),
       authorMap.get(post.id),
       botMap.get(post.id),
+      models.get(post.id),
     ),
   )
 }

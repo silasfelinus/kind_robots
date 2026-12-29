@@ -172,7 +172,10 @@ test('every prototype event is sourced, dated in order and placed honestly', () 
 test('every atlas event is a record checked against Wikipedia', () => {
   assert.ok(ATLAS_EVENTS.every((event) => event.record))
   assert.ok(ATLAS_EVENTS.length >= 2807)
-  assert.equal(new Set(ATLAS_EVENTS.map((event) => event.id)).size, 1952)
+  assert.equal(
+    new Set(ATLAS_EVENTS.map((event) => event.id)).size,
+    ATLAS_EVENTS.length,
+  )
   assert.equal(ATLAS_EVENTS[0]?.id, 'toe-big-bang')
   assert.ok(ATLAS_EVENTS.every((event) => event.reviewLabel))
   assert.ok(

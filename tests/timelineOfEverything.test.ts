@@ -22,6 +22,12 @@ import {
   spreadPins,
 } from '../utils/timelineOfEverything/projection'
 import {
+  tourEvents,
+  tourLength,
+  tourShots,
+  TOURS,
+} from '../utils/timelineOfEverything/tour'
+import {
   BIG_BANG,
   CHAPTERS,
   PRESENT,
@@ -42,6 +48,7 @@ import {
   withFakeEvents,
 } from '../utils/timelineOfEverything/fakeNews'
 import {
+  ATLAS_REGIONS,
   atlasKinds,
   atlasLinkQuery,
   countFilters,
@@ -487,7 +494,6 @@ test('sourced pictures carry credit, license and what they show', () => {
     assert.ok(credit && license && shows && event.alt, event.id)
     assert.ok(license === 'Public domain' || licenseUrl, event.id)
     assert.doesNotMatch(`${credit}${event.alt}${shows}`, /[<>]/, event.id)
-    assert.ok(!event.scene, event.id)
     assert.equal(event.image, commonsPicture(event.record!, 960))
     assert.match(
       event.thumb!,
@@ -619,4 +625,42 @@ test('an atlas address opens what it was copied from', () => {
     }),
     { event: undefined, at: undefined, filters: noFilters() },
   )
+})
+
+test('every tour runs from the Big Bang to today, in order, and always the same way', () => {
+  const lengths = TOURS.map(({ id }) => {
+    const events = tourEvents(ATLAS_EVENTS, id)
+    const shots = tourShots(events)
+    assert.deepEqual(events, tourEvents([...ATLAS_EVENTS], id), id)
+    assert.equal(events[0]!.id, 'toe-big-bang', id)
+    assert.ok(events.at(-1)!.moment > 2020, id)
+    assert.deepEqual(
+      shots.flatMap(({ opens }) => (opens ? [opens.id] : [])),
+      CHAPTERS.map((chapter) => chapter.id),
+      id,
+    )
+    for (const [index, shot] of shots.entries()) {
+      const before = shots[index - 1]
+      if (!before) continue
+      assert.ok(shot.event.moment >= before.event.moment, shot.event.id)
+      assert.ok(shot.at >= before.at + before.hold, shot.event.id)
+    }
+    return tourLength(events)
+  })
+  assert.ok(lengths[0]! < lengths[1]! && lengths[1]! < lengths[2]!)
+})
+
+test('the short and the long tour pass through every part of the world', () => {
+  for (const id of ['short', 'long'] as const) {
+    const events = tourEvents(ATLAS_EVENTS, id)
+    const regions = new Set(events.flatMap(({ record }) => record!.regions))
+    for (const region of ATLAS_REGIONS)
+      if (id === 'long' || region !== 'Antarctica')
+        assert.ok(regions.has(region), `${id}: ${region}`)
+    for (const event of events)
+      assert.ok(
+        event.image || event.record!.image.status !== 'viewed',
+        event.id,
+      )
+  }
 })

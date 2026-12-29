@@ -145,6 +145,8 @@ function render(now: number) {
       ...props.target,
       lon: from.lon + shortestTurn(from.lon, props.target.lon) * k,
       lat: from.lat + (props.target.lat - from.lat) * k,
+      zoom:
+        (from.zoom ?? 1) + ((props.target.zoom ?? 1) - (from.zoom ?? 1)) * k,
     }
     if (t < 1) busy = true
     else turn = null
@@ -246,7 +248,7 @@ watch(
       calm() ||
       target.projection !== before.projection ||
       target.southUp !== before.southUp ||
-      target.zoom !== before.zoom
+      (target.lon === before.lon && target.lat === before.lat)
     turn = jump ? null : { from: { ...view.value }, started: performance.now() }
     if (jump) view.value = { ...target }
     requestRender()

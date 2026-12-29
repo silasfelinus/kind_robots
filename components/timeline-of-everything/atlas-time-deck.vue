@@ -191,6 +191,7 @@ const TOOLS: { id: AtlasPanel; name: string; icon: string }[] = [
   { id: 'search', name: 'Search', icon: 'kind-icon:magnify' },
   { id: 'layers', name: 'Layers', icon: 'kind-icon:eye' },
   { id: 'view', name: 'Map', icon: 'kind-icon:earth' },
+  { id: 'tour', name: 'Tour', icon: 'kind-icon:movie' },
   { id: 'saved', name: 'Saved', icon: 'kind-icon:star' },
 ]
 const THUMB_PX = 46
@@ -245,11 +246,8 @@ const marks = computed(() => {
   return shown
 })
 
-const track = computed(() =>
-  store.collection ? store.savedEvents : store.events,
-)
 const bars = computed(() =>
-  track.value.flatMap(({ id, moment, until }) => {
+  store.track.flatMap(({ id, moment, until }) => {
     if (until === undefined) return []
     const at = (value: number) =>
       Math.min(
@@ -616,7 +614,7 @@ button:focus-visible,
   background: #fff4d2;
 }
 
-@container atlas (max-width: 1199px) {
+@container atlas (max-width: 1359px) {
   .atlas-core b {
     display: none;
   }

@@ -27,6 +27,14 @@ import {
   type AtlasFilters,
 } from '~/utils/timelineOfEverything/filters'
 import { ATLAS_SAVED_KEY } from '~/utils/timelineOfEverything/savedKey'
+import {
+  CHAPTER_MS,
+  holdFor,
+  tourEvents,
+  TOURS,
+  zoomFor,
+  type TourId,
+} from '~/utils/timelineOfEverything/tour'
 import { mapFor } from '~/utils/timelineOfEverything/maps'
 import type { AtlasProjection } from '~/utils/timelineOfEverything/projection'
 import {
@@ -38,11 +46,11 @@ import {
   clampSpan,
   spanAround,
   niceStep,
+  type Chapter,
 } from '~/utils/timelineOfEverything/time'
 
 const VIEW_KEY = 'timeline-of-everything:view'
 const FILTERS_KEY = 'timeline-of-everything:filters'
-const DWELL_MS = 7000
 export const SPEEDS = [0.5, 1, 2, 4]
 const EVENTS_WITH_FAKES = withFakeEvents(ATLAS_EVENTS)
 
@@ -55,7 +63,8 @@ export type AtlasFocus =
   | 'europe'
   | 'oceania'
   | 'antarctica'
-export type AtlasPanel = 'search' | 'layers' | 'view' | 'saved' | 'report'
+export type AtlasPanel =
+  'search' | 'layers' | 'view' | 'saved' | 'tour' | 'report'
 
 type SavedView = {
   projection: AtlasProjection | 'auto'
@@ -75,7 +84,8 @@ export const useTimelineOfEverythingStore = defineStore(
     const panel = ref<AtlasPanel | null>(null)
     const reportingId = ref<string | null>(null)
     const playing = ref(false)
-    const collection = ref(false)
+    const playlist = ref<'saved' | TourId | null>(null)
+    const opening = ref<Chapter | null>(null)
     const selectedId = ref<string | null>(null)
     const moment = ref(0)
     const span = ref(1000)
@@ -110,9 +120,28 @@ export const useTimelineOfEverythingStore = defineStore(
     const savedEvents = computed(() =>
       catalog.value.filter((event) => saved.value.includes(event.id)),
     )
-    const track = computed(() =>
-      collection.value ? savedEvents.value : events.value,
+    const collection = computed(() => playlist.value === 'saved')
+    const tour = computed(
+      () => TOURS.find(({ id }) => id === playlist.value) ?? null,
     )
+    const tourStops = computed(() =>
+      tour.value ? tourEvents(ATLAS_EVENTS, tour.value.id) : [],
+    )
+    const tourStop = computed(
+      () =>
+        tourStops.value.findLastIndex(
+          (event) =>
+            event.id === selectedId.value ||
+            (!selectedId.value && event.moment <= moment.value),
+        ) + 1,
+    )
+    const cueZoom = computed(() =>
+      tour.value && selected.value ? zoomFor(selected.value) : 1,
+    )
+    const track = computed(() => {
+      if (collection.value) return savedEvents.value
+      return tour.value ? tourStops.value : events.value
+    })
     const previous = computed(() =>
       neighboringAtlasEvent(track.value, selectedId.value, moment.value, -1),
     )
@@ -147,7 +176,7 @@ export const useTimelineOfEverythingStore = defineStore(
     function writeSaved(ids: string[]) {
       saved.value = [...new Set(ids)]
       safeSetLocalStorage(ATLAS_SAVED_KEY, JSON.stringify(saved.value))
-      if (!saved.value.length) leaveCollection()
+      if (!saved.value.length && collection.value) leavePlaylist()
     }
 
     function initialize(address: Record<string, unknown> = {}) {
@@ -203,7 +232,8 @@ export const useTimelineOfEverythingStore = defineStore(
     function select(id: string) {
       const event = catalog.value.find((entry) => entry.id === id)
       if (!event) return
-      if (!saved.value.includes(id)) leaveCollection()
+      if (playlist.value && !track.value.includes(event)) leavePlaylist()
+      opening.value = null
       const shown = track.value.includes(event)
         ? track.value
         : [...track.value, event].sort((a, b) => a.moment - b.moment)
@@ -248,7 +278,7 @@ export const useTimelineOfEverythingStore = defineStore(
     function jumpStart() {
       stop()
       const first = track.value[0]
-      if (first && (collection.value || first.moment - BIG_BANG < 1e6))
+      if (first && (playlist.value || first.moment - BIG_BANG < 1e6))
         return select(first.id)
       selectedId.value = null
       moment.value = BIG_BANG
@@ -278,17 +308,38 @@ export const useTimelineOfEverythingStore = defineStore(
     }
 
     function queueNext() {
+      const hold = opening.value
+        ? CHAPTER_MS
+        : selected.value
+          ? holdFor(selected.value)
+          : 0
       timer = setTimeout(() => {
-        if (step(1)) queueNext()
-        else if (collection.value) stop()
-        else jumpEnd()
-      }, DWELL_MS / view.value.speed)
+        const coming = next.value
+        const chapter = coming && chapterAt(coming.moment)
+        if (!coming) finish()
+        else if (tour.value && !opening.value && chapter !== shownChapter()) {
+          opening.value = chapter
+          queueNext()
+        } else {
+          select(coming.id)
+          queueNext()
+        }
+      }, hold / view.value.speed)
+    }
+
+    const shownChapter = () =>
+      selected.value && chapterAt(selected.value.moment)
+
+    function finish() {
+      if (collection.value) return stop()
+      jumpEnd()
+      playlist.value = null
     }
 
     function play() {
       if (playing.value || !track.value.length) return
       if (!next.value) jumpStart()
-      if (!selectedId.value) step(1)
+      if (!selectedId.value && !tour.value) step(1)
       playing.value = true
       queueNext()
     }
@@ -297,20 +348,38 @@ export const useTimelineOfEverythingStore = defineStore(
       if (timer) clearTimeout(timer)
       timer = null
       playing.value = false
+      opening.value = null
     }
 
     function playCollection() {
       stop()
       if (!savedEvents.value.length) return
-      collection.value = true
+      playlist.value = 'saved'
       jumpStart()
       play()
     }
 
-    function leaveCollection() {
-      if (!collection.value) return
+    function playTour(id: TourId) {
       stop()
-      collection.value = false
+      playlist.value = id
+      selectedId.value = null
+      moment.value = BIG_BANG
+      play()
+    }
+
+    function seekTour(stop: number) {
+      const event = tourStops.value[stop - 1]
+      if (!event) return
+      const running = playing.value
+      if (timer) clearTimeout(timer)
+      select(event.id)
+      if (running) queueNext()
+    }
+
+    function leavePlaylist() {
+      if (!playlist.value) return
+      stop()
+      playlist.value = null
     }
 
     const toggled = <T>(list: T[], item: T) =>
@@ -363,6 +432,11 @@ export const useTimelineOfEverythingStore = defineStore(
       filters,
       filterCount,
       collection,
+      tour,
+      tourStops,
+      tourStop,
+      cueZoom,
+      opening,
       link,
       catalog,
       saved,
@@ -379,6 +453,7 @@ export const useTimelineOfEverythingStore = defineStore(
       map,
       previous,
       next,
+      track,
       nearby,
       pinned,
       savedEvents,
@@ -388,7 +463,9 @@ export const useTimelineOfEverythingStore = defineStore(
       readSaved,
       writeSaved,
       playCollection,
-      leaveCollection,
+      playTour,
+      seekTour,
+      leavePlaylist,
       select,
       scrub,
       zoom,

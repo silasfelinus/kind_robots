@@ -10,7 +10,9 @@
       <div v-if="!store.map" class="atlas-scene">
         <Transition name="atlas-fade">
           <img
-            v-if="scene?.image && !lostScenes.includes(scene.id)"
+            v-if="
+              scene?.image && !scene.picture && !lostScenes.includes(scene.id)
+            "
             :key="scene.id"
             :src="scene.image"
             :alt="scene.alt"
@@ -35,7 +37,7 @@
             {{ provenance }}
           </button>
           <button
-            v-if="store.view.fakeNews"
+            v-if="store.view.fakeNews && !store.tour"
             type="button"
             class="atlas-fake-on"
             @click="store.togglePanel('layers')"
@@ -45,9 +47,17 @@
           <button
             v-if="store.collection"
             type="button"
-            @click="store.leaveCollection()"
+            @click="store.leavePlaylist()"
           >
             Only your saved events. Show all
+          </button>
+          <button
+            v-else-if="store.tour"
+            type="button"
+            @click="store.leavePlaylist()"
+          >
+            Tour stop {{ Math.max(1, store.tourStop) }} of
+            {{ store.tourStops.length.toLocaleString('en-US') }}. Leave
           </button>
           <button
             v-else-if="store.filterCount"
@@ -84,6 +94,13 @@
           @center="centerMap"
         />
       </div>
+
+      <Transition name="atlas-fade">
+        <p v-if="store.opening" class="atlas-opening" role="status">
+          <small>{{ chapterDates(store.opening) }}</small>
+          <strong>{{ store.opening.name }}</strong>
+        </p>
+      </Transition>
 
       <div class="atlas-story" aria-live="polite">
         <Transition name="atlas-card" mode="out-in">
@@ -144,7 +161,11 @@ import type {
   AtlasView,
 } from '~/utils/timelineOfEverything/projection'
 import { ATLAS_SAVED_KEY } from '~/utils/timelineOfEverything/savedKey'
-import { formatMoment, PRESENT } from '~/utils/timelineOfEverything/time'
+import {
+  formatMoment,
+  PRESENT,
+  type Chapter,
+} from '~/utils/timelineOfEverything/time'
 
 const CENTERS: Record<Exclude<AtlasFocus, 'story'>, [number, number]> = {
   pacific: [170, -8],
@@ -184,23 +205,24 @@ const target = computed<AtlasView | null>(() => {
     projection: projection.value,
     lon,
     lat,
-    zoom: store.view.zoom,
+    zoom: Math.min(4, store.view.zoom * store.cueZoom),
     southUp: store.view.southUp,
   }
 })
 const scene = computed(() => {
   if (store.selected?.record?.place.body === 'moon') return store.selected
-  if (store.selected?.scene && store.selected.image) return store.selected
+  if (store.selected?.scene && store.selected.image && !store.selected.picture)
+    return store.selected
   if (store.chapter.id === 'cosmos')
     return (
       ATLAS_EVENTS.find((event) => event.id === 'toe-recombination') ?? null
     )
-  if (store.selected?.scene) return store.selected
   return (
     ATLAS_EVENTS.filter(
       (event) =>
         event.scene &&
         event.image &&
+        !event.picture &&
         event.moment <= store.moment &&
         event.record?.place.body !== 'moon',
     ).at(-1) ?? null
@@ -230,6 +252,12 @@ const provenance = computed(() => {
 const address = computed(
   () => router.resolve({ path: route.path, query: store.link }).href,
 )
+
+function chapterDates({ from, to }: Chapter) {
+  const [start, end] = [from, to].map((moment) => formatMoment(moment))
+  const until = to === PRESENT ? 'today' : `${end!.value} ${end!.unit}`
+  return `${start!.value} ${start!.unit} to ${until}`
+}
 
 function writeAddress() {
   const rest = Object.fromEntries(
@@ -300,6 +328,12 @@ watch(
     if (event?.at) resting.value = event.at
   },
   { immediate: true },
+)
+watch(
+  () => (store.playing ? store.next?.image : undefined),
+  (src) => {
+    if (src) Object.assign(new Image(), { referrerPolicy: 'no-referrer', src })
+  },
 )
 watch(
   () => store.link,
@@ -388,6 +422,28 @@ onBeforeUnmount(() => {
   font-size: 4rem;
   font-weight: 800;
   letter-spacing: -0.02em;
+}
+.atlas-opening {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.6rem;
+  padding: 1rem;
+  background: color-mix(in oklab, var(--era) 30%, rgb(16 15 30));
+  color: #fff4d2;
+  text-align: center;
+}
+.atlas-opening strong {
+  font-family: Besley, Georgia, serif;
+  font-size: clamp(2.2rem, 8cqw, 5rem);
+  font-weight: 800;
+  line-height: 1.05;
+}
+.atlas-opening small {
+  font-size: 1rem;
 }
 .atlas-chapter {
   display: flex;

@@ -116,7 +116,7 @@
       </template>
     </kr-card-flip>
 
-    <section class="min-h-0 flex-1 overflow-auto">
+    <section class="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-1">
       <div
         v-if="isLoading || characterStore.loading"
         class="flex h-full items-center justify-center py-12"
@@ -917,7 +917,11 @@ function characterMatchesSearch(character: CharacterBrowse, query: string) {
 }
 
 function getCharacterTitle(character: Character | CharacterBrowse) {
-  if (character.name && character.honorific) {
+  if (
+    character.name &&
+    character.honorific &&
+    character.honorific !== 'adventurer'
+  ) {
     return `${character.name} the ${character.honorific}`
   }
 

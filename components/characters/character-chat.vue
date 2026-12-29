@@ -63,7 +63,7 @@
             alt=""
             class="size-12 shrink-0 rounded-xl object-cover xl:hidden"
           />
-          <h2 class="kr-text-black-xl min-w-0 flex-1 truncate">
+          <h2 class="kr-text-black-xl line-clamp-2 min-w-0 flex-1">
             {{ selectedCharacterName }}
           </h2>
           <button
@@ -102,7 +102,17 @@
               :character="character"
               class="kr-panel-flat p-4"
             />
-            <EntityArtManager entity-type="character" :entity="character" />
+            <EntityArtManager
+              v-if="canEdit"
+              entity-type="character"
+              :entity="character"
+            />
+            <img
+              v-else-if="characterStore.artImagePath"
+              :src="characterStore.artImagePath"
+              :alt="selectedCharacterName"
+              class="max-h-[32rem] w-full rounded-2xl object-contain xl:hidden"
+            />
           </div>
 
           <article v-else-if="activeMode === 'chat'" class="kr-panel-flat p-4">

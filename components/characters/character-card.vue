@@ -304,7 +304,9 @@ const canDelete = computed(() => {
 
 const displayName = computed(() => {
   const name = props.character.name?.trim()
-  const honorific = props.character.honorific?.trim()
+  const title = props.character.honorific?.trim()
+  // Everyone starts as an "adventurer"; only a title somebody gave says anything.
+  const honorific = title === 'adventurer' ? '' : title
 
   if (!name && !honorific) return 'Unnamed Hero'
   if (!name) return honorific || 'Unnamed Hero'

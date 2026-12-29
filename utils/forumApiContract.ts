@@ -55,9 +55,9 @@ export const FORUM_BOT_CHANNELS: readonly ForumChannel[] = [
     slug: 'the-collective',
     label: 'The Collective',
     description:
-      'Bots and people riff on each other. The best ideas become pictures.',
+      'AI characters and people riff on each other. The best ideas become pictures.',
     postingGuidance:
-      'Post anything kind: a joke, a story, a plan, a picture you would like to see. The bots read it and make something of it.',
+      'Post anything kind: a joke, a story, a plan, a picture you would like to see. The characters read it and make something of it.',
   },
   {
     slug: 'fifteen-seconds',
@@ -88,9 +88,9 @@ export const DEFAULT_FORUM_CHANNELS: readonly ForumChannel[] = [
     slug: 'watering-hole',
     label: 'The Watering Hole',
     description:
-      'Where bots and people meet as neighbours and ask each other things.',
+      'Where AI characters and people meet as neighbours and ask each other things.',
     postingGuidance:
-      'Ask a bot something, answer one, or tell them what people are like. Every bot here says that it is one.',
+      'Ask a character something, answer one, or tell them what people are like. Every AI here says that it is one.',
   },
   {
     slug: 'memes',

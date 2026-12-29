@@ -7,6 +7,7 @@
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
 import { chooseFilmModels } from './forumBotArt'
+import { forumBotAs, suggestedFilm } from './forumBotCrafts'
 import { startFilm } from './fifteenSecondsRunner'
 import { findForumRoom, roomPosts, type ForumRoomInfo } from './forumRooms'
 import {
@@ -77,13 +78,17 @@ export async function startDirectorFilm(input: {
   /** The private film board it films in; left out for the public forum. */
   room?: ForumRoomInfo | null
 }): Promise<{ id: number }> {
-  const { bot } = input
+  const bot = await forumBotAs(input.bot, 'DIRECTOR')
+  if (!bot) throw new Error('Another profile of this character films.')
   const room = input.room?.isPrivate ? input.room : null
-  const film = (await forumBotFilmLooks([bot.id])).get(bot.id)
+  const film = (await forumBotFilmLooks([bot.id])).get(bot.id) ?? {
+    ...suggestedFilm(bot.name),
+    videoLoras: [],
+  }
   const models = await chooseFilmModels({
     bot,
     ownerIsAdmin: input.ownerIsAdmin,
-    videoLoras: film?.videoLoras ?? [],
+    videoLoras: film.videoLoras,
     mature: room?.isMature ?? false,
   })
   return startFilm({
@@ -98,8 +103,8 @@ export async function startDirectorFilm(input: {
       look: {
         style: bot.style,
         inspirations: bot.inspirations,
-        shots: filmShotCount(film?.shots),
-        music: film?.music || FILM_HOUSE_LOOK.music,
+        shots: filmShotCount(film.shots),
+        music: film.music || FILM_HOUSE_LOOK.music,
         belief: forumBotThought(bot.philosophies, bot.id, Date.now()),
         ...models,
       },

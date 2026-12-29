@@ -136,6 +136,7 @@ export async function deleteUserWithOwnedData(
         await tx.forumBotSchedule.deleteMany({ where: { botId } })
         await tx.forumBotRun.deleteMany({ where: { botId } })
         await tx.forumBotFilmLook.deleteMany({ where: { botId } })
+        await tx.forumBotCraft.deleteMany({ where: { botId } })
         await tx.forumArtIdeaVote.deleteMany({ where: { botId } })
         await tx.forumArtIdea.deleteMany({ where: { botId } })
         await tx.forumBotAuthor.deleteMany({ where: { botId } })

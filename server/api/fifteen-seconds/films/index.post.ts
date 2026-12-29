@@ -46,7 +46,6 @@ export default defineEventHandler(async (event) => {
           where: {
             id: directorId,
             userId: user.id,
-            kind: 'DIRECTOR',
             isActive: true,
             approvedAt: { not: null },
           },

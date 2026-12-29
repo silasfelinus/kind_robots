@@ -32,6 +32,7 @@ import { listTextWorkers } from './textWorkerRegistry'
 import { userIsAdmin } from './authUser'
 import { openTextJobRequest, openTextJobResult } from './sealedJob'
 import { findForumRoom, roomPosts, type ForumRoomInfo } from './forumRooms'
+import { forumBotAs } from './forumBotCrafts'
 import { forumBotPlace, givenUp, type ForumBotPlace } from './forumBotTurns'
 import { enqueueForumBotPicture } from './forumBotArt'
 import { openFilmIdeas, startDirectorFilm } from './forumBotFilms'
@@ -54,7 +55,7 @@ import {
 import {
   FORUM_BOT_DAILY_POSTS,
   FORUM_IDEA_LIFE_MS,
-  forumBotActions,
+  forumBotCraftFor,
   forumBotStreak,
   forumReplyFits,
   EVERY_FORUM,
@@ -145,6 +146,11 @@ export function forumBotModel(now: Date): string | null {
     .flatMap((worker) => worker.models)
   const model = pickAgentAutoPostModel(models)
   return models.includes(model) ? model : null
+}
+
+/** The bot at the craft this job is part of, or null when it can't do it. */
+function atWork(bot: BotRow, action: string): Promise<BotRow | null> {
+  return forumBotAs(bot, forumBotCraftFor(action))
 }
 
 type Owner = {
@@ -732,9 +738,10 @@ async function startTurns(now: Date): Promise<number> {
   let started = 0
   for (const schedule of due) {
     if (free <= 0) break
-    const bot = await prisma.forumBot.findUnique({
+    const row = await prisma.forumBot.findUnique({
       where: { id: schedule.botId },
     })
+    const bot = row && (await atWork(row, schedule.action))
     const owner = bot && (await runnableOwner(bot))
     // Its last turn here is not done yet, so this one waits for it.
     const busy = await prisma.forumBotRun.count({
@@ -747,12 +754,7 @@ async function startTurns(now: Date): Promise<number> {
       },
     })
     if (busy) continue
-    const place =
-      bot &&
-      owner &&
-      forumBotActions(bot.kind).some((action) => action === schedule.action)
-        ? await placeOf(bot, owner, schedule, now)
-        : null
+    const place = bot && owner ? await placeOf(bot, owner, schedule, now) : null
     const room = place?.room
     if (
       !bot ||
@@ -863,26 +865,31 @@ function failure(room: ForumRoomInfo, error: unknown): string {
 
 /** The owner asked for one turn right now. */
 export async function runForumBotNow(
-  bot: BotRow,
+  asked: BotRow,
   scheduleId: number,
   now: Date = new Date(),
 ): Promise<{ ok: true; runId: number } | { ok: false; reason: string }> {
   if (await forumBotsPaused()) {
-    return { ok: false, reason: 'All forum bots are paused right now.' }
+    return { ok: false, reason: 'All characters are paused right now.' }
   }
-  const owner = await runnableOwner(bot, false)
+  const owner = await runnableOwner(asked, false)
   if (!owner) {
-    return { ok: false, reason: 'This bot is still waiting to be approved.' }
+    return {
+      ok: false,
+      reason: 'This character is still waiting to be approved.',
+    }
   }
   const schedule = await prisma.forumBotSchedule.findFirst({
-    where: { id: scheduleId, botId: bot.id },
+    where: { id: scheduleId, botId: asked.id },
   })
+  const bot = schedule && (await atWork(asked, schedule.action))
   // One turn on request is its own, not an answer to whoever called it in.
   const place =
+    bot &&
     schedule &&
     (await placeOf(bot, owner, { ...schedule, calledTo: null }, now))
   const room = place?.room
-  if (!schedule || !room) {
+  if (!schedule || !bot || !room) {
     return { ok: false, reason: 'It has no such job in that forum.' }
   }
   const busy = await prisma.forumBotRun.count({
@@ -1004,7 +1011,8 @@ function newsOf(run: RunRow): ForumNewsItem | null {
 }
 
 async function takeAnswer(run: RunRow, raw: string, userPrompt: string) {
-  const bot = await prisma.forumBot.findUnique({ where: { id: run.botId } })
+  const row = await prisma.forumBot.findUnique({ where: { id: run.botId } })
+  const bot = row && (await atWork(row, run.action))
   const owner = bot && (await runnableOwner(bot, run.trigger !== 'NOW'))
   const room = owner ? await workingRoom(run.room, owner, bot) : null
   if (!bot || !owner || !room) {
@@ -1453,7 +1461,8 @@ async function drawBestIdea(
     const idea = pickForumArtIdea(left, made, now)
     if (!idea) return false
     left = left.filter((entry) => entry.id !== idea.id)
-    const bot = await prisma.forumBot.findUnique({ where: { id: idea.botId } })
+    const row = await prisma.forumBot.findUnique({ where: { id: idea.botId } })
+    const bot = row && (await atWork(row, 'PICTURE'))
     const owner = bot && (await runnableOwner(bot))
     if (!bot || !owner || !(await workingRoom(room.slug, owner, bot))) continue
     const picked = await prisma.forumArtIdea.updateMany({

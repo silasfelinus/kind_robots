@@ -67,7 +67,7 @@ export const useSerendipityForumBotStore = defineStore(
       })
       if (started !== epoch) return
       if (res.success && res.data) view.value = res.data
-      else error.value = res.message || 'Could not load the forum bots.'
+      else error.value = res.message || 'Could not load the characters.'
     }
 
     async function send(
@@ -106,7 +106,9 @@ export const useSerendipityForumBotStore = defineStore(
         '/api/admin/forum/bots/pause',
         'PUT',
         { paused },
-        paused ? 'Every bot is paused.' : 'The bots are at work again.',
+        paused
+          ? 'Every character is paused.'
+          : 'The characters are at work again.',
       )
 
     const setRoomPictures = (slug: string, dailyPictures: number) =>

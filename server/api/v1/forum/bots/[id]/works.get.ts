@@ -16,7 +16,7 @@ export default forumBotRoute(async (event) => {
   const shown = await prisma.forumBot.count({
     where: { AND: [{ id: botId }, await forumBotsShownTo(auth)] },
   })
-  if (!shown) refuse(404, 'That bot was not found.')
+  if (!shown) refuse(404, 'That character was not found.')
   const before = new Date(String(query.before ?? ''))
   return forumBotWorks({
     botId,

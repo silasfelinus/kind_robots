@@ -23,7 +23,11 @@ import { forumPicturePrompt } from '../forumPicturePrompt'
 import { checkArtPromptContract } from '../../server/utils/artPromptContract'
 import { forumAdultProblem, forumAgeProblem } from '../forumAdultCheck'
 import { suggestForumBotLook } from '../forumBotLooks'
+import { forumBotThought } from '../forumBotMind'
+import { checkScenePrompt } from '../musicVideoScenes'
 import { FORUM_BOT_PRESETS, type ForumBotPreset } from '../forumBotPresets'
+import { FORUM_BOT_PRESET_CRAFTS } from '../forumBotPresets/crafts'
+import { FORUM_BOT_PRESET_MINDS } from '../forumBotPresets/minds'
 import {
   FORUM_BOT_CHAT_TURNS,
   forumBotRoomProblem,
@@ -93,7 +97,7 @@ assert.deepEqual(
 )
 const refused = (change: object) =>
   assert.equal(parseForumBotInput({ ...barnaby, ...change }).ok, false)
-refused({ schedules: [{ ...barnaby.schedules[0], action: 'PICTURE' }] })
+refused({ schedules: [{ ...barnaby.schedules[0], action: 'DANCE' }] })
 refused({ schedules: [{ ...barnaby.schedules[0], everyMinutes: 5 }] })
 refused({ schedules: [barnaby.schedules[0], barnaby.schedules[0]] })
 refused({ avatarImage: 'javascript:alert(1)' })
@@ -126,6 +130,66 @@ refused({
   style: 'ink',
   schedules: [{ room: 'fifteen-seconds', action: 'IDEAS', everyMinutes: 480 }],
 })
+
+// Silas: "These are jobs anyone can do." Each craft keeps influences apart.
+const drawing = {
+  kind: 'ART',
+  inspirations: 'Hilma af Klint',
+  style: 'ink',
+  loras: [{ id: 4, strength: 0.7 }],
+}
+const allRound = parseForumBotInput({
+  ...barnaby,
+  crafts: [drawing, { kind: 'DIRECTOR', style: 'fog', inspirations: 'Tati' }],
+  schedules: [
+    { room: 'p-1a2b', action: 'PICTURE', everyMinutes: 360 },
+    { room: 'fifteen-seconds', action: 'FILM', everyMinutes: 1440 },
+  ],
+})
+assert.ok(allRound.ok)
+assert.deepEqual(
+  allRound.value.crafts.map((craft) => [craft.kind, craft.loras.length]),
+  [
+    ['ART', 1],
+    ['DIRECTOR', 0],
+  ],
+)
+refused({ crafts: [{ ...drawing, inspirations: 'Tom Robbins, dr seuss' }] })
+refused({ crafts: [{ ...drawing, style: '' }] })
+refused({ crafts: [drawing, drawing] })
+
+// What was not sent about its philosophy is not taken for empty.
+assert.deepEqual(parsed.value.mind, {
+  education: null,
+  philosophers: null,
+  philosophies: null,
+})
+for (const preset of FORUM_BOT_PRESETS) {
+  const crafts = Object.entries(FORUM_BOT_PRESET_CRAFTS[preset.key] ?? {})
+  assert.equal(crafts.length, 2, preset.key)
+  const whole = parseForumBotInput({
+    ...preset,
+    ...FORUM_BOT_PRESET_MINDS[preset.key],
+    checkpoints: [],
+    crafts: crafts.map(([kind, craft]) => ({ ...craft, kind })),
+    schedules: [],
+  })
+  assert.ok(whole.ok, `${preset.key}: ${whole.ok || whole.reason}`)
+  assert.ok(whole.value.mind.philosophies, preset.key)
+  for (const { kind, style } of whole.value.crafts) {
+    if (kind === 'TEXT') continue
+    assert.deepEqual(checkScenePrompt(style), [], `${preset.key} ${kind}`)
+  }
+}
+// A belief comes without its name, and not on every turn.
+const thoughts = Array.from({ length: 200 }, (_, seed) =>
+  forumBotThought('Flux: nobody steps twice; Awe: look up', 7, seed),
+)
+assert.deepEqual([...new Set(thoughts)].toSorted(), [
+  'look up',
+  'nobody steps twice',
+  null,
+])
 
 // A home computer that slept all night owes one turn, not five.
 assert.deepEqual(nextForumBotTurn(ago(9), 120, NOW), ago(-1))

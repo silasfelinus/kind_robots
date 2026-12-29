@@ -30,11 +30,11 @@ export default defineEventHandler(async (event) => {
       prisma.forumBot.findMany({
         where: {
           userId: user.id,
-          kind: 'DIRECTOR',
           isActive: true,
           approvedAt: { not: null },
         },
-        orderBy: { id: 'asc' },
+        // Anyone can film. The ones known for it come first.
+        orderBy: [{ kind: 'asc' }, { id: 'asc' }],
         select: { id: true, name: true },
       }),
     ])

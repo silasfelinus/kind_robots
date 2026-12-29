@@ -68,7 +68,7 @@ export const NOTE_CAPABILITIES = {
   files:
     'I can find and read your files from a note, but changing them needs a text to me. Text me what to change and in which folder.',
   media_control:
-    'I can look at download queues and what is playing, but I can’t add, remove or play anything for you yet.',
+    'From a note I can only look. To request a film, show or audiobook, text me “request” and the title, and I’ll show you the exact one to confirm.',
   web: 'I can only search news stories already collected here. A general web search needs a provider you approve.',
   pictures:
     'I can’t make or look at pictures from a note yet. The art and chat pages can.',

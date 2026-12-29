@@ -18,8 +18,13 @@ export type ServiceReader = {
   event: (path: string, name: string) => Promise<unknown>
   send: (
     path: string,
-    init: { method: 'GET' | 'POST'; params?: ServiceParams; body?: string } & {
+    init: {
+      method: 'GET' | 'POST'
+      params?: ServiceParams
+      body?: string
       headers?: Record<string, string>
+      /** Refusals the caller wants to word itself, such as 409. */
+      expected?: readonly number[]
     },
   ) => Promise<Response>
 }
@@ -116,6 +121,7 @@ export function serviceReader(access: ServiceAccess): ServiceReader {
     } catch {
       throw new ServiceSilent()
     }
+    if (init.expected?.includes(response.status)) return response
     // A service that sends its visitors to a sign-in page wants a sign-in.
     if (
       response.status === 401 ||

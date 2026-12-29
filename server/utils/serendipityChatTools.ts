@@ -31,6 +31,7 @@ import {
   folderAnswer,
 } from './serendipityFolderAnswer'
 import { fileChangeStep } from './serendipityFileChange'
+import { mediaRequestStep, mediaStep } from './serendipityMediaRequest'
 import type { SerendipityChatMode } from '@/utils/serendipityChatPreset'
 import { CHAT_FRIEND_REPLY_PRIORITY } from '@/utils/chatFriend'
 import { companionOfSlug } from '@/utils/voiceNote'
@@ -264,6 +265,15 @@ async function answerOnce(
   if (thread.botId && !bot?.isActive) return false
   const companion = companionOfSlug(bot?.slug)
 
+  const wanted = companion ? mediaStep(auth, target.content) : null
+  if (wanted) {
+    const said = await requestMedia(auth, threadId, target, thread, wanted, {
+      mature: companion === 'sabrina',
+      callId,
+    })
+    if (said) return true
+  }
+
   const context: ChatToolContext = {
     namedOnly: !companion,
     projects: companion ? await projectNames(auth.isAdmin) : [],
@@ -338,6 +348,39 @@ async function answerOnce(
         ? `${content} Text me the same question and I’ll write out what it says.`
         : content,
     )
+  return true
+}
+
+const TEXT_ME_THAT =
+  'Text me that, and I’ll show you the exact one to confirm before I request it.'
+
+/** Requests a film, show or audiobook once the owner confirmed the exact one
+ * in a text of its own. False when the text was about something else. */
+async function requestMedia(
+  auth: Caller,
+  threadId: number,
+  target: Target,
+  thread: { botId: number | null; characterId: number | null; origin: string },
+  step: NonNullable<ReturnType<typeof mediaStep>>,
+  { mature, callId }: { mature: boolean; callId?: number },
+) {
+  const typed = callId === undefined && thread.origin === 'DIRECT'
+  if (!typed && 'answer' in step) return false
+  const allowed = async () => {
+    const current = await freshCaller(auth)
+    return !!current && (!mature || viewerShowsMature(current))
+  }
+  const caller = await freshCaller(auth)
+  if (!caller || (mature && !viewerShowsMature(caller))) return false
+  const content = typed
+    ? await mediaRequestStep(caller.id, threadId, target.id, step, allowed)
+    : TEXT_ME_THAT
+  if (!content) return false
+  await writeAnswer(auth, caller, threadId, target, thread, {
+    content,
+    mature,
+    callId,
+  })
   return true
 }
 
@@ -552,6 +595,8 @@ export async function answerQuickToolQuestion(
   )
   if (turn?.reads[0]?.name === FILE_CHANGE_TOOL)
     return chatToolChangeText(['folder_files'], false)
+  const wanted = mediaStep(auth, message)
+  if (wanted && 'ask' in wanted && wanted.ask.kind) return TEXT_ME_THAT
   return turn
     ? answerTurn(auth, turn, {
         details: true,

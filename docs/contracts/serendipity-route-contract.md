@@ -620,3 +620,20 @@ the notebook and the Connections page share it.
   (qBittorrent: `_USERNAME` and `_PASSWORD`; Podgrab: an optional `_PASSWORD`).
   `scripts/connect-alexandria-services.sh`, run by the owner on the server,
   fills them in without printing one.
+
+### Requesting something (t-072)
+
+The owner can request one film, show or audiobook by text. It is the only
+change these apps take from her.
+
+- Two texts, never one. The first asks, and she answers with the exact items.
+  The very next text confirms with a plain yes or a number. Any other text in
+  between, half an hour, or a no ends the offer.
+- With several items a yes picks nothing: she shows the list again.
+- The item sent is the stored one, looked up again first. If it arrived or was
+  requested meanwhile, nothing is sent.
+- `SerendipityRequest` holds the offer. A compare-and-set takes it before the
+  request leaves, so a retry or a second device sends nothing twice. A request
+  that got no clear answer is reported as unclear and never sent again.
+- Typed in his own direct chat only. Calls, quick chat and notes ask him to text
+  it. No model reads the title or decides to send.

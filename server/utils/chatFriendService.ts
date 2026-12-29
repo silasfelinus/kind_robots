@@ -87,6 +87,15 @@ import {
 import { pickedResponder, pictureResponder } from '@/utils/chatResponder'
 import { chatReplyTokens } from '@/utils/chatReplyControls'
 import { moodReaction, reactionNote } from '@/utils/chatReactions'
+import {
+  choicesForModel,
+  choicesInstruction,
+  choicesText,
+  parseChoices,
+  readChoices,
+  serializeChoices,
+  withoutOpenChoices,
+} from '@/utils/chatChoices'
 import { CHAT_TITLE_LINE_TOKENS } from '@/utils/chatThreadTitle'
 import { pictureInstruction } from '@/utils/chatPicture'
 import { recentChatPicture } from './chatPictures'
@@ -658,6 +667,15 @@ export function jobText(result: string | null): string {
   }
 }
 
+async function isCompanionBot(botId: number | null | undefined) {
+  if (!botId) return false
+  const bot = await prisma.bot.findUnique({
+    where: { id: botId },
+    select: { slug: true },
+  })
+  return !!companionOfSlug(bot?.slug)
+}
+
 /** Reads each waiting USER text's reply job and applies what it shows. True
  * when a text came back in line and still needs its answer queued. */
 export async function syncThreadReplies(threadId: number) {
@@ -674,7 +692,7 @@ export async function syncThreadReplies(threadId: number) {
   if (!waiting.length) return false
   const shape = await prisma.chatThread.findUnique({
     where: { id: threadId },
-    select: { origin: true, scene: true },
+    select: { origin: true, scene: true, botId: true },
   })
   const jobs = await prisma.textJob.findMany({
     where: { id: { in: waiting.map((row) => row.textJobId!) } },
@@ -731,6 +749,19 @@ export async function syncThreadReplies(threadId: number) {
           expression: null,
           speaker: null,
         })
+      const last = parts.at(-1)!
+      const asked =
+        !onCall &&
+        shape?.origin === 'DIRECT' &&
+        (await isCompanionBot(shape.botId))
+          ? readChoices(last.content)
+          : null
+      const choices = asked?.choices ?? null
+      if (asked)
+        parts[parts.length - 1] = {
+          ...last,
+          content: choices ? choicesText(choices) : asked.content,
+        }
       await prisma.$transaction(async (tx) => {
         const claimed = await tx.chatMessage.updateMany({
           where: { id: message.id, status: { in: ['DELIVERED', 'READ'] } },
@@ -766,6 +797,8 @@ export async function syncThreadReplies(threadId: number) {
               content: part.content,
               expression: part.expression,
               speaker: part.speaker,
+              choices:
+                index === parts.length - 1 ? serializeChoices(choices) : null,
               status: 'DONE',
               replyToId: index === 0 ? message.id : null,
               createdAt: new Date(now.getTime() + index),
@@ -916,18 +949,24 @@ export async function ensureReplyJob(
       speaker: true,
       replyToId: true,
       reaction: true,
+      choices: true,
     },
   })
   const shouldName =
     thread.title === null &&
     thread.origin === 'DIRECT' &&
     !recent.some((row) => row.sender === 'PARTNER' && row.replyToId !== null)
-  const ordered = recent.reverse().map((row) => ({
-    ...row,
-    content: prompt.speakerName
-      ? prompt.speakerName(row.sender, row.speaker) + row.content
-      : row.content,
-  }))
+  const ordered = recent.reverse().map((row) => {
+    const asked = parseChoices(row.choices)
+    const content =
+      asked?.from === 'model' ? choicesForModel(asked) : row.content
+    return {
+      ...row,
+      content: prompt.speakerName
+        ? prompt.speakerName(row.sender, row.speaker) + content
+        : content,
+    }
+  })
   const unanswered = ordered.filter(
     (row) => row.sender === 'USER' && row.status === 'DELIVERED',
   )
@@ -947,6 +986,8 @@ export async function ensureReplyJob(
     unanswered.map((row) => row.content),
   )
   const work = await recentWorkNote(auth, thread)
+  const mayAsk =
+    thread.origin === 'DIRECT' && (await isCompanionBot(thread.botId))
   const now = new Date()
   const key = replyJobKey(thread.id, target.id) + ':' + now.getTime()
   const parsed = parseTextJobEnqueue(
@@ -963,6 +1004,7 @@ export async function ensureReplyJob(
             seeing ? pictureInstruction(viewerName) : '',
             reactionNote(viewerName, answered),
             prompt.tail,
+            mayAsk ? choicesInstruction(viewerName) : '',
             honesty,
             shouldName ? FIRST_REPLY_TITLE_INSTRUCTION : '',
           ]
@@ -1078,10 +1120,13 @@ export async function threadActivity(
   )
   const previewText =
     preview && viewer && viewer.origin !== 'CROSSOVER'
-      ? (replyParts(
-          splitGeneratedThreadTitle(preview.replace(/\[[^\]\n]*$/, '')).reply,
-          viewer,
-        )[0]?.content ?? '')
+      ? withoutOpenChoices(
+          replyParts(
+            splitGeneratedThreadTitle(preview.replace(/\[[^\]\n]*$/, ''))
+              .reply,
+            viewer,
+          )[0]?.content ?? '',
+        )
       : ''
   const queued = waiting.find((row) => row.textJobId !== null)
   return {
@@ -1108,6 +1153,7 @@ export function publicChatMessage(row: {
   speaker?: string | null
   linkThreadId?: number | null
   reaction?: string | null
+  choices?: string | null
   picture?: { isMature: boolean } | null
 }) {
   return {
@@ -1122,6 +1168,7 @@ export function publicChatMessage(row: {
     speaker: row.speaker ?? null,
     linkThreadId: row.linkThreadId ?? null,
     reaction: row.reaction ?? null,
+    choices: parseChoices(row.choices),
     picture: row.picture ? { isMature: row.picture.isMature } : null,
   }
 }

@@ -32,7 +32,7 @@
           @keydown.enter.prevent="emit('toggle')"
           @keydown.space.prevent="emit('toggle')"
         >
-          {{ message.content }}
+          {{ message.choices?.question ?? message.content }}
         </p>
         <span
           v-if="badge"
@@ -91,6 +91,11 @@
         {{ reaction }}
       </button>
     </div>
+    <chat-friend-choices
+      v-if="message.choices"
+      :message-id="message.id"
+      :choices="message.choices"
+    />
     <chat-friend-drawing
       v-if="message.drawing && message.drawing.state !== 'done'"
       :drawing="message.drawing"

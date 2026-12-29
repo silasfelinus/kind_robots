@@ -6,6 +6,7 @@
 // text never requests anything by itself; it only gets an offer back.
 import { tidy } from './serendipityLibraryTopic'
 import { SERVICE_DETAIL_MARK } from './serendipityServiceDetail'
+import type { ChatChoices } from './chatChoices'
 
 export type MediaKind = 'film' | 'show' | 'audiobook'
 export type MediaAsk = {
@@ -142,6 +143,47 @@ export function mediaOfferText(choices: readonly MediaChoice[]): string {
   ]
     .filter(Boolean)
     .join('\n')
+}
+
+/** The same offer as answers to tap. A tap sends the yes, number or no that
+ * mediaAnswer reads, and no title, because a chat model reads that text. */
+export function mediaOfferChoices(
+  choices: readonly MediaChoice[],
+  here: readonly string[] = [],
+): ChatChoices | null {
+  if (!choices.length || choices.length > 9) return null
+  const only = choices.length === 1 ? choices[0]! : null
+  return only
+    ? {
+        question: [
+          `Should I request this ${only.kind}?`,
+          tidy(mediaLabel(only)),
+          only.kind === 'show' && only.seasons.length > 1
+            ? 'For one season, ask again and say which.'
+            : '',
+          ...here.map(tidy),
+        ]
+          .filter(Boolean)
+          .join('\n'),
+        options: [
+          { label: 'Yes, request it', say: 'Yes' },
+          { label: 'No, leave it', say: 'No' },
+        ],
+        from: 'tool',
+      }
+    : {
+        question: ['Which of these should I request?', ...here.map(tidy)].join(
+          '\n',
+        ),
+        options: [
+          ...choices.map((choice, index) => ({
+            label: tidy(mediaLabel(choice)),
+            say: `Number ${index + 1}`,
+          })),
+          { label: 'None of these', say: 'None' },
+        ],
+        from: 'tool',
+      }
 }
 
 export function parseMediaChoices(value: string): MediaChoice[] {

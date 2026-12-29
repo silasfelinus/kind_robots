@@ -822,7 +822,8 @@ export const ChatMessageScalarFieldEnum = {
   speaker: 'speaker',
   linkThreadId: 'linkThreadId',
   reaction: 'reaction',
-  sourceMessageId: 'sourceMessageId'
+  sourceMessageId: 'sourceMessageId',
+  choices: 'choices'
 } as const
 
 export type ChatMessageScalarFieldEnum = (typeof ChatMessageScalarFieldEnum)[keyof typeof ChatMessageScalarFieldEnum]
@@ -5190,7 +5191,8 @@ export const ChatMessageOrderByRelevanceFieldEnum = {
   error: 'error',
   clientId: 'clientId',
   speaker: 'speaker',
-  reaction: 'reaction'
+  reaction: 'reaction',
+  choices: 'choices'
 } as const
 
 export type ChatMessageOrderByRelevanceFieldEnum = (typeof ChatMessageOrderByRelevanceFieldEnum)[keyof typeof ChatMessageOrderByRelevanceFieldEnum]

@@ -209,6 +209,14 @@ test('every atlas event is a record checked against Wikipedia', () => {
     ATLAS_EVENTS.find((event) => event.id === 'toe-chicxulub')?.at,
     undefined,
   )
+  const layer = (id: string) =>
+    ATLAS_EVENTS.find((event) => event.id === id)?.layer
+  assert.equal(layer('toe-jupiter'), 'cosmos')
+  assert.equal(layer('toe-philae-spacecraft'), 'cosmos')
+  assert.equal(layer('toe-moon'), 'earth')
+  for (const { id, record } of ATLAS_EVENTS)
+    if (record!.regions.some((region) => /Asia$/.test(region)))
+      assert.ok(record!.regions.includes('Asia'), id)
   const caral = ATLAS_EVENTS.find((event) => event.id === 'toe-caral')!
   assert.ok(caral.at)
   assert.ok(caral.record?.sources.length)
@@ -298,7 +306,8 @@ test('discoveries sit on the ideas layer, with a source and any rival claim', ()
       id,
     )
   }
-  const lander = discoveries.find((event) => event.id === 'toe-luna-9')!
+  const lander = ATLAS_EVENTS.find((event) => event.id === 'toe-luna-9')!
+  assert.equal(lander.layer, 'cosmos')
   assert.equal(lander.record?.place.body, 'moon')
   assert.equal(lander.at, undefined)
 })

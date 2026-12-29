@@ -1718,7 +1718,7 @@
         "meaning": "Shown at San Lorenzo Tenochtitlán"
       },
       "summary": "The Olmecs were carving giant stone heads by 900 BCE.",
-      "caption": "Boulders of many tonnes, dragged 150 kilometres and carved into faces. Each one looks like somebody in particular, and not one of them is smiling much.",
+      "caption": "Boulders of many tonnes, dragged 150 kilometres and carved into faces. Each one looks like somebody in particular. Most look stern, and one has a broad smile.",
       "tone": "plain",
       "sources": [
         {
@@ -1864,6 +1864,7 @@
       },
       "summary": "The kings and queens of Kush built pyramids in Nubia from the 7th century BCE.",
       "caption": "There are about 255 of them, more than twice as many as in Egypt. In the 1830s a treasure hunter knocked a number of them down.",
+      "dispute": "The first pyramids are dated from the 8th century BCE at El-Kurru to the 3rd at Meroë itself.",
       "tone": "plain",
       "sources": [
         {
@@ -4897,7 +4898,7 @@
         "point": [135.805, 34.684],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "The Man'yōshū, Japan's oldest collection of poems, was put together some time after 759.",
+      "summary": "The Man'yōshū, the oldest surviving collection of Japanese waka poems, was put together some time after 759.",
       "caption": "About 4,500 poems by emperors, soldiers and people whose names nobody wrote down.",
       "tone": "plain",
       "sources": [
@@ -4995,6 +4996,7 @@
       },
       "summary": "Abd al-Rahman I began the Great Mosque of Córdoba about 785.",
       "caption": "A forest of striped arches. In the 16th century a cathedral was built right in the middle of it, and the two are still there together.",
+      "dispute": "Tradition says that a church of Saint Vincent stood here first. Scholars disagree about that.",
       "tone": "plain",
       "sources": [
         {
@@ -7587,7 +7589,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Florence's new cathedral was consecrated under Brunelleschi's dome in 1436.",
-      "caption": "The cathedral had waited with a hole in it because nobody knew how to cover it. It is still the largest masonry dome ever built.",
+      "caption": "It had long been missing its dome. Brunelleschi built one on intuition and large models. It is still the largest masonry dome ever built.",
       "tone": "plain",
       "sources": [
         {
@@ -7635,7 +7637,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Incas built Machu Picchu about 1450.",
-      "caption": "An estate for an emperor, on a ridge 2,430 metres up. It was in use for less than a hundred years, and the Spanish never seem to have found it.",
+      "caption": "An estate for an emperor, on a ridge 2,430 metres up, in use for about 80 years. Then the jungle grew over it, and few outsiders knew it was there.",
       "tone": "plain",
       "sources": [
         {
@@ -9691,7 +9693,8 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Johann Sebastian Bach wrote the St Matthew Passion in 1727.",
-      "caption": "Two choirs, two orchestras and nearly three hours. After Bach's death it was hardly heard until Mendelssohn, aged 20, brought it back in 1829.",
+      "caption": "Two choirs and two orchestras. It was more or less forgotten outside Leipzig until Mendelssohn, aged 20, brought it back in 1829.",
+      "dispute": "The first performance may have been as late as 1729.",
       "tone": "plain",
       "sources": [
         {
@@ -10992,6 +10995,13 @@
           "supports": "date, place and claims",
           "kind": "wikipedia",
           "revision": 1392874084
+        },
+        {
+          "title": "Alexander Pushkin, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Alexander_Pushkin",
+          "supports": "his death after a duel",
+          "kind": "wikipedia",
+          "revision": 1393705219
         }
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Eugene_Onegin",
@@ -12791,7 +12801,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Bram Stoker published Dracula in 1897.",
-      "caption": "A count from Transylvania moves to Whitby. Stoker never went to Transylvania, but he had been to Whitby.",
+      "caption": "A count from Transylvania moves to Whitby. Stoker had been on holiday in Whitby himself.",
       "tone": "plain",
       "sources": [
         {
@@ -13648,7 +13658,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "A signed urinal called Fountain was sent in to an art show in New York in April 1917.",
-      "caption": "The show had promised to take anything. It wouldn't take this. The original was lost, probably thrown out.",
+      "caption": "The show had promised to take anything. It took the money and never put this on display. The original was lost, probably thrown out.",
       "tone": "plain",
       "sources": [
         {
@@ -14416,7 +14426,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The first Academy Awards were given out at a dinner in Los Angeles on 16 May 1929.",
-      "caption": "It takes 15 minutes. It has never been that short again.",
+      "caption": "It takes 15 minutes. The winners had been announced three months earlier, which must have helped.",
       "tone": "plain",
       "sources": [
         {
@@ -14701,7 +14711,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Olympic Games were held in Berlin from 1 to 16 August 1936.",
-      "caption": "Hitler wants them to show off his ideas about race. Jesse Owens, a Black American, wins four gold medals in front of him.",
+      "caption": "Hitler wants them to show off his ideas about race. Jesse Owens, a Black American, wins four gold medals.",
       "tone": "solemn",
       "sources": [
         {
@@ -15806,7 +15816,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Bill Haley and His Comets recorded Rock Around the Clock on 12 April 1954.",
-      "caption": "It does very little at first. Then a film puts it over the opening credits, and teenagers dance in the aisles.",
+      "caption": "It does very little at first. Then a film puts it over the opening credits, and teenagers love it.",
       "tone": "plain",
       "sources": [
         {
@@ -15950,7 +15960,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Satyajit Ray's first film, Pather Panchali, was shown in Kolkata on 26 August 1955.",
-      "caption": "He had never directed, most of the cast had never acted, and the money kept running out. It took about three years to make.",
+      "caption": "He had never directed, most of the cast were amateurs, and the money kept running out. It took about three years to make.",
       "tone": "plain",
       "sources": [
         {
@@ -16481,7 +16491,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Brazil opened a brand new capital on 21 April 1960.",
-      "caption": "Built in under four years where there had been almost nothing. From the air it looks like an aeroplane. On foot it looks like a long walk.",
+      "caption": "Built in 41 months. From the air it looks like an aeroplane. On foot it looks like a long walk.",
       "tone": "plain",
       "sources": [
         {
@@ -16819,7 +16829,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Beatles played live on American television for the first time on 9 February 1964.",
-      "caption": "73 million people watch. You can hardly hear the band for the screaming.",
+      "caption": "More than 73 million viewers watch, a record for American television at the time. The critics are bemused by how strongly the audience reacts.",
       "tone": "plain",
       "sources": [
         {
@@ -17685,7 +17695,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The film festival now called FESPACO began in Ouagadougou in 1969.",
-      "caption": "African films hardly ever got shown in African cinemas. Now the whole city stops for them every two years, and the top prize is a horse.",
+      "caption": "The first festival shows 23 films, with five African countries represented. It now comes round every two years, and the top prize is a golden stallion.",
       "tone": "plain",
       "sources": [
         {
@@ -19860,7 +19870,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Alexey Pajitnov made Tetris in 1984 or 1985.",
-      "caption": "He is meant to be testing a computer. For years he earned nothing from it, as it belonged to the state.",
+      "caption": "He makes it in his spare time at a computing center. Soviet law lets no individual earn from such work, and he and two others hand out free copies.",
       "tone": "plain",
       "sources": [
         {

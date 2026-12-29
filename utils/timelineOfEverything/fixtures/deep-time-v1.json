@@ -100,8 +100,8 @@
     {
       "id": "toe-hd-140283",
       "title": "The Methuselah star catches fire",
-      "categories": ["tectonics", "cosmos"],
-      "regions": ["global"],
+      "categories": ["cosmos"],
+      "regions": ["beyond Earth"],
       "time": {
         "start": -11999998050,
         "end": -11999998050,
@@ -150,8 +150,8 @@
     {
       "id": "toe-milky-way",
       "title": "The Milky Way flattens into a disk",
-      "categories": ["tectonics", "cosmos"],
-      "regions": ["global"],
+      "categories": ["cosmos"],
+      "regions": ["beyond Earth"],
       "time": {
         "start": -8799998050,
         "end": -8799998050,
@@ -248,8 +248,8 @@
     {
       "id": "toe-formation-and-evolution-of-the-solar-system",
       "title": "A cloud collapses into the Sun",
-      "categories": ["tectonics", "cosmos"],
-      "regions": ["global"],
+      "categories": ["cosmos"],
+      "regions": ["beyond Earth"],
       "time": {
         "start": -4599998050,
         "end": -4599998050,
@@ -296,8 +296,8 @@
     {
       "id": "toe-jupiter",
       "title": "Jupiter gets there first",
-      "categories": ["tectonics", "cosmos"],
-      "regions": ["global"],
+      "categories": ["cosmos"],
+      "regions": ["beyond Earth"],
       "time": {
         "start": -4598998050,
         "end": -4598998050,
@@ -352,7 +352,7 @@
       "id": "toe-earth-accretion",
       "title": "Earth takes shape",
       "categories": ["earth formation"],
-      "regions": ["global"],
+      "regions": ["beyond Earth"],
       "time": {
         "start": -4539998050,
         "end": -4539998050,
@@ -396,8 +396,8 @@
     {
       "id": "toe-late-heavy-bombardment",
       "title": "A hail of asteroids, or perhaps not",
-      "categories": ["tectonics", "impact"],
-      "regions": ["global"],
+      "categories": ["cosmos", "impact"],
+      "regions": ["beyond Earth"],
       "time": {
         "start": -4099998050,
         "end": -3799998050,
@@ -446,8 +446,8 @@
     {
       "id": "toe-noachian",
       "title": "When Mars was wet",
-      "categories": ["tectonics", "cosmos"],
-      "regions": ["global"],
+      "categories": ["cosmos"],
+      "regions": ["beyond Earth"],
       "time": {
         "start": -4099998050,
         "end": -3699998050,
@@ -4271,7 +4271,7 @@
       "id": "toe-early-flowers",
       "title": "Early flowering plants leave fossils",
       "categories": ["evolution"],
-      "regions": ["East Asia"],
+      "regions": ["East Asia", "Asia"],
       "time": {
         "start": -124998050,
         "end": -124998050,
@@ -4316,8 +4316,8 @@
     {
       "id": "toe-pleiades",
       "title": "The Pleiades light up",
-      "categories": ["tectonics", "cosmos"],
-      "regions": ["global"],
+      "categories": ["cosmos"],
+      "regions": ["beyond Earth"],
       "time": {
         "start": -124998050,
         "end": -114998050,
@@ -4416,8 +4416,8 @@
     {
       "id": "toe-tycho-lunar-crater",
       "title": "A bright new scar on the Moon",
-      "categories": ["tectonics", "impact"],
-      "regions": ["global"],
+      "categories": ["cosmos", "impact"],
+      "regions": ["beyond Earth"],
       "time": {
         "start": -107998050,
         "end": -107998050,
@@ -5597,8 +5597,8 @@
     {
       "id": "toe-olympus-mons",
       "title": "The tallest volcano known goes quiet",
-      "categories": ["tectonics", "volcano"],
-      "regions": ["global"],
+      "categories": ["cosmos", "volcano"],
+      "regions": ["beyond Earth"],
       "time": {
         "start": -24998050,
         "end": -24998050,
@@ -6293,7 +6293,7 @@
       },
       "place": {
         "kind": "point",
-        "label": "San Cristóbal, Ecuador",
+        "label": "Galápagos Islands, Ecuador",
         "body": "earth",
         "point": [-90.5, -0.5],
         "basis": "coordinates in the Wikipedia article on the place shown",
@@ -6331,7 +6331,7 @@
       "id": "toe-panama",
       "title": "The Isthmus of Panama closes the seaway",
       "categories": ["tectonics"],
-      "regions": ["Americas"],
+      "regions": ["Central America", "North America", "South America"],
       "time": {
         "start": -2998050,
         "end": -2998050,
@@ -7893,8 +7893,8 @@
     {
       "id": "toe-cygnus-loop",
       "title": "A star explodes in the Swan",
-      "categories": ["tectonics", "cosmos"],
-      "regions": ["global"],
+      "categories": ["cosmos"],
+      "regions": ["beyond Earth"],
       "time": {
         "start": -18050,
         "end": -18050,

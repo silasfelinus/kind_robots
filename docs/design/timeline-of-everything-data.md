@@ -330,3 +330,17 @@ orientation only; no map before coverage. These are not new geological
 reconstructions, nor are their uncertainty labels quantitative error bars.
 Historical plate interpolation, pre-540 Ma coverage and individual licensed
 pictures remain outstanding; avoid fabricated locations to fill gaps.
+
+## Audit of the first 5,000 events
+
+`npx tsx scripts/timeline_gap_report.ts [countries.geojson]` prints events by
+era and region, events by era and layer, what the records hold, and pins that
+lie far from the country their label names. Run it before and after each batch.
+
+On 2026-12-29 two separate readings against Wikipedia tested the set. In a random
+sample of 161 events, 129 had nothing to correct and 3 stated something the
+article contradicts. In 326 more, chosen because their text uses an absolute
+word such as "never" or "nobody", 27 needed a correction and 5 of those were
+contradicted. Everything found was corrected. By that measure about 2 in 100
+unread events still hold a wrong detail, and about 1 in 5 could be worded more
+exactly or say more about what is not settled.

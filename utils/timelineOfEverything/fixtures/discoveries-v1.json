@@ -3422,7 +3422,7 @@
     },
     {
       "id": "toe-hippocratic-oath",
-      "title": "First, do no harm, more or less",
+      "title": "The Hippocratic Oath",
       "categories": ["discovery", "medicine"],
       "regions": ["Europe"],
       "time": {
@@ -3442,6 +3442,7 @@
       },
       "summary": "The Hippocratic Oath was written some time between the 5th and 3rd centuries BCE.",
       "caption": "New doctors swear by the gods to keep patients' secrets and not to hurt them. The gods have mostly been dropped since.",
+      "dispute": "Hippocrates probably did not write it. The words \"first, do no harm\" are not in it either.",
       "tone": "plain",
       "sources": [
         {
@@ -3634,7 +3635,7 @@
         "meaning": "Shown at Tikal, not far from San Bartolo"
       },
       "summary": "The first writing that is clearly Maya was made in the 3rd century BCE.",
-      "caption": "The only script of ancient Mesoamerica that can largely be read today. At the time, reading it was strictly for the elite.",
+      "caption": "The only script of ancient Mesoamerica that can largely be read today. The scribes who wrote it were usually priests.",
       "tone": "plain",
       "sources": [
         {
@@ -6294,7 +6295,8 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Ibn al-Nafis described how blood passes through the lungs in the 13th century.",
-      "caption": "He says that Galen, the great authority, was wrong about the heart. He is right, and hardly anyone in Europe hears of it for centuries.",
+      "caption": "He says that Galen, the great authority, was wrong about the heart, and he is right.",
+      "dispute": "Whether later doctors in Europe knew of his work is still debated.",
       "tone": "plain",
       "sources": [
         {
@@ -8729,7 +8731,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "William Herschel found Uranus on 13 March 1781.",
-      "caption": "A musician in his back garden finds the first new planet since ancient times. He suggests naming it after the king. Nobody else is keen.",
+      "caption": "A musician in his back garden finds a new planet. He suggests naming it after the king, which is not popular outside Britain and Hanover.",
       "tone": "plain",
       "sources": [
         {
@@ -10599,7 +10601,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Jules Janssen saw an unknown yellow line in sunlight during an eclipse on 18 August 1868.",
-      "caption": "A line in the Sun's light matches nothing on Earth. It is helium, and nobody finds any down here for another quarter of a century.",
+      "caption": "A line in the Sun's light matches nothing on Earth. It is helium. It is first detected down here in 1881, and formally discovered in 1895.",
       "tone": "plain",
       "sources": [
         {
@@ -11797,7 +11799,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Karl Landsteiner discovered the ABO blood types in 1901.",
-      "caption": "Until now, giving someone blood was a gamble, and nobody knew why it kept going wrong.",
+      "caption": "Until now, people believed that all human blood was much the same. Then he mixed samples in test tubes, and some of them clumped.",
       "tone": "plain",
       "sources": [
         {
@@ -13492,7 +13494,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Chester Carlson made the first dry photocopy on 22 October 1938.",
-      "caption": "The first copy just says where and when it was made. More than twenty companies tell him that nobody will want one.",
+      "caption": "More than a dozen companies turn the idea down. In 1946 a firm called Haloid finally signs up. Its first automatic copier takes until 1960.",
       "tone": "plain",
       "sources": [
         {
@@ -17795,7 +17797,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Michel Mayor and Didier Queloz announced a planet going round a star like the Sun on 6 October 1995.",
-      "caption": "It is about the size of Jupiter, very hot, and has a year of four days. Nobody had been looking for one like that.",
+      "caption": "It is a bit wider than Jupiter, very hot, and has a year of four days. By the theories of the time, it should not have been that close to its star.",
       "tone": "plain",
       "sources": [
         {

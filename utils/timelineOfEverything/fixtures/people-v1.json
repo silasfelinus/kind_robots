@@ -2383,6 +2383,7 @@
       },
       "summary": "Sima Qian was born near Hancheng in about 145 BCE.",
       "caption": "Sima Qian is born. He will write a history covering more than 2,000 years, and set the standard for everyone who tries it after him.",
+      "dispute": "Some sources say that he was born about 135 BCE.",
       "tone": "dry",
       "sources": [
         {
@@ -5592,6 +5593,7 @@
       },
       "summary": "Rajaraja I was born in Thanjavur on 3 November 947 CE.",
       "caption": "Arulmozhi Varman is born. As Rajaraja I he will extend Chola power to Sri Lanka, and build a temple in Thanjavur that is still in use.",
+      "dispute": "The government of Tamil Nadu keeps this day as his birthday. The year is only roughly known.",
       "tone": "dry",
       "sources": [
         {
@@ -6454,7 +6456,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Li Qingzhao, one of the greatest poets of China, was born in what is now Zhangqiu in 1084.",
-      "caption": "She and her husband collected old inscriptions until war chased her south. She remarried badly, and was divorced within months.",
+      "caption": "She and her husband collected old inscriptions until war chased her south. Some accounts say that she remarried badly, and was divorced within months.",
       "tone": "plain",
       "sources": [
         {
@@ -12291,7 +12293,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Fakhr al-Din II, the Druze emir often called the founder of Lebanon, was born on 6 August 1572.",
-      "caption": "He made an ally of Tuscany and spent years in exile there. He also set the silk trade of Mount Lebanon going. The sultan had him beheaded in 1635.",
+      "caption": "He made an ally of Tuscany, and spent part of a long exile there. He also set the silk trade of Mount Lebanon going. The sultan had him beheaded in 1635.",
       "tone": "plain",
       "sources": [
         {
@@ -17088,7 +17090,7 @@
         "point": [-78.648, -1.674],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "To rejoin her husband on the far side of South America, Isabel Godin des Odonais set out from Riobamba in a party of 42 on 1 October 1769.",
+      "summary": "To rejoin her husband on the far side of South America, Isabel Godin des Odonais set out in a party of 42 on 1 October 1769.",
       "caption": "Paperwork and politics had kept the couple apart for 20 years. She came out of the rain forest alone, and they met again the next July.",
       "tone": "solemn",
       "sources": [
@@ -33679,7 +33681,7 @@
       },
       "place": {
         "kind": "point",
-        "label": "Cairo, Georgia",
+        "label": "Cairo, Georgia, United States",
         "body": "earth",
         "point": [-84.2014, 30.8775],
         "basis": "coordinates in the Wikipedia article on the place shown"

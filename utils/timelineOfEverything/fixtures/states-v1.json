@@ -10309,7 +10309,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Liu Bei proclaimed himself emperor of Han in the southwest in May 221 CE.",
-      "caption": "He called his state simply Han, as if nothing had happened. Historians named it Shu, after the region, and the name stuck.",
+      "caption": "He called his state simply Han, as if nothing had happened. The rival state of Cao Wei called it Shu, to spoil the claim, and the name stuck.",
       "tone": "plain",
       "sources": [
         {
@@ -12948,7 +12948,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Liu Yu, who was born poor, took the throne and founded the Liu Song dynasty on 10 July 420 CE.",
-      "caption": "Under it lived Zu Chongzhi, who worked out pi to seven decimal places. Nobody did better for almost 900 years.",
+      "caption": "Under it lived the astronomer Zu Chongzhi, who worked out pi to seven decimal places.",
       "tone": "plain",
       "sources": [
         {
@@ -15131,7 +15131,7 @@
         "meaning": "Shown at Trusty's Hill, a possible royal center"
       },
       "summary": "King Urien ruled Rheged, a British kingdom on both sides of the Solway, in the second half of the 6th century CE.",
-      "caption": "Eight songs that the bard Taliesin is said to have made for him survive. They praise his wars at length and never say where the kingdom was.",
+      "caption": "Eight songs that the bard Taliesin is said to have made for him survive. They praise his victories and never describe the borders of his kingdom.",
       "tone": "plain",
       "sources": [
         {
@@ -15175,9 +15175,9 @@
         "kind": "region",
         "label": "Ötüken, Mongolia",
         "body": "earth",
-        "representativePoint": [88.0, 46.6],
+        "representativePoint": [100.0, 47.5],
         "basis": "coordinates in the Wikipedia article on the place shown",
-        "meaning": "The pin is approximate"
+        "meaning": "Shown in the Khangai Mountains, near where Ötüken lay"
       },
       "summary": "Bumin defeated the Rouran and declared himself khagan of a new Turkic state in 552 CE.",
       "caption": "He had asked for a Rouran princess, and her ruler called him \"my blacksmith slave\". By 568 Turkic envoys were taking silk to Constantinople.",
@@ -24360,8 +24360,9 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at Bogor, site of its later capital Pakuan Pajajaran"
       },
-      "summary": "The Sunda Kingdom was established in western Java in 932 CE.",
+      "summary": "The oldest inscription that names the Sunda Kingdom of western Java dates from 932 CE.",
       "caption": "It was known for growing fine pepper, and it moved its capital between east and west several times. One king had moats dug around the western one.",
+      "dispute": "The kingdom itself may be older. Later accounts name a king of Sunda in the 7th century.",
       "tone": "plain",
       "sources": [
         {
@@ -26276,7 +26277,7 @@
         "meaning": "The pin is approximate"
       },
       "summary": "The Swedes and the Götar are first known to have had the same king, Olof Skötkonung, about 1000.",
-      "caption": "Nobody recorded how that came about. Sagas fill the gap with an earlier king who got rid of the smaller ones by burning them to death in his hall.",
+      "caption": "Scholars still argue about how that came about. Sagas tell of an earlier king who got rid of the smaller ones by burning them to death in his hall.",
       "tone": "plain",
       "sources": [
         {
@@ -43175,6 +43176,13 @@
           "supports": "date, place and claims",
           "kind": "wikipedia",
           "revision": 1378544001
+        },
+        {
+          "title": "Ahmednagar, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Ahmednagar",
+          "supports": "the new capital and its name",
+          "kind": "wikipedia",
+          "revision": 1392669803
         }
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ahmadnagar_Sultanate",
@@ -50668,7 +50676,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "The pin is approximate"
       },
-      "summary": "The Al Khalifa family took Bahrain from an Iranian governor and founded the present ruling house in 1783.",
+      "summary": "The Al Khalifa family took Bahrain, until then a dependency of Persia, and founded the present ruling house in 1783.",
       "caption": "People lived from date palms, fishing and pearls. After oil was found in 1932, the pearl trade soon died out.",
       "tone": "plain",
       "sources": [
@@ -50696,7 +50704,7 @@
         "checkedOn": "2026-12-29",
         "result": "agrees"
       },
-      "dispute": "Iran and the Ottomans went on claiming the islands for much of the next century."
+      "dispute": "Iran went on claiming the islands until Bahrain became independent in 1971."
     },
     {
       "id": "toe-talpur-dynasty",
@@ -52274,7 +52282,7 @@
         "meaning": "Shown at Dessalines, the town named after him"
       },
       "summary": "Jean-Jacques Dessalines, who had led Haiti to independence, made it an empire on 22 September 1804.",
-      "caption": "The crown was to be elective, but the emperor could name his successor. He never got to use that right: he was assassinated after two years.",
+      "caption": "The crown was to be elective, but the emperor could name his successor. He was assassinated after two years, and two of his own men split the country.",
       "tone": "plain",
       "sources": [
         {
@@ -59130,6 +59138,7 @@
       },
       "summary": "Prince Nikola proclaimed the Kingdom of Montenegro on 28 August 1910.",
       "caption": "He had already ruled for fifty years. Eight years later an assembly deposed him, and Montenegro was joined to Serbia.",
+      "dispute": "Many Montenegrins thought that the assembly had no right to depose him.",
       "tone": "plain",
       "sources": [
         {
@@ -63810,7 +63819,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Dzhokhar Dudayev was elected president and proclaimed Chechnya independent of Russia in 1991.",
-      "caption": "The president of Georgia was one of the first to send congratulations; almost nobody else did. Two wars with Russia followed, and by 2000 it held no land.",
+      "caption": "The president of Georgia was one of the first to congratulate it. The wider world gave no backing. After two wars with Russia it held no land by 2000.",
       "tone": "solemn",
       "sources": [
         {

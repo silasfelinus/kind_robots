@@ -103,13 +103,13 @@
               class="btn btn-ghost btn-sm btn-square"
               :aria-label="
                 detail.thread.drift
-                  ? 'Stop letting someone new walk in'
-                  : 'Let someone new walk in when the subject changes'
+                  ? 'Stop inviting someone new to drop by'
+                  : 'Let someone new drop by when the subject changes'
               "
               :title="
                 detail.thread.drift
-                  ? 'Drift is on: someone new may walk in when the subject changes'
-                  : 'Drift is off'
+                  ? 'Visitors on: someone new may drop by when the subject changes'
+                  : 'Visitors off'
               "
               :aria-pressed="!!detail.thread.drift"
               data-testid="chat-friend-drift-toggle"
@@ -125,8 +125,8 @@
               v-if="detail.thread.canDrift"
               type="button"
               class="btn btn-ghost btn-sm btn-square"
-              aria-label="Someone walks in now"
-              title="Someone walks in now"
+              aria-label="Invite someone new to drop by"
+              title="Invite someone new to drop by"
               :disabled="!detail.enabled || !!chat.dealing"
               data-testid="chat-friend-walk-in"
               @click="chat.walkIn()"
@@ -264,7 +264,17 @@
           {{ scene.hook }}
         </p>
         <p v-if="scene.handoff" class="text-base-content/70">
-          Walked in on your chat with {{ scene.handoff.fromName }}.
+          Dropped by while you were chatting with
+          <button
+            v-if="hostThreadId"
+            type="button"
+            class="link link-primary"
+            data-testid="chat-friend-visit-back"
+            @click="chat.openThread(hostThreadId)"
+          >
+            {{ scene.handoff.fromName }}</button
+          ><template v-else>{{ scene.handoff.fromName }}</template
+          >, who is still there.
         </p>
       </div>
       <div v-if="dealt" class="flex shrink-0 gap-1">
@@ -468,7 +478,12 @@
       class="flex-1"
       :partner="detail.partner"
     />
-    <div v-else ref="scroller" class="kr-scroll min-h-0 flex-1 px-1">
+    <div
+      v-else
+      ref="scroller"
+      class="kr-scroll min-h-0 flex-1 px-1"
+      data-chat-scroller
+    >
       <p
         v-if="!chat.activeMessages.length && !detail.thread.opening"
         class="p-6 text-center text-sm text-base-content/60"
@@ -484,19 +499,21 @@
         >
           <p
             v-if="isWalkIn(message)"
-            class="flex items-center gap-2 self-center rounded-full bg-base-300/70 px-3 py-1 text-xs text-base-content/70"
+            class="self-center rounded-2xl bg-base-300/70 px-3 py-1.5 text-center text-xs text-base-content/70"
             data-testid="chat-friend-walk-in-note"
           >
-            <icon name="kind-icon:door" class="size-3" />
-            {{ message.content }}
             <button
               v-if="message.linkThreadId"
               type="button"
-              class="link link-primary"
+              class="link link-primary font-bold"
+              data-testid="chat-friend-visitor-link"
               @click="chat.openThread(message.linkThreadId)"
             >
-              Go to them
+              {{ visitorName(message.content) }}
             </button>
+            <b v-else>{{ visitorName(message.content) }}</b>
+            dropped by and would like to chat too, if you feel like it.
+            {{ detail.partner.name }} is still here with you.
           </p>
           <p
             v-else-if="message.kind === 'BRANCH'"
@@ -670,6 +687,7 @@ import { useChatFriendCallStore } from '@/stores/chatFriendCallStore'
 import type { ChatFriendMessage } from '@/stores/chatFriendStore'
 import { CHAT_FRIEND_MAX_TEXT } from '@/utils/chatFriend'
 import type { ChatCompanionMode } from '@/utils/chatFriendPartners'
+import { visitorName } from '@/utils/chatFriendEncounter'
 import { VOICE_NOTE_ORIGIN } from '@/utils/voiceNote'
 import { useCompanionWorkSteps } from '@/utils/useCompanionWorkSteps'
 import { momentLabel } from '@/utils/momentLabel'
@@ -808,6 +826,10 @@ watch(
   },
 )
 const scene = computed(() => detail.value?.thread.scene ?? null)
+const hostThreadId = computed(() => {
+  const id = scene.value?.handoff?.fromThreadId
+  return chat.threads.some((row) => row.id === id) ? id : null
+})
 const dealt = computed(() => {
   const origin = detail.value?.thread.origin
   return origin === 'CHANCE_ENCOUNTER' || origin === 'CROSSOVER'

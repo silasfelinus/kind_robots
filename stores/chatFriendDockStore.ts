@@ -37,6 +37,8 @@ export const useChatFriendDockStore = defineStore('chatFriendDock', () => {
   const chat = useChatFriendStore()
   const icon = useSerendipityHeaderIconStore()
   const open = ref(false)
+  /** The window covers the page it was opened on, without leaving it. */
+  const expanded = ref(false)
   const pane = ref<'home' | 'new'>('home')
   const path = ref('/')
   const started = ref(false)
@@ -278,6 +280,7 @@ export const useChatFriendDockStore = defineStore('chatFriendDock', () => {
 
   return {
     open,
+    expanded,
     pane,
     view,
     started,

@@ -34,7 +34,7 @@ export default defineEventHandler(async (event) => {
       if (thread.origin === 'CROSSOVER')
         throw createError({
           statusCode: 409,
-          message: 'Nobody else can walk into a crossover.',
+          message: 'Nobody else can join a crossover.',
         })
       const drifting = await prisma.chatThread.update({
         where: { id: thread.id },

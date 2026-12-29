@@ -5,6 +5,7 @@ import { serendipityChatModels } from './serendipityChatModels'
 import {
   liveConductorProjects,
   runSerendipityTool,
+  serendipityToolIsIdle,
   serendipityToolOffers,
 } from './serendipityTools'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
@@ -70,6 +71,20 @@ async function projectNames(isAdmin: boolean) {
   }
 }
 
+/** A question that only sounded like an app nobody set up goes back to
+ * ordinary chat, or to whatever else it asked for. */
+function withoutIdle(
+  turn: ChatToolTurn | null,
+  auth: Caller,
+): ChatToolTurn | null {
+  if (!turn?.reads.some(({ loose }) => loose)) return turn
+  const caller = { userId: auth.user.id, isAdmin: auth.isAdmin }
+  const reads = turn.reads.filter(
+    ({ name, loose }) => !loose || !serendipityToolIsIdle(name, caller),
+  )
+  return reads.length || turn.changes.length ? { ...turn, reads } : null
+}
+
 /** Runs what a text asked for and says it in plain sentences. The role is
  * read again before each look, and once more before anything is handed over. */
 async function answerTurn(
@@ -112,11 +127,13 @@ async function chooseWithModel(
   auth: Caller & { user: Parameters<typeof viewerShowsMature>[0] },
   threadId: number,
   target: Target,
+  persona: string,
 ): Promise<ChatToolTurn | 'waiting' | null> {
   const key = `${CHAT_TOOL_JOB_PREFIX}${threadId}:${target.id}`
   const offers = serendipityToolOffers({
     userId: auth.user.id,
     isAdmin: auth.isAdmin,
+    persona,
   })
   const asked = await prisma.textJob.findUnique({
     where: {
@@ -257,14 +274,19 @@ async function answerOnce(
       asksToUndo(target.content) &&
       (await recentReceipts(threadId, UNDO_MS)).length > 0,
   }
-  let turn = chatToolTurn(target.content, context)
+  let turn = withoutIdle(chatToolTurn(target.content, context), auth)
   if (
     !turn &&
     companion &&
     callId === undefined &&
     maybeToolQuestion(target.content)
   ) {
-    const choice = await chooseWithModel(auth, threadId, target)
+    const choice = await chooseWithModel(
+      auth,
+      threadId,
+      target,
+      `companion:${companion}`,
+    )
     if (choice === 'waiting') return true
     turn = choice
   }
@@ -524,9 +546,10 @@ export async function answerQuickToolQuestion(
   message: string,
   mode: SerendipityChatMode,
 ): Promise<string | null> {
-  const turn = chatToolTurn(message, {
-    projects: await projectNames(auth.isAdmin),
-  })
+  const turn = withoutIdle(
+    chatToolTurn(message, { projects: await projectNames(auth.isAdmin) }),
+    auth,
+  )
   if (turn?.reads[0]?.name === FILE_CHANGE_TOOL)
     return chatToolChangeText(['folder_files'], false)
   return turn

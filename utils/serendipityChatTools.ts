@@ -12,11 +12,19 @@ import {
   FILE_CHANGE_TOOL,
 } from './serendipityFileChange'
 import { asksAboutFiles } from './serendipityFolders'
+import { isLibrary, libraryTopic } from './serendipityLibraryTopic'
 import { SERVICE_DETAIL_MARK } from './serendipityServiceDetail'
 
 export { SERVICE_DETAIL_MARK }
 
-export type ChatToolRead = { name: string; arg: string | null; text: string }
+export type ChatToolRead = {
+  name: string
+  arg: string | null
+  text: string
+  /** Asked in ordinary words, without naming the service. Such a question
+   * goes back to ordinary chat when that service was never set up. */
+  loose?: true
+}
 export type ChatToolTurn = { reads: ChatToolRead[]; changes: string[] }
 
 export type ChatToolContext = {
@@ -40,10 +48,14 @@ type Topic = {
   named: RegExp
   /** The same thing in ordinary words. */
   said?: RegExp
+  /** Ordinary words that are not about this after all. */
+  unless?: RegExp
+  /** An app on the home server that may not be set up. */
+  optional?: true
 }
 
 const DOWNLOAD =
-  '(?:download(?:s|ed|ing)?|stuck|stalled|queued?|finish(?:ed|ing)?|grabs?|coming down|come down|coming in|come in|come through|coming along)'
+  '(?:download(?:s|ed|ing)?|stuck|stalled|queued?|finish(?:ed|ing)?|grabs?|coming down|come down|coming in|come in|come through|coming along|on (?:its|their|the) way(?! (?:home|to|back|there|out)))'
 const near = (left: string, right: string, gap = 40) =>
   new RegExp(
     `\\b${left}\\b.{0,${gap}}\\b${right}\\b|\\b${right}\\b.{0,${gap}}\\b${left}\\b`,
@@ -52,6 +64,13 @@ const ART =
   '(?:pictures?|images?|renders?|art|artwork|videos?|clips?|portraits?)'
 const COMPUTER =
   '(?:home (?:computer|pc)|my (?:computer|pc|desktop)|the pc|graphics card|gpu|chat model|text model|local model|comfy(?: ?ui)?|ollama)'
+
+const FILMS = '(?:movies?|films?|shows?|series|seasons?)'
+const HOUSEHOLD =
+  '(?:who|we|i|anyone|anybody|someone|somebody|everyone|people|family|kids?|he|she|they)'
+/** Pictures of her are drawn, not looked up. */
+const OF_HER =
+  /\ba (?:photo|pic|picture) of\b|\b(?:of|with) (?:you|u|yourself|sabrina|serendipity|us)\b|\byour (?:photos?|pics?)\b/
 
 const TOPICS: readonly Topic[] = [
   {
@@ -128,12 +147,133 @@ const TOPICS: readonly Topic[] = [
   {
     name: 'alexandria_health',
     named: /\balexandria\b|\bunraid\b/,
-    said: /\b(?:the|my|home|media|our) (?:servers?|media box)\b|\b(?:disk|drive|storage|hard drive) (?:space|room|usage|full)\b|\bout of (?:disk|space|room|storage)\b|\b(?:space|room|storage)(?: is| do (?:i|we) have)? (?:left|free|remaining)\b/,
+    said: /\b(?:the|my|home|media|our) (?:servers?|media box)\b|\b(?:which|what|any|my|how full are (?:the|my)) (?:hard )?(?:drives?|disks?)\b.{0,20}\bfull(?:est)?\b|\b(?:disk|drive|storage|hard drive) (?:space|room|usage|full)\b|\bout of (?:disk|space|room|storage)\b|\b(?:space|room|storage)(?: is| do (?:i|we) have)? (?:left|free|remaining)\b/,
+  },
+  {
+    name: 'sabnzbd_queue',
+    named: /\bsab(?:nzbd)?\b|\busenet\b/,
+    optional: true,
+  },
+  {
+    name: 'qbittorrent_queue',
+    named: /\bq ?bit(?:torrent)?\b|\btorrents?\b/,
+    optional: true,
+  },
+  {
+    name: 'lidarr_queue',
+    named:
+      /\blidarr\b|(?<!what is |whats |what does |about |how does )\blidar\b/,
+    said: near('(?:albums?|music|songs?|artists?|discography)', DOWNLOAD),
+    optional: true,
+  },
+  {
+    name: 'prowlarr_health',
+    named: /\bprowl(?:arr?|er)\b/,
+    said: /\bindexers?\b/,
+    optional: true,
+  },
+  {
+    name: 'media_requests',
+    named: /\b(?:overseerr?|over ?seer|jellyseerr?|seerr)\b/,
+    said: new RegExp(
+      [
+        `\\b(?:media|${FILMS}|tv|plex|pending|open) requests?\\b`,
+        '\\b(?:any|new) requests?\\b(?= (?:waiting|pending|open|today|lately|on|to|from|come|in)\\b|$)',
+        `\\brequests? (?:for (?!what|me|you)|(?:waiting|pending|to approve)\\b)`,
+        `\\b(?:requested|asked for)\\b.{0,40}\\b${FILMS}\\b|\\b${FILMS}\\b.{0,40}\\brequested\\b`,
+        `\\b(?:do|does) (?:we|i|plex) (?:\\w+ )?have\\b.{0,60}\\b(?:${FILMS}|on plex)\\b`,
+        `\\bhave (?:we|i) got\\b.{0,60}\\b(?:${FILMS}|on plex)\\b`,
+        '\\bis (?!any|some|every|no ?body|it |the family|who).{2,60}\\bon plex\\b',
+      ].join('|'),
+    ),
+    unless:
+      /\baudio ?books?\b|\bcomics?\b|\b(?:pull|merge|feature|friend|song) requests?\b|\btime\b/,
+    optional: true,
+  },
+  {
+    name: 'plex_history',
+    named: /\btautull?i\b/,
+    said: new RegExp(
+      [
+        '\\bwatch(?:ing)? history\\b|\\b(?:recently|last|just) watched\\b',
+        `\\b${HOUSEHOLD}\\b.{0,30}\\b(?:watched|been watching|last watch)\\b`,
+        `\\bdid ${HOUSEHOLD}\\b.{0,20}\\bwatch\\b|\\bwhat did\\b.{0,30}\\bwatch\\b`,
+        '\\bwho(?:s| is| was)? watching (?!anything|something|me|us|you)',
+        `\\bwhat(?:s| is| are| did| was| were)?\\b.{0,30}\\b(?:watching|watched|watch (?:last|yesterday|on plex))\\b`,
+      ].join('|'),
+    ),
+    unless:
+      /\b(?:are|have|were|did|do|can|should) (?:you|u)\b(?! see)|\byou(?:re|ve)?(?: been)? watch|\bwatch\w* (?:you|u|me|us)\b/,
+    optional: true,
+  },
+  {
+    name: 'missing_subtitles',
+    named: /\bbazarr?\b/,
+    said: /\b(?:subtitles|subs|captions)\b/,
+    optional: true,
+  },
+  {
+    name: 'audiobook_requests',
+    named: /\baudio ?book ?requests?\b|\baudio ?ask\b/,
+    said: /\baudio ?books?\b.{0,30}\b(?:requested|requests?|waiting|asked for)\b|\b(?:requested|asked for)\b.{0,30}\baudio ?books?\b/,
+    optional: true,
+  },
+  {
+    name: 'audiobooks',
+    named: /\baudio ?book ?shelf\b/,
+    said: /\baudio ?books?\b|\b(?:on audio|(?:audio|listening) version)\b|\b(?:am i|was i|i am|im) listening to\b/,
+    optional: true,
+  },
+  {
+    name: 'ebooks',
+    named: /\bcalibre\b/,
+    said: /\be-?books?\b|\bepub\b|\bbooks by\b|\b(?:on|for) (?:the|my) kindle\b|\b(?:do|does) (?:we|i) (?:\w+ )?have\b.{0,60}\bbooks?\b|\b(?:have (?:we|i) got|is there|are there|find|search|look (?:up|for)|any)\b.{0,60}\bbooks?\b/,
+    unless:
+      /\b(?:audio|comic|picture|note|coloring|colouring|phone|spell|face) ?books?\b|\bbook (?:club|a|an|me|the)\b|\b(?:you|u) (?:love|like|enjoy|read|recommend)\b/,
+    optional: true,
+  },
+  {
+    name: 'recipes',
+    named: /\btandoor\b/,
+    said: /\brecipes?\b|\bmeal ?plan\b|\bshopping list\b|\bgrocery list\b|\bwhat(?:s| is| are we having)? (?:planned )?for (?:dinner|lunch|breakfast|supper)\b/,
+    unless: /\brecipes? for (?:a )?(?:happy|disaster|success|love|trouble)\b/,
+    optional: true,
+  },
+  {
+    name: 'photos',
+    named: /\bphoto ?prism\b/,
+    said: /\b(?:any|find|show me|how many|have|got|search|look(?:ing)? for|see|pull up|latest|newest|recent)\b.{0,30}\bphotos?\b|\b(?:our|family) (?:pics|pictures|photos)\b|\bdo we have\b.{0,20}\b(?:pics|pictures)\b.{0,3}\b(?:of|from)\b/,
+    unless: OF_HER,
+    optional: true,
+  },
+  {
+    name: 'podcasts',
+    named: /\bpod ?grab\b/,
+    said: /\bpodcasts?\b.{0,30}\b(?:new|episodes?|latest|out|about|downloaded)\b|\b(?:any|new|latest|unplayed|recent)\b.{0,20}\bpodcasts?\b/,
+    optional: true,
+  },
+  {
+    name: 'jellyfin_library',
+    named: /\bjelly ?fin\b/,
+    optional: true,
+  },
+  {
+    name: 'server_drives',
+    named: /\bnet ?data\b/,
+    said: /\b(?:server|alexandria|machine) (?:alarms?|warnings?|alerts?)\b|\b(?:alarms?|warnings?|alerts?) (?:on|from|about) (?:the server|alexandria)\b|\b(?:drives?|disks?)\b.{0,12}\b(?:dying|failing|healthy|going bad)\b/,
+    optional: true,
+  },
+  {
+    name: 'server_containers',
+    named: /\bdozzle\b|\bdockers?\b/,
+    said: /\bcontainers?\b/,
+    unless: /\b(?:shipping|food|storage|plastic|glass|lunch|leftovers?)\b/,
+    optional: true,
   },
 ]
 
 const SERVICE =
-  '(?:sonarr?|radarr?|kapowarr?|plex|git ?hub|art ?queue|alexandria|fern ?grotto)'
+  '(?:sonarr?|radarr?|kapowarr?|plex|git ?hub|art ?queue|alexandria|fern ?grotto|sab(?:nzbd)?|q ?bit(?:torrent)?|lidarr?|prowlarr?|overseerr?|tautull?i|bazarr?|audio ?book ?(?:shelf|requests?)|calibre|tandoor|photo ?prism|pod ?grab|jelly ?fin|net ?data|dozzle)'
 const FILES =
   /\b(?:files?|folders?|documents?|docs?|readme)\b|\b[\w-]+\.(?:md|txt|csv|json|ya?ml|docx?|pdf|py|ts)\b/
 
@@ -153,7 +293,7 @@ const ASKS =
   /^(?:am i|everything|remind me|what|whats|which|who|whos|how|hows|is|are|any|anything|anyone|anybody|did|do|does|has|have|had|was|were|will|where|wheres|when|whens|why|whys|check|show|list|find|search|look|see|tell me|give me|gimme|read me|let me know|got|get me|pull up|inspect|read|status|can you (?:tell|see|check|look|find|show|list|read|actually|even|still|reach|give me|pull up)|could you (?:tell|see|check|look|find|show|list|read|give me|pull up))\b/
 
 const CHAT =
-  /\b(?:should (?:i|we)|why do i|is it (?:normal|weird|bad|wrong)|does it feel|better than|bucket list|names for|figure out what|what year|how old|when did .{1,30} (?:start|come out|begin)|recommend|suggest(?:ions?)?|do you (?:like|love|think|want|remember|ever|watch|believe|prefer|enjoy|feel|know (?:how|why))|would you (?:rather|like|ever|want)|what do you|if you|how do (?:i|you|we)|how does|how to|how did you|whats an? |what is an? |whats the difference|what does|difference between|who (?:directed|wrote|made|played|sang|invented|won)|favou?rite|explain|remember when|remember that|tell me (?:a |an |something|about)|imagine|poem|joke|story about|ever (?:seen|watched|read|heard)|have you (?:seen|watched|read|heard|ever)|did you (?:see|watch|like|sleep|miss|hear)|are you (?:watching|jealous|okay|ok)|feel like|good (?:movie|show|film|comic|book))\b/
+  /\b(?:should (?:i|we)|why do i|is it (?:normal|weird|bad|wrong)|does it feel|better than|bucket list|names for|figure out what|what year|how old|when did .{1,30} (?:start|come out|begin)|recommend|suggest(?:ions?)?|you think$|why do (?:songs?|people|they|we|you)|how do (?:they|people)|do you (?:like|love|think|want|remember|ever|watch|dream|believe|prefer|enjoy|feel|know (?:how|why))|would you (?:rather|like|ever|want)|what do you|if you|how do (?:i|you|we)|how does|how to|how did you|whats an? |what is an? |whats the difference|what does|difference between|who (?:directed|wrote|made|played|sang|invented|won)|favou?rite|explain|remember when|remember that|tell me (?:a |an |something|about)|imagine|poem|joke|story about|ever (?:seen|watched|read|heard)|have you (?:seen|watched|read|heard|ever)|did you (?:see|watch|like|sleep|miss|hear)|are you (?:watching|jealous|okay|ok)|feel like|good (?:movie|show|film|comic|book))\b/
 
 const CHANGE_VERBS =
   'add|approve|archive|assign|cancel|clear|close|connect|delete|disable|disconnect|dismiss|download|empty|enable|fix|grab|hand|have an? agent|install|kill|launch|load|mark|merge|move|open (?:a|an|up)|pause|play|publish|purge|put|reboot|reconnect|remove|rename|repair|replace|requeue|rerun|reset|restart|resume|retry|run|send|set|shut|skip|start|stop|switch|take|turn|unpause|update|upgrade|wipe|get rid of'
@@ -245,21 +385,58 @@ const AGAIN =
   /^(?:(?:can you )?(?:check|try|look|ask)(?: (?:it|that|them|those))? (?:again|now|once more)|again|refresh|(?:and |how about |what about )?now|any (?:change|better|update|progress)s?(?: yet| now)?|(?:is it|are they) (?:still )?(?:stuck|better|done|working|moving)(?: now| yet)?|still stuck|which ones?|what are they|(?:show me )?(?:the )?(?:details|list)|who is it|whos that)$/
 const ANOTHER = /^(?:and |what about |how about |hows about |also )+/
 
-function topicsIn(text: string, namedOnly: boolean) {
-  return TOPICS.filter(
-    ({ named, said }) =>
-      named.test(text) || (!namedOnly && !!said && said.test(text)),
+/** Words about the shopping list or the meal plan, which a request could
+ * want changed. Other library words are too ordinary for that. */
+const PLANS = /\b(?:shopping|grocery) list\b|\bmeal ?plan\b|\brequests?\b/
+
+function topicsIn(text: string, namedOnly: boolean, changing = false) {
+  const names = TOPICS.filter(
+    ({ name, named, said, unless }) =>
+      named.test(text) ||
+      (!namedOnly &&
+        !!said &&
+        said.test(text) &&
+        !unless?.test(text) &&
+        (!changing || !isLibrary(name) || PLANS.test(text))),
   ).map(({ name }) => name)
+  const has = (name: string) => names.includes(name)
+  return names.filter(
+    (name) =>
+      // "Is Elf on Plex" asks for a title, not for who is watching.
+      !(
+        name === 'plex_sessions' &&
+        (has('media_requests') || has('plex_history'))
+      ) &&
+      !(name === 'audiobooks' && has('audiobook_requests')) &&
+      !(name === 'ebooks' && has('kapowarr_queue')),
+  )
 }
+
+const isNamed = (name: string, text: string) =>
+  !!TOPICS.find((topic) => topic.name === name)?.named.test(text)
+const isOptional = (name: string) =>
+  !!TOPICS.find((topic) => topic.name === name)?.optional
 
 const FRAGMENT =
   /\b(?:status|queue|downloads?|streams?|prs?|pull requests?|issues|inbox|notifications?|work orders?|to[- ]?do list|connections?)\b/
 
-const read = (name: string, arg: string | null, text: string) => ({
-  name,
-  arg,
-  text,
-})
+const read = (
+  name: string,
+  arg: string | null,
+  text: string,
+  loose = false,
+): ChatToolRead => ({ name, arg, text, ...(loose ? { loose } : {}) })
+
+/** The order they are said in: what is moving first, then who asked for it. */
+const DOWNLOADERS = [
+  'sabnzbd_queue',
+  'qbittorrent_queue',
+  'sonarr_queue',
+  'radarr_queue',
+  'kapowarr_queue',
+  'lidarr_queue',
+]
+const FETCHERS = [...DOWNLOADERS, 'audiobook_requests', 'podcasts']
 
 /** What one text asks of the tools, or null when it is ordinary chat. */
 export function chatToolTurn(
@@ -292,10 +469,17 @@ export function chatToolTurn(
   const clauses = clausesOf(heard)
   const changing = clauses.filter(changeIn)
   const changes = [
-    ...new Set(changing.flatMap((clause) => topicsIn(clause, namedOnly))),
+    ...new Set(changing.flatMap((clause) => topicsIn(clause, namedOnly, true))),
   ]
-  if (!changes.length && !namedOnly && asksForFileChange(input))
+  if (
+    changes.every((name) => isLibrary(name) && !isNamed(name, text)) &&
+    !namedOnly &&
+    asksForFileChange(input)
+  )
     return { reads: [read(FILE_CHANGE_TOOL, null, input)], changes: [] }
+  // "Add milk and eggs to the shopping list" is one request in two clauses.
+  if (changing.length && !changes.length && !namedOnly && PLANS.test(text))
+    changes.push(...topicsIn(text, false, true).filter(isLibrary))
   if (!changes.length && !namedOnly && changing.some((one) => FILES.test(one)))
     changes.push('folder_files')
   if (!changing.length && asksAboutFiles(input, namedOnly))
@@ -318,12 +502,12 @@ export function chatToolTurn(
   const reads: ChatToolRead[] = []
   if (lookup) {
     let names = topicsIn(words, namedOnly)
-    if (!namedOnly && !names.some((name) => name.endsWith('arr_queue')))
+    if (!namedOnly && !names.some((name) => FETCHERS.includes(name)))
       if (
         /\bdownload(?:s|ed|ing)?\b/.test(words) &&
-        !/\b(?:to|can i|how) download\b/.test(words)
+        !/\b(?:to|can i|could|how) download\b/.test(words)
       )
-        names.push('sonarr_queue', 'radarr_queue', 'kapowarr_queue')
+        names.push(...DOWNLOADERS)
     if (!namedOnly && CONNECTIONS.test(words)) names = ['connections']
     const topic = namedOnly ? null : newsTopic(words)
     if (topic && !names.length) reads.push(read('news_search', topic, input))
@@ -337,7 +521,15 @@ export function chatToolTurn(
       )
     )
       reads.push(read('project_status', null, input))
-    for (const name of names) reads.push(read(name, null, input))
+    for (const name of names)
+      reads.push(
+        read(
+          name,
+          libraryTopic(name, input),
+          input,
+          isOptional(name) && !isNamed(name, words),
+        ),
+      )
   }
   if (!reads.length && !changes.length) return null
   return { reads: reads.slice(0, CHAT_TOOL_READ_LIMIT), changes }
@@ -348,7 +540,10 @@ export function chatToolTurn(
 export function soundsOperational(input: string) {
   const text = spoken(plain(input))
   return (
-    topicsIn(text, false).length > 0 ||
+    // Talking about a recipe or a book is not asking for a live look.
+    topicsIn(text, false).some(
+      (name) => !isLibrary(name) || isNamed(name, text),
+    ) ||
     /\b(?:download(?:s|ed|ing)?|queue|server|git ?hub|projects?|agents?|to[- ]?do|files?|folders?|documents?)\b/.test(
       text,
     )
@@ -384,6 +579,34 @@ const CHANGE_LINES: Record<string, string> = {
     'I can change files and run programs in the folders you gave me full access to. Text me what to change, with the file’s name, and I’ll do it there.',
   alexandria_health:
     'I can see how Alexandria is doing, but I can’t change anything on it.',
+  sabnzbd_queue:
+    'I can look at SABnzbd’s downloads, but I can’t add, pause or remove anything there.',
+  qbittorrent_queue:
+    'I can look at qBittorrent’s downloads, but I can’t add, pause or remove anything there.',
+  lidarr_queue:
+    'I can look at Lidarr’s downloads, but I can’t add, remove or restart anything there.',
+  prowlarr_health:
+    'I can see whether your indexers work, but I can’t change them.',
+  media_requests:
+    'I can see what has been requested, but I can’t approve or decline a request.',
+  plex_history: 'I can see what was watched, but I can’t change that history.',
+  missing_subtitles:
+    'I can see which subtitles are missing, but I can’t fetch or change any.',
+  audiobooks:
+    'I can find audiobooks on your shelf, but I can’t play or change anything there.',
+  audiobook_requests:
+    'I can see which audiobooks were requested, but I can’t change those requests.',
+  ebooks: 'I can find your ebooks, but I can’t add or change any.',
+  recipes:
+    'I can read your recipes, meal plan and shopping list, but I can’t change them yet.',
+  photos: 'I can find your photos, but I can’t change or share any.',
+  podcasts: 'I can list podcast episodes, but I can’t add or download any.',
+  jellyfin_library:
+    'I can find things in Jellyfin, but I can’t play or change anything there.',
+  server_drives:
+    'I can see how full the drives are, but I can’t change anything on them.',
+  server_containers:
+    'I can see whether the apps on Alexandria are running, but I can’t start, stop or update one.',
 }
 
 export function chatToolChangeText(
@@ -437,7 +660,7 @@ export function chatToolReceiptText(
 }
 
 const WONDERS =
-  /\b(?:movies?|films?|shows?|series|season|episodes?|comics?|issues?|download\w*|stream\w*|watching|pictures?|images?|videos?|renders?|art|queue|computer|pc|gpu|model|server|box|drive|disk|site|tickets?|robots?|git ?hub|repos?|merge\w*|bugs?|projects?|games?|agents?|orders?|tasks?|list|to[- ]?do|notices?|notif\w*|messages?|inbox|news|headlines?|articles?|latest|happen(?:ed|ing)? (?:with|in|to)|connected|connections?|services?|files?|folders?|documents?|wrote)\b/
+  /\b(?:movies?|films?|shows?|series|season|episodes?|comics?|issues?|download\w*|stream\w*|watching|pictures?|images?|videos?|renders?|art|queue|computer|pc|gpu|model|server|box|drive|disk|site|tickets?|robots?|git ?hub|repos?|merge\w*|bugs?|projects?|games?|agents?|orders?|tasks?|list|to[- ]?do|notices?|notif\w*|messages?|inbox|news|headlines?|articles?|latest|happen(?:ed|ing)? (?:with|in|to)|connected|connections?|services?|files?|folders?|documents?|wrote|albums?|music|torrents?|indexers?|requests?|requested|subtitles?|audio ?books?|e?books?|recipes?|meals?|dinner|shopping|groceries|photos?|podcasts?|containers?|drives?|watched|listening|captions?|subs|epub|records?|seen|disks?|pics?|seeding|running|streaming|have (?:we|i) got|do (?:we|i) have)\b/
 
 /** A question that may want a tool although no pattern settled it. Only these
  * are worth asking the local model about, because that costs a wait. */
@@ -448,6 +671,7 @@ export function maybeToolQuestion(input: string): boolean {
   return (
     (asks(full) || input.includes('?')) &&
     !CHAT.test(text) &&
+    !OF_HER.test(text) &&
     !clausesOf(full).some(changeIn) &&
     WONDERS.test(text)
   )
@@ -458,7 +682,7 @@ export const CHAT_TOOL_CHOICE_TOKENS = 120
 export const CHAT_TOOL_JOB_PREFIX = 'chat-tool:'
 
 export function chatToolChoicePrompt(
-  offers: readonly { name: string; use: string }[],
+  offers: readonly { name: string; use: string; arg?: string }[],
   projects: readonly string[],
 ) {
   return [
@@ -467,7 +691,7 @@ export function chatToolChoicePrompt(
     projects.length ? `His software projects: ${projects.join(', ')}.` : '',
     'Reply with JSON only: {"tools":[],"about":""}',
     '"tools" holds the names of the lookups that answer it, usually one. It is [] for chat, feelings, opinions, stories, advice, general knowledge, anything about the friend, and any request to make, change or do something. When in doubt it is [].',
-    '"about" is the topic in one to four words for news_search or folder_files, or the project name for project_status. Otherwise it is "".',
+    '"about" is the topic in one to four words for news_search or folder_files, the project name for project_status, or the title, dish or place to find in a library. Otherwise it is "".',
     'Examples:',
     'any films stuck -> {"tools":["radarr_queue"],"about":""}',
     'whats new with the mars rover -> {"tools":["news_search"],"about":"mars rover"}',
@@ -507,6 +731,16 @@ export function parseChatToolChoice(
         : []
       : name === 'folder_files'
         ? [read(name, null, input)]
-        : [read(name, name === 'project_status' ? about || null : null, input)],
+        : [
+            read(
+              name,
+              name === 'project_status'
+                ? about || null
+                : isLibrary(name)
+                  ? (libraryTopic(name, about) ?? libraryTopic(name, input))
+                  : null,
+              input,
+            ),
+          ],
   )
 }

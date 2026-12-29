@@ -75,7 +75,7 @@ export const NOTE_CAPABILITIES = {
   messages:
     'I can’t read or send email, texts or calendar events. No account for those is connected here.',
   server_health:
-    'I can’t see Alexandria’s containers, storage or logs yet. Its monitoring isn’t connected.',
+    'I can look at how Alexandria is doing, but I can’t read its logs or change anything on it.',
   computer_control:
     'I can’t do that from a note. Text me to run a program that’s in a folder you gave me full access to. I can’t change settings on your computers.',
   your_approval:

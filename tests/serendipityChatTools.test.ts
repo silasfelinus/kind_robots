@@ -16,7 +16,14 @@ const reads = (input: string, previous: string[] = []) =>
   chatToolTurn(input, { projects, previous })
     ?.reads.map(({ name }) => name)
     .sort() ?? null
-const ALL_DOWNLOADS = ['kapowarr_queue', 'radarr_queue', 'sonarr_queue']
+const ALL_DOWNLOADS = [
+  'kapowarr_queue',
+  'lidarr_queue',
+  'qbittorrent_queue',
+  'radarr_queue',
+  'sabnzbd_queue',
+  'sonarr_queue',
+]
 
 test('ordinary questions reach the tool that answers them', () => {
   const asked: [string, string[]][] = [
@@ -42,6 +49,71 @@ test('ordinary questions reach the tool that answers them', () => {
   ]
   for (const [input, names] of asked)
     assert.deepEqual(reads(input), names, input)
+})
+
+test('questions about the apps on Alexandria reach the right one', () => {
+  const asked: [string, string, string | null][] = [
+    ['how long until sab is done', 'sabnzbd_queue', null],
+    ['any torrents stuck', 'qbittorrent_queue', null],
+    ['did the new radiohead album finish', 'lidarr_queue', null],
+    ['are my indexers ok', 'prowlarr_health', null],
+    ['do we have the movie elf', 'media_requests', 'elf'],
+    ['is paddington 2 on plex', 'media_requests', 'paddington 2'],
+    ['any requests waiting for me to approve', 'media_requests', null],
+    ['what did we watch last night', 'plex_history', null],
+    ['when did we last watch elf', 'plex_history', 'elf'],
+    ['which shows are missing subtitles', 'missing_subtitles', null],
+    ['do we have dune on audiobook', 'audiobooks', 'dune'],
+    ['which audiobook requests are waiting', 'audiobook_requests', null],
+    ['any books by ursula le guin', 'ebooks', 'ursula le guin'],
+    ['any recipes with chickpeas', 'recipes', 'chickpeas'],
+    ['whats for dinner', 'recipes', null],
+    ['any photos from the beach last summer', 'photos', 'beach last summer'],
+    ['any new podcast episodes', 'podcasts', null],
+    ['whats new in jellyfin', 'jellyfin_library', null],
+    ['any server warnings', 'server_drives', null],
+    ['are any containers down', 'server_containers', null],
+    ['is anyone on plex', 'plex_sessions', null],
+    ['can you reach tautulli', 'connections', null],
+  ]
+  for (const [input, name, arg] of asked)
+    assert.deepEqual(
+      chatToolTurn(input)?.reads.map((one) => [one.name, one.arg]),
+      [[name, arg]],
+      input,
+    )
+  // Ordinary words are marked, so they can go back to ordinary chat.
+  assert.equal(chatToolTurn('whats for dinner')?.reads[0]?.loose, true)
+  assert.equal(chatToolTurn('check tandoor')?.reads[0]?.loose, undefined)
+})
+
+test('talk about films, books, dinner and photos of her stays talk', () => {
+  for (const input of [
+    'what are you watching',
+    'what should i cook tonight',
+    'show me a photo of you in the red dress',
+    'do you have any new photos of yourself',
+    'i read a good book today',
+    'are there any books you love',
+    'whats your favorite recipe',
+    'what do you want for dinner',
+    'any requests before i go to bed',
+    'do we have time for a movie',
+    'why do songs get stuck in your head',
+    'what is lidar',
+    'who watched you grow up',
+  ])
+    assert.equal(chatToolTurn(input), null, input)
+  for (const input of [
+    'pause sab',
+    'delete that torrent',
+    'restart the docker container',
+    'add milk and eggs to the shopping list',
+  ]) {
+    const turn = chatToolTurn(input)
+    assert.deepEqual(turn?.reads, [], input)
+    assert.match(chatToolChangeText(turn!.changes, false), /can’t/)
+  }
 })
 
 test('a news topic and a project keep their names', () => {

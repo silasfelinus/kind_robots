@@ -558,7 +558,8 @@ turns never read chats, `PartnerMemory` or `PartnerBond`.
 ## Files on Ferngrotto and Alexandria (t-067)
 
 She reads every drive and share the home computer reports unless its owner
-stopped one. She changes files and runs programs only in folders the owner gave
+stopped one. Alexandria's `appdata` starts closed, because the apps there keep
+their data and keys in it. She changes files and runs programs only in folders the owner gave
 full access to. Both choices count only once the computer confirms that exact
 revision, and the computer refuses on its own what it must never allow.
 

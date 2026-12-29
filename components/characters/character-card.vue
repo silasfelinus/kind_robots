@@ -438,7 +438,10 @@ async function loadCharacterImage() {
 
   try {
     artImage.value =
-      (await artStore.getArtImageById(props.character.artImageId)) ?? null
+      (await artStore.getArtImageById(props.character.artImageId, {
+        // A visitor may not see private art; the portrait's own path is next.
+        quiet: true,
+      })) ?? null
   } catch (error) {
     console.error('Failed to load character art image:', error)
   }

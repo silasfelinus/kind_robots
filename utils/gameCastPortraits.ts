@@ -16,6 +16,7 @@ import { characterPortraitPath } from './rulerHooked/characterArt'
 import { COUCH_PAINTED_ART_IDS } from './gameOfCaptains/paintedArt'
 import { slimeArtId, slimeCardArtId } from './slimeCity/artManifest'
 import { CAST_WAVES } from './gameCastBackfill/waves'
+import { CHARACTER_PORTRAITS_HELD } from './characterPortraits'
 
 export type FoundPortrait =
   { artImageId: number; imagePath?: never } | { imagePath: string }
@@ -95,6 +96,11 @@ export function gameCastPortrait(
 ): FoundPortrait | null {
   const character = CAST.get(`${gameKey}/${key}`)
   if (!character) return null
+  if (CHARACTER_PORTRAITS_HELD.has(character.slug)) {
+    return gameKey === 'ecotone' && key === 'mara'
+      ? (FROM_THE_GAME.ecotone?.(key) ?? null)
+      : null
+  }
   const { imagePath } = character.fields
   return imagePath ? { imagePath } : (FROM_THE_GAME[gameKey]?.(key) ?? null)
 }

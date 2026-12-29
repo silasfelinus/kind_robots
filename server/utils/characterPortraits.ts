@@ -19,10 +19,12 @@ import {
 } from './entityArt'
 import { resolveCouchAlienArtEntries } from './spaceCouchAlienArt'
 import {
+  CHARACTER_PORTRAITS_HELD,
   FOUND_PORTRAITS,
   PORTRAITS_BY_HAND_BEFORE,
   PORTRAITS_TO_LOOK_AT,
 } from '~/utils/characterPortraits'
+import { ecotoneReviewedArtKey } from '~/utils/ecotone/reviewHold'
 import { CHARACTER_PLACEHOLDER } from '~/utils/characterFields'
 import type { FoundPortrait } from '~/utils/gameCastPortraits'
 
@@ -46,9 +48,11 @@ const WITHOUT_PORTRAIT = {
 
 /** Whose turn it is to be drawn without anyone asking. */
 export function drawsItself(
-  character: { isPublic: boolean; createdAt: Date },
+  character: { slug: string | null; isPublic: boolean; createdAt: Date },
   now: Date,
 ): boolean {
+  if (character.slug && CHARACTER_PORTRAITS_HELD.has(character.slug))
+    return false
   if (now.getTime() - character.createdAt.getTime() < SETTLING_MS) return false
   return !character.isPublic || character.createdAt >= PORTRAITS_BY_HAND_BEFORE
 }
@@ -103,6 +107,20 @@ export async function connectCharacterPortraits(): Promise<number> {
   let connected = 0
   const waiting: typeof characters = []
   for (const character of characters) {
+    if (character.slug && CHARACTER_PORTRAITS_HELD.has(character.slug)) {
+      const reviewed =
+        character.slug === 'ecotone-mara'
+          ? ecotoneReviewedArtKey('companions/mara')
+          : null
+      if (
+        reviewed &&
+        (await givePortrait(character, {
+          imagePath: `/ecotone/styles/krea2/${reviewed}.webp`,
+        }))
+      )
+        connected += 1
+      continue
+    }
     const artImageId = character.slug && FOUND_PORTRAITS[character.slug]
     if (artImageId && (await givePortrait(character, { artImageId })))
       connected += 1

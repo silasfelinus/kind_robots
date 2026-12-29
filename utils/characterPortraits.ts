@@ -137,6 +137,11 @@ export const FOUND_PORTRAITS: Readonly<Record<string, number>> = {
   'zuzu-storm-crow-matriarch': 291736,
 }
 
+/** Characters restricted to a separately reviewed portrait. */
+export const CHARACTER_PORTRAITS_HELD: ReadonlySet<string> = new Set([
+  'ecotone-mara',
+])
+
 /** Public characters made before this day are drawn from written prompts in
  * Conductor and looked at one by one, so nothing draws them by itself. */
 export const PORTRAITS_BY_HAND_BEFORE = new Date('2026-12-29T07:00:00Z')

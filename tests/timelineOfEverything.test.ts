@@ -44,6 +44,7 @@ import {
 import {
   atlasMapPoint,
   migrateAtlasBookmarks,
+  commonsPicture,
   neighboringAtlasEvent,
   nearestAtlasEvent,
 } from '../utils/timelineOfEverything/eventAdapter'
@@ -431,6 +432,30 @@ test('deep-time extension preserves prototype bookmarks without misleading pins'
   assert.ok(
     ATLAS_EVENTS.find((event) => event.id === 'toe-ordovician-extinction'),
   )
+})
+
+test('sourced pictures carry credit, license and what they show', () => {
+  const sourced = ATLAS_EVENTS.filter((event) => event.picture)
+  assert.ok(sourced.length >= 323)
+  for (const event of sourced) {
+    const { credit, license, licenseUrl, shows } = event.picture!
+    assert.ok(credit && license && shows && event.alt, event.id)
+    assert.ok(license === 'Public domain' || licenseUrl, event.id)
+    assert.doesNotMatch(`${credit}${event.alt}${shows}`, /[<>]/, event.id)
+    assert.ok(!event.scene, event.id)
+    assert.equal(event.image, commonsPicture(event.record!, 960))
+    assert.match(
+      event.thumb!,
+      /^https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/[^?#\s]+\?width=250$/,
+    )
+  }
+  const culture = ATLAS_EVENTS.filter(
+    (event) => event.record?.categories[0] === 'culture',
+  )
+  assert.ok(culture.filter((event) => event.picture).length >= 323)
+  const illustrated = ATLAS_EVENTS.find((event) => event.id === 'toe-haiti')!
+  assert.equal(illustrated.picture, undefined)
+  assert.match(illustrated.image!, /^\/images\//)
 })
 
 test('map snapshots disclose dated provenance and non-interpolation', () => {

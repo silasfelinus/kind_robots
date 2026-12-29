@@ -74,6 +74,18 @@ function locationHint(record: AtlasRecord): string | undefined {
   return record.place.meaning
 }
 
+const COMMONS_PAGE = 'https://commons.wikimedia.org/wiki/File:'
+
+export function commonsPicture(
+  record: AtlasRecord,
+  width: number,
+): string | undefined {
+  const { status, page } = record.image
+  if (status !== 'viewed' || !page?.startsWith(COMMONS_PAGE)) return undefined
+  const name = page.slice(COMMONS_PAGE.length)
+  return `https://commons.wikimedia.org/wiki/Special:FilePath/${name}?width=${width}`
+}
+
 export function atlasEventsFromDataset(
   dataset: AtlasDataset,
   prototype: AtlasEvent[],
@@ -84,6 +96,8 @@ export function atlasEventsFromDataset(
     )
     const source = record.sources[0]!
     const scene = record.place.body === 'moon' || !mapFor(record.time.start)
+    const sourced = !illustration?.image && !scene
+    const picture = sourced ? commonsPicture(record, 960) : undefined
     return {
       id: record.id,
       layer: layerOf(record),
@@ -94,8 +108,10 @@ export function atlasEventsFromDataset(
       title: record.title,
       place: record.place.label,
       text: record.caption,
-      image: illustration?.image,
-      alt: illustration?.alt ?? '',
+      image: illustration?.image ?? picture,
+      thumb: picture && commonsPicture(record, 250),
+      alt: illustration?.alt ?? (picture ? (record.image.alt ?? '') : ''),
+      picture: picture ? record.image : undefined,
       scene,
       at: atlasMapPoint(record),
       source: { name: source.title, url: source.url },

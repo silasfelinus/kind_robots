@@ -170,7 +170,27 @@ checked events.
   town where the pin sits.
 - Europe has 118 of the 323, Asia 89 and North America 67. South America has 18,
   Oceania 13 and Africa 36.
-- Pictures, the rest of Conductor t-007, are not in here.
+- All 323 records have a picture. See "Pictures" below.
+
+## Pictures (t-007)
+
+- A record's picture is a file on Wikimedia Commons. `image.page` is its file page,
+  and `commonsPicture` in `eventAdapter.ts` turns that into the address the card
+  loads. Pictures load from Wikimedia and are not copied into this repository.
+- `image.status` is `viewed` only after someone has looked at the picture and read
+  its license and credit on Commons. Files that exist only on Wikipedia itself are
+  there under fair use, so they are never used.
+- `image.shows` is `subject` when the picture is the thing the event is about. When it
+  is something else, such as the place today, a later copy or the writer, it says so in
+  a few words, and the card prints those words on the picture. Most works after 1930
+  are still in copyright, so their cards show the maker, a performer or a place.
+- The card shows the whole picture, uncropped, with its credit and license on it.
+  Round marks on the ruler and thumbnails in lists are cropped.
+- A Kind Robots illustration wins over a sourced picture. Events drawn as a full-stage
+  scene keep the illustration or stay without a picture.
+- Muhammad is not depicted. The Hijrah card shows a mosque in Medina.
+- Countries, borders, people, animals, wars, disasters, discoveries and deep time have
+  no pictures yet.
 
 Conductor timeline-of-everything/t-003. Source: conductor research/trial-events.json
 and FEASIBILITY.md (33 source-checked records). This is a private atlas and is not
@@ -204,8 +224,8 @@ illustrated prototype drafts. All remain private, with review status visible.
 
 The adapter preserves the 33 pilot IDs, remaps 12 prior illustration/bookmark IDs,
 and retains five distinct illustrated prototype drafts rather than dropping their
-work. Art from Kind Robots is labeled illustration; links to externally sourced
-media are separate and shown only for viewed source-image candidates. Draft and
+work. Art from Kind Robots is labeled illustration; externally sourced pictures
+carry their credit and license and are shown only once viewed. Draft and
 pending records are explicitly labeled; no final editorial approval is implied.
 
 Moon observations suppress Earth basemaps. Early dates without sourced maps use
@@ -219,8 +239,8 @@ event steps, and configurable playback speed. Earth map zoom is independent
 from time zoom and uses the same projection scale/offset in pins, WebGL and
 software fallback. Compass direction and regional focus remain adjustable.
 
-Lunar textures, full historical borders, reconstructed positions, licensed
-picture delivery and comprehensive real-device browser QA are later tasks.
+Lunar textures, full historical borders, reconstructed positions and
+comprehensive real-device browser QA are later tasks.
 
 ## t-005 deep-time expansion, private draft
 

@@ -3,7 +3,11 @@
     <li v-for="event in events" :key="event.id">
       <button type="button" @click="emit('open', event.id)">
         <span class="atlas-thumb">
-          <atlas-picture v-if="event.image" :src="event.image" alt="" />
+          <atlas-picture
+            v-if="event.image"
+            :src="event.thumb ?? event.image"
+            alt=""
+          />
           <Icon
             v-else
             :name="layerFor(event.layer)?.icon ?? ''"

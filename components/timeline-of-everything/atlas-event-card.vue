@@ -4,8 +4,27 @@
     :class="{ 'is-scene': event.scene, 'is-fake': event.fake }"
   >
     <figure v-if="event.image && !event.scene" class="atlas-card-art">
-      <atlas-picture :key="event.id" :src="event.image" :alt="event.alt" />
+      <atlas-picture
+        :key="event.id"
+        :src="event.image"
+        :alt="event.alt"
+        :whole="Boolean(event.picture)"
+      />
       <atlas-stamp v-if="event.fake" class="atlas-card-stamp" />
+      <figcaption v-else-if="event.picture" class="is-credit">
+        <b v-if="event.picture.shows !== 'subject'">{{
+          event.picture.shows
+        }}</b>
+        {{ event.picture.credit }},
+        <a
+          v-if="event.picture.licenseUrl"
+          :href="event.picture.licenseUrl"
+          target="_blank"
+          rel="noopener"
+          >{{ event.picture.license }}</a
+        >
+        <template v-else>{{ event.picture.license }}</template>
+      </figcaption>
       <figcaption v-else>Kind Robots illustration</figcaption>
     </figure>
     <div class="atlas-card-body">
@@ -102,6 +121,24 @@ const emit = defineEmits<{ save: [] }>()
   background: rgb(32 19 12 / 0.72);
   color: #f4e9cf;
   font-size: 0.6875rem;
+}
+.atlas-card-art .is-credit {
+  display: -webkit-box;
+  max-width: calc(100% - 1rem);
+  overflow: hidden;
+  border-radius: 0.5rem;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+.is-credit b {
+  display: block;
+}
+.is-credit b::first-letter {
+  text-transform: uppercase;
+}
+.is-credit a {
+  text-decoration: underline;
 }
 .atlas-card-body {
   display: flex;

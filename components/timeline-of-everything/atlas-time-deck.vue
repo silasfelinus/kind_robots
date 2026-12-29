@@ -79,7 +79,7 @@
         >
           <atlas-picture
             v-if="!mark.dot && mark.event.image"
-            :src="mark.event.image"
+            :src="mark.event.thumb ?? mark.event.image"
             alt=""
             class="pointer-events-none"
           />

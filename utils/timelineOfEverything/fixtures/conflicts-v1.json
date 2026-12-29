@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "dataset": "timeline-of-everything-conflicts",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "generated": "2026-12-28",
   "status": "private-research",
   "timeScale": "Signed astronomical Gregorian years; 0 = 1 BCE; BP epoch 1950. Source date and display precision are independent of sort values.",
@@ -39,8 +39,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Jebel_Sahaba",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Edward_Lear_-_Wady_Halfeh_-_Google_Art_Project.jpg",
+        "license": "Public domain",
+        "credit": "Edward Lear",
+        "alt": "A pale sketch of the Nile bank at Wadi Halfa, with palm trees and wide sands.",
+        "shows": "the Nile nearby, 1800s sketch",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -83,8 +87,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Megiddo_(15th_century_BC)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Thutmose_III_at_Karnak.jpg",
+        "license": "Public domain",
+        "credit": "Markh",
+        "alt": "A weathered temple wall at Karnak with a large carved figure of Thutmose III striding with one arm raised.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -127,8 +135,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Tollense_valley_battlefield",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tollense-01.jpg",
+        "license": "Public domain",
+        "credit": "Botaurus stellaris",
+        "alt": "The Tollense river bending through green meadows with woods behind.",
+        "shows": "place today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -170,8 +182,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Trojan_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mykonos_vase.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Travelling Runes",
+        "alt": "The Mykonos vase, a clay jar with a moulded wheeled horse and faces looking out of small windows in it.",
+        "shows": "later Greek vase",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -214,8 +231,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Kadesh",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Treaty_of_Kadesh.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Iocanus",
+        "alt": "A clay tablet of the Kadesh peace treaty, covered in small wedge-shaped writing.",
+        "shows": "the later peace treaty",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -259,8 +281,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Late_Bronze_Age_collapse",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Medinet_Habu_Ramses_III._Tempel_Nordostwand_Abzeichnung_01.jpg",
+        "license": "Public domain",
+        "credit": "Unknown artist",
+        "alt": "Line drawing of an Egyptian relief: a giant archer shooting at a crowded battle of ships.",
+        "shows": "drawing of a relief of the time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -304,8 +330,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Muye",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Early_Western_Zhou_Bronze_Gui_01.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Gary Lee Todd",
+        "alt": "A bronze Zhou vessel with two handles on a square base, covered in raised ornament.",
+        "shows": "early Zhou bronze",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -347,8 +378,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Siege_of_Lachish",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Assyrian_siege-engine_attacking_the_city_wall_of_Lachish,_part_of_the_ascending_assaulting_wave._Detail_of_a_wall_relief_dating_back_to_the_reign_of_Sennacherib,_700-692_BCE._From_Nineveh,_Iraq,_currently_housed_in_the_British_Museum.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Osama Shukir Muhammed Amin",
+        "alt": "Carved stone relief of an Assyrian siege engine and archers climbing towards the wall of Lachish.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -390,8 +426,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Fall_of_Nineveh",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Fall_of_nineveh.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Mu-tamajo",
+        "alt": "A dark painting of Nineveh falling: a crowd before a burning palace under a red and black sky.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -433,8 +474,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Marathon",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tumulus_(tomb)_in_Marathon.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "amanderson2",
+        "alt": "A grassy mound at Marathon with a path and trees around it.",
+        "shows": "burial mound of the Athenians",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -476,8 +522,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Salamis",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Battle_of_Salamis_by_Wilhelm_von_Kaulbach.jpg",
+        "license": "Public domain",
+        "credit": "Wilhelm von Kaulbach",
+        "alt": "A stormy painting of crowded wooden warships at Salamis, with armored soldiers on the shore.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -519,8 +569,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Thermopylae",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Leonidas-Denkmal_Thermopylen.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Ribouldingue",
+        "alt": "The Leonidas monument at Thermopylae: a bronze warrior with a spear on a base above a long low wall.",
+        "shows": "modern memorial",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -563,8 +618,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Peloponnesian_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Fragment_of_the_Athenian_Tribute_List,_425-424_BCE.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Marco Prins",
+        "alt": "A broken piece of pale stone with rows of carved Greek letters.",
+        "shows": "Athenian record of the war years",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -606,8 +666,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Gaugamela",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Astronomical_Diary_331_330_BC_BM_36761.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Zunkir",
+        "alt": "A broken clay tablet with dense wedge-shaped writing, on a museum stand.",
+        "shows": "Babylonian diary of that year",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -650,8 +715,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/First_Punic_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:C._Caecilius_Metellus_Caprarius,_denarius,_125_BC,_RRC_269-1.jpg",
+        "license": "Public domain",
+        "credit": "CNG",
+        "alt": "Both sides of a silver Roman coin: a helmeted head, and a chariot drawn by elephants.",
+        "shows": "later Roman coin of the victory",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -693,8 +762,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Changping",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Eastern_Zhou_Bronze_Ji_(Halberd).jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Gary Todd",
+        "alt": "A bronze Eastern Zhou halberd head on a museum stand.",
+        "shows": "a weapon of the period",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -738,8 +812,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kalinga_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Dhauli_Shanti_Stupa,_Bhubaneswar.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Sailesh Patnaik",
+        "alt": "The white domed peace pagoda at Dhauli under a blue sky.",
+        "shows": "modern stupa at the site",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -782,8 +861,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Qin's_wars_of_unification",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:China.Terracotta_statues024.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "JoJan",
+        "alt": "Terracotta figures from China: a standing horse between soldiers, lit against a black background.",
+        "shows": "Qin terracotta army",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -826,8 +910,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Second_Punic_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Joseph_Mallord_William_Turner_081.jpg",
+        "license": "Public domain",
+        "credit": "J. M. W. Turner",
+        "alt": "A painting of a dark snowstorm curling over tiny figures in a mountain pass, with a pale sun.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -869,8 +957,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Cannae",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Monumento_Battaglia_di_Canne.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Jörg Schulz",
+        "alt": "A lone stone column on a grassy hill at Cannae, above a wide green plain.",
+        "shows": "modern memorial",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -912,8 +1005,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Siege_of_Carthage_(Third_Punic_War)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Catapulta_by_Edward_Poynter.jpg",
+        "license": "Public domain",
+        "credit": "Edward Poynter",
+        "alt": "A painting of Roman soldiers working a huge wooden catapult inside a timber shelter.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -956,8 +1053,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Third_Servile_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Santa_Maria_Capua_Vetere_-_Anfiteatro_campano_-_202209101610.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Viaggiatore73",
+        "alt": "A long brick passage under the amphitheater at Capua, with plants growing on its walls.",
+        "shows": "later amphitheater at Capua",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1000,8 +1102,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Gallic_Wars",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lionel_Royer_-_Vercingetorix_Throwing_down_His_Weapons_at_the_feet_of_Julius_Caesar.jpg",
+        "license": "Public domain",
+        "credit": "Lionel Royer",
+        "alt": "A painting of Vercingetorix on a white horse before Julius Caesar, who sits in a red cloak among soldiers.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1043,8 +1149,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Actium",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Medinaceli_Actium_reliefs_06.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Mark Landon",
+        "alt": "A marble relief of Roman warships with rows of oars and soldiers on deck.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1086,8 +1197,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_the_Teutoburg_Forest",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Epitaph_des_Marcus_Caelius.JPG",
+        "license": "Public domain",
+        "credit": "Agnete",
+        "alt": "The carved gravestone of Marcus Caelius, an officer with medals between two smaller heads.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1131,8 +1246,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/First_Jewish%E2%80%93Roman_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Arch_of_Titus_Menorah.png",
+        "license": "Public domain",
+        "credit": "Steerpike and Beit Hashalom",
+        "alt": "A carved relief on the Arch of Titus: men carry a large seven-branched lampstand in a procession.",
+        "shows": "Arch of Titus in Rome",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1175,8 +1294,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bar_Kokhba_Revolt",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Barkokhba-silver-tetradrachm.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "CNG",
+        "alt": "Both sides of a silver coin: a temple front with columns, and a bundle of plants with Hebrew letters.",
+        "shows": "coin of the rebels",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1219,8 +1343,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Yellow_Turban_Rebellion",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Yellow_Turban_Rebellion.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "SY",
+        "alt": "A map of the Han empire with arrows and a shaded area marking the Yellow Turban Rebellion.",
+        "shows": "modern map",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1262,8 +1391,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Red_Cliffs",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Chibi.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Jie",
+        "alt": "A cliff above the Yangtze river with two large red Chinese characters carved in the rock.",
+        "shows": "place today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1307,8 +1441,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/War_of_the_Eight_Princes",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:WUL-ro09_01076_%E4%B8%89%E7%B6%B1%E8%A1%8C%E5%AE%9F%E5%9B%B3_2_(%E5%B5%86%E7%B4%B9%E8%A1%9B%E5%B8%9D).jpg",
+        "license": "Public domain",
+        "credit": "Seol Sun",
+        "alt": "An old line print of figures around a covered carriage, with soldiers and hills.",
+        "shows": "later illustration",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1350,8 +1488,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Adrianople",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Gold_Solidus_of_Valens,_Antioch.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "American Numismatic Society",
+        "alt": "A gold coin with the head of Emperor Valens in profile, wearing a jewelled headband.",
+        "shows": "coin of emperor Valens",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1393,8 +1536,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Fei_River",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Battle_of_Fei_River.png",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "SY",
+        "alt": "A map of the rivers between Former Qin and Eastern Jin, with arrows meeting near the Fei River.",
+        "shows": "modern map",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1437,8 +1585,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sack_of_Rome_(410)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:J._W._Waterhouse_-_The_favourites_of_the_Emperor_Honorius_-_Google_Art_Project.jpg",
+        "license": "Public domain",
+        "credit": "J. W. Waterhouse",
+        "alt": "A painting of Emperor Honorius seated and feeding birds on a carpet while robed men wait.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1480,8 +1632,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_the_Catalaunian_Plains",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Thur%C3%B3czy_kr%C3%B3nika_-_Attila_kir%C3%A1ly_csat%C3%A1ja_a_catalaunumi_s%C3%ADkon.jpg",
+        "license": "Public domain",
+        "credit": "Johannes de Thurocz",
+        "alt": "A colored old book picture of armored horsemen charging each other, with Latin text below.",
+        "shows": "later illustration",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1525,8 +1681,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Tikal%E2%80%93Calakmul_wars",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Calakmul_Estructura_2.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Roman Israel",
+        "alt": "The top of a stone pyramid at Calakmul rising above green forest.",
+        "shows": "Calakmul today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1569,8 +1730,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Goguryeo%E2%80%93Sui_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Goguryeo_tomb_mural.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A Goguryeo wall painting of riders with bows chasing deer and a tiger among wavy hills.",
+        "shows": "Goguryeo tomb painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1613,8 +1778,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Byzantine%E2%80%93Sasanian_War_of_602%E2%80%93628",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Gold_Solidus_of_Heraclius,_Constantinople,_610%E2%80%93613._1944.100.13560_(Obverse_and_reverse).jpg",
+        "license": "Public domain",
+        "credit": "American Numismatic Society",
+        "alt": "Both sides of a gold coin: a crowned Heraclius facing forward, and a cross on steps.",
+        "shows": "coin of emperor Heraclius",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1656,8 +1825,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_the_Yarmuk",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Hayton_BNF886_9v.jpg",
+        "license": "Public domain",
+        "credit": "Unknown Catalan artist",
+        "alt": "An old book picture of two groups of mounted soldiers with spears and red banners charging at each other.",
+        "shows": "later illustration",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1699,8 +1872,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_al-Qadisiyyah",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:001125-TaqKasra-Iraq-IMG_7914-2.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Safa.daneshvar",
+        "alt": "The great ruined arch of Taq Kasra at Ctesiphon, seat of the Persian kings.",
+        "shows": "ruins of the Persian capital",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1742,8 +1920,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Karbala",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_shrine_of_Imam_Hussain_in_Karbala.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Bahr Alwatifi",
+        "alt": "The shrine of Imam Hussain in Karbala at night from above, brightly lit in the middle of the city.",
+        "shows": "place today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1785,8 +1968,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Tours",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Steuben_-_Bataille_de_Poitiers.png",
+        "license": "Public domain",
+        "credit": "Charles de Steuben",
+        "alt": "A painting of Charles Martel on horseback raising a weapon in a crowded battle near a stone cross.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1829,8 +2016,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Talas",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Talas_River.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "upyernoz",
+        "alt": "The Talas river winding across a dark flat plain under a cloudy sky.",
+        "shows": "place today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1874,8 +2066,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/An_Lushan_rebellion",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Li_Zhao_Dao_Tang_Ming_Huang_to_Shu.jpg",
+        "license": "Public domain",
+        "credit": "After Li Zhaodao",
+        "alt": "An old silk painting of steep mountains with the Tang emperor's party travelling to Shu.",
+        "shows": "later painting of the emperor's flight",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1917,8 +2113,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Lechfeld",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lechfeld1457.jpg",
+        "license": "Public domain",
+        "credit": "Hektor Mülich",
+        "alt": "An old book picture of knights on horseback fighting in front of a walled town, with handwriting below.",
+        "shows": "later illustration",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1960,8 +2160,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Hastings",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bayeux_Tapestry_scene55_William_Hastings_battlefield.jpg",
+        "license": "Public domain",
+        "credit": "Myrabella",
+        "alt": "Part of the Bayeux Tapestry: mounted Norman knights in mail with shields and spears.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2003,8 +2207,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Manzikert",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:BnF_Fr232_fol323_Alp_Arslan_Romanus.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old book picture of Alp Arslan on a throne with the captive emperor Romanus lying at his feet.",
+        "shows": "later illustration",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2047,8 +2255,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/First_Crusade",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Peter_the_Hermit.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old book picture of Peter the Hermit pointing the way to a group of knights in mail.",
+        "shows": "later illustration",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2090,8 +2302,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Siege_of_Jerusalem_(1099)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Siege_of_Jerusalem_1099_BNF.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A painted capital letter from an old book, with soldiers and a siege engine attacking Jerusalem.",
+        "shows": "later illustration",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2134,8 +2350,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Genpei_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Genpei_kassen.jpg",
+        "license": "Public domain",
+        "credit": "Attributed to Kano Motonobu",
+        "alt": "A golden Japanese folding screen with palaces, clouds and small scenes from the Genpei War.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2177,8 +2397,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Hattin",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Saladin_Guy.jpg",
+        "license": "Public domain",
+        "credit": "Matthew Paris",
+        "alt": "A drawing of Saladin and Guy of Lusignan on horseback, struggling over a cross.",
+        "shows": "later illustration",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2220,8 +2444,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sack_of_Constantinople",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Frammenti_di_mosaico_pavimentale_del_1213,_09.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Sailko",
+        "alt": "A piece of floor mosaic with simple outlined figures beside towers, and the name of Constantinople in letters.",
+        "shows": "mosaic of 1213",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2264,8 +2493,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mongol_conquests",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pursuit_by_Mongol_Warriors_(Diez_Albums).jpg",
+        "license": "Public domain",
+        "credit": "Unknown 14th-century artist",
+        "alt": "A painting of Mongol riders in armor chasing other riders with bows and spears.",
+        "shows": "later illustration",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2307,8 +2540,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Siege_of_Baghdad",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bagdad1258.jpg",
+        "license": "Public domain",
+        "credit": "Sayf al-Vahidi and others",
+        "alt": "A painting of Baghdad under siege: brick walls, a boat bridge on the river, and soldiers outside.",
+        "shows": "later illustration",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2351,8 +2588,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Ain_Jalut",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:%D7%9E%D7%A2%D7%A8%D7%AA_%D7%92%D7%93%D7%A2%D7%95%D7%9F.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Aaadir",
+        "alt": "A rocky cave with a clear spring pool, framed by green plants.",
+        "shows": "the spring today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2394,8 +2636,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mongol_invasions_of_Japan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mooko-SamuraiShips.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A Japanese scroll painting of armored warriors in small boats on the water.",
+        "shows": "scroll made soon after",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2437,8 +2683,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_B%E1%BA%A1ch_%C4%90%E1%BA%B1ng_(1288)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:C%E1%BB%8Dc_B%E1%BA%A1ch_%C4%90%E1%BA%B1ng.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Bùi Thụy Đào Nguyên",
+        "alt": "Tall pointed wooden stakes from the Bach Dang river in front of a painted battle scene with ships.",
+        "shows": "stakes in a museum",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2481,8 +2732,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Hundred_Years'_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:BattleofSluys.jpeg",
+        "license": "Public domain",
+        "credit": "Loyset Liédet",
+        "alt": "An old book picture of the sea battle of Sluys, with helmeted soldiers crowded on wooden ships.",
+        "shows": "Sluys, later illustration",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2524,8 +2779,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Crow_Creek_massacre",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Crow_Creek_Site.jpg",
+        "license": "Public domain",
+        "credit": "Vergil Noble",
+        "alt": "A faded photograph from the air of the grassy Crow Creek site beside the water.",
+        "shows": "the site from the air",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2568,8 +2827,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Red_Turban_Rebellions",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ming_Iron_Hat_(10129288656).jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Gary Todd",
+        "alt": "A round iron helmet with a wide brim on a museum stand.",
+        "shows": "a helmet of the Ming",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2611,8 +2875,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Kosovo",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Murad_tomb.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tarabosh",
+        "alt": "The tomb of Sultan Murad in a bright room, covered with a dark green embroidered cloth.",
+        "shows": "Sultan Murad's tomb at the site",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2655,8 +2924,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Ankara",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Timur_reviews_his_troops_in_the_plain_of_Sivas_in_the_battle_of_Ankara_in_mid-summer_1402._Zafarnama_of_1436,_facing_folios_356r_(left),_355v_(right).jpg",
+        "license": "Public domain",
+        "credit": "Unknown artist of 1436",
+        "alt": "Two painted pages: Timur on horseback under a canopy, and riders and soldiers in rows.",
+        "shows": "later illustration",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2698,8 +2971,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Grunwald",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Jan_Matejko,_Bitwa_pod_Grunwaldem.jpg",
+        "license": "Public domain",
+        "credit": "Jan Matejko",
+        "alt": "A huge, crowded painting of the battle of Grunwald, with Vytautas in red raising a sword in the middle.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2741,8 +3018,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Agincourt",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Schlacht_von_Azincourt.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old picture of two lines of armored soldiers facing each other on a field, with a castle behind.",
+        "shows": "later illustration",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2784,8 +3065,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Fall_of_Constantinople",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Siege_of_Constantinople_fresco,_Moldovi%C8%9Ba_monastery,_Vatra_Moldovi%C8%9Bei,_2017.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "DimiTalen",
+        "alt": "A painted church wall showing Constantinople under siege, with walls, towers, ships and cannon.",
+        "shows": "later wall painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2828,8 +3114,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Wars_of_the_Roses",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Plucking_the_Red_and_White_Roses,_by_Henry_Payne.jpg",
+        "license": "Public domain",
+        "credit": "Henry Payne",
+        "alt": "A painting of richly dressed nobles picking red and white roses in a garden.",
+        "shows": "later painting of a legend",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2871,8 +3161,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/%C5%8Cnin_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Onin-War-1467-1477-The-Battle-of-Onin-by-Utagawa-Yoshitora.png",
+        "license": "Public domain",
+        "credit": "Utagawa Yoshitora",
+        "alt": "A wide Japanese print of a crowded battle among houses and trees in Kyoto.",
+        "shows": "later print",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2914,8 +3208,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Fall_of_Tenochtitlan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Templo_Mayor_2015_006.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Mike Peel",
+        "alt": "A stone base among the ruins of the Templo Mayor in Mexico City.",
+        "shows": "Templo Mayor ruins today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2958,8 +3257,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/German_Peasants'_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Titelblatt_12_Artikel.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "The printed title page of the Twelve Articles, with a picture of peasants carrying weapons.",
+        "shows": "the peasants' printed demands",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3001,8 +3304,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/First_Battle_of_Panipat",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kabuli_Bagh_Mosque.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Ramesh Lalwani",
+        "alt": "The Kabuli Bagh mosque in Panipat: a white dome behind trees under a blue sky.",
+        "shows": "mosque Babur built after the battle",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3044,8 +3352,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Moh%C3%A1cs",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Moh%C3%A1csi_T%C3%B6rt%C3%A9nelmi_Eml%C3%A9kpark_3.jpg",
+        "license": "Public domain",
+        "credit": "Csanády",
+        "alt": "A dark carved horse's head at the Mohács memorial park, with grass and trees behind.",
+        "shows": "modern memorial",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3088,8 +3400,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ethiopian%E2%80%93Adal_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Harar_Gate,_Walled_City_(8049997567).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Rod Waddington",
+        "alt": "People and market stalls in front of an old arched gate in the city wall of Harar.",
+        "shows": "gate of Adal's capital, today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3131,8 +3448,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Siege_of_Vienna_(1529)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Siegeofvienna1529.jpg",
+        "license": "Public domain",
+        "credit": "Barthel Beham",
+        "alt": "A detailed print of Vienna under siege, with army tents and soldiers spread over the hills.",
+        "shows": "print of the time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3174,8 +3495,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Cajamarca",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cajamarca_-_el_cuarto_del_rescate.jpg",
+        "license": "Public domain",
+        "credit": "Hellcome",
+        "alt": "The inside of the ransom room in Cajamarca, with bare stone walls and wooden posts.",
+        "shows": "the ransom room today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3218,8 +3543,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Arauco_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Parlamento_de_Negrete-1793.jpg",
+        "license": "Public domain",
+        "credit": "F. Lehmert",
+        "alt": "A print of a large open-air meeting at Negrete, with rows of riders, tents and snowy mountains.",
+        "shows": "a peace meeting in 1793",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3262,8 +3591,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/French_Wars_of_Religion",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Procession_de_la_Ligue_1590_Carnavalet.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A painting of a long procession of armed monks and citizens through a crowded Paris square.",
+        "shows": "Catholic League march in Paris, 1590",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3306,8 +3639,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Talikota",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Malik_E_Maidan.jpg",
+        "license": "Public domain",
+        "credit": "IndianCow",
+        "alt": "The huge Malik-i-Maidan cannon on a round stone platform behind a railing.",
+        "shows": "Bijapur cannon of the period",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3351,8 +3688,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Eighty_Years'_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Westfaelischer_Friede_in_Muenster_(Gerard_Terborch_1648).jpg",
+        "license": "Public domain",
+        "credit": "Gerard ter Borch",
+        "alt": "A painting of many men in dark clothes round a table in Münster, some with a hand raised to swear.",
+        "shows": "the peace treaty of 1648",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3394,8 +3735,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Lepanto",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Laureys_a_Castro_-_The_Battle_of_Lepanto.jpeg",
+        "license": "Public domain",
+        "credit": "Laureys a Castro",
+        "alt": "A painting of a wide sea full of galleys and sailing ships, with smoke over the battle of Lepanto.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3437,8 +3782,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Alc%C3%A1cer_Quibir",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lagos46_kopie.jpg",
+        "license": "Public domain",
+        "credit": "Georges Jansoone",
+        "alt": "An old print of armies in blocks and curved lines facing each other near a river.",
+        "shows": "later print",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3481,8 +3830,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Spanish_Armada",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Loutherbourg-Spanish_Armada.jpg",
+        "license": "Public domain",
+        "credit": "Philip James de Loutherbourg",
+        "alt": "A painting of large sailing ships and boats in battle on a dark sea lit by fire.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3526,8 +3879,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Tondibi",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Askia.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Taguelmoust",
+        "alt": "The Tomb of Askia in Gao: a tall mud pyramid with wooden beams sticking out.",
+        "shows": "older Songhai tomb in Gao",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3570,8 +3928,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Imjin_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Siege-of-Busanjin-1592.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A Korean painting of the walled town of Busanjin surrounded by soldiers, with many ships on the sea.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3614,8 +3976,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Sekigahara",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Sekigaharascreen.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A Japanese folding screen with crowds of tiny soldiers and banners among green hills.",
+        "shows": "later folding screen",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3658,8 +4024,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Beaver_Wars",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Grande_Paix_Montreal.jpg",
+        "license": "Public domain",
+        "credit": "Callière's secretary and others",
+        "alt": "Pages of the Great Peace of Montreal, with animal drawings used as signatures.",
+        "shows": "the peace treaty of 1701",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3703,8 +4073,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Thirty_Years'_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Carl_Friedrich_Lessing_-_The_Siege_(Defense_of_a_Church_Courtyard_During_the_Thirty_Years%E2%80%99_War)_-_Google_Art_Project.jpg",
+        "license": "Public domain",
+        "credit": "Karl Friedrich Lessing",
+        "alt": "A painting of soldiers holding a ruined church on a hill, with smoke and a stormy sky.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3748,8 +4122,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Transition_from_Ming_to_Qing",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:1650_Southern_Ming_cannon_HKMCD.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "BrokenSphere",
+        "alt": "A long dark metal cannon on stands in a museum case.",
+        "shows": "a Ming cannon of 1650",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3792,8 +4171,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/English_Civil_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Battle_of_Naseby,_hand-coloured_copper_engraving.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A colored print of mounted officers in armor at the battle of Naseby, with troops behind.",
+        "shows": "later print",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3836,8 +4219,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Khmelnytsky_Uprising",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pic_I_V_Ivasiuk_Mykola_Bohdan_Khmelnytskys_Entry_to_Kyiv.jpg",
+        "license": "Public domain",
+        "credit": "Mykola Ivasiuk",
+        "alt": "A painting of Bohdan Khmelnytsky riding into Kyiv past a cheering crowd and a golden-roofed church.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3880,8 +4267,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Mbwila",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Regna_Congo_et_Angola_-_CBT_6620958.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old colored map of the kingdoms of Kongo and Angola.",
+        "shows": "old map of the region",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3924,8 +4315,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/King_Philip's_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:King_Philip's_Seat.jpg",
+        "license": "Public domain",
+        "credit": "Swampyank",
+        "alt": "A gray rock face with a hollow like a seat, among trees and fallen leaves.",
+        "shows": "place linked to Metacom, today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3968,8 +4363,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pueblo_Revolt",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:USA_09669_Taos_Pueblo_Luca_Galuzzi_2007.jpg",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
+        "credit": "Luca Galuzzi",
+        "alt": "The stacked earth-brown houses of Taos Pueblo with ladders, under a blue sky.",
+        "shows": "Taos Pueblo today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4012,8 +4412,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Vienna",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Anonym_Entsatz_Wien_1683.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A wide painting of the relief of Vienna, with huge crowds of soldiers and tents below the walled city.",
+        "shows": "painting of the time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4057,8 +4461,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Great_Northern_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Charles_XII_is_crossing_the_D%C3%BCna,_1701.jpg",
+        "license": "Public domain",
+        "credit": "Johann Philipp Lemke",
+        "alt": "A painting of Charles XII and officers on horseback above a wide river full of small boats.",
+        "shows": "painting of a Swedish victory, 1701",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4101,8 +4509,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/War_of_the_Spanish_Succession",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Philippe_de_France_proclam%C3%A9_roi_d'Espagne.jpg",
+        "license": "Public domain",
+        "credit": "François Gérard",
+        "alt": "A painting of a crowded royal hall where Philip is presented as king of Spain and a man kneels.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4145,8 +4557,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/War_of_the_Austrian_Succession",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Battle_of_Fontenoy_03.jpg",
+        "license": "Public domain",
+        "credit": "Louis-Nicolas Van Blarenberghe",
+        "alt": "A wide painting of the battle of Fontenoy, with lines of troops and smoke on a green plain.",
+        "shows": "Fontenoy, later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4189,8 +4605,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Seven_Years'_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:LindsayCambridge.jpg",
+        "license": "Public domain",
+        "credit": "Richard Paton",
+        "alt": "A painting of three warships firing at a fortress in Havana, with smoke over a golden sea.",
+        "shows": "Havana, 1762",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4233,8 +4653,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Plassey",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lord_Clive_meeting_with_Mir_Jafar_after_the_Battle_of_Plassey.jpg",
+        "license": "Public domain",
+        "credit": "Francis Hayman",
+        "alt": "A painting of Robert Clive greeting Mir Jafar beside horses, an elephant and a large flag.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4277,8 +4701,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Third_Battle_of_Panipat",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_Third_battle_of_Panipat_13_January_1761.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A pale drawing of the battlefield of Panipat from above, crowded with tiny horsemen, guns and elephants.",
+        "shows": "later Indian painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4320,8 +4748,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Burmese%E2%80%93Siamese_War_(1765%E2%80%931767)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Stupas_in_Ayutthaya,_Thailand.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Vyacheslav Argenberg",
+        "alt": "Weathered brick stupas and walls in the ruins of Ayutthaya under a blue sky.",
+        "shows": "Ayutthaya today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4364,8 +4797,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/American_Revolutionary_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Surrender_of_Lord_Cornwallis.jpg",
+        "license": "Public domain",
+        "credit": "John Trumbull",
+        "alt": "A painting of the surrender at Yorktown: an officer on a white horse between two lines of soldiers.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4408,8 +4845,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Rebellion_of_T%C3%BApac_Amaru_II",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Rebeli%C3%B3n_de_Tupac_Amaru,_de_Tadeo_Escalante_(1802-1840).jpg",
+        "license": "Public domain",
+        "credit": "Tadeo Escalante",
+        "alt": "A worn wall painting of a rider in red on horseback among small figures.",
+        "shows": "wall painting made soon after",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4452,8 +4893,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Australian_frontier_wars",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:1844_-_Myall_Creek_Massacre_and_Memorial_Site_-_The_Myall_Creek_Massacre_Memorial_(5056626b5).jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Tracy Appel",
+        "alt": "A person standing beside the Myall Creek memorial rock, which has a plaque and flowers at its foot.",
+        "shows": "Myall Creek memorial",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4497,8 +4943,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/French_Revolutionary_Wars",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:David_-_Napoleon_crossing_the_Alps_-_Malmaison2.jpg",
+        "license": "Public domain",
+        "credit": "Jacques-Louis David",
+        "alt": "A painting of Napoleon on a rearing horse in the Alps, in a golden cloak, pointing upwards.",
+        "shows": "idealized painting of 1800",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4540,8 +4990,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Nu%CA%BBuanu",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Nuuanu_Pali_(1258).JPG",
+        "license": "Public domain",
+        "credit": "Jiang",
+        "alt": "Steep green cliffs and a jagged peak at the Nuʻuanu Pali, with mist over the valley.",
+        "shows": "place today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4585,8 +5039,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Napoleonic_Wars",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Jacques-Louis_David_-_The_Emperor_Napoleon_in_His_Study_at_the_Tuileries_-_Google_Art_Project.jpg",
+        "license": "Public domain",
+        "credit": "Jacques-Louis David",
+        "alt": "A painting of Napoleon standing in his study in uniform, one hand inside his waistcoat.",
+        "shows": "Napoleon in 1812",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4629,8 +5087,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Jihad_of_Usman_dan_Fodio",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Sultan's_palace_(Sokoto).JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Jensbn",
+        "alt": "The white palace of the Sultan of Sokoto behind trees and a roundabout with tall poles.",
+        "shows": "sultan's palace in Sokoto today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4673,8 +5136,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Trafalgar",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_Battle_of_Trafalgar_by_William_Clarkson_Stanfield.jpg",
+        "license": "Public domain",
+        "credit": "Clarkson Frederick Stanfield",
+        "alt": "A painting of damaged sailing warships at Trafalgar, with broken masts, smoke and rough green sea.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4717,8 +5184,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Musket_Wars",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Hong-hika-war-canoe.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A faint drawing of a long Maori war canoe with many paddlers on calm water.",
+        "shows": "Hongi Hika's war canoe",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4762,8 +5233,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Spanish_American_wars_of_independence",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Congreso_de_C%C3%BAcuta.jpg",
+        "license": "Public domain",
+        "credit": "Ricardo Acevedo Bernal",
+        "alt": "A painting of officers in uniform and a priest in a crowded church at the Congress of Cúcuta.",
+        "shows": "congress of 1821, later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4806,8 +5281,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mfecane",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Departure_of_the_Fingoes-1840.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A print of a long line of people with bundles and cattle crossing a steep hillside.",
+        "shows": "people on the move, 1840 print",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4851,8 +5330,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/War_of_1812",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Thomas_Birch_-_Engagement_Between_the_%22Constitution%22_and_the_%22Guerri%C3%A8re%22.jpg",
+        "license": "Public domain",
+        "credit": "Thomas Birch",
+        "alt": "A painting of two sailing warships close together at sea, one with its masts gone.",
+        "shows": "warships Constitution and Guerriere",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4895,8 +5378,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/French_invasion_of_Russia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:IV_corpo_durante_la_campagna_di_Russia.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Albrecht Adam",
+        "alt": "A colored picture of French officers on horseback and marching soldiers on an open plain.",
+        "shows": "soldiers on the march",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4939,8 +5427,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Waterloo",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:18_June_1815_%E2%80%93_Victory_at_Waterloo,_memorial.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Alta Falisa",
+        "alt": "The Lion's Mound at Waterloo: a steep green hill with a statue on top, beyond brown fields.",
+        "shows": "memorial mound today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4983,8 +5476,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Greek_War_of_Independence",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Navarino.jpg",
+        "license": "Public domain",
+        "credit": "Ambroise Louis Garneray",
+        "alt": "A painting of a bay full of warships and boats in the battle of Navarino, with smoke and mountains.",
+        "shows": "the sea battle of Navarino",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5027,8 +5524,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Anglo-Ashanti_wars",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kumasi_Military_Museum_at_Kumasi_01.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Celestinesucess",
+        "alt": "The red round tower of the old British fort in Kumasi, now a military museum.",
+        "shows": "Kumasi fort today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5071,8 +5573,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Java_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Raden_Saleh_-_Diponegoro_arrest.jpg",
+        "license": "Public domain",
+        "credit": "Raden Saleh",
+        "alt": "A painting of Prince Diponegoro on the steps of a white house, with Dutch officers and a kneeling crowd.",
+        "shows": "later painting of Diponegoro's arrest",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5114,8 +5620,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/First_Anglo-Afghan_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_army_of_the_Indus_entering_Kandahar.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A print of long columns of soldiers marching across a plain towards the walls of Kandahar.",
+        "shows": "print of the time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5158,8 +5668,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/First_Opium_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Destroying_Chinese_war_junks,_by_E._Duncan_(1843).jpg",
+        "license": "Public domain",
+        "credit": "Edward Duncan",
+        "alt": "A print of Chinese war junks under fire, one exploding in a bright flash, with small boats in front.",
+        "shows": "print of the time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5202,8 +5716,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/New_Zealand_Wars",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ruapekapeka_fortification_earthworks.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Winstonwolfe",
+        "alt": "Grassy earth banks at the site of the Ruapekapeka fort in New Zealand.",
+        "shows": "Maori fort site today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5246,8 +5765,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mexican%E2%80%93American_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Nebel_Mexican_War_12_Scott_in_Mexico_City_(cropped).jpg",
+        "license": "Public domain",
+        "credit": "Carl Nebel and Adolphe Bayot",
+        "alt": "A print of General Scott and mounted troops entering the main square of Mexico City by the cathedral.",
+        "shows": "print of the time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5290,8 +5813,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Caste_War_of_Yucat%C3%A1n",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Monumento_a_los_H%C3%A9roes_de_la_Guerra_de_Castas,_M%C3%A9rida,_Yucat%C3%A1n_(01).jpg",
+        "license": "Public domain",
+        "credit": "Inri",
+        "alt": "The monument to the heroes of the Caste War in Mérida: a statue on a yellow and white column.",
+        "shows": "modern monument in Mérida",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5334,8 +5861,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Taiping_Rebellion",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Heavenly_king's_throne.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Gisling",
+        "alt": "A golden throne in a richly decorated hall, a rebuilt throne of the Heavenly King in Nanjing.",
+        "shows": "modern reconstruction",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5379,8 +5911,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Crimean_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cavalry_camp_near_Balaklava_1855.3a34625r.jpg",
+        "license": "Public domain",
+        "credit": "Roger Fenton",
+        "alt": "An early photograph of tents, horses and soldiers at a cavalry camp near Balaklava.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5423,8 +5959,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Indian_Rebellion_of_1857",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:1857_cashmeri_gate_delhi.jpg",
+        "license": "Public domain",
+        "credit": "Samuel Bourne",
+        "alt": "An old photograph of the damaged brick arches of the Kashmiri Gate in Delhi.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5467,8 +6007,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pig_War_(1859)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:American_Camp_today.jpg",
+        "license": "Public domain",
+        "credit": "National Park Service",
+        "alt": "A white building and a flagpole at American Camp on San Juan Island.",
+        "shows": "American camp today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5511,8 +6055,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/American_Civil_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bombardment_of_Fort_Sumter.jpg",
+        "license": "Public domain",
+        "credit": "Currier and Ives",
+        "alt": "A colored print of Fort Sumter burning in its harbor under clouds of smoke.",
+        "shows": "print of the time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5555,8 +6103,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Puebla",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Batalla_de_Puebla,_5-5-1862_(1870).png",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A painting of troops spread out before a smoke-covered hill at the Battle of Puebla.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5598,8 +6150,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Gettysburg",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cannon_overlooking_Gettysburg_Battlefield.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "KirasView",
+        "alt": "A cannon in the grass overlooking the Gettysburg battlefield.",
+        "shows": "battlefield today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5642,8 +6199,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Franco-Prussian_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:A_v_Werner_-_Kaiserproklamation_am_18_Januar_1871_(3._Fassung_1885).jpg",
+        "license": "Public domain",
+        "credit": "Anton von Werner",
+        "alt": "A painting of officers cheering in a mirrored hall as the German Empire is proclaimed.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5685,8 +6246,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_the_Little_Bighorn",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Little_Bighorn_Battlefield_National_Monument_(098ff210-7542-4750-b109-bda344b8d8f8).jpg",
+        "license": "Public domain",
+        "credit": "Victoria Stauffenberg",
+        "alt": "A wire outline sculpture of riders against the sky at the Little Bighorn battlefield.",
+        "shows": "modern memorial",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5729,8 +6294,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Anglo-Zulu_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:View_of_Isandlwana_Hill_and_Battlefield.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Michael Gundelfinger",
+        "alt": "The steep rocky hill of Isandlwana above a dry grassy plain.",
+        "shows": "Isandlwana today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5773,8 +6343,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/War_of_the_Pacific",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Combate_Naval_Iquique-Thomas_Somerscales.jpg",
+        "license": "Public domain",
+        "credit": "Thomas Somerscales",
+        "alt": "A painting of warships fighting at sea off Iquique.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5817,8 +6391,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mahdist_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Omdurman,_Ruins_of_Mahdi's_Tomb_(1906)_-_TIMEA.jpg",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
+        "credit": "Marques and Fiorillo",
+        "alt": "An old photograph of the ruined tomb of the Mahdi in Omdurman, with rubble around it.",
+        "shows": "the Mahdi's tomb in ruins, 1906",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5861,8 +6440,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Wounded_Knee_Massacre",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:WoundedKneePhilKonstantin.jpg",
+        "license": "Public domain",
+        "credit": "Phil Konstantin",
+        "alt": "A fenced hilltop cemetery with a stone monument at Wounded Knee.",
+        "shows": "cemetery and memorial today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5905,8 +6488,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/First_Sino-Japanese_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Peace_Conference_at_Shimonoseki_by_Nagatochi_Hideta_(Meiji_Memorial_Picture_Gallery)_(cropped).jpg",
+        "license": "Public domain",
+        "credit": "Nagatochi Hideta",
+        "alt": "A painting of delegates around a red-covered table at the Shimonoseki peace talks.",
+        "shows": "later painting of the peace talks",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5948,8 +6535,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/War_of_Canudos",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Canudos_village.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old photograph of the simple mud houses of the village of Canudos.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5993,8 +6584,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Anglo-Zanzibar_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:AngloZanzibarWar.jpg",
+        "license": "Public domain",
+        "credit": "Richard Mohun",
+        "alt": "A palace in Zanzibar damaged by shelling, with rubble in front.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6037,8 +6632,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Philippine%E2%80%93American_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Barasoain_Church_in_Malolos_City.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Aerous",
+        "alt": "The stone front and bell tower of Barasoain Church in Malolos under a blue sky.",
+        "shows": "seat of the first Philippine republic, today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6081,8 +6681,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Spanish%E2%80%93American_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:USS_Maine_ACR-1_in_Havana_harbor_before_explosion_1898.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "The white warship USS Maine at anchor in Havana harbor.",
+        "shows": "the warship Maine",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6125,8 +6729,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Boxer_Rebellion",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Taku_Forts_Landing.JPG",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Rows of troops landing by the water at the Taku Forts.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6169,8 +6777,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Second_Boer_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Anglo-Boer_War_Blockhouse-003.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Leo za1",
+        "alt": "A squat stone blockhouse built by the British during the Anglo-Boer War.",
+        "shows": "British blockhouse today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6213,8 +6826,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Thousand_Days'_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Banquete2.jpg",
+        "license": "Public domain",
+        "credit": "Henry Duperly",
+        "alt": "Colombian soldiers posed with rifles and cannon in front of a long banquet table under garlands.",
+        "shows": "Colombian soldiers, about 1899",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6257,8 +6874,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Herero_and_Nama_genocide",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:L%C3%BCderitz_Shark_Island_02.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Zairon",
+        "alt": "A rocky peninsula and bay under a blue sky at Shark Island in Lüderitz.",
+        "shows": "place of the Shark Island camp today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6301,8 +6923,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Russo-Japanese_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Battleship_Mikasa_in_Yokosuka_harbour_02.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Mccapra",
+        "alt": "The old battleship Mikasa with its masts, preserved in Yokosuka.",
+        "shows": "Japanese flagship, now a museum",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6345,8 +6972,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Maji_Maji_Rebellion",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Boma_Mahenge_German_East_Africa_1907-14.jpg",
+        "license": "Public domain",
+        "credit": "Kurt von Schleinitz",
+        "alt": "An old photograph of the long white walls of the German fort at Mahenge.",
+        "shows": "German fort of the region",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6390,8 +7021,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mexican_Revolution",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Villa_y_zapata.jpg",
+        "license": "Public domain",
+        "credit": "Agustín Casasola",
+        "alt": "Pancho Villa and Emiliano Zapata seated among their followers in Mexico City in 1914.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6434,8 +7069,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Balkan_Wars",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Serbian_mountain_guns_in_Lum%C3%AB,_1912.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old photograph of soldiers moving a mountain gun beside a bare tree in Lumë.",
+        "shows": "Serbian guns, 1912",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6478,8 +7117,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/World_War_I",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Chateau_Wood_Ypres_1917.jpg",
+        "license": "Public domain",
+        "credit": "Frank Hurley",
+        "alt": "Soldiers crossing a duckboard track among shattered trees near Ypres in 1917.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6523,8 +7166,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Armenian_genocide",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Yerevan_Tsitsernakaberd_Armenian_Genocide_Museum_Memorial_msu-2018-3008.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Matthias Süßen",
+        "alt": "The Armenian genocide memorial in Yerevan, a ring of leaning slabs beside a tall spire.",
+        "shows": "memorial",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6566,8 +7214,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Gallipoli_campaign",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Panorama_of_Vista_from_Anzac_Cove_-_The_Sphinx_Hill_at_Center_-_Gallipoli_Peninsula_-_Dardanelles_-_Turkey_(5734709668).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Adam Jones",
+        "alt": "Green scrub and a bare rocky peak, the Sphinx, seen from Anzac Cove.",
+        "shows": "Gallipoli today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6609,8 +7262,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_the_Somme",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cheshire_Regiment_trench_Somme_1916.jpg",
+        "license": "Public domain",
+        "credit": "John Warwick Brooke",
+        "alt": "Soldiers in a trench on the Somme, one keeping watch while others rest.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6653,8 +7310,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Russian_Civil_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bronepoezd_Grom.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Soldiers standing in front of an armored train during the Russian Civil War.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6697,8 +7358,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Rif_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mohammed_Abd_al-Karim_(1882%E2%80%931963)_Presidente_de_la_Republica_del_Rif_1921%E2%80%931927.jpg",
+        "license": "Public domain",
+        "credit": "José María Díaz Casariego",
+        "alt": "An old photograph of Abd el-Krim seated at a small table.",
+        "shows": "leader of the Rif republic",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6741,8 +7406,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Chinese_Civil_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Luding_bridge.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Rolf Müller",
+        "alt": "The Luding Bridge over a brown river below a steep hillside.",
+        "shows": "site of a 1935 battle, today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6784,8 +7454,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Emu_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Fallow_caused_by_emus.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old photograph of bare trees and trampled ground damaged by emus.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6828,8 +7502,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Second_Italo-Ethiopian_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mittelholzer-haileselassie.jpg",
+        "license": "Public domain",
+        "credit": "Walter Mittelholzer",
+        "alt": "Haile Selassie of Ethiopia seated in a dark cape.",
+        "shows": "Ethiopia's emperor, before the war",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6872,8 +7550,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Spanish_Civil_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Belchite_pueblo_viejo_iglesia_de_San_Mart%C3%ADn_de_Tours.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Txo",
+        "alt": "Visitors inside the roofless brick church of the ruined village of Belchite.",
+        "shows": "ruins kept as a memorial",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6916,8 +7599,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Second_Sino-Japanese_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Marco_Polo_bridge_Beijing.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Naplee12",
+        "alt": "A carved stone pavilion and pillar beside the Marco Polo Bridge near Beijing.",
+        "shows": "place where the war began, today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6960,8 +7648,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Nanjing_Massacre",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Square,_Nanjing_Massacre_Memorial_Hall_(flickr_9106317623).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Kevin Dooley",
+        "alt": "Visitors crossing the wide stone square of the Nanjing Massacre Memorial Hall.",
+        "shows": "memorial",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7005,8 +7698,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/World_War_II",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Yalta_Conference_(Churchill,_Roosevelt,_Stalin)_(B%26W).jpg",
+        "license": "Public domain",
+        "credit": "US government photographer",
+        "alt": "Churchill, Roosevelt and Stalin seated side by side at Yalta, with officers behind them.",
+        "shows": "the Yalta conference, 1945",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7049,8 +7746,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Holocaust",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Memorial_to_the_Murdered_Jews_of_Europe_in_Berlin_Germany.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Joseolgon",
+        "alt": "A narrow path between tall concrete blocks at the Holocaust memorial in Berlin.",
+        "shows": "memorial",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7093,8 +7795,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Attack_on_Pearl_Harbor",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Attack_on_Pearl_Harbor_Japanese_planes_view.jpg",
+        "license": "Public domain",
+        "credit": "Imperial Japanese Navy",
+        "alt": "An aerial photograph of Pearl Harbor and Ford Island at the start of the attack.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7136,8 +7842,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Stalingrad",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:%D0%92%D0%BE%D0%BB%D0%B3%D0%BE%D0%B3%D1%80%D0%B0%D0%B4._%D0%9C%D0%B5%D0%BB%D1%8C%D0%BD%D0%B8%D1%86%D0%B0_%D0%93%D0%B5%D1%80%D0%B3%D0%B0%D1%80%D0%B4%D1%82%D0%B0.JPG",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "FotoAnna",
+        "alt": "The empty brick shell of the old mill in Volgograd, left as it was after the battle.",
+        "shows": "ruin kept as a memorial",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7180,8 +7891,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Normandy_landings",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Into_the_Jaws_of_Death_23-0455M_edit.jpg",
+        "license": "Public domain",
+        "credit": "Robert F. Sargent",
+        "alt": "Soldiers wading ashore from a landing craft toward a beach in Normandy.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7223,8 +7938,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Atomic_bombings_of_Hiroshima_and_Nagasaki",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Hiroshima_Peace_Memorial_(Genbaku_Dome)_viewed_across_Motoyasu_River_from_Peace_Memorial_Park_(August_2026).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Aos.1905",
+        "alt": "The ruined Genbaku Dome in Hiroshima seen across the river.",
+        "shows": "Hiroshima memorial today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7268,8 +7988,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/First_Indochina_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Dien_bien_phu_castor_or_siege_deinterlaced.png",
+        "license": "Public domain",
+        "credit": "Warner Pathé News",
+        "alt": "A newsreel frame of an aircraft flying low over the valley of Dien Bien Phu.",
+        "shows": "newsreel frame of Dien Bien Phu",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7312,8 +8036,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1948_Arab%E2%80%93Israeli_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_Tower_of_David,_The_Citadel_and_the_impressive_16th_century_Ottoman_city_walls,_Jerusalem_Old_City_(10805303575).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Jorge Láscar",
+        "alt": "The walls and citadel of Jerusalem's Old City lit up at night.",
+        "shows": "Jerusalem's old city walls today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7357,8 +8086,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Korean_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Chosin.jpg",
+        "license": "Public domain",
+        "credit": "Peter McDonald",
+        "alt": "Soldiers walking beside a tank across snowy ground near the Chosin Reservoir.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7401,8 +8134,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mau_Mau_rebellion",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Statue_of_Dedan_Kimathi_Nairobi,_Kenya.jpg",
+        "license": "Public domain",
+        "credit": "Murungaru",
+        "alt": "A bronze statue of Dedan Kimathi in Nairobi.",
+        "shows": "statue of a Mau Mau leader",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7445,8 +8182,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Algerian_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Semaine_des_barricades_Alger_1960_Haute_Qualit%C3%A9.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Christophe Marcheux",
+        "alt": "A crowd behind a barricade of rubble in a street in Algiers.",
+        "shows": "barricades in Algiers, 1960",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7489,8 +8231,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Vietnam_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:U.S._Army_UH-1H_Hueys_insert_ARVN_troops_at_Kh%C3%A2m_%C4%90%E1%BB%A9c,_Vietnam,_12_July_1970_(79431435).jpg",
+        "license": "Public domain",
+        "credit": "U.S. Air Force",
+        "alt": "Helicopters setting down troops on a hilltop at Kham Duc in 1970.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7533,8 +8279,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Congo_Crisis",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:United_Nations_peacekeeping_air_forces_in_Congo_-_January_1963.jpg",
+        "license": "Public domain",
+        "credit": "Mohammad Khatami",
+        "alt": "Rows of United Nations military aircraft on an airfield in the Congo, seen from the air.",
+        "shows": "United Nations aircraft, 1963",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7577,8 +8327,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Guatemalan_Civil_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Iglesia_Catolica_de_Nebaj.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "AmaretoCR",
+        "alt": "The small white church of Nebaj in the Guatemalan highlands.",
+        "shows": "town in the Ixil region today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7621,8 +8376,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sino-Indian_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Sela_lake.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "JyotiPN",
+        "alt": "A still mountain lake at the Sela Pass under a cloudy sky.",
+        "shows": "Sela pass today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7666,8 +8426,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Colombian_conflict",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Centro_de_Memoria_Hist%C3%B3rica_-_Bogot%C3%A1.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Felipe Restrepo Acosta",
+        "alt": "The brick building of the Center for Historical Memory in Bogotá.",
+        "shows": "memory center in Bogotá",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7710,8 +8475,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Nigerian_Civil_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:National_War_Museum_Umuahia_09.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Umargana1",
+        "alt": "An old armored vehicle under a shelter at the National War Museum in Umuahia.",
+        "shows": "war vehicle in a museum today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7754,8 +8524,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Football_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Chance_vought_corsair_f4u-5n_FAH-609.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Bernardo Moncada",
+        "alt": "A blue Corsair propeller fighter numbered 609 of the Honduran Air Force on the ground.",
+        "shows": "Honduran fighter of the war",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7798,8 +8573,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bangladesh_Liberation_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:National_Martyrs'_Memorial,_Bangladesh.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "NHasan",
+        "alt": "The tall pointed National Martyrs' Memorial of Bangladesh under a gray sky.",
+        "shows": "memorial",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7842,8 +8622,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Yom_Kippur_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:UN_Kilometer_101.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Soldiers at a United Nations checkpoint of barrels and barbed wire at Kilometre 101.",
+        "shows": "United Nations checkpoint",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7887,8 +8671,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cambodian_genocide",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tuol_Sleng_Genocide_Museum_(11958819636).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Clay Gilliland",
+        "alt": "A path beside a wall topped with barbed wire at the Tuol Sleng museum in Phnom Penh.",
+        "shows": "former prison, now a memorial museum",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7931,8 +8720,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Lebanese_Civil_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Green_Line,_Beirut_1982.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "James Case",
+        "alt": "An empty street between ruined buildings on the Green Line in Beirut.",
+        "shows": "front line in Beirut, 1982",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7975,8 +8769,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Angolan_Civil_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cuito_Cuanavale-i_v%C3%A1rosh%C3%A1za.jpg",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
+        "credit": "Carlos71",
+        "alt": "A low battered public building on a sandy square in Cuito Cuanavale.",
+        "shows": "town of a major battle, later",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8019,8 +8818,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Salvadoran_Civil_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Monumento_memoria_y_verdad.JPG",
+        "license": "Public domain",
+        "credit": "Jorge Montenegro",
+        "alt": "The dark memorial wall in San Salvador, engraved with columns of names.",
+        "shows": "memorial wall",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8063,8 +8866,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Soviet%E2%80%93Afghan_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:RIAN_archive_58833_Withdrawal_of_Soviet_troops_from_Afghanistan.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "A. Solomonov",
+        "alt": "A Soviet military vehicle crossing a steel bridge past a crowd as troops leave Afghanistan.",
+        "shows": "Soviet troops leaving",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8108,8 +8916,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Iran%E2%80%93Iraq_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Arvandrud-Shatt_al-Arab.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "M Rasoulov",
+        "alt": "Rusting ships on the Shatt al-Arab, the river on the border of Iran and Iraq.",
+        "shows": "border river after the war",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8152,8 +8965,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Falklands_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:HMS_Broadsword_and_Hermes,_1982_(IWM).jpg",
+        "license": "OGL v1.0",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:HMS_Broadsword_and_Hermes,_1982_(IWM).jpg",
+        "credit": "Royal Navy official photographer",
+        "alt": "The frigate HMS Broadsword sailing beside the aircraft carrier HMS Hermes in 1982.",
+        "shows": "British ships, 1982",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8197,8 +9015,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sri_Lankan_civil_war",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Jaffna_Public_Library.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Thamizhpparithi Maari",
+        "alt": "The white domed Jaffna Public Library behind its garden.",
+        "shows": "library burned in 1981, rebuilt",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8242,8 +9065,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Nagorno-Karabakh_conflict",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:NK_Mountains.JPG",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+        "credit": "MarshallBagramyan",
+        "alt": "Green forested mountains of Nagorno-Karabakh under dark clouds.",
+        "shows": "landscape of the region",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8287,8 +9115,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Somali_Civil_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_the_port_of_Mogadishu.JPEG",
+        "license": "Public domain",
+        "credit": "Perry Heimer",
+        "alt": "An aerial view of the breakwater and quays of the port of Mogadishu.",
+        "shows": "Mogadishu's port",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8331,8 +9163,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/First_Liberian_Civil_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_swimming_pool_area_of_the_former_Ducor_Palace_Hotel_in_Monrovia,_Liberia.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Mark Fischer",
+        "alt": "The empty terrace and pool of the abandoned Ducor Palace Hotel in Monrovia.",
+        "shows": "hotel abandoned since the war, 2014",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8375,8 +9212,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Gulf_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:USAF_F-16A_F-15C_F-15E_Desert_Storm_edit2.jpg",
+        "license": "Public domain",
+        "credit": "US Air Force",
+        "alt": "Fighter jets flying over burning oil wells in the desert during the Gulf War.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8419,8 +9260,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bosnian_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Stari_Most_temporary_cable_bridge_1997.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Npatm",
+        "alt": "A temporary cable bridge between the stone towers of Mostar where the old bridge stood.",
+        "shows": "Mostar's bridge destroyed, 1997",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8463,8 +9309,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/First_Chechen_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ruins_of_Grozny_in_May_1995.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Burnt trees and the skeleton of a ruined building in Grozny in May 1995.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8507,8 +9357,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Rwandan_genocide",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kigali_Memorial_Centre_5.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Fanny Schertzer",
+        "alt": "A dark memorial wall engraved with names behind green leaves at the Kigali memorial.",
+        "shows": "memorial",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8552,8 +9407,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Eritrean%E2%80%93Ethiopian_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:VillageEritrea.jpg",
+        "license": "Public domain",
+        "credit": "Jake73",
+        "alt": "A village of low houses on a dry brown plain in Eritrea.",
+        "shows": "Eritrean countryside",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8597,8 +9456,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Second_Congo_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cimeti%C3%A8re_M%C3%A9morial_de_la_guerre_de_2000.JPG",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+        "credit": "Oasisk",
+        "alt": "A sign and simple markers in the grass at a memorial cemetery of the war.",
+        "shows": "war cemetery",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8642,8 +9506,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/September_11_attacks",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tribute_in_Light_in_2010.jpg",
+        "license": "Public domain",
+        "credit": "Randall A. Clinton",
+        "alt": "Two blue beams of light rising into the night sky above Lower Manhattan.",
+        "shows": "memorial lights, 2010",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8686,8 +9554,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/War_in_Afghanistan_(2001%E2%80%932021)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Flickr_-_The_U.S._Army_-_Mountain_patrol.jpg",
+        "license": "Public domain",
+        "credit": "The U.S. Army",
+        "alt": "A soldier with a rifle standing among trees and patches of snow in the mountains.",
+        "shows": "American soldier on patrol, 2009",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8730,8 +9602,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/War_in_Darfur",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Refugee_camp_Chad.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Mark Knobil",
+        "alt": "Rows of shelters on a sandy plain in a refugee camp in Chad.",
+        "shows": "refugee camp in Chad, 2005",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8774,8 +9651,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Iraq_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:UStanks_baghdad_2003.JPEG",
+        "license": "Public domain",
+        "credit": "John L. Houghton Jr.",
+        "alt": "Two American tanks under the crossed swords monument in Baghdad in 2003.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8818,8 +9699,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Libyan_civil_war_(2011)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Known_during_Gadhafi%E2%80%99s_time_as_Green_Square_and_during_Italian_colonial_rule_as_Piazza_Italia,_Martyrs%E2%80%99_Square_was_the_site_of_intense_protests_that_ultimately_led_to_the_revolution_that_toppled_the_leader_-_Tripoli,_Libya_in_2014.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "U.S. Institute of Peace",
+        "alt": "White arcaded buildings around Martyrs' Square in Tripoli.",
+        "shows": "Tripoli's main square, 2014",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8862,8 +9748,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Syrian_civil_war",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Citadel_of_Aleppo,_Aleppo,_Syria.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Vyacheslav Argenberg",
+        "alt": "The stone bridge and gate of the Citadel of Aleppo.",
+        "shows": "Aleppo before the war",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8907,8 +9798,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Russo-Ukrainian_war",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Terrikon_Amerikanka.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Sergey Fazulyanov",
+        "alt": "A reddish slag heap from a coal mine rising behind green trees in Snizhne, Donetsk region.",
+        "shows": "Donbas before the war",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8952,8 +9848,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Yemeni_civil_war_(2014%E2%80%93present)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Old_Sana'a_skyline.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "stepnout",
+        "alt": "Tall brown brick houses with white trim in the old city of Sana'a.",
+        "shows": "Sana'a before the war",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8997,8 +9898,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Tigray_war",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mekele.jpg",
+        "license": "Public domain",
+        "credit": "VOA",
+        "alt": "Smoke rising over the rooftops of Mekelle, with hills behind.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9041,8 +9946,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Myanmar_civil_war_(2021%E2%80%93present)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Yangon_Sky_View_Edited.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Mydaydream89 and Denis Barthel",
+        "alt": "An aerial view of houses packed among trees in Yangon.",
+        "shows": "Yangon before the coup",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9085,8 +9995,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Russo-Ukrainian_war_(2022%E2%80%93present)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Podil_view_from_Dnieper.JPG",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Аимаина хикари",
+        "alt": "The riverfront of the Podil district of Kyiv seen across the Dnieper.",
+        "shows": "Kyiv before the invasion",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9130,8 +10045,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sudanese_civil_war_(2023%E2%80%93present)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Khartoum_aerial_view_from_Corinthia_Hotel.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "AbhiSuryawanshi",
+        "alt": "A high view over Khartoum with buildings, trees and the Nile.",
+        "shows": "Khartoum before the war",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9175,8 +10095,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Gaza_war",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Gazaport.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Odai wahidi",
+        "alt": "People fishing with long rods by the water at the port of Gaza.",
+        "shows": "Gaza's port in 2018, before the war",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,

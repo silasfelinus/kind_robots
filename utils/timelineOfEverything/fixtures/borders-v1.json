@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "dataset": "timeline-of-everything-borders",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "generated": "2026-12-28",
   "status": "private-research",
   "timeScale": "Signed astronomical Gregorian years; 0 = 1 BCE; BP epoch 1950. Source date and display precision are independent of sort values.",
@@ -40,8 +40,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Egyptian%E2%80%93Hittite_peace_treaty",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Karnak_%C3%84gyptisch-Hethitischer_Friedensvertrag_06.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Olaf Tausch",
+        "alt": "A sandstone wall at Karnak covered in carved hieroglyphs of the peace treaty.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -83,8 +88,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Hadrian's_Wall",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Hadrian's_wall_at_Greenhead_Lough.jpg",
+        "license": "Public domain",
+        "credit": "Velella",
+        "alt": "Hadrian's Wall, a low stone wall running over green hills.",
+        "shows": "the wall today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -126,8 +135,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Chanyuan_Treaty",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Dingzhou_Liaodi_Pagoda_3.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Zeus1234",
+        "alt": "The Liaodi Pagoda, a tall pale tower of many storys narrowing to the top.",
+        "shows": "a later Song watchtower",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -170,8 +184,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mongol_Empire",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:YuanEmperorAlbumGenghisPortrait.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A painted portrait of Genghis Khan with a gray beard, in a white hat and robe.",
+        "shows": "later portrait of Genghis Khan",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -214,8 +232,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kalmar_Union",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:1285Kalmar_slott.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "L.G.foto",
+        "alt": "Kalmar Castle from the air, with round towers and star-shaped banks by the water.",
+        "shows": "Kalmar Castle today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -257,8 +280,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Tordesillas",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Treaty_of_Tordesillas.jpg",
+        "license": "Public domain",
+        "credit": "Biblioteca Nacional de Lisboa",
+        "alt": "A page of the Treaty of Tordesillas covered in dense old handwriting.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -300,8 +327,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Zaragoza",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tidore_Island_Indonesia_Daytime.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Achmad Rabin Taim",
+        "alt": "The cone-shaped island of Tidore across calm water with small boats.",
+        "shows": "the spice islands today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -343,8 +375,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Union_of_Lublin",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Unia_Lubelska_1569_r..jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "The Union of Lublin, a wide parchment with a long row of wax seals below.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -387,8 +423,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Zuhab",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:IV_Murat.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A bright miniature of Murad IV in a feathered turban and yellow robe.",
+        "shows": "the Ottoman sultan",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -431,8 +471,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Peace_of_Westphalia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Westfaelischer_Friede_in_Muenster_(Gerard_Terborch_1648).jpg",
+        "license": "Public domain",
+        "credit": "Gerard ter Borch",
+        "alt": "A painting of a crowd of men around a table in Münster, some raising their hands.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -476,8 +520,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Nerchinsk",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:%D0%9B%D0%B0%D1%82%D0%B8%D0%BD%D1%81%D0%BA%D0%B8%D0%B8_%D0%A2%D0%B5%D0%BA%D1%81%D1%82_%D0%9D%D0%B5%D1%80%D1%87%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%94%D0%BE%D0%B3%D0%BE%D0%B2%D0%BE%D1%80a_(%D0%B0%D0%B2%D0%BF%D1%80,_%D5%93._163,_%D0%9E%D0%BF._1,_%D0%94._22,_%D0%90%D0%BB._6_%D0%9E%D0%B1.)_-_1.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A yellowed handwritten sheet with the Latin text of the Treaty of Nerchinsk.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -526,8 +574,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Peace_of_Utrecht",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_Treaty_of_Utrecht_(clean).jpg",
+        "license": "Public domain",
+        "credit": "RedCoat10 and Angel paez",
+        "alt": "Two printed title pages of the Treaty of Utrecht, one in Spanish, one in Latin and English.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -571,8 +623,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Paris_(1763)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:New_Map_of_North_America_(1763).JPG",
+        "license": "Public domain",
+        "credit": "Robert Sayer",
+        "alt": "An old map of North America with colored borders and a decorated title.",
+        "shows": "period map",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -615,8 +671,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Partitions_of_Poland",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Allegory_of_the_1st_partition_of_Poland_crop.jpg",
+        "license": "Public domain",
+        "credit": "Noël Le Mire",
+        "alt": "An old print of crowned rulers around a table, pulling at a map of Poland.",
+        "shows": "a print mocking the partition",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -659,8 +719,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_K%C3%BC%C3%A7%C3%BCk_Kaynarca",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Fedoseev_Fireworks_at_the_Khodynka_Field.jpg",
+        "license": "Public domain",
+        "credit": "Yemelyan Fedoseev",
+        "alt": "An old dark print of a symmetrical fireworks display with a bright sun in the middle.",
+        "shows": "the fireworks for the peace",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -702,8 +766,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Louisiana_Purchase",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Louisiana_purchase_treaty.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "The first page of the Louisiana Purchase treaty in neat handwriting.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -753,8 +821,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Fredrikshamn",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Treaty_of_Fredrikshamn_last_page_signatures.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "The last page of the treaty with signatures and four red wax seals.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -804,8 +876,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Kiel",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kielertraktaten.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Danish National Archives",
+        "alt": "The Treaty of Kiel, an open book with a gold page and a handwritten page.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -847,8 +924,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Congress_of_Vienna",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Congress_of_Vienna.PNG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "After Jean-Baptiste Isabey",
+        "alt": "A print of the delegates at the Congress of Vienna, framed by small portraits.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -890,8 +972,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Gran_Colombia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:AGHRC_(1890)_-_Carta_XI_-_Divisi%C3%B3n_pol%C3%ADtica_de_Colombia,_1824.jpg",
+        "license": "Public domain",
+        "credit": "Agustín Codazzi and others",
+        "alt": "A colored map of Gran Colombia with its regions in different colors.",
+        "shows": "later map",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -935,8 +1021,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Adams%E2%80%93On%C3%ADs_Treaty",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_the_Castillo_de_San_Marcos,_St._Augustine,_FL_2025-05-20.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Schwerdf",
+        "alt": "The star-shaped Castillo de San Marcos from the air, on green lawns by the water.",
+        "shows": "a Spanish fort in Florida today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1008,8 +1099,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Guatemala",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Act_of_Independence_of_Central_America.jpg",
+        "license": "Public domain",
+        "credit": "José Cecilio del Valle",
+        "alt": "A yellowed handwritten page of the Act of Independence of Central America with a stamp.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1053,8 +1148,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Anglo-Dutch_Treaty_of_1824",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:A_Famosa_Fortress.JPG",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Chongkian",
+        "alt": "The ruined stone gateway of the A Famosa fortress.",
+        "shows": "a fort in Malacca, which changed hands",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1098,8 +1198,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Turkmenchay",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Treaty_of_Turkmenchay_by_Moshkov.jpg",
+        "license": "Public domain",
+        "credit": "Vladimir Moshkov",
+        "alt": "An old print of men in tall hats and officers in uniform meeting at a table.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1142,8 +1246,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Nanking",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_Signing_of_the_Treaty_of_Nanking.jpg",
+        "license": "Public domain",
+        "credit": "John Platt and John Burnet",
+        "alt": "A colored print of a crowded ship's cabin with officers in red coats around a table.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1187,8 +1295,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Texas_annexation",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Proposed_Annexation_of_Texas_1845_Cornell_CUL_PJM_1051_01.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old map of the proposed annexation of Texas, light and dark areas with text above.",
+        "shows": "period map",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1232,8 +1344,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Oregon_Treaty",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Peace_Arch_(Canada%E2%80%93United_States_border).jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Quintin Soloviev",
+        "alt": "The white Peace Arch with a Canadian and a United States flag on top.",
+        "shows": "the border today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1277,8 +1394,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Guadalupe_Hidalgo",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:TreatyOfGuadalupeHidalgoCover.jpg",
+        "license": "Public domain",
+        "credit": "Governments of the USA and Mexico",
+        "alt": "A dark red cover with a gold border beside a large round seal on dark blue cloth.",
+        "shows": "the treaty's cover",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1322,8 +1443,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Gadsden_Purchase",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Gadsden_Purchase_historical_mark.jpg",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+        "credit": "Solarapex",
+        "alt": "A stone historical marker for the Gadsden Purchase with a dark metal plaque.",
+        "shows": "a marker for it",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1366,8 +1492,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Aigun",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Amur_River.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Refrain",
+        "alt": "The wide calm Amur River with green wooded banks under a blue sky.",
+        "shows": "the river today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1410,8 +1541,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Paraguayan_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ruins_of_Humait%C3%A1_Church.png",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Prkprescott",
+        "alt": "The red-brown brick ruin of the church of Humaitá.",
+        "shows": "ruins from the war",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1456,8 +1592,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Alaska_Purchase",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Alaska_Purchase_(hi-res).jpg",
+        "license": "Public domain",
+        "credit": "Edouard de Stoeckl and William H. Seward",
+        "alt": "The United States Treasury cheque for the purchase of Alaska.",
+        "shows": "the check that paid for it",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1501,8 +1641,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Frankfurt_(1871)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Frieden_von_Frankfurt_am_Main.jpg",
+        "license": "Public domain",
+        "credit": "Sendker",
+        "alt": "An old handwritten page of the Treaty of Frankfurt, lit in a dark red display case.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1545,8 +1689,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Berlin_(1878)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Congress_of_Berlin,_13_July_1878,_by_Anton_von_Werner.jpg",
+        "license": "Public domain",
+        "credit": "Anton von Werner",
+        "alt": "A painting of officers and diplomats standing together in a hall.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1590,8 +1738,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Anc%C3%B3n",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:ElMorroDeArica.jpg",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
+        "credit": "Heretiq",
+        "alt": "The large bare rock of the Morro de Arica above palm trees and a street.",
+        "shows": "Arica, which changed hands",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1633,8 +1786,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Berlin_Conference",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kongokonferenz.jpg",
+        "license": "Public domain",
+        "credit": "Adalbert von Roessler",
+        "alt": "A print of men seated around a table below a large map of Africa.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1686,8 +1843,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Durand_Line",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:KhyberPassPakistan.jpg",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
+        "credit": "James Mollison",
+        "alt": "A road bending through dry, scrubby hills in the Khyber Pass.",
+        "shows": "the Khyber Pass today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1738,8 +1900,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Shimonoseki",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Japan_China_Peace_Treaty_17_April_1895.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "World Imaging",
+        "alt": "An open book with columns of brushed writing and red seals.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1782,8 +1949,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Newlands_Resolution",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lowering_the_Hawaiian_flag_at_Annexation_ceremony_(PPWD-8-3-006).jpg",
+        "license": "Public domain",
+        "credit": "Frank Davey",
+        "alt": "An old photo of a large flag being lowered among palm trees, with people below.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1827,8 +1998,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Paris_(1898)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:John_Hay_signs_Treaty_of_Paris,_1899.JPG",
+        "license": "Public domain",
+        "credit": "Frances Benjamin Johnston",
+        "alt": "An old photo of a group standing around a carved desk where John Hay signs a paper.",
+        "shows": "signing the ratification in 1899",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1872,8 +2047,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Petr%C3%B3polis",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mapa_de_EFMM_-_1904_Revista_Kosmos.jpg",
+        "license": "Public domain",
+        "credit": "Revista Kosmos",
+        "alt": "A black and white line map of rivers and a planned railway route.",
+        "shows": "period map of a railway in the deal",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1917,8 +2096,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Peace_and_Friendship_(1904)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bolivia_Chile_Border.jpg",
+        "license": "Public domain",
+        "credit": "US Department of State",
+        "alt": "A printed map of the border strip between Bolivia and Chile with a legend.",
+        "shows": "a later map of the border",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1962,8 +2145,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Portsmouth",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Japanese_Demarcation_of_the_Frontier_in_Sakhalin_by_Minoru_Yasuda.png",
+        "license": "Public domain",
+        "credit": "Minoru Yasuda",
+        "alt": "A dark painting of people working at a frontier marker among bare trees.",
+        "shows": "marking the border in Sakhalin",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2006,8 +2193,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bosnian_Crisis",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Le_Petit_Journal_Balkan_Crisis_(1908).jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A colored front page of Le Petit Journal with rulers pulling at a cloth.",
+        "shows": "period cartoon",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2051,8 +2242,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Anglo-Siamese_Treaty_of_1909",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:MasjidZahir.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "MosheA",
+        "alt": "The Zahir Mosque with white arches and black domes under a cloudy sky.",
+        "shows": "Kedah, which changed hands, today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2095,8 +2291,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Japan%E2%80%93Korea_Treaty_of_1910",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:General_power_of_attorney_to_Lee_Wan-Yong_signed_and_sealed_by_Sunjong.jpg",
+        "license": "Public domain",
+        "credit": "Sunjong of Korea",
+        "alt": "A yellowed document with columns of handwriting and a large square red seal.",
+        "shows": "the power to sign it",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2146,8 +2346,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/McMahon_Line",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_buddist_monastry.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Kthatapalli",
+        "alt": "A monastery with many yellow roofs on a green, misty mountainside.",
+        "shows": "Tawang, near the line, today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2192,8 +2397,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sykes%E2%80%93Picot_Agreement",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:MPK1-426_Sykes_Picot_Agreement_Map_signed_8_May_1916.jpg",
+        "license": "Public domain",
+        "credit": "Royal Geographical Society, Mark Sykes and François Georges-Picot",
+        "alt": "An old map of the Middle East with a blue zone, a red zone and areas marked A and B.",
+        "shows": "the map of the agreement",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2236,8 +2445,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Versailles",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:William_Orpen_-_The_Signing_of_Peace_in_the_Hall_of_Mirrors.jpg",
+        "license": "Public domain",
+        "credit": "William Orpen",
+        "alt": "A painting of delegates seated below the tall mirrored arches of the Hall of Mirrors.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2280,8 +2493,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1920_Schleswig_plebiscites",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Erik_Henningsen_-_Danske_soldater_p%C3%A5_march_efter_indtoget_i_Nordslesvig_-_1920.png",
+        "license": "Public domain",
+        "credit": "Erik Henningsen",
+        "alt": "A painting of families waving and cheering beside a tree as soldiers march past.",
+        "shows": "Danish soldiers arrive after the vote",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2325,8 +2542,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Trianon",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Signature_de_la_Paix_avec_la_Hongrie,_en_t%C3%AAte_Ben%C3%A1rd_%C3%81gost_hongrois(passant_devant_un_piquet_d'honneur_%C3%A0_Versailles).jpg",
+        "license": "Public domain",
+        "credit": "Agence Rol",
+        "alt": "An old photo of delegates in dark suits walking past a line of soldiers.",
+        "shows": "the Hungarian delegates at Versailles",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2369,8 +2590,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Riga",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Peace_treaty_of_Riga_1921.png",
+        "license": "Public domain",
+        "credit": "Government of Poland",
+        "alt": "A page of the Peace of Riga with two columns of dark red seals joined by cords.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2413,8 +2638,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Kars",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kars,_castello,_veduta_01.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Francesco Bini",
+        "alt": "The long stone castle of Kars on a hill above the roofs of the town.",
+        "shows": "Kars today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2457,8 +2687,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_on_the_Creation_of_the_Union_of_Soviet_Socialist_Republics",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cover_of_the_1922_Declaration_and_Treaty_on_the_Formation_of_the_USSR.jpg",
+        "license": "Public domain",
+        "credit": "State Archives of the Russian Federation",
+        "alt": "A plain dark red cover with a small gold emblem and gold lettering.",
+        "shows": "the treaty's cover",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2501,8 +2735,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Lausanne",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Delegation_of_Turks_which_was_sent_to_Lausanne.png",
+        "license": "Public domain",
+        "credit": "Frank and Frances Carpenter Collection",
+        "alt": "An old group photo of the Turkish delegation in dark suits below tall columns.",
+        "shows": "the Turkish delegation",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2545,8 +2783,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Chaco_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Paraguayos_en_alihuat%C3%A1.jpg",
+        "license": "Public domain",
+        "credit": "Carlos De Sanctis",
+        "alt": "An old photo of a long line of soldiers standing beside a dirt track.",
+        "shows": "Paraguayan soldiers",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2588,8 +2830,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Anschluss",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Wien_-_Heldenplatz.JPG",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "C.Stadler/Bwag",
+        "alt": "The curved Hofburg palace on Heldenplatz with a statue of a rider on the lawn.",
+        "shows": "the square in Vienna today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2632,8 +2879,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Munich_Agreement",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:MunichAgreement.jpg",
+        "license": "Public domain",
+        "credit": "Ministry of Information photographer",
+        "alt": "An old photo of Neville Chamberlain speaking at microphones amid a large crowd.",
+        "shows": "Chamberlain back in London",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2676,8 +2927,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Molotov%E2%80%93Ribbentrop_Pact",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:MolotovRibbentropStalin.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old photo of an official signing papers at a desk while others stand behind.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2721,8 +2976,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Moscow_Peace_Treaty",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ulkoministeri_V%C3%A4in%C3%B6_Tanner_lukee_Moskovan_rauhan_ehdot_13.3.1940.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Otso Pietinen",
+        "alt": "An old photo of Väinö Tanner at a table reading into a large radio microphone.",
+        "shows": "Finland hears the terms on the radio",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2786,8 +3046,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Occupation_of_the_Baltic_states",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Baltic_Way_in_Moteris_magazine.jpeg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "L. Vasauskas",
+        "alt": "A long row of people holding hands along a road, with a flag held up.",
+        "shows": "the Baltic Way protest in 1989",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2831,8 +3096,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Treaty_of_Craiova",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Balchik_Palace_2.jpg",
+        "license": "Public domain",
+        "credit": "Izvora",
+        "alt": "The white Balchik Palace with tiled roofs and a slim tower beside the sea.",
+        "shows": "Balchik, which changed hands, today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2876,8 +3145,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Oder%E2%80%93Neisse_line",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Marking_Polish-German_Border_in_1945.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old photo of three soldiers setting up a striped border post by a river.",
+        "shows": "marking the new border",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2928,8 +3201,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Division_of_Korea",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:DMZ_in_Goseong.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Rachel (Flickr)",
+        "alt": "A calm blue bay with a sandy beach and rocky hills in the haze.",
+        "shows": "by the border zone today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2974,8 +3252,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Paris_Peace_Treaties,_1947",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:KingParisPeace1946.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old photo of four delegates sitting at a table with papers and microphones.",
+        "shows": "the Paris talks in 1946",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3025,8 +3307,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Partition_of_India",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Brit_IndianEmpireReligions3.jpg",
+        "license": "Public domain",
+        "credit": "John George Bartholomew",
+        "alt": "An old map of the Indian Empire colored by the main religion of each area.",
+        "shows": "an earlier map of religions",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3077,8 +3363,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/United_Nations_Partition_Plan_for_Palestine",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:City_Building_--_1939_(51446405262).jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Jim Griffin",
+        "alt": "A colored postcard of a long low New York hall beside a tall spire and a white globe.",
+        "shows": "the hall of the vote, in 1939",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3122,8 +3413,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Newfoundland_and_Labrador",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cabot_Tower,_St._John's,_Newfoundland,_South_facing_side.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Shhewitt",
+        "alt": "A rocky brown hill with the small Cabot Tower on its top.",
+        "shows": "Newfoundland today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3166,8 +3462,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1951_Chinese_annexation_of_Tibet",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Potala.jpg",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+        "credit": "Ondřej Žváček",
+        "alt": "The white and red Potala Palace on its hill, with a white stupa in front.",
+        "shows": "Lhasa today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3218,8 +3519,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Korean_Armistice_Agreement",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Korean_War_armistice_agreement_1953.jpg",
+        "license": "Public domain",
+        "credit": "F. Kazukaitis, US Navy",
+        "alt": "An old photo of officers signing papers at two long tables in a wooden hall.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3271,8 +3576,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1954_Geneva_Conference",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:1954_Geneva_Conference.jpg",
+        "license": "Public domain",
+        "credit": "US Army",
+        "alt": "An old photo of delegates around a large square of tables, seen from above.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3315,8 +3624,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Saar_Treaty",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Saarschleife.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Niesefrosch",
+        "alt": "The river Saar making a tight loop around a wooded ridge.",
+        "shows": "the Saar today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3359,8 +3673,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Gwadar_Purchase",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Gwadar_city,_the_doors_of_Air.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Shayhaq Baloch",
+        "alt": "The town of Gwadar from the air on a narrow strip of land between two bays.",
+        "shows": "Gwadar today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3402,8 +3721,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Indian_annexation_of_Goa",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Fort_aguada.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Nanasur",
+        "alt": "The dark stone walls of Fort Aguada beside a sandy beach and the sea.",
+        "shows": "a Portuguese fort in Goa today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3447,8 +3771,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Federation_of_Ethiopia_and_Eritrea",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Enda_Mariam_Cathedral,_Asmara_02.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Codas",
+        "alt": "A tall square brick tower of Enda Mariam Cathedral against a deep blue sky.",
+        "shows": "Asmara today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3505,8 +3834,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Six-Day_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Banias_Spring_Cliff_Pan's_Cave.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "gugganij",
+        "alt": "A brown cliff with a cave above green trees and a small waterfall.",
+        "shows": "the Golan Heights today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3550,8 +3884,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Chamizal_dispute",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Johnson_Lopez_Mateos_Chamizal_1964-09-25.jpg",
+        "license": "Public domain",
+        "credit": "US National Park Service",
+        "alt": "An old photo of the two presidents and other officials beside a dark border marker.",
+        "shows": "the presidents in 1964",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3594,8 +3932,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Act_of_Free_Choice",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:20170903_Papouasie_Baliem_valley_15.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Lasthib",
+        "alt": "A steep green mountainside with small fields, stone walls and huts.",
+        "shows": "a valley in Papua today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3647,8 +3990,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Simla_Agreement",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Habba_Khatoon.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Zahid Samoon",
+        "alt": "A shallow river and green meadow below a sharp, pointed mountain.",
+        "shows": "a valley in Kashmir today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3699,8 +4047,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kingdom_of_Sikkim",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Rumtek_Monastery_alias_Dharma_Chakra_Centre_near_Gangtok,_East_Sikkim_09.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Anjan Kumar Kundu",
+        "alt": "The colorful Rumtek Monastery behind a wide paved courtyard.",
+        "shows": "a monastery in Sikkim today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3751,8 +4104,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Madrid_Accords",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Dakhla_kathKirche_20221024_181750.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Zenwort",
+        "alt": "A wide paved square in Dakhla with palm trees and a white church behind.",
+        "shows": "Dakhla today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3803,8 +4161,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Indonesian_invasion_of_East_Timor",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Balibo_view_from_hill_(twig_on_top).jpg",
+        "license": "GFDL",
+        "licenseUrl": "https://www.gnu.org/copyleft/fdl.html",
+        "credit": "Hans-Peter Grumpe",
+        "alt": "The low roofs of Balibo among trees, with dry hills behind.",
+        "shows": "a border town, later",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3855,8 +4218,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Egypt%E2%80%93Israel_peace_treaty",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Flickr_-_Government_Press_Office_(GPO)_-_THE_TRIPLE_HANDSHAKE_IN_THE_PEACE_TREATY_SIGNING_BETWEEN_ISRAEL_AND_EGYPT.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Yaakov Saar",
+        "alt": "Three leaders in dark suits join hands in front of flags at the treaty signing.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3899,8 +4267,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Panama_Canal_Zone",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Jimmy_Carter_and_General_Omar_Torrijos_signing_the_Panama_Canal_Treaty.jpg",
+        "license": "Public domain",
+        "credit": "White House photo",
+        "alt": "Jimmy Carter and Omar Torrijos shake hands among officials and flags.",
+        "shows": "signing the treaty in 1977",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3950,8 +4322,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/German_reunification",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_183-1990-1003-400,_Berlin,_deutsche_Vereinigung,_vor_dem_Reichstag.jpg",
+        "license": "CC BY-SA 3.0 DE",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+        "credit": "Peer Grimm",
+        "alt": "A night crowd with German flags in front of the lit Reichstag building.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3994,8 +4371,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Breakup_of_Yugoslavia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Vukovar-watertower-after-war.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "anjči",
+        "alt": "The red brick water tower of Vukovar full of shell holes, with a small flag on top.",
+        "shows": "Vukovar after the war",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4038,8 +4420,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Dissolution_of_the_Soviet_Union",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:RIAN_archive_848095_Signing_the_Agreement_to_eliminate_the_USSR_and_establish_the_Commonwealth_of_Independent_States.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "U. Ivanov, RIA Novosti",
+        "alt": "Leaders in suits sign papers at a long white table below stained glass windows.",
+        "shows": "the agreement of 8 December",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4089,8 +4476,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Oslo_Accords",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bill_Clinton,_Yitzhak_Rabin,_Yasser_Arafat_at_the_White_House_1993-09-13.jpg",
+        "license": "Public domain",
+        "credit": "Vince Musi, The White House",
+        "alt": "Yitzhak Rabin and Yasser Arafat shake hands as Bill Clinton stands between them.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4134,8 +4525,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Walvis_Bay",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Walvis_Bay_aerial.jpg",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
+        "credit": "Brian McMorrow",
+        "alt": "Walvis Bay from the air, with harbor sheds, streets and desert beyond.",
+        "shows": "the port today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4178,8 +4574,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Handover_of_Hong_Kong",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Image_shows_the_Union_and_Chinese_Flags_together._MOD_45157410.jpg",
+        "license": "OGL v1.0",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:Image_shows_the_Union_and_Chinese_Flags_together._MOD_45157410.jpg",
+        "credit": "Sergeant Paul Shaw",
+        "alt": "The flags of the United Kingdom and China lying partly over each other.",
+        "shows": "the two countries' flags",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4222,8 +4623,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bras%C3%ADlia_Presidential_Act",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Z_C%C3%B3ndor_0803_071_(17311641971).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Diego Tirira",
+        "alt": "A misty flat-topped mountain above thick green forest.",
+        "shows": "the Cóndor mountains today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4266,8 +4672,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Handover_of_Macau",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E4%B8%89%E5%B7%B4%E7%89%8C%E5%9D%8A.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "GG001213",
+        "alt": "The tall stone front of the ruined church of Saint Paul in Macau, with trees around it.",
+        "shows": "Macau today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4311,8 +4722,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bakassi",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cameroon_Nigeria_border_coast.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A printed map of the coast at the border of Cameroon and Nigeria.",
+        "shows": "an older map of the coast",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4362,8 +4777,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/2014_Russian_annexation_of_Crimea",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Chersonesos_ruins.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Dmitry A. Mottl",
+        "alt": "Low stone ruins of Chersonesos under dark clouds, with a domed church behind.",
+        "shows": "ancient ruins in Crimea",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4408,8 +4828,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bangladesh%E2%80%93India_enclaves",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Entrance_of_Tin_Bigha_Corridor_(01.03.2019)_.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Salim Khandoker",
+        "alt": "A shaded road through the Tin Bigha Corridor with raised red and white barriers.",
+        "shows": "the way to an enclave today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4453,8 +4878,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Belgium%E2%80%93Netherlands_border",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lanaye-zicht_op_Eijsden.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Romaine",
+        "alt": "The village of Eijsden with its church tower, seen across the calm river Meuse.",
+        "shows": "the Meuse border today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4497,8 +4927,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Whisky_War",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Wfm_hans_island_landsat.jpg",
+        "license": "Public domain",
+        "credit": "NASA",
+        "alt": "A satellite picture of dark water full of broken white sea ice.",
+        "shows": "the island from space",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4549,8 +4983,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Russian_annexation_of_Donetsk,_Kherson,_Luhansk_and_Zaporizhzhia_oblasts",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Svjatogorsk,_Lavra_3.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Konstantin Brizhnichenko",
+        "alt": "Pale cliffs and monastery buildings in an autumn forest under rays of sunlight.",
+        "shows": "a monastery in the Donetsk region",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4593,8 +5032,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/2023_Azerbaijani_offensive_in_Nagorno-Karabakh",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:NK_Mountains.JPG",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+        "credit": "MarshallBagramyan",
+        "alt": "Dark green forested mountains below heavy clouds.",
+        "shows": "mountains in the region",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4638,8 +5082,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kyrgyzstan%E2%80%93Tajikistan_border",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kyrgyz-Tajik_border_area,_Internatsional.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Nataev",
+        "alt": "Parked cars and people on a busy street with green trees at the border area.",
+        "shows": "the border area, earlier",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,

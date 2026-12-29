@@ -6,6 +6,10 @@ import { getImageStorageRoot } from '@/server/utils/imageStorageRoot'
 
 export type ArtImageBytes = { base64: string; fileType: string }
 
+type BoundedArtRead =
+  | { approvedStill: true; maxBytes: number }
+  | { ownerId: number; includeMature: boolean; maxBytes: number }
+
 const EXTENSION_TYPES: Record<string, string> = {
   '.png': 'png',
   '.jpg': 'jpeg',
@@ -27,13 +31,21 @@ const EXTENSION_TYPES: Record<string, string> = {
  */
 export async function readArtImageBytes(
   artImageId: number | null | undefined,
-  published?: { approvedStill: true; maxBytes: number },
+  bounded?: BoundedArtRead,
 ): Promise<ArtImageBytes | null> {
   if (!artImageId) return null
   const image = await prisma.artImage.findUnique({
     where: {
       id: artImageId,
-      ...(published ? { isActive: true, isMature: false } : {}),
+      ...(bounded
+        ? {
+            isActive: true,
+            ...('ownerId' in bounded ? { userId: bounded.ownerId } : {}),
+            ...('includeMature' in bounded && bounded.includeMature
+              ? {}
+              : { isMature: false }),
+          }
+        : {}),
     },
     select: { imageData: true, imagePath: true, fileType: true },
   })
@@ -45,19 +57,30 @@ export async function readArtImageBytes(
     const comma = raw.indexOf(',')
     const base64 =
       raw.startsWith('data:') && comma >= 0 ? raw.slice(comma + 1) : raw
-    if (published && base64.length > Math.ceil(published.maxBytes / 3) * 4)
+    if (bounded && base64.length > Math.ceil(bounded.maxBytes / 3) * 4)
       return null
     return { base64, fileType: storedType === 'jpg' ? 'jpeg' : storedType }
   }
 
-  const served = String(image.imagePath || '').split('?')[0] ?? ''
+  let served = String(image.imagePath || '').split('?')[0] ?? ''
+  if (bounded && 'ownerId' in bounded) {
+    for (const origin of [
+      'https://kindrobots.org',
+      'https://media.acrocatranch.com',
+    ]) {
+      if (served.startsWith(origin + '/images/')) {
+        served = served.slice(origin.length)
+        break
+      }
+    }
+  }
   if (!served.startsWith('/images/')) return null
   const root = getImageStorageRoot()
   const absolute = path.resolve(root, served.slice('/images/'.length))
   if (absolute !== root && !absolute.startsWith(root + path.sep)) return null
   try {
-    const bytes = published
-      ? await readBoundedPublishedImage(root, absolute, published.maxBytes)
+    const bytes = bounded
+      ? await readBoundedPublishedImage(root, absolute, bounded.maxBytes)
       : await fs.readFile(absolute)
     if (!bytes) return null
     const fileType =

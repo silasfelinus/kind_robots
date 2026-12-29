@@ -2,7 +2,6 @@ import { getQuery } from 'h3'
 import { viewerShowsMature } from '@/server/utils/contentAccess'
 import { forumBotRoute, refuse } from '@/server/utils/forumBotRoute'
 import { requireOwnSignIn } from '@/server/utils/forumRooms'
-import { withholdMatureEntities } from '@/server/utils/matureArtRefs'
 import prisma from '@/server/utils/prisma'
 
 const PAGE = 24
@@ -54,7 +53,15 @@ export default forumBotRoute(async (event) => {
       backstory: true,
       icon: true,
       imagePath: true,
-      artImageId: true,
+      ArtImage: {
+        select: {
+          isPublic: true,
+          isActive: true,
+          isMature: true,
+          imagePath: true,
+          thumbnailPath: true,
+        },
+      },
       isPublic: true,
       isMature: true,
     },
@@ -69,18 +76,30 @@ export default forumBotRoute(async (event) => {
       })
     : []
   const bots = new Map(linked.reverse().map((row) => [row.characterId, row.id]))
-  const safe = await withholdMatureEntities(page, hideMature)
   return {
-    items: safe.map(
-      ({ artImageId: _artImageId, backstory, imagePath, ...row }) => ({
-        ...row,
-        // Public portraits may be displayed directly. Never send private media
-        // paths across origins; the local card can still show its icon and info.
-        imagePath: row.isPublic && !row.isMature ? imagePath : null,
-        bio: backstory?.trim().slice(0, 320) || null,
-        botId: bots.get(row.id) ?? null,
-      }),
-    ),
+    items: page.map(({ ArtImage, backstory, imagePath, icon, ...row }) => ({
+      ...row,
+      // Public portraits may be displayed directly. Never send private media
+      // paths across origins; the local card can still show its icon and info.
+      icon: icon && icon.length <= 12 ? icon : null,
+      imagePath:
+        row.isPublic && !row.isMature
+          ? ArtImage
+            ? ArtImage.isPublic === true &&
+              ArtImage.isActive !== false &&
+              ArtImage.isMature === false
+              ? ArtImage.thumbnailPath || ArtImage.imagePath
+              : null
+            : imagePath &&
+                /^(?:https:\/\/kindrobots\.org)?\/?images\/avatars\/[a-z0-9_-]+\.(?:webp|png|jpe?g)$/i.test(
+                  imagePath,
+                )
+              ? imagePath
+              : null
+          : null,
+      bio: backstory?.trim().slice(0, 320) || null,
+      botId: bots.get(row.id) ?? null,
+    })),
     nextCursor: results.length > PAGE ? String(page[PAGE - 1]!.id) : null,
   }
 })

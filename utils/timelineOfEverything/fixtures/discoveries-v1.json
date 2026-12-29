@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "dataset": "timeline-of-everything-discoveries",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "generated": "2026-12-28",
   "status": "private-research",
   "timeScale": "Signed astronomical Gregorian years; 0 = 1 BCE; BP epoch 1950. Source date and display precision are independent of sort values.",
@@ -39,8 +39,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Lomekwi",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lake_turkana_satellite.jpg",
+        "license": "Public domain",
+        "credit": "NASA",
+        "alt": "Satellite view of Lake Turkana, a long green lake in brown and orange dry land.",
+        "shows": "the area today, from space",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -83,8 +87,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Oldowan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Olduvai_Chopper.JPG",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Archaeomoonwalker",
+        "alt": "A rough grey stone chopper from Olduvai held in a metal stand.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -134,8 +143,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Acheulean",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Acheulean_handaxe_found_in_southern_England_-_55465763081.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Tim Sheerman-Chase",
+        "alt": "A brown pointed stone hand axe from southern England in a museum case.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -178,8 +192,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Control_of_fire_by_early_humans",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Font-de-Gaume.jpg",
+        "license": "Public domain",
+        "credit": "Charles R. Knight",
+        "alt": "A painting of prehistoric people painting mammoths on a cave wall by the light of small lamps.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -222,8 +240,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sch%C3%B6ningen_spears",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Sch%C3%B6ningen_wooden_artifacts_Lower_Palaeolithic.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Matthias Vogel",
+        "alt": "Long thin wooden spears and shorter wooden pieces from Schöningen on a black background.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -266,8 +289,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Blombos_Cave",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Blombos.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Vincent Mourre / Inrap",
+        "alt": "The entrance of Blombos Cave in a rocky slope covered with bushes.",
+        "shows": "the cave today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -309,8 +337,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Divje_Babe_flute",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Divje_Babe_flute_(Late_Pleistocene_flute).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Petar Milošević",
+        "alt": "A hollow piece of bone with round holes in a row, the Divje Babe flute.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -353,8 +386,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Lebombo_bone",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Border_Cave00.jpg",
+        "license": "Public domain",
+        "credit": "Androstachys",
+        "alt": "View out of Border Cave, with people standing dark against the bright trees outside.",
+        "shows": "Border Cave, where it was found",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -397,8 +434,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Venus_of_Doln%C3%AD_V%C4%9Bstonice",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Vestonicka_venuse_edit.jpg",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
+        "credit": "Petr Novák, Wikipedia",
+        "alt": "A small dark ceramic figure of a woman, the Venus of Dolní Věstonice.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -440,8 +482,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ohalo_II",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Composite_Sickles_for_Cereal_Harvesting_at_23,000-Years-Old_Ohalo_II,_Israel.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Iris Groman-Yaroslavski, Ehud Weiss, Dani Nadel",
+        "alt": "Rows of small dark flint blades from Ohalo II on a white background.",
+        "shows": "flint sickle blades from the site",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -483,8 +530,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ishango_bone",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ishango_bone_(cropped).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Joeykentin",
+        "alt": "The narrow brown Ishango bone standing upright in a museum case.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -527,8 +579,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Xianren_Cave",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Wannian_Xianrendong_yizhi_8816.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Zhangzhugang",
+        "alt": "The wide mouth of Xianren Cave at the foot of a green hill.",
+        "shows": "the cave today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -571,8 +628,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Rice",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:20201102.Hengnan.Hybrid_rice_Sanyou-1.6.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "China News Service",
+        "alt": "Ripe golden heads of rice hanging over green leaves in a field.",
+        "shows": "modern rice",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -615,8 +677,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Neolithic_Revolution",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Molino_neol%C3%ADtico_de_vaiv%C3%A9n.jpg",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
+        "credit": "José-Manuel Benito",
+        "alt": "A Neolithic grinding stone with a round hand stone on top and grain beside it.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -659,8 +726,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Potato",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Patates.jpg",
+        "license": "Public domain",
+        "credit": "Scott Bauer, USDA ARS",
+        "alt": "A pile of red, brown and purple potatoes.",
+        "shows": "modern potatoes",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -702,8 +773,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kuk_Swamp",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kuk_New_Guinea_2002.jpg",
+        "license": "Public domain",
+        "credit": "NASA/JPL",
+        "alt": "Satellite view of the green land around Kuk in New Guinea.",
+        "shows": "the area today, from space",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -746,8 +821,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Maize",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Maize-teosinte.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "John Doebley",
+        "alt": "A thin teosinte ear, a middle form and a large maize cob, one below the other on red.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -789,8 +869,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Areni-1_winery",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Areni-1_cave_entrance.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Serouj",
+        "alt": "The entrance of the Areni-1 cave in a tall cliff of brown rock.",
+        "shows": "the cave entrance today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -833,8 +918,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/History_of_silk",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Court_ladies_pounding_silk_from_a_painting_(%E6%8D%A3%E7%BB%83%E5%9B%BE)_by_Emperor_Huizong.jpg",
+        "license": "Public domain",
+        "credit": "Emperor Huizong of Song, after Zhang Xuan",
+        "alt": "A Chinese painting of four women in long robes pounding silk with poles.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -876,8 +965,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cuneiform",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cuneiform_tablet-_administrative_account_with_entries_concerning_malt_and_barley_groats_MET_DP293245.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Metropolitan Museum of Art",
+        "alt": "A cracked clay tablet with early picture signs and round number marks.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -919,8 +1013,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ljubljana_Marshes_Wheel",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ljubljana_Marshes_Wheel_with_axle_(oldest_wooden_wheel_yet_discovered).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Petar Milošević",
+        "alt": "A dark wooden wheel with a square hole, its long axle lying in front.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -962,8 +1061,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Egyptian_hieroglyphs",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Design_of_the_Abydos_token_glyphs_dated_to_3400-3200_BCE.jpg",
+        "license": "Public domain",
+        "credit": "Günter Dreyer",
+        "alt": "Three small tags from Abydos carved with birds, an animal and other signs.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1005,8 +1108,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Stonehenge",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Stonehenge2007_07_30.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "garethwiscombe",
+        "alt": "The standing stones of Stonehenge on green grass under a blue sky.",
+        "shows": "the site today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1048,8 +1156,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Great_Pyramid_of_Giza_-_Pyramid_of_Khufu.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Douwe C. van der Zee",
+        "alt": "The Great Pyramid of Giza under a clear blue sky.",
+        "shows": "the pyramid today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1098,8 +1211,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Papyrus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Papyrus.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Close view of dark handwriting on a sheet of brown papyrus.",
+        "shows": "another papyrus",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1142,8 +1259,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/History_of_glass",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Egyptian_-_Glass_Vessel_with_Handles_-_Walters_4731.jpg",
+        "license": "Public domain",
+        "credit": "Walters Art Museum",
+        "alt": "A small white Egyptian glass vessel with two handles and blue and yellow wavy lines.",
+        "shows": "a later glass vessel",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1186,8 +1307,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Code_of_Ur-Nammu",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ur_Nammu_code_Istanbul.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Istanbul Archaeology Museums",
+        "alt": "A broken reddish clay tablet with cuneiform writing, the Code of Ur-Nammu.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1229,8 +1355,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Proto-Sinaitic_script",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ba%60alat.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Black and white photo of early alphabet signs scratched into a stone.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1273,8 +1403,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Plimpton_322",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Plimpton_322.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "The clay tablet Plimpton 322, with columns of cuneiform numbers.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1316,8 +1450,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Nebra_sky_disc",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Nebra_disc_1.jpg",
+        "license": "Public domain",
+        "credit": "Frank Vincentz",
+        "alt": "The round green Nebra sky disc with a gold sun or moon, a crescent and stars.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1359,8 +1497,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Edwin_Smith_Papyrus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Edwin_Smith_Papyrus_v2.jpg",
+        "license": "Public domain",
+        "credit": "Jeff Dahl",
+        "alt": "Two pages of the Edwin Smith Papyrus with red and black handwriting.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1417,8 +1559,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Polynesian_navigation",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Hokule'aSailing2009.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "HongKongHuey",
+        "alt": "The double-hulled canoe Hokule'a with two red sails, sailing near a city.",
+        "shows": "modern replica",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1460,8 +1607,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Rhind_Mathematical_Papyrus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Rhind_Mathematical_Papyrus.jpg",
+        "license": "Public domain",
+        "credit": "Ahmes",
+        "alt": "Part of the Rhind Mathematical Papyrus, covered in writing and torn at the edges.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1503,8 +1654,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Oracle_bone_script",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Inscribed_oracle_bone,_Shang_Dynasty,_Xiaotun,_Anyang,_Henan.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Furius",
+        "alt": "A pale ox shoulder bone from Anyang with small characters scratched into it.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1547,8 +1703,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ferrous_metallurgy",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Iron_bloom.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Morgan Riley",
+        "alt": "A glowing lump of iron held in tongs over a small fire while a hammer swings above it.",
+        "shows": "iron made the old way today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1592,8 +1753,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Qanat",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ghasabe_Qanats_of_Gonabad2.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Tavasoli mohsen",
+        "alt": "Water running along a narrow underground tunnel in the qanats of Gonabad.",
+        "shows": "a qanat today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1636,8 +1802,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Greek_alphabet",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Dipylon_Inscription.JPG",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Durutomo",
+        "alt": "A striped brown Greek jug with letters scratched around its shoulder.",
+        "shows": "a very early Greek inscription",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1679,8 +1850,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/A%E1%B9%A3%E1%B9%AD%C4%81dhy%C4%81y%C4%AB",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Panini_Astadhyayi,_Sanskrit_language,_Southern_Grantha_script.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Ms Sarah Welch",
+        "alt": "A long palm leaf page with two holes, covered in lines of Grantha script.",
+        "shows": "later copy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1723,8 +1899,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Eclipse_of_Thales",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Solar_eclipse_of_April_2024_from_Indianapolis.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Osunpokeh",
+        "alt": "A total solar eclipse, a black disc with a white glow around it.",
+        "shows": "an eclipse in 2024",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1767,8 +1948,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Croeseid",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kroisos._Circa_564-53-550-39_BC._AV_Stater_(16mm,_10.76_g)._Heavy_series._Sardes_mint.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "CNG Coins",
+        "alt": "Both sides of a gold coin of Croesus, with a lion and a bull facing each other.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1811,8 +1997,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Go_(game)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Sui_Dynasty_Go_Board.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Zcm11",
+        "alt": "A small pale Go board from the Sui dynasty on a stand, its top marked with a grid.",
+        "shows": "a later board",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1855,8 +2046,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Hippocratic_Oath",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Papyrus_text%3B_fragment_of_Hippocratic_oath._Wellcome_L0034090.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Wellcome Collection",
+        "alt": "A torn strip of papyrus with Greek writing, a fragment of the Hippocratic Oath.",
+        "shows": "later copy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1898,8 +2094,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Euclid's_Elements",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:P.Penn._Museum_inv._E02748_Euclid's_Elements_2.5.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "University of Pennsylvania Museum",
+        "alt": "A torn papyrus with Greek writing and a small drawing of rectangles from Euclid's Elements.",
+        "shows": "later copy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1942,8 +2143,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Maya_script",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Palenque_glyphs-edit1.jpg",
+        "license": "Public domain",
+        "credit": "Kwamikagami",
+        "alt": "Rows of rounded Maya glyphs in stucco from Palenque.",
+        "shows": "later Maya writing",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1985,8 +2190,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Library_of_Alexandria",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ancientlibraryalex.jpg",
+        "license": "Public domain",
+        "credit": "O. Von Corven",
+        "alt": "An engraving of a columned hall where people handle scrolls on tall shelves.",
+        "shows": "artist's impression",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2028,8 +2237,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Dujiangyan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Dujiang_Weir.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "星星",
+        "alt": "Wide view of the river and the Dujiangyan works below green hills.",
+        "shows": "the place today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2071,8 +2285,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Archimedes'_principle",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Domenico-Fetti_Archimedes_1620.jpg",
+        "license": "Public domain",
+        "credit": "Domenico Fetti",
+        "alt": "A painting of Archimedes deep in thought over papers at a table.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2115,8 +2333,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Brahmi_script",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Dhamma_inscription.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Abhatnagar2",
+        "alt": "Close view of a few Brahmi letters cut into pinkish stone.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2158,8 +2381,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Earth's_circumference",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Eratosthenes_Teaching_in_Alexandria_(Bernardo_Strozzi,_Montreal).jpg",
+        "license": "Public domain",
+        "credit": "Bernardo Strozzi",
+        "alt": "A painting of Eratosthenes pointing at a page while a student leans in beside a globe.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2202,8 +2429,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Compass",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Southern_Song_Figure_Holding_Land_Compass_(9872744925).jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Gary Todd",
+        "alt": "A small pale statue of a standing person holding a round compass, in a museum case.",
+        "shows": "a later figure with a compass",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2246,8 +2478,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Antikythera_mechanism",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:NAMA_Machine_d'Anticyth%C3%A8re_1.jpg",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+        "credit": "Marsyas",
+        "alt": "The largest piece of the Antikythera mechanism, a corroded green wheel with four spokes.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2290,8 +2527,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Nine_Chapters_on_the_Mathematical_Art",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:%E4%B9%9D%E7%AB%A0%E7%AE%97%E8%A1%93%E7%B4%B0%E8%8D%89%E5%9C%96%E8%AA%AA.jpg",
+        "license": "Public domain",
+        "credit": "China Bookstore",
+        "alt": "An opened old Chinese book with columns of printed characters.",
+        "shows": "later edition",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2333,8 +2574,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Axial_precession",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:19th_century_Hipparchus_engraving.jpg",
+        "license": "Public domain",
+        "credit": "Louis Sargent, Charles Kreutzberger",
+        "alt": "An engraving of Hipparchus outdoors at night, watching the sky.",
+        "shows": "later engraving",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2376,8 +2621,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Roman_concrete",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Rome-Pantheon-Interieur1.jpg",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+        "credit": "Jean-Christophe Benoist",
+        "alt": "Inside the Pantheon in Rome, under its huge coffered concrete dome.",
+        "shows": "a later building, the Pantheon",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2420,8 +2670,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Julian_calendar",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Retrato_de_Julio_C%C3%A9sar_(26724093101)_(cropped).jpg",
+        "license": "Public domain",
+        "credit": "Ángel M. Felicísimo",
+        "alt": "A pale marble head of Julius Caesar on a black background.",
+        "shows": "Julius Caesar",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2463,8 +2717,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Aeolipile",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Aeolipile_illustration_alternate_scan.png",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A drawing of an aeolipile, a ball with bent pipes above a cauldron, puffing steam.",
+        "shows": "later drawing",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2508,8 +2766,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Codex",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Devil_codex_Gigas.jpg",
+        "license": "Attribution",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:Devil_codex_Gigas.jpg",
+        "credit": "Kungl. biblioteket",
+        "alt": "The very large Codex Gigas lying open at two brown pages.",
+        "shows": "a later codex",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2552,8 +2815,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Hindu%E2%80%93Arabic_numeral_system",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bakhshali_manuscript.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A torn dark piece of birch bark with lines of writing, the Bakhshali manuscript.",
+        "shows": "an early Indian text with zeros",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2602,8 +2869,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Papermaking",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cai-lun.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old print with Cai Lun seated in the middle and other people around.",
+        "shows": "Cai Lun, later print",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2645,8 +2916,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Zhang_Heng",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:EastHanSeismograph.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Kowloonese",
+        "alt": "A golden urn-shaped earthquake detector with dragons on its sides and toads below.",
+        "shows": "modern replica",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2689,8 +2965,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kallanai_Dam",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Grand_Anicut,_Kallanai_(11876067114).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Ashwin Kumar",
+        "alt": "White water pouring through the arches of the Kallanai Dam.",
+        "shows": "the dam today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2734,8 +3015,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Stirrup",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Jin_Iron_Stirrups.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Gary Todd",
+        "alt": "Four dark iron stirrups standing in a row in a museum case.",
+        "shows": "early Chinese stirrups",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2778,8 +3064,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Chess",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Chessmen_from_Samarkhand.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "LAS30a",
+        "alt": "Seven small brown carved chess pieces from Samarkand in a museum case.",
+        "shows": "very early chess pieces",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2822,8 +3113,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Quipu",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Inca_Quipu.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Claus Ableiter",
+        "alt": "An Inca quipu with many knotted cords spread out like the rays of a sun.",
+        "shows": "a later Inca quipu",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2866,8 +3162,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Gunpowder",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Chinese_Gunpowder_Formula.JPG",
+        "license": "Public domain",
+        "credit": "PericlesofAthens",
+        "alt": "Two pages of a Chinese book with columns of characters, a gunpowder formula.",
+        "shows": "a later written recipe",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2910,8 +3210,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Windmill",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:%D8%A2%D8%B3%D8%A8%D8%A7%D8%AF_%D9%86%D8%B4%D8%AA%DB%8C%D9%81%D8%A7%D9%86.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "MorvaridiMeraj",
+        "alt": "Old mud-brick windmills on a hill at Nashtifan under a cloudy sky.",
+        "shows": "old windmills today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2953,8 +3258,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/House_of_Wisdom",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Maqamat_hariri.jpg",
+        "license": "Public domain",
+        "credit": "Yahya al-Wasiti",
+        "alt": "A painting of people sitting on the floor in front of shelves full of books.",
+        "shows": "a library, later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2997,8 +3306,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Al-Jabr",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Image-Al-Kit%C4%81b_al-mu%E1%B8%ABta%E1%B9%A3ar_f%C4%AB_%E1%B8%A5is%C4%81b_al-%C4%9Fabr_wa-l-muq%C4%81bala.jpg",
+        "license": "Public domain",
+        "credit": "Muhammad ibn Musa al-Khwarizmi",
+        "alt": "A brown page of Arabic writing in a frame, from al-Khwarizmi's book on algebra.",
+        "shows": "a manuscript copy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3040,8 +3353,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Book_of_Ingenious_Devices",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Banu_musa_mechanical.jpg",
+        "license": "Public domain",
+        "credit": "Banū Mūsā",
+        "alt": "A yellowed page with a drawing of a mechanical device and Arabic writing.",
+        "shows": "a manuscript copy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3083,8 +3400,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/University_of_al-Qarawiyyin",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:University_of_Al_Qaraouiyine.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Abdel Hassouni",
+        "alt": "A white tower and courtyard of al-Qarawiyyin seen through a carved archway.",
+        "shows": "the building today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3128,8 +3450,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Diamond_Sutra",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Jingangjing.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "The printed opening of the Diamond Sutra, with the Buddha seated among many figures.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3171,8 +3497,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sushruta_Samhita",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_Susruta-Samhita_or_Sahottara-Tantra_(A_Treatise_on_Ayurvedic_Medicine)_LACMA_M.87.271a-g_(1_of_8).jpg",
+        "license": "Public domain",
+        "credit": "Los Angeles County Museum of Art",
+        "alt": "Long narrow palm leaf pages of the Sushruta Samhita laid out one above another.",
+        "shows": "a later copy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3215,8 +3545,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Jiaozi_(currency)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Hue-tzu_(Song_Dynasty_government_issue),_1023_-_John_E._Sandrock.jpg",
+        "license": "Public domain",
+        "credit": "John E. Sandrock",
+        "alt": "An old Chinese banknote with rows of coin pictures at the top and writing below.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3258,8 +3592,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Dresden_Codex",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Dresden_Codex_pp.58-62_78.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Six pages of the Dresden Codex with Maya glyphs, numbers and painted figures.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3301,8 +3639,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Book_of_Optics",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Book_of_Optics_Cover_Page.jpg",
+        "license": "Public domain",
+        "credit": "Ibn al-Haytham, Friedrich Risner",
+        "alt": "The Latin title page of a printed edition of the Book of Optics.",
+        "shows": "later Latin edition",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3345,8 +3687,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Canon_of_Medicine",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_Canon_of_Medicine.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Coffeetalkh",
+        "alt": "A copy of the Canon of Medicine lying open, with writing and small drawings.",
+        "shows": "a later copy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3389,8 +3736,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Movable_type",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Beijing.Musee_imprimerie.caracteres_mobiles.Bisheng.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Popolon",
+        "alt": "A museum display with a round table of movable type.",
+        "shows": "modern reconstruction",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3432,8 +3784,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Chinampa",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Camas_chinampas.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Kristinoller",
+        "alt": "Rows of green plants on a garden plot beside a canal, with people in a boat.",
+        "shows": "chinampas today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3475,8 +3832,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Liber_Abaci",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Liber_abbaci_magliab_f124r.jpg",
+        "license": "Public domain",
+        "credit": "Fibonacci",
+        "alt": "A yellowed handwritten page of Liber Abaci with numbers in a box on the right.",
+        "shows": "a manuscript copy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3518,8 +3879,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ibn_al-Nafis",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ibn_al-nafis_page.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A yellowed page of Arabic writing with a gold and blue decorated heading.",
+        "shows": "a page of Ibn al-Nafis's writing",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3561,8 +3926,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Glasses",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tommaso_da_modena,_ritratti_di_domenicani_(Ugo_di_Provenza)_1352_150cm,_treviso,_ex_convento_di_san_niccol%C3%B2,_sala_del_capitolo.jpg",
+        "license": "Public domain",
+        "credit": "Tommaso da Modena",
+        "alt": "A wall painting of a churchman in a red hat writing at a desk with glasses on the nose.",
+        "shows": "a later painting of glasses",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3605,8 +3974,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kerala_school_of_astronomy_and_mathematics",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pages_from_Yuktibhasa.jpg",
+        "license": "Public domain",
+        "credit": "Jyesthadeva",
+        "alt": "Two long brown palm leaves of the Yuktibhasa, tied together and covered in tiny writing.",
+        "shows": "a book from the school",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3648,8 +4021,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Salisbury_Cathedral_clock",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Salisbury_Cathedral,_medieval_clock.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Rwendland",
+        "alt": "The dark iron frame and wheels of the medieval clock in Salisbury Cathedral.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3692,8 +4070,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Printing_press",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Gutenberg_press.png",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "International Printing Museum",
+        "alt": "A wooden hand printing press with a sloping tray, on a white background.",
+        "shows": "modern replica",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3735,8 +4118,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Hangul",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Hunminjeongum.jpg",
+        "license": "Public domain",
+        "credit": "King Sejong",
+        "alt": "An old book open at a page of the Hunminjeongeum, with bold printed characters.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3779,8 +4166,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Coffee",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:1004-CoffeeSceneCairo18th.jpg",
+        "license": "Public domain",
+        "credit": "G. W. Seitz",
+        "alt": "A brown print of people sitting and talking in a Cairo coffee house under tall arches.",
+        "shows": "a later coffee house",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3824,8 +4215,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/De_Humani_Corporis_Fabrica_Libri_Septem",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Vesalius_Fabrica_portrait.jpg",
+        "license": "Public domain",
+        "credit": "attributed to Jan van Calcar",
+        "alt": "A woodcut portrait of Andreas Vesalius standing beside an arm being studied.",
+        "shows": "the author, from the book",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3867,8 +4262,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/De_revolutionibus_orbium_coelestium",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:De_revolutionibus_1543.png",
+        "license": "Public domain",
+        "credit": "Johannes Petreius, printer",
+        "alt": "The Latin title page of Copernicus's De revolutionibus.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3910,8 +4309,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Gregorian_calendar",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Inter-grav.jpg",
+        "license": "Public domain",
+        "credit": "Pope Gregory XIII",
+        "alt": "The first printed page of the order for the Gregorian calendar, in Latin.",
+        "shows": "the order for the new calendar",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3954,8 +4357,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Telescope",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Galileo_galilei,_telescopi_del_1609-10_ca..JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Sailko",
+        "alt": "Two long thin telescopes by Galileo mounted on a wall in a museum.",
+        "shows": "Galileo's early telescopes",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3998,8 +4406,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kepler's_laws_of_planetary_motion",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kepler_astronomia_nova.jpg",
+        "license": "Public domain",
+        "credit": "Johannes Kepler",
+        "alt": "A page of Kepler's Astronomia nova with diagrams of circles above Latin text.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4041,8 +4453,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Galilean_moons",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Medicean_Stars.png",
+        "license": "Public domain",
+        "credit": "University of Oklahoma Libraries",
+        "alt": "A printed page with small drawings of Jupiter as a circle and its moons as stars.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4084,8 +4500,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Logarithm",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mirifici_Logarithmorum_canonis_Descriptio.jpg",
+        "license": "Public domain",
+        "credit": "John Napier",
+        "alt": "The decorated Latin title page of John Napier's book on logarithms.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4127,8 +4547,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Exercitatio_Anatomica_de_Motu_Cordis_et_Sanguinis_in_Animalibus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Illustrations_de_Exercitatio_anatomica_de_motu_cordis_et_sanguinis_in_animalibus..._-_(Non_identifi%C3%A9)_%3B_William_Harvey,_aut._du_texte_-_btv1b2100015j_(1_of_2).jpg",
+        "license": "Public domain",
+        "credit": "William Harvey",
+        "alt": "The Latin title page of William Harvey's book on the movement of the heart and blood.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4170,8 +4594,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Barometer",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_discovery_of_the_barometer%3B_Torricelli_experimenting_in_Wellcome_V0018147.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Wellcome Collection",
+        "alt": "A painting of Torricelli and others in tall hats with a glass tube on a rocky mountain.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4213,8 +4642,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Rings_of_Saturn",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Huygens_Systema_Saturnium.jpg",
+        "license": "Public domain",
+        "credit": "Christiaan Huygens",
+        "alt": "A book page with drawings of Saturn, the largest showing the planet with a ring.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4256,8 +4689,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pendulum_clock",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Christiaan_Huygens_Clock_and_Horologii_Oscillatorii.jpg",
+        "license": "CC BY-SA 1.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/1.0/",
+        "credit": "Rob Koopman",
+        "alt": "A black clock with a gold dial beside an open book by Christiaan Huygens with a clock drawing.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4299,8 +4737,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Boyle's_law",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Boyle_air_pump.jpg",
+        "license": "Public domain",
+        "credit": "Robert Boyle",
+        "alt": "A drawing of Boyle's air pump, a large glass globe on a stand, with its parts around it.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4342,8 +4784,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Micrographia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:HookeFlea01.jpg",
+        "license": "Public domain",
+        "credit": "Robert Hooke",
+        "alt": "Robert Hooke's detailed drawing of a flea, seen from the side.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4386,8 +4832,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Leibniz%E2%80%93Newton_calculus_controversy",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Statues_of_Isaac_Newton_and_Gottfried_Leibniz.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Andrew Gray, Alexey Gomankov",
+        "alt": "Two stone statues side by side, Isaac Newton and Gottfried Leibniz.",
+        "shows": "Newton and Leibniz, later statues",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4430,8 +4881,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Antonie_van_Leeuwenhoek",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Leeuwenhoek_Microscope.png",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Jeroen Rouwkema",
+        "alt": "A tiny Leeuwenhoek microscope, a small metal plate with a screw and pin.",
+        "shows": "modern replica",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4473,8 +4929,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/R%C3%B8mer's_determination_of_the_speed_of_light",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Illustration_from_1676_article_on_Ole_R%C3%B8mer's_measurement_of_the_speed_of_light.jpg",
+        "license": "Public domain",
+        "credit": "Ole Rømer",
+        "alt": "A line drawing with two circles joined by straight lines and marked with letters.",
+        "shows": "diagram from the 1676 article",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4516,8 +4976,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Philosophi%C3%A6_Naturalis_Principia_Mathematica",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Newton's_Principia_title_page.png",
+        "license": "Public domain",
+        "credit": "Isaac Newton",
+        "alt": "The Latin title page of Newton's Philosophiae Naturalis Principia Mathematica.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4559,8 +5023,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Piano",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Grand_Piano_MET_DP300910.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Bartolomeo Cristofori, Metropolitan Museum of Art",
+        "alt": "The keyboard of an early wooden piano by Bartolomeo Cristofori.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4602,8 +5071,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Halley's_Comet",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lspn_comet_halley.jpg",
+        "license": "Public domain",
+        "credit": "NASA/W. Liller",
+        "alt": "Halley's Comet with a bright head and a long pale tail among the stars.",
+        "shows": "the comet in 1986",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4645,8 +5118,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Newcomen_atmospheric_engine",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Newcomen_steam_engine.jpg",
+        "license": "Public domain",
+        "credit": "Elmer Ellsworth Burns",
+        "alt": "A model of a Newcomen engine, with a boiler, a tall cylinder and a beam on top.",
+        "shows": "a model of the engine",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4688,8 +5165,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Systema_Naturae",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Linnaeus_-_Regnum_Animale_(1735).png",
+        "license": "Public domain",
+        "credit": "Carl Linnaeus",
+        "alt": "A large printed table by Linnaeus that sorts animals into columns of groups.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4731,8 +5212,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Celsius",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Celsius_original_thermometer.png",
+        "license": "Public domain",
+        "credit": "Anders Celsius",
+        "alt": "A drawing of the first Celsius thermometer, a thin tube with marks and a bulb.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4774,8 +5259,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Leyden_jar",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Early_Layden_jar.png",
+        "license": "Public domain",
+        "credit": "W. Jerome Harrison",
+        "alt": "A drawing of one hand holding a glass bottle of water and another touching its metal rod.",
+        "shows": "later drawing",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4817,8 +5306,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Encyclop%C3%A9die",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Encyclopedie_de_D'Alembert_et_Diderot_-_Premiere_Page_-_ENC_1-NA5.jpg",
+        "license": "Public domain",
+        "credit": "Denis Diderot, Jean d'Alembert",
+        "alt": "The French title page of the first volume of the Encyclopédie.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4860,8 +5353,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kite_experiment",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Benjamin_West,_English_(born_America)_-_Benjamin_Franklin_Drawing_Electricity_from_the_Sky_-_Google_Art_Project.jpg",
+        "license": "Public domain",
+        "credit": "Benjamin West",
+        "alt": "A painting of Benjamin Franklin in a red cloak reaching up to a key on a kite string.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4904,8 +5401,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Marine_chronometer",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:H4_low_250.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Phantom Photographer",
+        "alt": "John Harrison's H4, a large silver watch with a white dial, with its key below.",
+        "shows": "Harrison's sea watch H4",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4947,8 +5449,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Spinning_jenny",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Spinning_jenny.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Markus Schweiß",
+        "alt": "A wooden spinning jenny with a large wheel in a museum.",
+        "shows": "modern replica",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4990,8 +5497,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Watt_steam_engine",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Maquina_vapor_Watt_ETSIIM.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Nicolás Pérez",
+        "alt": "A green Watt steam engine with a big flywheel in a hall in Madrid.",
+        "shows": "a later Watt engine",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5034,8 +5546,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1769_transit_of_Venus_observed_from_Tahiti",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Fort_Venus.jpg",
+        "license": "Public domain",
+        "credit": "Charles Praval",
+        "alt": "An old print of Fort Venus on the shore of Tahiti, with hills behind.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5078,8 +5594,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Oxygen",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Priestley_Joseph_pneumatic_trough.jpg",
+        "license": "Public domain",
+        "credit": "Joseph Priestley",
+        "alt": "A print of Joseph Priestley's equipment, a round tub with glass jars standing in it.",
+        "shows": "Priestley's equipment",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5123,8 +5643,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Uranus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Uranus_Voyager2_color_calibrated.png",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Ardenau4",
+        "alt": "The smooth pale blue ball of Uranus on black.",
+        "shows": "seen by Voyager 2 in 1986",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5166,8 +5691,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Montgolfier_brothers",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:1783_balloonj.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old print of a tall blue and gold Montgolfier balloon with French text around it.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5209,8 +5738,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Theory_of_the_Earth",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Siccar_Point_red_capstone_closeup.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Dave Souza",
+        "alt": "Red rock layers lying over upright grey ones by the sea at Siccar Point.",
+        "shows": "rocks that James Hutton studied",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5253,8 +5787,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sewing_machine",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Thomas_Saint_first_sewing_machine_1790.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old photo of a wooden sewing machine built to Thomas Saint's 1790 design.",
+        "shows": "later reconstruction",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5297,8 +5835,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cotton_gin",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cotton_gin_EWM_2007.jpg",
+        "license": "Public domain",
+        "credit": "Tom Murphy VII",
+        "alt": "A cotton gin in a glass case, with a handwheel, rollers and tufts of cotton.",
+        "shows": "a model on display",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5341,8 +5883,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Smallpox_vaccine",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Edward_Jenner_by_James_Northcote.jpg",
+        "license": "Public domain",
+        "credit": "James Northcote",
+        "alt": "A painted portrait of Edward Jenner seated at a table, head resting on one hand.",
+        "shows": "Edward Jenner",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5384,8 +5930,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Metre",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Metric_standards_Rijksmuseum.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Yerpo",
+        "alt": "Brass cylinders, small weights and a long measuring rod on a museum table.",
+        "shows": "early metric standards",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5427,8 +5978,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Voltaic_pile",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:VoltaBattery.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "GuidoB",
+        "alt": "A voltaic pile, a stack of metal discs held between glass rods on a round base.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5470,8 +6026,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Rosetta_Stone",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Rosetta_Stone.JPG",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Hans Hillewaert",
+        "alt": "The dark Rosetta Stone, covered in lines of writing in three scripts.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5514,8 +6075,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ceres_(dwarf_planet)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ceres_-_RC3_-_Haulani_Crater_(22381131691)_(cropped).jpg",
+        "license": "Public domain",
+        "credit": "Justin Cowart, NASA",
+        "alt": "The grey cratered ball of Ceres with a few bright spots.",
+        "shows": "seen by the Dawn spacecraft",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5557,8 +6122,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Jacquard_machine",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:A_Jacquard_loom_showing_information_punchcards,_National_Museum_of_Scotland.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Stephencdickson",
+        "alt": "A Jacquard loom with bundles of threads and a chain of punched cards.",
+        "shows": "a later Jacquard loom",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5600,8 +6170,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Canning",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Boutappertcolljpb.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Jean-Paul Barbier",
+        "alt": "A black and white photo of a dark glass food bottle of Nicolas Appert's.",
+        "shows": "one of Appert's bottles",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5643,8 +6218,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Stethoscope",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Laennecs_stethoscope,_c_1820._(9660576833).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Science Museum London",
+        "alt": "A short wooden tube with a paper label, a stethoscope made by Laennec.",
+        "shows": "one of Laennec's own",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5686,8 +6266,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Amp%C3%A8re's_circuital_law",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:%C3%98rsted,_Hans_Christian_(av_Christian_Albrecht_Jensen_1842).jpg",
+        "license": "Public domain",
+        "credit": "Christian Albrecht Jensen",
+        "alt": "A painted portrait of Hans Christian Ørsted in a dark coat with medals.",
+        "shows": "Hans Christian Ørsted",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5729,8 +6313,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Braille",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Reading_Braille.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Stefan Malmesjö",
+        "alt": "A fingertip touching rows of raised braille dots on white paper.",
+        "shows": "braille today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5772,8 +6361,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Megalosaurus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Buckland,_Megalosaurus_jaw.jpg",
+        "license": "Public domain",
+        "credit": "Mary Morland",
+        "alt": "An old print of a Megalosaurus jaw bone with one large curved tooth.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5816,8 +6409,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Stockton_and_Darlington_Railway",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:StocktonDarlingtonOpening.jpg",
+        "license": "Public domain",
+        "credit": "John Dobbin",
+        "alt": "A painting of a crowd in a green field watching a train cross a stone bridge.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5859,8 +6456,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/View_from_the_Window_at_Le_Gras",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Untitled_(point_de_vue),_Ni%C3%A9pce_1827_%E2%80%94_HRC_2020_(cropped).jpg",
+        "license": "Public domain",
+        "credit": "Nicéphore Niépce",
+        "alt": "A dark, blurry metal plate by Niépce with faint shapes of roofs and walls.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5902,8 +6503,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Faraday's_law_of_induction",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Induction_experiment.png",
+        "license": "Public domain",
+        "credit": "J. Lambert",
+        "alt": "A drawing of a hand lowering a coil into a larger coil wired to a battery and a meter.",
+        "shows": "later drawing of the experiment",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5945,8 +6550,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Analytical_engine",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Babbages_Analytical_Engine,_1834-1871._(9660574685).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Charles Babbage, Science Museum London",
+        "alt": "A block of brass rods and number wheels, part of Babbage's Analytical Engine.",
+        "shows": "a trial part of it",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5988,8 +6598,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/61_Cygni",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Friedrich_Wilhelm_Bessel_(1839_painting).jpg",
+        "license": "Public domain",
+        "credit": "Christian Albrecht Jensen",
+        "alt": "A painted portrait of Friedrich Bessel with white hair and a dark coat.",
+        "shows": "Friedrich Bessel, who measured it",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6031,8 +6645,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Vulcanization",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Southworth_and_Hawes_-_Charles_Goodyear_(Zeno_Fotografie)_crop.png",
+        "license": "Public domain",
+        "credit": "Southworth & Hawes",
+        "alt": "An old photo of Charles Goodyear in a dark suit and bow tie.",
+        "shows": "the inventor",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6075,8 +6693,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Morse_code",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_first_telegram._Professor_Samuel_Morse_sending_the_despatch_as_dictated_by_Miss_Annie_Ellsworth.jpg",
+        "license": "No restrictions",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:The_first_telegram._Professor_Samuel_Morse_sending_the_despatch_as_dictated_by_Miss_Annie_Ellsworth.jpg",
+        "credit": "Internet Archive Book Images",
+        "alt": "A drawing of Samuel Morse at a table sending a telegram while people crowd around.",
+        "shows": "later drawing",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6119,8 +6742,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Discovery_of_Neptune",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Sternwarte_Berlin_Schinkel.jpg",
+        "license": "Public domain",
+        "credit": "Carl Daniel Freydanck",
+        "alt": "A painting of the Berlin Observatory, a yellow building with a dome among trees.",
+        "shows": "the observatory that found it",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6164,8 +6791,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ether_Dome",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Inside_the_Ether_Dome_at_Massachusetts_General_Hospital.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Kenneth C. Zirkel",
+        "alt": "Rows of curved seats looking down on the floor of the Ether Dome.",
+        "shows": "the room today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6207,8 +6839,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ignaz_Semmelweis",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Borsos_%26_Doctor_Semmelweis_Ign%C3%A1c_cropped.jpg",
+        "license": "Public domain",
+        "credit": "József Borsos, Albert Doctor",
+        "alt": "An old photo of Ignaz Semmelweis in a dark coat and bow tie.",
+        "shows": "Ignaz Semmelweis",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6250,8 +6886,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/1854_Broad_Street_cholera_outbreak",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pump_Handle_-_John_Snow_.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Jamzze",
+        "alt": "A black water pump with no handle on a wet London pavement.",
+        "shows": "the memorial pump today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6293,8 +6934,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Germ_theory_of_disease",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Albert_Edelfelt_-_Louis_Pasteur_-_1885.jpg",
+        "license": "Public domain",
+        "credit": "Albert Edelfelt",
+        "alt": "A painting of Louis Pasteur in a laboratory, looking at a glass jar.",
+        "shows": "Louis Pasteur",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6337,8 +6982,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Transatlantic_telegraph_cable",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Plate_2._The_ships_of_the_squadron.jpg",
+        "license": "Public domain",
+        "credit": "John Raphael Isaac",
+        "alt": "An old print of large sailing ships and steamers at anchor on calm water.",
+        "shows": "the cable ships",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6381,8 +7030,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/On_the_Origin_of_Species",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Origin_of_Species_title_page.jpg",
+        "license": "Public domain",
+        "credit": "John Murray, publisher",
+        "alt": "The title page of Charles Darwin's On the Origin of Species.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6424,8 +7077,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Maxwell's_equations",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:James_Clerk_Maxwell_Statue_Equations.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "FF-UK",
+        "alt": "A metal plate with Maxwell's four equations in raised letters.",
+        "shows": "on Maxwell's statue today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6467,8 +7125,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mendelian_inheritance",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Gregor_Mendel_2.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old photo of Gregor Mendel with round glasses and a dark coat.",
+        "shows": "Gregor Mendel",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6510,8 +7172,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Dynamite",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Inserting_dynamite_into_hole.jpg",
+        "license": "Public domain",
+        "credit": "Alfred T. Palmer",
+        "alt": "Hands pushing a stick of dynamite into a hole in stony ground.",
+        "shows": "dynamite at work, much later",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6554,8 +7220,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Helium",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Helium_discharge_tube.jpg",
+        "license": "GFDL",
+        "licenseUrl": "https://www.gnu.org/copyleft/fdl.html",
+        "credit": "Alchemist-hp",
+        "alt": "A thin glass tube of helium glowing bright orange and pink on black.",
+        "shows": "helium glowing in a tube",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6597,8 +7268,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Periodic_table",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mendeleev's_1869_periodic_table.png",
+        "license": "Public domain",
+        "credit": "Dmitri Mendeleev",
+        "alt": "Mendeleev's printed table of elements in columns, under a Russian title.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6641,8 +7316,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Suez_Canal",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:L'inauguration_du_canal_de_Suez,_17_November_1869_Gal18_riou_001f.jpg",
+        "license": "Public domain",
+        "credit": "Édouard Riou",
+        "alt": "A painting of crowds, tents and flags on the sand by the sea at the Suez Canal opening.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6684,8 +7363,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Typewriter",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Sholes-Glidden_1874.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Dr. Bernd Gross",
+        "alt": "A black Sholes and Glidden typewriter decorated with painted flowers, in a museum.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6728,8 +7412,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Invention_of_the_telephone",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:AGBell_Notebook.jpg",
+        "license": "Public domain",
+        "credit": "Alexander Graham Bell",
+        "alt": "Two notebook pages with handwriting and a small sketch of Bell's telephone.",
+        "shows": "Bell's notebook",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6772,8 +7460,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Phonograph",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Edison_and_phonograph_edit1.jpg",
+        "license": "Public domain",
+        "credit": "Levin C. Handy",
+        "alt": "An old photo of Thomas Edison seated beside an early phonograph with a big flywheel.",
+        "shows": "the inventor with the machine",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6815,8 +7507,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Incandescent_light_bulb",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Edison_Carbon_Bulb.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Terren",
+        "alt": "An old pear-shaped glass bulb with a thin glowing loop inside, on a dark background.",
+        "shows": "an early Edison bulb",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6859,8 +7556,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Carlos_Finlay",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Finlay_Carlos_1833-1915.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old photo of Carlos Finlay with glasses, white side whiskers and a dark suit.",
+        "shows": "the discoverer",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6902,8 +7603,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/International_Meridian_Conference",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tourists_taking_pictures_at_Prime_Meridian_monument,_Greenwich_Observatory,_London.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Daniel Case",
+        "alt": "Visitors in the courtyard of the Greenwich observatory, below a dome and a red ball.",
+        "shows": "the meridian line today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6945,8 +7651,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Safety_bicycle",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Rover_safety_bicycle_of_1885_(right).jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Jonathan Cardy",
+        "alt": "An early Rover safety bicycle with two equal wheels, hanging in a museum.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6989,8 +7700,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Rabies_vaccine",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Rabies_vaccine.png",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Whispyhistory",
+        "alt": "A box of rabies vaccine with a small glass vial and a syringe in front of it.",
+        "shows": "a rabies vaccine today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7032,8 +7748,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Benz_Patent-Motorwagen",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Benz_Patent-Motorwagen_Nr_2.jpg",
+        "license": "Public domain",
+        "credit": "supplied by Carl Benz",
+        "alt": "An engraving of the Benz Patent-Motorwagen, an open car with three spoked wheels.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7075,8 +7795,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Heinrich_Hertz",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:HEINRICH_HERTZ.JPG",
+        "license": "Public domain",
+        "credit": "Robert Krewaldt",
+        "alt": "An old oval photo of Heinrich Hertz with a beard and a dark suit.",
+        "shows": "the discoverer",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7118,8 +7842,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Java_Man",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pithecanthropus_erectus-PeterMaas_Naturalis.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Peter Maas",
+        "alt": "The Java Man fossils, a brown skull cap, a thigh bone and a tooth, in a glass case.",
+        "shows": "the fossils in a museum",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7161,8 +7890,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Invention_of_radio",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Marconi's_first_radio_transmitter.jpg",
+        "license": "Public domain",
+        "credit": "Guglielmo Marconi",
+        "alt": "An old photo of Marconi's transmitter, metal parts on a small table with a plate above.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7206,8 +7939,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/X-ray",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:First_medical_X-ray_by_Wilhelm_R%C3%B6ntgen_of_his_wife_Anna_Bertha_Ludwig's_hand_-_18951222.jpg",
+        "license": "Public domain",
+        "credit": "Wilhelm Röntgen",
+        "alt": "The X-ray of Anna Bertha Ludwig's hand, with dark finger bones and a ring.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7250,8 +7987,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cinematograph",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Institut_Lumi%C3%A8re_-_CINEMATOGRAPHE_Camera.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Victorgrigas",
+        "alt": "A wooden box camera of the Lumières, the Cinématographe, on a wooden stand.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7294,8 +8036,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Radioactive_decay",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Becquerel_plate.jpg",
+        "license": "Public domain",
+        "credit": "Henri Becquerel",
+        "alt": "Becquerel's photographic plate with two dark smudges and handwriting at the top.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7337,8 +8083,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Electron",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:JJThomsonGasDischargeTubeElectronCavendishLab2013-08-29-17-11-41.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Rolf Kickuth",
+        "alt": "A long glass tube with a round bulb at one end, on a wooden stand in a glass case.",
+        "shows": "J. J. Thomson's tube",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7380,8 +8131,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Aspirin",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bayer-Tablets_of_Aspirin_ad_1918.png",
+        "license": "Public domain",
+        "credit": "Bayer",
+        "alt": "A 1918 newspaper advert for Bayer Tablets of Aspirin with drawings and text.",
+        "shows": "an advert from 1918",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7423,8 +8178,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/ABO_blood_group_system",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Karl_Landsteiner_nobel.jpg",
+        "license": "Public domain",
+        "credit": "Bachrach Studios",
+        "alt": "A black and white portrait of Karl Landsteiner with a grey moustache.",
+        "shows": "the discoverer",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7467,8 +8226,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Wright_Flyer",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:First_flight2.jpg",
+        "license": "Public domain",
+        "credit": "John T. Daniels",
+        "alt": "The Wright Flyer just above the sand, with one person standing to the right.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7511,8 +8274,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Special_relativity",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Einstein_patentoffice.jpg",
+        "license": "Public domain",
+        "credit": "Lucien Chavan",
+        "alt": "An old photo of the young Albert Einstein in a checked jacket.",
+        "shows": "Albert Einstein as a patent clerk",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7555,8 +8322,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Santos-Dumont_14-bis",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:14-bis_de_Alberto_Santos_Dumont.jpg",
+        "license": "Public domain",
+        "credit": "Jules Beau",
+        "alt": "An old photo of the box-winged 14-bis low over a field with people and trees behind.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7599,8 +8370,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bakelite",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ericsson_bakelittelefon_1931_sv.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Holger Ellgaard",
+        "alt": "A black Bakelite telephone with a round dial.",
+        "shows": "a later Bakelite telephone",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7642,8 +8418,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Chagas_disease",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Carlos_chagas_2.jpg",
+        "license": "Public domain",
+        "credit": "J. Pinto",
+        "alt": "An old photo of Carlos Chagas in a white coat, sitting beside a microscope.",
+        "shows": "the discoverer",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7685,8 +8465,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Haber%E2%80%93Bosch_process",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Fritz_Haber.png",
+        "license": "Public domain",
+        "credit": "The Nobel Foundation",
+        "alt": "A black and white portrait of Fritz Haber with small round glasses.",
+        "shows": "Fritz Haber, who found the way",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7728,8 +8512,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Atomic_nucleus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Sir_Ernest_Rutherfords_laboratory,_early_20th_century._(9660575343).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Science Museum London",
+        "alt": "An old photo of a laboratory with wooden tables, stools, wires and equipment.",
+        "shows": "Ernest Rutherford's laboratory",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7772,8 +8561,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Superconductivity",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Stickstoff_gek%C3%BChlter_Supraleiter_schwebt_%C3%BCber_Dauermagneten_2009-06-21.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Henry Mühlpfordt",
+        "alt": "A small frosted pot holding a cooled superconductor floats above a track of magnets.",
+        "shows": "a modern superconductor",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7824,8 +8618,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Continental_drift",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Alfred_Wegener_ca.1924-30.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A black and white portrait of Alfred Wegener in a jacket and tie.",
+        "shows": "Alfred Wegener",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7868,8 +8666,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Zipper",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Coil_plastic_and_metal_zippers.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Woodbine9",
+        "alt": "Three zips side by side, two with metal teeth on black cloth and one red.",
+        "shows": "modern zips",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7912,8 +8715,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Eddington_experiment",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:1919_eclipse_positive.jpg",
+        "license": "Public domain",
+        "credit": "F. W. Dyson, A. S. Eddington, C. Davidson",
+        "alt": "The 1919 eclipse, a black disc with a white glow and a flare at its edge.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7955,8 +8762,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Insulin",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:C._H._Best_and_F._G._Banting_ca._1924_Insulin_P10103_0001.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old photo of Charles Best and Frederick Banting sitting side by side in an office.",
+        "shows": "two of the discoverers",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7999,8 +8810,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Tomb_of_Tutankhamun",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tutankhamun_tomb_photographs_4_326.jpg",
+        "license": "Public domain",
+        "credit": "Harry Burton",
+        "alt": "An old photo of a painted wooden bust of Tutankhamun with a flat crown.",
+        "shows": "a find from the tomb",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8042,8 +8857,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Indus_Valley_Civilisation",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mohenja-daro_excavations_1924.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Uncovered brick walls and floors at Mohenjo-daro during the 1924 digs.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8085,8 +8904,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Taung_Child",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Australopithecus_africanus_-_Cast_of_taung_child.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Didier Descouens",
+        "alt": "A cast of the small Taung Child skull with a brain shape behind the face.",
+        "shows": "a cast of the fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8129,8 +8953,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Television",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:John_Logie_Baird_and_mechanical_television.jpg",
+        "license": "Public domain",
+        "credit": "H. Winfield Secor",
+        "alt": "An old photo of John Logie Baird showing a machine with a large disc to other people.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8173,8 +9001,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Nok_culture",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Nok_sculpture_Louvre_70-1998-11-1.jpg",
+        "license": "Public domain",
+        "credit": "Marie-Lan Nguyen",
+        "alt": "A clay Nok figure with a tall headdress, its chin resting on its knee.",
+        "shows": "a Nok sculpture",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8217,8 +9049,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Penicillin",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Sample_of_penicillin_mould_presented_by_Alexander_Fleming_to_Douglas_Macleod,_1935_(9672239344).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Science Museum London",
+        "alt": "A small case with a gold front and a round window showing a sample of penicillin mould.",
+        "shows": "a sample of the mould from 1935",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8260,8 +9097,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Hubble's_law",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:100inchHooker.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Andrew Dunn",
+        "alt": "The large Hooker telescope, an open metal frame inside its dome.",
+        "shows": "the telescope Edwin Hubble used",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8304,8 +9146,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pluto",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pluto_discovery_plates.png",
+        "license": "Public domain",
+        "credit": "Clyde Tombaugh",
+        "alt": "Two photos of a star field side by side, titled Discovery of the Planet Pluto.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8347,8 +9193,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Neutron",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:James_Chadwick.jpg",
+        "license": "Attribution",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:James_Chadwick.jpg",
+        "credit": "Los Alamos National Laboratory",
+        "alt": "A black and white photo of James Chadwick sitting in a dark suit and glasses.",
+        "shows": "the discoverer",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8391,8 +9242,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Radar",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Watson_Watt_Memorial.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Kevan Dickin",
+        "alt": "A bronze statue of Robert Watson-Watt on a stone base, one arm pointing to the sky.",
+        "shows": "a statue of Robert Watson-Watt",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8435,8 +9291,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Nylon",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Wallace_Carothers,_in_the_lab.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old photo of Wallace Carothers in a laboratory, wearing glasses and holding papers.",
+        "shows": "the inventor",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8478,8 +9338,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Turing_machine",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Turing_Machine_Model_Davey_2012.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Rocky Acosta",
+        "alt": "A working model of a Turing machine with two large reels of white tape.",
+        "shows": "a modern model of the idea",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8522,8 +9387,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Jet_engine",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Whittle_Jet_Engine_W2-700.JPG",
+        "license": "Public domain",
+        "credit": "Gaius Cornelius",
+        "alt": "A Whittle jet engine seen from one end, with a ring of shiny round metal parts.",
+        "shows": "a later Whittle engine",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8573,8 +9442,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Xerography",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Replica_of_Chester_Carlson's_original_Xerox_copier_-_Battelle_Memorial_Institute,_Xerography,_505_King_Avenue,_Ohio_State_University,_Columbus,_Franklin_County,_OH_HAER_OHIO,25-COLB,38A-1.tif",
+        "license": "Public domain",
+        "credit": "Historic American Engineering Record",
+        "alt": "A black and white photo of a replica of Chester Carlson's first copier on a table.",
+        "shows": "a replica of an early copier",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8624,8 +9497,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Nuclear_fission",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Nuclear_Fission_Experimental_Apparatus_1938_-_Deutsches_Museum_-_Munich.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "J Brew",
+        "alt": "A wooden table with the instruments of the 1938 fission experiment in a museum.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8668,8 +9546,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Lascaux",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lascaux_painting.jpg",
+        "license": "Public domain",
+        "credit": "Prehistoric painters of Lascaux",
+        "alt": "Cave paintings of large horned bulls and smaller animals on a pale rock wall.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8712,8 +9594,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Velcro",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Velcro_Hooks.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Alexander Klink",
+        "alt": "A close view of a strip covered with many tiny plastic hooks.",
+        "shows": "the hooks close up",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8755,8 +9642,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Colossus_computer",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Colossus.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old photo of two people working at the Colossus computer, with switches and tape reels.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8799,8 +9690,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Trinity_(nuclear_test)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Trinity_shot_color.jpg",
+        "license": "Public domain",
+        "credit": "Jack W. Aeby",
+        "alt": "The Trinity test, a glowing orange cloud under a dark red sky.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8843,8 +9738,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/ENIAC",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Glen_Beck_and_Betty_Snyder_program_the_ENIAC_in_building_328_at_the_Ballistic_Research_Laboratory.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old photo of two people working in a room lined with the panels and cables of ENIAC.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8886,8 +9785,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Dead_Sea_Scrolls",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_Great_Isaiah_Scroll_MS_A_(1QIsa)_-_Google_Art_Project.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "The Great Isaiah Scroll laid out flat, a long brown strip with columns of writing.",
+        "shows": "the Great Isaiah Scroll",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8929,8 +9832,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Radiocarbon_dating",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_10468_High_vacuum_apparatus_carbon_14.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "CSIRO",
+        "alt": "An old photo of a person in a white coat beside a tall frame of glass tubes and pipes.",
+        "shows": "equipment for carbon dating",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8972,8 +9880,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Transistor",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Replica-of-first-transistor.jpg",
+        "license": "Public domain",
+        "credit": "Federal employee",
+        "alt": "A replica of the first transistor, a small device under a glass dome.",
+        "shows": "a replica of the first transistor",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9015,8 +9927,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kon-Tiki_expedition",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kon-Tiki,_Kon-Tiki_Museum,_2019_(02).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Bahnfrend",
+        "alt": "The Kon-Tiki raft with its tall square sail, shown inside a museum.",
+        "shows": "the raft in its museum",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9059,8 +9976,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/HeLa",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:HeLa-IV.jpg",
+        "license": "Public domain",
+        "credit": "National Institutes of Health",
+        "alt": "A coloured microscope picture of a HeLa cell, yellow with many fine threads.",
+        "shows": "cells under a microscope",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9103,8 +10024,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Molecular_Structure_of_Nucleic_Acids%3A_A_Structure_for_Deoxyribose_Nucleic_Acid",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Template_from_Crick_and_Watson%E2%80%99s_DNA_molecular_model,_1953._(9660573227).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Science Museum, London",
+        "alt": "A flat metal plate with thin rods, one piece of Crick and Watson's model of DNA.",
+        "shows": "a piece of the 1953 model",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9153,8 +10079,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Polio_vaccine",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:SalkatPitt.jpg",
+        "license": "Public domain",
+        "credit": "The Owl",
+        "alt": "A black and white photo of Jonas Salk in a white coat, holding up two bottles.",
+        "shows": "the vaccine's inventor",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9197,8 +10127,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Containerization",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Line3174_-_Shipping_Containers_at_the_terminal_at_Port_Elizabeth,_New_Jersey_-_NOAA.jpg",
+        "license": "Public domain",
+        "credit": "Albert E. Theberge, NOAA",
+        "alt": "Rows of coloured shipping containers stacked at a port in New Jersey.",
+        "shows": "a container port today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9241,8 +10175,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sputnik_1",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Sputnik_asm.jpg",
+        "license": "Public domain",
+        "credit": "NSSDC, NASA",
+        "alt": "A shiny metal ball with long thin aerials, a replica of Sputnik 1, on a black background.",
+        "shows": "a replica",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9285,8 +10223,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Laika",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Laika_in_1957.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Museum of Cosmonautics, Moscow",
+        "alt": "A black and white photo of the dog Laika, with half-folded ears and a dark face.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9328,8 +10271,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Instant_noodles",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mama_instant_noodle_block.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Takeaway",
+        "alt": "A square block of dry, curly yellow instant noodles.",
+        "shows": "a noodle block today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9371,8 +10319,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Integrated_circuit",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Replica_IC.png",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Florian Schäffer",
+        "alt": "A close view of a replica of the first integrated circuit, a small bar with thin wires.",
+        "shows": "a replica of Jack Kilby's chip",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9415,8 +10368,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pacemaker",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Medtronic_Pacemaker_1961.jpg",
+        "license": "Public domain",
+        "credit": "Warren K. Leffler",
+        "alt": "A black and white photo of two hands holding a small box-shaped pacemaker.",
+        "shows": "a pacemaker from 1961",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9459,8 +10416,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Combined_oral_contraceptive_pill",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bottle_for_Enovid_10_mg_Oral_Contraceptive_-_DPLA_-_0cc9d42b69b6fd3d586205f5831cade0.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "G.D. Searle & Co",
+        "alt": "A small white and purple bottle of Enovid contraceptive pills.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9502,8 +10464,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Laser",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:5_Maiman_Laser_Components.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Guy Immega",
+        "alt": "Parts of Maiman's laser, with a metal case, a coiled glass lamp and a pink ruby rod.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9552,8 +10519,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Green_Revolution",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Norman_Borlaug,_2004_(cropped).jpg",
+        "license": "Public domain",
+        "credit": "Ben Zinner, USAID",
+        "alt": "A photo of Norman Borlaug with white hair, a dark suit and a tie.",
+        "shows": "Norman Borlaug, who led it",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9596,8 +10567,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Vostok_1",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Gagarin_Capsule.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "SiefkinDR",
+        "alt": "The round, scorched Vostok 1 capsule with a window, shown on a stand in a museum.",
+        "shows": "the capsule in a museum",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9640,8 +10616,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Vostok_6",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Vostok_6_capsule_on_display,_2016.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Andrew Gray",
+        "alt": "The round, scorched Vostok 6 capsule with an open hatch, in front of a red wall.",
+        "shows": "the capsule in a museum",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9683,8 +10664,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Discovery_of_cosmic_microwave_background_radiation",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Horn_Antenna-in_Holmdel,_New_Jersey_-_restoration1.jpg",
+        "license": "Public domain",
+        "credit": "NASA, restored by Bammesk",
+        "alt": "A black and white photo of a huge horn-shaped antenna beside a small cabin on a field.",
+        "shows": "the antenna that heard it",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9727,8 +10712,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Shinkansen",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:0_series_Yurakucho_19670505.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Roger Wollstadt",
+        "alt": "A white and blue bullet train with a rounded nose, passing city buildings.",
+        "shows": "the train in 1967",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9771,8 +10761,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Plate_tectonics",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tectonic_plates_(2022).svg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "M.Bitton",
+        "alt": "A world map with the tectonic plates in different colours, each with its name.",
+        "shows": "a map of the plates",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9815,8 +10810,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Luna_9",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Luna_9_Musee_du_Bourget_P1010505.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Pline",
+        "alt": "A model of the Luna 9 spacecraft, with a round top and a cone-shaped engine below.",
+        "shows": "a model",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9858,8 +10858,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pulsar",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Susan_Jocelyn_Bell_(Burnell),_1967.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Roger W Haworth",
+        "alt": "A 1967 photo of Jocelyn Bell with dark-rimmed glasses, a white jacket and a blue top.",
+        "shows": "the discoverer",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9902,8 +10907,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Heart_transplantation",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Christiaan_Barnard_1968.jpg",
+        "license": "Public domain",
+        "credit": "Mondadori Publishers",
+        "alt": "A photo of Christiaan Barnard in a dark suit and tie.",
+        "shows": "the surgeon, Christiaan Barnard",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9945,8 +10954,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Oral_rehydration_therapy",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:ORT_saches.JPG",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "James Heilman, MD",
+        "alt": "Two packets of oral rehydration salts, one green and one white.",
+        "shows": "packets sold today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9989,8 +11003,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/ARPANET",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Interface_Message_Processor_Front_Panel.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "FastLizard4",
+        "alt": "The front panel of an Interface Message Processor, with rows of switches and lights.",
+        "shows": "one of its first machines",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10031,8 +11050,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Venera_7",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Venera-7_spuskaemiy_apparat.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Emerezhko",
+        "alt": "A white, round Venera 7 lander with an open dark top, on a stand.",
+        "shows": "the lander in a museum",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10074,8 +11098,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Email",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ray_Tomlinson.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Andreu Veà, WiWiW.org",
+        "alt": "A photo of Ray Tomlinson with glasses, a grey beard and a checked shirt.",
+        "shows": "the inventor",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10117,8 +11146,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Karaoke",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Room_601,_Karaoke_Kan,_Tokyo.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "The Ingle Group",
+        "alt": "A dark karaoke room with blue lights and song words on a screen.",
+        "shows": "a karaoke room today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10169,8 +11203,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/CT_scan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:RIMG0277.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Philipcosson",
+        "alt": "The first CT scanner prototype, a bench with metal rails, a motor and wires.",
+        "shows": "the first prototype",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10213,8 +11252,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Intel_4004",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Intel_C4004.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Thomas Nguyen",
+        "alt": "An Intel C4004 chip, white and gold with two rows of metal legs.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10263,8 +11307,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Artemisinin",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:D810_4987_Tu_Youyou,_medicine_(22945001843)_(cropped).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Bengt Nyman",
+        "alt": "A photo of Tu Youyou with glasses and a yellow and purple scarf.",
+        "shows": "the discoverer",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10307,8 +11356,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pong",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Signed_Pong_Cabinet.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Chris Rand",
+        "alt": "A brown and yellow Pong arcade cabinet with a small screen.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10350,8 +11404,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Magnetic_resonance_imaging",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:MRI_Scanner_Mark_One.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "AndyGaskell",
+        "alt": "The Mark One MRI scanner, a tall stack of large metal rings on legs.",
+        "shows": "an early scanner",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10395,8 +11454,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mobile_phone",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:2007Computex_e21Forum-MartinCooper.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Rico Shen",
+        "alt": "Martin Cooper in a suit, holding a large early mobile phone to one ear.",
+        "shows": "the inventor with an early phone",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10438,8 +11502,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Rubik's_Cube",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Rubiks_cube_solved.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Mike Gonzalez",
+        "alt": "A solved Rubik's Cube with its white, red and blue sides showing.",
+        "shows": "a later cube",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10481,8 +11550,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Terracotta_Army",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:51714-Terracota-Army.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "xiquinhosilva",
+        "alt": "Long rows of clay soldiers standing in the earth trenches of a large covered hall.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10525,8 +11599,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Barcode",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Barcode_peanut.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Schneekoala",
+        "alt": "A barcode printed on a pack, with peanuts drawn on top of its lines.",
+        "shows": "a barcode today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10569,8 +11648,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Lucy_(hominid)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Reconstruction_of_the_fossil_skeleton_of_%22Lucy%22_the_Australopithecus_afarensis.jpg",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+        "credit": "120",
+        "alt": "The bones of the Lucy skeleton laid out on a white background, with many gaps.",
+        "shows": "a reconstruction",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10613,8 +11697,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Hydrothermal_vent",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Blacksmoker_in_Atlantic_Ocean.jpg",
+        "license": "Public domain",
+        "credit": "P. Rona, NOAA",
+        "alt": "Dark smoke-like water rising from a vent on the deep sea floor, in blue light.",
+        "shows": "a black smoker in the Atlantic",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10664,8 +11752,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Voyager_Golden_Record",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_Sounds_of_Earth_-_GPN-2000-001976.jpg",
+        "license": "Public domain",
+        "credit": "NASA",
+        "alt": "The golden record of the Voyager spacecraft, with a label in the middle.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10708,8 +11800,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Global_Positioning_System",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:GPS-0012_San_Diego_Air_%26_Space_Museum.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Blervis",
+        "alt": "A GPS satellite with gold parts and dark solar panels, hanging in a museum.",
+        "shows": "an early GPS satellite in a museum",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10752,8 +11849,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Louise_Brown",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bourn_Hall_Clinic.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Amy.waddell",
+        "alt": "Bourn Hall, a large red-brick house with tall chimneys behind a green lawn.",
+        "shows": "the first IVF clinic",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10795,8 +11897,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kangaroo_care",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:MotherKMC.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Sathishsugavanam27",
+        "alt": "A tiny sleeping baby held upright against an adult's chest by a hand.",
+        "shows": "kangaroo care today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10838,8 +11945,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Polymerase_chain_reaction",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Baby_Blue_-_a_prototype_polymerase_chain_reaction_(PCR),_c_1986._(9663810586).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Science Museum London",
+        "alt": "Baby Blue, a blue machine with a keypad and a row of small tubes.",
+        "shows": "an early PCR machine",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10881,8 +11993,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/DNA_profiling",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Alec_Jeffreys.jpg",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+        "credit": "Jane Gitschier",
+        "alt": "A photo of Alec Jeffreys in a blue shirt, sitting with folded arms at a desk.",
+        "shows": "the discoverer",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10924,8 +12041,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/World_Wide_Web",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:First_Web_Server.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Coolcaesar",
+        "alt": "The black NeXT computer used as the first web server, with a screen and keyboard.",
+        "shows": "the first web server",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10968,8 +12090,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Hubble_Space_Telescope",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Hubble_2009_close-up_2.jpg",
+        "license": "Public domain",
+        "credit": "NASA",
+        "alt": "The silver Hubble Space Telescope with its solar panels, against black space.",
+        "shows": "the telescope in 2009",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11011,8 +12137,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Lithium-ion_battery",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Li_ion_laptop_battery.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Kristoferb",
+        "alt": "A flat black lithium-ion laptop battery with white safety symbols and small text.",
+        "shows": "a later laptop battery",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11055,8 +12186,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Linux",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:LinuxCon_Europe_Linus_Torvalds_03_(cropped).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Krd, Von Sprat",
+        "alt": "A photo of Linus Torvalds smiling, with glasses and a dark top.",
+        "shows": "the creator, Linus Torvalds",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11098,8 +12234,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/QR_code",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:QR_code_for_mobile_English_Wikipedia.svg",
+        "license": "Public domain",
+        "credit": "Brdall",
+        "alt": "A black and white QR code with three large squares in its corners.",
+        "shows": "a later code",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11142,8 +12282,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/51_Pegasi_b",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Artist_impression_of_the_exoplanet_51_Pegasi_b.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "ESO, M. Kornmesser, Nick Risinger",
+        "alt": "An artist's picture of a brown striped planet, half in shadow, near a bright star.",
+        "shows": "an artist's impression",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11186,8 +12331,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Dolly_(sheep)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Dolly_face_closeup.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Toni Barros",
+        "alt": "Dolly the sheep, preserved, with a white face and thick wool, seen from the side.",
+        "shows": "Dolly in a museum",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11230,8 +12380,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Deep_Blue_versus_Garry_Kasparov",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Deep_Blue.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "James the photographer",
+        "alt": "A tall black cabinet of the Deep Blue computer, standing in a museum.",
+        "shows": "part of the computer",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11274,8 +12429,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/International_Space_Station",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_station_pictured_from_the_SpaceX_Crew_Dragon_5.jpg",
+        "license": "Public domain",
+        "credit": "NASA",
+        "alt": "The International Space Station with its wide solar panels, against black space.",
+        "shows": "the station today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11317,8 +12476,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Emoji",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Twemoji_1f602.svg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Twitter",
+        "alt": "A round yellow emoji face laughing with two large blue tears.",
+        "shows": "a later emoji",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11363,8 +12527,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Wikipedia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Jimmy_Wales'_Mac_and_the_First_Wikipedia_Edit_%E2%80%94_%22Hello_World%22_(51738433963).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Steve Jurvetson",
+        "alt": "An old red and white iMac computer with a black keyboard and a red mouse on a table.",
+        "shows": "the computer of the first edit",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11408,8 +12577,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Human_Genome_Project",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Wellcome_genome_bookcase.png",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Russ London",
+        "alt": "Tall white shelves full of books that hold the printed human genome.",
+        "shows": "the genome printed as books",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11452,8 +12626,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/IPhone_(1st_generation)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:IPhone_First_Generation_8GB_(3677961514).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Carl Berkeley",
+        "alt": "A first-generation iPhone with a dark screen and a silver edge.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11495,8 +12674,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/M-PESA",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:M-Pesa_on_Nokia_1100_20120430.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Rosenfeld Media",
+        "alt": "Hands holding a small Nokia phone and some banknotes in front of an M-Pesa sign.",
+        "shows": "M-Pesa in 2012",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11538,8 +12722,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/CRISPR_gene_editing",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Jennifer_Doudna_by_Christopher_Michel_in_2023_01.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Christopher Michel",
+        "alt": "A photo of Jennifer Doudna with grey hair and folded arms, on a black background.",
+        "shows": "one of the inventors",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11583,8 +12772,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Higgs_boson",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Candidate_Higgs_Events_in_ATLAS_and_CMS.png",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "CERN for ATLAS and CMS",
+        "alt": "Computer pictures of particle tracks as coloured lines inside two detectors.",
+        "shows": "computer pictures of the data",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11625,8 +12819,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mars_Orbiter_Mission",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mars_Orbiter_Mission_Over_Mars_(15237158879).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Kevin Gill",
+        "alt": "A computer picture of the Mars Orbiter Mission craft with a solar panel in front of Mars.",
+        "shows": "an artist's impression",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11667,8 +12866,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Philae_(spacecraft)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Philae_touchdown.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "DLR German Aerospace Center",
+        "alt": "A computer picture of the Philae lander on three legs on rough grey ground.",
+        "shows": "an artist's impression",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11711,8 +12915,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/First_observation_of_gravitational_waves",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:LIGO_Hanford_aerial_05.jpg",
+        "license": "Public domain",
+        "credit": "LIGO Laboratory",
+        "alt": "A view from the air of the LIGO site at Hanford, with long straight arms across dry land.",
+        "shows": "one of the two detectors",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11754,8 +12962,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/AlphaGo_versus_Lee_Sedol",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lee_Se-Dol_-_2016_(cropped).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "LG Electronics",
+        "alt": "A photo of Lee Sedol smiling, with dark hair, a white shirt and a dark jacket.",
+        "shows": "the player, Lee Sedol",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11798,8 +13011,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Chang'e_4",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:ChangE-4_-_PCAM.png",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "CNSA, Siyu Zhang, Kevin M. Gill",
+        "alt": "The gold Chang'e 4 lander with dark solar panels on the grey ground of the Moon.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11840,8 +13058,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Messier_87",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87_crop_max_res.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Event Horizon Telescope",
+        "alt": "A blurry orange ring of light, brighter at the bottom, around a dark centre.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11885,8 +13108,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/MRNA_vaccine",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Vial_and_syringe_used_for_first_COVID-19_vaccination.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "The wub",
+        "alt": "A syringe in a cardboard tray beside a small empty glass vaccine vial.",
+        "shows": "used for the first vaccination",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11927,8 +13155,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ingenuity_(helicopter)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mars_helicopter_on_sol_46.png",
+        "license": "Public domain",
+        "credit": "NASA",
+        "alt": "The small Ingenuity helicopter standing on thin legs on the brown ground of Mars.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -11971,8 +13203,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/James_Webb_Space_Telescope",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:James_Webb_Space_Telescope_Mirror_Seen_in_Full_Bloom_(33433274343).jpg",
+        "license": "Public domain",
+        "credit": "NASA",
+        "alt": "The gold mirror of the James Webb telescope hanging in a hall, with people in white suits below.",
+        "shows": "the mirror before launch",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -12013,8 +13249,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Double_Asteroid_Redirection_Test",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:All_dimorphos_dart_0401930040_12262_01_iof_imagedisplay-final.png",
+        "license": "Public domain",
+        "credit": "NASA, Johns Hopkins APL",
+        "alt": "The small egg-shaped asteroid Dimorphos, grey and covered in rocks, on a black background.",
+        "shows": "the asteroid just before impact",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -12057,8 +13297,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Chang'e_6",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Chang'e_6_lunar_samples_at_IAC_2024_03_(cropped).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "BugWarp",
+        "alt": "A small dark Chang'e 6 moon sample in a clear block, shown in a glass case.",
+        "shows": "a sample on display",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,

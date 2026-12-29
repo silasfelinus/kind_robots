@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "dataset": "timeline-of-everything-animals",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "generated": "2026-12-28",
   "status": "private-research",
   "timeScale": "Signed astronomical Gregorian years; 0 = 1 BCE; BP epoch 1950. Source date and display precision are independent of sort values.",
@@ -38,8 +38,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sponge",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Sponges_in_Caribbean_Sea,_Cayman_Islands.jpg",
+        "license": "Public domain",
+        "credit": "Twilight Zone Expedition Team 2007, NOAA-OE",
+        "alt": "Yellow and blue tube-shaped sponges on a coral reef in clear blue water.",
+        "shows": "living sponges",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -82,8 +86,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Dickinsonia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Dickinsonia_costata.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Ghedoghedo",
+        "alt": "Dickinsonia fossil, a ribbed oval imprint in pale rock.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -126,8 +135,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kimberella",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kimberella_quadrata.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Aleksey Nagovitsyn",
+        "alt": "Kimberella fossil, a small teardrop-shaped imprint in pale rock.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -169,8 +183,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cloudinidae",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cloudina_NT.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Nobu Tamura",
+        "alt": "Artist's reconstruction of Cloudina, a curved tube of stacked cones with a frilled opening.",
+        "shows": "artist's reconstruction",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -211,8 +230,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Trilobite",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Trilobita_Diversity.png",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "PaleoNeolitic",
+        "alt": "Six trilobite fossils of different shapes, some smooth and some spiny.",
+        "shows": "fossils",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -253,8 +277,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Wiwaxia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Wiwaxia_3G_crop.JPG",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Martin R. Smith",
+        "alt": "Wiwaxia fossil, a dark oval of scales with long spines on pale rock.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -297,8 +326,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Anomalocaris",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Anomalocaris_canadensis_(TMP_2023.003.0003),_Royal_Tyrrell_Museum,_Drumheller,_Alberta,_2025-07-13.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Chris Woodrich",
+        "alt": "Anomalocaris fossil, a pale body with side flaps and a fan-like tail on dark rock.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -340,8 +374,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Haikouichthys",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Haikouichthys-ercaicunensis-restoration.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Makergreen",
+        "alt": "Painting of Haikouichthys, a small pink fish-like animal, on a green and blue background.",
+        "shows": "artist's reconstruction",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -390,8 +429,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Hallucigenia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:USNM_PAL_83935_Hallucigenia_sparsa_Image_1.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Han Zeng",
+        "alt": "Hallucigenia fossil, a thin body with a row of long spines on grey rock.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -433,8 +477,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Opabinia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:USNM_PAL_57683_Opabinia_regalis_Image_3.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Han Zeng",
+        "alt": "Opabinia fossil, a dark segmented body with side flaps on grey rock.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -476,8 +525,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pikaia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:NMNH-USNMPAL57628Pikaia2.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Bruce Martin",
+        "alt": "Two slender Pikaia fossils on dark rock above a scale bar.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -525,8 +579,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cameroceras",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cameroceras_inaequabile_fossil_nautiloid,_northern_Kentucky.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "James St. John",
+        "alt": "Thick, straight piece of a fossil Cameroceras shell with golden brown patches.",
+        "shows": "fossil shell fragment",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -567,8 +626,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Scorpion",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Scorpion_Photograph_By_Shantanu_Kuveskar.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Shantanu Kuveskar",
+        "alt": "Orange scorpion on a rock with its tail curled over its back.",
+        "shows": "a living relative",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -623,8 +687,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pterygotus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pterygotus_anglicus.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Ghedoghedo",
+        "alt": "Two large dark segmented body fossils of Pterygotus on a stone slab in a museum.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -680,8 +749,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pneumodesmus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pneumodesmus_newmani.jpg",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
+        "credit": "Xenarachne",
+        "alt": "Close view of the Pneumodesmus fossil, a row of ridged body segments in grey rock.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -722,8 +796,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Coelacanth",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Undina_penicillata_Ob_Jura_Painten_D_Ch1855.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Oilshale",
+        "alt": "Fossil coelacanth with a broad tail and paired fins on pale stone.",
+        "shows": "fossil of a later coelacanth",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -765,8 +844,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Dunkleosteus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Dunkleosteus_terrelli_(fossil_fish)_(Cleveland_Shale_Member,_Ohio_Shale,_Upper_Devonian%3B_Rocky_River_Valley,_Cleveland,_Ohio,_USA)_21_(34001200911).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "James St. John",
+        "alt": "Armoured skull of Dunkleosteus with blade-like jaws in a museum case.",
+        "shows": "fossil skull",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -808,8 +892,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ichthyostega",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Skeleton_of_Ichthyostega.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "OlegTarabanov",
+        "alt": "Flat-headed skeleton of Ichthyostega with its front legs and ribs in view.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -851,8 +940,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Arthropleura",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Arthropleura_sp._MNHN.F.SOT002122.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Mickaël Lhéritier and others",
+        "alt": "Fossil Arthropleura in black and white, a long body of many jointed plates.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -893,8 +987,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Spider",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Araneus_diadematus_(Clerck,_1757).JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Michael Gäbler",
+        "alt": "Garden spider with striped legs hanging in its web against the sky.",
+        "shows": "a living relative",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -936,8 +1035,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Hylonomus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Type_specimen_of_Hylonomus_lyelli.png",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Natural History Museum, London, modified by Jason D. Pardo and others",
+        "alt": "Dark lump of rock with small scattered bones and labels, the type specimen of Hylonomus.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -980,8 +1084,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Tullimonstrum",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tullimonstrum_gregarium_4334.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Ghedoghedo",
+        "alt": "Fossil of the Tully monster, a long pale body shape in a brown oval stone.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1024,8 +1133,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Megarachne",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Megarachne_servinei_Naturalis.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Ghedoghedo",
+        "alt": "Fossil of Megarachne, a rounded body with short legs in a rectangular slab.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1067,8 +1181,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Edaphosaurus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Edaphosaurus_boanerges_AMNH.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Jonathan Chen",
+        "alt": "Edaphosaurus skeleton with a tall sail of bony spines in a museum case.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1110,8 +1229,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Meganeura",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Meganeura_monyi_MNHN_R51142_1.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Gaëlle Doitteau and Sandra Daillie",
+        "alt": "Dark slab of rock with the faint fossil wings of Meganeura.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1153,8 +1277,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Beetle",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Coleoptera_collage.png",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Bugboy52.40",
+        "alt": "Six beetles of different shapes and colours on a white background.",
+        "shows": "living relatives",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1196,8 +1325,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Dimetrodon",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Dimetrodon_incisivum_01.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "H. Zell",
+        "alt": "Dimetrodon skeleton with a tall sail of bony spines on a black background.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1238,8 +1372,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Helicoprion",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Helicoprion_tooth_whorl.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "James St. John",
+        "alt": "Fossil tooth whorl of Helicoprion, a tight spiral of teeth in stone.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1281,8 +1420,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mesosaurus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mesosaurus_tenuidens_1.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Kevmin",
+        "alt": "Mesosaurus fossil with a long curved tail and paddle-like feet in pale rock.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1324,8 +1468,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Frog",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Red-eyed_Leaf_Frog_(49661076226).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Charlie Jackson",
+        "alt": "Green tree frog with red eyes and orange feet on a stem.",
+        "shows": "a living relative",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1367,8 +1516,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Horseshoe_crab",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tachypleus_gigas.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Shubham Chatterjee",
+        "alt": "Horseshoe crab with a domed shell and a long tail spine on sand.",
+        "shows": "a living relative",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1410,8 +1564,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Lystrosaurus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lystrosaurus_hedini_IMG_4469.jpg",
+        "license": "CC BY-SA 2.0 FR",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en",
+        "credit": "Rama",
+        "alt": "Lystrosaurus skeleton with short legs and a blunt skull on a black background.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1453,8 +1612,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cynognathus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:E_-_Cynognathus_-_2.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Emőke Dénes",
+        "alt": "Skull of Cynognathus with large front teeth on display.",
+        "shows": "skull",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1496,8 +1660,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Eoraptor",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Eoraptor_Lunensis_20250105.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Rjcastillo",
+        "alt": "Small Eoraptor skeleton standing on two legs in a museum.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1538,8 +1707,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Nautilus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Nautilus_belauensis_from_Palau.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Manuae",
+        "alt": "Nautilus with a striped coiled shell swimming in deep blue water.",
+        "shows": "a living relative",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1581,8 +1755,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Shonisaurus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Shonisaurus_skull.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Kumiko",
+        "alt": "Skull of Shonisaurus with a long narrow snout and a large round eye socket.",
+        "shows": "skull",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1624,8 +1803,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Coelophysis",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Coelophysis_bauri_mount.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "James St. John",
+        "alt": "Slender Coelophysis skeleton on two legs with a long neck and narrow skull.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1667,8 +1851,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Plateosaurus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Plateosaurus_Skelett_2.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "FunkMonk",
+        "alt": "Plateosaurus skeleton with a long neck and tail in a museum hall.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1710,8 +1899,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Proganochelys",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Proganochelys_AMNH.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Jonathan Chen",
+        "alt": "Skeleton of the early turtle Proganochelys with its broad bony shell on display.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1753,8 +1947,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Morganucodon",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Morganucodon.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "FunkMonk",
+        "alt": "Drawing of Morganucodon, a small dark-furred animal with a pointed snout and long tail.",
+        "shows": "artist's reconstruction",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1795,8 +1994,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Shark",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Corl0207_(28225976491).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "NOAA Photo Library",
+        "alt": "Grey shark swimming in clear blue water.",
+        "shows": "a living relative",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1839,8 +2043,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Plesiosaurus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Plesiosaurus_dolichodeirus_NHM.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "the paleobear",
+        "alt": "Plesiosaurus fossil with a long neck and four paddles on pale stone.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1882,8 +2091,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cryolophosaurus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cryolophosaurus_skeletal_mount.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Jens Lallensack",
+        "alt": "Cryolophosaurus skeleton on two legs against a green lit museum backdrop.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1925,8 +2139,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Dilophosaurus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:DilophosaurusROM1.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Eduard Solà",
+        "alt": "Dilophosaurus skeleton lying curled in dark rock with its neck bent back.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1974,8 +2193,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Octopus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Octopus2.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Albert Kok",
+        "alt": "Pale octopus resting on algae-covered rocks on the seabed.",
+        "shows": "a living relative",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2017,8 +2241,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Salamander",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:SpottedSalamander.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Scott Camazine",
+        "alt": "Black salamander with yellow spots on a white background.",
+        "shows": "a living relative",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2060,8 +2289,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Leedsichthys",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Leedsichthys_problematicus_FMNH.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Jonathan Chen",
+        "alt": "Fossil tail fin of Leedsichthys, two broad fans of brown rays behind glass.",
+        "shows": "fossil tail fin",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2103,8 +2337,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Allosaurus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:WLA_hmns_Allosaurus_White_Background.jpg",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+        "credit": "The Wookies",
+        "alt": "Allosaurus skeleton on two legs, jaws open, on a white background.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2146,8 +2385,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Brachiosaurus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Brachiosaurus_mount.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Matt Wedel",
+        "alt": "Brachiosaurus skeleton with a very long upright neck on a white background.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2189,8 +2433,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Stegosaurus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Journal.pone.0138352.g001A.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Susannah Maidment and others, Natural History Museum, London",
+        "alt": "Stegosaurus skeleton with tall plates along its back on a white background.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2232,8 +2481,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Diplodocus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:CM_Diplodocus.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "ScottRobertAnselmo",
+        "alt": "Diplodocus skeleton with a long raised neck in a bright museum hall.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2275,8 +2529,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pterodactylus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bsp_as_i_739_modified.png",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Steven U. Vidovic, David M. Martill, Matthew Martyniuk",
+        "alt": "Fossil of Pterodactylus with long thin wing bones folded across pale stone.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2318,8 +2577,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sarcosuchus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Museum_of_Natural_History_Sarcosuchus.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Shadowgate",
+        "alt": "Sarcosuchus skeleton with long toothed jaws in a museum gallery.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2361,8 +2625,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Iguanodon",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bernissart_Iguanodon_mounted_skeleton.jpg",
+        "license": "Public domain",
+        "credit": "Aimé Rutot",
+        "alt": "Old sepia photo of an Iguanodon skeleton being mounted among wooden scaffolding.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2404,8 +2672,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sinosauropteryx",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Sinosauropteryxfossil.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Sam / Olai Ose / Skjaervoy",
+        "alt": "Fossil of Sinosauropteryx with a long curved tail and a dark fringe on pale stone.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2448,8 +2721,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Repenomamus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Repenomamus-Paleozoological_Museum_of_China.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Morosaurus millenii",
+        "alt": "Fossil of Repenomamus with its skull and bones lying in a brown stone slab.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2492,8 +2770,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Confuciusornis",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Confuciusornis_male.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Tommy",
+        "alt": "Fossil of Confuciusornis with dark feathers and two long tail plumes on grey stone.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2535,8 +2818,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Microraptor",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Microraptor_gui_holotype.png",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+        "credit": "David W. E. Hone and others",
+        "alt": "Fossil of Microraptor with small arrows pointing to feather traces around the bones.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2578,8 +2866,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bee",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tetragonula_carbonaria_(14521993792).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Graham Wise",
+        "alt": "Small dark bee hovering beside a bright pink flower.",
+        "shows": "a living relative",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2620,8 +2913,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ant",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Red_Ant_-_March_2025.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Samantha Henneke",
+        "alt": "Close view of a red ant on a pale purple flower.",
+        "shows": "a living relative",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2663,8 +2961,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Giganotosaurus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Giganotosaurus_at_Fernbank.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Jonathan Chen",
+        "alt": "Giganotosaurus skeleton with open jaws in a tall museum hall with stairs.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2706,8 +3009,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Argentinosaurus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Argentinosaurus_skeleton,_PLoS_ONE.png",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+        "credit": "William Irvin Sellers and others",
+        "alt": "Huge Argentinosaurus skeleton with a long neck filling a museum hall.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2749,8 +3057,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Spinosaurus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Spinosaurus_Skeleton_Cast_at_the_National_Geographic_Museum.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Ryan Somma",
+        "alt": "Spinosaurus skeleton cast in a swimming pose with a tall sail on its back.",
+        "shows": "skeleton cast",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2793,8 +3106,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Hesperornis",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Hesperornis_at_AMNH.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Ryan Schwark",
+        "alt": "Hesperornis skeleton mounted as if diving, with a long beak and large feet.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2835,8 +3153,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Crocodylia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Crocodilia_montage.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "LittleJerry",
+        "alt": "Three crocodilians, two at the edge of brown water and a dark one on grass.",
+        "shows": "living relatives",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2878,8 +3201,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mosasaurus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mosasaurus_hoffmannii_-_skeleton.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Ghedoghedo",
+        "alt": "Mosasaurus skeleton with open toothed jaws hanging in a museum.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2921,8 +3249,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Archelon",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Big_fossil_turtle.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Mike Beauregard",
+        "alt": "Huge Archelon turtle skeleton with long flippers hanging against a blue-green wall.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2964,8 +3297,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Parasaurolophus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:FMNH_Parasaurolophus_fossil.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Zissoudisctrucker",
+        "alt": "Parasaurolophus skeleton with a long backward-curving head crest in a museum hall.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3007,8 +3345,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Oviraptor",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Oviraptor_holotype.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Fossil bones of Oviraptor lying in reddish rock, tinted in an old plate.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3050,8 +3392,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Velociraptor",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Velociraptor_skeleton_white_background.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Eduard Solà Vázquez",
+        "alt": "Velociraptor skeleton crouching with its jaws open on a white background.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3100,8 +3447,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Therizinosaurus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Therizinosaurus_arms.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Yuya Tamai",
+        "alt": "Pair of giant Therizinosaurus arms with long curved claws on a museum stand.",
+        "shows": "fossil arms and claws",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3150,8 +3502,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Vegavis",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Vegavis_2019_Dinosaur_Expo.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "ノボホショコロトソ",
+        "alt": "Bones of Vegavis laid out on a pale outline of a flying bird.",
+        "shows": "fossil bones",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3194,8 +3551,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ankylosaurus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ankylosaur_head_-_cast_-_Custer_County_Montana_-_Museum_of_the_Rockies_-_2013-07-08.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Tim Evanson",
+        "alt": "Broad armoured Ankylosaurus skull seen from the front, with horns at the corners.",
+        "shows": "skull cast",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3237,8 +3599,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pachycephalosaurus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pachycephalosaurus_wyomingensis_ROM.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "IJReid",
+        "alt": "Pachycephalosaurus skeleton with a thick domed skull ringed by knobs.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3280,8 +3647,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Tyrannosaurus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tyrannosaurus_Rex_Holotype.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "ScottRobertAnselmo",
+        "alt": "Tyrannosaurus rex skeleton with large toothed jaws in a museum hall.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3323,8 +3695,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Triceratops",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Triceratops_herd_AM.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "IJReid",
+        "alt": "Two Triceratops skeletons with large frills and horns, seen from the front in a museum.",
+        "shows": "skeletons",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3366,8 +3743,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Quetzalcoatlus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Quetzalcoatlus_northropi.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Ghedoghedo",
+        "alt": "Quetzalcoatlus skeleton with huge wings spread, seen from below under a museum ceiling.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3409,8 +3791,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Purgatorius",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Purgatorius_BW.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Nobu Tamura",
+        "alt": "Drawing of Purgatorius, a small reddish animal with a pointed nose and bushy tail.",
+        "shows": "artist's reconstruction",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3466,8 +3853,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Gastornis",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Gastornis,_a_large_flightless_bird_from_the_Eocene_of_Wyoming.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Vince Smith",
+        "alt": "Tall skeleton of the flightless bird Gastornis with a massive beak.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3510,8 +3902,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Passerine",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Passeriformes-01v01.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "MathKnight",
+        "alt": "Six perching birds in a collage, including yellow, black and blue ones.",
+        "shows": "living relatives",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3553,8 +3950,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Titanoboa",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Titanoboa_NT.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Nobu Tamura",
+        "alt": "Drawing of Titanoboa, a thick brown and cream patterned snake lying in coils.",
+        "shows": "artist's reconstruction",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3595,8 +3997,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Owl",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bubo_bubo_sibiricus_-_01.JPG",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Carlos Delgado",
+        "alt": "Large pale eagle-owl with ear tufts sitting on a rock.",
+        "shows": "a living relative",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3638,8 +4045,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kumimanu",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kumimanu_NT.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Nobu Tamura",
+        "alt": "Drawing of the giant penguin Kumimanu standing nearly as tall as a blue human figure.",
+        "shows": "artist's reconstruction",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3680,8 +4092,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Butterfly",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Prodryas_persephone_HT_MCZ-1_Scudder-394_full.jpg",
+        "license": "Public domain",
+        "credit": "Herb Meyer, National Park Service",
+        "alt": "Fossil butterfly with its patterned wings spread on pale brown stone.",
+        "shows": "fossil of a later butterfly",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3723,8 +4139,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Rodent",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Hydrochoerus_hydrochaeris_in_Petr%C3%B3polis,_Rio_de_Janeiro,_Brazil_09.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Wilfredo Rodríguez",
+        "alt": "Capybara with brown fur resting on green grass.",
+        "shows": "a living relative",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3766,8 +4187,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Eohippus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:HyracotheriumVasacciensisLikeHorse.JPG",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Jeff Kubina",
+        "alt": "Small early horse skeleton with a short skull and slender legs on a museum base.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3809,8 +4235,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Icaronycteris",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Icaronycteris_index.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Andrew Savedra",
+        "alt": "Fossil bat with long folded finger bones on pale stone.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3852,8 +4283,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ambulocetus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:AmbulocetusNatansPisa.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Notafly",
+        "alt": "Ambulocetus skeleton with long toothed jaws, short legs and large feet on a white background.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3895,8 +4331,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Andrewsarchus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Andrewsarchus_AMNH.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Jonathan Chen",
+        "alt": "Long, heavy skull of Andrewsarchus with large teeth on a white background.",
+        "shows": "skull",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3938,8 +4379,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Darwinius",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Darwinius_masillae_PMO_214.214.jpg",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
+        "credit": "Jens L. Franzen and others",
+        "alt": "Fossil of Darwinius, a small complete skeleton with a long tail on golden stone.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3981,8 +4427,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Basilosaurus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Basilosaurus_cetoides_(1).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Tim, via Flickr",
+        "alt": "Basilosaurus skeleton with a long toothed skull hanging in a museum.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4024,8 +4475,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Moeritherium",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Moeritherium_sp.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Momotarou2012",
+        "alt": "Low, long-bodied Moeritherium skeleton with short legs in a museum case.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4067,8 +4523,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Paraceratherium",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:%D0%9F%D0%B0%D0%BB%D0%B5%D0%BE%D0%BD%D1%82%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9_%D0%BC%D1%83%D0%B7%D0%B5%D0%B9_%D0%9E%D1%80%D0%BB%D0%BE%D0%B2%D0%B0_(20221008151051).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "MikSed",
+        "alt": "Giant Paraceratherium skeleton towering over visitors in a museum hall.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4110,8 +4571,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Hummingbird",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Trinidad_and_Tobago_hummingbirds_composite.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Charles J. Sharp",
+        "alt": "Four hummingbirds perched on twigs, shown in a collage.",
+        "shows": "living relatives",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4153,8 +4619,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Daeodon",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Daeodon_skull.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Matt Celeskey",
+        "alt": "Long skull of Daeodon with big teeth and flared cheekbones.",
+        "shows": "skull",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4195,8 +4666,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Megalodon",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Megalodon_jaw,_Tellus_Science_Museum.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "JJonahJackalope",
+        "alt": "Huge megalodon jaw lined with triangular teeth on a museum wall.",
+        "shows": "reconstructed jaw",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4239,8 +4715,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kelenken",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kelenken_skeleton.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "ケラトプスユウタ",
+        "alt": "Tall skeleton of the terror bird Kelenken with a large hooked beak.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4282,8 +4763,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Deinotherium",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Azov._History,_Archaeology_and_Paleontology_Museum-Reserve._Deinotherium_P4300150_2350.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Alexxx1979",
+        "alt": "Large Deinotherium skeleton with downward-curving tusks in a museum hall.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4325,8 +4811,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Livyatan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Livyatan_melvillei_skull.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Ghedoghedo",
+        "alt": "Skull of Livyatan with huge teeth in both jaws, lit by a window.",
+        "shows": "skull",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4368,8 +4859,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Argentavis",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Argentavis_magnificens.png",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Connor Ashbridge",
+        "alt": "Drawing of Argentavis, a huge dark vulture-like bird standing with folded wings.",
+        "shows": "artist's reconstruction",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4411,8 +4907,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Thylacosmilus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:MEF_Thylacosmilus.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Gastón Cuello",
+        "alt": "Thylacosmilus skeleton bending over another skeleton in a museum scene.",
+        "shows": "skeletons",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4454,8 +4955,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mastodon",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mastodon_AMNH_9951.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "AbstractionBlue",
+        "alt": "Mastodon skeleton with long curved tusks in a museum hall.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4497,8 +5003,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Toxodon",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Toxodon_skeleton_in_BA.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "WereSpielChequers",
+        "alt": "Heavy, stout Toxodon skeleton in front of a red curtain.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4540,8 +5051,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Megalonyx",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Megalonyx_AMNH.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Jonathan Chen",
+        "alt": "Skeleton of the ground sloth Megalonyx standing on its back legs behind glass.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4582,8 +5098,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Homotherium",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Homotheriumtex1.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Skb8721",
+        "alt": "Homotherium skeleton with long front legs and sabre teeth in a museum.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4625,8 +5146,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Megatherium",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Megatherium_americanum_Skeleton_NHM.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Ballista",
+        "alt": "Megatherium skeleton rearing up against a tree trunk in a museum.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4669,8 +5195,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cheetah",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Male_cheetah_facing_left_in_South_Africa.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "AfricanConservation",
+        "alt": "Spotted cheetah standing in grass at the edge of bushes.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4712,8 +5243,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Glyptodon",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Glyptodon-1.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Arent, WolfmanSF",
+        "alt": "Glyptodon with a domed, pebbled shell and armoured tail on a black background.",
+        "shows": "fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4755,8 +5291,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Arctodus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Arctodus_simus_Page.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Jonathan Chen",
+        "alt": "Long-legged Arctodus bear skeleton standing on sand in a museum.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4799,8 +5340,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Smilodon",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Smilodon_populator_fossil,_Tellus_Science_Museum_1.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "JJonahJackalope",
+        "alt": "Smilodon skeleton mid-stride with long curved sabre teeth.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4843,8 +5389,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Homo_habilis",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:KNM_ER_1813_(H._habilis).png",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "John Hawks and others",
+        "alt": "Skull of Homo habilis on a white background.",
+        "shows": "fossil skull",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4887,8 +5438,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Lion",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:020_The_lion_king_Snyggve_in_the_Serengeti_National_Park_Photo_by_Giles_Laurent.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Giles Laurent",
+        "alt": "Lion with a full dark mane resting on a rock in open grassland.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4930,8 +5486,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Gigantopithecus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Gigantopithecus_UIMNH_(cropped).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Jonathan Chen",
+        "alt": "Large lower jaw of Gigantopithecus on display with a label.",
+        "shows": "model of the jaw",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4973,8 +5534,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Castoroides",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Castoroides_skeleton.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Ninjatacoshell",
+        "alt": "Giant beaver skeleton rearing up under museum lights with a long tail.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5016,8 +5582,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Diprotodon",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Diprotodon_australis_skeleton_1.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Ghedoghedo",
+        "alt": "Bulky Diprotodon skeleton with a large deep skull in a museum gallery.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5059,8 +5630,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Columbian_mammoth",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mammuthus_columbi_Page.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Jonathan Chen",
+        "alt": "Columbian mammoth skeleton with very long curved tusks in a dark museum hall.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5103,8 +5679,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Blue_whale",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Anim1754_-_Flickr_-_NOAA_Photo_Library.jpg",
+        "license": "Public domain",
+        "credit": "NOAA Photo Library",
+        "alt": "Blue whale at the surface of dark water, seen from the air.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5146,8 +5726,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Megalania",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Varanus_priscus_Melbourne_Museum.jpg",
+        "license": "Public domain",
+        "credit": "Cas Liber",
+        "alt": "Dark skeleton of the giant lizard Megalania climbing museum steps towards the viewer.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5190,8 +5774,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Steppe_bison",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Steppe_bison_mummy.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Bernt Rostad",
+        "alt": "Preserved steppe bison with dark hide, lying in a museum case.",
+        "shows": "mummified specimen",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5233,8 +5822,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Palaeoloxodon_falconeri",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Palaeoloxodon_falconeri_(Sicilian_dwarf_elephant).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "James St. John",
+        "alt": "Skeleton of a dwarf elephant with curved tusks in front of a painted wall.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5276,8 +5870,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Irish_elk",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Irish_Elk_Side_(white_background).jpg",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
+        "credit": "Franco Atirador",
+        "alt": "Irish elk skeleton with huge spreading antlers on a white background.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5319,8 +5918,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Woolly_mammoth",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Siegsdorfer_Mammut.jpg",
+        "license": "Public domain",
+        "credit": "Lou.gruber",
+        "alt": "Woolly mammoth skeleton with curved tusks beside plants in a bright museum hall.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5363,8 +5966,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Homo_naledi",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:HomoNalediSkull.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Martinvl",
+        "alt": "Skull of Homo naledi on display in a museum, seen from the front.",
+        "shows": "museum skull",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5408,8 +6016,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Neanderthal",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Homo_neanderthalensis_-_reconstruction_-_MUSE.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Matteo De Stefano, MUSE",
+        "alt": "Museum figure of a Neanderthal with long hair and beard, leaning on a wooden staff.",
+        "shows": "modern reconstruction",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5453,8 +6066,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Denisovan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Homo_longi_holotype.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Fu and others (2025)",
+        "alt": "Broad brown skull with heavy brow ridges, seen from the front on a white background.",
+        "shows": "fossil skull",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5497,8 +6115,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Polar_bear",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Polar_Bear_-_Alaska_(cropped).jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Alan Wilson",
+        "alt": "Polar bear with thick white fur walking on ice.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5541,8 +6164,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Dire_wolf",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Canis_dirus_Sternberg_Museum.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "James St. John",
+        "alt": "Dire wolf skeleton standing on rock in a museum.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5584,8 +6212,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Homo_floresiensis",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Homo_floresiensis_v_2-0.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Cicero Moraes and others",
+        "alt": "Reconstructed face of Homo floresiensis with dark brown skin, turned to the side.",
+        "shows": "modern reconstruction",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5627,8 +6260,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Genyornis",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Genyornis_newtoni.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Nobu Tamura",
+        "alt": "Drawing of Genyornis, a tall grey flightless bird with a long neck.",
+        "shows": "artist's reconstruction",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5670,8 +6308,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Thylacoleo",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Thylacoleo_skeleton_in_Naracoorte_Caves.jpg",
+        "license": "Public domain",
+        "credit": "Karora",
+        "alt": "Marsupial lion skeleton lit in a dark cave, casting a large shadow on the wall.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5712,8 +6354,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Elasmotherium",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Elasmotherium_skeleton,_Azov_Museum_(1).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Altes",
+        "alt": "Massive Elasmotherium skeleton with its head lowered in a museum hall.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5754,8 +6401,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Domestication_of_the_dog",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cave_canem_MAN_Napoli_Inv110666.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Roman mosaic of a black dog with a red collar and leash.",
+        "shows": "ancient depiction",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5799,8 +6450,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cave_bear",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Teufelsh%C3%B6hle-H%C3%B6hlenb%C3%A4r-Dreiviertelprofil.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Ra'ike",
+        "alt": "Cave bear skeleton standing on all fours against a cave wall.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5842,8 +6498,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Woolly_rhinoceros",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Coelodonta_antiquitatis_.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Didier Descouens",
+        "alt": "Woolly rhinoceros skeleton with a long front horn on a black background.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5885,8 +6546,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Domestication_of_the_sheep",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Breviarium_Grimani_-_Juli_detail.jpg",
+        "license": "Public domain",
+        "credit": "Gerard Horenbout, Alexander and Simon Bening",
+        "alt": "Old painting of people shearing sheep on a farm with more sheep behind.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5929,8 +6594,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pig",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pig_farm_Vampula_1.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Kallerna",
+        "alt": "Pink pigs lying and standing in a muddy field.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5979,8 +6649,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cattle",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cow_(Fleckvieh_breed)_Oeschinensee_Slaunger_2009-07-07.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Kim Hansen",
+        "alt": "Brown and white cow lying on a green mountain meadow.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6022,8 +6697,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Goat",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Hausziege_04.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Armin Kübelbeck",
+        "alt": "Brown and white goat with small horns standing on a tree stump.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6066,8 +6746,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cat",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Siam_lilacpoint.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Karin Langner-Bahmann",
+        "alt": "Pale Siamese cat sitting upright on a stone ledge.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6108,8 +6793,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Chicken",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Male_and_female_chicken_sitting_together.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Andrei Niemimäki",
+        "alt": "Rooster and hen with red-brown feathers sitting side by side on a perch.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6151,8 +6841,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Domestic_goose",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Facsimile_Painting_of_Geese,_Tomb_of_Nefermaat_and_Itet_MET_DT226227.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Charles K. Wilkinson",
+        "alt": "Copy of an ancient Egyptian painting of six geese in a row.",
+        "shows": "ancient depiction",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6194,8 +6889,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Zebu",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:A_well-fed_bull_in_Kuno_WS_AJTJ_P1070807.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "A. J. T. Johnsingh, WWF-India and NCF",
+        "alt": "Reddish-brown zebu bull with a shoulder hump standing in dry grass.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6239,8 +6939,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Donkey",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Donkey_in_Clovelly,_North_Devon,_England.jpg",
+        "license": "Public domain",
+        "credit": "Adrian Pingstone",
+        "alt": "Dark brown donkey grazing on a sunny green lawn.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6283,8 +6987,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Guinea_pig",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Brown_and_White_Guinea_Pig.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Daniel Hall",
+        "alt": "White, brown and black guinea pig on green grass.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6327,8 +7036,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Water_buffalo",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Water_buffalo_at_Rinca.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Alexander Vasenin",
+        "alt": "Dark water buffalo with wide curved horns standing in dry scrub.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6370,8 +7084,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Alpaca",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Alpaca_in_Higashiyama_Zoo_-_1.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "KKPCW",
+        "alt": "White alpaca standing in front of a wooden fence.",
+        "shows": "an alpaca today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6412,8 +7131,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Domestication_of_the_horse",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Assyrian_horses.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Osama Shukir Muhammed Amin",
+        "alt": "Stone carving of two bridled horses' heads side by side with decorated harness.",
+        "shows": "ancient depiction",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6456,8 +7180,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bombyx_mori",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pairedmoths.jpg",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
+        "credit": "Oakenking",
+        "alt": "Two pale, furry silk moths end to end on a light surface.",
+        "shows": "the adult moth",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6498,8 +7227,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Domestic_pigeon",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Domestic_Pigeon_(Columba_livia_domestica)_(15888064175).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Imran Shah",
+        "alt": "White pigeon with raised wings in front of a brown rock face.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6541,8 +7275,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Woolly_mammoth",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Woolly_mammoth_(Mammuthus_primigenius)_-_Mauricio_Ant%C3%B3n.jpg",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+        "credit": "Mauricio Antón",
+        "alt": "Painting of woolly mammoths walking in a snowy landscape near a pair of cave lions.",
+        "shows": "artist's reconstruction",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6584,8 +7323,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Dromedary",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Camelus_dromedarius_in_Nuweiba.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Florian Prischl",
+        "alt": "One-humped camel standing in a rocky desert valley.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6627,8 +7371,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Domestic_duck",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Taiwanese_duck_farm.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "MiNe (sfmine79)",
+        "alt": "Crowd of white farm ducks packed close together.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6671,8 +7420,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Domestic_turkey",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Male_north_american_turkey_supersaturated.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Lupin",
+        "alt": "Turkey with a fanned tail, dark shiny feathers and a red and blue head.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6715,8 +7469,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Goldfish",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Gold_fish1.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "לינה אבוגוש",
+        "alt": "Orange goldfish swimming past green water plants.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6758,8 +7517,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Elephant_bird",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Aepyornis_maximus.jpg",
+        "license": "Public domain",
+        "credit": "Monnier",
+        "alt": "Old photo of a tall elephant bird skeleton with a giant egg at its feet.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6801,8 +7564,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Moa",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Dinornis_maximus,_Natural_History_Museum_(PV_A_608).jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Natural History Museum, London",
+        "alt": "Tall skeleton of a moa with a long upright neck against a red wall.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6844,8 +7612,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Haast's_eagle",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Canterbury_Museum,_Christchurch_-_Joy_of_Museums_-_Haast's_Eagle.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "GordonMakryllos",
+        "alt": "Skull of Haast's eagle with a long hooked beak on a green background.",
+        "shows": "skull",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6887,8 +7660,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Aurochs",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Copenhagen_Aurochse.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Marcus Sümnick",
+        "alt": "Aurochs skeleton seen from the front, with long curved horns.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6931,8 +7709,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Dodo",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Oxford_Dodo_display.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "BazzaDaRambler",
+        "alt": "Museum model of a grey dodo beside a dodo skeleton.",
+        "shows": "museum model",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6974,8 +7757,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Rodrigues_solitaire",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pezophaps_solitaria_-_2.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Emőke Dénes",
+        "alt": "Two mounted skeletons of the Rodrigues solitaire with long necks and legs.",
+        "shows": "skeletons",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7019,8 +7807,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Steller's_sea_cow",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Hydrodamalis_gigas_skeleton_-_Finnish_Museum_of_Natural_History_-_DSC04529.JPG",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Daderot",
+        "alt": "Huge skeleton of Steller's sea cow with a broad rib cage in a museum.",
+        "shows": "skeleton",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7063,8 +7856,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Platypus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Duck-billed_platypus_(Ornithorhynchus_anatinus)_Scottsdale.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Charles J. Sharp",
+        "alt": "Brown platypus with a wide bill swimming at the surface of green water.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7106,8 +7904,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bluebuck",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Hippotragus_leucophaeus,_Naturhistorisches_Museum_Wien.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Sandstein",
+        "alt": "Mounted bluebuck with long backward-curving horns in a museum with coloured light.",
+        "shows": "museum specimen",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7149,8 +7952,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Koi",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ojiya_Nishikigoi_no_Sato_ac_(3).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Asturio Cantabrio",
+        "alt": "Red, white and gold koi swimming close together in dark water.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7193,8 +8001,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Great_auk",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Great_Auk_(Pinguinis_impennis)_specimen,_Kelvingrove,_Glasgow_-_geograph.org.uk_-_1108249.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Mike Pennington",
+        "alt": "Mounted great auk with a white belly and heavy beak, with an egg at its feet.",
+        "shows": "museum specimen",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7236,8 +8049,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sea_mink",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Neovison_macrodon.png",
+        "license": "Public domain",
+        "credit": "Daniel Webster Prentiss",
+        "alt": "Old plate of a broken sea mink skull with some teeth, on a white background.",
+        "shows": "part of its skull",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7280,8 +8097,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Tasmanian_emu",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tasmanian_Emu.jpg",
+        "license": "Public domain",
+        "credit": "John Gerrard Keulemans",
+        "alt": "Painting of a brown Tasmanian emu sitting on the ground among grasses.",
+        "shows": "old painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7324,8 +8145,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Falkland_Islands_wolf",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Falkland_Island_wolf,_Dusicyon_australis_OMNZVT2369_!1pub_(cropped).jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Kane Fleury",
+        "alt": "Mounted Falkland Islands wolf with brown fur on a wooden base.",
+        "shows": "museum specimen",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7367,8 +8193,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Labrador_duck",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Camptorhynchus_labradorius_(Labrador_duck)_(8365390008).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "James St. John",
+        "alt": "Mounted Labrador duck with a white head and black and white body.",
+        "shows": "museum specimen",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7411,8 +8242,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Quagga",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Quagga_photo.jpg",
+        "license": "Public domain",
+        "credit": "Frederick York",
+        "alt": "Old photo of a quagga with stripes on its head and neck, standing in a yard.",
+        "shows": "an earlier quagga",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7455,8 +8290,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/American_bison",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:American_bison_k5680-1.jpg",
+        "license": "Public domain",
+        "credit": "Jack Dykinga",
+        "alt": "American bison with a shaggy dark mane standing in tall dry grass.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7498,8 +8337,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Lyall's_wren",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Stephens_Island_Wren_specimen_2.jpg",
+        "license": "GFDL",
+        "licenseUrl": "https://www.gnu.org/copyleft/fdl.html",
+        "credit": "Avenue",
+        "alt": "Small brown and yellow Lyall's wren specimen with a label tied to its leg.",
+        "shows": "museum specimen",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7542,8 +8386,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Okapi",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Saint-Aignan_(Loir-et-Cher)._Okapi.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Daniel Jolivet",
+        "alt": "Okapi with dark brown fur and striped legs standing on grass.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7585,8 +8434,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mountain_gorilla",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Susa_group,_mountain_gorilla.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "d_proffer",
+        "alt": "Mountain gorilla with thick black fur sitting among green leaves.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7628,8 +8482,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Rocky_Mountain_locust",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Melanoplus_spretusAnnReportAgExpStaUM1902B.jpg",
+        "license": "Public domain",
+        "credit": "Julius Bien",
+        "alt": "Drawing of a brown and yellow locust with long back legs, seen from the side.",
+        "shows": "old illustration",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7672,8 +8530,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Japanese_wolf",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Japanese_Wolf.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Momotarou2012",
+        "alt": "Mounted Japanese wolf with short reddish-brown fur in a museum.",
+        "shows": "museum specimen",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7716,8 +8579,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Huia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Huia_Buller.jpg",
+        "license": "Public domain",
+        "credit": "J. G. Keulemans",
+        "alt": "Painting of two black huia with orange wattles, one with a long curved beak.",
+        "shows": "old painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7760,8 +8627,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Komodo_dragon",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:202306_Varanus_komodoensis.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "James Jolokia",
+        "alt": "Komodo dragon walking across dry, stony ground.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7803,8 +8675,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Laughing_owl",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Sceloglaux_albifacies_albifacies.jpg",
+        "license": "Public domain",
+        "credit": "Henry Charles Clarke Wright",
+        "alt": "Old black and white photo of a laughing owl among ferns.",
+        "shows": "earlier photo",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7847,8 +8723,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Passenger_pigeon",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Passenger_Pigeon_Profile_View_with_Shadow_(cropped).jpg",
+        "license": "Public domain",
+        "credit": "J. G. Hubbard",
+        "alt": "Old photo of a passenger pigeon perched in sunlight against wooden boards.",
+        "shows": "another passenger pigeon",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7890,8 +8770,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Carolina_parakeet",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Conuropsis_carolinensis_(Carolina_parakeet).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "James St. John",
+        "alt": "Mounted Carolina parakeet with a green body and yellow and orange head on a branch.",
+        "shows": "museum specimen",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7932,8 +8817,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/European_bison",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:European_bison_(Bison_bonasus)_male_Bia%C5%82owieza.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Charles J. Sharp",
+        "alt": "Large brown European bison standing on grass in front of bare trees.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7976,8 +8866,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Paradise_parrot",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Psephotus_pulcherrimus.jpg",
+        "license": "Public domain",
+        "credit": "Cyril Henry H. Jerrard",
+        "alt": "Old black and white photo of a paradise parrot clinging to an earth mound.",
+        "shows": "earlier photo",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8019,8 +8913,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Syrian_wild_ass",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:SyrianWildAss-London_Zoo.jpg",
+        "license": "Public domain",
+        "credit": "Frederick York",
+        "alt": "Old photo of a pale Syrian wild ass standing behind the bars of a pen.",
+        "shows": "earlier photo",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8062,8 +8960,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Golden_hamster",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Golden_hamster_front_1.jpg",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+        "credit": "Adamjennison111",
+        "alt": "Golden brown hamster with dark eyes on a pale background.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8105,8 +9008,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Heath_hen",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tympanuchus_cupido_cupido.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Old black and white photo of a heath hen standing in short grass.",
+        "shows": "earlier photo",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8148,8 +9055,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Desert_rat-kangaroo",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Caloprymnus.jpg",
+        "license": "Public domain",
+        "credit": "John Gould",
+        "alt": "Painting of two sandy brown desert rat-kangaroos with long tails.",
+        "shows": "old painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8192,8 +9103,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Thylacine",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Thylacinus_cropped.png",
+        "license": "Public domain",
+        "credit": "E.J. Keller",
+        "alt": "Old photo of two thylacines, one with clear stripes across its back, in an enclosure.",
+        "shows": "two other thylacines",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8236,8 +9151,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Coelacanth",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Latimeria_Chalumnae_-_Coelacanth_-_NHMW.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Alberto Fernandez Fernandez",
+        "alt": "Preserved coelacanth with thick fins and a broad tail on a dark green background.",
+        "shows": "museum specimen",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8279,8 +9199,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Schomburgk's_deer",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:SchomburgksDeer-Berlin1911.jpg",
+        "license": "Public domain",
+        "credit": "Lothar Schlawe",
+        "alt": "Old photo of a Schomburgk's deer with many-pointed antlers standing in the sun.",
+        "shows": "earlier photo",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8323,8 +9247,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Toolache_wallaby",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Macropus_greyi_-_Gould.jpg",
+        "license": "Public domain",
+        "credit": "John Gould",
+        "alt": "Painting of two pale toolache wallabies, one upright and one crouching, among grasses.",
+        "shows": "old painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8366,8 +9294,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bali_tiger",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bali_Tiger_Ringling_Bros_1914.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Hary Atwell",
+        "alt": "Old circus photo of a tiger standing upright with its front paws on a trainer.",
+        "shows": "earlier photo, probably a Bali tiger",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8409,8 +9342,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Whooping_crane",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Grus_americana_Sasata.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Sasata",
+        "alt": "Tall white whooping crane standing among green plants.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8452,8 +9390,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Xerces_blue",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Glaucopsyche_xerces.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Brianwray26",
+        "alt": "Box of seven pinned Xerces blue butterflies with violet and brown wings.",
+        "shows": "museum specimens",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8497,8 +9440,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Takah%C4%93",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Male_takahe_walking_on_grass.jpg",
+        "license": "Public domain",
+        "credit": "Pseudopanax",
+        "alt": "Takahē with blue and green feathers and a thick red beak walking on grass.",
+        "shows": "the bird today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8540,8 +9487,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bermuda_petrel",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bermuda_Petrel_From_The_Crossley_ID_Guide_Eastern_Birds,_crop.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Richard Crossley",
+        "alt": "Two Bermuda petrels with long narrow wings flying over a grey sea.",
+        "shows": "composite photo",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8583,8 +9535,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Caribbean_monk_seal",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cms-newyorkzoologicalsociety1910.jpg",
+        "license": "Public domain",
+        "credit": "New York Zoological Society",
+        "alt": "Old photo of a dark Caribbean monk seal lying beside a fenced pool.",
+        "shows": "earlier photo",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8626,8 +9582,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Domesticated_silver_fox",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:L._Trut_and_domestic_Fox-1974.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Svetlana Argutinskaya",
+        "alt": "Black and white photo of Lyudmila Trut in a white coat bending to pet a dark fox.",
+        "shows": "later photo, 1974",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8670,8 +9631,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Barbary_lion",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Barbary_lion.jpg",
+        "license": "Public domain",
+        "credit": "Fernandus, published by Alfred Edward Pease",
+        "alt": "Old photo of a Barbary lion with a dark mane lying on a rock.",
+        "shows": "earlier photo",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8712,8 +9677,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Humpback_whale",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Humpback_whale_breaching_off_Cabo_San_Lucas.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Juan Cruzado Cortés",
+        "alt": "Humpback whale leaping out of blue water near a coast.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8754,8 +9724,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Przewalski's_horse",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Przewalskis_horse_02.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Claudia Feh",
+        "alt": "Sandy brown Przewalski's horse with a short dark mane standing on dry grassland.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8797,8 +9772,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Caspian_tiger",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Panthera_tigris_virgata.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Old photo of a Caspian tiger standing in front of a rock wall.",
+        "shows": "earlier photo",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8841,8 +9820,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Japanese_sea_lion",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Sea_lion_in_Takeshima,_Japan_(June_1934).jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Old photo of sea lions resting on a low rock in the sea.",
+        "shows": "earlier photo",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8884,8 +9867,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Arabian_oryx",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Arabian_oryx_(oryx_leucoryx).jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Charles J. Sharp",
+        "alt": "Pale Arabian oryx with long straight horns standing on orange desert sand.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8927,8 +9915,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mauritius_kestrel",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mauritius_kestrel_(Falco_punctatus).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Charles J. Sharp",
+        "alt": "Mauritius kestrel with a spotted white breast perched on a branch.",
+        "shows": "the bird today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8970,8 +9963,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Japanese_otter",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lutra_nippon.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "KKPCW",
+        "alt": "Mounted Japanese otter with pale brown fur on a red cloth in a glass case.",
+        "shows": "museum specimen",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9013,8 +10011,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Black_robin",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Black_Robin_on_Rangatira_Island.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Frances Schmechel",
+        "alt": "Small black robin perched on a branch among leaves.",
+        "shows": "the bird today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9056,8 +10059,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Black-footed_ferret",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mustela_nigripes_2.jpg",
+        "license": "Public domain",
+        "credit": "USFWS Mountain Prairie",
+        "alt": "Black-footed ferret with a dark face mask standing on bare ground at night.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9099,8 +10106,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Alaotra_grebe",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tachybaptus_rufolavatus_-_Z%C3%BCrich_Zoo.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Totodu74",
+        "alt": "Museum model of an Alaotra grebe with an orange neck and grey-brown body.",
+        "shows": "museum model",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9142,8 +10154,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Gastric-brooding_frog",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Rheobatrachus_silus.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Benjamin Healley",
+        "alt": "Dark preserved gastric-brooding frog with spread legs and a paper label.",
+        "shows": "museum specimen",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9185,8 +10202,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/P%C3%A8re_David's_deer",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Elaphurus_davidianus_001.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Lilly M",
+        "alt": "Père David's deer with antlers walking on green grass beside water.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9228,8 +10250,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/California_condor",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:California-condor-gymnogyps-californianus-078_(21196759264).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Don Graham",
+        "alt": "California condor with wide black and white wings flying against a blue sky.",
+        "shows": "the bird today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9271,8 +10298,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kaua%CA%BBi_%CA%BB%C5%8D%CA%BB%C5%8D",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kauaioo.jpg",
+        "license": "Public domain",
+        "credit": "Robert Shallenberger",
+        "alt": "Dark Kauaʻi ʻōʻō perched beside a red flower.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9314,8 +10345,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Atitl%C3%A1n_grebe",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pato_poc.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "SOUIL",
+        "alt": "Mounted Atitlán grebe with brown feathers and a thick pale beak.",
+        "shows": "museum specimen",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9358,8 +10394,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Golden_toad",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bufo_periglenes2.jpg",
+        "license": "Public domain",
+        "credit": "Charles H. Smith",
+        "alt": "Bright orange golden toad sitting on a large green leaf.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9401,8 +10441,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Saola",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pseudoryx_nghetinhensis,_b.PNG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Silviculture",
+        "alt": "Dark brown saola with long horns and white face marks standing in green forest.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9445,8 +10490,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/K%C4%81k%C4%81p%C5%8D",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Sirocco_full_length_portrait.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Department of Conservation",
+        "alt": "Green kākāpō with a pale face standing among forest plants.",
+        "shows": "the bird today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9488,8 +10538,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Slender-billed_curlew",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Naturalis_Biodiversity_Center_-_ZMA.AVES.1670_-_Numenius_tenuirostris_Vieillot,_1817_-_Scolopacidae_-_skin_specimen,_right_lateral_view_(cropped).jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Naturalis Biodiversity Center",
+        "alt": "Mounted slender-billed curlew with a long curved bill and spotted breast.",
+        "shows": "museum specimen",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9531,8 +10586,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Laotian_rock_rat",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Laonastes_aenigmamus_-_young_male_JP_Hugot_PLOS_ONE.jpg",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+        "credit": "Jean-Pierre Hugot",
+        "alt": "Dark grey, thick-furred Laotian rock rat sitting on wooden boards.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9576,8 +10636,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pyrenean_ibex",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pyrenean_Ibex.png",
+        "license": "Public domain",
+        "credit": "Joseph Wolf",
+        "alt": "Painting of a Pyrenean ibex with thick curved horns in the snow, with others behind.",
+        "shows": "old painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9619,8 +10683,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Dryococelus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lord_Howe_Island_stick_insect_Dryococelus_australis_10June2011_PalmNursery.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Granitethighs",
+        "alt": "Large, shiny black stick insect resting on a person's open hand.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9663,8 +10732,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Baiji",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Chinese_Baiji_dolphin_specimen_Qi_Qi.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Huangdan2060",
+        "alt": "Preserved grey baiji named Qi Qi with a long narrow beak in a museum case.",
+        "shows": "Qi Qi, preserved in a museum",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9708,8 +10782,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Iberian_lynx",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lince_ib%C3%A9rico_(Lynx_pardinus),_Almuradiel,_Ciudad_Real,_Espa%C3%B1a,_2021-12-19,_DD_07.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Diego Delso",
+        "alt": "Iberian lynx with a spotted coat, tufted ears and cheek ruffs standing on grass.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9752,8 +10831,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Chinese_paddlefish",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:A_specimen_of_Psephurus_gladius,_Museum_of_Hydrobiological_Sciences,_Wuhan_Institute_of_Hydrobiology_(4).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Alneth",
+        "alt": "Preserved Chinese paddlefish with a long snout in a lit glass tank.",
+        "shows": "museum specimen",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9795,8 +10879,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bald_eagle",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bald_eagle_about_to_fly_in_Alaska_(2016).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Andy Morffew",
+        "alt": "Bald eagle with raised wings on a tree stump in front of snowy mountains.",
+        "shows": "the bird today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9838,8 +10927,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bramble_Cay_melomys",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bramble-cay-melomys.jpg",
+        "license": "CC BY 3.0 AU",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/au/deed.en",
+        "credit": "Ian Bell, State of Queensland",
+        "alt": "Small brown Bramble Cay melomys on sand and low green plants.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9882,8 +10976,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Christmas_Island_pipistrelle",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:ChristmasIsland(Australia)_FlyingFishCove02.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "MUK",
+        "alt": "Rocky green coast of Christmas Island beside clear blue water.",
+        "shows": "the island where it lived",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9925,8 +11024,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Western_black_rhinoceros",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Diceros_bicornis_longipes.jpg",
+        "license": "Public domain",
+        "credit": "Senckenberg Museum",
+        "alt": "Old photo of a western black rhinoceros skull with a full row of teeth, seen from the side.",
+        "shows": "skull",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9970,8 +11073,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pinta_Island_tortoise",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lonesome_George_in_profile.png",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Mike Weston",
+        "alt": "Lonesome George, a giant tortoise with a saddle-shaped shell and a long raised neck.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10014,8 +11122,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Giant_panda",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Grosser_Panda.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "J. Patrick Fischer",
+        "alt": "Black and white giant panda standing among green plants.",
+        "shows": "the animal today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10059,8 +11172,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ecnomiohyla_rabborum",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ecnomiohyla_rabborum.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Brian Gratwicke",
+        "alt": "Brown tree frog with large dark eyes and wide webbed feet on green moss.",
+        "shows": "the same kind of frog",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10103,8 +11221,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Guam_rail",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:GuamRail02.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Greg Hume",
+        "alt": "Brown Guam rail with a black and white barred belly walking on stones.",
+        "shows": "the bird today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10147,8 +11270,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Spix's_macaw",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cyanopsitta_spixii_-Vogelpark_Walsrode,_Walsrode,_Germany-1980.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Rüdiger Stehn",
+        "alt": "Blue Spix's macaw with a pale grey-blue head perched in front of a yellow background.",
+        "shows": "a captive macaw, 1980",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,

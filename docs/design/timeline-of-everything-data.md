@@ -99,7 +99,8 @@ layer, extinctions included, so the Disasters layer stays for mass extinctions.
   species that may not be gone.
 - Yak, reindeer, Bactrian camel, rabbit, ferret and honey bee domestication were
   left out, because no usable date was found in their articles.
-- No pictures have been chosen for these records.
+- All 233 records have a picture. The card says when it shows a fossil, a skeleton,
+  a museum specimen, an artist's reconstruction or a living relative.
 
 ## Wars and disasters (2026-12-28)
 
@@ -148,6 +149,8 @@ years ago to Chang'e 6 in 2024. The atlas now has 1,629 checked events.
 - Details that came from a second article name it in `sources`.
 - Europe has 121 of the 275 and North America 54. Oceania, the Americas before 1500
   and Africa outside Egypt are thin.
+- All 275 records have a picture. When it is not the original, the card says so, for
+  example "the inventor", "modern replica" or "a later copy".
 - Cultural events have their own file, described below.
 
 ## Cultural events (2026-12-28)
@@ -190,8 +193,8 @@ checked events.
 - A Kind Robots illustration wins over a sourced picture. Events drawn as a full-stage
   scene keep the illustration or stay without a picture.
 - Muhammad is not depicted. The Hijrah card shows a mosque in Medina.
-- Culture and people are done. Countries, borders, animals, wars, disasters,
-  discoveries and most of deep time have no pictures yet.
+- Culture, people, animals and discoveries are done. Countries, borders, wars,
+  disasters and most of deep time have no pictures yet.
 - A picture of a person is always an unedited file from Commons. Nobody's picture is
   altered here.
 

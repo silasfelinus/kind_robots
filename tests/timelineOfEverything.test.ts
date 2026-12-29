@@ -436,7 +436,7 @@ test('deep-time extension preserves prototype bookmarks without misleading pins'
 
 test('sourced pictures carry credit, license and what they show', () => {
   const sourced = ATLAS_EVENTS.filter((event) => event.picture)
-  assert.ok(sourced.length >= 697)
+  assert.ok(sourced.length >= 1200)
   for (const event of sourced) {
     const { credit, license, licenseUrl, shows } = event.picture!
     assert.ok(credit && license && shows && event.alt, event.id)
@@ -449,14 +449,17 @@ test('sourced pictures carry credit, license and what they show', () => {
       /^https:\/\/commons\.wikimedia\.org\/wiki\/Special:FilePath\/[^?#\s]+\?width=250$/,
     )
   }
-  const culture = ATLAS_EVENTS.filter(
-    (event) => event.record?.categories[0] === 'culture',
-  )
-  assert.ok(culture.filter((event) => event.picture).length >= 323)
-  const people = ATLAS_EVENTS.filter(
-    (event) => event.record?.categories[0] === 'people',
-  )
-  assert.ok(people.filter((event) => event.picture).length >= 370)
+  for (const [category, least] of [
+    ['culture', 323],
+    ['people', 370],
+    ['animals', 225],
+    ['discovery', 265],
+  ] as const) {
+    const pictured = sourced.filter(
+      (event) => event.record?.categories[0] === category,
+    )
+    assert.ok(pictured.length >= least, `${category}: ${pictured.length}`)
+  }
   const illustrated = ATLAS_EVENTS.find((event) => event.id === 'toe-haiti')!
   assert.equal(illustrated.picture, undefined)
   assert.match(illustrated.image!, /^\/images\//)

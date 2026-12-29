@@ -11,7 +11,7 @@
 // can be read. Images that no game has wired stand in FOUND_PORTRAITS.
 import { PLUMBER_ART } from './arcade/games/savePlumberArt'
 import { characterPortraitPath } from './rulerHooked/characterArt'
-import { COUCH_VOYAGE_ART_IDS } from './gameOfCaptains/voyagePaintings'
+import { COUCH_PAINTED_ART_IDS } from './gameOfCaptains/paintedArt'
 import { slimeArtId, slimeCardArtId } from './slimeCity/artManifest'
 import { CAST_WAVES } from './gameCastBackfill/waves'
 import { CHARACTER_PORTRAITS_HELD, FOUND_PORTRAITS } from './characterPortraits'
@@ -53,7 +53,8 @@ const FROM_THE_GAME: Readonly<
       slimeArtId('bosses', CREW_BOSS_PICTURES[key] ?? '') ??
         slimeCardArtId(key),
     ),
-  'game-of-captains': (key) => byId(COUCH_VOYAGE_ART_IDS[`antagonists/${key}`]),
+  'game-of-captains': (key) =>
+    byId(COUCH_PAINTED_ART_IDS[`antagonists/${key}`]),
   'save-the-plumber': (key) => {
     const boss = PLUMBER_BOSS_PICTURES[key]
     if (boss) return { imagePath: PLUMBER_ART.boss(boss, 'idle') }

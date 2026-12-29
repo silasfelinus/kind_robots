@@ -17,7 +17,7 @@
         <p class="truncate text-lg font-black">{{ partnerName }}</p>
         <p
           class="text-sm"
-          :class="call.phase === 'ended' ? 'text-base-content/70' : ''"
+          :class="call.phase === 'ended' ? 'text-base-content/90' : ''"
           aria-live="polite"
           data-testid="chat-friend-call-status"
         >
@@ -34,7 +34,7 @@
       </div>
     </div>
 
-    <p v-if="voiceLine" class="text-xs text-base-content/70">
+    <p v-if="voiceLine" class="text-xs text-base-content/90">
       {{ voiceLine }}
     </p>
 
@@ -53,7 +53,7 @@
           class="max-w-[85%] rounded-2xl px-3 py-1.5 text-sm"
           :class="
             turn.sender === 'USER'
-              ? 'rounded-br-md bg-primary/80 text-primary-content'
+              ? 'rounded-br-md bg-primary text-primary-content'
               : 'rounded-bl-md bg-base-300'
           "
         >
@@ -67,7 +67,7 @@
       </li>
       <li v-if="call.opening" class="flex justify-end">
         <p
-          class="max-w-[85%] rounded-2xl rounded-br-md bg-primary/50 px-3 py-1.5 text-sm text-primary-content"
+          class="max-w-[85%] rounded-2xl rounded-br-md bg-primary/20 px-3 py-1.5 text-sm text-base-content"
           data-testid="chat-friend-call-opening"
         >
           {{ call.opening }}
@@ -83,7 +83,7 @@
       </li>
     </ol>
 
-    <p v-if="call.problem" class="text-xs text-warning" role="status">
+    <p v-if="call.problem" class="kr-says-warning text-xs" role="status">
       {{ call.problem }}
     </p>
 
@@ -111,7 +111,7 @@
             <icon name="kind-icon:send" class="size-5" />
             Done talking
           </button>
-          <p v-else class="text-sm font-semibold text-success">
+          <p v-else class="kr-says-success text-sm font-semibold">
             Listening… pause when you are done
           </p>
         </template>
@@ -126,14 +126,14 @@
       </div>
       <p
         v-if="call.conversation"
-        class="text-center text-xs text-base-content/70"
+        class="text-center text-xs text-base-content/90"
         data-testid="chat-friend-call-conversation"
       >
         Keep talking, no wake word needed. Say goodbye to finish.
       </p>
       <p
         v-if="!call.canListen && call.speechStatus !== 'checking'"
-        class="text-center text-xs text-base-content/70"
+        class="text-center text-xs text-base-content/90"
       >
         This browser cannot hear you on the device, so type your side and
         {{ partnerName }} still talks back.

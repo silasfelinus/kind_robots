@@ -34,7 +34,7 @@
     >
       Project
     </button>
-    <p v-if="problem" class="w-full px-1 text-xs text-error" role="alert">
+    <p v-if="problem" class="kr-says-error w-full text-xs" role="alert">
       {{ problem }}
     </p>
   </form>

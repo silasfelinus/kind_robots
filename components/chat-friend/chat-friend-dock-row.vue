@@ -29,7 +29,7 @@
           </span>
           <span
             v-if="row.title || row.project"
-            class="block truncate text-xs text-base-content/60"
+            class="block truncate text-xs text-base-content/90"
           >
             {{ row.title ? row.partner.name : '' }}
             {{ row.title && row.project ? ' · ' : '' }}
@@ -37,11 +37,7 @@
           </span>
           <span
             class="block truncate text-xs"
-            :class="
-              row.activity === 'typing'
-                ? 'text-primary'
-                : 'text-base-content/60'
-            "
+            :class="{ 'font-semibold': row.activity === 'typing' }"
           >
             {{ preview }}
           </span>
@@ -52,7 +48,7 @@
       </button>
       <button
         type="button"
-        class="grid size-11 shrink-0 place-items-center rounded-full text-base-content/80 hover:bg-error/15 hover:text-error focus-visible:outline"
+        class="grid size-11 shrink-0 place-items-center rounded-full text-base-content/90 hover:bg-error/15 hover:text-base-content focus-visible:outline"
         :aria-label="'Delete the chat ' + label"
         title="Delete chat"
         :aria-expanded="deleting"

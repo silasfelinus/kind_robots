@@ -1,6 +1,5 @@
 // PATCH /api/chat-threads/:id — pin or unpin a thread as a favorite
-// ({ isFavorite }), mute the partner's first texts ({ muteFirstTexts }), or
-// let someone new walk in when the subject changes ({ drift }).
+// ({ isFavorite }) or mute the partner's first texts ({ muteFirstTexts }).
 import {
   createError,
   defineEventHandler,
@@ -28,30 +27,7 @@ export default defineEventHandler(async (event) => {
     const body = (await readBody(event)) as {
       isFavorite?: unknown
       muteFirstTexts?: unknown
-      drift?: unknown
     } | null
-    if (typeof body?.drift === 'boolean') {
-      if (thread.origin === 'CROSSOVER')
-        throw createError({
-          statusCode: 409,
-          message: 'Nobody else can join a crossover.',
-        })
-      const drifting = await prisma.chatThread.update({
-        where: { id: thread.id },
-        data: { drift: body.drift, driftPending: null },
-      })
-      return {
-        success: true,
-        data: {
-          id: drifting.id,
-          isFavorite: drifting.isFavorite,
-          favoriteOrder: drifting.favoriteOrder,
-          muteFirstTexts: drifting.muteFirstTexts,
-          drift: drifting.drift,
-        },
-        statusCode: 200,
-      }
-    }
     if (typeof body?.muteFirstTexts === 'boolean') {
       const muted = await prisma.chatThread.update({
         where: { id: thread.id },

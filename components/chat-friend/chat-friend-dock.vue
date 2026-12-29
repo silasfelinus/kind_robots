@@ -43,16 +43,6 @@
           </span>
           <chat-friend-wake-button />
           <chat-friend-conversation-toggle />
-          <button
-            v-if="dock.view === 'home'"
-            type="button"
-            class="btn btn-ghost btn-sm btn-square"
-            aria-label="New chat"
-            data-testid="chat-friend-drawer-new"
-            @click="dock.showPicker()"
-          >
-            <icon name="kind-icon:add" class="size-4" />
-          </button>
           <nuxt-link
             v-if="userStore.isAdmin"
             :to="fullPageLink"
@@ -97,7 +87,7 @@
         <chat-friend-wake-status />
         <p
           v-if="chat.error"
-          class="rounded-2xl border border-error/50 px-3 py-1 text-xs text-error"
+          class="rounded-2xl border border-error/50 px-3 py-1 text-xs"
         >
           {{ chat.error }}
         </p>

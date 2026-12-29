@@ -1,9 +1,18 @@
 <template>
   <div class="kr-scroll min-h-0 flex-1" data-testid="chat-friend-drawer-list">
+    <button
+      type="button"
+      class="btn btn-primary btn-sm mb-2 w-full"
+      data-testid="chat-friend-drawer-new"
+      @click="dock.showPicker()"
+    >
+      <icon name="kind-icon:add" class="size-4" />
+      New chat
+    </button>
     <nuxt-link
       v-if="user.isAdmin"
       :to="CHAT_DOCK_FULL_PAGE"
-      class="btn btn-primary btn-sm mb-2 w-full"
+      class="btn btn-outline btn-sm mb-2 w-full"
       @click="dock.close()"
     >
       <icon name="kind-icon:expand" class="size-4" />
@@ -25,7 +34,7 @@
         <span class="block truncate font-bold">
           {{ dock.hostPreset.name }}
         </span>
-        <span class="block truncate text-xs text-base-content/60">
+        <span class="block truncate text-xs text-base-content/90">
           {{ dock.hostPreset.label || 'Your host' }}
         </span>
       </span>
@@ -39,7 +48,7 @@
 
     <template v-if="dock.sections.favorites.length">
       <h3
-        class="px-2 pt-2 pb-1 text-xs font-bold uppercase tracking-[.16em] text-base-content/60"
+        class="px-2 pt-2 pb-1 text-xs font-bold uppercase tracking-[.16em] text-base-content/90"
       >
         Favorites
       </h3>
@@ -76,7 +85,7 @@
 
     <template v-if="dock.sections.recent.length">
       <h3
-        class="px-2 pt-2 pb-1 text-xs font-bold uppercase tracking-[.16em] text-base-content/60"
+        class="px-2 pt-2 pb-1 text-xs font-bold uppercase tracking-[.16em] text-base-content/90"
       >
         Recent
       </h3>
@@ -102,23 +111,19 @@
         </li>
       </ul>
     </template>
-    <p v-if="chat.threadListError" role="alert" class="p-2 text-sm text-error">
+    <p
+      v-if="chat.threadListError"
+      role="alert"
+      class="kr-says-error my-2 text-sm"
+    >
       {{ chat.threadListError }}
     </p>
-    <div
+    <p
       v-if="!chat.threads.length && !chat.threadListLoading"
-      class="flex flex-col items-center gap-2 p-6 text-center text-sm text-base-content/60"
+      class="p-6 text-center text-sm"
     >
-      <p>No chats yet.</p>
-      <button
-        type="button"
-        class="btn btn-primary btn-sm"
-        @click="dock.showPicker()"
-      >
-        <icon name="kind-icon:add" class="size-4" />
-        Start a chat
-      </button>
-    </div>
+      No chats yet.
+    </p>
   </div>
 </template>
 

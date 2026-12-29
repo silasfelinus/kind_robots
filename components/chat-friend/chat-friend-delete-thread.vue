@@ -8,12 +8,14 @@
     @keydown.esc.stop="emit('close')"
   >
     <p class="font-bold break-words">Delete “{{ label }}”?</p>
-    <p class="text-xs text-base-content/70">
+    <p class="text-xs text-base-content/90">
       Every text and screenshot in this chat goes, and so does what
       {{ partnerName }} learned from it. Pictures drawn for you stay in your own
       art. You can’t undo this.
     </p>
-    <p v-if="failure" role="alert" class="text-xs text-error">{{ failure }}</p>
+    <p v-if="failure" role="alert" class="kr-says-error text-xs">
+      {{ failure }}
+    </p>
     <div class="flex flex-wrap justify-end gap-2">
       <button
         ref="keep"

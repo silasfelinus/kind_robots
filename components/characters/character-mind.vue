@@ -19,7 +19,7 @@
           class="rounded-2xl bg-primary/10 px-3 py-2 text-sm"
         >
           <b class="block">{{ belief.name }}</b>
-          <span v-if="belief.says" class="opacity-80">{{ belief.says }}</span>
+          <span v-if="belief.says">{{ belief.says }}</span>
         </p>
       </dd>
     </div>
@@ -42,7 +42,7 @@
         <icon name="kind-icon:bookshelf" class="size-4 text-primary" />
         Education
       </dt>
-      <dd class="text-sm opacity-80">{{ mind.education }}</dd>
+      <dd class="text-sm">{{ mind.education }}</dd>
     </div>
   </dl>
 </template>

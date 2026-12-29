@@ -1,7 +1,7 @@
 <template>
   <p
     class="mt-1 flex max-w-[85%] items-center gap-2 px-2 text-xs"
-    :class="drawing.state === 'failed' ? 'text-error' : 'text-base-content/70'"
+    :class="{ 'kr-says-error': drawing.state === 'failed' }"
     role="status"
     data-testid="chat-friend-drawing"
   >

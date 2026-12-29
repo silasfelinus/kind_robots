@@ -48,7 +48,7 @@
         <button
           v-if="!mine"
           type="button"
-          class="grid size-9 place-items-center rounded-full text-base-content/60 hover:bg-base-content/10 hover:text-base-content"
+          class="grid size-9 place-items-center rounded-full text-base-content/90 hover:bg-base-content/10 hover:text-base-content"
           :class="reacting ? 'bg-base-content/10 text-base-content' : ''"
           aria-label="React"
           title="React"
@@ -60,7 +60,7 @@
         </button>
         <button
           type="button"
-          class="grid size-9 place-items-center rounded-full text-lg leading-none font-black text-base-content/60 hover:bg-base-content/10 hover:text-base-content"
+          class="grid size-9 place-items-center rounded-full text-lg leading-none font-black text-base-content/90 hover:bg-base-content/10 hover:text-base-content"
           aria-label="More about this text"
           title="More"
           :aria-expanded="open"
@@ -98,9 +98,7 @@
     <span
       v-if="receipt"
       class="px-2 pt-0.5 text-[11px]"
-      :class="
-        message.status === 'FAILED' ? 'text-error' : 'text-base-content/60'
-      "
+      :class="message.status === 'FAILED' ? 'kr-says-error' : ''"
       >{{ receipt }}</span
     >
     <div
@@ -139,7 +137,7 @@
       <button
         v-if="!removing"
         type="button"
-        class="btn btn-ghost btn-sm min-h-11 self-start text-error"
+        class="btn btn-ghost btn-sm min-h-11 self-start"
         data-testid="chat-friend-delete-text"
         @click="removing = true"
       >

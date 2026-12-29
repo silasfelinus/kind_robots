@@ -8,12 +8,12 @@
     aria-label="Beliefs, crafts and Rainbow Butterflies"
     data-testid="character-rainbow"
   >
-    <p v-if="creative.error" class="text-sm text-error" role="alert">
+    <p v-if="creative.error" class="kr-says-error text-sm" role="alert">
       {{ creative.error }}
     </p>
     <p
       v-else-if="creative.notice"
-      class="text-sm font-semibold text-success"
+      class="kr-says-success text-sm font-semibold"
       role="status"
     >
       {{ creative.notice }}
@@ -119,7 +119,7 @@
             <li
               v-for="name in namesIn(current.craft.inspirations)"
               :key="name"
-              class="badge badge-secondary badge-outline h-auto py-1"
+              class="badge badge-outline h-auto py-1"
             >
               {{ name }}
             </li>
@@ -155,7 +155,7 @@
                   : 'Not on Rainbow Butterflies yet'
               }}
             </h3>
-            <p class="text-sm opacity-75">{{ standing }}</p>
+            <p class="text-sm">{{ standing }}</p>
           </div>
         </div>
         <button
@@ -200,7 +200,7 @@
             <button
               v-if="view.rainbow.mine"
               type="button"
-              class="btn btn-ghost ms-auto min-h-11 text-error"
+              class="btn btn-outline ms-auto min-h-11 border-error"
               :disabled="creative.saving"
               @click="leave"
             >

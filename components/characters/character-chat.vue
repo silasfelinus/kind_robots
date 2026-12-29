@@ -419,7 +419,6 @@ const userStore = useUserStore()
 const creative = useCreativeProfileStore()
 const route = useRoute()
 
-/* A link to a character opens on who they are; Chat on a card, on the chat. */
 /* A link to somebody shows who they are; picking them in the gallery, where
  * that was already on the card, starts the chat. */
 const openingMode = (): CharacterInteractMode =>

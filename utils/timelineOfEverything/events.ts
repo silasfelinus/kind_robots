@@ -383,7 +383,7 @@ export const ATLAS_EVENTS = atlasEventsFromDataset(
   validateAtlasDataset({
     ...pilot,
     dataset: 'timeline-of-everything-private-atlas',
-    version: '2.8.0',
+    version: '2.9.0',
     events: [
       pilot,
       deepTime,

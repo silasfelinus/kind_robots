@@ -140,6 +140,11 @@ export const FOUND_PORTRAITS: Readonly<Record<string, number>> = {
   'slime-city-dr-bell': 291764,
   'slime-city-pipkin': 291762,
   'slime-city-qube': 291763,
+  'comet-city-henchman-page-turn': 291756,
+  'comet-city-henchman-sir-cap-permission': 291757,
+  'ecotone-local-midnight-magistrate-tony-miranda': 291758,
+  'ecotone-local-wandering-arrows-hap-sundberg': 291759,
+  'emperor-of-dust-odo-umber': 291760,
 }
 
 /** Characters restricted to a separately reviewed portrait. */

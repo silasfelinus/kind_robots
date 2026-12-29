@@ -24,6 +24,7 @@ import { MEMORY_PROGRESS_KEYS } from '../memoryDungeon/resetProgress'
 import { SOLO_RUN_SAVE_KEY } from '../checkmateChaos/rogueliteSave'
 import { SCRAPBOOK_KEY } from '../checkmateChaos/scrapbook'
 import { EMPEROR_STORAGE_KEYS } from '../emperorOfDust/fortress/storageKeys'
+import { BOG_WITCH_SAVE_KEYS } from '../bogWitch/progress'
 import { ATLAS_SAVED_KEY } from '../timelineOfEverything/savedKey'
 
 export type GameSaveSpec = {
@@ -43,6 +44,12 @@ export type GameSaveSpec = {
 export const DEFAULT_GAME_SAVE_BYTES = 512 * 1024
 
 const specs: GameSaveSpec[] = [
+  {
+    slug: 'bog-witch',
+    title: 'Bog Witch',
+    keys: Object.values(BOG_WITCH_SAVE_KEYS),
+    accountScoped: true,
+  },
   {
     slug: 'rainbow-bullet-hell-space-princess',
     title: 'Rainbow Bullet Hell Space Princess quests',

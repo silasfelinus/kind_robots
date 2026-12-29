@@ -8,6 +8,15 @@
     <header-page-bar console-theme="bog-witch" inline-landscape>
       <div class="flex min-w-0 flex-1 items-center gap-2 text-sm font-bold">
         <span class="truncate">Bog Witch</span>
+        <button
+          v-if="ready"
+          type="button"
+          class="btn btn-xs shrink-0"
+          data-testid="bog-saves"
+          @click="saving = true"
+        >
+          Saves
+        </button>
         <template v-if="playing && store.match">
           <span class="shrink-0" data-testid="bog-night">
             Night {{ store.match.night }} / {{ store.match.rules.nights }}
@@ -45,8 +54,24 @@
     </header-page-bar>
     <page-help label="All 36 cards" @open="browsing = true" />
     <div class="bog-room relative min-h-0 flex-1" :style="trySize">
-      <BogWitchTable v-if="playing" @again="start" @home="leave" />
+      <div v-if="!ready" class="grid h-full place-items-center" role="status">
+        Getting your bog ready…
+      </div>
+      <BogWitchTable v-else-if="playing" @again="start" @home="leave" />
       <BogWitchHome v-else @start="start" @resume="resume" />
+      <BogWitchSheet
+        v-if="ready && saving"
+        title="Saved progress"
+        @close="saving = false"
+      >
+        <div class="grid grid-cols-2 gap-2 text-sm">
+          <p>Matches: {{ store.progress.games }}</p>
+          <p>Wins: {{ store.progress.wins }}</p>
+          <p>Best Renown: {{ store.progress.bestRenown }}</p>
+          <p>Cards found: {{ store.progress.collectedCards.length }} / 36</p>
+        </div>
+        <KrSavePanel game="bog-witch" />
+      </BogWitchSheet>
       <BogWitchSheet
         v-if="browsing"
         title="All 36 cards"
@@ -67,10 +92,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Pace } from '~/stores/bogWitchStore'
 import { useBogWitchStore } from '~/stores/bogWitchStore'
 import { useUserStore } from '~/stores/userStore'
+import { useGameSaveStore } from '~/stores/gameSaveStore'
 import { CARDS } from '~/utils/bogWitch/cards'
 
 const PACE_LABEL: Record<Pace, string> = {
@@ -80,7 +106,12 @@ const PACE_LABEL: Record<Pace, string> = {
 }
 const store = useBogWitchStore()
 const user = useUserStore()
+const saves = useGameSaveStore()
 const browsing = ref(false)
+const saving = ref(false)
+const ready = ref(false)
+let generation = 0
+let stopAccountWatch: (() => void) | undefined
 const playing = computed(() => store.match !== null)
 
 /** `?size=366x540` shows the table at another screen's size, for playtests. */
@@ -113,7 +144,37 @@ function nextPace() {
   store.choosePace(order[next] ?? 'steady')
 }
 
-onBeforeUnmount(leave)
+onMounted(() => {
+  stopAccountWatch = watch(
+    () => user.authenticatedUserId,
+    async (id) => {
+      const current = ++generation
+      ready.value = false
+      saving.value = false
+      browsing.value = false
+      store.leave()
+      saves.unwatch('bog-witch')
+      try {
+        await saves.prepare('bog-witch')
+      } finally {
+        if (current === generation) {
+          store.initialize(id)
+          saves.watch('bog-witch')
+          ready.value = true
+          saving.value = saves.statusFor('bog-witch').phase === 'conflict'
+        }
+      }
+    },
+    { immediate: true, flush: 'sync' },
+  )
+})
+onBeforeUnmount(() => {
+  generation++
+  stopAccountWatch?.()
+  if (ready.value) void saves.autosave('bog-witch')
+  saves.unwatch('bog-witch')
+  leave()
+})
 useHead({ title: 'Bog Witch' })
 </script>
 

@@ -26,7 +26,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at Hamadan"
       },
-      "summary": "Iran was first unified under the Medes in about 678 BC.",
+      "summary": "Iran was first unified under the Medes in about 678 BCE.",
       "caption": "The Medes bring Iran together for the first time. The Achaemenid Empire followed in 550 BCE.",
       "tone": "plain",
       "sources": [
@@ -76,7 +76,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at Xianyang, near the Qin capital"
       },
-      "summary": "China was unified for the first time under the Qin in 221 BC.",
+      "summary": "China was unified for the first time under the Qin in 221 BCE.",
       "caption": "The state of Qin brings China under one ruler for the first time.",
       "tone": "plain",
       "sources": [
@@ -7531,8 +7531,8 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at the capital"
       },
-      "summary": "Nauru became independent from Australia, New Zealand and the United Kingdom on 31 January 1968.",
-      "caption": "Nauru becomes independent from three countries at once: Australia, New Zealand and the United Kingdom.",
+      "summary": "Nauru became independent from Australia on 31 January 1968.",
+      "caption": "Nauru becomes independent. Australia had been running the island on behalf of itself, New Zealand and the United Kingdom.",
       "tone": "plain",
       "sources": [
         {
@@ -8630,7 +8630,7 @@
         "meaning": "Shown at the capital"
       },
       "summary": "Suriname became independent from the Netherlands on 25 November 1975.",
-      "caption": "Suriname becomes independent, the only country in South America to do so from the Netherlands.",
+      "caption": "Suriname becomes independent. It is the only independent state outside Europe where Dutch is the official and prevailing language.",
       "tone": "plain",
       "sources": [
         {

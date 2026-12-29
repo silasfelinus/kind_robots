@@ -8908,6 +8908,7 @@
       },
       "summary": "The last widely accepted sighting of a dodo was on Mauritius in 1662.",
       "caption": "The last widely accepted sighting of a dodo. It was a flightless member of the pigeon family. What it really looked like is still unresolved.",
+      "dispute": "A sighting was claimed in 1688, and one estimate puts the end around 1693.",
       "tone": "dry",
       "sources": [
         {
@@ -10205,7 +10206,7 @@
       },
       "place": {
         "kind": "region",
-        "label": "Ituri Forest, Congo",
+        "label": "Ituri Forest, Democratic Republic of the Congo",
         "body": "earth",
         "representativePoint": [28.5, 2.0],
         "basis": "coordinates in the Wikipedia article on the place shown",
@@ -11264,7 +11265,7 @@
         "point": [22.0, 0.0],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "James Chapin described the Congo peafowl, the only peafowl native to Africa, in 1936.",
+      "summary": "James Chapin described the Congo peafowl, a peafowl native to the Congo Basin, in 1936.",
       "caption": "Chapin had seen odd feathers in Congolese headdresses. In 1934 the match turned up in a Belgian museum: two stuffed birds with the label Indian peacock.",
       "tone": "plain",
       "sources": [
@@ -13093,7 +13094,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Secretariat won the Belmont Stakes and the Triple Crown on 9 June 1973.",
-      "caption": "No horse has beaten his time. More than 5,000 winning tickets were never cashed, probably because people would sooner keep the paper.",
+      "caption": "His time is still the American record for a mile and a half on dirt. More than 5,000 winning tickets were never cashed, probably kept as souvenirs.",
       "tone": "plain",
       "sources": [
         {
@@ -16670,7 +16671,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The giant tortoise Diego was released on his home island of Española on 15 June 2020.",
-      "caption": "Only 15 of his kind were left when breeding began. He fathered more than 900 young. Another male, E5, fathered more and got none of the headlines.",
+      "caption": "Only 15 of his kind were left when breeding began. He fathered more than 900 young. Another male, E5, fathered more, but Diego got most of the attention.",
       "tone": "plain",
       "sources": [
         {

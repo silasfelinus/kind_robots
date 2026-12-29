@@ -315,7 +315,7 @@
       "id": "toe-end-permian",
       "title": "The worst extinction known",
       "categories": ["extinction", "climate"],
-      "regions": ["global", "East Asia"],
+      "regions": ["global", "East Asia", "Asia"],
       "time": {
         "start": -251950050,
         "end": -251850050,
@@ -429,7 +429,7 @@
       "id": "toe-india-asia",
       "title": "India begins to run into Asia",
       "categories": ["tectonics"],
-      "regions": ["South Asia", "East Asia"],
+      "regions": ["South Asia", "East Asia", "Asia"],
       "time": {
         "start": -64998050,
         "end": -54998050,
@@ -498,6 +498,7 @@
       },
       "summary": "Homo sapiens fossils and stone tools at Jebel Irhoud are dated to 315,000 plus or minus 34,000 years by heated flint.",
       "caption": "Early members of our species are making stone tools and lighting fires in Morocco. Their burnt flints now serve as the date stamp.",
+      "dispute": "Some researchers doubt that these fossils are Homo sapiens.",
       "tone": "dry",
       "sources": [
         {
@@ -585,7 +586,7 @@
       "id": "toe-sulawesi-story",
       "title": "A picture that tells a story",
       "categories": ["culture"],
-      "regions": ["Southeast Asia"],
+      "regions": ["Southeast Asia", "Asia"],
       "time": {
         "start": -49250,
         "end": -49250,
@@ -689,7 +690,7 @@
       "id": "toe-gobekli-tepe",
       "title": "Carved pillars at Göbekli Tepe",
       "categories": ["culture", "civilization"],
-      "regions": ["West Asia"],
+      "regions": ["West Asia", "Asia"],
       "time": {
         "start": -9499,
         "end": -7999,
@@ -766,6 +767,13 @@
           "supports": "date, place and claims",
           "kind": "wikipedia",
           "revision": 1392331040
+        },
+        {
+          "title": "Caral–Supe civilization, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Caral%E2%80%93Supe_civilization",
+          "supports": "no pottery",
+          "kind": "wikipedia",
+          "revision": 1392685012
         }
       ],
       "image": {
@@ -792,7 +800,7 @@
       "id": "toe-moenjodaro",
       "title": "Moenjodaro, a city with drains",
       "categories": ["civilization"],
-      "regions": ["South Asia"],
+      "regions": ["South Asia", "Asia"],
       "time": {
         "start": -2499,
         "end": -1699,
@@ -843,7 +851,7 @@
       "id": "toe-brahmagupta-zero",
       "title": "Rules for zero",
       "categories": ["discovery"],
-      "regions": ["South Asia"],
+      "regions": ["South Asia", "Asia"],
       "time": {
         "start": 628,
         "end": 628,
@@ -902,7 +910,7 @@
       "id": "toe-supernova-1054",
       "title": "A new star in broad daylight",
       "categories": ["cosmos", "discovery"],
-      "regions": ["East Asia", "West Asia"],
+      "regions": ["East Asia", "West Asia", "Asia"],
       "time": {
         "start": 1054.5205,
         "end": 1056.2787,
@@ -1171,7 +1179,7 @@
       "id": "toe-jikji",
       "title": "Jikji, printed in metal type",
       "categories": ["discovery", "culture"],
-      "regions": ["East Asia"],
+      "regions": ["East Asia", "Asia"],
       "time": {
         "start": 1377,
         "end": 1377,
@@ -1222,7 +1230,7 @@
       "id": "toe-ulugh-beg",
       "title": "Ulugh Beg’s observatory",
       "categories": ["discovery"],
-      "regions": ["Central Asia"],
+      "regions": ["Central Asia", "Asia"],
       "time": {
         "start": 1420,
         "end": 1437,
@@ -1281,7 +1289,7 @@
       "id": "toe-cascadia",
       "title": "The Cascadia earthquake",
       "categories": ["disaster", "tectonics"],
-      "regions": ["North America", "East Asia"],
+      "regions": ["North America", "East Asia", "Asia"],
       "time": {
         "start": 1700.0685,
         "end": 1700.0685,
@@ -1339,7 +1347,7 @@
       "id": "toe-lisbon",
       "title": "The Lisbon earthquake",
       "categories": ["disaster"],
-      "regions": ["Europe", "North Africa"],
+      "regions": ["Europe", "North Africa", "Africa"],
       "time": {
         "start": 1755.8329,
         "end": 1755.8329,
@@ -1444,7 +1452,7 @@
       "id": "toe-tambora",
       "title": "Mount Tambora erupts",
       "categories": ["disaster", "climate"],
-      "regions": ["Southeast Asia", "global"],
+      "regions": ["Southeast Asia", "global", "Asia"],
       "time": {
         "start": 1815.2712,
         "end": 1815.2712,
@@ -1713,7 +1721,7 @@
       "id": "toe-chandrayaan-3",
       "title": "Chandrayaan-3 lands near the lunar south pole",
       "categories": ["discovery", "cosmos"],
-      "regions": ["beyond Earth", "South Asia"],
+      "regions": ["beyond Earth", "South Asia", "Asia"],
       "time": {
         "start": 2023.6425,
         "end": 2023.6425,

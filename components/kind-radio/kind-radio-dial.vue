@@ -26,7 +26,7 @@
               : 'kind-icon:volume'
             : 'kind-icon:boombox'
         "
-        class="h-5 w-5 xl:h-7 xl:w-7"
+        class="kr-header-tool-art h-5 w-5 xl:h-7 xl:w-7"
         :class="{ 'kind-radio-pulse': radio.listening }"
       />
     </button>

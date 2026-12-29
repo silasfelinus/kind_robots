@@ -65,7 +65,7 @@
         <img
           :src="store.currentAvatar"
           :alt="`${userStore.username} avatar`"
-          class="h-full w-full rounded-full object-cover"
+          class="kr-header-tool-art h-full w-full rounded-full object-cover"
         />
 
         <span

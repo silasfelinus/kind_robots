@@ -14,7 +14,7 @@
     <button
       ref="gearButton"
       type="button"
-      :class="header ? 'scq-header-gear' : 'scq-gear'"
+      :class="header ? 'scq-header-gear kr-header-utility' : 'scq-gear'"
       :aria-expanded="open"
       aria-controls="slime-quick-settings-panel"
       aria-label="Game settings"
@@ -24,7 +24,7 @@
     >
       <Icon
         name="kind-icon:settings"
-        :class="header ? 'kr-icon-5 xl:size-6' : 'scq-icon'"
+        :class="header ? 'kr-header-tool-art kr-icon-5' : 'scq-icon'"
       />
     </button>
     <div

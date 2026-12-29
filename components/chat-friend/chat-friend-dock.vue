@@ -130,7 +130,7 @@
       <span class="grid h-full min-w-5 grid-cols-1 place-items-center">
         <Icon
           name="kind-icon:serendipity"
-          class="kr-icon-5 col-start-1 row-start-1 xl:size-6"
+          class="kr-header-tool-art kr-icon-5 col-start-1 row-start-1 xl:size-6"
         />
         <span
           v-if="dock.badge"

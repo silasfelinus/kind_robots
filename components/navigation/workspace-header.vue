@@ -20,7 +20,7 @@
           data-testid="header-page-exit"
           @click="navStore.leavePage()"
         >
-          <Icon name="kind-icon:arrow-left" class="kr-icon-5 xl:size-6" />
+          <Icon name="kind-icon:arrow-left" class="kr-header-tool-art" />
         </button>
         <button
           v-else-if="pageHome"
@@ -30,7 +30,7 @@
           :title="pageHome.label"
           @click="pageHome.open()"
         >
-          <Icon name="kind-icon:home" class="kr-icon-5 xl:size-6" />
+          <Icon name="kind-icon:home" class="kr-header-tool-art" />
         </button>
         <NuxtLink
           v-else-if="!slimeCityStandalone"
@@ -41,7 +41,7 @@
           aria-label="Home"
           title="Home"
         >
-          <Icon name="kind-icon:home" class="kr-icon-5 xl:size-6" />
+          <Icon name="kind-icon:home" class="kr-header-tool-art" />
         </NuxtLink>
         <!--
         KEPT, though Silas's list of four does not mention it, because it only
@@ -61,7 +61,7 @@
           title="Go back"
           @click="goBack"
         >
-          <Icon name="kind-icon:arrow-left" class="kr-icon-5 xl:size-6" />
+          <Icon name="kind-icon:arrow-left" class="kr-header-tool-art" />
         </button>
 
         <!-- Silas, 2026-12-07 PT: a page with title art shows it bare, as "a real
@@ -110,10 +110,7 @@
       >
         Slime City
       </NuxtLink>
-      <div
-        class="kr-header-tools kr-header-scrim"
-        :class="{ 'is-snug': serendipityInHeader }"
-      >
+      <div class="kr-header-tools kr-header-scrim">
         <div
           id="kr-header-page-tools"
           class="flex min-w-0 flex-wrap items-center justify-end gap-1 empty:hidden"
@@ -158,7 +155,7 @@
           <span class="grid h-full min-w-5 grid-cols-1 place-items-center">
             <Icon
               name="kind-icon:art-queue"
-              class="kr-icon-5 col-start-1 row-start-1 xl:size-6"
+              class="kr-header-tool-art col-start-1 row-start-1"
             />
             <span
               v-if="artJobStore.activeJobCount"
@@ -191,10 +188,10 @@
               v-if="chaosArt.source(game.route, 'icon')"
               :src="chaosArt.source(game.route, 'icon')"
               alt=""
-              class="kr-icon-5 rounded object-cover xl:size-6"
+              class="kr-header-tool-art rounded object-cover"
               @error="chaosArt.fail"
             />
-            <Icon v-else :name="game.icon" class="kr-icon-5 xl:size-6" />
+            <Icon v-else :name="game.icon" class="kr-header-tool-art" />
             <span
               v-if="game.turns > 0"
               class="kr-badge-secondary-xs absolute right-0 top-0 z-10 pointer-events-none whitespace-nowrap tabular-nums"
@@ -224,7 +221,7 @@
           @click="navStore.toggleWorkspaceSheet()"
         >
           <span class="indicator">
-            <Icon name="kind-icon:question" class="kr-icon-5 xl:size-6" />
+            <Icon name="kind-icon:question" class="kr-header-tool-art" />
             <span
               v-if="tutorialUnseen && !workspaceSheetOpen"
               class="indicator-item h-2.5 w-2.5 rounded-full bg-secondary ring-2 ring-base-100"
@@ -604,6 +601,8 @@ function goBack(): void {
 /* The shared backdrop covers the viewport. Keep the chrome in flow (including
    utility pages with no artwork) and shade only the control clusters. */
 .kr-header-controls {
+  --kr-header-control-size: 44px;
+  --kr-header-icon-size: 24px;
   display: flex;
   min-width: 0;
   flex-wrap: wrap;
@@ -645,11 +644,20 @@ function goBack(): void {
 .kr-header-tools :deep(.kr-header-utility),
 .header-account :deep(.account-hub-avatar),
 .kr-header-radio :deep(> button) {
-  width: 44px;
-  min-width: 44px;
-  height: 44px;
-  min-height: 44px;
+  width: var(--kr-header-control-size);
+  min-width: var(--kr-header-control-size);
+  height: var(--kr-header-control-size);
+  min-height: var(--kr-header-control-size);
   flex-shrink: 0;
+  padding: 0;
+}
+.kr-header-controls :deep(.kr-header-tool-art) {
+  width: var(--kr-header-icon-size);
+  min-width: var(--kr-header-icon-size);
+  height: var(--kr-header-icon-size);
+  min-height: var(--kr-header-icon-size);
+  flex-shrink: 0;
+  font-size: var(--kr-header-icon-size);
 }
 .header-account :deep(.account-hub-avatar) {
   border: 0;
@@ -678,17 +686,6 @@ function goBack(): void {
   .kr-header-nav {
     flex-basis: 8rem;
     max-width: none;
-  }
-  /* A fifth icon still leaves the page title room on a 375px phone. */
-  .kr-header-tools.is-snug :deep(.kr-header-utility),
-  .is-snug .header-account :deep(.account-hub-avatar),
-  .is-snug .kr-header-radio :deep(> button) {
-    width: 40px;
-    min-width: 40px;
-  }
-  .is-snug .header-account :deep(.account-hub-avatar) {
-    height: 40px;
-    min-height: 40px;
   }
 }
 .kr-header-title-art :deep(button) {

@@ -52,7 +52,10 @@ test('trusted Bog Witch turns reject forged commands, outsiders and stale revisi
   }
   const actor = record.state.turn === 0 ? 51 : 52
   const other = actor === 51 ? 52 : 51
-  const canonical = rules.legalActions(record.state, `seat-${record.state.turn}`)[0]!
+  const canonical = rules.legalActions(
+    record.state,
+    `seat-${record.state.turn}`,
+  )[0]!
   const request = {
     matchId: record.config.id,
     game: rules.game,
@@ -140,7 +143,11 @@ test('shared lobby service only starts after invited humans accept', async () =>
     game === rules.game ? (rules as ReturnType<ResolveRules>) : null,
   )
   assert.deepEqual(
-    parseMatchRequest({ action: 'create', game: 'bog-witch', opponents: [52, 'cpu'] }),
+    parseMatchRequest({
+      action: 'create',
+      game: 'bog-witch',
+      opponents: [52, 'cpu'],
+    }),
     { action: 'create', game: 'bog-witch', opponents: [52, 'cpu'] },
   )
   assert.equal(

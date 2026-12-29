@@ -37,7 +37,8 @@ export function bogCommandKey(command: unknown): string | null {
       return exact(move, ['type']) ? move.type : null
     case 'claim':
       if (typeof move.card !== 'string') return null
-      if (exact(move, ['type', 'card'])) return JSON.stringify(['claim', move.card])
+      if (exact(move, ['type', 'card']))
+        return JSON.stringify(['claim', move.card])
       return exact(move, ['type', 'card', 'release']) &&
         typeof move.release === 'string'
         ? JSON.stringify(['claim', move.card, move.release])

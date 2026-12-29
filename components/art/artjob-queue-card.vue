@@ -103,9 +103,20 @@
         </div>
       </div>
 
+      <p
+        v-if="canShowJobContent && !isMeshJob && jobCheckpoint"
+        class="text-xs leading-snug wrap-anywhere text-base-content/80"
+        data-active-checkpoint
+      >
+        <span class="font-semibold">Checkpoint:</span>
+        {{ jobCheckpoint }}
+      </p>
+
       <div class="flex min-w-0 items-start gap-2 text-[11px]">
         <p v-if="meshSummary && canShowJobContent" class="min-w-0 flex-1">
-          {{ meshSummary.stage }} · Source #{{ meshSummary.referenceArtImageId }}
+          {{ meshSummary.stage }} · Source #{{
+            meshSummary.referenceArtImageId
+          }}
           · {{ meshSummary.profile }} · Seed {{ meshSummary.seed }}
           <template v-if="meshSummary.reportedAt">
             · Reported {{ formatDateTime(meshSummary.reportedAt) }}
@@ -142,7 +153,7 @@
           class="hidden shrink-0 flex-wrap justify-end gap-1 @min-[48rem]:flex"
         >
           <span
-            v-for="setting in isMeshJob ? [] : jobSettings.slice(0, 4)"
+            v-for="setting in activeJobSettings"
             :key="setting"
             class="kr-badge-ghost-sm max-w-56 justify-start rounded-2xl text-[10px]"
             :title="setting"
@@ -448,14 +459,16 @@
             Last stage report {{ formatDateTime(meshSummary.reportedAt) }}
           </p>
           <p>
-            Source #{{ meshSummary.referenceArtImageId }} · {{ meshSummary.profile }}
-            · Seed {{ meshSummary.seed }} · GLB geometry
+            Source #{{ meshSummary.referenceArtImageId }} ·
+            {{ meshSummary.profile }} · Seed {{ meshSummary.seed }} · GLB
+            geometry
           </p>
           <p v-if="job.status === 'RUNNING' && job.claimedBy">
             Relay: {{ job.claimedBy }}
           </p>
           <p v-if="meshSummary.delivery">
-            {{ (meshSummary.delivery.bytes / 1024).toFixed(1) }} KiB · Blender validated
+            {{ (meshSummary.delivery.bytes / 1024).toFixed(1) }} KiB · Blender
+            validated
           </p>
         </div>
         <div v-else-if="canShowJobContent && !isMeshJob" class="min-w-0">
@@ -518,7 +531,10 @@
             {{ isMeshJob ? 'Last lease renewal' : 'Actively processing' }}
             {{ runningElapsed }}{{ isMeshJob ? ' ago' : '' }} ·
           </span>
-          <span v-if="jobFinishedAtValue && !isMeshJob" class="font-semibold tabular-nums">
+          <span
+            v-if="jobFinishedAtValue && !isMeshJob"
+            class="font-semibold tabular-nums"
+          >
             Processing time: {{ generationDuration || 'Unavailable' }} ·
           </span>
           Queued {{ formatDateTime(job.createdAt) }}
@@ -556,7 +572,13 @@
             :aria-expanded="briefOpen"
             @click="briefOpen = !briefOpen"
           >
-            {{ briefOpen ? 'Hide brief' : isMeshJob ? 'Mesh receipt' : 'Full brief' }}
+            {{
+              briefOpen
+                ? 'Hide brief'
+                : isMeshJob
+                  ? 'Mesh receipt'
+                  : 'Full brief'
+            }}
           </button>
           <button
             v-if="!isMeshJob"
@@ -669,11 +691,7 @@
           </div>
         </div>
 
-        <p
-          v-if="failedActionError"
-          class="text-xs text-error"
-          role="alert"
-        >
+        <p v-if="failedActionError" class="text-xs text-error" role="alert">
           {{ failedActionError }}
         </p>
         <p v-else-if="job.status === 'FAILED' && isMeshJob" class="text-xs">
@@ -706,8 +724,12 @@
               <p class="break-all font-mono">{{ meshSummary.requestKey }}</p>
             </div>
             <div v-if="meshSummary.delivery">
-              <div class="font-semibold text-base-content/60">Model SHA-256</div>
-              <p class="break-all font-mono">{{ meshSummary.delivery.sha256 }}</p>
+              <div class="font-semibold text-base-content/60">
+                Model SHA-256
+              </div>
+              <p class="break-all font-mono">
+                {{ meshSummary.delivery.sha256 }}
+              </p>
             </div>
             <p v-else>Delivery receipt not yet verified.</p>
           </template>
@@ -883,9 +905,11 @@ async function handleFailedAction(action: 'retry' | 'dismiss'): Promise<void> {
       action === 'retry'
         ? await artJobStore.requeueJob(props.job.id)
         : await artJobStore.cancelJob(props.job.id)
-    if (!saved) failedActionError.value = artJobStore.error || 'Job not updated.'
+    if (!saved)
+      failedActionError.value = artJobStore.error || 'Job not updated.'
   } catch {
-    failedActionError.value = 'Could not update this job. Refresh and try again.'
+    failedActionError.value =
+      'Could not update this job. Refresh and try again.'
   } finally {
     failedActionBusy.value = false
   }
@@ -1063,6 +1087,20 @@ const jobRequestId = computed<string>(() => artJobRequestId(props.job))
 const jobImagePath = computed<string>(() => artJobImagePath(props.job))
 
 const jobSettings = computed<string[]>(() => artJobSettings(props.job))
+const jobCheckpoint = computed<string>(
+  () =>
+    jobSettings.value
+      .find((setting) => setting.startsWith('model: '))
+      ?.slice(7) || '',
+)
+
+const activeJobSettings = computed<string[]>(() =>
+  isMeshJob.value || !canShowJobContent.value
+    ? []
+    : jobSettings.value
+        .slice(0, 4)
+        .filter((setting) => !setting.startsWith('model: ')),
+)
 
 const jobFinishedAtValue = computed<string | Date | null>(() =>
   props.job.status === 'DONE' ? artJobFinishedAt(props.job) : null,

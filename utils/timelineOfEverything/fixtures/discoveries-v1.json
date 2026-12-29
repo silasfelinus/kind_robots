@@ -208,6 +208,54 @@
       "dispute": "Claims for the first use of fire run from about 2 million years ago to much later."
     },
     {
+      "id": "toe-kalambo-structure",
+      "title": "The oldest carpentry known",
+      "categories": ["discovery", "engineering"],
+      "regions": ["Southern Africa", "Africa"],
+      "time": {
+        "start": -474050,
+        "end": -474050,
+        "precision": "thousand years",
+        "display": "about 476,000 years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "point",
+        "label": "Kalambo Falls, Zambia",
+        "body": "earth",
+        "point": [31.24, -8.597],
+        "basis": "coordinates in the Wikipedia article on the place shown"
+      },
+      "summary": "The oldest wooden structure known was shaped by someone at Kalambo Falls about 476,000 years ago.",
+      "caption": "It is older than the earliest known Homo sapiens, so whoever did the carpentry was not one of us. Two pieces have been dug up, along with wooden tools.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Kalambo structure, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Kalambo_structure",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1391639987
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Kalambo_structure",
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Shaping_marks_on_the_upper_surfaces_of_object_1033_and_on_the_underlying_treetrunk.webp",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "L. Barham and others",
+        "alt": "Pieces of dark ancient wood from Kalambo Falls, with close views of the shaping marks",
+        "shows": "subject",
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it.",
+        "checkedOn": "2026-12-29",
+        "result": "agrees"
+      }
+    },
+    {
       "id": "toe-schoningen-spears",
       "title": "The Schöningen spears",
       "categories": ["discovery", "tools"],

@@ -231,7 +231,7 @@ only where an article gives a date or a range for it.
 
 ## Inventions and journeys, and the first full set (2026-12-29)
 
-128 more discoveries and inventions, half of them from before 1700. The journeys
+127 more discoveries and inventions, half of them from before 1700. The journeys
 have 124 more in the thinnest places: Antarctica, Oceania, South America, Central
 Asia and Siberia, Africa south of the Sahara, and the Arctic. That completes the
 first full set of about 5,000 events.

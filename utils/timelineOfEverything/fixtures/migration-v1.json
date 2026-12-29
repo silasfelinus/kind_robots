@@ -13514,54 +13514,6 @@
       }
     },
     {
-      "id": "toe-maori-language-revival",
-      "title": "Grandparents save the Māori language",
-      "categories": ["civilization", "language"],
-      "regions": ["Oceania"],
-      "time": {
-        "start": 1982,
-        "end": 1982,
-        "precision": "year",
-        "display": "1982",
-        "confidence": "established"
-      },
-      "place": {
-        "kind": "point",
-        "label": "Wainuiomata, New Zealand",
-        "body": "earth",
-        "point": [174.951, -41.261],
-        "basis": "coordinates in the Wikipedia article on the place shown"
-      },
-      "summary": "The first kōhanga reo, a preschool run in the Māori language, opened in Wainuiomata in 1982.",
-      "caption": "Three years later there were more than 300 of them. In 1987 Māori became an official language of the country it named.",
-      "tone": "plain",
-      "sources": [
-        {
-          "title": "Māori language revival, Wikipedia",
-          "url": "https://en.wikipedia.org/wiki/M%C4%81ori_language_revival",
-          "supports": "date, place and claims",
-          "kind": "wikipedia",
-          "revision": 1388637606
-        }
-      ],
-      "moreInfo": "https://en.wikipedia.org/wiki/M%C4%81ori_language_revival",
-      "image": {
-        "page": "https://commons.wikimedia.org/wiki/File:Sign-1120033,_Wainuiomata,_Wellington,_New_Zealand.jpg",
-        "license": "CC BY-SA 4.0",
-        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-        "credit": "Wainuio",
-        "alt": "A sign on a red wall reads Atiawa Nui Tonu Kohanga Reo, Wainuiomata",
-        "shows": "a kōhanga reo in the same town",
-        "status": "viewed"
-      },
-      "review": {
-        "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
-    },
-    {
       "id": "toe-itaipu-dam",
       "title": "Itaipu starts to make power",
       "categories": ["civilization", "engineering"],

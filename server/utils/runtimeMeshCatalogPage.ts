@@ -41,7 +41,11 @@ export async function runtimeMeshCatalogPage<Row extends { id: number }>(
     query.before === undefined
       ? undefined
       : positiveId(query.before, 'catalogue position')
-  const rows = await read({ id, before, take: id === undefined ? PAGE + 1 : 1 })
+  const rows = await read({
+    ...(id === undefined ? {} : { id }),
+    ...(before === undefined ? {} : { before }),
+    take: id === undefined ? PAGE + 1 : 1,
+  })
   const page = rows.slice(0, PAGE)
   const data = page.flatMap((row) => {
     const item = candidate(row)

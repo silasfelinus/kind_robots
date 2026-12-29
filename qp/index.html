@@ -12,11 +12,13 @@ async function read(title){
   if(!j.parse)return{title,rev:'MISSING',lead:'',sents:[]}
   const d=new DOMParser().parseFromString(j.parse.text,'text/html')
   d.querySelectorAll('sup.reference,style,script,.navbox,.reflist,.references,.hatnote,.mw-editsection,.ambox,.metadata,.sidebar,.noprint').forEach(e=>e.remove())
-  const sents=[],push=(k,t)=>{t=clean(t);if(t.length>12)sents.push({k,t:t.slice(0,420)})}
+  const END=/^(references|notes|citations|sources|further reading|external links|bibliography|see also|works cited|footnotes|publications|explanatory notes|general sources|notes and references|discography|filmography)$/i;let off=false;const dead=new Set();d.querySelectorAll('h2,h3,p,li,dd,tr,blockquote,figcaption').forEach(e=>{if(e.matches('h2'))off=END.test(clean(e.textContent));if(off)dead.add(e)})
+  const seen=new Set(),sents=[],push=(k,t)=>{t=clean(t);if(t.length>12&&!seen.has(t)){seen.add(t);sents.push({k,t:t.slice(0,420)})}}
   d.querySelectorAll('.infobox tr').forEach(r=>push('box',r.textContent))
   d.querySelectorAll('.infobox').forEach(e=>e.remove())
   let lead=''
   d.querySelectorAll('p,li,blockquote,dd,tr,figcaption').forEach(e=>{
+    if(dead.has(e))return
     if(e.matches('li,dd,tr')&&e.querySelector('p,li,tr'))return
     if(e.matches('p')&&e.closest('li,td'))return
     const t=clean(e.textContent); if(!t)return
@@ -30,7 +32,7 @@ function pick(ev,art,budget){
   const n=art.sents.length||1,df={},ix=art.sents.map(s=>{const w=new Set(terms(s.t));w.forEach(x=>df[x]=(df[x]||0)+1);return w})
   const idf=w=>df[w]?Math.log(1+n/df[w])*(/\d/.test(w)?1.5:1):0,used=new Set(),out=[]
   const claims=[ev.d+' '+ev.s,...ev.c.split(/(?<=[.!?;])\s+/),ev.x,ev.p,ev.t].filter(Boolean)
-  const lists=claims.map(c=>{const w=terms(c);return ix.map((s,i)=>[w.reduce((a,x)=>a+(s.has(x)?idf(x):0),0)/(1+art.sents[i].t.length/600),i]).filter(x=>x[0]>2).sort((a,b)=>b[0]-a[0]).slice(0,5).map(x=>x[1])})
+  const lists=claims.map(c=>{const w=terms(c);return ix.map((s,i)=>[w.reduce((a,x)=>a+(s.has(x)?idf(x):0),0)/(1+art.sents[i].t.length/600),i]).filter(x=>x[0]>2).sort((a,b)=>b[0]-a[0]).filter((x,_,l)=>x[0]>l[0][0]*.4).slice(0,4).map(x=>x[1])})
   let size=0
   for(let r=0;r<5;r++)for(const l of lists)if(l[r]!==undefined&&!used.has(l[r])&&!art.lead.includes(art.sents[l[r]].t.slice(0,60))&&size<budget){used.add(l[r]);size+=art.sents[l[r]].t.length}
   return[...used].sort((a,b)=>a-b).map(i=>(art.sents[i].k?art.sents[i].k+': ':'')+art.sents[i].t)
@@ -40,14 +42,14 @@ function pick(ev,art,budget){
     const art=await read(q.get('a')),w=(q.get('w')||'').split(',').map(norm).filter(Boolean)
     say('h2',art.title+' r'+art.rev);say('p',art.lead)
     let size=0;art.sents.forEach(s=>{if((!w.length||w.some(x=>norm(s.t).includes(x)))&&size<14000){size+=s.t.length;say('p',(s.k?s.k+': ':'')+s.t)}})
-    document.title='done';return}
+    say('p','SEARCH END');document.title='done';return}
   const rows=await fetch('d/'+q.get('p')+'.json').then(r=>r.json())
   const arts=await Promise.all(rows.map(async(r,i)=>{await new Promise(z=>setTimeout(z,i*150));const o=[];for(const a of r.a)o.push(await read(a).catch(e=>({title:a,rev:'ERROR '+e,lead:'',sents:[]})));return o}))
   rows.forEach((r,i)=>{
     say('h2',r.id)
     say('p',`CLAIM ${r.t} || ${r.d} || ${r.p} || ${r.s} || ${r.c}${r.x?' || NOT SETTLED: '+r.x:''}`)
-    arts[i].forEach((a,k)=>say('p',`WIKI ${a.title}${norm(a.title)!==norm(r.a[k])?' (asked: '+r.a[k]+')':''} r${a.rev} :: ${a.lead} ## ${pick(r,a,k?700:1700).join(' ## ')}`))
+    arts[i].forEach((a,k)=>say('p',`WIKI ${a.title}${norm(a.title)!==norm(r.a[k])?' (asked: '+r.a[k]+')':''} r${a.rev} :: ${a.lead} ## ${pick(r,a,k?600:1400).join(' ## ')}`))
   })
-  document.title='done'
+  say('p','PAGE '+q.get('p')+' END');document.title='done'
 })()
 </script>

@@ -30,6 +30,8 @@ import { FORUM_BOT_PRESET_CRAFTS } from '../forumBotPresets/crafts'
 import { FORUM_BOT_PRESET_MINDS } from '../forumBotPresets/minds'
 import {
   FORUM_BOT_CHAT_TURNS,
+  FORUM_BOT_LONG_INTERVALS,
+  firstForumBotTurn,
   forumBotRoomProblem,
   forumReplyFits,
   forumRoomJobProblem,
@@ -768,3 +770,55 @@ assert.ok(
 )
 
 console.log('Forum bots: all checks passed.')
+
+for (const minutes of FORUM_BOT_LONG_INTERVALS) {
+  const filmCadence = parseForumBotInput({
+    ...evelyn,
+    schedules: [{ ...evelyn.schedules[0], everyMinutes: minutes }],
+  })
+  assert.ok(filmCadence.ok)
+  assert.equal(filmCadence.value.schedules[0]?.everyMinutes, minutes)
+  const period = minutes * 60_000
+  const late = new Date(NOW.getTime() + 3 * period + 1)
+  assert.equal(
+    firstForumBotTurn(NOW, minutes).getTime(),
+    NOW.getTime() + period,
+  )
+  assert.equal(
+    firstForumBotTurn(NOW, minutes, 0, 2).getTime(),
+    NOW.getTime() + period / 2,
+  )
+  assert.equal(
+    nextForumBotTurn(NOW, minutes, late).getTime(),
+    late.getTime() + period,
+  )
+  assert.deepEqual(
+    nextForumBotMoment({
+      botId: 1,
+      everyMinutes: minutes,
+      dueAt: NOW,
+      now: late,
+    }),
+    nextForumBotTurn(NOW, minutes, late),
+  )
+  assert.deepEqual(
+    pickForumBotCallers({
+      postId: 1,
+      byPerson: true,
+      chat: 0,
+      answeredBotId: 1,
+      now: NOW,
+      callers: [
+        {
+          scheduleId: 1,
+          botId: 1,
+          everyMinutes: minutes,
+          nextRunAt: new Date(NOW.getTime() + period),
+          lastAt: null,
+        },
+      ],
+    }),
+    [],
+  )
+}
+assert.equal(firstForumBotTurn(NOW, 1440).getTime(), NOW.getTime())

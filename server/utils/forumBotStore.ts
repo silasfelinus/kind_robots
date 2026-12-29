@@ -47,7 +47,9 @@ import {
 } from './creativeProfiles'
 import {
   EVERY_FORUM,
+  FORUM_BOT_LONG_INTERVALS,
   FORUM_BOT_MAX_PICTURES,
+  firstForumBotTurn,
   FORUM_BOT_MAX_ROOMS,
   FORUM_BOTS_PER_ADMIN,
   FORUM_BOTS_PER_PERSON,
@@ -717,8 +719,7 @@ export async function giveForumBotsJob(
     })
     return false
   })
-  const now = Date.now()
-  const step = (job.everyMinutes * 60_000) / Math.max(1, ready.length)
+  const now = new Date()
   const { room, action, everyMinutes, count, brief } = job
   const giving = new Set(ready.map((bot) => bot.id))
   const gone = replaced.filter((row) => giving.has(row.botId))
@@ -731,7 +732,7 @@ export async function giveForumBotsJob(
         everyMinutes,
         count,
         brief,
-        nextRunAt: new Date(now + Math.round(index * step)),
+        nextRunAt: firstForumBotTurn(now, everyMinutes, index, ready.length),
         beatAt: null,
         calledTo: null,
       }
@@ -763,7 +764,7 @@ export async function restForumBots(
   return { changed: bots.length, skipped: [] }
 }
 
-/** Keep the beat of a job that didn't change; start new ones right away. */
+/** Keep an unchanged job on its existing beat. */
 async function saveSchedules(
   tx: Tx,
   bot: BotRow,
@@ -791,7 +792,7 @@ async function saveSchedules(
       everyMinutes,
       count,
       brief,
-      nextRunAt: kept ?? now,
+      nextRunAt: kept ?? firstForumBotTurn(now, everyMinutes),
       ...(kept ? {} : { beatAt: null, calledTo: null }),
     }
     if (row) {
@@ -807,10 +808,23 @@ async function saveSchedules(
 /** Give every job without a next turn one now: the runner clears it when a
  * bot can't work. */
 export async function wakeForumBot(botId: number): Promise<void> {
-  await prisma.forumBotSchedule.updateMany({
-    where: { botId, nextRunAt: null },
-    data: { nextRunAt: new Date() },
-  })
+  const now = new Date()
+  await prisma.$transaction([
+    prisma.forumBotSchedule.updateMany({
+      where: {
+        botId,
+        nextRunAt: null,
+        everyMinutes: { notIn: [...FORUM_BOT_LONG_INTERVALS] },
+      },
+      data: { nextRunAt: now },
+    }),
+    ...FORUM_BOT_LONG_INTERVALS.map((everyMinutes) =>
+      prisma.forumBotSchedule.updateMany({
+        where: { botId, nextRunAt: null, everyMinutes },
+        data: { nextRunAt: firstForumBotTurn(now, everyMinutes) },
+      }),
+    ),
+  ])
 }
 
 /** Remove a bot. What it said in public stays, under its name. */

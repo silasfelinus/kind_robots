@@ -5,6 +5,7 @@
 // then winds down by itself, and every writer has its own range of lengths.
 // Pure: what looks like chance is a hash of what is passed in.
 import type { BotDraftForm } from './forumBotPrompts'
+import { fixedForumBotCadence, nextForumBotTurn } from './forumBots'
 
 const MINUTE_MS = 60_000
 /** No job runs more often than this, however lively the forum is. */
@@ -44,6 +45,8 @@ export function nextForumBotMoment(input: {
   now: Date
 }): Date {
   const { botId, everyMinutes, dueAt, now } = input
+  if (fixedForumBotCadence(everyMinutes))
+    return nextForumBotTurn(dueAt, everyMinutes, now)
   const every = everyMinutes * MINUTE_MS
   const stretches = everyMinutes >= 720 ? GENTLE_STRETCHES : STRETCHES
   const stretch = Math.floor(dueAt.getTime() / (every * 6))
@@ -101,6 +104,7 @@ export function pickForumBotCallers<T extends ForumBotCaller>(input: {
   const { postId, byPerson, now } = input
   return input.callers
     .flatMap((caller) => {
+      if (fixedForumBotCadence(caller.everyMinutes)) return []
       const roll = forumChance('wait', postId, caller.botId)
       const wait = byPerson ? 1 + 14 * roll : 2 + 43 * roll * roll
       const at = new Date(

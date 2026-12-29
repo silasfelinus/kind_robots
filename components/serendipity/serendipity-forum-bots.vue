@@ -337,6 +337,8 @@ function nameOf(id: number) {
 }
 
 function every(minutes: number) {
+  if (minutes % 1440 === 0)
+    return minutes === 1440 ? 'day' : minutes / 1440 + ' days'
   return minutes === 60 ? 'hour' : `${minutes / 60} hours`
 }
 

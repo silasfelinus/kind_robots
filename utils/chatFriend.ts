@@ -249,6 +249,11 @@ export function cleanReply(raw: string): {
     if ((CHAT_EXPRESSIONS as readonly string[]).includes(key))
       expression = key as ChatExpression
   }
+  const bare = /\n\s*\**([A-Z]{5,11})\**\s*$/.exec(text)
+  if (bare && (CHAT_EXPRESSIONS as readonly string[]).includes(bare[1]!)) {
+    expression ??= bare[1] as ChatExpression
+    text = text.slice(0, bare.index)
+  }
   text = text
     .replace(/\[([A-Za-z_]{3,16})\]/g, (match, key: string) =>
       (CHAT_EXPRESSIONS as readonly string[]).includes(key.toUpperCase())

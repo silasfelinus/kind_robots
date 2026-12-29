@@ -24,6 +24,8 @@ import type * as Prisma from "../internal/prismaNamespace"
  * the other side's emoji on this text (utils/chatReactions.ts). A thread
  * started from a reply holds copies of the texts before it; sourceMessageId is
  * the text each was copied from, which still knows how it was written.
+ * choices is the JSON of a question with preset answers to tap
+ * (utils/chatChoices.ts); content spells the same answers out.
  */
 export type ChatMessageModel = runtime.Types.Result.DefaultSelection<Prisma.$ChatMessagePayload>
 
@@ -71,6 +73,7 @@ export type ChatMessageMinAggregateOutputType = {
   linkThreadId: number | null
   reaction: string | null
   sourceMessageId: number | null
+  choices: string | null
 }
 
 export type ChatMessageMaxAggregateOutputType = {
@@ -91,6 +94,7 @@ export type ChatMessageMaxAggregateOutputType = {
   linkThreadId: number | null
   reaction: string | null
   sourceMessageId: number | null
+  choices: string | null
 }
 
 export type ChatMessageCountAggregateOutputType = {
@@ -111,6 +115,7 @@ export type ChatMessageCountAggregateOutputType = {
   linkThreadId: number
   reaction: number
   sourceMessageId: number
+  choices: number
   _all: number
 }
 
@@ -151,6 +156,7 @@ export type ChatMessageMinAggregateInputType = {
   linkThreadId?: true
   reaction?: true
   sourceMessageId?: true
+  choices?: true
 }
 
 export type ChatMessageMaxAggregateInputType = {
@@ -171,6 +177,7 @@ export type ChatMessageMaxAggregateInputType = {
   linkThreadId?: true
   reaction?: true
   sourceMessageId?: true
+  choices?: true
 }
 
 export type ChatMessageCountAggregateInputType = {
@@ -191,6 +198,7 @@ export type ChatMessageCountAggregateInputType = {
   linkThreadId?: true
   reaction?: true
   sourceMessageId?: true
+  choices?: true
   _all?: true
 }
 
@@ -298,6 +306,7 @@ export type ChatMessageGroupByOutputType = {
   linkThreadId: number | null
   reaction: string | null
   sourceMessageId: number | null
+  choices: string | null
   _count: ChatMessageCountAggregateOutputType | null
   _avg: ChatMessageAvgAggregateOutputType | null
   _sum: ChatMessageSumAggregateOutputType | null
@@ -341,6 +350,7 @@ export type ChatMessageWhereInput = {
   linkThreadId?: Prisma.IntNullableFilter<"ChatMessage"> | number | null
   reaction?: Prisma.StringNullableFilter<"ChatMessage"> | string | null
   sourceMessageId?: Prisma.IntNullableFilter<"ChatMessage"> | number | null
+  choices?: Prisma.StringNullableFilter<"ChatMessage"> | string | null
   thread?: Prisma.XOR<Prisma.ChatThreadScalarRelationFilter, Prisma.ChatThreadWhereInput>
   picture?: Prisma.XOR<Prisma.ChatMessagePictureNullableScalarRelationFilter, Prisma.ChatMessagePictureWhereInput> | null
 }
@@ -363,6 +373,7 @@ export type ChatMessageOrderByWithRelationInput = {
   linkThreadId?: Prisma.SortOrderInput | Prisma.SortOrder
   reaction?: Prisma.SortOrderInput | Prisma.SortOrder
   sourceMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
+  choices?: Prisma.SortOrderInput | Prisma.SortOrder
   thread?: Prisma.ChatThreadOrderByWithRelationInput
   picture?: Prisma.ChatMessagePictureOrderByWithRelationInput
   _relevance?: Prisma.ChatMessageOrderByRelevanceInput
@@ -390,6 +401,7 @@ export type ChatMessageWhereUniqueInput = Prisma.AtLeast<{
   linkThreadId?: Prisma.IntNullableFilter<"ChatMessage"> | number | null
   reaction?: Prisma.StringNullableFilter<"ChatMessage"> | string | null
   sourceMessageId?: Prisma.IntNullableFilter<"ChatMessage"> | number | null
+  choices?: Prisma.StringNullableFilter<"ChatMessage"> | string | null
   thread?: Prisma.XOR<Prisma.ChatThreadScalarRelationFilter, Prisma.ChatThreadWhereInput>
   picture?: Prisma.XOR<Prisma.ChatMessagePictureNullableScalarRelationFilter, Prisma.ChatMessagePictureWhereInput> | null
 }, "id" | "textJobId" | "replyToId" | "threadId_clientId">
@@ -412,6 +424,7 @@ export type ChatMessageOrderByWithAggregationInput = {
   linkThreadId?: Prisma.SortOrderInput | Prisma.SortOrder
   reaction?: Prisma.SortOrderInput | Prisma.SortOrder
   sourceMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
+  choices?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ChatMessageCountOrderByAggregateInput
   _avg?: Prisma.ChatMessageAvgOrderByAggregateInput
   _max?: Prisma.ChatMessageMaxOrderByAggregateInput
@@ -440,6 +453,7 @@ export type ChatMessageScalarWhereWithAggregatesInput = {
   linkThreadId?: Prisma.IntNullableWithAggregatesFilter<"ChatMessage"> | number | null
   reaction?: Prisma.StringNullableWithAggregatesFilter<"ChatMessage"> | string | null
   sourceMessageId?: Prisma.IntNullableWithAggregatesFilter<"ChatMessage"> | number | null
+  choices?: Prisma.StringNullableWithAggregatesFilter<"ChatMessage"> | string | null
 }
 
 export type ChatMessageCreateInput = {
@@ -458,6 +472,7 @@ export type ChatMessageCreateInput = {
   linkThreadId?: number | null
   reaction?: string | null
   sourceMessageId?: number | null
+  choices?: string | null
   thread: Prisma.ChatThreadCreateNestedOneWithoutMessagesInput
   picture?: Prisma.ChatMessagePictureCreateNestedOneWithoutMessageInput
 }
@@ -480,6 +495,7 @@ export type ChatMessageUncheckedCreateInput = {
   linkThreadId?: number | null
   reaction?: string | null
   sourceMessageId?: number | null
+  choices?: string | null
   picture?: Prisma.ChatMessagePictureUncheckedCreateNestedOneWithoutMessageInput
 }
 
@@ -499,6 +515,7 @@ export type ChatMessageUpdateInput = {
   linkThreadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   reaction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sourceMessageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  choices?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thread?: Prisma.ChatThreadUpdateOneRequiredWithoutMessagesNestedInput
   picture?: Prisma.ChatMessagePictureUpdateOneWithoutMessageNestedInput
 }
@@ -521,6 +538,7 @@ export type ChatMessageUncheckedUpdateInput = {
   linkThreadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   reaction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sourceMessageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  choices?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   picture?: Prisma.ChatMessagePictureUncheckedUpdateOneWithoutMessageNestedInput
 }
 
@@ -542,6 +560,7 @@ export type ChatMessageCreateManyInput = {
   linkThreadId?: number | null
   reaction?: string | null
   sourceMessageId?: number | null
+  choices?: string | null
 }
 
 export type ChatMessageUpdateManyMutationInput = {
@@ -560,6 +579,7 @@ export type ChatMessageUpdateManyMutationInput = {
   linkThreadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   reaction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sourceMessageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  choices?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ChatMessageUncheckedUpdateManyInput = {
@@ -580,6 +600,7 @@ export type ChatMessageUncheckedUpdateManyInput = {
   linkThreadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   reaction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sourceMessageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  choices?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ChatMessageListRelationFilter = {
@@ -621,6 +642,7 @@ export type ChatMessageCountOrderByAggregateInput = {
   linkThreadId?: Prisma.SortOrder
   reaction?: Prisma.SortOrder
   sourceMessageId?: Prisma.SortOrder
+  choices?: Prisma.SortOrder
 }
 
 export type ChatMessageAvgOrderByAggregateInput = {
@@ -650,6 +672,7 @@ export type ChatMessageMaxOrderByAggregateInput = {
   linkThreadId?: Prisma.SortOrder
   reaction?: Prisma.SortOrder
   sourceMessageId?: Prisma.SortOrder
+  choices?: Prisma.SortOrder
 }
 
 export type ChatMessageMinOrderByAggregateInput = {
@@ -670,6 +693,7 @@ export type ChatMessageMinOrderByAggregateInput = {
   linkThreadId?: Prisma.SortOrder
   reaction?: Prisma.SortOrder
   sourceMessageId?: Prisma.SortOrder
+  choices?: Prisma.SortOrder
 }
 
 export type ChatMessageSumOrderByAggregateInput = {
@@ -758,6 +782,7 @@ export type ChatMessageCreateWithoutThreadInput = {
   linkThreadId?: number | null
   reaction?: string | null
   sourceMessageId?: number | null
+  choices?: string | null
   picture?: Prisma.ChatMessagePictureCreateNestedOneWithoutMessageInput
 }
 
@@ -778,6 +803,7 @@ export type ChatMessageUncheckedCreateWithoutThreadInput = {
   linkThreadId?: number | null
   reaction?: string | null
   sourceMessageId?: number | null
+  choices?: string | null
   picture?: Prisma.ChatMessagePictureUncheckedCreateNestedOneWithoutMessageInput
 }
 
@@ -828,6 +854,7 @@ export type ChatMessageScalarWhereInput = {
   linkThreadId?: Prisma.IntNullableFilter<"ChatMessage"> | number | null
   reaction?: Prisma.StringNullableFilter<"ChatMessage"> | string | null
   sourceMessageId?: Prisma.IntNullableFilter<"ChatMessage"> | number | null
+  choices?: Prisma.StringNullableFilter<"ChatMessage"> | string | null
 }
 
 export type ChatMessageCreateWithoutPictureInput = {
@@ -846,6 +873,7 @@ export type ChatMessageCreateWithoutPictureInput = {
   linkThreadId?: number | null
   reaction?: string | null
   sourceMessageId?: number | null
+  choices?: string | null
   thread: Prisma.ChatThreadCreateNestedOneWithoutMessagesInput
 }
 
@@ -867,6 +895,7 @@ export type ChatMessageUncheckedCreateWithoutPictureInput = {
   linkThreadId?: number | null
   reaction?: string | null
   sourceMessageId?: number | null
+  choices?: string | null
 }
 
 export type ChatMessageCreateOrConnectWithoutPictureInput = {
@@ -901,6 +930,7 @@ export type ChatMessageUpdateWithoutPictureInput = {
   linkThreadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   reaction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sourceMessageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  choices?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   thread?: Prisma.ChatThreadUpdateOneRequiredWithoutMessagesNestedInput
 }
 
@@ -922,6 +952,7 @@ export type ChatMessageUncheckedUpdateWithoutPictureInput = {
   linkThreadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   reaction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sourceMessageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  choices?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type ChatMessageCreateManyThreadInput = {
@@ -941,6 +972,7 @@ export type ChatMessageCreateManyThreadInput = {
   linkThreadId?: number | null
   reaction?: string | null
   sourceMessageId?: number | null
+  choices?: string | null
 }
 
 export type ChatMessageUpdateWithoutThreadInput = {
@@ -959,6 +991,7 @@ export type ChatMessageUpdateWithoutThreadInput = {
   linkThreadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   reaction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sourceMessageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  choices?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   picture?: Prisma.ChatMessagePictureUpdateOneWithoutMessageNestedInput
 }
 
@@ -979,6 +1012,7 @@ export type ChatMessageUncheckedUpdateWithoutThreadInput = {
   linkThreadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   reaction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sourceMessageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  choices?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   picture?: Prisma.ChatMessagePictureUncheckedUpdateOneWithoutMessageNestedInput
 }
 
@@ -999,6 +1033,7 @@ export type ChatMessageUncheckedUpdateManyWithoutThreadInput = {
   linkThreadId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   reaction?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sourceMessageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  choices?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -1021,6 +1056,7 @@ export type ChatMessageSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   linkThreadId?: boolean
   reaction?: boolean
   sourceMessageId?: boolean
+  choices?: boolean
   thread?: boolean | Prisma.ChatThreadDefaultArgs<ExtArgs>
   picture?: boolean | Prisma.ChatMessage$pictureArgs<ExtArgs>
 }, ExtArgs["result"]["chatMessage"]>
@@ -1045,9 +1081,10 @@ export type ChatMessageSelectScalar = {
   linkThreadId?: boolean
   reaction?: boolean
   sourceMessageId?: boolean
+  choices?: boolean
 }
 
-export type ChatMessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "threadId" | "sender" | "kind" | "content" | "expression" | "status" | "textJobId" | "replyToId" | "readByUserAt" | "error" | "clientId" | "speaker" | "linkThreadId" | "reaction" | "sourceMessageId", ExtArgs["result"]["chatMessage"]>
+export type ChatMessageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "createdAt" | "threadId" | "sender" | "kind" | "content" | "expression" | "status" | "textJobId" | "replyToId" | "readByUserAt" | "error" | "clientId" | "speaker" | "linkThreadId" | "reaction" | "sourceMessageId" | "choices", ExtArgs["result"]["chatMessage"]>
 export type ChatMessageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   thread?: boolean | Prisma.ChatThreadDefaultArgs<ExtArgs>
   picture?: boolean | Prisma.ChatMessage$pictureArgs<ExtArgs>
@@ -1077,6 +1114,7 @@ export type $ChatMessagePayload<ExtArgs extends runtime.Types.Extensions.Interna
     linkThreadId: number | null
     reaction: string | null
     sourceMessageId: number | null
+    choices: string | null
   }, ExtArgs["result"]["chatMessage"]>
   composites: {}
 }
@@ -1465,6 +1503,7 @@ export interface ChatMessageFieldRefs {
   readonly linkThreadId: Prisma.FieldRef<"ChatMessage", 'Int'>
   readonly reaction: Prisma.FieldRef<"ChatMessage", 'String'>
   readonly sourceMessageId: Prisma.FieldRef<"ChatMessage", 'Int'>
+  readonly choices: Prisma.FieldRef<"ChatMessage", 'String'>
 }
     
 

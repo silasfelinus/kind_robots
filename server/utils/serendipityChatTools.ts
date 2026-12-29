@@ -45,6 +45,12 @@ import type { SerendipityChatMode } from '@/utils/serendipityChatPreset'
 import { CHAT_FRIEND_REPLY_PRIORITY } from '@/utils/chatFriend'
 import { companionOfSlug, type Companion } from '@/utils/voiceNote'
 import { CHAT_CALL_TURN_KIND } from '@/utils/chatFriendCall'
+import {
+  parseChoices,
+  pickedModelChoice,
+  serializeChoices,
+  type ChatChoices,
+} from '@/utils/chatChoices'
 
 type Caller = { user: { id: number }; isAdmin: boolean }
 type Target = { id: number; content: string; kind: string }
@@ -361,8 +367,13 @@ async function answerOnce(
     return true
   }
   if (turn.reads[0]?.name === FILE_CHANGE_TOOL) {
-    if (callId === undefined && caller.isAdmin)
+    if (callId === undefined && caller.isAdmin) {
+      if (await tappedModelChoice(threadId, target)) {
+        await write(IN_YOUR_WORDS)
+        return true
+      }
       return changeFiles(caller.id, persona, target, threadId, allowed, write)
+    }
     turn = { reads: [], changes: ['folder_files'] }
   }
   const content = await answerTurn(auth, turn, {
@@ -377,6 +388,25 @@ async function answerOnce(
         : content,
     )
   return true
+}
+
+const IN_YOUR_WORDS =
+  'That would change something on your computer, and those were my words, so I did nothing. Text me what you want in your own words and I’ll do it.'
+
+/** Whether a text is the answer to a question, in words her chat model wrote.
+ * That never counts as asking for a file to be changed or a program to be
+ * run. The same words typed again after that are the person's own. */
+async function tappedModelChoice(threadId: number, target: Target) {
+  const before = await prisma.chatMessage.findMany({
+    where: { threadId, id: { lt: target.id } },
+    orderBy: { id: 'desc' },
+    take: 10,
+    select: { sender: true, choices: true },
+  })
+  const asked = before.find(
+    ({ sender, choices }) => sender === 'USER' || choices,
+  )
+  return pickedModelChoice(parseChoices(asked?.choices), target.content)
 }
 
 /** A spoken note of several sentences gets its own answer, even when one of
@@ -442,12 +472,12 @@ async function requestMedia(
   }
   const caller = await freshCaller(auth)
   if (!caller || (mature && !viewerShowsMature(caller))) return false
-  const content = typed
+  const said = typed
     ? await mediaRequestStep(caller.id, threadId, target.id, step, allowed)
     : TEXT_ME_THAT
-  if (!content) return false
+  if (!said) return false
   await writeAnswer(auth, caller, threadId, target, thread, {
-    content,
+    ...(typeof said === 'string' ? { content: said } : said),
     mature,
     callId,
   })
@@ -556,6 +586,7 @@ async function writeAnswer(
     callId?: number
     drawing?: DrawingStep['drawing']
     clientId?: string
+    choices?: ChatChoices | null
   },
 ) {
   const { content, mature, callId, drawing } = answer
@@ -615,6 +646,7 @@ async function writeAnswer(
         sender: 'PARTNER',
         kind,
         content,
+        choices: serializeChoices(answer.choices),
         status: 'DONE',
         replyToId: target.id,
         clientId: answer.clientId ?? RECEIPT_ID + target.id,

@@ -14,11 +14,13 @@ import {
   mediaAsk,
   mediaLabel,
   mediaLine,
+  mediaOfferChoices,
   mediaOfferText,
   parseMediaChoices,
   type MediaAnswer,
   type MediaAsk,
 } from '@/utils/serendipityMediaRequest'
+import type { ChatChoices } from '@/utils/chatChoices'
 import prisma from './prisma'
 import { alexandriaReader } from './alexandriaServices'
 import { GLOBAL_OVERRIDE_OWNER_ID } from './globalOverrides'
@@ -34,6 +36,17 @@ const OFFER_MS = 30 * 60_000
 const env = (name: string) => process.env[name]?.trim() ?? ''
 
 export type MediaStep = { ask: MediaAsk } | { answer: MediaAnswer }
+/** An offer comes with its answers to tap. */
+export type MediaSaid =
+  string | { content: string; choices: ChatChoices | null }
+
+const shown = (
+  choices: ReturnType<typeof parseMediaChoices>,
+  here: readonly string[] = [],
+): MediaSaid => ({
+  content: [mediaOfferText(choices), ...here.map(mediaLine)].join('\n'),
+  choices: mediaOfferChoices(choices, here),
+})
 
 /** Whether a text could be part of this at all. Costs nothing to ask. */
 export function mediaStep(
@@ -60,7 +73,7 @@ async function offer(
   messageId: number,
   ask: MediaAsk,
   request?: typeof fetch,
-): Promise<string | null> {
+): Promise<MediaSaid | null> {
   const { service, label } = appOf(ask.kind)
   const from = alexandriaReader(service, env, request)
   if (!from)
@@ -97,12 +110,10 @@ async function offer(
       expiresAt: new Date(Date.now() + OFFER_MS),
     },
   })
-  return [mediaOfferText(found.choices), ...found.here.map(mediaLine)].join(
-    '\n',
-  )
+  return shown(found.choices, found.here)
 }
 
-/** The offer a text can answer: the last thing she said here, and still open. */
+/** The offer a text can answer: the last thing she said here. */
 async function openOffer(userId: number, threadId: number, messageId: number) {
   const last = await prisma.chatMessage.findFirst({
     where: { threadId, id: { lt: messageId } },
@@ -116,10 +127,12 @@ async function openOffer(userId: number, threadId: number, messageId: number) {
       threadId,
       askedById: last.replyToId,
       status: 'PROPOSED',
-      expiresAt: { gt: new Date() },
     },
   })
 }
+
+const LAPSED =
+  'That was a while ago, so I requested nothing. Ask me again and I’ll look it up fresh.'
 
 const UNSURE =
   'I was interrupted while I requested that, so I’m not sure it went through. Look in the request app before you ask me again.'
@@ -132,12 +145,12 @@ export async function mediaRequestStep(
   step: MediaStep,
   allowed: () => Promise<boolean>,
   request?: typeof fetch,
-): Promise<string | null> {
+): Promise<MediaSaid | null> {
   if ('ask' in step) {
     const known = await prisma.serendipityRequest.findUnique({
       where: { askedById: messageId },
     })
-    if (known) return mediaOfferText(parseMediaChoices(known.choices))
+    if (known) return shown(parseMediaChoices(known.choices))
     return offer(userId, threadId, messageId, step.ask, request)
   }
 
@@ -155,6 +168,7 @@ export async function mediaRequestStep(
     })
     return 'Okay, I won’t request it.'
   }
+  if (open.expiresAt <= new Date()) return LAPSED
   const choices = parseMediaChoices(open.choices)
   const pick =
     step.answer === 'yes' ? (choices.length === 1 ? 1 : null) : step.answer.pick
@@ -166,7 +180,7 @@ export async function mediaRequestStep(
       where: own,
       data: { askedById: messageId },
     })
-    return moved.count === 1 ? mediaOfferText(choices) : null
+    return moved.count === 1 ? shown(choices) : null
   }
   if (!(await allowed())) return null
   const from = alexandriaReader(open.service, env, request)

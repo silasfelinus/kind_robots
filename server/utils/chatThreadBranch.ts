@@ -145,6 +145,7 @@ export async function branchThread(
         error: row.error,
         speaker: row.speaker,
         reaction: row.reaction,
+        choices: row.choices,
         readByUserAt: row.sender === 'PARTNER' ? now : null,
         sourceMessageId: row.sourceMessageId ?? row.id,
       })),

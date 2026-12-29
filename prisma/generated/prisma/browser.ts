@@ -304,6 +304,8 @@ export type ChatThread = Prisma.ChatThreadModel
  * the other side's emoji on this text (utils/chatReactions.ts). A thread
  * started from a reply holds copies of the texts before it; sourceMessageId is
  * the text each was copied from, which still knows how it was written.
+ * choices is the JSON of a question with preset answers to tap
+ * (utils/chatChoices.ts); content spells the same answers out.
  */
 export type ChatMessage = Prisma.ChatMessageModel
 /**

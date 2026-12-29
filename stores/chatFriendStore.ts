@@ -25,6 +25,7 @@ import {
   type ChatPartnerSource,
   type FreshPartnerInput,
 } from '@/utils/chatFriendPartners'
+import type { ChatChoices } from '@/utils/chatChoices'
 import type { ChatDrawing } from '@/utils/chatDrawing'
 import type { ChatResponder } from '@/utils/chatResponder'
 import type { ChatReplyControlsPatch } from '@/utils/chatReplyControls'
@@ -49,6 +50,8 @@ export type ChatFriendMessage = {
   linkThreadId?: number | null
   /** The other side's emoji on this text (utils/chatReactions.ts). */
   reaction?: string | null
+  /** The answers to tap when this text asks something (utils/chatChoices.ts). */
+  choices?: ChatChoices | null
   /** Set when a screenshot was sent along or a companion drew a picture, with
    * what it is of. loadPicture fetches it. */
   picture?: { isMature: boolean; drawn?: string } | null

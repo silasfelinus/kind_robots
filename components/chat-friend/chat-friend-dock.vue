@@ -309,7 +309,10 @@ onBeforeUnmount(() => {
 }
 
 :root[data-kr-keyboard='short']
-  .chat-friend-drawer:has([data-testid='chat-friend-composer'] textarea:focus)
+  .chat-friend-drawer:has(
+    [data-testid='chat-friend-composer'] textarea:focus,
+    [data-testid='chat-friend-own-answer'] input:focus
+  )
   :is(
     [data-testid='chat-friend-wake-status'],
     [data-testid='chat-friend-scene'],
@@ -321,7 +324,10 @@ onBeforeUnmount(() => {
 
 @media (max-width: 639.98px) {
   :root[data-kr-keyboard]
-    .chat-friend-drawer:has([data-testid='chat-friend-composer'] textarea:focus)
+    .chat-friend-drawer:has(
+      [data-testid='chat-friend-composer'] textarea:focus,
+      [data-testid='chat-friend-own-answer'] input:focus
+    )
     :is(
       [data-testid='chat-friend-wake-status'],
       [data-testid='chat-friend-scene'],

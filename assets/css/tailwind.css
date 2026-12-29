@@ -323,6 +323,52 @@
 }
 
 /*
+ * ── BOG WITCH ─────────────────────────────────────────────────────────
+ *
+ * Applied to the whole shell while /play/bog-witch is mounted. The palette of
+ * the brief: peat black ground, moss for the safe choice, bruised purple for
+ * curses and potions, amber for hexes, luminous turquoise for familiars.
+ */
+@plugin "daisyui/theme" {
+  name: 'bog-witch';
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+
+  --color-base-100: oklch(25% 0.022 135); /* wet bark */
+  --color-base-200: oklch(18% 0.018 130); /* peat */
+  --color-base-300: oklch(13.5% 0.014 120); /* under the duckweed */
+  --color-base-content: oklch(93% 0.028 100); /* old parchment */
+
+  --color-primary: oklch(77% 0.15 128); /* moss in lamplight */
+  --color-primary-content: oklch(20% 0.04 130);
+  --color-secondary: oklch(66% 0.15 315); /* bruised purple */
+  --color-secondary-content: oklch(15% 0.04 315);
+  --color-accent: oklch(80% 0.11 190); /* luminous turquoise */
+  --color-accent-content: oklch(18% 0.04 200);
+  --color-neutral: oklch(31% 0.024 125);
+  --color-neutral-content: oklch(93% 0.028 100);
+
+  --color-info: oklch(80% 0.11 190);
+  --color-info-content: oklch(18% 0.04 200);
+  --color-success: oklch(77% 0.15 145);
+  --color-success-content: oklch(20% 0.04 145);
+  --color-warning: oklch(81% 0.14 75); /* amber */
+  --color-warning-content: oklch(21% 0.05 70);
+  --color-error: oklch(68% 0.17 30); /* toadstool red */
+  --color-error-content: oklch(16% 0.04 30);
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.6rem;
+  --radius-box: 0.9rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/*
  * ── DEEP ATLAS — A Timeline of Everything ─────────────────────────────
  *
  * Applied to the whole shell while the atlas is mounted, via

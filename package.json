@@ -25,6 +25,7 @@
     "balance:slime-city-clash-mythics": "tsx utils/scripts/slimeCityClashBalanceReport.ts 150 9000 --mythics",
     "balance:slime-city-factions": "tsx utils/scripts/slimeCityFactionTuner.ts 60 1000",
     "balance:slime-city-alliance": "tsx utils/scripts/slimeCityAllianceBalanceReport.ts 30",
+    "balance:bog-witch": "tsx utils/scripts/bogWitchBalance.ts",
     "playtest:deepheart": "tsx utils/scripts/deepheartPlaytest.ts",
     "backfill:lora-categories": "prisma generate && tsx utils/scripts/backfillLoraCategories.ts",
     "memory:delivered-art": "tsx utils/scripts/buildMemoryDeliveredEventArt.ts",

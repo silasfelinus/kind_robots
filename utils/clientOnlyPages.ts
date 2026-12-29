@@ -76,6 +76,7 @@ export const CLIENT_ONLY_PAGES: readonly ClientOnlyPage[] = [
     preview: 'alien-midwife',
     title: 'Alien Midwife',
   },
+  { file: 'pages/play/bog-witch.vue', title: 'Bog Witch' },
   {
     file: 'pages/play/wizbattle.vue',
     preview: 'wizbattle',

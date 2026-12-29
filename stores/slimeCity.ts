@@ -1,3 +1,9 @@
+import {
+  humanDeckChoices,
+  type HumanDeckChoice,
+  newMatchDeckDraft,
+  resolveHumanDeck,
+} from '~/utils/slimeCity/humanDeckChoices'
 import type { ClashRewardSetup } from '~/utils/slimeCity/clashRewards'
 import {
   CLASH_SPEEDS,
@@ -2004,23 +2010,64 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
         (ALLIANCE_DECK_SIZE - entry.cards.length) +
         ' more cards before it can play.'
   }
-  function newLibraryDeck(): void {
+  function createDeckDraft(team: TeamId, seed: 'empty' | 'starter') {
+    if (!storyEditable()) {
+      deckMessage.value =
+        'Your deck library is still loading. Try again shortly.'
+      return null
+    }
+    const locked = deckLocked(team)
+    if (locked) {
+      deckMessage.value = locked
+      return null
+    }
     if (library.value.length >= LIBRARY_MAX_DECKS) {
       deckMessage.value = 'The library holds ' + LIBRARY_MAX_DECKS + ' decks.'
-      return
+      return null
     }
     const entry = libraryDeck(
-      {
-        general: activeTeam.value,
-        ally: null,
-        cards: soloStarter(activeTeam.value).filter((id) => isCardUnlocked(id)),
-      },
+      newMatchDeckDraft(team, seed, () =>
+        soloStarter(team).filter((id) => isCardUnlocked(id, team)),
+      ),
       newLibraryId(),
-      'New deck ' + (library.value.length + 1),
+      seed === 'starter'
+        ? teamById(team).name + ' starter copy'
+        : 'New deck ' + (library.value.length + 1),
     )
     library.value = [...library.value, entry]
     selectLibraryDeck(entry.id)
     persistStory()
+    return entry.id
+  }
+  function newLibraryDeck(): void {
+    createDeckDraft(activeTeam.value, 'empty')
+  }
+  function openMatchDeckEditor(
+    choice: HumanDeckChoice | null,
+    mode: 'edit' | 'new',
+  ) {
+    if (!storyEditable()) {
+      deckMessage.value =
+        'Your deck library is still loading. Try again shortly.'
+      return null
+    }
+    let id: string | null
+    if (mode === 'new')
+      id = createDeckDraft(choice?.team ?? activeTeam.value, 'empty')
+    else if (choice?.starter) id = createDeckDraft(choice.team, 'starter')
+    else if (
+      choice &&
+      matchDeckOptions.value.some((deck) => deck.id === choice.id)
+    ) {
+      id = choice.id.slice('saved:'.length)
+      selectLibraryDeck(id)
+      if (libraryId.value !== id) return null
+    } else return null
+    if (!id) return null
+    stop()
+    collectionPane.value = 'deck'
+    view.value = 'cards'
+    return id
   }
   function copyLibraryDeck(id: string): void {
     const entry = library.value.find((item) => item.id === id)
@@ -2267,6 +2314,17 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
   const playSolo = computed<string[]>(
     () => savedSolo.value[activeTeam.value] ?? soloStarter(activeTeam.value),
   )
+  const matchDeckOptions = computed(() =>
+    humanDeckChoices({ teams: TEAMS, library: library.value, duelDeck }),
+  )
+  function matchDeck(key: string, preferredTeam: TeamId = activeTeam.value) {
+    return resolveHumanDeck(
+      matchDeckOptions.value,
+      key,
+      preferredTeam,
+      libraryId.value,
+    )
+  }
   function duelDeck(
     team: TeamId,
     mode: 'faction-classic' | 'faction-constructed' | 'alliance',
@@ -4033,6 +4091,7 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     libraryId,
     selectLibraryDeck,
     newLibraryDeck,
+    openMatchDeckEditor,
     copyLibraryDeck,
     deleteLibraryDeck,
     renameLibraryDeck,
@@ -4092,6 +4151,8 @@ export const useSlimeCityStore = defineStore('slimeCityLab', () => {
     currentSolo,
     currentSoloProblems,
     playSolo,
+    matchDeck,
+    matchDeckOptions,
     duelDeck,
     soloCards,
     toggleSoloCard,

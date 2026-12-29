@@ -179,7 +179,7 @@ checked events.
 
 ## Historical states and Indigenous histories (2026-12-29)
 
-`fixtures/states-v1.json` holds the beginnings of historical states outside Europe,
+`fixtures/states-v1.json` holds the beginnings of 1,224 historical states,
 from the list of named territories in Cliopatria, and 98 events in the histories of
 Indigenous and non-state societies in the Americas, the Arctic, Australia, New Zealand
 and the Pacific.
@@ -192,6 +192,16 @@ and the Pacific.
 - A founding legend is told as a legend, and the dispute line says how sure the date is.
 - Pins stand at the capital or main town. Otherwise the place is a `region` and
   `place.meaning` says what the pin shows.
+
+## Migration, trade and travel (2026-12-29)
+
+`fixtures/migration-v1.json` holds 170 events: 100 about people on the move, from the
+first humans outside Africa to the refugees of the 2020s, and 70 about trade routes,
+goods, ships, railways and travelers. All land on the Journeys layer.
+
+- Slavery, expulsion and flight are told plainly, with a solemn tone.
+- A movement over a wide area gets a `region` and one pin, and `place.meaning` says
+  what it shows. No route is drawn, because the articles give no exact lines.
 
 ## Pictures (t-007)
 

@@ -171,7 +171,7 @@ test('every prototype event is sourced, dated in order and placed honestly', () 
 
 test('every atlas event is a record checked against Wikipedia', () => {
   assert.ok(ATLAS_EVENTS.every((event) => event.record))
-  assert.ok(ATLAS_EVENTS.length >= 2807)
+  assert.ok(ATLAS_EVENTS.length >= 3444)
   assert.equal(
     new Set(ATLAS_EVENTS.map((event) => event.id)).size,
     ATLAS_EVENTS.length,
@@ -441,7 +441,7 @@ test('historical states and Indigenous histories sit on the society layer', () =
   const added = ATLAS_EVENTS.filter(({ record }) =>
     ['historical state', 'Indigenous history'].includes(record!.categories[1]!),
   )
-  assert.ok(added.length >= 855)
+  assert.ok(added.length >= 1322)
   for (const event of added) {
     assert.equal(event.layer, 'society', event.id)
     assert.ok(event.text.length <= 170, event.id)
@@ -453,7 +453,7 @@ test('historical states and Indigenous histories sit on the society layer', () =
 
 test('sourced pictures carry credit, license and what they show', () => {
   const sourced = ATLAS_EVENTS.filter((event) => event.picture)
-  assert.ok(sourced.length >= 2730)
+  assert.ok(sourced.length >= 3360)
   for (const event of sourced) {
     const { credit, license, licenseUrl, shows } = event.picture!
     assert.ok(credit && license && shows && event.alt, event.id)
@@ -473,7 +473,8 @@ test('sourced pictures carry credit, license and what they show', () => {
     ['discovery', 265],
     ['conflict', 200],
     ['disaster', 160],
-    ['states', 1050],
+    ['states', 1520],
+    ['migration', 165],
   ] as const) {
     const pictured = sourced.filter(
       (event) => event.record?.categories[0] === category,

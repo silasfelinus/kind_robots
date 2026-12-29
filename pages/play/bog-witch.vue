@@ -28,9 +28,19 @@
             Leave
           </button>
         </template>
-        <span v-else class="badge badge-warning badge-sm ml-auto shrink-0"
-          >Playtest</span
-        >
+        <template v-else>
+          <span class="badge badge-warning badge-sm ml-auto shrink-0"
+            >Playtest</span
+          >
+          <NuxtLink
+            v-if="user.isAdmin"
+            to="/admin/bog-witch"
+            class="btn btn-xs shrink-0"
+            data-testid="bog-art-room"
+          >
+            Art
+          </NuxtLink>
+        </template>
       </div>
     </header-page-bar>
     <page-help label="All 36 cards" @open="browsing = true" />
@@ -60,6 +70,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import type { Pace } from '~/stores/bogWitchStore'
 import { useBogWitchStore } from '~/stores/bogWitchStore'
+import { useUserStore } from '~/stores/userStore'
 import { CARDS } from '~/utils/bogWitch/cards'
 
 const PACE_LABEL: Record<Pace, string> = {
@@ -68,6 +79,7 @@ const PACE_LABEL: Record<Pace, string> = {
   quick: 'Quick',
 }
 const store = useBogWitchStore()
+const user = useUserStore()
 const browsing = ref(false)
 const playing = computed(() => store.match !== null)
 

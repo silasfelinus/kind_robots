@@ -1,6 +1,6 @@
 import type { ClashRewardSetup } from '~/utils/slimeCity/clashRewards'
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { performFetch } from './utils'
 import { useFriendStore } from './friendStore'
 import { useUserStore } from './userStore'
@@ -72,6 +72,16 @@ export const useSlimeCityPvpStore = defineStore('slimeCityPvp', () => {
   const gamesAccountId = ref<number | null>(null)
   const accountId = computed(() =>
     userStore.isLoggedIn ? userStore.userId : null,
+  )
+  const matchDeckKey = ref('')
+  const deckEditorId = ref<string | null>(null)
+  watch(
+    accountId,
+    () => {
+      matchDeckKey.value = ''
+      deckEditorId.value = null
+    },
+    { flush: 'sync' },
   )
   const emailPreference = ref<EmailPreference | null>(null)
   const emailBusy = ref(false)
@@ -505,6 +515,8 @@ export const useSlimeCityPvpStore = defineStore('slimeCityPvp', () => {
   return {
     duel,
     games,
+    matchDeckKey,
+    deckEditorId,
     tally,
     gamesLoaded,
     gamesError,

@@ -92,6 +92,7 @@ import { moodReaction, reactionNote } from '@/utils/chatReactions'
 import { CHAT_TITLE_LINE_TOKENS } from '@/utils/chatThreadTitle'
 import { pictureInstruction } from '@/utils/chatPicture'
 import { recentChatPicture } from './chatPictures'
+import { honestAboutPictures } from './chatDrawings'
 import { openTextJobResult } from './sealedJob'
 import {
   chatJobRequest,
@@ -708,10 +709,11 @@ export async function syncThreadReplies(threadId: number) {
       const generatedTitle = splitGeneratedThreadTitle(
         jobText(job?.result ?? null),
       )
-      const { parts, driftTopic } = replyParts(
+      const { parts: written, driftTopic } = replyParts(
         generatedTitle.reply,
         shape ?? { origin: 'DIRECT', scene: null },
       )
+      const parts = await honestAboutPictures(threadId, written)
       if (!parts.length) {
         await prisma.chatMessage.updateMany({
           where: { id: message.id, status: { in: ['DELIVERED', 'READ'] } },

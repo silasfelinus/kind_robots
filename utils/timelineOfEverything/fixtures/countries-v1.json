@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "dataset": "timeline-of-everything-countries",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "generated": "2026-12-28",
   "status": "private-research",
   "timeScale": "Signed astronomical Gregorian years; 0 = 1 BCE; BP epoch 1950. Source date and display precision are independent of sort values.",
@@ -40,8 +40,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Iran",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Hegmataneh.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Behzad39",
+        "alt": "Excavated mud-brick walls at Hegmataneh under a wide protective roof.",
+        "shows": "the Median capital today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -92,8 +97,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/China",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:51714-Terracota-Army.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "xiquinhosilva",
+        "alt": "Long rows of life-size clay soldiers standing in the pits of the Terracotta Army.",
+        "shows": "the first emperor's clay army",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -151,8 +161,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Japan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mozu_Kofun_Group_Aerial_photograph_2007.jpg",
+        "license": "Attribution",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:Mozu_Kofun_Group_Aerial_photograph_2007.jpg",
+        "credit": "Geospatial Information Authority of Japan",
+        "alt": "The Mozu tombs from the air: green keyhole-shaped mounds and moats among city streets.",
+        "shows": "tomb mounds of the time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -195,8 +210,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/San_Marino",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Guaita_Fortress_-_San_Marino_-_2024_02_13_-_GT_02_(details).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Terragio67",
+        "alt": "The stone towers of Guaita Fortress on a steep rock under a blue sky.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -247,8 +267,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Denmark",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Danewerk.JPG",
+        "license": "CC BY-SA 2.0 DE",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/de/deed.en",
+        "credit": "Joachim Müllerchen",
+        "alt": "The Danevirke, a long grassy earth bank with bare trees.",
+        "shows": "the old border wall today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -297,8 +322,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Morocco",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Moulay_Idriss,_Maroc_(318486164).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Ninara",
+        "alt": "Moulay Idriss, a white hillside town with green-tiled roofs at its center.",
+        "shows": "the town named after the founder",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -340,8 +370,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/France",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Louis_the_Pious_blessing_the_division_of_the_Carolingian_Empire_in_843_into_West_Francia,_Lotharingia,_and_East_Francia.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A bright painting of crowned figures on both sides of a land divided by rivers.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -384,8 +418,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Norway",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ole_Peter_Hansen_Balling_Harald_H%C3%A5rfagre_i_slaget_ved_Hafrsfjord.jpg",
+        "license": "Public domain",
+        "credit": "Ole Peter Hansen Balling",
+        "alt": "A dark painting of Harald Fairhair and warriors on ships in the battle of Hafrsfjord.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -428,8 +466,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Iceland",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:%C3%9Eingvellir_from_the_information_centre.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Ivan Sabljak",
+        "alt": "Þingvellir, a wide green plain with streams, a few houses and hills behind.",
+        "shows": "the assembly place today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -472,8 +515,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Poland",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Matejko_Christianization_of_Poland.jpg",
+        "license": "Public domain",
+        "credit": "Jan Matejko",
+        "alt": "Jan Matejko's painting of a crowd around a tall wooden cross being raised by the water.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -516,8 +563,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Austria",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ostarrichi_1_1.jpg",
+        "license": "Public domain",
+        "credit": "Otto III",
+        "alt": "An old handwritten parchment with a monogram and a round seal.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -561,8 +612,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Hungary",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Hungarian_Parliament_002_-_Flickr_-_granada_turnier.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "granada_turnier",
+        "alt": "The Holy Crown of Hungary, gold with enamel pictures and a tilted cross on top.",
+        "shows": "a crown made later",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -604,8 +660,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Portugal",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Castelo_de_Guimar%C3%A3es1.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Hugo Ferreira",
+        "alt": "Guimarães Castle with its square towers on a green hill under gray clouds.",
+        "shows": "the first king's castle today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -655,8 +716,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Serbia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Manastir_%C5%BDi%C4%8Da.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Vera Bukvic",
+        "alt": "The red church of Žiča Monastery with gray domes among trees.",
+        "shows": "a church the first king built",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -713,8 +779,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Thailand",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Wat_srichum_03.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Khunkay",
+        "alt": "A huge seated Buddha statue at Wat Si Chum with its long golden fingers in front.",
+        "shows": "Sukhothai today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -758,8 +829,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Lithuania",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mindo%C5%ADh._%D0%9C%D1%96%D0%BD%D0%B4%D0%BE%D1%9E%D0%B3_(A._Guagnini,_1611).jpg",
+        "license": "Public domain",
+        "credit": "Alexander Guagnini",
+        "alt": "An old print of Mindaugas on horseback in armor.",
+        "shows": "later picture of the king",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -802,8 +877,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ethiopia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lalibela,_san_giorgio,_esterno_24.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Sailko",
+        "alt": "The church of Saint George in Lalibela, cut from red rock in the shape of a cross.",
+        "shows": "a church of the dynasty before",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -847,8 +927,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Andorra",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Casa_de_la_Vall_d'Andorra_la_vella_(AFCEC_BORDAS_X_595).jpeg",
+        "license": "Public domain",
+        "credit": "Frederic Bordas Altarriba",
+        "alt": "An old stereo photo of Casa de la Vall, a stone house below a steep mountain.",
+        "shows": "the later parliament house",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -898,8 +982,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Switzerland",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bundesbrief.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "The Federal Charter, a parchment covered in writing with wax seals hanging below.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -942,8 +1030,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Monaco",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%9E%D0%9D%D0%90%D0%9A%D0%9E_-_panoramio_(4).jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Nikolai Karaneschev",
+        "alt": "Guards in white uniforms marching in front of the Prince's Palace of Monaco.",
+        "shows": "the palace today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -993,8 +1086,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Spain",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ferdinand_of_Aragon,_Isabella_of_Castile_(cropped).jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Painted portraits of Ferdinand of Aragon and Isabella of Castile side by side.",
+        "shows": "the two rulers",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1045,8 +1142,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sweden",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Gustav_Vasa.jpg",
+        "license": "Public domain",
+        "credit": "Jacob Binck",
+        "alt": "A painted portrait of Gustav Vasa in a dark hat and rich dark clothes.",
+        "shows": "the new king",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1097,8 +1198,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Russia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ivan_grozny_frame.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Ivan the Terrible in a fur-trimmed crown, framed by bright flowers.",
+        "shows": "later portrait of the tsar",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1148,8 +1253,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Act_of_Abjuration",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Plakkaat_van_Verlatinghe,_pagina_1.jpg",
+        "license": "Public domain",
+        "credit": "Staten-Generaal",
+        "alt": "The first printed page of the Act of Abjuration in old black letters.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1200,8 +1309,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bhutan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Simtokha_Dzong,_Bhutan_01.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Bernard Gagnon",
+        "alt": "Simtokha Dzong, a white fortress with dark roofs on a wooded hillside.",
+        "shows": "a fortress of that time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1246,8 +1360,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/United_Kingdom",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Articles_of_Union_1707.jpg",
+        "license": "Public domain",
+        "credit": "Parliament of England",
+        "alt": "The handwritten Articles of Union with large decorated letters and a red seal.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1291,8 +1409,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Liechtenstein",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Liechtenstein_asv2022-10_img22_Vaduz_Schloss.jpg",
+        "license": "Free Art License",
+        "licenseUrl": "https://artlibre.org/licence/lal/en/",
+        "credit": "A.Savin",
+        "alt": "Vaduz Castle with its round tower and red roofs in an autumn forest.",
+        "shows": "the capital today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1343,8 +1466,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Oman",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Nizwa_(5).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Andries Oudshoorn",
+        "alt": "The sand-colored walls and round towers of the fort at Nizwa beside a road.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1395,8 +1523,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Afghanistan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Portrait_of_Ahmad-Shah_Durrani._Mughal_miniature._ca._1757,_Biblioth%C3%A8que_nationale_de_France_(cropped).jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A painted side portrait of Ahmad Shah Durrani in a striped turban and gold jacket.",
+        "shows": "the new ruler",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1448,8 +1580,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Nepal",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Gorkha_Palace_durbar.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Anuj Devkota",
+        "alt": "Gorkha Palace on top of a forested hill above a sea of cloud.",
+        "shows": "the king's old palace today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1493,8 +1630,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/United_States",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Declaration_of_Independence_(1819),_by_John_Trumbull.jpg",
+        "license": "Public domain",
+        "credit": "John Trumbull",
+        "alt": "John Trumbull's painting of men presenting papers at a table in a hall full of delegates.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1538,8 +1679,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Colombia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Museo_de_la_Independencia_-_COLOMBIA.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "I.D. R.J.",
+        "alt": "A white house with green balconies in Bogotá with a crowd of people in front.",
+        "shows": "the house where it began",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1590,8 +1736,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Paraguay",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Asuncion_-_Casa_de_la_Independencia.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "P. Hughes",
+        "alt": "The Casa de la Independencia in Asunción, a low white house with a tiled roof.",
+        "shows": "the plotters' house today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1642,8 +1793,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Venezuela",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Firma_del_acta_de_independencia_de_Venezuela.jpg",
+        "license": "Public domain",
+        "credit": "Martín Tovar y Tovar",
+        "alt": "A painting of men in dark coats and uniforms gathered around a red-covered table.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1694,8 +1849,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Argentina",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:El-Congreso-de-Tucum%C3%A1n-1816-Francisco-Fortuny.jpg",
+        "license": "Public domain",
+        "credit": "Francisco Fortuny",
+        "alt": "A painting of the Congress of Tucumán, with priests and officers standing in a hall.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1740,8 +1899,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Chile",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Proclamacion_de_la_independencia-congreso01.jpg",
+        "license": "Public domain",
+        "credit": "Yakoo",
+        "alt": "A yellowed handwritten sheet of the Chilean proclamation of independence.",
+        "shows": "later copy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1792,8 +1955,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Peru",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Proclamaci%C3%B3n_de_la_Independencia_del_Per%C3%BA_-_Juan_Lepiani.jpg",
+        "license": "Public domain",
+        "credit": "Juan Lepiani",
+        "alt": "Juan Lepiani's painting of officers on a balcony above a crowded square.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1838,8 +2005,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mexico",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Acta_Independencia_Mexico_1821.jpg",
+        "license": "Public domain",
+        "credit": "Hpav7",
+        "alt": "The Mexican declaration of independence, a handwritten sheet with many signatures.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1890,8 +2061,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Greece",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Nea_Epidavros2.jpg",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
+        "credit": "Heinz Schmitz",
+        "alt": "A white stone tablet at Nea Epidavros covered in carved Greek writing.",
+        "shows": "a memorial at the place",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1936,8 +2112,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Brazil",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pedro_Am%C3%A9rico_-_Independ%C3%AAncia_ou_Morte_-_Google_Art_Project.jpg",
+        "license": "Public domain",
+        "credit": "Pedro Américo",
+        "alt": "A wide painting of riders with raised swords around a man on horseback on a hill.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1988,8 +2168,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bolivia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Creaci%C3%B3n_de_Bolivia_Sucre1825.jpg",
+        "license": "Public domain",
+        "credit": "Alejandro René Gonzáles Estrada",
+        "alt": "A black and white picture of a crowded hall with men around a table and a stair in front.",
+        "shows": "artist's view",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2040,8 +2224,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Uruguay",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Juan_Manuel_Blanes_-_El_Juramento_de_los_Treinta_y_Tres_Orientales.jpg",
+        "license": "Public domain",
+        "credit": "Juan Manuel Blanes",
+        "alt": "A painting of men on a sandy shore raising swords and hats around a striped flag.",
+        "shows": "the oath that began it, later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2085,8 +2273,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ecuador",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Chimborazo,_aspecto_norte,_Ecuador._(26354503702).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Dick Culbert",
+        "alt": "The snow-covered volcano Chimborazo under a blue sky.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2130,8 +2323,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Belgium",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Gustave_Wappers_-_%C3%89pisode_des_Journ%C3%A9es_de_septembre_1830_sur_la_place_de_l'H%C3%B4tel_de_Ville_de_Bruxelles.jpg",
+        "license": "Public domain",
+        "credit": "Gustaaf Wappers",
+        "alt": "Gustaaf Wappers' painting of an excited crowd with a flag in a square in Brussels.",
+        "shows": "the revolt, painted soon after",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2182,8 +2379,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Nicaragua",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Nicaragua_2017-03-15_(33978834325).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Guillaume Baviere",
+        "alt": "The yellow and white cathedral of Granada with red domes.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2234,8 +2436,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Honduras",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Catedral_de_Comayagua_1881.png",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Mary Lester",
+        "alt": "An old print of the cathedral of Comayagua with its bell tower and hills behind.",
+        "shows": "the old capital, later print",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2286,8 +2493,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Costa_Rica",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Arenal_volcano_(70785p)_(cropped).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Rhododendrites",
+        "alt": "The cone of Arenal Volcano above green forest and fields under white clouds.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2338,8 +2550,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Guatemala",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lago_de_Atitlan_seen_from_orbit.jpg",
+        "license": "Public domain",
+        "credit": "NASA",
+        "alt": "Lake Atitlán seen from above, dark blue water ringed by brown and green hills.",
+        "shows": "the country from space",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2390,8 +2606,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Luxembourg",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Luxembourg_fortress_before_demolition.jpg",
+        "license": "Public domain",
+        "credit": "Bruno Rissé",
+        "alt": "An old photo of the fortress of Luxembourg, walls and buildings on a rocky slope.",
+        "shows": "the fortress, later photo",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2442,8 +2662,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/New_Zealand",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Treatyofwaitangi.jpg",
+        "license": "Public domain",
+        "credit": "William Hobson and others",
+        "alt": "A torn and stained sheet of the Treaty of Waitangi with faded writing.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2495,8 +2719,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/El_Salvador",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:ES_Tazumal_06_2011_2236.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Mario Roberto Durán Ortiz",
+        "alt": "The stepped stone pyramid of Tazumal with grass on its upper levels.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2540,8 +2769,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Dominican_Republic",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Puerta_del_Conde_CCSD_09_2018_1631.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Mario Roberto Durán Ortiz",
+        "alt": "The Puerta del Conde, an old stone gate, at the end of a patterned square.",
+        "shows": "the gate where it began",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2585,8 +2819,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Liberia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Joseph_Jenkins_Roberts_c._1865_(A)_(cropped).tif",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old portrait photo of Joseph Jenkins Roberts with a mustache and dark coat.",
+        "shows": "the first president",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2629,8 +2867,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Italy",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Opening_session_of_the_7th_legislature_of_the_Kingdom_of_Sardinia.jpg",
+        "license": "Public domain",
+        "credit": "Pierre Tetar van Elven",
+        "alt": "A painting of a packed parliament hall with a red throne under tall columns.",
+        "shows": "the parliament a year before",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2674,8 +2916,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Canada",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Charlottetown_Conference_Delegates,_September_1864.JPG",
+        "license": "Public domain",
+        "credit": "George P. Roberts",
+        "alt": "An old photo of a group of men in dark suits in front of a building with columns.",
+        "shows": "the talks that led to it",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2725,8 +2971,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Germany",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:A_v_Werner_-_Kaiserproklamation_am_18_Januar_1871_(3._Fassung_1885).jpg",
+        "license": "Public domain",
+        "credit": "Anton von Werner",
+        "alt": "A painting of officers in dark uniforms raising their swords in the Hall of Mirrors.",
+        "shows": "later painting",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2770,8 +3020,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Romania",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Franz_Mandy_-_Intoarcerea_victorioasa_in_Bucuresti_a_armatei_romane_de_pe_frontul_din_Bulgaria.jpg",
+        "license": "Public domain",
+        "credit": "Franz Mandy",
+        "alt": "An old photo of a crowd and soldiers at a tall arch in Bucharest.",
+        "shows": "the army coming home",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2829,8 +3083,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Philippines",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:AguinaldoShrinejf0944_13.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Ramon FVelasquez",
+        "alt": "The Aguinaldo Shrine, a white house with red roofs and a small tower.",
+        "shows": "the house where it was read",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2875,8 +3134,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Australia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Town_Hall,_Sydney,_Inauguration_of_Australian_Commonwealth.jpg",
+        "license": "Public domain",
+        "credit": "W. A. Gullick",
+        "alt": "Sydney Town Hall at night, its outline drawn in bright lights.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2927,8 +3190,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cuba",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Raising_the_Cuban_flag_on_the_Governor_General's_Palace_at_noon_on_May_20,_1902.gif",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old photo of people raising a flag on the roof of the palace in Havana.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -2973,8 +3240,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Panama",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Casco_Antiguo_(San_Felipe)_-_Pamama.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Garcia.dennis",
+        "alt": "The old quarter of Panama City from the air, with red roofs beside the sea.",
+        "shows": "the capital today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3022,8 +3294,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bulgaria",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:BASA-143K-1-124-1-Bulgarian_Indipendence_Manifesto_1908.jpg",
+        "license": "Public domain",
+        "credit": "Ferdinand I of Bulgaria",
+        "alt": "A printed sheet in Bulgarian with the large heading Manifesto and one corner missing.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3067,8 +3343,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/South_Africa",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Uniegebou.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Davinci77",
+        "alt": "The Union Buildings in Pretoria, with two towers and a statue of a rider in front.",
+        "shows": "the government seat built next",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3119,8 +3400,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mongolia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Winter_Palace_of_the_Bogd_Khan.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Chongkian",
+        "alt": "The Winter Palace of the Bogd Khan, a white house with a green roof.",
+        "shows": "the ruler's palace today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3163,8 +3449,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Albania",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Deklarata_e_Pavar%C3%ABsis%C3%AB_(dokumenti_origjinal_1912).jpg",
+        "license": "Public domain",
+        "credit": "Kel Marubi",
+        "alt": "Two creased handwritten pages of the Albanian declaration of independence.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3215,8 +3505,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Finland",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Senate1917.jpg",
+        "license": "Public domain",
+        "credit": "Finnish Heritage Agency",
+        "alt": "An old photo of the Finnish senate, men seated along two sides of a long table.",
+        "shows": "the government that declared it",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3267,8 +3561,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Estonia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Declaration_of_Estonian_independence_in_P%C3%A4rnu.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A faded photo of a dense crowd in winter clothes in Pärnu.",
+        "shows": "the first reading, in Pärnu",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3319,8 +3617,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Latvia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Latvian_National_Theatre.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Fearless Fred and MrPanyGoff",
+        "alt": "The Latvian National Theatre, a white building with green roofs and statues.",
+        "shows": "the theater where it happened",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3371,8 +3674,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Egypt",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Fuad_I_of_Egypt.jpg",
+        "license": "Public domain",
+        "credit": "Bain News Service",
+        "alt": "A portrait photo of Fuad I in a fez and a dark uniform with a chain of honour.",
+        "shows": "the first king",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3417,8 +3724,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Republic_of_Ireland",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Anglo-Irish_Treaty_signatures.gif",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "The signature page of the Anglo-Irish Treaty with names written at all angles.",
+        "shows": "the treaty that led to it",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3476,8 +3787,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Turkey",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Istanbul_asv2021-10_img07_Taksim_Monument.jpg",
+        "license": "Free Art License",
+        "licenseUrl": "https://artlibre.org/licence/lal/en/",
+        "credit": "A.Savin",
+        "alt": "The Republic Monument in Istanbul, bronze figures inside a tall stone arch.",
+        "shows": "a monument to it",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3521,8 +3837,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Vatican_City",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Group_of_Vatican_and_Italian_government_notables_posing_at_the_Lateran_Palace_before_the_signing_of_the_treaty.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old photo of churchmen and officials lined up at the Lateran Palace.",
+        "shows": "just before the treaty was signed",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3566,8 +3886,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Saudi_Arabia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Masmak_Fort_(12753717253).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Francisco Anzola",
+        "alt": "Masmak Fort in Riyadh, a mud-brick fort with a round tower and a flag beside it.",
+        "shows": "the king's first stronghold today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3611,8 +3936,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Iraq",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:1307109799_king-faisal-i-of-iraq-kopiya_(cropped).jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A portrait photo of Faisal I in a patterned headscarf.",
+        "shows": "the first king",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3663,8 +3992,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Lebanon",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Rashaya.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Hardscarf",
+        "alt": "Rashaya, a hillside town of stone houses with orange roofs.",
+        "shows": "a town linked to independence",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3709,8 +4043,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Indonesia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Indonesia_declaration_of_independence_17_August_1945.jpg",
+        "license": "Public domain",
+        "credit": "Frans Mendur",
+        "alt": "An old photo of Sukarno in white at a microphone with people standing behind.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3761,8 +4099,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Vietnam",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ba_Dinh_Square_September_2nd,_1945.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old photo of a decorated platform and a flagpole above a crowd in Ba Dinh Square.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3821,8 +4163,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Syria",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:KRAK_DES_CHEVALIERS_-_GAR_-_6-00.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Gianfranco Gazzetti",
+        "alt": "The pale stone castle Krak des Chevaliers on top of a green hill.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3874,8 +4221,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Jordan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Al_Deir_Petra.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Azurfrog",
+        "alt": "Ad Deir at Petra, a tall building front carved into a brown cliff.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3933,8 +4285,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pakistan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Minar_e_Pakistan_2021.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "King Eliot",
+        "alt": "The Minar-e-Pakistan, a slim white tower on a petal-shaped base.",
+        "shows": "a monument to the idea",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -3993,8 +4350,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/India",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Jawaharlal_Nehru_gives_his_%22tryst_with_destiny%22_speech_at_Parliament_House_in_New_Delhi_in_1947_(02).jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "An old photo of Jawaharlal Nehru in a white cap speaking into microphones.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4046,8 +4407,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Myanmar",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Myanmar-Yangon-Independence_Monument_in_Mahabandoola_park.jpg",
+        "license": "Attribution",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:Myanmar-Yangon-Independence_Monument_in_Mahabandoola_park.jpg",
+        "credit": "Auchwaswisser",
+        "alt": "The white Independence Monument in Yangon seen through trees in a park.",
+        "shows": "the monument to it",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4091,8 +4457,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sri_Lanka",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Independence_Commemoration_Hall.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Charaka Ranasinghe",
+        "alt": "The Independence Memorial Hall in Colombo, an open hall with stone pillars and a red roof.",
+        "shows": "the memorial to it",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4142,8 +4513,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Israel",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tel_Aviv_Promenade_panoramics.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "israeltourism",
+        "alt": "The seafront of Tel Aviv with colorful buildings, towers and a sandy beach.",
+        "shows": "Tel Aviv today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4202,8 +4578,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/South_Korea",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Syngman_Rhee_and_Douglas_MacArthur.jpg",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "Syngman Rhee and Douglas MacArthur standing side by side in front of other people.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4262,8 +4642,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/North_Korea",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_Mansudae_Housing_Complex_and_Ryugyong_Hotel_in_the_distance_(11641467033).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Clay Gilliland",
+        "alt": "Pyongyang from above, with towers beside a river and a tall pyramid-shaped hotel.",
+        "shows": "the capital today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4321,8 +4706,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/China",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mao_Proclaiming_New_China.JPG",
+        "license": "Public domain",
+        "credit": "Orihara1",
+        "alt": "An old photo of Mao Zedong reading from a paper at microphones with others behind.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4373,8 +4762,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Taiwan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Taroko_Gorge4.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "lumoplank",
+        "alt": "Taroko Gorge, steep gray rock walls above a blue-green river.",
+        "shows": "the island today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4426,8 +4820,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Libya",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:King_Idris_I_of_Libya.png",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A portrait of Idris I with a gray beard, in a white headdress and robe.",
+        "shows": "the first king",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4479,8 +4877,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Laos",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pha_That_Luang,_July_2023.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Coalfruit1012",
+        "alt": "The golden stupa Pha That Luang in Vientiane behind a long wall.",
+        "shows": "the capital today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4538,8 +4941,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cambodia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Le_Palais_Royal_(Phnom_Penh)_(6997773481).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Jean-Pierre Dalbéra",
+        "alt": "The Royal Palace in Phnom Penh, a white hall with golden spires.",
+        "shows": "the capital today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4590,8 +4998,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Morocco",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mohammed_V_(1953).jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Anefo",
+        "alt": "A portrait photo of Mohammed V in a white hood and robe.",
+        "shows": "the king who brought it back",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4643,8 +5056,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sudan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:NubianMeroePyramids30sep2005(2).jpg",
+        "license": "Public domain",
+        "credit": "Wufei07",
+        "alt": "The steep pyramids of Meroë on orange sand, some with broken tops.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4696,8 +5113,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Tunisia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Habib_Bourguiba_portrait4_(cropped).jpg",
+        "license": "Public domain",
+        "credit": "Habib Osman",
+        "alt": "A color portrait of Habib Bourguiba with a chain of honour and white tie.",
+        "shows": "the independence leader",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4748,8 +5169,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ghana",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Independence_Arch_Accra_Ghana.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Flowizm",
+        "alt": "The pale Independence Arch in Accra at the end of a wide paved square.",
+        "shows": "the monument to it",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4793,8 +5219,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Guinea",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ahmed_Seko%C3%BA_in_1962_at_White_House_cropped.jpg",
+        "license": "Public domain",
+        "credit": "Robert Knudsen",
+        "alt": "A color photo of Ahmed Sékou Touré smiling in a dark suit.",
+        "shows": "the first president, in 1962",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4845,8 +5275,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cameroon",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mount_Cameroon_view_from_Buea_(Soppo).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Yona Tientcheu",
+        "alt": "Mount Cameroon under a band of cloud, seen across a road and houses in Buea.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4897,8 +5332,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Togo",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lom%C3%A9-Monument_de_l'Ind%C3%A9pendance.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "twohundred 2010",
+        "alt": "The Independence Monument in Lomé, tall pillars with a cut-out human figure between them.",
+        "shows": "the monument to it",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -4942,8 +5382,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Senegal",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ile-de-goree.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Gregor Rom",
+        "alt": "The small island of Gorée with its old fort, seen across the sea.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5001,8 +5446,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Madagascar",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Adansonia_grandidieri_Pat_Hooper.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Pat Hooper",
+        "alt": "A dirt road between giant baobab trees with thick bare trunks.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5054,8 +5504,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Democratic_Republic_of_the_Congo",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:PatriceLumumba1960.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Harry Pot, Anefo",
+        "alt": "A portrait photo of Patrice Lumumba in a pale coat and bow tie.",
+        "shows": "the first prime minister",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5106,8 +5561,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Somalia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Aden_Abdulle_Osman_Daar.jpg",
+        "license": "Public domain",
+        "credit": "Somalia Government",
+        "alt": "A portrait photo of Aden Abdulle Osman Daar in a dark suit and tie.",
+        "shows": "the first president",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5159,8 +5618,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Benin",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Benin_Tata_Somba.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Martin Wegmann",
+        "alt": "A mud-walled Tata Somba house with small thatched towers in a green field.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5211,8 +5675,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Niger",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:1997_277-16A_Agadez_hotel.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Dan Lundberg",
+        "alt": "The flat-roofed mud-brick houses of Agadez seen from above.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5263,8 +5732,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Burkina_Faso",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:PicsdeSindou.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Sylvain Crouzillat",
+        "alt": "The Sindou Peaks, a row of jagged orange rocks behind dry trees.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5315,8 +5789,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ivory_Coast",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:F%C3%A9lix_Houphou%C3%ABt-Boigny_1962-07-16.jpg",
+        "license": "Public domain",
+        "credit": "GPO",
+        "alt": "A portrait photo of Félix Houphouët-Boigny in a dark suit and patterned tie.",
+        "shows": "the first president, in 1962",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5367,8 +5845,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Chad",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ounianga_Serir.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Jacques Taberlet",
+        "alt": "A dark blue lake between orange cliffs and sand at Ounianga Serir.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5418,8 +5901,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Central_African_Republic",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Chute_boali.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Kondotikodro",
+        "alt": "White water rushing down dark rocks among green trees at Boali.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5471,8 +5959,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Republic_of_the_Congo",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Basilique_Sainte-anne.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Kani Beat",
+        "alt": "The basilica of Sainte-Anne in Brazzaville with its steep green roof.",
+        "shows": "the capital today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5523,8 +6016,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cyprus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Makarios_III_and_Robert_F._Wagner_NYWTS_cropped.jpg",
+        "license": "Public domain",
+        "credit": "Orlando Fernandez",
+        "alt": "A photo of Makarios III with a dark beard, a tall black hat and a veil.",
+        "shows": "the first president",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5576,8 +6073,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Gabon",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lop%C3%A9_National_Park_river_crop.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "FX",
+        "alt": "A rounded grassy hill above a brown river in Lopé National Park.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5621,8 +6123,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mali",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Djenne_great_mud_mosque.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Ruud Zwart",
+        "alt": "The Great Mosque of Djenné, built of mud, with a cyclist passing in front.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5673,8 +6180,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Nigeria",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tafawa_Balewa_in_office_02.jpg",
+        "license": "Public domain",
+        "credit": "Eliot Elisofon",
+        "alt": "A color photo of Abubakar Tafawa Balewa in a white robe and cap by a window.",
+        "shows": "the first prime minister",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5725,8 +6236,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mauritania",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Chinguetti-Vue_Goblale_Vieille_ville.jpg",
+        "license": "CC BY-SA 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/",
+        "credit": "François Colin",
+        "alt": "The stone walls and square tower of the old town of Chinguetti on desert sand.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5777,8 +6293,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sierra_Leone",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Freetown-aerialview.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "David Hond",
+        "alt": "Freetown from the air, a green hilly coast dense with houses.",
+        "shows": "the capital today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5829,8 +6350,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kuwait",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kuwait_City_Skyline_1.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Zairon",
+        "alt": "Tall towers of Kuwait City behind lower buildings under a hazy sky.",
+        "shows": "the capital today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5874,8 +6400,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Samoa",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lalomanu_Beach_-_Samoa.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Neil",
+        "alt": "Lalomanu Beach, pale sand and clear shallow water with small huts under trees.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5926,8 +6457,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Burundi",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mwambutsa_1962.jpg",
+        "license": "Public domain",
+        "credit": "Fritz Cohen",
+        "alt": "A photo of Mwambutsa in a dark suit and glasses, standing by the water.",
+        "shows": "the king, in 1962",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -5978,8 +6513,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Rwanda",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lac_Burera.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Serge",
+        "alt": "Lake Burera, still water between wooded hills under a cloudy sky.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6023,8 +6563,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Algeria",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Alger_Memorial-du-Martyr_IMG_1160.JPG",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Poudou99",
+        "alt": "The Martyrs' Memorial in Algiers, three tall concrete palm leaves leaning together.",
+        "shows": "a monument to the fight for it",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6075,8 +6620,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Jamaica",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Prime_Minister_of_Jamaica,_Sir_Alexander_Bustamante_(04)_(cropped).jpg",
+        "license": "Public domain",
+        "credit": "Robert Knudsen",
+        "alt": "A color photo of Alexander Bustamante with white hair and a dark suit.",
+        "shows": "the first prime minister",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6120,8 +6669,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Trinidad_and_Tobago",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:POS_Redhouse.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Anthony Mendenhall",
+        "alt": "The Red House in Port of Spain, a long red building behind trees.",
+        "shows": "the parliament house today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6165,8 +6719,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Uganda",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Uganda_Independence_Monument.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Lynettenakaye",
+        "alt": "The Independence Monument in Kampala, a tall carved figure on a labelled base.",
+        "shows": "the monument to it",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6224,8 +6783,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Malaysia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pemasyhuran_Malaysia.jpg",
+        "license": "Public domain",
+        "credit": "National Archives of Malaysia",
+        "alt": "The proclamation of Malaysia, a page of Malay text in a decorated border.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6277,8 +6840,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kenya",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Uhuru_Gardens,_Nairobi.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Luide Kakembo",
+        "alt": "The tall pointed monument in Uhuru Gardens, Nairobi, with statues on its base.",
+        "shows": "a monument to it",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6323,8 +6891,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Tanzania",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kilimanjaro_from_Amboseli.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Sergey Pesterev",
+        "alt": "Snow-topped Kilimanjaro above clouds, seen across a dry plain with a few trees.",
+        "shows": "the country's highest mountain",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6375,8 +6948,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Malawi",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Dr_HK_Banda,_first_president_of_Malawi.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "National Archives of Malawi",
+        "alt": "A portrait photo of Hastings Banda in a dark suit with a chain of honour.",
+        "shows": "the first president",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6421,8 +6999,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Malta",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Malta_-_Floriana_-_Triq_Sarria_-_Independence_Monument_02_ies.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Frank Vincentz",
+        "alt": "The Independence Monument in Floriana, a dark statue between two stone gates.",
+        "shows": "the monument to it",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6473,8 +7056,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Zambia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cataratas_Victoria,_Zambia-Zimbabue,_2018-07-27,_DD_04.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Diego Delso",
+        "alt": "Victoria Falls from the air, white water and spray in a narrow gorge.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6525,8 +7113,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Gambia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Gambia_banjul_arch22.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Atamari",
+        "alt": "Arch 22 in Banjul, a large pale gateway over a road.",
+        "shows": "the capital today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6577,8 +7170,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Maldives",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mal%C3%A9.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Shahee Ilyas",
+        "alt": "Malé from the air, an island completely covered with buildings in dark blue sea.",
+        "shows": "the capital today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6622,8 +7220,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cook_Islands",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:AST-01-039_Aituctaki_Atoll.jpg",
+        "license": "Public domain",
+        "credit": "NASA",
+        "alt": "Aitutaki atoll from above, a pale turquoise lagoon in deep blue sea.",
+        "shows": "the country from space",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6673,8 +7275,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Singapore",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Prime_Minister_Lee_Kuan_Yew_of_Singapore_Making_a_Toast_at_a_State_Dinner_Held_in_His_Honor,_1975.jpg",
+        "license": "Public domain",
+        "credit": "White House Photographic Office",
+        "alt": "A color photo of Lee Kuan Yew in a dinner jacket and bow tie.",
+        "shows": "the first prime minister, in 1975",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6725,8 +7331,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Guyana",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:GuyanaKaieteurFalls2004.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Sorenriise",
+        "alt": "Kaieteur Falls dropping over a cliff into a forested gorge with a faint rainbow.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6778,8 +7389,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Botswana",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Okavango_Delta,_Botswana1.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Joachim Huber",
+        "alt": "Dark winding channels through green wetland in the Okavango Delta, from the air.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6830,8 +7446,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Lesotho",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Maletsunyanefalls.JPG",
+        "license": "Public domain",
+        "credit": "BagelBelt",
+        "alt": "Maletsunyane Falls, one thin stream dropping into a deep green gorge.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6875,8 +7495,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Barbados",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Barbados,_Karibik_-_The_West-Wing_of_the_Parliament_of_Barbados_and_the_Clock_Tower_-_panoramio.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "giggel",
+        "alt": "The parliament of Barbados, a stone building with arches and a clock tower.",
+        "shows": "the parliament house today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6920,8 +7545,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Nauru",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Buada_Lagoon,_Nauru_2007.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Lorrie Graham, AusAID",
+        "alt": "Buada Lagoon seen through palm trees and thick green plants.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -6972,8 +7602,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mauritius",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Le_Morne_Peninsula_in_Mauritius_(53697779236).jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "dronepicr",
+        "alt": "The mountain Le Morne from the air, on a peninsula in pale blue water.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7025,8 +7660,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Eswatini",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:King_Sobhuza_II,_1945_(cropped).jpg",
+        "license": "OGL v1.0",
+        "licenseUrl": "https://commons.wikimedia.org/wiki/File:King_Sobhuza_II,_1945_(cropped).jpg",
+        "credit": "The National Archives UK",
+        "alt": "An old photo of Sobhuza II smiling, with a patterned cloth over one shoulder.",
+        "shows": "the king, in 1945",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7078,8 +7718,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Equatorial_Guinea",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Santa_Isabel_Malabo_20131224_140204.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Denis Barthel",
+        "alt": "The cathedral of Malabo with its two pointed towers under a gray sky.",
+        "shows": "the capital today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7123,8 +7768,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Tonga",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Royal_Palace,_Nuku'alofa,_Nov_18.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Uhooep",
+        "alt": "The Royal Palace of Tonga, a white wooden house with red roofs on a lawn.",
+        "shows": "the king's palace today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7168,8 +7818,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Fiji",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:BureNavala2.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Anton Leddin",
+        "alt": "The thatched houses of Navala on grass below green mountains.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7213,8 +7868,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bangladesh",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:5.%E0%A6%9C%E0%A6%BE%E0%A6%A4%E0%A7%80%E0%A6%AF%E0%A6%BC_%E0%A6%B8%E0%A7%8D%E0%A6%AE%E0%A7%83%E0%A6%A4%E0%A6%BF%E0%A6%B8%E0%A7%8C%E0%A6%A7.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Pinu Rahman",
+        "alt": "The National Martyrs' Memorial, a tall pointed monument among red paths and gardens.",
+        "shows": "a memorial to the war for it",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7258,8 +7918,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bahrain",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bahrain_Fort_March_2015.JPG",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Martin Falbisoner",
+        "alt": "The sand-colored walls of Bahrain Fort under a clear sky.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7310,8 +7975,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Qatar",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Zubara_Fort.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Rafeek Qatar",
+        "alt": "Zubarah Fort, a square sand-colored fort under a blue sky streaked with cloud.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7362,8 +8032,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/United_Arab_Emirates",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Sheikh_Zayed_with_King_Faisal,_1974_(cropped).jpg",
+        "license": "Public domain",
+        "credit": "National Archives of the UAE",
+        "alt": "A portrait photo of Sheikh Zayed in a white headscarf.",
+        "shows": "the first president, in 1974",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7415,8 +8089,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/The_Bahamas",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Queen's_staircase,_Nassau,_Bahamas.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Jerrye and Roy Klotz",
+        "alt": "The Queen's Staircase in Nassau, steep stone steps between shaded rock walls.",
+        "shows": "the capital today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7460,8 +8139,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Guinea-Bissau",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cabral_2.png",
+        "license": "Public domain",
+        "credit": "Unknown author",
+        "alt": "A photo of Amílcar Cabral in glasses and a knitted cap, seen from the side.",
+        "shows": "the movement's leader",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7512,8 +8195,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Grenada",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kathedrale_von_St._George's_auf_Grenada.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Rennboot",
+        "alt": "The cathedral of St. George's, with a square tower and orange roof below a green hill.",
+        "shows": "the capital today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7564,8 +8252,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Niue",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Limu_Pools_towards_rock_arch.jpg",
+        "license": "Public domain",
+        "credit": "Pseudopanax",
+        "alt": "Clear blue-green water and a rock arch at the Limu Pools.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7616,8 +8308,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Mozambique",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Samora_Moises_Machel_detail_DF-SC-88-01383.jpg",
+        "license": "Public domain",
+        "credit": "US Department of Defense",
+        "alt": "A color photo of Samora Machel smiling in a dark suit and striped tie.",
+        "shows": "the first president",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7668,8 +8364,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Cape_Verde",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Cape_Verde_Pico_do_Fogo_b.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Cayambe",
+        "alt": "The bare cone of the volcano Pico do Fogo above dark lava rocks.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7720,8 +8421,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Comoros",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Moroni-Harbour.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Woodlouse",
+        "alt": "White buildings around the harbor of Moroni under dark clouds.",
+        "shows": "the capital today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7773,8 +8479,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/S%C3%A3o_Tom%C3%A9_and_Pr%C3%ADncipe",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pico_C%C3%A3o_Grande.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Philippe Bourachot",
+        "alt": "Pico Cão Grande, a tall needle of rock rising out of green forest.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7825,8 +8536,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Papua_New_Guinea",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Papua_New_Guinea_1991-039_Parliament_House,_Port_Moresby_(33351725760).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Brian Ireland",
+        "alt": "The Parliament House in Port Moresby with a steep pointed roof behind a pond.",
+        "shows": "the parliament house, in 1991",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7877,8 +8593,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Angola",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Miradouro_da_Lua_(Angola).jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Paulo César Santos",
+        "alt": "The jagged red and orange cliffs of Miradouro da Lua.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7929,8 +8650,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Suriname",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Arron,_Beatrix_en_Ferrier_in_Suriname_1975.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Bert Verhoeff, Anefo",
+        "alt": "An old photo of Henck Arron, Beatrix and Johan Ferrier standing together at a railing.",
+        "shows": "subject",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -7980,8 +8706,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sahrawi_Arab_Democratic_Republic",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Smara,rooftopE.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Bertramz",
+        "alt": "The flat-roofed brown houses of Smara seen from a rooftop.",
+        "shows": "the town of Smara today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8033,8 +8764,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Seychelles",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:La_Digue_asv2024-10_img22_Union_Estate.jpg",
+        "license": "Free Art License",
+        "licenseUrl": "https://artlibre.org/licence/lal/en/",
+        "credit": "A.Savin",
+        "alt": "Huge gray boulders among green trees and palms on the coast of La Digue.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8092,8 +8828,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Djibouti",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lake_Assal_NASA.jpg",
+        "license": "Public domain",
+        "credit": "NASA",
+        "alt": "Lake Assal from above, dark green water with a white salt edge in brown rock.",
+        "shows": "the country from space",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8145,8 +8885,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Solomon_Islands",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Honiara_View.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Michael Johnson",
+        "alt": "Houses and trees of Honiara with the sea behind.",
+        "shows": "the capital today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8197,8 +8942,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Tuvalu",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tuvalu_Funafuti_atoll_beach.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Stefan Lins",
+        "alt": "A beach on Funafuti with palm trees and green water under a deep blue sky.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8249,8 +8999,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Dominica",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Dominica_Boiling_Lake.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Bayukjdr",
+        "alt": "Steam rising from the gray Boiling Lake between rocky slopes.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8301,8 +9056,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Saint_Lucia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Pitons-aerial.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Caribbeandy",
+        "alt": "The Pitons, two steep green peaks beside the sea.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8353,8 +9113,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kiribati",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:South_Tarawa_from_the_air.jpg",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Government of Kiribati",
+        "alt": "A narrow strip of palm-covered land between a turquoise lagoon and dark blue sea.",
+        "shows": "the capital today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8398,8 +9163,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Saint_Vincent_and_the_Grenadines",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tobagocays2018.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Stefan Schäfer",
+        "alt": "Two small green islands in bright turquoise water with sailing boats, from the air.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8443,8 +9213,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Zimbabwe",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Conical_Tower_-_Great_Enclosure_III_(33736918448).jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Andrew Moore",
+        "alt": "The stone cone tower and curved dry-stone walls of Great Zimbabwe under a tree.",
+        "shows": "the ruins it is named after",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8488,8 +9263,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Vanuatu",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mount_Yasur_eruption_2006,_Tanna_Island,_Vanuatu,_VAN_0516.jpg",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+        "credit": "Rolf Cosar",
+        "alt": "A cloud of ash rising from the dark cone of Mount Yasur.",
+        "shows": "the country, in 2006",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8547,8 +9327,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Belize",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Great_Blue_Hole.jpg",
+        "license": "Public domain",
+        "credit": "US Geological Survey",
+        "alt": "The Great Blue Hole, a dark round hole in a pale reef with boats crossing it.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8600,8 +9384,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Antigua_and_Barbuda",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Nelson's_Dockyard.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "David Stanley",
+        "alt": "The harbor of Nelson's Dockyard between green hills.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8652,8 +9441,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Saint_Kitts_and_Nevis",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:BrimstoneHill01.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Ukexpat",
+        "alt": "The stone walls and cannon of Brimstone Hill Fortress above the sea.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8704,8 +9498,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Northern_Cyprus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kyrenia_01-2017_img02_Castle_exterior.jpg",
+        "license": "Free Art License",
+        "licenseUrl": "https://artlibre.org/licence/lal/en/",
+        "credit": "A.Savin",
+        "alt": "Kyrenia Castle beside the sea under a sky of small clouds.",
+        "shows": "the town of Kyrenia today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8757,8 +9556,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Brunei",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Sultan_Omar_Ali_Saifuddin_Mosque_with_the_ceremonial_ship.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Abdullah Geelah",
+        "alt": "The Omar Ali Saifuddien Mosque with a gold dome, mirrored in water beside a stone ship.",
+        "shows": "the capital today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8803,8 +9607,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Marshall_Islands",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Eneko_Islet_02.JPG",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Cliff Hansen",
+        "alt": "A white beach with green trees and clear water on Eneko Islet.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8855,8 +9664,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Federated_States_of_Micronesia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Nan_madol.jpg",
+        "license": "Public domain",
+        "credit": "NOAA",
+        "alt": "The dark stone walls of Nan Madol overgrown with green plants.",
+        "shows": "ruins in the country",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8907,8 +9720,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Palestine",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:BattirVillageJan212023.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Hagai Agmon-Snir",
+        "alt": "The village of Battir on a green hillside with terraces and trees below.",
+        "shows": "the village of Battir today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -8967,8 +9785,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Namibia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Iglesia_de_Cristo,_Windhoek,_Namibia,_2018-08-04,_DD_05.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Diego Delso",
+        "alt": "Christ Church in Windhoek, a brown stone church with a tall pointed tower.",
+        "shows": "the capital today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9013,8 +9836,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Yemen",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:San'a03_flickr.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "ai@ce",
+        "alt": "The brown tower houses of old Sanaa with white window patterns and a mountain behind.",
+        "shows": "the capital, later photo",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9073,8 +9901,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Transnistria",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bender_Fortress._Northern_side_02.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Ivo Kruusamägi",
+        "alt": "The walls and red-roofed towers of Bender Fortress under a cloudy sky.",
+        "shows": "the town of Bender today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9133,8 +9966,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Georgia_(country)",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Gergeti_Trinity_Church_09.23.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Supanut Arunoprayote",
+        "alt": "Gergeti Trinity Church on a green hilltop in front of high mountains.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9186,8 +10024,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Somaliland",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Laas_Geel.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Abdullah Geelah",
+        "alt": "Red and white cattle painted on a rock wall at Laas Geel.",
+        "shows": "ancient art in the area",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9246,8 +10089,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Croatia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:The_walls_of_the_fortress_and_View_of_the_old_city._panorama.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Zysko Serhii",
+        "alt": "The old walled city of Dubrovnik with its orange roofs beside a dark blue sea.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9306,8 +10154,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Slovenia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Lake_Bled_from_the_Mountain.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Canadianhockey91",
+        "alt": "Lake Bled with a small island in the middle and mountains behind.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9359,8 +10212,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ukraine",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:%D0%9B%D0%B0%D0%B2%D1%80%D0%B0.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Falin",
+        "alt": "The golden domes and white buildings of the Kyiv Pechersk Lavra on a green hill.",
+        "shows": "the capital today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9412,8 +10270,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Belarus",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:%D0%9A%D0%BE%D0%BC%D0%BF%D0%BB%D0%B5%D0%BA%D1%81_%D0%9C%D0%B8%D1%80%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%B7%D0%B0%D0%BC%D0%BA%D0%B0.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Vadzim Novikau",
+        "alt": "Mir Castle, a red and white castle with round towers behind a lawn.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9471,8 +10334,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Moldova",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Stanca_deasupra_Rautului_Butuceni.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Alex Prodan",
+        "alt": "A long rocky ridge above a winding river at Old Orhei.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9524,8 +10392,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kyrgyzstan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tash_Rabat_in_mountains.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Firespeaker",
+        "alt": "The small stone building of Tash Rabat below bare mountain slopes with snow.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9576,8 +10449,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Uzbekistan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:RegistanSquare_Samarkand.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Gustavo Jeronimo and MrPanyGoff",
+        "alt": "Registan Square in Samarkand, with three huge tiled buildings around it.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9628,8 +10506,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/North_Macedonia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Church_of_St._John_at_Kaneo_6.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "kallerna",
+        "alt": "The small church of St. John at Kaneo on a cliff above a wide blue lake.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9680,8 +10563,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Tajikistan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Iskander-kul,_Tajikistan.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Rjruiziii",
+        "alt": "The green lake Iskanderkul between trees and gray mountains.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9732,8 +10620,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Armenia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Monasterio_Khor_Virap,_Armenia,_2016-10-01,_DD_25.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Diego Delso",
+        "alt": "Khor Virap monastery on a low hill in front of a huge snowy mountain.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9791,8 +10684,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Turkmenistan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Darvasa_gas_crater_panorama.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Tormod Sandtorv",
+        "alt": "The Darvaza gas crater, a wide pit full of flames in the desert at dusk.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9851,8 +10749,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Azerbaijan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Maiden_tower_IMG_8521.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "AlixSaz",
+        "alt": "The Maiden Tower in Baku, a round stone tower behind trees.",
+        "shows": "the capital today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9904,8 +10807,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kazakhstan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Charyn_Canyon,_Kazakhstan_03.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Bgag",
+        "alt": "A dusty track winding between the red rock walls of Charyn Canyon.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -9963,8 +10871,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/South_Ossetia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Tskhinval.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Juliet Kozaeva",
+        "alt": "Blocks of flats in Tskhinvali among trees, with green hills behind.",
+        "shows": "the town of Tskhinvali",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10015,8 +10928,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Bosnia_and_Herzegovina",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Mostar_Old_Town_Panorama_2007.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Ramirez",
+        "alt": "The old town of Mostar with its high stone bridge over a green river.",
+        "shows": "the country, in 2007",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10068,8 +10986,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Abkhazia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ritsa1.jpg",
+        "license": "Public domain",
+        "credit": "Dims",
+        "alt": "Lake Ritsa between dark forested mountains with the sun behind them.",
+        "shows": "the area, later photo",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10114,8 +11036,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Czech_Republic",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Vila_Tugendhat_exterior_Dvorak2.JPG",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Petr1987",
+        "alt": "Villa Tugendhat in Brno, a low white modern house above a lawn.",
+        "shows": "the villa where leaders agreed it",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10166,8 +11093,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Slovakia",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Bratislava_-_Burg_(b).JPG",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "C. Stadler, Bwag",
+        "alt": "Bratislava Castle, a white castle with four corner towers and orange roofs.",
+        "shows": "the capital today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10211,8 +11143,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Eritrea",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Fiat_tagliero,_08.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "sailko",
+        "alt": "The Fiat Tagliero building in Asmara, shaped like a plane with long white wings.",
+        "shows": "the capital today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10263,8 +11200,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Palau",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Ngerukewid-2016-aerial-view-Luka-Peternel.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Luka Peternel",
+        "alt": "Small rounded green islands in bright turquoise water, from the air.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10315,8 +11257,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Timor-Leste",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Christ_Dili.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Kok Leng Yeo",
+        "alt": "The statue Cristo Rei of Dili with arms spread, standing on a globe.",
+        "shows": "the capital today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10360,8 +11307,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Montenegro",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:Kotor_aerial_1.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "kallerna",
+        "alt": "The Bay of Kotor from the air, dark water winding between bare mountains.",
+        "shows": "the country today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10419,8 +11371,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Kosovo",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:37_Prizreni_-_Xhamia_e_Sinan_Pash%C3%ABs_-_The_Sinan_Pasha_Moscue.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Shkelzen Rexha",
+        "alt": "Prizren with an old stone bridge, a mosque and houses on a hill in autumn.",
+        "shows": "the town of Prizren today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -10479,8 +11436,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/South_Sudan",
       "image": {
-        "status": "missing",
-        "reason": "No picture has been looked for yet."
+        "page": "https://commons.wikimedia.org/wiki/File:South_Sudan_independence_celebration_-_Flickr_-_Al_Jazeera_English.jpg",
+        "license": "CC BY-SA 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+        "credit": "Al Jazeera English",
+        "alt": "A dense crowd seen from above, many people waving small South Sudan flags.",
+        "shows": "people celebrating independence",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,

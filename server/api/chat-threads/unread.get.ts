@@ -6,6 +6,7 @@
 import { defineEventHandler, setResponseHeader } from 'h3'
 import prisma from '@/server/utils/prisma'
 import { errorHandler } from '@/server/utils/error'
+import { landChatDrawings } from '@/server/utils/chatDrawings'
 import {
   chatFriendEnabled,
   ensureReplyJob,
@@ -21,6 +22,7 @@ export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
   try {
     const auth = await requireChatFriendUser(event)
+    await landChatDrawings(auth.user.id)
     const enabled = await chatFriendEnabled()
     const waiting = await prisma.chatMessage.findMany({
       where: {

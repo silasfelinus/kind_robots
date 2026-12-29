@@ -25,6 +25,7 @@ import {
   type ChatPartnerSource,
   type FreshPartnerInput,
 } from '@/utils/chatFriendPartners'
+import type { ChatDrawing } from '@/utils/chatDrawing'
 import type { ChatResponder } from '@/utils/chatResponder'
 import type { ChatReplyControlsPatch } from '@/utils/chatReplyControls'
 import type { ChatReaction } from '@/utils/chatReactions'
@@ -48,8 +49,11 @@ export type ChatFriendMessage = {
   linkThreadId?: number | null
   /** The other side's emoji on this text (utils/chatReactions.ts). */
   reaction?: string | null
-  /** Set when a screenshot was sent along; loadPicture fetches it. */
-  picture?: { isMature: boolean } | null
+  /** Set when a screenshot was sent along or a companion drew a picture, with
+   * what it is of. loadPicture fetches it. */
+  picture?: { isMature: boolean; drawn?: string } | null
+  /** How far a picture is that this text of hers promised. */
+  drawing?: ChatDrawing
   pending?: boolean
   sendReceipt?: string | null
 }
@@ -1113,10 +1117,14 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     return true
   }
 
-  /** A screenshot sent with one of the viewer's texts, ready for an img. */
-  async function loadPicture(threadId: number, messageId: number) {
+  /** The picture a text carries, ready for an img. */
+  async function loadPicture(
+    threadId: number,
+    messageId: number,
+    full = false,
+  ) {
     const response = await performFetch<{ jpeg: string }>(
-      `/api/chat-threads/${threadId}/pictures/${messageId}`,
+      `/api/chat-threads/${threadId}/pictures/${messageId}${full ? '?full=1' : ''}`,
       { cache: 'no-store' },
     )
     return response.success && response.data

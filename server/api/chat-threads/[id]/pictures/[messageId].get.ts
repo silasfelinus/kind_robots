@@ -1,14 +1,17 @@
 // GET /api/chat-threads/:id/pictures/:messageId — the screenshot sent with one
-// of the viewer's own texts, as base64 JPEG. Hidden while mature content is off
-// when it was taken with mature content on.
+// of the viewer's own texts, or the picture a companion drew for them, as base64
+// JPEG. ?full=1 is the drawn picture at its own size. A mature one is hidden
+// while mature content is off.
 import {
   createError,
   defineEventHandler,
+  getQuery,
   getRouterParam,
   setResponseHeader,
 } from 'h3'
 import prisma from '@/server/utils/prisma'
 import { errorHandler } from '@/server/utils/error'
+import { readChatDrawing } from '@/server/utils/chatDrawings'
 import {
   findOwnThread,
   requireChatFriendUser,
@@ -24,18 +27,34 @@ export default defineEventHandler(async (event) => {
       Number(getRouterParam(event, 'id')),
     )
     const messageId = Number(getRouterParam(event, 'messageId'))
-    const picture =
+    const message =
       thread && Number.isSafeInteger(messageId)
-        ? await prisma.chatMessagePicture.findFirst({
-            where: { messageId, message: { threadId: thread.id } },
+        ? await prisma.chatMessage.findFirst({
+            where: { id: messageId, threadId: thread.id },
+            select: { id: true, sourceMessageId: true, picture: true },
           })
+        : null
+    const sent = message?.picture
+    const picture = sent
+      ? {
+          jpeg: Buffer.from(sent.jpeg).toString('base64'),
+          width: sent.width,
+          height: sent.height,
+          isMature: sent.isMature,
+        }
+      : message
+        ? await readChatDrawing(
+            auth.user.id,
+            message,
+            getQuery(event).full === '1',
+          )
         : null
     if (!picture || (picture.isMature && !viewerShowsMature(auth.user)))
       throw createError({ statusCode: 404, message: 'Picture not found.' })
     return {
       success: true,
       data: {
-        jpeg: Buffer.from(picture.jpeg).toString('base64'),
+        jpeg: picture.jpeg,
         width: picture.width,
         height: picture.height,
       },

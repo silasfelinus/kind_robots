@@ -436,7 +436,7 @@ test('deep-time extension preserves prototype bookmarks without misleading pins'
 
 test('sourced pictures carry credit, license and what they show', () => {
   const sourced = ATLAS_EVENTS.filter((event) => event.picture)
-  assert.ok(sourced.length >= 1200)
+  assert.ok(sourced.length >= 1880)
   for (const event of sourced) {
     const { credit, license, licenseUrl, shows } = event.picture!
     assert.ok(credit && license && shows && event.alt, event.id)
@@ -454,6 +454,9 @@ test('sourced pictures carry credit, license and what they show', () => {
     ['people', 370],
     ['animals', 225],
     ['discovery', 265],
+    ['conflict', 200],
+    ['disaster', 160],
+    ['states', 300],
   ] as const) {
     const pictured = sourced.filter(
       (event) => event.record?.categories[0] === category,

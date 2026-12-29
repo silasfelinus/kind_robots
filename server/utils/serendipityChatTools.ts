@@ -39,9 +39,11 @@ import {
 } from './serendipityFolderAnswer'
 import { fileChangeStep } from './serendipityFileChange'
 import { mediaRequestStep, mediaStep } from './serendipityMediaRequest'
+import { drawingStep, type DrawingStep } from './chatDrawings'
+import { DRAWING_ON_A_CALL, drawingAsk } from '@/utils/chatDrawing'
 import type { SerendipityChatMode } from '@/utils/serendipityChatPreset'
 import { CHAT_FRIEND_REPLY_PRIORITY } from '@/utils/chatFriend'
-import { companionOfSlug } from '@/utils/voiceNote'
+import { companionOfSlug, type Companion } from '@/utils/voiceNote'
 import { CHAT_CALL_TURN_KIND } from '@/utils/chatFriendCall'
 
 type Caller = { user: { id: number }; isAdmin: boolean }
@@ -49,6 +51,8 @@ type Target = { id: number; content: string; kind: string }
 
 const roles = { UserRoles: { select: { role: true } } } as const
 const RECEIPT_ID = 'tool:'
+/** An answer about a picture, which is no look at anything. */
+const DRAWING_ID = 'draw:'
 /** How long "check again" and "what about Sonarr" still mean the last look. */
 const FOLLOW_UP_MS = 30 * 60_000
 /** How long "undo that" reaches back in a chat. */
@@ -272,6 +276,14 @@ async function answerOnce(
   if (thread.botId && !bot?.isActive) return false
   const companion = companionOfSlug(bot?.slug)
 
+  if (companion && drawingAsk(target.content)) {
+    const drew = await drawPicture(auth, threadId, target, thread, {
+      companion,
+      callId,
+    })
+    if (drew) return true
+  }
+
   const wanted = companion ? mediaStep(auth, target.content) : null
   if (wanted) {
     const said = await requestMedia(auth, threadId, target, thread, wanted, {
@@ -381,6 +393,32 @@ async function isWholeVoiceNote(
       where: { threadId, id: { lt: target.id } },
     }))
   )
+}
+
+/** Starts the one picture a text asked for, or says plainly why not. False
+ * when the text was about something else. */
+async function drawPicture(
+  auth: Caller,
+  threadId: number,
+  target: Target,
+  thread: { botId: number | null; characterId: number | null; origin: string },
+  { companion, callId }: { companion: Companion; callId?: number },
+) {
+  const mature = companion === 'sabrina'
+  const caller = await freshCaller(auth)
+  if (!caller || (mature && !viewerShowsMature(caller))) return false
+  const step =
+    callId === undefined
+      ? await drawingStep(caller.id, companion, threadId, target)
+      : { content: DRAWING_ON_A_CALL }
+  if (!step) return false
+  await writeAnswer(auth, caller, threadId, target, thread, {
+    ...step,
+    mature,
+    callId,
+    clientId: DRAWING_ID + target.id,
+  })
+  return true
 }
 
 const TEXT_ME_THAT =
@@ -512,9 +550,15 @@ async function writeAnswer(
   threadId: number,
   target: Target,
   thread: { botId: number | null; characterId: number | null; origin: string },
-  answer: { content: string; mature: boolean; callId?: number },
+  answer: {
+    content: string
+    mature: boolean
+    callId?: number
+    drawing?: DrawingStep['drawing']
+    clientId?: string
+  },
 ) {
-  const { content, mature, callId } = answer
+  const { content, mature, callId, drawing } = answer
   const kind = callId === undefined ? 'TEXT' : CHAT_CALL_TURN_KIND
   await prisma.$transaction(async (tx) => {
     const row = await tx.user.findUnique({
@@ -565,7 +609,7 @@ async function writeAnswer(
     })
     if (claimed.count !== 1) return
     const now = new Date()
-    await tx.chatMessage.create({
+    const said = await tx.chatMessage.create({
       data: {
         threadId,
         sender: 'PARTNER',
@@ -573,10 +617,15 @@ async function writeAnswer(
         content,
         status: 'DONE',
         replyToId: target.id,
-        clientId: RECEIPT_ID + target.id,
+        clientId: answer.clientId ?? RECEIPT_ID + target.id,
         createdAt: now,
       },
+      select: { id: true },
     })
+    if (drawing)
+      await tx.chatDrawing.create({
+        data: { ...drawing, messageId: said.id },
+      })
     await tx.chatThread.update({
       where: { id: threadId },
       data: {

@@ -1,4 +1,5 @@
 import prisma from './prisma'
+import { chatDrawingIsNext } from './chatDrawings'
 import { streamsCompanionText } from './companionTextProgress'
 import { getTextLaneControl } from './queueControl'
 import { TEXT_JOB_INTERACTIVE_PRIORITY } from './textJobContract'
@@ -86,7 +87,9 @@ export async function chatArtDelay(now = new Date()): Promise<ChatArtDelay> {
   }
 }
 
-/** The worker summary hint that keeps the text model loaded for the delay. */
+/** The worker summary hint that keeps the text model loaded for the delay. A
+ * picture someone asked for in the chat lets go of it, because the home
+ * computer draws nothing while the hint lasts. */
 export async function chatArtDelayConversationHint(
   groups: readonly TextJobSummaryGroup[],
   now = new Date(),
@@ -94,7 +97,7 @@ export async function chatArtDelayConversationHint(
   try {
     const { texts, window } = await readDelay(now)
     return chatArtDelayHint({
-      window,
+      window: window && (await chatDrawingIsNext()) ? null : window,
       texts,
       groups,
       interactivePriority: TEXT_JOB_INTERACTIVE_PRIORITY,

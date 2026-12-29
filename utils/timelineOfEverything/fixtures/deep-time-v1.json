@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "dataset": "timeline-of-everything-deep-time",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "generated": "2026-12-27",
   "status": "private-research",
   "timeScale": "Signed astronomical year; deep time ages use the fixed 1950 BP epoch, rounded to evidence precision.",
@@ -37,8 +37,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Recombination_(cosmology)",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:WMAP_2012.png",
+        "license": "Public domain",
+        "credit": "NASA / WMAP Science Team",
+        "alt": "An oval map of the whole sky speckled in blue, green, yellow and red.",
+        "shows": "map of that ancient light",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -78,8 +82,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Chronology_of_the_universe",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:NASA-WMAP-first-stars.jpg",
+        "license": "Public domain",
+        "credit": "NASA/WMAP Science Team",
+        "alt": "Three bright blue-white stars glowing in wisps of dark blue gas.",
+        "shows": "artist's impression",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -120,8 +128,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/History_of_Earth",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:BENNU%E2%80%99S_JOURNEY_-_Early_Earth.jpg",
+        "license": "Public domain",
+        "credit": "NASA Goddard Conceptual Image Lab",
+        "alt": "Meteors streak through dark clouds above a rocky plain with rivers of red lava.",
+        "shows": "artist's impression",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -170,8 +182,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Earliest_known_life_forms",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:Stromatolithe_Pal%C3%A9oarch%C3%A9en_-_MNHT.PAL.2009.10.1.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Didier Descouens",
+        "alt": "A cut piece of stromatolite with wavy yellow, white and gray layers on a black background.",
+        "shows": "rock from that time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -212,8 +229,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Eukaryote",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:Grypania_FMNH.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Jonathan Chen",
+        "alt": "A smooth pinkish slab of rock with faint thin curved traces of Grypania.",
+        "shows": "fossil, perhaps an early eukaryote",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -254,8 +276,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Rodinia",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:Rodinia_900Ma_annotated.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "PebbleLetters",
+        "alt": "A globe with colored, labelled pieces of continent packed together as Rodinia.",
+        "shows": "modern reconstruction",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -295,8 +322,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sturtian_glaciation",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:Mollweide_Paleographic_Map_of_Earth,_690_Ma_(Cryogenian_Period).png",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Christopher R. Scotese and others",
+        "alt": "An oval world map in white and pale gray, with land and sea looking frozen.",
+        "shows": "modern reconstruction",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -337,8 +369,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Marinoan_glaciation",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:Ediacaran_GSSP_-_closeup.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Bahudhara",
+        "alt": "A round metal marker set in a reddish layered rock face with several drilled holes.",
+        "shows": "rock from just after the ice",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -378,8 +415,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Ediacaran_biota",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:Ediacaran_ecosystem_diorama_NMNH.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Ryan Schwark",
+        "alt": "A museum model of a sea floor with pink frond-like and rounded soft-bodied creatures.",
+        "shows": "museum reconstruction",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -421,8 +463,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Maotianshan_Shales",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:Eoredlichia_intermedia,_Chengjiang_biota_1.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Woudloper",
+        "alt": "A trilobite fossil, Eoredlichia, in yellow-brown rock.",
+        "shows": "fossil from Chengjiang",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -462,8 +509,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Evolutionary_history_of_plants",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:Cooksonia_barrandei_(National_Museum_in_Prague).jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Skot",
+        "alt": "A squarish slab of pale brown rock with faint branching marks of Cooksonia.",
+        "shows": "fossil of a later early plant",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -503,8 +555,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Caledonian_orogeny",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:Hutton's_unconformity_at_Siccar_Point,_Scotland.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "PawełS",
+        "alt": "Upright gray rock layers beside sloping reddish beds above the sea at Siccar Point.",
+        "shows": "rocks tilted by the collision",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -544,8 +601,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Late_Ordovician_mass_extinction",
       "image": {
-        "status": "missing",
-        "reason": "No independently cleared image attached."
+        "page": "https://commons.wikimedia.org/wiki/File:Whitewater_slab_Richmond_IN.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Wilson44691",
+        "alt": "A gray slab crowded with broken shells and branching sea fossils.",
+        "shows": "sea fossils from before the extinction",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -585,8 +647,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Late_Devonian_mass_extinction",
       "image": {
-        "status": "missing",
-        "reason": "No independently cleared image attached."
+        "page": "https://commons.wikimedia.org/wiki/File:Dunkleosteus_Vienna_22_04_2013_1.jpg",
+        "license": "CC0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "credit": "Vassil",
+        "alt": "The armored head of the fish Dunkleosteus with blade-like jaws, on a blue background.",
+        "shows": "fossil skull of a fish that died out",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -627,8 +694,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pangaea",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:Mollweide_Paleographic_Map_of_Earth,_310_Ma_(Moscovian_Age).png",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Christopher R. Scotese and others",
+        "alt": "An oval world map with most land joined in one mass, icy at its southern end.",
+        "shows": "modern reconstruction",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -677,8 +749,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Dinosaur",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:Eoraptor_lunensis_skeleton.JPG",
+        "license": "CC BY 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+        "credit": "Eduard Solà Vázquez",
+        "alt": "The mounted skeleton of a small two-legged dinosaur, Eoraptor, against a pale wall.",
+        "shows": "skeleton of the dinosaur Eoraptor",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -721,8 +798,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Brasilodon",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:Brasilodon.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Martinelli, Soares and Schwanke",
+        "alt": "A line drawing of the long low skull of Brasilodon with pointed teeth, seen from the side.",
+        "shows": "modern drawing of the skull",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -763,8 +845,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Pangaea",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:Mollweide_Paleographic_Map_of_Earth,_155_Ma_(Oxfordian_Age).png",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Christopher R. Scotese and others",
+        "alt": "An oval world map with the continents beginning to split into northern and southern parts.",
+        "shows": "modern reconstruction",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -804,8 +891,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Triassic%E2%80%93Jurassic_extinction",
       "image": {
-        "status": "missing",
-        "reason": "No independently cleared image attached."
+        "page": "https://commons.wikimedia.org/wiki/File:Hudson_River_Palisades_from_Ross_Dock_Picnic_Area_in_fall.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Beyond My Ken",
+        "alt": "Tall dark columns of cliff rise above green trees at the Hudson River Palisades.",
+        "shows": "volcanic rock from that time",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -847,8 +939,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Archaeopteryx",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:Archaeopteryx_lithographica_(Berlin_specimen).jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "H. Raab",
+        "alt": "The Berlin fossil of Archaeopteryx, with spread wings and feather marks in pale stone.",
+        "shows": "the Berlin fossil",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -889,8 +986,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Archaefructus",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:Archaefructus_liaoningensis_BMNHC.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Jonathan Chen",
+        "alt": "A pale stone slab on a stand with the dark branching fossil of the plant Archaefructus.",
+        "shows": "fossil of Archaefructus",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -930,8 +1032,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Paleocene%E2%80%93Eocene_thermal_maximum",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:65_Myr_Climate_Change.png",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Robert A. Rohde",
+        "alt": "A chart titled 65 Million Years of Climate Change, with a green line and a spike marked PETM.",
+        "shows": "modern temperature chart",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -973,8 +1080,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Evolution_of_cetaceans",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:Pakicetus_Ambulocetus_Skeletons_comparison.jpg",
+        "license": "CC BY 2.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.0/",
+        "credit": "Hans Thewissen",
+        "alt": "Two four-legged skeletons, a large Ambulocetus above a small Pakicetus, on black.",
+        "shows": "skeletons of early whales",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1016,8 +1128,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/East_Antarctic_Ice_Sheet",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:Transantarctic_Mountains_(10986929324).jpg",
+        "license": "Public domain",
+        "credit": "NASA ICE",
+        "alt": "Snow-covered mountain peaks rise from a wide white plain of ice in Antarctica.",
+        "shows": "the ice today",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1059,8 +1175,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Sahelanthropus",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:Sahelanthropus_tchadensis_-_TM_266-01-060-1.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Didier Descouens",
+        "alt": "The cracked brown fossil skull of Sahelanthropus with a heavy brow, on black.",
+        "shows": "fossil skull",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1103,8 +1224,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Australopithecus_afarensis",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:Reconstruction_of_the_fossil_skeleton_of_%22Lucy%22_the_Australopithecus_afarensis.jpg",
+        "license": "CC BY 2.5",
+        "licenseUrl": "https://creativecommons.org/licenses/by/2.5/",
+        "credit": "120 (Wikimedia Commons)",
+        "alt": "The brown bone fragments of the Lucy skeleton laid out in place on white.",
+        "shows": "the fossil called Lucy",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1146,8 +1272,12 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Isthmus_of_Panama",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:Satellite_image_of_Panama_in_March_2003.jpg",
+        "license": "Public domain",
+        "credit": "Jeff Schmaltz, NASA MODIS",
+        "alt": "A satellite view of the narrow green land of Panama between two seas, with clouds.",
+        "shows": "the isthmus today, from space",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1197,8 +1327,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Homo_erectus",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:Java_Man_holotype.jpg",
+        "license": "CC BY 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+        "credit": "Eduard Pop et al.",
+        "alt": "Museum photographs of the Java Man fossils on black: a tooth, a skullcap and a thigh bone.",
+        "shows": "the Java Man fossils",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,
@@ -1240,8 +1375,13 @@
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Solo_Man",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared and inspected picture attached; existing atlas illustration retained where available."
+        "page": "https://commons.wikimedia.org/wiki/File:Ngandong_13_NMNH.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Jonathan Chen",
+        "alt": "A brown rounded fossil skullcap from Ngandong on display in a museum.",
+        "shows": "fossil skullcap",
+        "status": "viewed"
       },
       "review": {
         "needsDecision": false,

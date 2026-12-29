@@ -226,8 +226,43 @@ export async function deleteThread(thread: OwnThread) {
     await tx.chatCall.deleteMany({
       where: { threadId: thread.id, userId: thread.userId },
     })
-    await tx.partnerMemory.deleteMany({ where: owner })
-    await tx.partnerBond.deleteMany({ where: owner })
+    await tx.partnerMemory.deleteMany({
+      where: { ...owner, sourceThreadId: thread.id },
+    })
+    const bond = await tx.partnerBond.findUnique({
+      where: { userId_partnerKey: owner },
+      select: {
+        id: true,
+        memoryJobId: true,
+        memoryJobThrough: true,
+        memoryThroughId: true,
+      },
+    })
+    if (bond) {
+      const first = await tx.chatMessage.findFirst({
+        where: { threadId: thread.id },
+        orderBy: { id: 'asc' },
+        select: { id: true },
+      })
+      if (first && bond.memoryJobId && first.id <= (bond.memoryJobThrough ?? 0))
+        await cancelJobs(tx, { id: bond.memoryJobId, userId: thread.userId })
+      if (
+        first &&
+        first.id <= Math.max(bond.memoryThroughId, bond.memoryJobThrough ?? 0)
+      ) {
+        await tx.partnerBond.updateMany({
+          where: { id: bond.id, ...owner },
+          data: {
+            ...(first.id <= bond.memoryThroughId
+              ? { rollingSummary: null }
+              : {}),
+            ...(first.id <= (bond.memoryJobThrough ?? 0)
+              ? { memoryJobId: null, memoryJobThrough: null }
+              : {}),
+          },
+        })
+      }
+    }
     await tx.chatThread.deleteMany({
       where: { id: thread.id, userId: thread.userId },
     })

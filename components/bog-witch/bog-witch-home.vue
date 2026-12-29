@@ -15,7 +15,9 @@
       <ol class="bog-steps" aria-label="How to play">
         <li v-for="(step, index) in STEPS" :key="step.id" class="bog-step">
           <span class="bog-step-art">
-            <BogWitchPicture :asset="`step/${step.id}`" />
+            <BogWitchPicture :asset="`step/${step.id}`">
+              Picture to come
+            </BogWitchPicture>
           </span>
           <b>{{ index + 1 }}. {{ step.title }}</b>
           <span>{{ step.text }}</span>
@@ -47,32 +49,38 @@
             </span>
           </button>
         </div>
-        <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
-          <div class="join" role="group" aria-label="How clever they are">
-            <button
-              v-for="option in SKILLS"
-              :key="option.id"
-              type="button"
-              class="btn btn-sm join-item"
-              :class="{ 'btn-accent': store.setup.skill === option.id }"
-              :aria-pressed="store.setup.skill === option.id"
-              @click="store.chooseSkill(option.id)"
-            >
-              {{ option.label }}
-            </button>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="bog-skill">They think like</span>
+            <div class="join" role="group" aria-labelledby="bog-skill">
+              <button
+                v-for="option in SKILLS"
+                :key="option.id"
+                type="button"
+                class="btn btn-sm join-item border-base-content/25"
+                :class="{ 'bog-chosen': store.setup.skill === option.id }"
+                :aria-pressed="store.setup.skill === option.id"
+                @click="store.chooseSkill(option.id)"
+              >
+                {{ option.label }}
+              </button>
+            </div>
           </div>
-          <div class="join" role="group" aria-label="How fast they play">
-            <button
-              v-for="option in PACES"
-              :key="option.id"
-              type="button"
-              class="btn btn-sm join-item"
-              :class="{ 'btn-accent': store.setup.pace === option.id }"
-              :aria-pressed="store.setup.pace === option.id"
-              @click="store.choosePace(option.id)"
-            >
-              {{ option.label }}
-            </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="bog-pace">They play</span>
+            <div class="join" role="group" aria-labelledby="bog-pace">
+              <button
+                v-for="option in PACES"
+                :key="option.id"
+                type="button"
+                class="btn btn-sm join-item border-base-content/25"
+                :class="{ 'bog-chosen': store.setup.pace === option.id }"
+                :aria-pressed="store.setup.pace === option.id"
+                @click="store.choosePace(option.id)"
+              >
+                {{ option.label }}
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -126,14 +134,14 @@ const STEPS = [
   },
 ]
 const SKILLS: { id: Skill; label: string }[] = [
-  { id: 'damp', label: 'Easygoing' },
-  { id: 'murky', label: 'Crafty' },
-  { id: 'drowned', label: 'Ancient' },
+  { id: 'damp', label: 'Beginners' },
+  { id: 'murky', label: 'Old hands' },
+  { id: 'drowned', label: 'Ancients' },
 ]
 const PACES: { id: Pace; label: string }[] = [
-  { id: 'slow', label: 'Slow' },
-  { id: 'steady', label: 'Steady' },
-  { id: 'quick', label: 'Quick' },
+  { id: 'slow', label: 'Slowly' },
+  { id: 'steady', label: 'Steadily' },
+  { id: 'quick', label: 'Quickly' },
 ]
 </script>
 
@@ -219,8 +227,12 @@ const PACES: { id: Pace; label: string }[] = [
 }
 .bog-rivals {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr));
   gap: 0.5rem;
+}
+.bog-chosen {
+  background: var(--color-accent);
+  color: var(--color-accent-content);
 }
 .bog-rival {
   display: flex;

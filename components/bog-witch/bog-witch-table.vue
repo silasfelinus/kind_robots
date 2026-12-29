@@ -17,27 +17,45 @@
               witch.name.charAt(0)
             }}</BogWitchPicture>
           </span>
-          <span class="min-w-0 flex-1 text-left">
-            <span class="block truncate font-bold leading-tight">{{
-              witch.name
-            }}</span>
-            <span class="block truncate text-[0.88em] leading-tight">
-              <b>{{ witch.renown }}</b> Renown
+          <span class="bog-plate-name">{{ witch.name }}</span>
+          <span class="bog-plate-renown">
+            <b>{{ witch.renown }}</b> Renown
+          </span>
+          <span class="bog-plate-state">
+            {{ stateOf(witch) }}
+            <span
+              v-if="match.phase === 'forage' && witch.status === 'foraging'"
+              class="bog-pips"
+              role="img"
+              :aria-label="`${witch.curses} curses`"
+            >
+              <span
+                v-for="step in match.rules.curseLimit"
+                :key="step"
+                class="bog-pip"
+                :class="{ 'bog-pip-awake': step <= witch.curses }"
+              />
             </span>
           </span>
-          <span class="bog-plate-state">{{ stateOf(witch) }}</span>
         </button>
       </li>
     </ol>
 
     <section class="bog-stage" :aria-label="stageTitle">
       <h2 class="bog-stage-title">{{ stageTitle }}</h2>
-      <div class="bog-market" :style="{ '--cards': shownCards.length }">
+      <div
+        class="bog-market"
+        :style="{
+          '--cards': choosingHex ? shownCards.length : marketSize,
+          '--narrow': narrowColumns,
+        }"
+      >
         <BogWitchCard
           v-for="id in shownCards"
           :id="id"
           :key="id"
           :ready="claims.has(id) || playable.has(id)"
+          :playing="choosingHex"
           :dim="match.phase === 'draft' && store.yourTurn && !claims.has(id)"
           :data-testid="`bog-card-${id}`"
           @click="picked = id"
@@ -90,6 +108,16 @@
         <span class="bog-label">Familiars</span>
         <span class="truncate">{{ familiarNames }}</span>
       </button>
+      <button
+        v-for="id in hexesOnYou"
+        :key="id"
+        type="button"
+        class="bog-familiars bog-hexed"
+        @click="picked = id"
+      >
+        <span class="bog-label">Hexed</span>
+        <span class="truncate">{{ cardOf(id).name }}</span>
+      </button>
     </section>
 
     <section class="bog-deck" aria-label="What you can do">
@@ -97,30 +125,31 @@
         {{ prompt }}
       </p>
       <div class="bog-buttons">
-        <template v-if="store.yourTurn && match.phase === 'forage'">
+        <template v-if="match.phase === 'forage' && you.status === 'foraging'">
           <button
             type="button"
             class="bog-button btn btn-secondary"
-            :disabled="!can('draw')"
+            :aria-disabled="!can('draw')"
             data-testid="bog-draw"
-            @click="store.act({ type: 'draw' })"
+            @click="can('draw') && store.act({ type: 'draw' })"
           >
             {{ you.drawn.length > 0 ? 'Forage again' : 'Forage' }}
           </button>
           <button
-            v-if="can('peek')"
+            v-if="hasHat"
             type="button"
             class="bog-button btn btn-accent"
-            @click="store.act({ type: 'peek' })"
+            :aria-disabled="!can('peek')"
+            @click="can('peek') && store.act({ type: 'peek' })"
           >
             Ask the hat
           </button>
           <button
             type="button"
             class="bog-button btn btn-primary"
-            :disabled="!can('keep')"
+            :aria-disabled="!can('keep')"
             data-testid="bog-keep"
-            @click="store.act({ type: 'keep' })"
+            @click="can('keep') && store.act({ type: 'keep' })"
           >
             Keep harvest
           </button>
@@ -181,15 +210,16 @@
           Claim it
         </button>
         <template v-else>
+          <p class="w-full text-sm font-bold">Play it on</p>
           <button
             v-for="target in playable.get(picked)"
             :key="target"
             type="button"
-            class="btn btn-secondary flex-1"
+            class="btn btn-secondary h-auto min-h-11 flex-1 py-1 leading-tight"
             :data-testid="`bog-hex-${target}`"
             @click="hex(target)"
           >
-            Hex {{ store.names[target] }}
+            {{ store.names[target] }}
           </button>
         </template>
       </template>
@@ -215,11 +245,22 @@
 import { computed, ref, watch } from 'vue'
 import { useBogWitchStore } from '~/stores/bogWitchStore'
 import { cardOf } from '~/utils/bogWitch/cards'
+import { awake } from '~/utils/bogWitch/engine'
 import { pouchSize } from '~/utils/bogWitch/pouch'
-import type { Move, Witch } from '~/utils/bogWitch/types'
+import type { Mark, Move, Witch } from '~/utils/bogWitch/types'
 import { INGREDIENTS } from '~/utils/bogWitch/types'
 
 defineEmits<{ again: []; home: [] }>()
+
+const MARK_CARD: Record<Mark, string> = {
+  loseFirst: 'the-inconvenient-boot',
+  startCursed: 'eyes-in-the-duckweed',
+  draftLast: 'the-very-slow-queue',
+  weakPotion: 'something-in-the-pot',
+  spill: 'butterfingers',
+  familiarsRest: 'the-familiars-union',
+  oneMore: 'go-on-one-more',
+}
 
 const store = useBogWitchStore()
 const match = computed(() => store.match)
@@ -260,6 +301,17 @@ const choosingHex = computed(
 )
 const shownCards = computed(() =>
   choosingHex.value ? (you.value?.hexes ?? []) : (match.value?.market ?? []),
+)
+const marketSize = computed(
+  () =>
+    (match.value?.witches.length ?? 2) + (match.value?.rules.marketExtra ?? 2),
+)
+const narrowColumns = computed(() => (marketSize.value <= 4 ? 2 : 3))
+const hasHat = computed(() =>
+  Boolean(you.value && awake(you.value, 'peek').length > 0),
+)
+const hexesOnYou = computed(() =>
+  (you.value?.marks ?? []).map((mark) => MARK_CARD[mark]),
 )
 const mustRelease = computed(
   () =>
@@ -325,9 +377,7 @@ function stateOf(witch: Witch): string {
   if (witch.status === 'burst') return 'Bogburst'
   const size = pouchSize(witch.pouch)
   if (match.value?.phase === 'forage')
-    return witch.status === 'kept'
-      ? `Kept ${size}`
-      : `${size} in, ${witch.curses} cursed`
+    return witch.status === 'kept' ? `Kept ${size}` : `Has ${size}`
   return match.value?.phase === 'draft' ? `${size} to spend` : ''
 }
 
@@ -398,13 +448,20 @@ watch(
   gap: var(--gap);
 }
 .bog-plate {
-  display: flex;
+  display: grid;
   width: 100%;
   height: 100%;
   min-width: 0;
+  grid-template:
+    'name' auto
+    'renown' auto
+    'state' minmax(1.25em, auto) / minmax(0, 1fr);
+  align-content: center;
   align-items: center;
-  gap: 0.5em;
-  padding: 0.35em 0.5em;
+  column-gap: 0.6em;
+  padding: 0.3em 0.45em;
+  line-height: 1.25;
+  text-align: left;
   border: 2px solid transparent;
   border-radius: 0.6em;
   background: var(--color-base-100);
@@ -417,17 +474,44 @@ watch(
 .bog-plate-turn {
   border-color: var(--color-primary);
 }
+.bog-plate-name {
+  grid-area: name;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bog-plate-renown {
+  grid-area: renown;
+  white-space: nowrap;
+}
 .bog-plate-face {
-  flex: none;
+  display: none;
+  grid-area: face;
   width: 2.5em;
   height: 2.5em;
   overflow: hidden;
   border-radius: 0.5em;
 }
 .bog-plate-state {
-  flex: none;
-  font-size: 0.88em;
+  display: flex;
+  grid-area: state;
+  align-items: center;
+  gap: 0.5em;
   white-space: nowrap;
+}
+.bog-pips {
+  display: inline-flex;
+  gap: 0.18em;
+}
+.bog-pip {
+  width: 0.62em;
+  height: 0.62em;
+  border: 1.5px solid var(--color-secondary);
+  border-radius: 50%;
+}
+.bog-pip-awake {
+  background: var(--color-secondary);
 }
 .bog-stage {
   grid-area: stage;
@@ -446,8 +530,8 @@ watch(
   display: grid;
   min-height: 0;
   flex: 1 1 0;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: minmax(0, 1fr);
+  grid-template-columns: repeat(var(--narrow), minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: var(--gap);
 }
 .bog-empty {
@@ -501,6 +585,10 @@ watch(
   text-align: left;
   cursor: pointer;
 }
+.bog-hexed .bog-label {
+  color: var(--color-warning);
+  opacity: 1;
+}
 .bog-deck {
   grid-area: deck;
 }
@@ -527,6 +615,10 @@ watch(
   font-size: 1rem;
   font-weight: 800;
 }
+.bog-button[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.4;
+}
 .bog-waiting {
   flex: 1;
   align-self: center;
@@ -543,14 +635,44 @@ watch(
   opacity: 0;
 }
 
-@container bog (min-width: 700px) {
+@container bog (min-width: 640px) {
+  .bog-plate {
+    grid-template:
+      'face name state' auto
+      'face renown state' auto / auto minmax(0, 1fr) auto;
+  }
+  .bog-plate-face {
+    display: block;
+  }
+  .bog-plate-state {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.2em;
+  }
+}
+@container bog (min-width: 640px) and (max-aspect-ratio: 11/10) {
+  .bog-market {
+    grid-template-rows: repeat(2, minmax(0, 24rem));
+    align-content: center;
+  }
+}
+@container bog (min-width: 900px) and (min-aspect-ratio: 11/10) {
   .bog-market {
     grid-template-columns: repeat(var(--cards), minmax(0, 15rem));
     grid-template-rows: minmax(0, 24rem);
     place-content: center;
   }
 }
-@container bog (min-width: 700px) and (max-height: 430px) {
+@container bog (max-width: 460px) and (max-height: 640px) {
+  .bog-stage-title,
+  .bog-market :deep(.bog-card-art) {
+    display: none;
+  }
+  .bog-line {
+    min-height: 2.4em;
+  }
+}
+@container bog (min-width: 620px) and (max-height: 430px) {
   .bog-table {
     grid-template:
       'plates plates' auto
@@ -563,8 +685,11 @@ watch(
   .bog-market {
     --bog-card-type: 0.66rem;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: none;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
     place-content: stretch;
+  }
+  .bog-market :deep(.bog-card-art) {
+    display: none;
   }
   .bog-deck {
     display: flex;

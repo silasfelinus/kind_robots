@@ -34,7 +34,7 @@
       </div>
     </header-page-bar>
     <page-help label="All 36 cards" @open="browsing = true" />
-    <div class="bog-room relative min-h-0 flex-1">
+    <div class="bog-room relative min-h-0 flex-1" :style="trySize">
       <BogWitchTable v-if="playing" @again="start" @home="leave" />
       <BogWitchHome v-else @start="start" @resume="resume" />
       <BogWitchSheet
@@ -70,6 +70,21 @@ const PACE_LABEL: Record<Pace, string> = {
 const store = useBogWitchStore()
 const browsing = ref(false)
 const playing = computed(() => store.match !== null)
+
+/** `?size=366x540` shows the table at another screen's size, for playtests. */
+const route = useRoute()
+const trySize = computed(() => {
+  const [, width, height] =
+    /^(\d{3,4})x(\d{3,4})$/.exec(String(route.query.size ?? '')) ?? []
+  return width && height
+    ? {
+        width: `${width}px`,
+        maxWidth: '100%',
+        flex: `0 1 ${height}px`,
+        marginInline: 'auto',
+      }
+    : undefined
+})
 
 function start() {
   store.start()

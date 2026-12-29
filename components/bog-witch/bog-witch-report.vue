@@ -26,6 +26,15 @@
               : `Kept ${account.harvest ?? 0} ingredients.`
           }}
         </p>
+        <p v-if="account.claimed.length > 0" class="opacity-80">
+          Claimed {{ account.claimed.map(nameOf).join(', ') }}.
+        </p>
+        <p v-if="account.hexed" class="text-warning">
+          {{ store.names[account.hexed.by] }} played
+          {{ nameOf(account.hexed.card) }} here{{
+            account.hexed.blocked ? ', and it bounced off' : ''
+          }}.
+        </p>
         <ul class="mt-1">
           <li
             v-for="line in account.lines"
@@ -74,9 +83,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useBogWitchStore } from '~/stores/bogWitchStore'
+import { cardOf } from '~/utils/bogWitch/cards'
 
 defineEmits<{ again: []; home: [] }>()
 const store = useBogWitchStore()
+const nameOf = (id: string) => cardOf(id).name
 const winners = computed(() => store.match?.winners ?? [])
 const isWinner = (seat: number) =>
   Boolean(store.report?.final) && winners.value.includes(seat)

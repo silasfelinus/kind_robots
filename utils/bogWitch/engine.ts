@@ -558,6 +558,8 @@ function beginBewitching(state: MatchState, events: BogEvent[]): void {
       (seat) => !state.draftOrder.includes(seat),
     ),
   ]
+  for (const seat of state.bewitchOrder)
+    brew(state, events, witchAt(state, seat))
   nextBewitcher(state, events)
 }
 
@@ -658,7 +660,6 @@ function nextBewitcher(state: MatchState, events: BogEvent[]): void {
   while (state.bewitchOrder.length > 0) {
     const seat = state.bewitchOrder.shift() as number
     const witch = witchAt(state, seat)
-    brew(state, events, witch)
     if (witch.hexes.some((id) => hexTargets(state, seat, id).length > 0)) {
       state.turn = seat
       return

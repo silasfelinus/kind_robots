@@ -6,11 +6,12 @@
     data-testid="chat-friend-conversation"
   >
     <header
+      data-chat-tools
       class="rounded-xl bg-base-300/60"
       :class="
         portalLayout
           ? 'relative z-10 grid shrink-0 gap-0.5 px-1'
-          : 'flex items-center gap-2 px-2 py-1'
+          : 'flex flex-wrap items-center gap-2 px-2 py-1'
       "
     >
       <div
@@ -35,7 +36,7 @@
             size="lg"
           />
         </div>
-        <div class="min-w-0 flex-1">
+        <div class="min-w-0 flex-1 basis-48">
           <chat-friend-thread-title
             class="w-full text-lg font-black"
             :fallback="detail.partner.name"
@@ -272,6 +273,7 @@
     <div
       v-if="isVoiceNote || (!portalLayout && user.isAdmin)"
       ref="responderRow"
+      data-chat-tools
       class="flex flex-wrap items-center gap-2 rounded-2xl bg-base-300/40 px-3 py-1.5 text-xs"
     >
       <p
@@ -630,7 +632,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
 import { useUserStore } from '@/stores/userStore'
 import { useSerendipityNotebookStore } from '@/stores/serendipityNotebookStore'
@@ -1012,4 +1014,31 @@ watch(
     if (scroller.value) scroller.value.scrollTop = scroller.value.scrollHeight
   },
 )
+
+let scrollerHeight = 0
+let scrollerSize: ResizeObserver | undefined
+
+function keepNewestInView() {
+  const el = scroller.value
+  if (!el) return
+  const lost = scrollerHeight - el.clientHeight
+  const below = el.scrollHeight - el.scrollTop - el.clientHeight
+  if (lost > 0 && below - lost < 64) el.scrollTop = el.scrollHeight
+  scrollerHeight = el.clientHeight
+}
+
+watch(
+  scroller,
+  (el) => {
+    scrollerSize?.disconnect()
+    scrollerHeight = el?.clientHeight ?? 0
+    if (!el) return
+    el.scrollTop = el.scrollHeight
+    scrollerSize ??= new ResizeObserver(keepNewestInView)
+    scrollerSize.observe(el)
+  },
+  { flush: 'post' },
+)
+
+onBeforeUnmount(() => scrollerSize?.disconnect())
 </script>

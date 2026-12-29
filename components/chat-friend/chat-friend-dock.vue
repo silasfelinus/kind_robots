@@ -8,7 +8,7 @@
     >
       <section
         v-if="dock.visible && dock.open"
-        class="fixed inset-x-2 bottom-2 z-40 flex h-[78dvh] min-h-0 flex-col gap-2 rounded-2xl border border-base-content/10 bg-base-100 p-2 text-base-content shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:bottom-auto sm:mt-2 sm:h-[min(36rem,72dvh)] sm:w-[23rem]"
+        class="chat-friend-drawer fixed inset-x-2 bottom-2 z-40 flex h-[78dvh] min-h-0 flex-col gap-2 rounded-2xl border border-base-content/10 bg-base-100 p-2 text-base-content shadow-2xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:bottom-auto sm:mt-2 sm:h-[min(36rem,72dvh)] sm:w-[23rem]"
         role="dialog"
         aria-label="Messages"
         data-testid="chat-friend-drawer"
@@ -228,3 +228,61 @@ onBeforeUnmount(() => {
   dock.stop()
 })
 </script>
+
+<style>
+/*
+ * dvh does not shrink for an iPad or iPhone keyboard, so the drawer is sized to
+ * the room above it. On a phone or in landscape, typing a text hides the tools.
+ */
+:root[data-kr-keyboard] .chat-friend-drawer {
+  position: fixed;
+  top: calc(var(--kr-layout-top, 0px) + 0.5rem);
+  bottom: auto;
+  height: calc(var(--kr-visible-height) - 1rem);
+  margin-top: 0;
+}
+
+@media (min-width: 640px) {
+  :root[data-kr-keyboard='tall'] .chat-friend-drawer {
+    position: absolute;
+    top: 100%;
+    height: min(36rem, calc(var(--kr-visible-height) - 6rem));
+    margin-top: 0.5rem;
+  }
+
+  :root[data-kr-keyboard='short'] .chat-friend-drawer {
+    right: 1rem;
+    width: min(36rem, calc(100vw - 2rem));
+  }
+}
+
+:root[data-kr-keyboard='short']
+  .chat-friend-drawer
+  [data-testid='chat-friend-conversation'] {
+  overflow-y: auto;
+}
+
+:root[data-kr-keyboard='short']
+  .chat-friend-drawer:has([data-testid='chat-friend-composer'] textarea:focus)
+  :is(
+    [data-testid='chat-friend-wake-status'],
+    [data-testid='chat-friend-scene'],
+    [data-testid='chat-friend-call-blocked'],
+    [data-chat-tools]
+  ) {
+  display: none;
+}
+
+@media (max-width: 639.98px) {
+  :root[data-kr-keyboard]
+    .chat-friend-drawer:has([data-testid='chat-friend-composer'] textarea:focus)
+    :is(
+      [data-testid='chat-friend-wake-status'],
+      [data-testid='chat-friend-scene'],
+      [data-testid='chat-friend-call-blocked'],
+      [data-chat-tools]
+    ) {
+    display: none;
+  }
+}
+</style>

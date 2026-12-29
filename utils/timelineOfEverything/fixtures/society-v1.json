@@ -9,14 +9,8 @@
     {
       "id": "toe-uruk",
       "title": "Uruk becomes the largest city on Earth",
-      "categories": [
-        "civilization",
-        "cities"
-      ],
-      "regions": [
-        "West Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "cities"],
+      "regions": ["West Asia", "Asia"],
       "time": {
         "start": -3099,
         "end": -3099,
@@ -28,10 +22,7 @@
         "kind": "point",
         "label": "Uruk, Iraq",
         "body": "earth",
-        "point": [
-          45.637,
-          31.324
-        ],
+        "point": [45.637, 31.324],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Uruk, perhaps the largest city in the world, was at its peak about 3100 BCE.",
@@ -66,14 +57,8 @@
     {
       "id": "toe-kultepe",
       "title": "Merchants live abroad for business",
-      "categories": [
-        "civilization",
-        "money"
-      ],
-      "regions": [
-        "West Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "money"],
+      "regions": ["West Asia", "Asia"],
       "time": {
         "start": -1944,
         "end": -1834,
@@ -85,10 +70,7 @@
         "kind": "point",
         "label": "Kültepe, Turkey",
         "body": "earth",
-        "point": [
-          35.633,
-          38.85
-        ],
+        "point": [35.633, 38.85],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Merchants from Assyria ran a trading quarter at Kanesh in Anatolia about 1945 to 1835 BCE.",
@@ -124,14 +106,8 @@
     {
       "id": "toe-code-of-hammurabi",
       "title": "Hammurabi has his laws carved in stone",
-      "categories": [
-        "civilization",
-        "law"
-      ],
-      "regions": [
-        "West Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "law"],
+      "regions": ["West Asia", "Asia"],
       "time": {
         "start": -1752,
         "end": -1752,
@@ -143,10 +119,7 @@
         "kind": "point",
         "label": "Babylon, Iraq",
         "body": "earth",
-        "point": [
-          44.421,
-          32.543
-        ],
+        "point": [44.421, 32.543],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The laws of King Hammurabi of Babylon were composed about 1753 BCE.",
@@ -181,14 +154,8 @@
     {
       "id": "toe-amarna",
       "title": "Akhenaten builds a capital from nothing",
-      "categories": [
-        "civilization",
-        "cities"
-      ],
-      "regions": [
-        "North Africa",
-        "Africa"
-      ],
+      "categories": ["civilization", "cities"],
+      "regions": ["North Africa", "Africa"],
       "time": {
         "start": -1345,
         "end": -1345,
@@ -200,10 +167,7 @@
         "kind": "point",
         "label": "Amarna, Egypt",
         "body": "earth",
-        "point": [
-          30.896,
-          27.645
-        ],
+        "point": [30.896, 27.645],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Pharaoh Akhenaten had a new capital city built on the east bank of the Nile in 1346 BCE.",
@@ -238,14 +202,8 @@
     {
       "id": "toe-deir-el-medina-strikes",
       "title": "The tomb builders put down their tools",
-      "categories": [
-        "civilization",
-        "labor"
-      ],
-      "regions": [
-        "North Africa",
-        "Africa"
-      ],
+      "categories": ["civilization", "labor"],
+      "regions": ["North Africa", "Africa"],
       "time": {
         "start": -1157,
         "end": -1157,
@@ -257,10 +215,7 @@
         "kind": "point",
         "label": "Deir el-Medina, Egypt",
         "body": "earth",
-        "point": [
-          32.601,
-          25.728
-        ],
+        "point": [32.601, 25.728],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Left without their grain, the craftsmen of the royal tombs at Deir el-Medina went on strike about 1158 BCE.",
@@ -295,14 +250,8 @@
     {
       "id": "toe-cyrus-cylinder",
       "title": "A king writes himself a good review",
-      "categories": [
-        "civilization",
-        "government"
-      ],
-      "regions": [
-        "West Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "government"],
+      "regions": ["West Asia", "Asia"],
       "time": {
         "start": -538,
         "end": -538,
@@ -314,10 +263,7 @@
         "kind": "point",
         "label": "Babylon, Iraq",
         "body": "earth",
-        "point": [
-          44.421,
-          32.543
-        ],
+        "point": [44.421, 32.543],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Cyrus the Great took Babylon, and had his rule praised on a clay cylinder, in 539 BCE.",
@@ -352,13 +298,8 @@
     {
       "id": "toe-twelve-tables",
       "title": "Rome puts its laws on show",
-      "categories": [
-        "civilization",
-        "law"
-      ],
-      "regions": [
-        "Europe"
-      ],
+      "categories": ["civilization", "law"],
+      "regions": ["Europe"],
       "time": {
         "start": -448,
         "end": -448,
@@ -370,10 +311,7 @@
         "kind": "point",
         "label": "Rome, Italy",
         "body": "earth",
-        "point": [
-          12.483,
-          41.893
-        ],
+        "point": [12.483, 41.893],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Rome set out its laws in the Twelve Tables in 449 BCE.",
@@ -407,15 +345,8 @@
     {
       "id": "toe-edicts-of-ashoka",
       "title": "Ashoka's advice goes up on the rocks",
-      "categories": [
-        "civilization",
-        "law"
-      ],
-      "regions": [
-        "South Asia",
-        "Asia",
-        "Central Asia"
-      ],
+      "categories": ["civilization", "law"],
+      "regions": ["South Asia", "Asia", "Central Asia"],
       "time": {
         "start": -259,
         "end": -259,
@@ -427,10 +358,7 @@
         "kind": "point",
         "label": "Kandahar, Afghanistan",
         "body": "earth",
-        "point": [
-          65.716,
-          31.62
-        ],
+        "point": [65.716, 31.62],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Emperor Ashoka's first known edict, in Greek and Aramaic, was cut in rock at Kandahar in 260 BCE.",
@@ -465,14 +393,8 @@
     {
       "id": "toe-decree-of-canopus",
       "title": "Priests try to fix the calendar",
-      "categories": [
-        "civilization",
-        "time and measures"
-      ],
-      "regions": [
-        "North Africa",
-        "Africa"
-      ],
+      "categories": ["civilization", "time and measures"],
+      "regions": ["North Africa", "Africa"],
       "time": {
         "start": -236.8219,
         "end": -236.8219,
@@ -484,10 +406,7 @@
         "kind": "point",
         "label": "Canopus, Egypt",
         "body": "earth",
-        "point": [
-          30.083,
-          31.3
-        ],
+        "point": [30.083, 31.3],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "A great assembly of Egyptian priests at Canopus decreed an extra day in every fourth year on 7 March 238 BCE.",
@@ -522,14 +441,8 @@
     {
       "id": "toe-banliang",
       "title": "One coin for all of China",
-      "categories": [
-        "civilization",
-        "money"
-      ],
-      "regions": [
-        "East Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "money"],
+      "regions": ["East Asia", "Asia"],
       "time": {
         "start": -209,
         "end": -209,
@@ -541,10 +454,7 @@
         "kind": "point",
         "label": "Xianyang, China",
         "body": "earth",
-        "point": [
-          108.709,
-          34.33
-        ],
+        "point": [108.709, 34.33],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Qin Shi Huang made the round banliang the single currency of China about 210 BCE.",
@@ -579,14 +489,8 @@
     {
       "id": "toe-mesoamerican-long-count-calendar",
       "title": "A calendar that counts every day",
-      "categories": [
-        "civilization",
-        "time and measures"
-      ],
-      "regions": [
-        "Central America",
-        "North America"
-      ],
+      "categories": ["civilization", "time and measures"],
+      "regions": ["Central America", "North America"],
       "time": {
         "start": -35,
         "end": -35,
@@ -598,10 +502,7 @@
         "kind": "point",
         "label": "Chiapa de Corzo, Mexico",
         "body": "earth",
-        "point": [
-          -93.004,
-          16.703
-        ],
+        "point": [-93.004, 16.703],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The earliest known Long Count date was carved on a stone at Chiapa de Corzo in 36 BCE.",
@@ -636,17 +537,8 @@
     {
       "id": "toe-constitutio-antoniniana",
       "title": "Everyone free is now a Roman",
-      "categories": [
-        "civilization",
-        "rights"
-      ],
-      "regions": [
-        "Europe",
-        "North Africa",
-        "Africa",
-        "West Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "rights"],
+      "regions": ["Europe", "North Africa", "Africa", "West Asia", "Asia"],
       "time": {
         "start": 212,
         "end": 212,
@@ -658,10 +550,7 @@
         "kind": "point",
         "label": "Rome, Italy",
         "body": "earth",
-        "point": [
-          12.483,
-          41.893
-        ],
+        "point": [12.483, 41.893],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Emperor Caracalla gave Roman citizenship to all free people in the empire in 212 CE.",
@@ -695,16 +584,8 @@
     {
       "id": "toe-aksumite-currency",
       "title": "Aksum strikes its own coins",
-      "categories": [
-        "civilization",
-        "money"
-      ],
-      "regions": [
-        "East Africa",
-        "Africa",
-        "West Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "money"],
+      "regions": ["East Africa", "Africa", "West Asia", "Asia"],
       "time": {
         "start": 270,
         "end": 270,
@@ -716,10 +597,7 @@
         "kind": "point",
         "label": "Aksum, Ethiopia",
         "body": "earth",
-        "point": [
-          38.728,
-          14.121
-        ],
+        "point": [38.728, 14.121],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "King Endybis of Aksum began to mint coins about 270 CE.",
@@ -754,14 +632,8 @@
     {
       "id": "toe-nalanda-mahavihara",
       "title": "Nalanda takes in its first students",
-      "categories": [
-        "civilization",
-        "education"
-      ],
-      "regions": [
-        "South Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "education"],
+      "regions": ["South Asia", "Asia"],
       "time": {
         "start": 427,
         "end": 427,
@@ -773,10 +645,7 @@
         "kind": "point",
         "label": "Nalanda, India",
         "body": "earth",
-        "point": [
-          85.42,
-          25.03
-        ],
+        "point": [85.42, 25.03],
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at Rajgir, the nearest city"
       },
@@ -812,15 +681,8 @@
     {
       "id": "toe-corpus-juris-civilis",
       "title": "Justinian tidies up a thousand years of law",
-      "categories": [
-        "civilization",
-        "law"
-      ],
-      "regions": [
-        "Europe",
-        "West Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "law"],
+      "regions": ["Europe", "West Asia", "Asia"],
       "time": {
         "start": 529,
         "end": 534,
@@ -832,10 +694,7 @@
         "kind": "point",
         "label": "Constantinople, Turkey",
         "body": "earth",
-        "point": [
-          28.98,
-          41.013
-        ],
+        "point": [28.98, 41.013],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Emperor Justinian had Roman law gathered into one great collection from 529 to 534 CE.",
@@ -870,14 +729,8 @@
     {
       "id": "toe-seventeen-article-constitution",
       "title": "Seventeen articles on good behavior",
-      "categories": [
-        "civilization",
-        "government"
-      ],
-      "regions": [
-        "East Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "government"],
+      "regions": ["East Asia", "Asia"],
       "time": {
         "start": 604,
         "end": 604,
@@ -889,10 +742,7 @@
         "kind": "point",
         "label": "Asuka, Japan",
         "body": "earth",
-        "point": [
-          135.821,
-          34.471
-        ],
+        "point": [135.821, 34.471],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Prince Shōtoku wrote a constitution of seventeen articles for Japan in 604 CE.",
@@ -927,14 +777,8 @@
     {
       "id": "toe-imperial-examination",
       "title": "China tries exams instead of birth",
-      "categories": [
-        "civilization",
-        "institutions"
-      ],
-      "regions": [
-        "East Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "institutions"],
+      "regions": ["East Asia", "Asia"],
       "time": {
         "start": 605,
         "end": 605,
@@ -946,10 +790,7 @@
         "kind": "point",
         "label": "Chang'an, China",
         "body": "earth",
-        "point": [
-          108.858,
-          34.308
-        ],
+        "point": [108.858, 34.308],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Sui dynasty began to pick officials by written examination in 605 CE.",
@@ -984,14 +825,8 @@
     {
       "id": "toe-tang-code",
       "title": "The Tang write down 502 laws",
-      "categories": [
-        "civilization",
-        "law"
-      ],
-      "regions": [
-        "East Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "law"],
+      "regions": ["East Asia", "Asia"],
       "time": {
         "start": 652,
         "end": 652,
@@ -1003,10 +838,7 @@
         "kind": "point",
         "label": "Chang'an, China",
         "body": "earth",
-        "point": [
-          108.858,
-          34.308
-        ],
+        "point": [108.858, 34.308],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Tang Code was promulgated with 502 articles in 652 CE.",
@@ -1040,14 +872,8 @@
     {
       "id": "toe-round-city-of-baghdad",
       "title": "Baghdad is drawn as a circle",
-      "categories": [
-        "civilization",
-        "cities"
-      ],
-      "regions": [
-        "West Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "cities"],
+      "regions": ["West Asia", "Asia"],
       "time": {
         "start": 762,
         "end": 766,
@@ -1059,10 +885,7 @@
         "kind": "point",
         "label": "Baghdad, Iraq",
         "body": "earth",
-        "point": [
-          44.335,
-          33.348
-        ],
+        "point": [44.335, 33.348],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Caliph al-Mansur built the round city of Baghdad as his new residence from 762 to 766 CE.",
@@ -1096,14 +919,8 @@
     {
       "id": "toe-uthiramerur",
       "title": "A village draws its council from a pot",
-      "categories": [
-        "civilization",
-        "government"
-      ],
-      "regions": [
-        "South Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "government"],
+      "regions": ["South Asia", "Asia"],
       "time": {
         "start": 919,
         "end": 919,
@@ -1115,10 +932,7 @@
         "kind": "point",
         "label": "Uthiramerur, India",
         "body": "earth",
-        "point": [
-          79.753,
-          12.616
-        ],
+        "point": [79.753, 12.616],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Rules for choosing the village committees were carved on a temple wall at Uthiramerur in 919 CE.",
@@ -1153,13 +967,8 @@
     {
       "id": "toe-althing",
       "title": "Iceland meets in the open air",
-      "categories": [
-        "civilization",
-        "government"
-      ],
-      "regions": [
-        "Europe"
-      ],
+      "categories": ["civilization", "government"],
+      "regions": ["Europe"],
       "time": {
         "start": 930,
         "end": 930,
@@ -1171,10 +980,7 @@
         "kind": "point",
         "label": "Þingvellir, Iceland",
         "body": "earth",
-        "point": [
-          -21.037,
-          64.254
-        ],
+        "point": [-21.037, 64.254],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Icelanders founded their national assembly, the Althing, at Þingvellir in 930 CE.",
@@ -1209,14 +1015,8 @@
     {
       "id": "toe-al-azhar-university",
       "title": "Al-Azhar starts teaching",
-      "categories": [
-        "civilization",
-        "education"
-      ],
-      "regions": [
-        "North Africa",
-        "Africa"
-      ],
+      "categories": ["civilization", "education"],
+      "regions": ["North Africa", "Africa"],
       "time": {
         "start": 970,
         "end": 970,
@@ -1228,10 +1028,7 @@
         "kind": "point",
         "label": "Cairo, Egypt",
         "body": "earth",
-        "point": [
-          31.263,
-          30.046
-        ],
+        "point": [31.263, 30.046],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Fatimids founded Al-Azhar in Cairo as a center of Islamic learning in 970 CE.",
@@ -1267,14 +1064,8 @@
     {
       "id": "toe-nur-al-din-bimaristan",
       "title": "Damascus opens a grand hospital",
-      "categories": [
-        "civilization",
-        "health"
-      ],
-      "regions": [
-        "West Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "health"],
+      "regions": ["West Asia", "Asia"],
       "time": {
         "start": 1154,
         "end": 1154,
@@ -1286,10 +1077,7 @@
         "kind": "point",
         "label": "Damascus, Syria",
         "body": "earth",
-        "point": [
-          36.304,
-          33.51
-        ],
+        "point": [36.304, 33.51],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Sultan Nur al-Din had a large hospital built in the old city of Damascus in 1154.",
@@ -1324,13 +1112,8 @@
     {
       "id": "toe-cortes-of-leon-of-1188",
       "title": "León lets townspeople into the room",
-      "categories": [
-        "civilization",
-        "government"
-      ],
-      "regions": [
-        "Europe"
-      ],
+      "categories": ["civilization", "government"],
+      "regions": ["Europe"],
       "time": {
         "start": 1188,
         "end": 1188,
@@ -1342,10 +1125,7 @@
         "kind": "point",
         "label": "León, Spain",
         "body": "earth",
-        "point": [
-          -5.57,
-          42.606
-        ],
+        "point": [-5.57, 42.606],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "King Alfonso IX of León called townspeople as well as nobles and bishops to his council in 1188.",
@@ -1380,13 +1160,8 @@
     {
       "id": "toe-magna-carta",
       "title": "King John seals a peace deal",
-      "categories": [
-        "civilization",
-        "law"
-      ],
-      "regions": [
-        "Europe"
-      ],
+      "categories": ["civilization", "law"],
+      "regions": ["Europe"],
       "time": {
         "start": 1215.4521,
         "end": 1215.4521,
@@ -1398,10 +1173,7 @@
         "kind": "point",
         "label": "Runnymede, England",
         "body": "earth",
-        "point": [
-          -0.565,
-          51.444
-        ],
+        "point": [-0.565, 51.444],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "King John sealed Magna Carta at Runnymede under pressure from his barons on 15 June 1215.",
@@ -1435,14 +1207,8 @@
     {
       "id": "toe-kouroukan-fouga",
       "title": "Mali gets a charter on a rocky plain",
-      "categories": [
-        "civilization",
-        "law"
-      ],
-      "regions": [
-        "West Africa",
-        "Africa"
-      ],
+      "categories": ["civilization", "law"],
+      "regions": ["West Africa", "Africa"],
       "time": {
         "start": 1235,
         "end": 1235,
@@ -1454,10 +1220,7 @@
         "kind": "point",
         "label": "Kangaba, Mali",
         "body": "earth",
-        "point": [
-          -8.417,
-          11.933
-        ],
+        "point": [-8.417, 11.933],
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at Kangaba, near the traditional site"
       },
@@ -1494,14 +1257,8 @@
     {
       "id": "toe-qalawun-complex",
       "title": "A sultan builds Cairo a hospital",
-      "categories": [
-        "civilization",
-        "health"
-      ],
-      "regions": [
-        "North Africa",
-        "Africa"
-      ],
+      "categories": ["civilization", "health"],
+      "regions": ["North Africa", "Africa"],
       "time": {
         "start": 1284,
         "end": 1285,
@@ -1513,10 +1270,7 @@
         "kind": "point",
         "label": "Cairo, Egypt",
         "body": "earth",
-        "point": [
-          31.261,
-          30.05
-        ],
+        "point": [31.261, 30.05],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Sultan Qalawun built a hospital, a school, a mosque and his own tomb side by side in Cairo in 1284 and 1285.",
@@ -1551,14 +1305,8 @@
     {
       "id": "toe-sankore-madrasah",
       "title": "Timbuktu studies at Sankoré",
-      "categories": [
-        "civilization",
-        "education"
-      ],
-      "regions": [
-        "West Africa",
-        "Africa"
-      ],
+      "categories": ["civilization", "education"],
+      "regions": ["West Africa", "Africa"],
       "time": {
         "start": 1301,
         "end": 1430,
@@ -1570,10 +1318,7 @@
         "kind": "point",
         "label": "Timbuktu, Mali",
         "body": "earth",
-        "point": [
-          -3.006,
-          16.776
-        ],
+        "point": [-3.006, 16.776],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Sankoré mosque, later a center of learning, was founded in Timbuktu in the 14th or early 15th century.",
@@ -1608,14 +1353,8 @@
     {
       "id": "toe-tlatelolco-altepetl",
       "title": "A breakaway island town",
-      "categories": [
-        "civilization",
-        "cities"
-      ],
-      "regions": [
-        "Central America",
-        "North America"
-      ],
+      "categories": ["civilization", "cities"],
+      "regions": ["Central America", "North America"],
       "time": {
         "start": 1337,
         "end": 1337,
@@ -1627,10 +1366,7 @@
         "kind": "point",
         "label": "Mexico City, Mexico",
         "body": "earth",
-        "point": [
-          -99.138,
-          19.451
-        ],
+        "point": [-99.138, 19.451],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Mexica dissidents left Tenochtitlan and founded Tlatelolco on the north of the same island in 1337.",
@@ -1665,14 +1401,8 @@
     {
       "id": "toe-great-ming-treasure-note",
       "title": "The largest banknote in China's history",
-      "categories": [
-        "civilization",
-        "money"
-      ],
-      "regions": [
-        "East Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "money"],
+      "regions": ["East Asia", "Asia"],
       "time": {
         "start": 1375,
         "end": 1375,
@@ -1684,10 +1414,7 @@
         "kind": "point",
         "label": "Nanjing, China",
         "body": "earth",
-        "point": [
-          118.779,
-          32.061
-        ],
+        "point": [118.779, 32.061],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Hongwu Emperor issued paper money for the Ming dynasty in 1375.",
@@ -1721,14 +1448,8 @@
     {
       "id": "toe-yellow-registers",
       "title": "The Ming count every household",
-      "categories": [
-        "civilization",
-        "institutions"
-      ],
-      "regions": [
-        "East Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "institutions"],
+      "regions": ["East Asia", "Asia"],
       "time": {
         "start": 1381,
         "end": 1381,
@@ -1740,10 +1461,7 @@
         "kind": "point",
         "label": "Nanjing, China",
         "body": "earth",
-        "point": [
-          118.798,
-          32.073
-        ],
+        "point": [118.798, 32.073],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Ming China took a nationwide census and wrote every household into the Yellow Registers in 1381.",
@@ -1778,14 +1496,8 @@
     {
       "id": "toe-songgyungwan",
       "title": "Seoul gets a school for officials",
-      "categories": [
-        "civilization",
-        "education"
-      ],
-      "regions": [
-        "East Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "education"],
+      "regions": ["East Asia", "Asia"],
       "time": {
         "start": 1398.7315,
         "end": 1398.7315,
@@ -1797,10 +1509,7 @@
         "kind": "point",
         "label": "Seoul, South Korea",
         "body": "earth",
-        "point": [
-          126.996,
-          37.586
-        ],
+        "point": [126.996, 37.586],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The royal academy Sŏnggyun'gwan was set up in Seoul, the Joseon capital, on 25 September 1398.",
@@ -1835,14 +1544,8 @@
     {
       "id": "toe-undang-undang-laut-melaka",
       "title": "Malacca writes rules for the sea",
-      "categories": [
-        "civilization",
-        "law"
-      ],
-      "regions": [
-        "Southeast Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "law"],
+      "regions": ["Southeast Asia", "Asia"],
       "time": {
         "start": 1424,
         "end": 1444,
@@ -1854,10 +1557,7 @@
         "kind": "point",
         "label": "Malacca, Malaysia",
         "body": "earth",
-        "point": [
-          102.249,
-          2.194
-        ],
+        "point": [102.249, 2.194],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Shipowners at Malacca put together a code of sea law under Sultan Muhammad Shah about 1424 to 1444.",
@@ -1892,15 +1592,8 @@
     {
       "id": "toe-grand-bazaar-istanbul",
       "title": "Istanbul's Grand Bazaar begins",
-      "categories": [
-        "civilization",
-        "money"
-      ],
-      "regions": [
-        "West Asia",
-        "Asia",
-        "Europe"
-      ],
+      "categories": ["civilization", "money"],
+      "regions": ["West Asia", "Asia", "Europe"],
       "time": {
         "start": 1455,
         "end": 1456,
@@ -1912,10 +1605,7 @@
         "kind": "point",
         "label": "Istanbul, Turkey",
         "body": "earth",
-        "point": [
-          28.968,
-          41.011
-        ],
+        "point": [28.968, 41.011],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The core of Istanbul's Grand Bazaar, a hall for cloth sellers, was begun in the winter of 1455 to 1456.",
@@ -1950,13 +1640,8 @@
     {
       "id": "toe-banca-monte-dei-paschi-di-siena",
       "title": "Siena opens a bank that is still open",
-      "categories": [
-        "civilization",
-        "money"
-      ],
-      "regions": [
-        "Europe"
-      ],
+      "categories": ["civilization", "money"],
+      "regions": ["Europe"],
       "time": {
         "start": 1472,
         "end": 1472,
@@ -1968,10 +1653,7 @@
         "kind": "point",
         "label": "Siena, Italy",
         "body": "earth",
-        "point": [
-          11.331,
-          43.321
-        ],
+        "point": [11.331, 43.321],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Siena founded the lending house that became the world's oldest bank in 1472.",
@@ -2006,15 +1688,8 @@
     {
       "id": "toe-laws-of-burgos",
       "title": "Spain writes rules for its colonists",
-      "categories": [
-        "civilization",
-        "law"
-      ],
-      "regions": [
-        "Caribbean",
-        "North America",
-        "Europe"
-      ],
+      "categories": ["civilization", "law"],
+      "regions": ["Caribbean", "North America", "Europe"],
       "time": {
         "start": 1512.9863,
         "end": 1512.9863,
@@ -2026,10 +1701,7 @@
         "kind": "point",
         "label": "Burgos, Spain",
         "body": "earth",
-        "point": [
-          -3.707,
-          42.35
-        ],
+        "point": [-3.707, 42.35],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Spain issued the Laws of Burgos, rules for its settlers' treatment of Indigenous people in the Americas, on 27 December 1512.",
@@ -2064,14 +1736,8 @@
     {
       "id": "toe-mexican-mint",
       "title": "The oldest mint in the Americas",
-      "categories": [
-        "civilization",
-        "money"
-      ],
-      "regions": [
-        "Central America",
-        "North America"
-      ],
+      "categories": ["civilization", "money"],
+      "regions": ["Central America", "North America"],
       "time": {
         "start": 1535.3562,
         "end": 1535.3562,
@@ -2083,10 +1749,7 @@
         "kind": "point",
         "label": "Mexico City, Mexico",
         "body": "earth",
-        "point": [
-          -99.133,
-          19.433
-        ],
+        "point": [-99.133, 19.433],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The mint of Mexico City was founded by order of the Spanish crown on 11 May 1535.",
@@ -2120,13 +1783,8 @@
     {
       "id": "toe-national-university-of-san-marcos",
       "title": "Lima gets a university",
-      "categories": [
-        "civilization",
-        "education"
-      ],
-      "regions": [
-        "South America"
-      ],
+      "categories": ["civilization", "education"],
+      "regions": ["South America"],
       "time": {
         "start": 1551.3589,
         "end": 1551.3589,
@@ -2138,10 +1796,7 @@
         "kind": "point",
         "label": "Lima, Peru",
         "body": "earth",
-        "point": [
-          -77.083,
-          -12.058
-        ],
+        "point": [-77.083, -12.058],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The University of San Marcos was founded in Lima by royal decree on 12 May 1551.",
@@ -2175,10 +1830,7 @@
     {
       "id": "toe-laws-of-the-indies",
       "title": "How to lay out a town, in 148 rules",
-      "categories": [
-        "civilization",
-        "cities"
-      ],
+      "categories": ["civilization", "cities"],
       "regions": [
         "South America",
         "Central America",
@@ -2197,10 +1849,7 @@
         "kind": "point",
         "label": "Madrid, Spain",
         "body": "earth",
-        "point": [
-          -3.704,
-          40.417
-        ],
+        "point": [-3.704, 40.417],
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at Madrid, the seat of the Spanish court"
       },
@@ -2235,13 +1884,8 @@
     {
       "id": "toe-great-potosi-mint-fraud-of-1649",
       "title": "Potosí's silver is a quarter short",
-      "categories": [
-        "civilization",
-        "money"
-      ],
-      "regions": [
-        "South America"
-      ],
+      "categories": ["civilization", "money"],
+      "regions": ["South America"],
       "time": {
         "start": 1649,
         "end": 1649,
@@ -2253,10 +1897,7 @@
         "kind": "point",
         "label": "Potosí, Bolivia",
         "body": "earth",
-        "point": [
-          -65.753,
-          -19.589
-        ],
+        "point": [-65.753, -19.589],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The mint of Potosí was caught putting too little silver in its coins in 1649.",
@@ -2291,14 +1932,8 @@
     {
       "id": "toe-barbados-slave-code",
       "title": "Barbados turns people into property by law",
-      "categories": [
-        "civilization",
-        "law"
-      ],
-      "regions": [
-        "Caribbean",
-        "North America"
-      ],
+      "categories": ["civilization", "law"],
+      "regions": ["Caribbean", "North America"],
       "time": {
         "start": 1661,
         "end": 1661,
@@ -2310,10 +1945,7 @@
         "kind": "point",
         "label": "Bridgetown, Barbados",
         "body": "earth",
-        "point": [
-          -59.613,
-          13.097
-        ],
+        "point": [-59.613, 13.097],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The parliament of Barbados passed the first comprehensive slave code in the English colonies in 1661.",
@@ -2347,13 +1979,8 @@
     {
       "id": "toe-stockholms-banco",
       "title": "Europe's first banknotes",
-      "categories": [
-        "civilization",
-        "money"
-      ],
-      "regions": [
-        "Europe"
-      ],
+      "categories": ["civilization", "money"],
+      "regions": ["Europe"],
       "time": {
         "start": 1661,
         "end": 1661,
@@ -2365,10 +1992,7 @@
         "kind": "point",
         "label": "Stockholm, Sweden",
         "body": "earth",
-        "point": [
-          18.069,
-          59.329
-        ],
+        "point": [18.069, 59.329],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Stockholms Banco began to print the first banknotes in Europe in 1661.",
@@ -2402,14 +2026,8 @@
     {
       "id": "toe-dojima-rice-exchange",
       "title": "Osaka trades rice like money",
-      "categories": [
-        "civilization",
-        "money"
-      ],
-      "regions": [
-        "East Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "money"],
+      "regions": ["East Asia", "Asia"],
       "time": {
         "start": 1697,
         "end": 1697,
@@ -2421,10 +2039,7 @@
         "kind": "point",
         "label": "Osaka, Japan",
         "body": "earth",
-        "point": [
-          135.499,
-          34.695
-        ],
+        "point": [135.499, 34.695],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Dōjima Rice Exchange was set up in Osaka in 1697.",
@@ -2459,13 +2074,8 @@
     {
       "id": "toe-south-sea-company",
       "title": "The South Sea bubble bursts",
-      "categories": [
-        "civilization",
-        "money"
-      ],
-      "regions": [
-        "Europe"
-      ],
+      "categories": ["civilization", "money"],
+      "regions": ["Europe"],
       "time": {
         "start": 1720,
         "end": 1720,
@@ -2477,10 +2087,7 @@
         "kind": "point",
         "label": "London, England",
         "body": "earth",
-        "point": [
-          -0.128,
-          51.507
-        ],
+        "point": [-0.128, 51.507],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Shares of the South Sea Company soared to 1,000 pounds and crashed to about 100 in 1720.",
@@ -2514,14 +2121,8 @@
     {
       "id": "toe-nacional-monte-de-piedad",
       "title": "A pawnshop meant to be kind",
-      "categories": [
-        "civilization",
-        "money"
-      ],
-      "regions": [
-        "Central America",
-        "North America"
-      ],
+      "categories": ["civilization", "money"],
+      "regions": ["Central America", "North America"],
       "time": {
         "start": 1774,
         "end": 1777,
@@ -2533,10 +2134,7 @@
         "kind": "point",
         "label": "Mexico City, Mexico",
         "body": "earth",
-        "point": [
-          -99.134,
-          19.434
-        ],
+        "point": [-99.134, 19.434],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Count of Regla had a charity pawnshop set up in Mexico City between 1774 and 1777.",
@@ -2570,13 +2168,8 @@
     {
       "id": "toe-leopoldine-code",
       "title": "Tuscany abolishes the death penalty",
-      "categories": [
-        "civilization",
-        "rights"
-      ],
-      "regions": [
-        "Europe"
-      ],
+      "categories": ["civilization", "rights"],
+      "regions": ["Europe"],
       "time": {
         "start": 1786.9123,
         "end": 1786.9123,
@@ -2589,10 +2182,7 @@
         "kind": "point",
         "label": "Florence, Italy",
         "body": "earth",
-        "point": [
-          11.254,
-          43.771
-        ],
+        "point": [11.254, 43.771],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Tuscany became the first state in the world to abolish the death penalty by law on 30 November 1786.",
@@ -2627,13 +2217,8 @@
     {
       "id": "toe-declaration-of-the-rights-of-man-and-of-the-citizen",
       "title": "France declares the rights of man",
-      "categories": [
-        "civilization",
-        "rights"
-      ],
-      "regions": [
-        "Europe"
-      ],
+      "categories": ["civilization", "rights"],
+      "regions": ["Europe"],
       "time": {
         "start": 1789,
         "end": 1789,
@@ -2645,10 +2230,7 @@
         "kind": "point",
         "label": "Versailles, France",
         "body": "earth",
-        "point": [
-          2.12,
-          48.805
-        ],
+        "point": [2.12, 48.805],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "France's National Constituent Assembly adopted the Declaration of the Rights of Man and of the Citizen in 1789.",
@@ -2682,13 +2264,8 @@
     {
       "id": "toe-constitution-of-3-may-1791",
       "title": "Europe's first modern constitution",
-      "categories": [
-        "civilization",
-        "government"
-      ],
-      "regions": [
-        "Europe"
-      ],
+      "categories": ["civilization", "government"],
+      "regions": ["Europe"],
       "time": {
         "start": 1791.3342,
         "end": 1791.3342,
@@ -2701,10 +2278,7 @@
         "kind": "point",
         "label": "Warsaw, Poland",
         "body": "earth",
-        "point": [
-          21.014,
-          52.248
-        ],
+        "point": [21.014, 52.248],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Poland-Lithuania adopted the first modern written constitution in Europe on 3 May 1791.",
@@ -2738,13 +2312,8 @@
     {
       "id": "toe-buttonwood-agreement",
       "title": "Brokers sign under a buttonwood tree",
-      "categories": [
-        "civilization",
-        "money"
-      ],
-      "regions": [
-        "North America"
-      ],
+      "categories": ["civilization", "money"],
+      "regions": ["North America"],
       "time": {
         "start": 1792.3743,
         "end": 1792.3743,
@@ -2757,10 +2326,7 @@
         "kind": "point",
         "label": "New York City, United States",
         "body": "earth",
-        "point": [
-          -74.006,
-          40.713
-        ],
+        "point": [-74.006, 40.713],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Twenty-four brokers in New York signed the agreement that became the New York Stock Exchange on 17 May 1792.",
@@ -2795,13 +2361,8 @@
     {
       "id": "toe-ai-noa",
       "title": "Hawaii eats together",
-      "categories": [
-        "civilization",
-        "rights"
-      ],
-      "regions": [
-        "Oceania"
-      ],
+      "categories": ["civilization", "rights"],
+      "regions": ["Oceania"],
       "time": {
         "start": 1819.7479,
         "end": 1819.8219,
@@ -2813,10 +2374,7 @@
         "kind": "region",
         "label": "Hawaii, United States",
         "body": "earth",
-        "representativePoint": [
-          -155.994,
-          19.65
-        ],
+        "representativePoint": [-155.994, 19.65],
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown on the west coast of the island of Hawaii"
       },
@@ -2851,15 +2409,8 @@
     {
       "id": "toe-gregor-macgregor",
       "title": "A con man sells a country",
-      "categories": [
-        "civilization",
-        "money"
-      ],
-      "regions": [
-        "Central America",
-        "North America",
-        "Europe"
-      ],
+      "categories": ["civilization", "money"],
+      "regions": ["Central America", "North America", "Europe"],
       "time": {
         "start": 1822,
         "end": 1823,
@@ -2871,10 +2422,7 @@
         "kind": "point",
         "label": "Mosquito Coast, Honduras",
         "body": "earth",
-        "point": [
-          -83.584,
-          13.379
-        ],
+        "point": [-83.584, 13.379],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "About 250 settlers sailed for Poyais, Gregor MacGregor's made-up country, in 1822 and 1823.",
@@ -2908,14 +2456,8 @@
     {
       "id": "toe-fourah-bay-college",
       "title": "A college opens above Freetown",
-      "categories": [
-        "civilization",
-        "education"
-      ],
-      "regions": [
-        "West Africa",
-        "Africa"
-      ],
+      "categories": ["civilization", "education"],
+      "regions": ["West Africa", "Africa"],
       "time": {
         "start": 1827.1315,
         "end": 1827.1315,
@@ -2928,10 +2470,7 @@
         "kind": "point",
         "label": "Freetown, Sierra Leone",
         "body": "earth",
-        "point": [
-          -13.221,
-          8.477
-        ],
+        "point": [-13.221, 8.477],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Fourah Bay College was founded in Freetown on 18 February 1827.",
@@ -2966,13 +2505,8 @@
     {
       "id": "toe-metropolitan-police-act-1829",
       "title": "London gets its bobbies",
-      "categories": [
-        "civilization",
-        "institutions"
-      ],
-      "regions": [
-        "Europe"
-      ],
+      "categories": ["civilization", "institutions"],
+      "regions": ["Europe"],
       "time": {
         "start": 1829.463,
         "end": 1829.463,
@@ -2985,10 +2519,7 @@
         "kind": "point",
         "label": "London, England",
         "body": "earth",
-        "point": [
-          -0.126,
-          51.504
-        ],
+        "point": [-0.126, 51.504],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Britain passed the law that created London's Metropolitan Police on 19 June 1829.",
@@ -3022,10 +2553,7 @@
     {
       "id": "toe-slavery-abolition-act-1833",
       "title": "Britain buys an end to slavery",
-      "categories": [
-        "civilization",
-        "abolition"
-      ],
+      "categories": ["civilization", "abolition"],
       "regions": [
         "Europe",
         "Caribbean",
@@ -3045,10 +2573,7 @@
         "kind": "point",
         "label": "London, England",
         "body": "earth",
-        "point": [
-          -0.128,
-          51.507
-        ],
+        "point": [-0.128, 51.507],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Britain passed a law to abolish slavery in most of its empire on 28 August 1833.",
@@ -3083,15 +2608,8 @@
     {
       "id": "toe-edict-of-gulhane",
       "title": "The sultan makes a promise in a park",
-      "categories": [
-        "civilization",
-        "rights"
-      ],
-      "regions": [
-        "West Asia",
-        "Asia",
-        "Europe"
-      ],
+      "categories": ["civilization", "rights"],
+      "regions": ["West Asia", "Asia", "Europe"],
       "time": {
         "start": 1839,
         "end": 1839,
@@ -3103,10 +2621,7 @@
         "kind": "point",
         "label": "Istanbul, Turkey",
         "body": "earth",
-        "point": [
-          28.98,
-          41.013
-        ],
+        "point": [28.98, 41.013],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Sultan Abdülmecid I promised rights to his subjects of every religion in 1839.",
@@ -3140,13 +2655,8 @@
     {
       "id": "toe-penny-black",
       "title": "A stamp for a penny",
-      "categories": [
-        "civilization",
-        "institutions"
-      ],
-      "regions": [
-        "Europe"
-      ],
+      "categories": ["civilization", "institutions"],
+      "regions": ["Europe"],
       "time": {
         "start": 1840.3306,
         "end": 1840.3306,
@@ -3159,10 +2669,7 @@
         "kind": "point",
         "label": "London, England",
         "body": "earth",
-        "point": [
-          -0.128,
-          51.507
-        ],
+        "point": [-0.128, 51.507],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Penny Black, the first adhesive postage stamp for public use, was issued in Britain on 1 May 1840.",
@@ -3196,13 +2703,8 @@
     {
       "id": "toe-1840-constitution-of-the-hawaiian-kingdom",
       "title": "Hawaii writes a constitution",
-      "categories": [
-        "civilization",
-        "government"
-      ],
-      "regions": [
-        "Oceania"
-      ],
+      "categories": ["civilization", "government"],
+      "regions": ["Oceania"],
       "time": {
         "start": 1840.7678,
         "end": 1840.7678,
@@ -3215,10 +2717,7 @@
         "kind": "point",
         "label": "Lahaina, Hawaii, United States",
         "body": "earth",
-        "point": [
-          -156.678,
-          20.874
-        ],
+        "point": [-156.678, 20.874],
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at Lahaina, the capital at the time"
       },
@@ -3253,13 +2752,8 @@
     {
       "id": "toe-rochdale-society-of-equitable-pioneers",
       "title": "A shop owned by its customers",
-      "categories": [
-        "civilization",
-        "cooperation"
-      ],
-      "regions": [
-        "Europe"
-      ],
+      "categories": ["civilization", "cooperation"],
+      "regions": ["Europe"],
       "time": {
         "start": 1844.9699,
         "end": 1844.9699,
@@ -3272,10 +2766,7 @@
         "kind": "point",
         "label": "Rochdale, England",
         "body": "earth",
-        "point": [
-          -2.159,
-          53.619
-        ],
+        "point": [-2.159, 53.619],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Rochdale Pioneers opened a small food shop that belonged to its customers on 21 December 1844.",
@@ -3310,14 +2801,8 @@
     {
       "id": "toe-slavery-in-tunisia",
       "title": "Tunisia abolishes slavery",
-      "categories": [
-        "civilization",
-        "abolition"
-      ],
-      "regions": [
-        "North Africa",
-        "Africa"
-      ],
+      "categories": ["civilization", "abolition"],
+      "regions": ["North Africa", "Africa"],
       "time": {
         "start": 1846.0603,
         "end": 1846.0603,
@@ -3330,10 +2815,7 @@
         "kind": "point",
         "label": "Tunis, Tunisia",
         "body": "earth",
-        "point": [
-          10.182,
-          36.806
-        ],
+        "point": [10.182, 36.806],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Ahmed I Bey abolished slavery in Tunisia on 23 January 1846.",
@@ -3368,13 +2850,8 @@
     {
       "id": "toe-seneca-falls-convention",
       "title": "A convention for women's rights",
-      "categories": [
-        "civilization",
-        "rights"
-      ],
-      "regions": [
-        "North America"
-      ],
+      "categories": ["civilization", "rights"],
+      "regions": ["North America"],
       "time": {
         "start": 1848.5464,
         "end": 1848.5492,
@@ -3386,10 +2863,7 @@
         "kind": "point",
         "label": "Seneca Falls, United States",
         "body": "earth",
-        "point": [
-          -76.798,
-          42.909
-        ],
+        "point": [-76.798, 42.909],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The first women's rights convention met in a chapel at Seneca Falls from 19 to 20 July 1848.",
@@ -3423,13 +2897,8 @@
     {
       "id": "toe-secret-ballot",
       "title": "Tasmania votes in secret",
-      "categories": [
-        "civilization",
-        "government"
-      ],
-      "regions": [
-        "Oceania"
-      ],
+      "categories": ["civilization", "government"],
+      "regions": ["Oceania"],
       "time": {
         "start": 1856.1011,
         "end": 1856.1011,
@@ -3442,10 +2911,7 @@
         "kind": "point",
         "label": "Hobart, Australia",
         "body": "earth",
-        "point": [
-          147.325,
-          -42.881
-        ],
+        "point": [147.325, -42.881],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Tasmania passed a law for elections by secret ballot on 7 February 1856.",
@@ -3481,13 +2947,8 @@
     {
       "id": "toe-eight-hour-day-movement",
       "title": "Melbourne's masons down tools",
-      "categories": [
-        "civilization",
-        "labor"
-      ],
-      "regions": [
-        "Oceania"
-      ],
+      "categories": ["civilization", "labor"],
+      "regions": ["Oceania"],
       "time": {
         "start": 1856.3033,
         "end": 1856.3033,
@@ -3500,10 +2961,7 @@
         "kind": "point",
         "label": "Melbourne, Australia",
         "body": "earth",
-        "point": [
-          144.963,
-          -37.814
-        ],
+        "point": [144.963, -37.814],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Stonemasons in Melbourne stopped work and marched to parliament for an eight-hour day on 21 April 1856.",
@@ -3537,13 +2995,8 @@
     {
       "id": "toe-metropolitan-railway",
       "title": "The first underground railway",
-      "categories": [
-        "civilization",
-        "cities"
-      ],
-      "regions": [
-        "Europe"
-      ],
+      "categories": ["civilization", "cities"],
+      "regions": ["Europe"],
       "time": {
         "start": 1863.0247,
         "end": 1863.0247,
@@ -3556,10 +3009,7 @@
         "kind": "point",
         "label": "London, England",
         "body": "earth",
-        "point": [
-          -0.128,
-          51.507
-        ],
+        "point": [-0.128, 51.507],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The world's first underground passenger railway, the Metropolitan Railway, opened in London on 10 January 1863.",
@@ -3593,13 +3043,8 @@
     {
       "id": "toe-capital-punishment-in-venezuela",
       "title": "Venezuela gives up the death penalty",
-      "categories": [
-        "civilization",
-        "rights"
-      ],
-      "regions": [
-        "South America"
-      ],
+      "categories": ["civilization", "rights"],
+      "regions": ["South America"],
       "time": {
         "start": 1864,
         "end": 1864,
@@ -3611,10 +3056,7 @@
         "kind": "point",
         "label": "Caracas, Venezuela",
         "body": "earth",
-        "point": [
-          -66.914,
-          10.506
-        ],
+        "point": [-66.914, 10.506],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Venezuela abolished the death penalty for all crimes in 1864.",
@@ -3648,13 +3090,8 @@
     {
       "id": "toe-first-geneva-convention",
       "title": "Rules to protect the wounded",
-      "categories": [
-        "civilization",
-        "cooperation"
-      ],
-      "regions": [
-        "Europe"
-      ],
+      "categories": ["civilization", "cooperation"],
+      "regions": ["Europe"],
       "time": {
         "start": 1864.6393,
         "end": 1864.6393,
@@ -3667,10 +3104,7 @@
         "kind": "point",
         "label": "Geneva, Switzerland",
         "body": "earth",
-        "point": [
-          6.147,
-          46.202
-        ],
+        "point": [6.147, 46.202],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The first Geneva Convention, for the wounded in war, was signed by twelve states on 22 August 1864.",
@@ -3704,13 +3138,8 @@
     {
       "id": "toe-thirteenth-amendment-to-the-united-states-constitution",
       "title": "The United States outlaws slavery",
-      "categories": [
-        "civilization",
-        "abolition"
-      ],
-      "regions": [
-        "North America"
-      ],
+      "categories": ["civilization", "abolition"],
+      "regions": ["North America"],
       "time": {
         "start": 1865.9288,
         "end": 1865.9288,
@@ -3723,10 +3152,7 @@
         "kind": "point",
         "label": "Washington, D.C., United States",
         "body": "earth",
-        "point": [
-          -77.016,
-          38.905
-        ],
+        "point": [-77.016, 38.905],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Thirteenth Amendment, which outlaws slavery in the United States, was ratified on 6 December 1865.",
@@ -3760,13 +3186,8 @@
     {
       "id": "toe-maori-electorates",
       "title": "Māori get four seats in parliament",
-      "categories": [
-        "civilization",
-        "rights"
-      ],
-      "regions": [
-        "Oceania"
-      ],
+      "categories": ["civilization", "rights"],
+      "regions": ["Oceania"],
       "time": {
         "start": 1867,
         "end": 1867,
@@ -3778,10 +3199,7 @@
         "kind": "point",
         "label": "Wellington, New Zealand",
         "body": "earth",
-        "point": [
-          174.777,
-          -41.289
-        ],
+        "point": [174.777, -41.289],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "New Zealand created four seats in parliament for Māori voters in 1867.",
@@ -3815,14 +3233,8 @@
     {
       "id": "toe-fante-confederacy",
       "title": "Fante leaders write a state into being",
-      "categories": [
-        "civilization",
-        "government"
-      ],
-      "regions": [
-        "West Africa",
-        "Africa"
-      ],
+      "categories": ["civilization", "government"],
+      "regions": ["West Africa", "Africa"],
       "time": {
         "start": 1868.0,
         "end": 1868.0738,
@@ -3834,10 +3246,7 @@
         "kind": "point",
         "label": "Mankessim, Ghana",
         "body": "earth",
-        "point": [
-          -1.017,
-          5.267
-        ],
+        "point": [-1.017, 5.267],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Fante leaders met at Mankessim and declared an independent confederation in January 1868.",
@@ -3872,13 +3281,8 @@
     {
       "id": "toe-rio-branco-law",
       "title": "Brazil frees only the newborn",
-      "categories": [
-        "civilization",
-        "abolition"
-      ],
-      "regions": [
-        "South America"
-      ],
+      "categories": ["civilization", "abolition"],
+      "regions": ["South America"],
       "time": {
         "start": 1871.7397,
         "end": 1871.7397,
@@ -3891,10 +3295,7 @@
         "kind": "point",
         "label": "Rio de Janeiro, Brazil",
         "body": "earth",
-        "point": [
-          -43.206,
-          -22.911
-        ],
+        "point": [-43.206, -22.911],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "A law that declared the newborn children of enslaved women free was passed in Brazil on 28 September 1871.",
@@ -3928,13 +3329,8 @@
     {
       "id": "toe-yellowstone-national-park",
       "title": "Yellowstone becomes a national park",
-      "categories": [
-        "civilization",
-        "conservation"
-      ],
-      "regions": [
-        "North America"
-      ],
+      "categories": ["civilization", "conservation"],
+      "regions": ["North America"],
       "time": {
         "start": 1872.1639,
         "end": 1872.1639,
@@ -3947,10 +3343,7 @@
         "kind": "point",
         "label": "Yellowstone, Wyoming, United States",
         "body": "earth",
-        "point": [
-          -110.5,
-          44.6
-        ],
+        "point": [-110.5, 44.6],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Yellowstone became the first national park in the United States, and perhaps the world, on 1 March 1872.",
@@ -3985,13 +3378,8 @@
     {
       "id": "toe-constitution-of-tonga",
       "title": "Tonga's king signs a constitution",
-      "categories": [
-        "civilization",
-        "government"
-      ],
-      "regions": [
-        "Oceania"
-      ],
+      "categories": ["civilization", "government"],
+      "regions": ["Oceania"],
       "time": {
         "start": 1875.8411,
         "end": 1875.8411,
@@ -4004,10 +3392,7 @@
         "kind": "point",
         "label": "Nukuʻalofa, Tonga",
         "body": "earth",
-        "point": [
-          -175.2,
-          -21.133
-        ],
+        "point": [-175.2, -21.133],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "King George Tupou I enacted the Constitution of Tonga on 4 November 1875.",
@@ -4041,13 +3426,8 @@
     {
       "id": "toe-royal-national-park",
       "title": "Sydney gets a national park",
-      "categories": [
-        "civilization",
-        "conservation"
-      ],
-      "regions": [
-        "Oceania"
-      ],
+      "categories": ["civilization", "conservation"],
+      "regions": ["Oceania"],
       "time": {
         "start": 1879.3151,
         "end": 1879.3151,
@@ -4060,10 +3440,7 @@
         "kind": "point",
         "label": "Royal National Park, Australia",
         "body": "earth",
-        "point": [
-          151.064,
-          -34.118
-        ],
+        "point": [151.064, -34.118],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Royal National Park was proclaimed just south of Sydney on 26 April 1879.",
@@ -4098,13 +3475,8 @@
     {
       "id": "toe-history-of-time-in-the-united-states",
       "title": "The railroads change the time",
-      "categories": [
-        "civilization",
-        "time and measures"
-      ],
-      "regions": [
-        "North America"
-      ],
+      "categories": ["civilization", "time and measures"],
+      "regions": ["North America"],
       "time": {
         "start": 1883.8795,
         "end": 1883.8795,
@@ -4117,10 +3489,7 @@
         "kind": "point",
         "label": "Chicago, United States",
         "body": "earth",
-        "point": [
-          -87.632,
-          41.88
-        ],
+        "point": [-87.632, 41.88],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "American and Canadian railroads put their clocks on standard time zones on 18 November 1883.",
@@ -4154,13 +3523,8 @@
     {
       "id": "toe-home-insurance-building",
       "title": "Chicago stacks up ten floors",
-      "categories": [
-        "civilization",
-        "cities"
-      ],
-      "regions": [
-        "North America"
-      ],
+      "categories": ["civilization", "cities"],
+      "regions": ["North America"],
       "time": {
         "start": 1885,
         "end": 1885,
@@ -4172,10 +3536,7 @@
         "kind": "point",
         "label": "Chicago, United States",
         "body": "earth",
-        "point": [
-          -87.632,
-          41.88
-        ],
+        "point": [-87.632, 41.88],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The ten-story Home Insurance Building was finished in Chicago in 1885.",
@@ -4210,14 +3571,8 @@
     {
       "id": "toe-jse-limited",
       "title": "A stock exchange opens in a tent",
-      "categories": [
-        "civilization",
-        "money"
-      ],
-      "regions": [
-        "Southern Africa",
-        "Africa"
-      ],
+      "categories": ["civilization", "money"],
+      "regions": ["Southern Africa", "Africa"],
       "time": {
         "start": 1887.8521,
         "end": 1887.8521,
@@ -4230,10 +3585,7 @@
         "kind": "point",
         "label": "Johannesburg, South Africa",
         "body": "earth",
-        "point": [
-          28.046,
-          -26.204
-        ],
+        "point": [28.046, -26.204],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Johannesburg Stock Exchange was founded in the rush for gold on 8 November 1887.",
@@ -4268,14 +3620,8 @@
     {
       "id": "toe-meiji-constitution",
       "title": "Japan proclaims a constitution",
-      "categories": [
-        "civilization",
-        "government"
-      ],
-      "regions": [
-        "East Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "government"],
+      "regions": ["East Asia", "Asia"],
       "time": {
         "start": 1889.1123,
         "end": 1889.1123,
@@ -4288,10 +3634,7 @@
         "kind": "point",
         "label": "Tokyo, Japan",
         "body": "earth",
-        "point": [
-          139.692,
-          35.69
-        ],
+        "point": [139.692, 35.69],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Japan proclaimed the Meiji Constitution on 11 February 1889.",
@@ -4326,13 +3669,8 @@
     {
       "id": "toe-constitutional-amendment-adult-suffrage-act-1894",
       "title": "A clever trick gives women more",
-      "categories": [
-        "civilization",
-        "rights"
-      ],
-      "regions": [
-        "Oceania"
-      ],
+      "categories": ["civilization", "rights"],
+      "regions": ["Oceania"],
       "time": {
         "start": 1894.9616,
         "end": 1894.9616,
@@ -4345,10 +3683,7 @@
         "kind": "point",
         "label": "Adelaide, Australia",
         "body": "earth",
-        "point": [
-          138.6,
-          -34.928
-        ],
+        "point": [138.6, -34.928],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "South Australia gave women the vote and, first in the world, the right to sit in parliament on 18 December 1894.",
@@ -4382,14 +3717,8 @@
     {
       "id": "toe-slavery-in-thailand",
       "title": "Siam closes the book on slavery",
-      "categories": [
-        "civilization",
-        "abolition"
-      ],
-      "regions": [
-        "Southeast Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "abolition"],
+      "regions": ["Southeast Asia", "Asia"],
       "time": {
         "start": 1905,
         "end": 1905,
@@ -4401,10 +3730,7 @@
         "kind": "point",
         "label": "Bangkok, Thailand",
         "body": "earth",
-        "point": [
-          100.494,
-          13.753
-        ],
+        "point": [100.494, 13.753],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "King Chulalongkorn's last act against slavery was passed in Siam in 1905.",
@@ -4439,14 +3765,8 @@
     {
       "id": "toe-cananea-strike",
       "title": "Miners demand equal pay at Cananea",
-      "categories": [
-        "civilization",
-        "labor"
-      ],
-      "regions": [
-        "Central America",
-        "North America"
-      ],
+      "categories": ["civilization", "labor"],
+      "regions": ["Central America", "North America"],
       "time": {
         "start": 1906.4137,
         "end": 1906.4137,
@@ -4459,10 +3779,7 @@
         "kind": "point",
         "label": "Cananea, Mexico",
         "body": "earth",
-        "point": [
-          -110.301,
-          30.982
-        ],
+        "point": [-110.301, 30.982],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Mexican miners at Cananea, who were paid less than Americans, went on strike on 1 June 1906.",
@@ -4496,14 +3813,8 @@
     {
       "id": "toe-persian-constitutional-revolution",
       "title": "Persia wins a parliament",
-      "categories": [
-        "civilization",
-        "government"
-      ],
-      "regions": [
-        "West Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "government"],
+      "regions": ["West Asia", "Asia"],
       "time": {
         "start": 1906.5918,
         "end": 1906.5918,
@@ -4516,10 +3827,7 @@
         "kind": "point",
         "label": "Tehran, Iran",
         "body": "earth",
-        "point": [
-          51.39,
-          35.689
-        ],
+        "point": [51.39, 35.689],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Mozaffar ad-Din Shah agreed to a parliament for Persia on 5 August 1906.",
@@ -4553,13 +3861,8 @@
     {
       "id": "toe-1907-finnish-parliamentary-election",
       "title": "Finland elects women to parliament",
-      "categories": [
-        "civilization",
-        "rights"
-      ],
-      "regions": [
-        "Europe"
-      ],
+      "categories": ["civilization", "rights"],
+      "regions": ["Europe"],
       "time": {
         "start": 1907.2,
         "end": 1907.2027,
@@ -4571,10 +3874,7 @@
         "kind": "point",
         "label": "Helsinki, Finland",
         "body": "earth",
-        "point": [
-          24.938,
-          60.171
-        ],
+        "point": [24.938, 60.171],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Finnish voters were the first in the world to elect women to a parliament from 15 to 16 March 1907.",
@@ -4608,13 +3908,8 @@
     {
       "id": "toe-canberra",
       "title": "Australia names its new capital",
-      "categories": [
-        "civilization",
-        "cities"
-      ],
-      "regions": [
-        "Oceania"
-      ],
+      "categories": ["civilization", "cities"],
+      "regions": ["Oceania"],
       "time": {
         "start": 1913.1918,
         "end": 1913.1918,
@@ -4627,10 +3922,7 @@
         "kind": "point",
         "label": "Canberra, Australia",
         "body": "earth",
-        "point": [
-          149.127,
-          -35.293
-        ],
+        "point": [149.127, -35.293],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "At a ceremony for Australia's new capital, the city was officially named Canberra on 12 March 1913.",
@@ -4665,13 +3957,8 @@
     {
       "id": "toe-buenos-aires-underground",
       "title": "Buenos Aires goes underground",
-      "categories": [
-        "civilization",
-        "cities"
-      ],
-      "regions": [
-        "South America"
-      ],
+      "categories": ["civilization", "cities"],
+      "regions": ["South America"],
       "time": {
         "start": 1913.9151,
         "end": 1913.9151,
@@ -4684,10 +3971,7 @@
         "kind": "point",
         "label": "Buenos Aires, Argentina",
         "body": "earth",
-        "point": [
-          -58.381,
-          -34.604
-        ],
+        "point": [-58.381, -34.604],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The first underground railway in Latin America opened in Buenos Aires on 1 December 1913.",
@@ -4722,14 +4006,8 @@
     {
       "id": "toe-constitution-of-mexico",
       "title": "Mexico writes social rights into law",
-      "categories": [
-        "civilization",
-        "law"
-      ],
-      "regions": [
-        "Central America",
-        "North America"
-      ],
+      "categories": ["civilization", "law"],
+      "regions": ["Central America", "North America"],
       "time": {
         "start": 1917.0959,
         "end": 1917.0959,
@@ -4742,10 +4020,7 @@
         "kind": "point",
         "label": "Querétaro, Mexico",
         "body": "earth",
-        "point": [
-          -100.393,
-          20.588
-        ],
+        "point": [-100.393, 20.588],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Mexico approved a new constitution at Querétaro in the middle of its revolution on 5 February 1917.",
@@ -4779,13 +4054,8 @@
     {
       "id": "toe-argentine-university-reform-of-1918",
       "title": "Córdoba's students take over",
-      "categories": [
-        "civilization",
-        "education"
-      ],
-      "regions": [
-        "South America"
-      ],
+      "categories": ["civilization", "education"],
+      "regions": ["South America"],
       "time": {
         "start": 1918,
         "end": 1918,
@@ -4797,10 +4067,7 @@
         "kind": "point",
         "label": "Córdoba, Argentina",
         "body": "earth",
-        "point": [
-          -64.183,
-          -31.417
-        ],
+        "point": [-64.183, -31.417],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Students in Córdoba went on strike, occupied their university and won a say in running it in 1918.",
@@ -4834,13 +4101,8 @@
     {
       "id": "toe-winnipeg-general-strike",
       "title": "Winnipeg stops for six weeks",
-      "categories": [
-        "civilization",
-        "labor"
-      ],
-      "regions": [
-        "North America"
-      ],
+      "categories": ["civilization", "labor"],
+      "regions": ["North America"],
       "time": {
         "start": 1919.3671,
         "end": 1919.4822,
@@ -4852,10 +4114,7 @@
         "kind": "point",
         "label": "Winnipeg, Canada",
         "body": "earth",
-        "point": [
-          -97.146,
-          49.884
-        ],
+        "point": [-97.146, 49.884],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "More than 30,000 strikers brought Winnipeg to a standstill from 15 May to 26 June 1919.",
@@ -4889,13 +4148,8 @@
     {
       "id": "toe-charles-ponzi",
       "title": "Ponzi promises fifty percent",
-      "categories": [
-        "civilization",
-        "money"
-      ],
-      "regions": [
-        "North America"
-      ],
+      "categories": ["civilization", "money"],
+      "regions": ["North America"],
       "time": {
         "start": 1920,
         "end": 1920,
@@ -4907,10 +4161,7 @@
         "kind": "point",
         "label": "Boston, United States",
         "body": "earth",
-        "point": [
-          -71.058,
-          42.36
-        ],
+        "point": [-71.058, 42.36],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Charles Ponzi drew in investors with a promise of 50 percent profit in 45 days in 1920.",
@@ -4944,14 +4195,8 @@
     {
       "id": "toe-suiheisha",
       "title": "Outcasts found the Levelers",
-      "categories": [
-        "civilization",
-        "rights"
-      ],
-      "regions": [
-        "East Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "rights"],
+      "regions": ["East Asia", "Asia"],
       "time": {
         "start": 1922.1671,
         "end": 1922.1671,
@@ -4964,10 +4209,7 @@
         "kind": "point",
         "label": "Kyoto, Japan",
         "body": "earth",
-        "point": [
-          135.768,
-          35.012
-        ],
+        "point": [135.768, 35.012],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Japan's Burakumin founded the National Levelers' Association in Kyoto on 3 March 1922.",
@@ -5001,14 +4243,8 @@
     {
       "id": "toe-mahad-satyagraha",
       "title": "Ambedkar drinks from the tank",
-      "categories": [
-        "civilization",
-        "rights"
-      ],
-      "regions": [
-        "South Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "rights"],
+      "regions": ["South Asia", "Asia"],
       "time": {
         "start": 1927.2137,
         "end": 1927.2137,
@@ -5021,10 +4257,7 @@
         "kind": "point",
         "label": "Mahad, India",
         "body": "earth",
-        "point": [
-          73.417,
-          18.083
-        ],
+        "point": [73.417, 18.083],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "B. R. Ambedkar led thousands of Dalits to drink from the public water tank at Mahad on 20 March 1927.",
@@ -5059,14 +4292,8 @@
     {
       "id": "toe-salt-march",
       "title": "A walk to the sea for salt",
-      "categories": [
-        "civilization",
-        "protest"
-      ],
-      "regions": [
-        "South Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "protest"],
+      "regions": ["South Asia", "Asia"],
       "time": {
         "start": 1930.1918,
         "end": 1930.2603,
@@ -5078,10 +4305,7 @@
         "kind": "point",
         "label": "Dandi, India",
         "body": "earth",
-        "point": [
-          72.801,
-          20.886
-        ],
+        "point": [72.801, 20.886],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Mahatma Gandhi walked 387 kilometers to the sea at Dandi to defy the British salt monopoly from 12 March to 6 April 1930.",
@@ -5115,14 +4339,8 @@
     {
       "id": "toe-slavery-in-ethiopia",
       "title": "Ethiopia outlaws slavery",
-      "categories": [
-        "civilization",
-        "abolition"
-      ],
-      "regions": [
-        "East Africa",
-        "Africa"
-      ],
+      "categories": ["civilization", "abolition"],
+      "regions": ["East Africa", "Africa"],
       "time": {
         "start": 1942.6493,
         "end": 1942.6493,
@@ -5135,10 +4353,7 @@
         "kind": "point",
         "label": "Addis Ababa, Ethiopia",
         "body": "earth",
-        "point": [
-          38.753,
-          9.036
-        ],
+        "point": [38.753, 9.036],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Haile Selassie abolished slavery in Ethiopia by law on 26 August 1942.",
@@ -5172,14 +4387,8 @@
     {
       "id": "toe-charter-of-the-united-nations",
       "title": "The United Nations gets a charter",
-      "categories": [
-        "civilization",
-        "cooperation"
-      ],
-      "regions": [
-        "North America",
-        "global"
-      ],
+      "categories": ["civilization", "cooperation"],
+      "regions": ["North America", "global"],
       "time": {
         "start": 1945.4822,
         "end": 1945.4822,
@@ -5192,10 +4401,7 @@
         "kind": "point",
         "label": "San Francisco, United States",
         "body": "earth",
-        "point": [
-          -122.416,
-          37.778
-        ],
+        "point": [-122.416, 37.778],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Fifty countries signed the Charter of the United Nations in San Francisco on 26 June 1945.",
@@ -5229,14 +4435,8 @@
     {
       "id": "toe-1946-japanese-general-election",
       "title": "Japanese women vote for the first time",
-      "categories": [
-        "civilization",
-        "rights"
-      ],
-      "regions": [
-        "East Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "rights"],
+      "regions": ["East Asia", "Asia"],
       "time": {
         "start": 1946.2712,
         "end": 1946.2712,
@@ -5249,10 +4449,7 @@
         "kind": "point",
         "label": "Tokyo, Japan",
         "body": "earth",
-        "point": [
-          139.692,
-          35.69
-        ],
+        "point": [139.692, 35.69],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Japanese women voted in a general election for the first time on 10 April 1946.",
@@ -5286,14 +4483,8 @@
     {
       "id": "toe-1946-african-mine-workers-union-strike",
       "title": "Black miners strike on the Rand",
-      "categories": [
-        "civilization",
-        "labor"
-      ],
-      "regions": [
-        "Southern Africa",
-        "Africa"
-      ],
+      "categories": ["civilization", "labor"],
+      "regions": ["Southern Africa", "Africa"],
       "time": {
         "start": 1946.611,
         "end": 1946.611,
@@ -5306,10 +4497,7 @@
         "kind": "point",
         "label": "Witwatersrand, South Africa",
         "body": "earth",
-        "point": [
-          28.046,
-          -26.204
-        ],
+        "point": [28.046, -26.204],
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at Johannesburg, the main city of the goldfields"
       },
@@ -5344,13 +4532,8 @@
     {
       "id": "toe-national-health-service",
       "title": "Free doctors for everyone",
-      "categories": [
-        "civilization",
-        "health"
-      ],
-      "regions": [
-        "Europe"
-      ],
+      "categories": ["civilization", "health"],
+      "regions": ["Europe"],
       "time": {
         "start": 1948.5082,
         "end": 1948.5082,
@@ -5363,10 +4546,7 @@
         "kind": "point",
         "label": "Manchester, England",
         "body": "earth",
-        "point": [
-          -2.371,
-          53.454
-        ],
+        "point": [-2.371, 53.454],
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at the hospital in Davyhulme where it was launched"
       },
@@ -5402,14 +4582,8 @@
     {
       "id": "toe-universal-declaration-of-human-rights",
       "title": "Thirty articles for all human beings",
-      "categories": [
-        "civilization",
-        "rights"
-      ],
-      "regions": [
-        "Europe",
-        "global"
-      ],
+      "categories": ["civilization", "rights"],
+      "regions": ["Europe", "global"],
       "time": {
         "start": 1948.9399,
         "end": 1948.9399,
@@ -5422,10 +4596,7 @@
         "kind": "point",
         "label": "Paris, France",
         "body": "earth",
-        "point": [
-          2.352,
-          48.857
-        ],
+        "point": [2.352, 48.857],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The United Nations adopted the Universal Declaration of Human Rights in Paris on 10 December 1948.",
@@ -5460,14 +4631,8 @@
     {
       "id": "toe-constitution-of-costa-rica",
       "title": "Costa Rica abolishes its army",
-      "categories": [
-        "civilization",
-        "government"
-      ],
-      "regions": [
-        "Central America",
-        "North America"
-      ],
+      "categories": ["civilization", "government"],
+      "regions": ["Central America", "North America"],
       "time": {
         "start": 1949.8493,
         "end": 1949.8493,
@@ -5480,10 +4645,7 @@
         "kind": "point",
         "label": "San José, Costa Rica",
         "body": "earth",
-        "point": [
-          -84.08,
-          9.933
-        ],
+        "point": [-84.08, 9.933],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Costa Rica approved a constitution that abolished its army on 7 November 1949.",
@@ -5518,14 +4680,8 @@
     {
       "id": "toe-constitution-of-india",
       "title": "India writes the longest constitution",
-      "categories": [
-        "civilization",
-        "law"
-      ],
-      "regions": [
-        "South Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "law"],
+      "regions": ["South Asia", "Asia"],
       "time": {
         "start": 1950.0685,
         "end": 1950.0685,
@@ -5538,10 +4694,7 @@
         "kind": "point",
         "label": "New Delhi, India",
         "body": "earth",
-        "point": [
-          77.209,
-          28.614
-        ],
+        "point": [77.209, 28.614],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Constitution of India came into force on 26 January 1950.",
@@ -5575,14 +4728,8 @@
     {
       "id": "toe-bengali-language-movement",
       "title": "Dhaka students die for their language",
-      "categories": [
-        "civilization",
-        "protest"
-      ],
-      "regions": [
-        "South Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "protest"],
+      "regions": ["South Asia", "Asia"],
       "time": {
         "start": 1952.1393,
         "end": 1952.1393,
@@ -5595,10 +4742,7 @@
         "kind": "point",
         "label": "Dhaka, Bangladesh",
         "body": "earth",
-        "point": [
-          90.391,
-          23.733
-        ],
+        "point": [90.391, 23.733],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Police shot students in Dhaka who were demanding official status for Bengali on 21 February 1952.",
@@ -5633,14 +4777,8 @@
     {
       "id": "toe-freedom-charter",
       "title": "The people shall govern",
-      "categories": [
-        "civilization",
-        "rights"
-      ],
-      "regions": [
-        "Southern Africa",
-        "Africa"
-      ],
+      "categories": ["civilization", "rights"],
+      "regions": ["Southern Africa", "Africa"],
       "time": {
         "start": 1955.4822,
         "end": 1955.4822,
@@ -5653,10 +4791,7 @@
         "kind": "point",
         "label": "Kliptown, South Africa",
         "body": "earth",
-        "point": [
-          27.887,
-          -26.284
-        ],
+        "point": [27.887, -26.284],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "About 3,000 people at Kliptown adopted the Freedom Charter on 26 June 1955.",
@@ -5690,13 +4825,8 @@
     {
       "id": "toe-montgomery-bus-boycott",
       "title": "Montgomery walks to work",
-      "categories": [
-        "civilization",
-        "protest"
-      ],
-      "regions": [
-        "North America"
-      ],
+      "categories": ["civilization", "protest"],
+      "regions": ["North America"],
       "time": {
         "start": 1955.926,
         "end": 1956.9672,
@@ -5708,10 +4838,7 @@
         "kind": "point",
         "label": "Montgomery, United States",
         "body": "earth",
-        "point": [
-          -86.3,
-          32.368
-        ],
+        "point": [-86.3, 32.368],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Black residents of Montgomery stayed off the city's segregated buses from 5 December 1955 to 20 December 1956.",
@@ -5746,14 +4873,8 @@
     {
       "id": "toe-womens-march-south-africa",
       "title": "Women march on the Union Buildings",
-      "categories": [
-        "civilization",
-        "protest"
-      ],
-      "regions": [
-        "Southern Africa",
-        "Africa"
-      ],
+      "categories": ["civilization", "protest"],
+      "regions": ["Southern Africa", "Africa"],
       "time": {
         "start": 1956.6038,
         "end": 1956.6038,
@@ -5766,10 +4887,7 @@
         "kind": "point",
         "label": "Pretoria, South Africa",
         "body": "earth",
-        "point": [
-          28.212,
-          -25.74
-        ],
+        "point": [28.212, -25.74],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "An estimated 20,000 women marched to the seat of government in Pretoria against the pass laws on 9 August 1956.",
@@ -5804,13 +4922,8 @@
     {
       "id": "toe-greensboro-sit-ins",
       "title": "Four stools at a lunch counter",
-      "categories": [
-        "civilization",
-        "protest"
-      ],
-      "regions": [
-        "North America"
-      ],
+      "categories": ["civilization", "protest"],
+      "regions": ["North America"],
       "time": {
         "start": 1960.0847,
         "end": 1960.571,
@@ -5822,10 +4935,7 @@
         "kind": "point",
         "label": "Greensboro, United States",
         "body": "earth",
-        "point": [
-          -79.79,
-          36.073
-        ],
+        "point": [-79.79, 36.073],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Four Black students sat down at a whites-only lunch counter in Greensboro and kept coming back from February to July 1960.",
@@ -5860,14 +4970,8 @@
     {
       "id": "toe-cuban-literacy-campaign",
       "title": "Cuba teaches itself to read",
-      "categories": [
-        "civilization",
-        "education"
-      ],
-      "regions": [
-        "Caribbean",
-        "North America"
-      ],
+      "categories": ["civilization", "education"],
+      "regions": ["Caribbean", "North America"],
       "time": {
         "start": 1961,
         "end": 1961,
@@ -5879,10 +4983,7 @@
         "kind": "point",
         "label": "Havana, Cuba",
         "body": "earth",
-        "point": [
-          -82.359,
-          23.137
-        ],
+        "point": [-82.359, 23.137],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Cuba sent out about 268,000 teachers and helpers to end illiteracy in 1961.",
@@ -5917,13 +5018,8 @@
     {
       "id": "toe-freedom-ride-australia",
       "title": "A bus ride against segregation",
-      "categories": [
-        "civilization",
-        "protest"
-      ],
-      "regions": [
-        "Oceania"
-      ],
+      "categories": ["civilization", "protest"],
+      "regions": ["Oceania"],
       "time": {
         "start": 1965.1151,
         "end": 1965.1562,
@@ -5935,10 +5031,7 @@
         "kind": "point",
         "label": "Sydney, Australia",
         "body": "earth",
-        "point": [
-          151.21,
-          -33.868
-        ],
+        "point": [151.21, -33.868],
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at Sydney, where the bus set out and returned"
       },
@@ -5974,10 +5067,7 @@
     {
       "id": "toe-treaty-of-tlatelolco",
       "title": "Latin America bans the bomb",
-      "categories": [
-        "civilization",
-        "cooperation"
-      ],
+      "categories": ["civilization", "cooperation"],
       "regions": [
         "Central America",
         "North America",
@@ -5996,10 +5086,7 @@
         "kind": "point",
         "label": "Mexico City, Mexico",
         "body": "earth",
-        "point": [
-          -99.138,
-          19.451
-        ],
+        "point": [-99.138, 19.451],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "A treaty to keep nuclear weapons out of Latin America and the Caribbean was opened for signature on 14 February 1967.",
@@ -6034,14 +5121,8 @@
     {
       "id": "toe-asean",
       "title": "Five neighbors found ASEAN",
-      "categories": [
-        "civilization",
-        "cooperation"
-      ],
-      "regions": [
-        "Southeast Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "cooperation"],
+      "regions": ["Southeast Asia", "Asia"],
       "time": {
         "start": 1967.6,
         "end": 1967.6,
@@ -6054,10 +5135,7 @@
         "kind": "point",
         "label": "Bangkok, Thailand",
         "body": "earth",
-        "point": [
-          100.494,
-          13.75
-        ],
+        "point": [100.494, 13.75],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Indonesia, Malaysia, the Philippines, Singapore and Thailand founded ASEAN in Bangkok on 8 August 1967.",
@@ -6092,14 +5170,8 @@
     {
       "id": "toe-barefoot-doctor",
       "title": "China sends out barefoot doctors",
-      "categories": [
-        "civilization",
-        "health"
-      ],
-      "regions": [
-        "East Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "health"],
+      "regions": ["East Asia", "Asia"],
       "time": {
         "start": 1968,
         "end": 1968,
@@ -6111,10 +5183,7 @@
         "kind": "point",
         "label": "Beijing, China",
         "body": "earth",
-        "point": [
-          116.397,
-          39.907
-        ],
+        "point": [116.397, 39.907],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "China made barefoot doctors part of its national health policy in 1968.",
@@ -6149,13 +5218,8 @@
     {
       "id": "toe-1971-swiss-womens-suffrage-referendum",
       "title": "Swiss men let women vote",
-      "categories": [
-        "civilization",
-        "rights"
-      ],
-      "regions": [
-        "Europe"
-      ],
+      "categories": ["civilization", "rights"],
+      "regions": ["Europe"],
       "time": {
         "start": 1971.1014,
         "end": 1971.1014,
@@ -6168,10 +5232,7 @@
         "kind": "point",
         "label": "Bern, Switzerland",
         "body": "earth",
-        "point": [
-          7.448,
-          46.948
-        ],
+        "point": [7.448, 46.948],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Swiss men voted to give women the vote in national elections on 7 February 1971.",
@@ -6206,14 +5267,8 @@
     {
       "id": "toe-chipko-movement",
       "title": "Villagers save trees by hugging them",
-      "categories": [
-        "civilization",
-        "conservation"
-      ],
-      "regions": [
-        "South Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "conservation"],
+      "regions": ["South Asia", "Asia"],
       "time": {
         "start": 1973.3096,
         "end": 1973.3096,
@@ -6226,10 +5281,7 @@
         "kind": "point",
         "label": "Mandal, India",
         "body": "earth",
-        "point": [
-          79.33,
-          30.42
-        ],
+        "point": [79.33, 30.42],
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at Chamoli Gopeshwar, the nearby district town"
       },
@@ -6265,13 +5317,8 @@
     {
       "id": "toe-1975-icelandic-womens-strike",
       "title": "Icelandic women take the day off",
-      "categories": [
-        "civilization",
-        "labor"
-      ],
-      "regions": [
-        "Europe"
-      ],
+      "categories": ["civilization", "labor"],
+      "regions": ["Europe"],
       "time": {
         "start": 1975.811,
         "end": 1975.811,
@@ -6284,10 +5331,7 @@
         "kind": "point",
         "label": "Reykjavík, Iceland",
         "body": "earth",
-        "point": [
-          -21.943,
-          64.146
-        ],
+        "point": [-21.943, 64.146],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Ninety percent of Iceland's women stopped all work, paid and unpaid, on 24 October 1975.",
@@ -6322,13 +5366,8 @@
     {
       "id": "toe-mothers-of-plaza-de-mayo",
       "title": "Mothers walk around a square",
-      "categories": [
-        "civilization",
-        "protest"
-      ],
-      "regions": [
-        "South America"
-      ],
+      "categories": ["civilization", "protest"],
+      "regions": ["South America"],
       "time": {
         "start": 1977.326,
         "end": 1977.326,
@@ -6341,10 +5380,7 @@
         "kind": "point",
         "label": "Buenos Aires, Argentina",
         "body": "earth",
-        "point": [
-          -58.381,
-          -34.604
-        ],
+        "point": [-58.381, -34.604],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Mothers of people who had been made to disappear held their first protest in the Plaza de Mayo on 30 April 1977.",
@@ -6379,13 +5415,8 @@
     {
       "id": "toe-solidarity-polish-trade-union",
       "title": "Ten million join a free union",
-      "categories": [
-        "civilization",
-        "labor"
-      ],
-      "regions": [
-        "Europe"
-      ],
+      "categories": ["civilization", "labor"],
+      "regions": ["Europe"],
       "time": {
         "start": 1980.582,
         "end": 1980.6557,
@@ -6397,10 +5428,7 @@
         "kind": "point",
         "label": "Gdańsk, Poland",
         "body": "earth",
-        "point": [
-          18.655,
-          54.348
-        ],
+        "point": [18.655, 54.348],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The free trade union Solidarity was founded at a shipyard in Gdańsk in August 1980.",
@@ -6435,14 +5463,8 @@
     {
       "id": "toe-slavery-in-mauritania",
       "title": "Mauritania is the last to abolish slavery",
-      "categories": [
-        "civilization",
-        "abolition"
-      ],
-      "regions": [
-        "West Africa",
-        "Africa"
-      ],
+      "categories": ["civilization", "abolition"],
+      "regions": ["West Africa", "Africa"],
       "time": {
         "start": 1981,
         "end": 1981,
@@ -6454,10 +5476,7 @@
         "kind": "point",
         "label": "Nouakchott, Mauritania",
         "body": "earth",
-        "point": [
-          -15.973,
-          18.085
-        ],
+        "point": [-15.973, 18.085],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Mauritania became the last country in the world to officially abolish slavery in 1981.",
@@ -6493,14 +5512,8 @@
     {
       "id": "toe-grameen-bank",
       "title": "A bank that lends to the poor",
-      "categories": [
-        "civilization",
-        "money"
-      ],
-      "regions": [
-        "South Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "money"],
+      "regions": ["South Asia", "Asia"],
       "time": {
         "start": 1983.7479,
         "end": 1983.8219,
@@ -6512,10 +5525,7 @@
         "kind": "point",
         "label": "Dhaka, Bangladesh",
         "body": "earth",
-        "point": [
-          90.389,
-          23.764
-        ],
+        "point": [90.389, 23.764],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Grameen Bank became an independent bank by law in Bangladesh in October 1983.",
@@ -6549,13 +5559,8 @@
     {
       "id": "toe-diretas-ja",
       "title": "A crowd of over a million wants to vote",
-      "categories": [
-        "civilization",
-        "protest"
-      ],
-      "regions": [
-        "South America"
-      ],
+      "categories": ["civilization", "protest"],
+      "regions": ["South America"],
       "time": {
         "start": 1984.2896,
         "end": 1984.2896,
@@ -6568,10 +5573,7 @@
         "kind": "point",
         "label": "São Paulo, Brazil",
         "body": "earth",
-        "point": [
-          -46.633,
-          -23.55
-        ],
+        "point": [-46.633, -23.55],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "An estimated 1.5 million people in São Paulo demanded direct elections for president on 16 April 1984.",
@@ -6605,14 +5607,8 @@
     {
       "id": "toe-people-power-revolution",
       "title": "People power in Manila",
-      "categories": [
-        "civilization",
-        "protest"
-      ],
-      "regions": [
-        "Southeast Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "protest"],
+      "regions": ["Southeast Asia", "Asia"],
       "time": {
         "start": 1986.1425,
         "end": 1986.1507,
@@ -6624,10 +5620,7 @@
         "kind": "point",
         "label": "Metro Manila, Philippines",
         "body": "earth",
-        "point": [
-          121.0,
-          14.58
-        ],
+        "point": [121.0, 14.58],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Peaceful crowds in Metro Manila brought down Ferdinand Marcos from 22 to 25 February 1986.",
@@ -6661,14 +5654,8 @@
     {
       "id": "toe-cairo-metro",
       "title": "Africa and the Middle East get a metro",
-      "categories": [
-        "civilization",
-        "cities"
-      ],
-      "regions": [
-        "North Africa",
-        "Africa"
-      ],
+      "categories": ["civilization", "cities"],
+      "regions": ["North Africa", "Africa"],
       "time": {
         "start": 1987,
         "end": 1987,
@@ -6680,10 +5667,7 @@
         "kind": "point",
         "label": "Cairo, Egypt",
         "body": "earth",
-        "point": [
-          31.236,
-          30.044
-        ],
+        "point": [31.236, 30.044],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The first line of the Cairo Metro opened in 1987.",
@@ -6718,13 +5702,8 @@
     {
       "id": "toe-1988-chilean-presidential-referendum",
       "title": "Chile votes no",
-      "categories": [
-        "civilization",
-        "government"
-      ],
-      "regions": [
-        "South America"
-      ],
+      "categories": ["civilization", "government"],
+      "regions": ["South America"],
       "time": {
         "start": 1988.7596,
         "end": 1988.7596,
@@ -6737,10 +5716,7 @@
         "kind": "point",
         "label": "Santiago, Chile",
         "body": "earth",
-        "point": [
-          -70.65,
-          -33.438
-        ],
+        "point": [-70.65, -33.438],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Chileans voted no to eight more years of Augusto Pinochet on 5 October 1988.",
@@ -6774,13 +5750,8 @@
     {
       "id": "toe-baltic-way",
       "title": "Two million people hold hands",
-      "categories": [
-        "civilization",
-        "protest"
-      ],
-      "regions": [
-        "Europe"
-      ],
+      "categories": ["civilization", "protest"],
+      "regions": ["Europe"],
       "time": {
         "start": 1989.6411,
         "end": 1989.6411,
@@ -6793,10 +5764,7 @@
         "kind": "point",
         "label": "Vilnius, Lithuania",
         "body": "earth",
-        "point": [
-          25.28,
-          54.687
-        ],
+        "point": [25.28, 54.687],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "About two million people formed a human chain across Estonia, Latvia and Lithuania on 23 August 1989.",
@@ -6831,13 +5799,8 @@
     {
       "id": "toe-velvet-revolution",
       "title": "Prague's gentle revolution",
-      "categories": [
-        "civilization",
-        "protest"
-      ],
-      "regions": [
-        "Europe"
-      ],
+      "categories": ["civilization", "protest"],
+      "regions": ["Europe"],
       "time": {
         "start": 1989.8767,
         "end": 1989.9068,
@@ -6849,10 +5812,7 @@
         "kind": "point",
         "label": "Prague, Czech Republic",
         "body": "earth",
-        "point": [
-          14.421,
-          50.088
-        ],
+        "point": [14.421, 50.088],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Peaceful crowds ended one-party rule in Czechoslovakia from 17 to 28 November 1989.",
@@ -6887,14 +5847,8 @@
     {
       "id": "toe-convention-on-the-rights-of-the-child",
       "title": "Children get rights of their own",
-      "categories": [
-        "civilization",
-        "rights"
-      ],
-      "regions": [
-        "North America",
-        "global"
-      ],
+      "categories": ["civilization", "rights"],
+      "regions": ["North America", "global"],
       "time": {
         "start": 1989.8849,
         "end": 1989.8849,
@@ -6907,10 +5861,7 @@
         "kind": "point",
         "label": "New York City, United States",
         "body": "earth",
-        "point": [
-          -74.006,
-          40.713
-        ],
+        "point": [-74.006, 40.713],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The United Nations adopted the Convention on the Rights of the Child on 20 November 1989.",
@@ -6945,13 +5896,8 @@
     {
       "id": "toe-capitol-crawl",
       "title": "Protesters crawl up the Capitol steps",
-      "categories": [
-        "civilization",
-        "rights"
-      ],
-      "regions": [
-        "North America"
-      ],
+      "categories": ["civilization", "rights"],
+      "regions": ["North America"],
       "time": {
         "start": 1990.1918,
         "end": 1990.1918,
@@ -6964,10 +5910,7 @@
         "kind": "point",
         "label": "Washington, D.C., United States",
         "body": "earth",
-        "point": [
-          -77.009,
-          38.89
-        ],
+        "point": [-77.009, 38.89],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Disabled activists left their mobility aids behind and crawled up the steps of the US Capitol on 12 March 1990.",
@@ -7002,14 +5945,8 @@
     {
       "id": "toe-abuja",
       "title": "Nigeria moves to the middle",
-      "categories": [
-        "civilization",
-        "cities"
-      ],
-      "regions": [
-        "West Africa",
-        "Africa"
-      ],
+      "categories": ["civilization", "cities"],
+      "regions": ["West Africa", "Africa"],
       "time": {
         "start": 1991.9452,
         "end": 1991.9452,
@@ -7022,10 +5959,7 @@
         "kind": "point",
         "label": "Abuja, Nigeria",
         "body": "earth",
-        "point": [
-          7.483,
-          9.067
-        ],
+        "point": [7.483, 9.067],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Abuja replaced Lagos as the capital of Nigeria on 12 December 1991.",
@@ -7060,14 +5994,8 @@
     {
       "id": "toe-1994-south-african-general-election",
       "title": "South Africans all vote together",
-      "categories": [
-        "civilization",
-        "rights"
-      ],
-      "regions": [
-        "Southern Africa",
-        "Africa"
-      ],
+      "categories": ["civilization", "rights"],
+      "regions": ["Southern Africa", "Africa"],
       "time": {
         "start": 1994.3151,
         "end": 1994.3233,
@@ -7079,10 +6007,7 @@
         "kind": "point",
         "label": "Johannesburg, South Africa",
         "body": "earth",
-        "point": [
-          28.046,
-          -26.204
-        ],
+        "point": [28.046, -26.204],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "South Africa held its first election open to citizens of all races from 26 to 29 April 1994.",
@@ -7117,14 +6042,8 @@
     {
       "id": "toe-constitution-of-south-africa",
       "title": "A constitution after apartheid",
-      "categories": [
-        "civilization",
-        "law"
-      ],
-      "regions": [
-        "Southern Africa",
-        "Africa"
-      ],
+      "categories": ["civilization", "law"],
+      "regions": ["Southern Africa", "Africa"],
       "time": {
         "start": 1996.9617,
         "end": 1996.9617,
@@ -7137,10 +6056,7 @@
         "kind": "point",
         "label": "Pretoria, South Africa",
         "body": "earth",
-        "point": [
-          28.212,
-          -25.74
-        ],
+        "point": [28.212, -25.74],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Nelson Mandela promulgated the new constitution of South Africa on 18 December 1996.",
@@ -7175,14 +6091,8 @@
     {
       "id": "toe-rome-statute",
       "title": "A court for the worst crimes",
-      "categories": [
-        "civilization",
-        "institutions"
-      ],
-      "regions": [
-        "Europe",
-        "global"
-      ],
+      "categories": ["civilization", "institutions"],
+      "regions": ["Europe", "global"],
       "time": {
         "start": 1998.5397,
         "end": 1998.5397,
@@ -7195,10 +6105,7 @@
         "kind": "point",
         "label": "Rome, Italy",
         "body": "earth",
-        "point": [
-          12.483,
-          41.893
-        ],
+        "point": [12.483, 41.893],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "A conference in Rome adopted the treaty that created the International Criminal Court on 17 July 1998.",
@@ -7233,13 +6140,8 @@
     {
       "id": "toe-euro",
       "title": "Europe gets a common currency",
-      "categories": [
-        "civilization",
-        "money"
-      ],
-      "regions": [
-        "Europe"
-      ],
+      "categories": ["civilization", "money"],
+      "regions": ["Europe"],
       "time": {
         "start": 1999.0,
         "end": 1999.0,
@@ -7252,10 +6154,7 @@
         "kind": "point",
         "label": "Frankfurt, Germany",
         "body": "earth",
-        "point": [
-          8.682,
-          50.111
-        ],
+        "point": [8.682, 50.111],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The euro was introduced, though not yet as coins and notes, on 1 January 1999.",
@@ -7291,14 +6190,8 @@
     {
       "id": "toe-gacaca-court",
       "title": "Rwanda tries a genocide on the grass",
-      "categories": [
-        "civilization",
-        "law"
-      ],
-      "regions": [
-        "East Africa",
-        "Africa"
-      ],
+      "categories": ["civilization", "law"],
+      "regions": ["East Africa", "Africa"],
       "time": {
         "start": 2002,
         "end": 2002,
@@ -7310,10 +6203,7 @@
         "kind": "point",
         "label": "Kigali, Rwanda",
         "body": "earth",
-        "point": [
-          30.115,
-          -1.953
-        ],
+        "point": [30.115, -1.953],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Community courts called gacaca began to try suspects of the Rwandan genocide in 2002.",
@@ -7349,14 +6239,8 @@
     {
       "id": "toe-constitution-of-bhutan",
       "title": "Bhutan puts happiness in the law",
-      "categories": [
-        "civilization",
-        "government"
-      ],
-      "regions": [
-        "South Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "government"],
+      "regions": ["South Asia", "Asia"],
       "time": {
         "start": 2008.5437,
         "end": 2008.5437,
@@ -7369,10 +6253,7 @@
         "kind": "point",
         "label": "Thimphu, Bhutan",
         "body": "earth",
-        "point": [
-          89.636,
-          27.472
-        ],
+        "point": [89.636, 27.472],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Bhutan enacted a democratic constitution on 18 July 2008.",
@@ -7414,13 +6295,8 @@
     {
       "id": "toe-2008-constitution-of-ecuador",
       "title": "Ecuador gives rights to nature",
-      "categories": [
-        "civilization",
-        "conservation"
-      ],
-      "regions": [
-        "South America"
-      ],
+      "categories": ["civilization", "conservation"],
+      "regions": ["South America"],
       "time": {
         "start": 2008.6667,
         "end": 2008.7404,
@@ -7432,10 +6308,7 @@
         "kind": "point",
         "label": "Montecristi, Ecuador",
         "body": "earth",
-        "point": [
-          -80.667,
-          -1.05
-        ],
+        "point": [-80.667, -1.05],
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at Montecristi, where the assembly met"
       },
@@ -7471,14 +6344,8 @@
     {
       "id": "toe-2008-rwandan-parliamentary-election",
       "title": "A parliament with more women than men",
-      "categories": [
-        "civilization",
-        "government"
-      ],
-      "regions": [
-        "East Africa",
-        "Africa"
-      ],
+      "categories": ["civilization", "government"],
+      "regions": ["East Africa", "Africa"],
       "time": {
         "start": 2008.7049,
         "end": 2008.7131,
@@ -7490,10 +6357,7 @@
         "kind": "point",
         "label": "Kigali, Rwanda",
         "body": "earth",
-        "point": [
-          30.115,
-          -1.953
-        ],
+        "point": [30.115, -1.953],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Rwandan voters elected the first national parliament in the world with a female majority from 15 to 18 September 2008.",
@@ -7536,13 +6400,8 @@
     {
       "id": "toe-same-sex-marriage-in-argentina",
       "title": "Argentina opens marriage to all",
-      "categories": [
-        "civilization",
-        "rights"
-      ],
-      "regions": [
-        "South America"
-      ],
+      "categories": ["civilization", "rights"],
+      "regions": ["South America"],
       "time": {
         "start": 2010.5534,
         "end": 2010.5534,
@@ -7555,10 +6414,7 @@
         "kind": "point",
         "label": "Buenos Aires, Argentina",
         "body": "earth",
-        "point": [
-          -58.381,
-          -34.604
-        ],
+        "point": [-58.381, -34.604],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Argentina became the first country in Latin America to open marriage to same-sex couples on 22 July 2010.",
@@ -7593,14 +6449,8 @@
     {
       "id": "toe-tunisian-revolution",
       "title": "Tunisians drive out a dictator",
-      "categories": [
-        "civilization",
-        "protest"
-      ],
-      "regions": [
-        "North Africa",
-        "Africa"
-      ],
+      "categories": ["civilization", "protest"],
+      "regions": ["North Africa", "Africa"],
       "time": {
         "start": 2011.0,
         "end": 2011.074,
@@ -7612,10 +6462,7 @@
         "kind": "point",
         "label": "Tunis, Tunisia",
         "body": "earth",
-        "point": [
-          10.182,
-          36.806
-        ],
+        "point": [10.182, 36.806],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Tunisians drove Zine El Abidine Ben Ali from power after 28 days of street protest in January 2011.",
@@ -7651,14 +6498,8 @@
     {
       "id": "toe-2011-egyptian-revolution",
       "title": "Egyptians fill the squares",
-      "categories": [
-        "civilization",
-        "protest"
-      ],
-      "regions": [
-        "North Africa",
-        "Africa"
-      ],
+      "categories": ["civilization", "protest"],
+      "regions": ["North Africa", "Africa"],
       "time": {
         "start": 2011.0658,
         "end": 2011.0658,
@@ -7671,10 +6512,7 @@
         "kind": "point",
         "label": "Cairo, Egypt",
         "body": "earth",
-        "point": [
-          31.236,
-          30.044
-        ],
+        "point": [31.236, 30.044],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Mass protests against Hosni Mubarak began across Egypt on 25 January 2011.",
@@ -7709,10 +6547,7 @@
     {
       "id": "toe-african-continental-free-trade-area",
       "title": "Africa plans one big market",
-      "categories": [
-        "civilization",
-        "cooperation"
-      ],
+      "categories": ["civilization", "cooperation"],
       "regions": [
         "East Africa",
         "Africa",
@@ -7733,10 +6568,7 @@
         "kind": "point",
         "label": "Kigali, Rwanda",
         "body": "earth",
-        "point": [
-          30.115,
-          -1.953
-        ],
+        "point": [30.115, -1.953],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Forty-four African states signed an agreement in Kigali to create a continent-wide free trade area on 21 March 2018.",
@@ -7771,14 +6603,8 @@
     {
       "id": "toe-navtej-singh-johar-v-union-of-india",
       "title": "India's top court ends a colonial ban",
-      "categories": [
-        "civilization",
-        "rights"
-      ],
-      "regions": [
-        "South Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "rights"],
+      "regions": ["South Asia", "Asia"],
       "time": {
         "start": 2018.6795,
         "end": 2018.6795,
@@ -7791,10 +6617,7 @@
         "kind": "point",
         "label": "New Delhi, India",
         "body": "earth",
-        "point": [
-          77.209,
-          28.614
-        ],
+        "point": [77.209, 28.614],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "India's Supreme Court struck down a ban on same-sex relations between adults on 6 September 2018.",
@@ -7829,14 +6652,8 @@
     {
       "id": "toe-same-sex-marriage-in-taiwan",
       "title": "Taiwan opens marriage to all couples",
-      "categories": [
-        "civilization",
-        "rights"
-      ],
-      "regions": [
-        "East Asia",
-        "Asia"
-      ],
+      "categories": ["civilization", "rights"],
+      "regions": ["East Asia", "Asia"],
       "time": {
         "start": 2019.3918,
         "end": 2019.3918,
@@ -7849,10 +6666,7 @@
         "kind": "point",
         "label": "Taipei, Taiwan",
         "body": "earth",
-        "point": [
-          121.563,
-          25.038
-        ],
+        "point": [121.563, 25.038],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Taiwan became the first place in Asia to open marriage to same-sex couples on 24 May 2019.",

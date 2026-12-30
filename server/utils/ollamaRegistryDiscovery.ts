@@ -35,6 +35,22 @@ const reviewed: readonly ReviewedLibraryEntry[] = [
     quantization: 'Q4_K_M',
   },
   {
+    tag: 'qwen3-vl:2b-instruct',
+    manifestPrefix: 'afc393e3572c',
+    modelPrefix: 'bd2179e37645',
+    licensePrefix: '7339fa418c9a',
+    licenseId: 'apache-2.0',
+    quantization: 'Q4_K_M',
+  },
+  {
+    tag: 'qwen3-vl:4b-instruct',
+    manifestPrefix: '84f7ed8042fa',
+    modelPrefix: '3a859c4dca68',
+    licensePrefix: '7339fa418c9a',
+    licenseId: 'apache-2.0',
+    quantization: 'Q4_K_M',
+  },
+  {
     tag: 'qwen3-vl:8b-instruct',
     manifestPrefix: '70e58e37beb1',
     modelPrefix: 'a0c1f7c1356e',

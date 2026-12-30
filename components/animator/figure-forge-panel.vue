@@ -81,6 +81,12 @@
               @change="pickReferences"
             />
           </label>
+          <figure-forge-gallery-picker
+            v-if="turnaround.spec.variant === 'clothed'"
+            :key="'activeSheetId' in store ? String(store.activeSheetId) : ''"
+            :disabled="store.busy || turnaround.preparingReferences"
+            @references="turnaround.setReferenceFiles"
+          />
           <div
             v-if="turnaround.referenceSources.length"
             class="grid grid-cols-4 gap-2"

@@ -10,6 +10,7 @@ import type {
   FixedArtReferencePage,
 } from '~/utils/artRandomOptions'
 import { compactArtReferenceClause } from '~/utils/compactArtPrompt'
+import { forgeGalleryVisibility } from '~/utils/figureForgeGallery'
 
 export const PUBLIC_FIXED_ART_REFERENCE_WHERE = {
   isActive: true,
@@ -101,7 +102,42 @@ export async function listPublicFixedArtReferences(
   search: string,
   after: number,
   viewer?: ArtObjectReferenceViewer,
+  figureOwnerId?: number,
 ): Promise<FixedArtReferencePage> {
+  if (figureOwnerId) {
+    if (type !== 'character' && type !== 'bot')
+      return { items: [], nextAfter: null }
+    const visibility = forgeGalleryVisibility(figureOwnerId)
+    const query = {
+      where: {
+        ...visibility,
+        OR: [...visibility.OR],
+        id: { gt: after },
+        name: { contains: search },
+      },
+      orderBy: { id: 'asc' } as const,
+      take: PAGE_SIZE + 1,
+      select: { id: true, name: true, isPublic: true } as const,
+    }
+    const rows =
+      type === 'character'
+        ? await prisma.character.findMany(query)
+        : await prisma.bot.findMany(query)
+    const page = rows.slice(0, PAGE_SIZE)
+    return {
+      items: page.map((row) => ({
+        id: row.id,
+        type,
+        label: row.name,
+        clause: '',
+        isPublic: row.isPublic,
+        isMature: false,
+        imageUrl: null,
+      })),
+      nextAfter: rows.length > PAGE_SIZE ? (page.at(-1)?.id ?? null) : null,
+    }
+  }
+
   const args = {
     where: {
       ...(viewer

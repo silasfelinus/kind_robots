@@ -12,7 +12,7 @@ export const useArtFixedReferenceStore = defineStore(
       type: ArtRandomObjectType,
       term: string,
       after = 0,
-      scope: 'public' | 'visible' = 'public',
+      scope: 'public' | 'visible' | 'figure' = 'public',
       showMature = false,
     ): Promise<FixedArtReferencePage> {
       const query = new URLSearchParams({

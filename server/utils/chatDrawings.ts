@@ -8,11 +8,11 @@
 import sharp from 'sharp'
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
-import { splitChatArtModel } from '@/utils/chatArtPreferences'
 import {
   ChatArtCheckpointUnavailable,
-  chatArtPayload,
-} from './chatArtPreferences'
+  splitChatArtModel,
+} from '@/utils/chatArtPreferences'
+import { chatArtPayload } from './chatArtPreferences'
 import { enqueueArtForUser } from './artEnqueueForUser'
 import { readArtImageBytes } from './artImageBytes'
 import { chatArtHold } from './chatArtHold'

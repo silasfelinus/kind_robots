@@ -108,3 +108,65 @@ export function orderedChatArtLoras(settings: ChatArtSettings) {
       )
     : []
 }
+
+type ChatArtInventory = {
+  checkpoints: { id: number; label: string; file: string }[]
+  loras: { id: number; checkpointIds: (number | null)[] }[]
+}
+
+export function composeChatArtPayload(
+  prompt: string,
+  model: string | null,
+  settings: ChatArtSettings,
+  inventory: ChatArtInventory,
+) {
+  const checkpoint = selectedChatArtCheckpoint(settings, model, inventory)
+  const ids = orderedChatArtLoras(settings)
+  const compatible = ids.filter((id) =>
+    inventory.loras.some(
+      (l) => l.id === id && l.checkpointIds.includes(checkpoint?.id ?? null),
+    ),
+  )
+  return {
+    skippedLoras: compatible.length !== ids.length,
+    settingsApplied: settings.enabled,
+    engine: checkpoint ? ('comfy' as const) : ('krea2' as const),
+    promptString: applyChatArtPhrases(prompt, settings),
+    ...(checkpoint
+      ? { checkpoint: checkpoint.file, checkpointResourceId: checkpoint.id }
+      : {}),
+    loras: compatible.map((resourceId) => ({ resourceId })),
+  }
+}
+
+export class ChatArtCheckpointUnavailable extends Error {}
+
+function selectedChatArtCheckpoint(
+  settings: ChatArtSettings,
+  model: string | null,
+  inventory: ChatArtInventory,
+) {
+  if (model === 'krea2') return null
+  if (model !== null) {
+    const target = model.toLowerCase()
+    const exact = inventory.checkpoints.filter((x) =>
+      [x.label.toLowerCase(), x.file.split('/').pop()!.toLowerCase()].includes(
+        target,
+      ),
+    )
+    if (exact.length !== 1)
+      throw new ChatArtCheckpointUnavailable(
+        'That checkpoint is unavailable or its name matches more than one model.',
+      )
+    return exact[0]
+  }
+  if (settings.checkpointId === null) return null
+  const saved = inventory.checkpoints.find(
+    (x) => x.id === settings.checkpointId,
+  )
+  if (!saved)
+    throw new ChatArtCheckpointUnavailable(
+      'Your default checkpoint isn’t available for this conversation.',
+    )
+  return saved
+}

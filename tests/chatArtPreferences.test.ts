@@ -3,6 +3,8 @@ import { test } from 'node:test'
 import { drawingAsk } from '../utils/chatDrawing'
 import {
   applyChatArtPhrases,
+  composeChatArtPayload,
+  ChatArtCheckpointUnavailable,
   emptyChatArtSettings,
   orderedChatArtLoras,
   parseChatArtSettings,
@@ -61,5 +63,41 @@ test('only enabled settings affect bounded ordered art input', () => {
       ],
     }),
     null,
+  )
+})
+
+test('saved and explicit checkpoints use only their compatible structured LoRAs', () => {
+  const settings = parseChatArtSettings({
+    enabled: true,
+    checkpointId: 37,
+    phrases: [{ text: 'silver ink', enabled: true, placement: 'after' }],
+    loras: [
+      { id: 51, enabled: true, placement: 'before' },
+      { id: 52, enabled: true, placement: 'after' },
+    ],
+  })
+  assert.ok(settings)
+  const inventory = {
+    checkpoints: [
+      { id: 37, label: 'Forest Draft', file: 'sdxl/forest.safetensors' },
+    ],
+    loras: [
+      { id: 51, checkpointIds: [37] },
+      { id: 52, checkpointIds: [null] },
+    ],
+  }
+  const saved = composeChatArtPayload('fox', null, settings, inventory)
+  assert.equal(saved.engine, 'comfy')
+  assert.equal(saved.checkpoint, 'sdxl/forest.safetensors')
+  assert.equal(saved.promptString, 'fox. silver ink')
+  assert.deepEqual(saved.loras, [{ resourceId: 51 }])
+  const explicit = composeChatArtPayload('fox', 'krea2', settings, inventory)
+  assert.equal(explicit.engine, 'krea2')
+  assert.equal(explicit.checkpoint, undefined)
+  assert.deepEqual(explicit.loras, [{ resourceId: 52 }])
+  assert.equal(explicit.skippedLoras, true)
+  assert.throws(
+    () => composeChatArtPayload('fox', 'missing', settings, inventory),
+    ChatArtCheckpointUnavailable,
   )
 })

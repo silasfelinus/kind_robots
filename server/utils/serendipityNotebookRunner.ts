@@ -22,6 +22,7 @@ import {
   notePlanBatch,
   notePlannerMessage,
   notePlannerPrompt,
+  sameNotebookAuthority,
   noteWorkOrder,
   noteWritePrompt,
   parseNotePlan,
@@ -563,12 +564,28 @@ async function runTool(
   )
     return
   const held = { ...action, ...lease }
+  if (!sameNotebookAuthority(caller, await noteCaller(note.userId))) {
+    await move(held, {
+      status: 'BLOCKED',
+      detail: 'Account access changed. Review this check before retrying.',
+      nextAttemptAt: null,
+    })
+    return
+  }
   const outcome = await runSerendipityTool(
     action.tool ?? '',
     action.args,
     caller,
     action.sourceText,
   )
+  if (!sameNotebookAuthority(caller, await noteCaller(note.userId))) {
+    await move(held, {
+      status: 'BLOCKED',
+      detail: 'Account access changed. Review this check before retrying.',
+      nextAttemptAt: null,
+    })
+    return
+  }
   if (outcome.state === 'ok') {
     const won = await move(held, finished(outcome.result))
     if (won && outcome.repair) await addRepair(action, note, outcome.repair)
@@ -833,6 +850,17 @@ async function runAgent(
           select: { id: true },
         })
       : null
+  if (
+    !sameNotebookAuthority(caller, await noteCaller(note.userId)) ||
+    (action.args && !caller.isAdmin)
+  ) {
+    await move(action, {
+      status: 'BLOCKED',
+      detail: 'Account or project access changed. Review before dispatching.',
+      nextAttemptAt: null,
+    })
+    return
+  }
   const todo = await ensureWorkOrder(action, note, {
     ...noteWorkOrder({
       title: action.title,
@@ -912,11 +940,6 @@ async function advanceAction(
 }
 
 export async function advanceSerendipityNotebook(now: Date = new Date()) {
-  const callers = new Map<number, SerendipityToolCaller | null>()
-  const callerFor = async (userId: number) => {
-    if (!callers.has(userId)) callers.set(userId, await noteCaller(userId))
-    return callers.get(userId) ?? null
-  }
   const planning = await prisma.serendipityNote.findMany({
     where: { status: 'PLANNING' },
     orderBy: { id: 'asc' },
@@ -928,7 +951,7 @@ export async function advanceSerendipityNotebook(now: Date = new Date()) {
       const caller = threadId ? await workCaller(note.userId, threadId) : null
       if (caller) await planChatWork(note, caller).catch(report)
     } else {
-      const caller = await callerFor(note.userId)
+      const caller = await noteCaller(note.userId)
       if (caller) await planNote(note, caller).catch(report)
     }
   }
@@ -972,7 +995,7 @@ export async function advanceSerendipityNotebook(now: Date = new Date()) {
   }
   for (const { Note: note, ...action } of [...ready, ...sent]) {
     if (note.requestId.startsWith(WORK_PREFIX)) continue
-    const caller = await callerFor(note.userId)
+    const caller = await noteCaller(note.userId)
     if (caller) await advanceAction(action, note, caller).catch(report)
   }
   await settleNotes()

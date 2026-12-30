@@ -451,3 +451,16 @@ export function noteCounts(actions: readonly { status: string }[]): {
     total: actions.length,
   }
 }
+
+/** A queued action must not reuse an earlier account or role decision. */
+export function sameNotebookAuthority(
+  before: { userId: number; isAdmin: boolean; persona?: string },
+  current: { userId: number; isAdmin: boolean; persona?: string } | null,
+): boolean {
+  return (
+    current !== null &&
+    current.userId === before.userId &&
+    current.isAdmin === before.isAdmin &&
+    current.persona === before.persona
+  )
+}

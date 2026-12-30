@@ -67,13 +67,20 @@
                 : 'Only you can see this preview.'
             }}
           </p>
-          <NuxtLink
-            v-if="isOwnProfile"
-            to="/account#profile-privacy"
-            class="btn btn-outline btn-sm mt-4 rounded-xl"
-          >
-            Profile privacy settings
-          </NuxtLink>
+          <div v-if="isOwnProfile" class="mt-4 flex flex-wrap gap-2">
+            <NuxtLink
+              to="/dashboard#edit-profile"
+              class="btn btn-primary min-h-11 rounded-xl"
+            >
+              Edit profile
+            </NuxtLink>
+            <NuxtLink
+              to="/account#profile-privacy"
+              class="btn btn-outline min-h-11 rounded-xl"
+            >
+              Profile privacy settings
+            </NuxtLink>
+          </div>
         </div>
       </article>
 

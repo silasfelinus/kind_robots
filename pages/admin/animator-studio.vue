@@ -2,26 +2,12 @@
   <main class="kr-surface flex h-full min-h-0 flex-col overflow-hidden">
     <header-page-bar compact>
       <h1 class="truncate text-lg font-bold">Animator Studio</h1>
-      <div v-if="ready && userStore.isAdmin" class="ml-auto flex gap-1">
-        <button
-          type="button"
-          class="btn btn-sm"
-          :class="pane === 'perform' ? 'btn-primary' : 'btn-ghost'"
-          :aria-pressed="pane === 'perform'"
-          @click="pane = 'perform'"
-        >
-          Perform
-        </button>
-        <button
-          type="button"
-          class="btn btn-sm"
-          :class="pane === 'create' ? 'btn-primary' : 'btn-ghost'"
-          :aria-pressed="pane === 'create'"
-          @click="openCreate"
-        >
-          Create
-        </button>
-      </div>
+      <NuxtLink
+        v-if="ready && userStore.isAdmin"
+        class="btn btn-ghost btn-sm ml-auto"
+        to="/admin/holodeck"
+        >3D review</NuxtLink
+      >
     </header-page-bar>
 
     <div v-if="!ready" class="grid flex-1 place-items-center">
@@ -31,7 +17,56 @@
       Administrator access required.
     </div>
 
-    <div v-else class="flex min-h-0 flex-1 flex-col gap-3 p-3 lg:flex-row">
+    <nav
+      v-if="ready && userStore.isAdmin"
+      aria-label="Studio workflow"
+      class="grid shrink-0 grid-cols-3 gap-1 px-3 pt-2"
+    >
+      <button
+        v-for="item in steps"
+        :key="item.id"
+        type="button"
+        class="btn btn-sm h-auto min-h-11 px-1"
+        :class="pane === item.id ? 'btn-primary' : 'btn-ghost'"
+        :aria-pressed="pane === item.id"
+        @click="openPane(item.id)"
+      >
+        {{ item.label }}
+      </button>
+    </nav>
+    <div
+      v-if="ready && userStore.isAdmin && pane !== 'animate'"
+      class="flex shrink-0 flex-wrap gap-1 px-3 pt-2"
+      aria-label="Source workflow"
+    >
+      <button
+        type="button"
+        class="btn btn-sm"
+        :class="!useForge ? 'btn-outline' : 'btn-ghost'"
+        :aria-pressed="!useForge"
+        @click="chooseSource(false)"
+      >
+        Art library
+      </button>
+      <button
+        type="button"
+        class="btn btn-sm"
+        :class="useForge ? 'btn-outline' : 'btn-ghost'"
+        :aria-pressed="useForge"
+        @click="chooseSource(true)"
+      >
+        Figure Forge
+      </button>
+    </div>
+    <figure-forge-panel
+      v-if="ready && userStore.isAdmin && useForge && pane !== 'animate'"
+      :phase="pane"
+      @model="openPane('model')"
+    />
+    <div
+      v-else-if="ready && userStore.isAdmin"
+      class="flex min-h-0 flex-1 flex-col gap-3 p-3 lg:flex-row"
+    >
       <section
         class="relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-primary/30 bg-base-300"
         aria-label="Animation stage"
@@ -56,7 +91,7 @@
       <aside
         class="kr-scroll flex max-h-[48%] shrink-0 flex-col gap-3 overflow-y-auto rounded-2xl border border-base-content/10 bg-base-100 p-3 lg:max-h-none lg:w-96"
       >
-        <template v-if="pane === 'perform'">
+        <template v-if="pane === 'animate'">
           <div class="grid grid-cols-3 gap-2" aria-label="Animation clips">
             <button
               v-for="item in availableClips"
@@ -112,7 +147,7 @@
           </button>
         </template>
 
-        <template v-else>
+        <template v-else-if="pane === 'references'">
           <button
             type="button"
             class="btn btn-outline"
@@ -132,8 +167,8 @@
             <button type="submit" class="btn">Search</button>
           </form>
           <p class="text-sm">
-            Pick full-body art of an invented character, clothed, with arms away
-            from the body. Do not use photos of people.
+            Pick a clothed, full-body image for a normal model. For a riggable
+            character, choose a pose with the arms away from the body.
           </p>
           <div class="grid grid-cols-4 gap-2">
             <button
@@ -166,6 +201,20 @@
           >
             Show more
           </button>
+          <button
+            type="button"
+            class="btn btn-primary"
+            :disabled="!store.imageId"
+            @click="openPane('model')"
+          >
+            Continue to 3D model
+          </button>
+        </template>
+        <template v-else>
+          <p v-if="!store.imageId" class="text-sm">
+            Choose a reference first, or select an existing model below.
+          </p>
+          <p v-else class="text-sm">Selected reference: #{{ store.imageId }}</p>
           <button
             type="button"
             class="btn btn-primary"
@@ -227,6 +276,14 @@
           >
             Rigged. Download it soon, because Meshy deletes old results.
           </p>
+          <button
+            v-if="store.rig?.status === 'SUCCEEDED'"
+            type="button"
+            class="btn btn-primary"
+            @click="openPane('animate')"
+          >
+            Animate and export
+          </button>
           <p v-if="store.notice" class="text-sm" role="status">
             {{ store.notice }}
           </p>
@@ -242,6 +299,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import AnimatorStage from '@/components/animator/animator-stage.vue'
+import FigureForgePanel from '@/components/animator/figure-forge-panel.vue'
+import { useFigureForgeStore } from '@/stores/figureForgeStore'
 import {
   FACE_PRESETS,
   useAnimatorStudioStore,
@@ -253,7 +312,23 @@ import { MESH_RIG_CREDITS } from '@/utils/meshRig'
 const store = useAnimatorStudioStore()
 const userStore = useUserStore()
 const ready = ref(false)
-const pane = ref<'perform' | 'create'>('perform')
+const route = useRoute()
+const forge = useFigureForgeStore()
+type Pane = 'references' | 'model' | 'animate'
+const steps: { id: Pane; label: string }[] = [
+  { id: 'references', label: 'References' },
+  { id: 'model', label: '3D model' },
+  { id: 'animate', label: 'Animate & export' },
+]
+const pane = ref<Pane>(
+  route.query.stage === 'model' || route.query.stage === 'animate'
+    ? route.query.stage
+    : 'references',
+)
+const useForge = ref(
+  route.query.source === 'figure' ||
+    (route.query.source !== 'library' && 'setReferenceFiles' in forge),
+)
 const exporting = ref(false)
 const stage = ref<InstanceType<typeof AnimatorStage> | null>(null)
 
@@ -261,14 +336,33 @@ const availableClips = computed(() =>
   STUDIO_CLIPS.filter((item) => store.clips.includes(item.name)),
 )
 
-function openCreate() {
-  pane.value = 'create'
-  if (!store.images.length) void store.openLibrary()
+let forgeOpened = false
+
+function loadSource() {
+  if (pane.value === 'animate') return
+  if (useForge.value) {
+    if (!forgeOpened) {
+      forgeOpened = true
+      void forge.resume()
+    }
+  } else if (pane.value === 'model' || !store.images.length) {
+    void store.openLibrary()
+  }
+}
+
+function openPane(next: Pane) {
+  pane.value = next
+  loadSource()
+}
+
+function chooseSource(figure: boolean) {
+  useForge.value = figure
+  loadSource()
 }
 
 function showSerendipity() {
   store.showSerendipity()
-  pane.value = 'perform'
+  pane.value = 'animate'
 }
 
 function pickMesh(event: Event) {
@@ -296,7 +390,13 @@ async function download() {
 onMounted(async () => {
   await userStore.initialize()
   ready.value = true
-  if (userStore.isAdmin) store.resume()
+  if (userStore.isAdmin) {
+    store.resume()
+    loadSource()
+  }
 })
-onBeforeUnmount(() => store.close())
+onBeforeUnmount(() => {
+  store.close()
+  if (forgeOpened) forge.close()
+})
 </script>

@@ -99,7 +99,23 @@
               picture of a real person for this option.</span
             >
           </label>
-          <p v-else class="text-sm">
+          <label
+            v-if="
+              store.canUseMature &&
+              turnaround.spec.variant === 'clothed' &&
+              'markMature' in turnaround.spec
+            "
+            class="flex items-start gap-2 text-sm"
+          >
+            <input
+              v-model="turnaround.spec.markMature"
+              :disabled="store.busy"
+              type="checkbox"
+              class="checkbox"
+            />
+            <span>Mark the clothed reference and its model as mature</span>
+          </label>
+          <p v-if="turnaround.spec.variant === 'clothed'" class="text-sm">
             Use pictures you own or have permission to use. Get consent before
             uploading a photograph of another person.
           </p>
@@ -272,7 +288,11 @@ defineEmits<{ model: [] }>()
 
 type View = 'front' | 'left' | 'back' | 'right'
 type Turnaround = {
-  spec: { variant: 'clothed' | 'anatomy'; fictionalAdultConfirmed: boolean }
+  spec: {
+    variant: 'clothed' | 'anatomy'
+    fictionalAdultConfirmed: boolean
+    markMature?: boolean
+  }
   canCreateReference: boolean
   referenceSources: string[]
   preparingReferences: boolean
@@ -291,7 +311,10 @@ const turnaround = computed(() => {
 })
 
 const canShowOutput = computed(
-  () => turnaround.value?.spec.variant === 'clothed' || store.canUseMature,
+  () =>
+    (turnaround.value?.spec.variant === 'clothed' &&
+      !turnaround.value.spec.markMature) ||
+    store.canUseMature,
 )
 
 function pickReferences(event: Event) {

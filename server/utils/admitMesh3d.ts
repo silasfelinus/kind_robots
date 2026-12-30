@@ -9,6 +9,7 @@ import {
 } from '~/server/utils/artJobPayload'
 import type { parseMesh3dSubmission } from '~/utils/mesh3dArtJob'
 import { meshReferenceUsable, sameMesh3dSubmission } from '~/utils/mesh3dArtJob'
+import { isFigureExpressionReceipt } from '~/utils/figureExpressionSheet'
 
 type LockRow = { acquired?: number | bigint | string | null }
 
@@ -51,6 +52,22 @@ export async function admitMesh3d(
     throw createError({
       statusCode: 404,
       message: 'Mesh reference unavailable.',
+    })
+
+  const expressionSource = await prisma.artJob.findFirst({
+    where: {
+      userId: image.userId ?? undefined,
+      projectSlug: 'holodeck',
+      status: 'DONE',
+      artImageId: submission.payload.mesh3d.referenceArtImageId,
+      payload: { contains: '"figureExpression":{"kind":"expression-sheet"' },
+    },
+    select: { payload: true },
+  })
+  if (isFigureExpressionReceipt(parseArtJobPayload(expressionSource?.payload)))
+    throw createError({
+      statusCode: 400,
+      message: 'Choose a body pose for the mesh, not an expression sheet.',
     })
 
   const digest = createHash('sha256')

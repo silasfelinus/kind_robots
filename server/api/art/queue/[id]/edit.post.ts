@@ -20,6 +20,7 @@ import {
   type ArtJobOverrides,
 } from '../../../../utils/artJobRetry'
 import { isDreamCreationArtKey } from '../../../../utils/dailyDreamCreationArtPayload'
+import { isFigureExpressionReceipt } from '~/utils/figureExpressionSheet'
 import { isDreamDerivativeArtPayload } from '../../../../utils/dailyDreamDerivativeClaimContract'
 import { refreshArtJobLoraResources } from '../../../../utils/artJobResourceRefresh'
 import { applyArtJobVisibility } from '../../../../utils/artJobVisibility'
@@ -73,6 +74,11 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 404, message: `Job ${id} not found.` })
     }
     const original = parseArtJobPayload(source.payload)
+    if (isFigureExpressionReceipt(original))
+      throw createError({
+        statusCode: 409,
+        message: 'Retry expression sheets from Animator Studio.',
+      })
     if (
       isDreamCreationArtKey(original.requestKey) ||
       original.dreamStudioCreation != null ||

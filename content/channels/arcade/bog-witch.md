@@ -15,7 +15,7 @@ tutorial:
   body: >-
     Six nights. Every night you forage for ingredients, draft cards with them,
     then bewitch: brew, hex and earn Renown. The most Renown after the sixth
-    night wins. This is a playtest version without its pictures.
+    night wins. This is a playtest version.
   sections:
     - key: forage
       title: 1. Forage

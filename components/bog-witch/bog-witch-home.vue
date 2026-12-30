@@ -1,15 +1,14 @@
 <template>
   <div class="bog-home">
-    <div class="bog-splash">
-      <BogWitchPicture asset="scene/splash" />
-    </div>
     <div class="bog-home-body kr-scroll">
-      <header class="text-center">
-        <h1 class="bog-title">Bog Witch</h1>
-        <p class="bog-tagline">
-          The bog provides. The bog takes away. The bog has favorites.
-        </p>
-        <p class="bog-badge">Playtest version, not illustrated yet</p>
+      <header class="bog-splash">
+        <BogWitchPicture asset="scene/splash" />
+        <div class="bog-splash-words">
+          <h1 class="bog-title">Bog Witch</h1>
+          <p class="bog-tagline">
+            The bog provides. The bog takes away. The bog has favorites.
+          </p>
+        </div>
       </header>
 
       <ol class="bog-steps" aria-label="How to play">
@@ -157,12 +156,21 @@ const PACES: { id: Pace; label: string }[] = [
   isolation: isolate;
 }
 .bog-splash {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
+  position: relative;
+  flex: none;
+  height: clamp(9rem, 40cqh, 26rem);
+  overflow: hidden;
+  border-radius: 0.9rem;
+  background: #f9f2df;
+  color: oklch(27% 0.035 50);
 }
-.bog-splash :deep([data-art-missing]) {
-  background: transparent;
+.bog-splash :deep(img) {
+  object-position: 100% 45%;
+}
+.bog-splash-words {
+  position: absolute;
+  inset: 0 58% auto 0;
+  padding: clamp(0.6rem, 2.5cqmin, 1.6rem);
 }
 .bog-home-body {
   display: flex;
@@ -184,25 +192,15 @@ const PACES: { id: Pace; label: string }[] = [
   margin-bottom: auto;
 }
 .bog-title {
-  font-size: clamp(2rem, 6cqmin + 0.8rem, 4.5rem);
+  font-size: clamp(1.6rem, 7cqmin + 0.4rem, 4.5rem);
   font-weight: 900;
-  line-height: 1;
-  color: var(--color-primary);
+  line-height: 0.95;
 }
 .bog-tagline {
-  margin-top: 0.3rem;
-  font-style: italic;
-  line-height: 1.35;
-}
-.bog-badge {
-  display: inline-block;
   margin-top: 0.4rem;
-  padding: 0.1rem 0.7rem;
-  border: 1px solid var(--color-warning);
-  border-radius: 1rem;
-  color: var(--color-warning);
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: clamp(0.7rem, 1.6cqmin + 0.35rem, 1.05rem);
+  font-style: italic;
+  line-height: 1.3;
 }
 .bog-steps {
   display: grid;

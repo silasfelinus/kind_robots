@@ -1,10 +1,15 @@
-// The style studies Bog Witch's look was chosen from. Each one paints the same
-// subjects, so the files in every folder share their names.
+// What the art room shows: the pictures in the game, then the style studies its
+// look was chosen from. Each study paints the same subjects, so the files in
+// every folder share their names.
+import { bogArt } from './art'
+import { CARDS } from './cards'
+import { CPU_WITCHES } from './cpu'
+
 export interface BogStyle {
   id: string
   name: string
   line: string
-  verdict: 'comparing' | 'chosen' | 'passed'
+  verdict: 'live' | 'chosen' | 'passed'
   /** Only these pictures exist; left out, the style has the full set. */
   files?: readonly string[]
 }
@@ -12,15 +17,28 @@ export interface BogStyle {
 export interface BogSample {
   file: string
   name: string
-  kind: 'card' | 'painting' | 'witch' | 'frame' | 'icon' | 'splash'
+  kind: 'card' | 'painting' | 'witch' | 'frame' | 'icon' | 'splash' | 'lesson'
 }
 
 export const BOG_STYLES: readonly BogStyle[] = [
   {
+    id: 'game',
+    name: 'In the game',
+    line: 'Every picture the game shows now, in pen and wash.',
+    verdict: 'live',
+  },
+  {
+    id: 'recipe-pen',
+    name: 'Recipe Pen and Wash',
+    line: 'Rotten Herbal loosened up: scratchy brown pen under the washes.',
+    verdict: 'chosen',
+    files: ['splash', 'witch', 'art-toadness', 'art-moonshine'],
+  },
+  {
     id: 'recipe-watercolor',
     name: 'Recipe Watercolor',
     line: 'Rotten Herbal loosened up: pencil and wet washes on rag paper.',
-    verdict: 'comparing',
+    verdict: 'passed',
     files: [
       'splash',
       'witch',
@@ -35,17 +53,10 @@ export const BOG_STYLES: readonly BogStyle[] = [
     ],
   },
   {
-    id: 'recipe-pen',
-    name: 'Recipe Pen and Wash',
-    line: 'Rotten Herbal loosened up: scratchy brown pen under the washes.',
-    verdict: 'comparing',
-    files: ['splash', 'witch', 'art-toadness', 'art-moonshine'],
-  },
-  {
     id: 'rotten-herbal',
     name: 'Rotten Herbal',
     line: "A hand-colored engraving from a mildewed witch's herbal.",
-    verdict: 'chosen',
+    verdict: 'passed',
   },
   {
     id: 'lantern-gouache',
@@ -80,11 +91,46 @@ export const BOG_SAMPLES: readonly BogSample[] = [
   { file: 'frame-hex', name: 'Hex frame', kind: 'frame' },
 ]
 
+const GAME_SAMPLES: readonly BogSample[] = [
+  { file: 'scene/splash', name: 'Title screen', kind: 'splash' },
+  ...CARDS.map(({ id, name }): BogSample => ({
+    file: `card/${id}`,
+    name,
+    kind: 'painting',
+  })),
+  ...[...CPU_WITCHES, { id: 'you', name: 'You' }].map(
+    ({ id, name }): BogSample => ({
+      file: `witch/${id}/calm`,
+      name,
+      kind: 'witch',
+    }),
+  ),
+  ...BOG_SAMPLES.filter(({ kind }) => kind === 'icon').map(
+    (sample): BogSample => ({
+      ...sample,
+      file: sample.file.replace('icon-', 'ingredient/'),
+    }),
+  ),
+  { file: 'frame/familiar', name: 'Familiar frame', kind: 'frame' },
+  { file: 'frame/potion', name: 'Potion frame', kind: 'frame' },
+  { file: 'frame/hex', name: 'Hex frame', kind: 'frame' },
+  { file: 'step/forage', name: 'Forage', kind: 'lesson' },
+  { file: 'step/draft', name: 'Draft', kind: 'lesson' },
+  { file: 'step/bewitch', name: 'Bewitch', kind: 'lesson' },
+]
+
 /** The full set has finished cards, not the bare paintings behind them. */
 export const bogSamplesOf = (style: BogStyle) =>
-  BOG_SAMPLES.filter(({ file, kind }) =>
-    style.files ? style.files.includes(file) : kind !== 'painting',
-  )
+  style.verdict === 'live'
+    ? GAME_SAMPLES.filter(({ file }) => bogArt(file))
+    : BOG_SAMPLES.filter(({ file, kind }) =>
+        style.files ? style.files.includes(file) : kind !== 'painting',
+      )
 
 export const bogSampleSource = (style: BogStyle, sample: BogSample) =>
+  (style.verdict === 'live' && bogArt(sample.file)) ||
   `/bog-witch/styles/${style.id}/${sample.file}.webp`
+
+export const bogStyleFace = (style: BogStyle) =>
+  (style.verdict === 'live' && bogArt('witch/granny-rot/calm')) ||
+  `/bog-witch/styles/${style.id}/witch.webp`

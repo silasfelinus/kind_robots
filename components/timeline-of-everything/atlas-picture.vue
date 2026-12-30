@@ -6,9 +6,9 @@
     class="h-full w-full"
     :class="whole ? 'object-contain' : 'object-cover'"
     decoding="async"
-    loading="lazy"
+    :loading="eager ? 'eager' : 'lazy'"
     referrerpolicy="no-referrer"
-    @error="missing = true"
+    @error="markMissing"
   />
   <span
     v-else
@@ -24,6 +24,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
-defineProps<{ src: string; alt: string; whole?: boolean }>()
+defineProps<{ src: string; alt: string; whole?: boolean; eager?: boolean }>()
+const emit = defineEmits<{ missing: [] }>()
 const missing = ref(false)
+function markMissing() {
+  missing.value = true
+  emit('missing')
+}
 </script>

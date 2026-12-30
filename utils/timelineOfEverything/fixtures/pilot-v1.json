@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "dataset": "timeline-of-everything-pilot",
-  "version": "1.1.0",
-  "generated": "2026-12-27",
+  "version": "1.2.0",
+  "generated": "2026-12-30",
   "status": "private-research",
   "timeScale": "Signed astronomical Gregorian years; 0 = 1 BCE; BP epoch 1950. Source date and display precision are independent of sort values.",
   "events": [
@@ -50,9 +50,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "agrees",
-        "note": "Dates, place and claims match the article."
+        "note": "Dates, place and claims match the article. Read a second time."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/Age_of_the_universe",
       "dispute": "Two ways of measuring how fast space expands give slightly different ages."
@@ -92,7 +92,7 @@
         "license": "CC BY-SA 3.0",
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
         "credit": "Dmadeo",
-        "alt": "Grey meteorite slab flecked with pale inclusions, lying on bubble wrap.",
+        "alt": "Gray meteorite slab flecked with pale inclusions, lying on bubble wrap.",
         "shows": "subject",
         "width": 4320,
         "height": 3240,
@@ -158,9 +158,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Date moved from 4.51 to about 4.5 billion years."
+        "note": "Date moved from 4.51 to about 4.5 billion years. Read a second time."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/Giant-impact_hypothesis",
       "dispute": "The giant impact is the usual explanation. Capture, fission and other origins are also proposed."
@@ -212,9 +212,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "agrees",
-        "note": "Dates, place and claims match the article."
+        "note": "Dates, place and claims match the article. Read a second time."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/Jack_Hills"
     },
@@ -305,9 +305,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "agrees",
-        "note": "Dates, place and claims match the article."
+        "note": "Dates, place and claims match the article. Read a second time."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/Tiktaalik"
     },
@@ -357,9 +357,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Length changed from about 60,000 years to 60,000 to 100,000."
+        "note": "Length changed from about 60,000 years to 60,000 to 100,000. Read a second time."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/Permian%E2%80%93Triassic_extinction_event",
       "dispute": "It is still argued whether life on land died at the same time as life in the sea."
@@ -386,7 +386,7 @@
         "needsPlateReconstruction": true
       },
       "summary": "An asteroid struck what is now Yucatán about 66.04 million years ago, at the same time, within dating error, as the end-Cretaceous extinction.",
-      "caption": "An asteroid about ten kilometres wide hits what is now Yucatán. Three quarters of plant and animal species are lost.",
+      "caption": "An asteroid about ten kilometers wide hits what is now Yucatán. Three quarters of plant and animal species are lost.",
       "tone": "plain",
       "sources": [
         {
@@ -418,9 +418,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "agrees",
-        "note": "Dates, place and claims match the article."
+        "note": "Dates, place and claims match the article. Read a second time."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/Chicxulub_crater",
       "dispute": "A minority of scientists put more blame on the Deccan Traps eruptions in India."
@@ -469,9 +469,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Date changed from 59 million years to the article's 65 to 55."
+        "note": "Date changed from 59 million years to the article's 65 to 55. Read a second time."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/Geology_of_the_Himalayas",
       "dispute": "Contact is put at about 65 million years ago, with further signs of collision near 55 million."
@@ -575,9 +575,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "The article has critics accepting 50,000 years, not less."
+        "note": "The article has critics accepting 50,000 years, not less. Read a second time."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/Madjedbebe",
       "dispute": "50,000 years is widely accepted. The 65,000 date is questioned, partly over termite damage."
@@ -679,9 +679,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "The caption had called the date settled."
+        "note": "The caption had called the date settled. Read a second time."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/White_Sands_footprints",
       "dispute": "The date is debated. If it is right, these may be the oldest signs of people in the Americas."
@@ -841,9 +841,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "End changed from 1500 to 1700 BCE, when the city was abandoned."
+        "note": "End changed from 1500 to 1700 BCE, when the city was abandoned. Read a second time."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/Mohenjo-daro"
     },
@@ -900,9 +900,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "agrees",
-        "note": "Dates, place and claims match the article."
+        "note": "Dates, place and claims match the article. Read a second time."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/Br%C4%81hmasphu%E1%B9%ADasiddh%C4%81nta"
     },
@@ -957,9 +957,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "agrees",
-        "note": "Dates, place and claims match the article."
+        "note": "Dates, place and claims match the article. Read a second time."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/SN_1054"
     },
@@ -1008,9 +1008,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Dates changed from 1100 to 1450."
+        "note": "Dates changed from 1100 to 1450. Read a second time."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/Great_Zimbabwe"
     },
@@ -1059,9 +1059,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Dates changed from 1230 to 1282. The old caption compared Hawaii and Rapa Nui, which the article does not."
+        "note": "Dates changed from 1230 to 1282. The old caption compared Hawaii and Rapa Nui, which the article does not. Read a second time."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/M%C4%81ori_history"
     },
@@ -1168,12 +1168,12 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "The claim about three generations is not in the article, so it is gone."
+        "note": "The claim about three generations is not in the article, so it is gone. Read a second time and corrected."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/Ibn_Khaldun",
-      "dispute": "The article gives 27 May in one place and 26 May in another."
+      "dispute": "His birth is given both as 27 May and as 26 May."
     },
     {
       "id": "toe-jikji",
@@ -1220,9 +1220,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "The article gives only the year."
+        "note": "The article gives only the year. Read a second time."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/Jikji"
     },
@@ -1245,7 +1245,7 @@
         "point": [67.005, 39.675],
         "basis": "modern city, Natural Earth"
       },
-      "summary": "Ulugh Beg built an observatory at Samarkand in the 1420s. Its star catalogue lists about 1,000 stars.",
+      "summary": "Ulugh Beg built an observatory at Samarkand in the 1420s. Its star catalog lists about 1,000 stars.",
       "caption": "Ulugh Beg builds an observatory in Samarkand and corrects the positions of about 1,000 stars. Being a prince helped with the budget.",
       "tone": "dry",
       "sources": [
@@ -1278,12 +1278,12 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Star count changed from more than 1,000 to about 1,000."
+        "note": "Star count changed from more than 1,000 to about 1,000. Read a second time and corrected."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/Ulugh_Beg_Observatory",
-      "dispute": "Wikipedia's own pages differ on the star catalogue: 1437, or 1438 to 1439."
+      "dispute": "The star catalog is dated to 1437 in one account, and to 1438 or 1439 in another."
     },
     {
       "id": "toe-cascadia",
@@ -1337,9 +1337,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "agrees",
-        "note": "Dates, place and claims match the article."
+        "note": "Dates, place and claims match the article. Read a second time."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/1700_Cascadia_earthquake"
     },
@@ -1358,7 +1358,7 @@
       },
       "place": {
         "kind": "point",
-        "label": "Off south-west Portugal",
+        "label": "Off southwest Portugal",
         "body": "earth",
         "point": [-11, 36],
         "basis": "NOAA hazard database"
@@ -1389,9 +1389,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Pin moved to the article's epicentre."
+        "note": "Pin moved to the article's epicentre. Read a second time."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/1755_Lisbon_earthquake",
       "dispute": "Estimates put the dead in Lisbon at 30,000 to 40,000, with perhaps 10,000 more in Morocco."
@@ -1494,9 +1494,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "agrees",
-        "note": "Dates, place and claims match the article."
+        "note": "Dates, place and claims match the article. Read a second time."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/1815_eruption_of_Mount_Tambora",
       "dispute": "Death tolls vary. One estimate is 11,000 killed directly and 49,000 by famine and disease."
@@ -1525,8 +1525,8 @@
         "point": [38.9733, 14.0189],
         "basis": "gazetteer"
       },
-      "summary": "Ethiopian forces under Menelik II defeated an invading Italian army near Adwa. Italy then recognised Ethiopia as an independent state.",
-      "caption": "Ethiopia defeats an invading Italian army at Adwa. Italy goes on to recognise the independence it had set out to end.",
+      "summary": "Ethiopian forces under Menelik II defeated an invading Italian army near Adwa. Italy then recognized Ethiopia as an independent state.",
+      "caption": "Ethiopia defeats an invading Italian army at Adwa. Italy goes on to recognize the independence it had set out to end.",
       "tone": "plain",
       "sources": [
         {
@@ -1551,9 +1551,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Pin moved to the battlefield. The painting's rights are unclear, so it stays out."
+        "note": "Pin moved to the battlefield. The painting's rights are unclear, so it stays out. Read a second time."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/Battle_of_Adwa"
     },
@@ -1577,7 +1577,7 @@
         "point": [23.47298, 0.67409],
         "basis": "NASA mission overview"
       },
-      "summary": "Apollo 11’s lunar module landed at 20:17:39 UTC on 20 July 1969. The first step came at 02:56:15 UTC on 21 July.",
+      "summary": "Apollo 11's lunar module landed at 20:17:40 UTC on 20 July 1969. The first step came at 02:56:15 UTC on 21 July.",
       "caption": "Two people land on the Moon. The first step follows more than six hours later, by which time it is already tomorrow in much of the world.",
       "tone": "dry",
       "sources": [
@@ -1603,9 +1603,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
-        "result": "agrees",
-        "note": "Dates, place and claims match the article."
+        "checkedOn": "2026-12-30",
+        "result": "corrected",
+        "note": "Dates, place and claims match the article. Read a second time and corrected."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/Apollo_11"
     },
@@ -1711,9 +1711,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "The article gives the month, not the day."
+        "note": "The article gives the month, not the day. Read a second time."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/Ozone_depletion"
     },
@@ -1754,7 +1754,7 @@
         "license": "Public domain",
         "licenseUrl": null,
         "credit": "NASA Goddard Space Flight Center / Arizona State University",
-        "alt": "Grey, cratered lunar ground seen from orbit, with a white box around the landing site.",
+        "alt": "Gray, cratered lunar ground seen from orbit, with a white box around the landing site.",
         "shows": "subject",
         "width": 1041,
         "height": 1041,
@@ -1763,9 +1763,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "agrees",
-        "note": "Dates, place and claims match the article."
+        "note": "Dates, place and claims match the article. Read a second time."
       },
       "moreInfo": "https://en.wikipedia.org/wiki/Chandrayaan-3"
     },
@@ -1807,9 +1807,9 @@
       "moreInfo": "https://en.wikipedia.org/wiki/Lapita_culture",
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "New record, replacing an illustrated draft dated only to about 3,000 years ago."
+        "note": "New record, replacing an illustrated draft dated only to about 3,000 years ago. Read a second time."
       }
     },
     {

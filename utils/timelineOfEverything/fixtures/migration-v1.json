@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "dataset": "timeline-of-everything-migration",
-  "version": "2.18.0",
-  "generated": "2026-12-29",
+  "version": "2.20.0",
+  "generated": "2026-12-30",
   "status": "private-research",
   "timeScale": "Signed astronomical Gregorian years; 0 = 1 BCE; BP epoch 1950. Source date and display precision are independent of sort values.",
   "events": [
@@ -48,8 +48,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -96,8 +96,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -144,8 +144,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Two of the three fossils are jaws that mix modern and archaic traits."
@@ -193,8 +193,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -241,8 +241,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -289,8 +289,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -313,8 +313,8 @@
         "point": [71.2, 57.744],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "A hunter-gatherer died beside the Irtysh River in western Siberia about 45,000 years ago.",
-      "caption": "A sculptor looking for mammoth ivory saw the bone sticking out of the riverbank in 2008. Its DNA was so well kept that the whole genome could be read.",
+      "summary": "A hunter-gatherer lived in western Siberia, near the Irtysh River, about 45,000 years ago.",
+      "caption": "A sculptor who carves mammoth ivory saw the bone sticking out of the riverbank in 2008. Its DNA was so well kept that the whole genome could be read.",
       "tone": "plain",
       "sources": [
         {
@@ -337,9 +337,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -386,8 +386,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -434,8 +434,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -458,7 +458,7 @@
         "point": [143.083, -33.75],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "Mungo Man was buried beside Lake Mungo, in the south-east of Australia, about 40,000 years ago.",
+      "summary": "Mungo Man was buried beside Lake Mungo, in the southeast of Australia, about 40,000 years ago.",
       "caption": "The remains of Mungo Woman, found nearby in 1968, are among the world's oldest known cremations. The lake itself is now dry land.",
       "tone": "solemn",
       "sources": [
@@ -489,8 +489,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -537,10 +537,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Dates vary. Another puts the skull at about 40,000 years ago."
     },
     {
       "id": "toe-yana-rhinoceros-horn-site",
@@ -585,8 +586,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -633,8 +634,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The link between the dated bones and human activity is contested."
@@ -659,7 +660,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "People were living at Huaca Prieta on the coast of Peru as early as about 14,500 years ago.",
-      "caption": "Over thousands of years they piled up a huge mound of ash, stones, textiles, plants and shells. Pottery came along much later.",
+      "caption": "A huge mound of ash, stones, textiles, plants and shells still stands there. Pottery came along much later.",
       "tone": "plain",
       "sources": [
         {
@@ -682,9 +683,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -730,8 +731,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "A few scholars reject this date; a claimed older layer, of 18,500 years ago, is much more disputed."
@@ -780,8 +781,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -828,8 +829,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -877,8 +878,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "One date for the hunted mastodon is about 13,000 years ago."
@@ -926,8 +927,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -974,8 +975,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1023,8 +1024,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1070,8 +1071,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The dog has been dated to about 9,500 years ago, which is older still."
@@ -1120,8 +1121,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1168,8 +1169,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1187,7 +1188,7 @@
       },
       "place": {
         "kind": "region",
-        "label": "North-western Cameroon",
+        "label": "Northwestern Cameroon",
         "body": "earth",
         "representativePoint": [10.152, 5.961],
         "basis": "coordinates in the Wikipedia article on the place shown",
@@ -1216,8 +1217,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1265,8 +1266,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1313,8 +1314,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1362,8 +1363,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The dates of the journey are one archaeologist's estimate."
@@ -1411,8 +1412,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Whether the Botai tamed horses and drank their milk is still argued over."
@@ -1460,8 +1461,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1509,8 +1510,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1558,8 +1559,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1607,8 +1608,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1655,8 +1656,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1703,8 +1704,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1751,8 +1752,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1799,8 +1800,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1818,11 +1819,11 @@
       },
       "place": {
         "kind": "region",
-        "label": "North-western South Asia",
+        "label": "Northwestern South Asia",
         "body": "earth",
         "representativePoint": [72.788, 33.746],
         "basis": "coordinates in the Wikipedia article on the place shown",
-        "meaning": "Shown at Taxila, in the north-west of South Asia"
+        "meaning": "Shown at Taxila, in the northwest of South Asia"
       },
       "summary": "Indo-Aryan peoples began to move from Central Asia into South Asia between about 2000 and 1600 BCE.",
       "caption": "It was a slow drift and not one great march. Languages that grew from theirs are now spoken from Pakistan to Bangladesh, Sri Lanka and the Maldives.",
@@ -1896,8 +1897,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1945,8 +1946,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1994,8 +1995,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2042,8 +2043,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2090,8 +2091,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Were they the cause of the Bronze Age collapse, or refugees from it? Scholars now lean to refugees."
@@ -2139,8 +2140,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The date is tradition; nothing dug up on the site is older than the 9th century BCE."
@@ -2165,7 +2166,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Lapita people buried their dead at Teouma, on the island of Éfaté, in the 10th and 9th centuries BCE.",
-      "caption": "It is the oldest cemetery known in the Pacific Islands. Much of what we know about these early ocean settlers comes from here.",
+      "caption": "It is the oldest cemetery known in the Pacific Islands. It has told us a good deal about these early ocean settlers.",
       "tone": "solemn",
       "sources": [
         {
@@ -2188,10 +2189,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Another estimate makes the cemetery a little older, 3,000 to 3,200 years."
     },
     {
       "id": "toe-el-infiernito",
@@ -2236,8 +2238,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The date comes from charcoal at the site, not from the stones themselves."
@@ -2285,8 +2287,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Tongan scholar Okusitino Māhina has questioned these conclusions."
@@ -2334,8 +2336,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The date comes from comparing it with similar buildings, not from tests."
@@ -2390,8 +2392,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2437,8 +2439,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The accounts in the Hebrew Bible differ on the dates and on how many were taken."
@@ -2485,8 +2487,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Finds suggest that Greeks were already there by about 625 BCE."
@@ -2535,8 +2537,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Some think he got as far as Gabon, others no farther than southern Morocco."
@@ -2585,8 +2587,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2682,8 +2684,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2730,8 +2732,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2779,8 +2781,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2826,8 +2828,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2931,8 +2933,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2987,8 +2989,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Dates from the first to the third century have been proposed."
@@ -3036,8 +3038,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3084,8 +3086,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3132,8 +3134,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Estimates range over 900 years; newer dating allows for a landing as late as 1200."
@@ -3182,8 +3184,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3201,11 +3203,11 @@
       },
       "place": {
         "kind": "region",
-        "label": "South-east England",
+        "label": "Southeast England",
         "body": "earth",
         "representativePoint": [1.08, 51.28],
         "basis": "coordinates in the Wikipedia article on the place shown",
-        "meaning": "Shown at Canterbury, in the south-east"
+        "meaning": "Shown at Canterbury, in the southeast"
       },
       "summary": "Germanic settlers began to arrive in Britain in larger numbers in the early 5th century.",
       "caption": "The first of them were probably soldiers hired by the Romans. Their language became Old English, whose nearest known relative was Old Frisian.",
@@ -3231,8 +3233,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "How many came, how and when, and what became of the people already there, is still debated."
@@ -3281,11 +3283,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "The exact day is traditional."
+      "dispute": "The exact day is traditional. One historian argues for the same day a year earlier, in 405."
     },
     {
       "id": "toe-huaca-del-sol",
@@ -3377,15 +3379,15 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Whether she was a ruler or a high priestess is not known."
     },
     {
       "id": "toe-kuhikugu",
-      "title": "Garden cities on the upper Xingu",
+      "title": "A network of towns on the upper Xingu",
       "categories": ["civilization", "cities"],
       "regions": ["South America"],
       "time": {
@@ -3426,9 +3428,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -3549,7 +3551,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at Belgrade, on the Danube"
       },
-      "summary": "Early Slavs moved in large numbers into south-eastern Europe in the 6th and 7th centuries.",
+      "summary": "Early Slavs moved in large numbers into southeastern Europe in the 6th and 7th centuries.",
       "caption": "Plague, a run of cold years and long wars had thinned out the people there. By the end, Slavic languages were spoken from the Adriatic to the Black Sea.",
       "tone": "plain",
       "sources": [
@@ -3573,8 +3575,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3622,8 +3624,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3670,8 +3672,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3719,8 +3721,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3766,8 +3768,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3814,8 +3816,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The epic was written down centuries after the events, and the date is loose."
@@ -3863,8 +3865,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3921,8 +3923,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Whether the name meant a guild, a clan or any such merchant is not clear."
@@ -3978,8 +3980,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4025,8 +4027,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4122,11 +4124,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "The date is only a possible start; the article says as early as this."
+      "dispute": "This is the earliest possible date. Other evidence puts the settlers there about 800 years ago."
     },
     {
       "id": "toe-malagasy-peoples",
@@ -4172,8 +4174,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The date comes from a genetic study."
@@ -4220,8 +4222,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "This is a likely date; the oldest dated settlements are from 1160 to 1220."
@@ -4269,8 +4271,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "That the relics there are those of Saint James is a matter of tradition."
@@ -4326,8 +4328,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4422,8 +4424,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4469,8 +4471,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The story comes from a chronicle written in the 12th century."
@@ -4518,8 +4520,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Some see a planned move, others a flight from the Pechenegs and Bulgarians."
@@ -4566,8 +4568,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The year is the traditional one."
@@ -4614,8 +4616,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4640,7 +4642,7 @@
         "meaning": "Shown at Lijiang, in the mountains of Yunnan"
       },
       "summary": "China was trading tea for Tibetan horses along mountain paths at least as early as the Song dynasty (960 to 1279).",
-      "caption": "Porters sometimes carried 60 to 90 kilos of tea, often more than they weighed themselves. The horses, it seems, made the trip without any tea.",
+      "caption": "Porters sometimes carried 60 to 90 kilos of tea, often more than they weighed themselves. The horses on the road carried heavy loads too.",
       "tone": "plain",
       "sources": [
         {
@@ -4663,9 +4665,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
       "dispute": "Parts of the network are much older, and its beginnings are dated in different ways."
     },
@@ -4690,7 +4692,7 @@
         "meaning": "Shown at Window Rock, seat of the Navajo Nation"
       },
       "summary": "Ancestors of the Navajo, or Diné, moved south from the subarctic, archaeologists think, about 1000.",
-      "caption": "Their languages still have close relatives in Alaska and Canada. The Diné's own creation story, Diné Bahaneʼ, places their beginnings in the Southwest itself.",
+      "caption": "Most speakers of related languages still live in Alaska and northwestern Canada. In the Diné's own creation story, they passed through three worlds to reach this one.",
       "tone": "plain",
       "sources": [
         {
@@ -4713,9 +4715,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
       "dispute": "One idea is that a volcanic eruption in Alaska set the move going."
     },
@@ -4739,8 +4741,8 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at Ghazni, capital of the first empire they crossed"
       },
-      "summary": "The ancestors of the Romani people left the north-west of India and moved west about 1000.",
-      "caption": "They came through the Ghaznavid and Byzantine empires and reached the Balkans in the 13th or 14th century. Language and genes tell the story; no document does.",
+      "summary": "The ancestors of the Romani people left the northwest of India and moved west about 1000.",
+      "caption": "They came through the Ghaznavid and Byzantine empires and reached the Balkans in the 13th or 14th century. Language and genes tell most of the story.",
       "tone": "plain",
       "sources": [
         {
@@ -4762,10 +4764,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Another estimate has them leaving about 500 CE. They may have reached the Balkans by the 12th century."
     },
     {
       "id": "toe-banu-hilal",
@@ -4810,8 +4813,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4858,8 +4861,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4906,8 +4909,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "No inscription proves that these ruins were Ghana's capital."
@@ -4956,8 +4959,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The dates are one scholar's estimate, and their earlier origins are unclear."
@@ -5005,8 +5008,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5102,8 +5105,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5149,8 +5152,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Older estimates put the first settlement centuries earlier, between 400 and 1100 CE."
@@ -5198,8 +5201,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "One Chinese history dates the city wall to 1236."
@@ -5247,8 +5250,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5295,8 +5298,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5390,8 +5393,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Some have doubted that Polo ever reached China."
@@ -5440,8 +5443,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Whether the Bachwezi of legend had anything to do with it is not known."
@@ -5489,8 +5492,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5537,8 +5540,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5634,8 +5637,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "It may have been made a few years later, around 1380."
@@ -5683,8 +5686,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "An earlier study dated it to the 10th and 11th centuries."
@@ -5731,8 +5734,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5787,8 +5790,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5835,8 +5838,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "It took place on either 14 or 16 September."
@@ -5884,8 +5887,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5933,10 +5936,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "The exact length is not known. Estimates run from 23,000 to 60,000 kilometers."
     },
     {
       "id": "toe-khami",
@@ -5981,8 +5985,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6028,8 +6032,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Some Indigenous leaders say the children should have stayed on the mountain."
@@ -6078,8 +6082,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6126,8 +6130,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6173,8 +6177,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6221,8 +6225,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6268,8 +6272,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6316,8 +6320,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6380,8 +6384,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6434,8 +6438,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6483,8 +6487,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6509,7 +6513,7 @@
         "meaning": "Shown where the wreck was found"
       },
       "summary": "The Portuguese ship Bom Jesus left Lisbon for India and was lost on the coast of Namibia in 1533.",
-      "caption": "A diamond miner found it in 2008, with over 2,000 coins and 16 tons of copper. Few bones turned up, so most of the crew may have got ashore.",
+      "caption": "A diamond miner found it in 2008, with over 2,000 coins and 16 tons of copper. Few bones turned up, so most of the crew either got ashore or died at sea.",
       "tone": "plain",
       "sources": [
         {
@@ -6531,11 +6535,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "The article gives the day it sailed; the day it was wrecked is not known."
+      "dispute": "It sailed on 7 March 1533. The day it was wrecked is not known."
     },
     {
       "id": "toe-francisco-de-orellana",
@@ -6580,8 +6584,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6628,8 +6632,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The story of the find is traditional."
@@ -6677,8 +6681,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6726,8 +6730,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "A delivery receipt shows potatoes in the Canary Islands already in 1567."
@@ -6774,8 +6778,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6823,8 +6827,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6871,8 +6875,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "What he did in life is known mainly from legend."
@@ -6920,8 +6924,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6967,8 +6971,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7062,8 +7066,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7110,8 +7114,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7158,8 +7162,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7206,8 +7210,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The settlement was recognized at some point between 1618 and 1641."
@@ -7255,8 +7259,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Estimates of the number expelled start at about 275,000, and how complete it was is debated."
@@ -7304,8 +7308,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7353,8 +7357,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7448,8 +7452,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7498,8 +7502,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Another date given for the opening to traffic is May 1683."
@@ -7547,8 +7551,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Estimates of how many left range from 210,000 to 900,000."
@@ -7596,8 +7600,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7645,8 +7649,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7700,8 +7704,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7747,8 +7751,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Oral history places the signing under Accompong's Kindah Tree."
@@ -7796,10 +7800,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Other estimates start the visits about 1720 or 1640, and some scholars suggest the 1500s."
     },
     {
       "id": "toe-expulsion-of-the-acadians",
@@ -7821,7 +7826,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at Grand-Pré, in the old Acadian lands"
       },
-      "summary": "Britain deported about 11,500 Acadians, French-speaking settlers of what is now eastern Canada between 1755 and 1764.",
+      "summary": "Britain deported about 11,500 Acadians, French-speaking settlers of what is now eastern Canada, between 1755 and 1764.",
       "caption": "They had balked at swearing an unconditional oath to the Crown. About 5,000 died of disease, hunger or shipwreck, and others took their land.",
       "tone": "solemn",
       "sources": [
@@ -7844,9 +7849,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
       "dispute": "Scholars debate whether to call it a genocide."
     },
@@ -7893,8 +7898,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7941,8 +7946,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7967,7 +7972,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Yves-Joseph de Kerguelen-Trémarec sighted the islands that now carry his name on 12 February 1772.",
-      "caption": "A shipmate claimed them for France the next day. James Cook dropped in four years later, found the French note and named the place after its author anyway.",
+      "caption": "A shipmate claimed them for France the next day. James Cook came in 1776, found a French message and claimed them for Britain, but named them after Kerguelen.",
       "tone": "plain",
       "sources": [
         {
@@ -7990,9 +7995,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -8039,8 +8044,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "France and Mauritius both claim the island today."
@@ -8087,8 +8092,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8182,8 +8187,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8230,11 +8235,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "The article gives two different counts of the Tahitian women."
+      "dispute": "The number of Tahitian women is given as both 11 and 12."
     },
     {
       "id": "toe-hms-pandora-1779",
@@ -8278,11 +8283,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "The article gives both 28 and 29 August for the grounding."
+      "dispute": "The grounding is dated to both 28 and 29 August."
     },
     {
       "id": "toe-matthew-flinders",
@@ -8327,14 +8332,14 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
     {
       "id": "toe-tristan-da-cunha",
-      "title": "A man names himself ruler of Tristan",
+      "title": "A man claims all of Tristan da Cunha",
       "categories": ["migration", "settlement"],
       "regions": ["Southern Africa", "Africa"],
       "time": {
@@ -8375,9 +8380,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -8386,12 +8391,12 @@
       "categories": ["migration", "exploration"],
       "regions": ["Antarctica"],
       "time": {
-        "start": 1820.041,
-        "end": 1820.041,
+        "start": 1820.0738,
+        "end": 1820.0738,
         "precision": "day",
-        "display": "16 January 1820",
+        "display": "28 January 1820",
         "confidence": "established",
-        "isoGregorian": "1820-01-16"
+        "isoGregorian": "1820-01-28"
       },
       "place": {
         "kind": "point",
@@ -8400,7 +8405,7 @@
         "point": [-2.247, -69.358],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "Bellingshausen and Lazarev saw a wall of Antarctic ice from the sloops Vostok and Mirny on 16 January 1820.",
+      "summary": "Bellingshausen and Lazarev saw a wall of Antarctic ice from the sloops Vostok and Mirny on 28 January 1820.",
       "caption": "Bellingshausen thought at first that he saw white clouds through the falling snow. The trip was put together so fast that only one scientist was on board.",
       "tone": "plain",
       "sources": [
@@ -8423,10 +8428,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "In the old Russian calendar the day was 16 January."
     },
     {
       "id": "toe-erie-canal",
@@ -8449,7 +8455,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Erie Canal opened between the Hudson River and Lake Erie on 26 October 1825.",
-      "caption": "Opponents had called it Clinton's Big Ditch, after the governor who backed it. Tolls had paid off the building debt within a year.",
+      "caption": "Opponents had called it Clinton's Big Ditch, after the governor who backed it. Tolls in the first year alone came to more than the building debt.",
       "tone": "plain",
       "sources": [
         {
@@ -8472,9 +8478,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -8520,8 +8526,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8616,8 +8622,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8663,8 +8669,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8712,8 +8718,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8759,8 +8765,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8831,7 +8837,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at Ngorongoro, in the middle of their lands"
       },
-      "summary": "The lands of the Maasai, who had come from the north, reached their greatest size in mid-19th century.",
+      "summary": "The lands of the Maasai, who had come from the north, reached their greatest size in the mid-19th century.",
       "caption": "They stretched from Mount Marsabit in Kenya to Dodoma in Tanzania. Sickness and drought struck soon after, in the years from 1883 to 1902.",
       "tone": "plain",
       "sources": [
@@ -8855,9 +8861,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -8904,8 +8910,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8998,8 +9004,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9052,8 +9058,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9100,8 +9106,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9148,8 +9154,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9196,8 +9202,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9243,8 +9249,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9291,8 +9297,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9339,10 +9345,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Figures for the diaspora vary widely, from 4 million to more than 15 million."
     },
     {
       "id": "toe-pony-express",
@@ -9386,8 +9393,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9433,8 +9440,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "They died on or about 30 June; the exact dates are not known."
@@ -9453,14 +9460,14 @@
       },
       "place": {
         "kind": "region",
-        "label": "North-west Caucasus, Russia",
+        "label": "Northwest Caucasus, Russia",
         "body": "earth",
         "representativePoint": [39.72, 43.585],
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at Sochi, one of the ports they were sent from"
       },
       "summary": "Russia drove most Circassians from their homeland on the Black Sea to the Ottoman Empire between 1863 and 1878.",
-      "caption": "In 1864 alone about 400,000 fled. Thousands died waiting for ships in ports such as Sochi. 21 May is their day of mourning.",
+      "caption": "Up to 1.5 million people died. In 1864 alone about 400,000 fled, and thousands died waiting for ships in ports such as Sochi. 21 May is their day of mourning.",
       "tone": "solemn",
       "sources": [
         {
@@ -9483,9 +9490,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
       "dispute": "Georgia and Ukraine recognize it as genocide; Russia calls it a mass migration."
     },
@@ -9532,8 +9539,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9581,8 +9588,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9630,8 +9637,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9678,8 +9685,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9727,8 +9734,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9776,8 +9783,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9824,8 +9831,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9872,8 +9879,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9921,8 +9928,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9947,7 +9954,7 @@
         "meaning": "Shown at Rishon LeZion, founded by settlers in 1882"
       },
       "summary": "Tens of thousands of Jews, mostly from Eastern Europe, moved to Ottoman Palestine between 1881 and 1903.",
-      "caption": "Violence at home drove many of them. Farm work was hard and hunger common, and more than half are thought to have moved on elsewhere.",
+      "caption": "Violence at home drove many of them. Some gave up within months, hungry and ill, and more than half are thought to have moved on elsewhere.",
       "tone": "plain",
       "sources": [
         {
@@ -9969,9 +9976,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
       "dispute": "Estimates of how many came run from 25,000 to 60,000."
     },
@@ -9995,7 +10002,7 @@
         "point": [2.352, 48.857],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "The Orient Express left Paris on its first run, bound for Vienna on 5 June 1883.",
+      "summary": "The Orient Express left Paris on its first run, bound for Vienna, on 5 June 1883.",
       "caption": "Later it went all the way to Istanbul. It began as an ordinary international train and only picked up its air of luxury and intrigue along the way.",
       "tone": "plain",
       "sources": [
@@ -10019,9 +10026,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -10068,8 +10075,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Pemon people may well have climbed it earlier."
@@ -10117,8 +10124,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10166,8 +10173,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10214,8 +10221,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10263,8 +10270,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10312,8 +10319,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10360,14 +10367,14 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
     {
       "id": "toe-aconcagua",
-      "title": "Alone on top of the Americas",
+      "title": "To the top of the Americas",
       "categories": ["migration", "first ascent"],
       "regions": ["South America"],
       "time": {
@@ -10409,9 +10416,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -10435,7 +10442,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "S. A. Andrée, Knut Frænkel and Nils Strindberg took off for the North Pole in a hydrogen balloon on 11 July 1897.",
-      "caption": "It flew freely for ten and a half hours and crashed on the ice. Their bodies and photographs were found on a lonely island in 1930.",
+      "caption": "It flew freely for just ten and a half hours and crashed on the ice after two days. Their bodies and photographs were found on a lonely island in 1930.",
       "tone": "solemn",
       "sources": [
         {
@@ -10457,9 +10464,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -10506,8 +10513,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10554,8 +10561,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10602,8 +10609,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10649,8 +10656,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Argentina's claim to this part of Antarctica is not generally settled."
@@ -10699,8 +10706,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10725,7 +10732,7 @@
         "meaning": "Shown at Wiluna, its southern end"
       },
       "summary": "Alfred Canning's crew sank 48 wells for a cattle trail across the Western Australian desert from 1908 to 1910.",
-      "caption": "On the survey he had captured Martu men and led them by neck chains to find water. An official inquiry cleared him of most charges.",
+      "caption": "On the survey he had captured Martu men and chained them by the neck to lead him to water. An official inquiry condemned the chains but cleared him of all charges.",
       "tone": "solemn",
       "sources": [
         {
@@ -10748,9 +10755,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -10796,8 +10803,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10844,8 +10851,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10870,7 +10877,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Angel Island Immigration Station opened in San Francisco Bay on 21 January 1910.",
-      "caption": "Newcomers, most of them from China and Japan, were held here and questioned. Some left inscriptions on its walls, which are still there.",
+      "caption": "Newcomers, many of them from China and Japan, were held here and questioned. Some left inscriptions on its walls, which are still there.",
       "tone": "solemn",
       "sources": [
         {
@@ -10892,9 +10899,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -10941,8 +10948,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10989,8 +10996,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11037,8 +11044,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11086,8 +11093,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Counts of the dead run from 6,000 to over 30,000."
@@ -11112,7 +11119,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Cândido Rondon and former US president Theodore Roosevelt followed the River of Doubt through the Amazon from 27 February to 26 April 1914.",
-      "caption": "Three men died and Roosevelt nearly did, from an infected leg. The river, which Rondon had found in 1909, now carries Roosevelt's name.",
+      "caption": "Of 19 men, 16 came back. Roosevelt nearly died of an infected leg. The river, whose headwaters Rondon had found in 1909, now carries Roosevelt's name.",
       "tone": "solemn",
       "sources": [
         {
@@ -11134,9 +11141,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -11182,8 +11189,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11231,10 +11238,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Another account calls it the second longest railway line in the world."
     },
     {
       "id": "toe-voyage-of-the-james-caird",
@@ -11278,8 +11286,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11326,8 +11334,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11421,8 +11429,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11469,8 +11477,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11517,8 +11525,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11565,8 +11573,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11661,8 +11669,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11709,8 +11717,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11756,8 +11764,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11805,10 +11813,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "The opening ceremony, with the last spike, is dated 29 April 1930, at Aynabulaq."
     },
     {
       "id": "toe-sydney-harbour-bridge",
@@ -11854,8 +11863,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11903,10 +11912,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Nikolay Gorbunov is also listed with Abalakov as making the first climb."
     },
     {
       "id": "toe-caroline-mikkelsen",
@@ -11951,8 +11961,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Later studies place the landing on an island just off the mainland."
@@ -11978,7 +11988,7 @@
         "meaning": "Shown at Manila, where the flight ended"
       },
       "summary": "The flying boat China Clipper carried the first airmail across the Pacific from 22 to 29 November 1935.",
-      "caption": "It could not climb over the unfinished Bay Bridge in time, so the pilot flew under it. All 110,000 pieces of mail got to Manila.",
+      "caption": "It flew by way of Honolulu, Midway, Wake and Guam, and was in the air for nearly 60 hours. It brought Manila some 110,000 pieces of mail.",
       "tone": "plain",
       "sources": [
         {
@@ -12000,9 +12010,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -12049,8 +12059,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12117,7 +12127,7 @@
       },
       "place": {
         "kind": "region",
-        "label": "El Paso, Texas, United States",
+        "label": "United States and Mexico",
         "body": "earth",
         "representativePoint": [-106.489, 31.759],
         "basis": "coordinates in the Wikipedia article on the place shown",
@@ -12146,10 +12156,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "A US commission said the opposite in 1951: that the workers had pushed farm incomes down."
     },
     {
       "id": "toe-flight-and-expulsion-of-germans-during-and-after-world-war-ii",
@@ -12195,8 +12206,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "A West German count, which includes later moves, gives 14.6 million."
@@ -12244,8 +12255,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12293,8 +12304,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12342,8 +12353,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The exact number of refugees is disputed."
@@ -12390,8 +12401,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12438,8 +12449,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "It is widely held that Canada did this to back its claim to the Arctic."
@@ -12487,8 +12498,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12535,8 +12546,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12585,8 +12596,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12681,8 +12692,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12730,8 +12741,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12778,14 +12789,14 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
     {
       "id": "toe-camp-century",
-      "title": "A secret town under the ice",
+      "title": "A town under the Greenland ice",
       "categories": ["migration", "settlement"],
       "regions": ["polar", "North America"],
       "time": {
@@ -12825,9 +12836,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -12874,8 +12885,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12924,8 +12935,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Older claims to parts of Antarctica were left as they stood, not decided."
@@ -12973,8 +12984,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13021,10 +13032,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "A Dutch party of 1936 is also listed as first, but it climbed nearby summits and failed on this one."
     },
     {
       "id": "toe-vinson-massif",
@@ -13120,8 +13132,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13192,7 +13204,7 @@
         "point": [-70.285, -34.765],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "Sixteen people stayed alive in the high Andes after their plane crashed with 45 on board from 13 October to 23 December 1972.",
+      "summary": "Sixteen people survived in the high Andes, after a crash with 45 on board, from 13 October to 23 December 1972.",
       "caption": "Nando Parrado and Roberto Canessa walked out over the mountains and found help in Chile. The others were brought out on 22 and 23 December.",
       "tone": "solemn",
       "sources": [
@@ -13216,9 +13228,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -13265,11 +13277,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "How many died at sea is not known."
+      "dispute": "How many died at sea is not known. The UN refugee agency estimates 200,000 to 250,000."
     },
     {
       "id": "toe-tazara-railway",
@@ -13340,7 +13352,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The ashes of Truganini were scattered in the sea off southeastern Tasmania in 1976.",
-      "caption": "She had begged for a burial at sea. A museum had put her skeleton on show instead, and it took a century to keep the promise.",
+      "caption": "She had begged for a burial at sea. A museum put her skeleton on show instead, and her wish was met only a century after her death.",
       "tone": "solemn",
       "sources": [
         {
@@ -13362,9 +13374,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
       "dispute": "She was often called the last Aboriginal Tasmanian, which is wrong."
     },
@@ -13411,8 +13423,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Argentina's claim to this land overlaps with others and is not settled."
@@ -13460,8 +13472,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Legend credits a cowhand with the first find, in December 1979."
@@ -13509,8 +13521,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13559,8 +13571,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13607,8 +13619,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13655,8 +13667,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13753,8 +13765,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13852,8 +13864,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13951,8 +13963,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14049,8 +14061,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Venezuela's government denies that there is a migration crisis."
@@ -14097,8 +14109,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14146,8 +14158,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14193,8 +14205,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14242,8 +14254,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14262,12 +14274,12 @@
       },
       "place": {
         "kind": "point",
-        "label": "Villa Ukika, Puerto Williams, Chile",
+        "label": "Punta Arenas, Chile",
         "body": "earth",
-        "point": [-67.617, -54.933],
+        "point": [-70.908, -53.163],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "Cristina Calderón, one of the last two native speakers of the Yahgan language, died in Chile on 16 February 2022.",
+      "summary": "Cristina Calderón, the last known native speaker of the Yahgan language, died in Chile on 16 February 2022.",
       "caption": "She was known simply as Abuela, grandmother. She published a book of Yahgan stories in 2005, and a dictionary followed, so the words have outlived her.",
       "tone": "solemn",
       "sources": [
@@ -14291,9 +14303,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -14340,8 +14352,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14360,10 +14372,11 @@
       },
       "place": {
         "kind": "point",
-        "label": "Funafuti, Tuvalu",
+        "label": "Tuvalu",
         "body": "earth",
         "point": [179.2, -8.517],
-        "basis": "coordinates in the Wikipedia article on the place shown"
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Funafuti, where Australia has its High Commission"
       },
       "summary": "Tuvalu and Australia signed the Falepili Union, which lets Tuvaluans move to Australia, on 9 November 2023.",
       "caption": "The door is open to 280 people a year. In return Tuvalu talks to Australia before it makes security deals with anyone else.",
@@ -14389,9 +14402,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     }
   ]

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "dataset": "timeline-of-everything-borders",
-  "version": "1.1.0",
-  "generated": "2026-12-28",
+  "version": "1.2.0",
+  "generated": "2026-12-30",
   "status": "private-research",
   "timeScale": "Signed astronomical Gregorian years; 0 = 1 BCE; BP epoch 1950. Source date and display precision are independent of sort values.",
   "events": [
@@ -50,8 +50,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -97,8 +97,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -145,8 +145,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -216,7 +216,7 @@
         "body": "earth",
         "point": [16.3628, 56.6614],
         "basis": "coordinates in the Wikipedia article on the place shown",
-        "meaning": "Shown at the capital"
+        "meaning": "Shown at Kalmar, where the union was agreed"
       },
       "summary": "The Kalmar Union joined Denmark, Norway and Sweden under one monarch from 1397 to 1523.",
       "caption": "Denmark, Norway and Sweden come under one monarch. Sweden left in 1523.",
@@ -242,9 +242,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -289,8 +289,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -337,8 +337,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -384,8 +384,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -432,8 +432,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -480,8 +480,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Often called the start of modern state sovereignty. Most historians now call that a myth."
@@ -529,8 +529,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -583,8 +583,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Spain claims Gibraltar, which the United Kingdom governs."
@@ -632,8 +632,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -680,8 +680,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -728,8 +728,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -775,8 +775,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -830,8 +830,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -886,8 +886,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -934,8 +934,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -981,8 +981,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1031,8 +1031,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1108,8 +1108,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1207,8 +1207,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1255,8 +1255,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1304,8 +1304,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1354,8 +1354,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1403,8 +1403,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1453,10 +1453,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "The treaty is also said to have taken effect on 30 June 1854."
     },
     {
       "id": "toe-treaty-of-aigun",
@@ -1478,8 +1479,8 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at Blagoveshchensk"
       },
-      "summary": "Under the Treaty of Aigun of 1858, Qing China ceded over 600,000 square kilometres to Russia.",
-      "caption": "China gives up more than 600,000 square kilometres to Russia, and the Amur River becomes a border.",
+      "summary": "Under the Treaty of Aigun of 1858, Qing China ceded over 600,000 square kilometers to Russia.",
+      "caption": "China gives up more than 600,000 square kilometers to Russia, and the Amur River becomes a border.",
       "tone": "plain",
       "sources": [
         {
@@ -1502,8 +1503,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1551,8 +1552,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "How many Paraguayans died is disputed."
@@ -1595,14 +1596,14 @@
         "page": "https://commons.wikimedia.org/wiki/File:Alaska_Purchase_(hi-res).jpg",
         "license": "Public domain",
         "credit": "Edouard de Stoeckl and William H. Seward",
-        "alt": "The United States Treasury cheque for the purchase of Alaska.",
+        "alt": "The United States Treasury check for the purchase of Alaska.",
         "shows": "the check that paid for it",
         "status": "viewed"
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1650,8 +1651,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1698,8 +1699,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1772,8 +1773,8 @@
         "point": [13.405, 52.52],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "The Berlin Conference ran from 15 November 1884 to 26 February 1885, with fourteen countries, to regulate European colonisation in Africa.",
-      "caption": "Fourteen countries meet in Berlin to agree rules for colonising Africa. Most of Africa's borders took their final form more than twenty years later.",
+      "summary": "The Berlin Conference ran from 15 November 1884 to 26 February 1885, with fourteen countries, to regulate European colonization in Africa.",
+      "caption": "Fourteen countries meet in Berlin to agree rules for colonizing Africa. Most of Africa's borders took their final form more than twenty years later.",
       "tone": "solemn",
       "sources": [
         {
@@ -1795,8 +1796,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "How much the conference itself shaped the division of Africa is debated."
@@ -1853,8 +1854,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Afghanistan does not accept the Durand Line as its border with Pakistan."
@@ -1879,7 +1880,7 @@
         "point": [130.9414, 33.9578],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "Under the Treaty of Shimonoseki of 17 April 1895, Qing China ceded Taiwan and the Penghu Islands to Japan and recognised Korea's independence.",
+      "summary": "Under the Treaty of Shimonoseki of 17 April 1895, Qing China ceded Taiwan and the Penghu Islands to Japan and recognized Korea's independence.",
       "caption": "China loses a war with Japan and gives up Taiwan. It also agrees that Korea is independent, which lasted fifteen years.",
       "tone": "solemn",
       "sources": [
@@ -1910,8 +1911,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1958,10 +1959,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "The Hawaiian sovereignty movement still disputes the legality of the annexation."
     },
     {
       "id": "toe-treaty-of-paris-1898",
@@ -2007,8 +2009,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2056,8 +2058,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2105,8 +2107,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2154,8 +2156,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2202,8 +2204,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2252,8 +2254,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2300,10 +2302,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "South Korea holds that the treaty was void from the start. Japan contests that."
     },
     {
       "id": "toe-mcmahon-line",
@@ -2356,8 +2359,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "China does not accept the line, and claims Arunachal Pradesh to the south of it."
@@ -2406,8 +2409,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2431,8 +2434,8 @@
         "point": [2.1203, 48.8047],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "The Treaty of Versailles, signed on 28 June 1919, took about 65,000 square kilometres and 7 million people from Germany.",
-      "caption": "Germany signs away about 65,000 square kilometres and 7 million people. Alsace-Lorraine goes back to France.",
+      "summary": "The Treaty of Versailles, signed on 28 June 1919, took about 65,000 square kilometers and 7 million people from Germany.",
+      "caption": "Germany signs away about 65,000 square kilometers and 7 million people. Alsace-Lorraine goes back to France.",
       "tone": "plain",
       "sources": [
         {
@@ -2454,8 +2457,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2502,8 +2505,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2529,7 +2532,7 @@
         "meaning": "Shown at Budapest"
       },
       "summary": "The Treaty of Trianon was signed on 4 June 1920. Hungary lost about 72 percent of its territory and 64 percent of its population.",
-      "caption": "Hungary loses about 72 percent of its territory and 64 percent of its people to its neighbours.",
+      "caption": "Hungary loses about 72 percent of its territory and 64 percent of its people to its neighbors.",
       "tone": "plain",
       "sources": [
         {
@@ -2551,10 +2554,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "The loss of land is also given as 67 percent, or 71 percent with Croatia."
     },
     {
       "id": "toe-treaty-of-riga",
@@ -2599,14 +2603,14 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
     {
       "id": "toe-treaty-of-kars",
-      "title": "Turkey's north-eastern border",
+      "title": "Turkey's northeastern border",
       "categories": ["states", "border change"],
       "regions": ["West Asia", "Asia"],
       "time": {
@@ -2648,8 +2652,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2696,8 +2700,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2744,8 +2748,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2792,8 +2796,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2840,8 +2844,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2888,8 +2892,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2936,8 +2940,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2986,8 +2990,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3056,10 +3060,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "The Soviet Union never acknowledged that it had taken the three countries by force."
     },
     {
       "id": "toe-treaty-of-craiova",
@@ -3105,8 +3110,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3211,8 +3216,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "North and South Korea each claim to be the government of the whole peninsula."
@@ -3261,8 +3266,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3316,8 +3321,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "India and Pakistan have disputed Kashmir ever since."
@@ -3472,8 +3477,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "China calls this a peaceful liberation. The Tibetan government in exile calls it an invasion."
@@ -3528,8 +3533,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "North and South Korea each claim to be the government of the whole peninsula."
@@ -3585,8 +3590,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3634,8 +3639,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3683,10 +3688,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Accounts differ on whether Oman handed over control in September or in December 1958."
     },
     {
       "id": "toe-indian-annexation-of-goa",
@@ -3781,8 +3787,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3844,8 +3850,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The West Bank, East Jerusalem and the Golan Heights are still disputed."
@@ -3871,7 +3877,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Chamizal area was transferred to Mexico on 28 October 1967 under a treaty ratified on 14 January 1964.",
-      "caption": "The Rio Grande had moved, and taken a piece of Mexico with it. The United States gives the land back and lines the river with concrete.",
+      "caption": "The Rio Grande had moved, and taken a piece of Mexico with it. The United States gives the land back, and the two countries line the river with concrete.",
       "tone": "dry",
       "sources": [
         {
@@ -3893,9 +3899,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -3942,8 +3948,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Whether this was a real vote is disputed. A movement for independence continues."
@@ -4000,8 +4006,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "India and Pakistan both claim Kashmir. Pakistan suspended this agreement in April 2025."
@@ -4057,10 +4063,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Some sources question how the referendum was held. China called the annexation illegal."
     },
     {
       "id": "toe-madrid-accords",
@@ -4084,7 +4091,7 @@
         "meaning": "Shown at Laayoune"
       },
       "summary": "Spain, Morocco and Mauritania signed the Madrid Accords on 14 November 1975, ending Spain's presence in its Sahara territory.",
-      "caption": "Spain agrees to leave its part of the Sahara to Morocco and Mauritania.",
+      "caption": "Spain agrees to leave its part of the Sahara. Morocco and Mauritania take over running it, which was meant to be temporary.",
       "tone": "plain",
       "sources": [
         {
@@ -4114,9 +4121,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
       "dispute": "Western Sahara's status is unresolved. Morocco and the Sahrawi Republic both claim it."
     },
@@ -4171,8 +4178,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4228,8 +4235,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4276,8 +4283,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4332,8 +4339,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4381,8 +4388,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4430,8 +4437,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4456,7 +4463,7 @@
         "meaning": "Shown at Jericho"
       },
       "summary": "Israel and the Palestine Liberation Organization signed the first Oslo Accord in 1993 and the second in 1995.",
-      "caption": "Israel and the Palestine Liberation Organization recognise each other. Palestinians get limited rule over parts of the West Bank and Gaza.",
+      "caption": "Israel and the Palestine Liberation Organization recognize each other. Palestinians get limited rule over parts of the West Bank and Gaza.",
       "tone": "plain",
       "sources": [
         {
@@ -4485,8 +4492,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The accords left the borders and the status of Jerusalem for later. They are still unresolved."
@@ -4535,8 +4542,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4584,8 +4591,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4682,8 +4689,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4731,10 +4738,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Nigeria's Senate rejected the transfer in 2007 as contrary to the constitution. It went ahead anyway."
     },
     {
       "id": "toe-2014-russian-annexation-of-crimea",
@@ -4787,8 +4795,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Ukraine and most countries count Crimea as part of Ukraine. Russia governs it as its own."
@@ -4838,8 +4846,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4865,7 +4873,7 @@
         "meaning": "Shown at Eijsden, by the river"
       },
       "summary": "Belgium and the Netherlands exchanged small pieces of land along the Meuse on 1 January 2018.",
-      "caption": "The Meuse had changed course and left bits of each country on the wrong bank. Belgium and the Netherlands politely swap them.",
+      "caption": "The Meuse had been dredged and straightened, which left bits of each country on the wrong bank. Belgium and the Netherlands politely swap them.",
       "tone": "dry",
       "sources": [
         {
@@ -4888,9 +4896,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -4936,8 +4944,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4993,8 +5001,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Ukraine and most countries reject the annexation. The war over the regions is the live dispute."
@@ -5042,8 +5050,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5092,8 +5100,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     }

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "dataset": "timeline-of-everything-deep-time",
-  "version": "2.16.0",
-  "generated": "2026-12-27",
+  "version": "2.20.0",
+  "generated": "2026-12-30",
   "status": "private-research",
   "timeScale": "Signed astronomical year; deep time ages use the fixed 1950 BP epoch, rounded to evidence precision.",
   "events": [
@@ -46,9 +46,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Date changed from 380,000 to 378,000 years."
+        "note": "Date changed from 380,000 to 378,000 years. Read a second time."
       }
     },
     {
@@ -91,9 +91,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Dates narrowed from 100 to 400 million years."
+        "note": "Dates narrowed from 100 to 400 million years. Read a second time."
       },
       "dispute": "The timing is an estimate. Galaxies are already seen at 280 million years, so it may move."
     },
@@ -141,8 +141,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Estimates of its age run from 12 to 14.5 billion years."
@@ -191,8 +191,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -240,8 +240,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -288,8 +288,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -343,8 +343,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -388,9 +388,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Date changed from 4.5 to 4.54 billion years."
+        "note": "Date changed from 4.5 to 4.54 billion years. Read a second time."
       }
     },
     {
@@ -437,8 +437,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "It is a hypothesis; some researchers think one big impact misled the dating."
@@ -514,7 +514,7 @@
         "meaning": "Shown where the rocks are found today"
       },
       "summary": "Rock that is now the oldest known piece of Earth's crust formed in what is now northern Canada more than 4 billion years ago.",
-      "caption": "Most of the planet's early crust has been melted, buried or worn away. In 2003 a four-ton boulder of this piece was collected for the Smithsonian.",
+      "caption": "The age was read from zircon crystals inside the rock. In 2003 a four-ton boulder of it was collected for the Smithsonian and put on show in Washington, D.C.",
       "tone": "plain",
       "sources": [
         {
@@ -537,10 +537,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Rocks in Quebec may be older, at about 4.3 billion years. Which is the oldest is controversial."
     },
     {
       "id": "toe-dresser-stromatolites",
@@ -592,9 +593,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "agrees",
-        "note": "Dates, place and claims match the article."
+        "note": "Dates, place and claims match the article. Read a second time."
       },
       "dispute": "Older signs of life are claimed, up to 4.3 billion years, but they are not certain."
     },
@@ -642,8 +643,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -691,8 +692,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Kenorland is a hypothesis; it may never have existed."
@@ -747,8 +748,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -796,8 +797,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -844,10 +845,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Another crater in Western Australia was dated to 3.47 billion years ago, but that is challenged."
     },
     {
       "id": "toe-francevillian-biota",
@@ -893,8 +895,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Whether these shapes are fossils at all is contested."
@@ -943,8 +945,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The supercontinent is hypothetical, and its shape is uncertain."
@@ -991,8 +993,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1040,8 +1042,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1089,14 +1091,14 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
     {
       "id": "toe-grypania",
-      "title": "Grypania curls up in Michigan mud",
+      "title": "Grypania turns up in Michigan iron",
       "categories": ["evolution", "life"],
       "regions": ["North America"],
       "time": {
@@ -1114,7 +1116,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown where the fossils are found today"
       },
-      "summary": "A tube-shaped organism more than a centimeter long left coils in the iron-rich rocks of Michigan about 1.87 billion years ago.",
+      "summary": "A tube-shaped organism more than a centimeter long left fossils in the iron-rich rocks of Michigan about 1.87 billion years ago.",
       "caption": "Big enough to see without a microscope, which was a novelty. It may be an alga, a giant bacterium or a whole colony of them.",
       "tone": "plain",
       "sources": [
@@ -1138,9 +1140,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
       "dispute": "It is not settled whether Grypania was a bacterium, a colony or an alga."
     },
@@ -1186,8 +1188,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1232,9 +1234,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Date changed from about 2 billion years."
+        "note": "Date changed from about 2 billion years. Read a second time."
       },
       "dispute": "Older fossils have been claimed, up to 2.2 billion years, and are contested."
     },
@@ -1307,7 +1309,7 @@
         "meaning": "Shown in the Adirondacks, in the eastern part of the belt"
       },
       "summary": "Colliding lands raised a long belt of mountains during the assembly of the supercontinent Rodinia from about 1.25 billion to 980 million years ago.",
-      "caption": "Its roots run from Labrador to Mexico, with a piece in Scotland. The mountains are gone, but the scar still spans a continent.",
+      "caption": "The belt still runs from Labrador to Mexico, with a piece in Scotland. The building went on for a very long time, even by the standards of rock.",
       "tone": "plain",
       "sources": [
         {
@@ -1330,9 +1332,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -1379,8 +1381,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1468,16 +1470,17 @@
         "license": "CC BY-SA 4.0",
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "credit": "PebbleLetters",
-        "alt": "A globe with colored, labelled pieces of continent packed together as Rodinia.",
+        "alt": "A globe with colored, labeled pieces of continent packed together as Rodinia.",
         "shows": "modern reconstruction",
         "status": "viewed"
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "End changed from 635 to 633 million years."
-      }
+        "note": "End changed from 635 to 633 million years. Read a second time and corrected."
+      },
+      "dispute": "Other dates put the first rifting earlier, at about 850 to 800 million years ago."
     },
     {
       "id": "toe-sturtian",
@@ -1496,8 +1499,8 @@
         "label": "Earth",
         "body": "earth"
       },
-      "summary": "Geological evidence records prolonged glaciation reaching very low latitudes.",
-      "caption": "Ice advances toward the equator. Latitude is no longer a reliable plan for a warm holiday.",
+      "summary": "A worldwide glaciation lasted from about 717 to 660 million years ago and left its mark in rocks on every continent.",
+      "caption": "The cold spell runs for about 57 million years. Waiting for spring is not a reliable plan.",
       "tone": "dry",
       "sources": [
         {
@@ -1520,9 +1523,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "End changed from 661 to 660 million years."
+        "note": "End changed from 661 to 660 million years. Read a second time and corrected."
       },
       "dispute": "It may have been a Snowball Earth, or several regional ice ages."
     },
@@ -1567,9 +1570,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "agrees",
-        "note": "Dates, place and claims match the article."
+        "note": "Dates, place and claims match the article. Read a second time."
       }
     },
     {
@@ -1616,11 +1619,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "Whether the tiny spheres are embryos, bacteria or not life at all is debated."
+      "dispute": "Whether the tiny balls are animal embryos and eggs or giant sulfur bacteria is debated."
     },
     {
       "id": "toe-tidal-acceleration",
@@ -1665,8 +1668,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1736,7 +1739,7 @@
         "body": "earth"
       },
       "summary": "Ediacaran organisms included frond-shaped and quilt-like forms; many have uncertain relationships to living animal groups.",
-      "caption": "The seafloor fills with organisms that look like leaves, ribbons and quilts. Animals haven't settled on a dress code.",
+      "caption": "The seafloor fills with organisms that look like fronds, tubes, bags and quilts. It is not settled that most of them were animals.",
       "tone": "dry",
       "sources": [
         {
@@ -1759,9 +1762,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Dates changed from about 580 to 541 million years."
+        "note": "Dates changed from about 580 to 541 million years. Read a second time and corrected."
       }
     },
     {
@@ -1816,8 +1819,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1865,8 +1868,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "How large this burst was, and how far it reached, is still uncertain."
@@ -1915,8 +1918,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "How sudden it really was is still argued over."
@@ -1965,8 +1968,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2013,9 +2016,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "agrees",
-        "note": "The article's map position falls in the Pacific, so it was not used."
+        "note": "The article's map position falls in the Pacific, so it was not used. Read a second time."
       }
     },
     {
@@ -2062,8 +2065,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2111,8 +2114,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Its causes are debated, and it came at different times in different places."
@@ -2158,9 +2161,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Dates widened from 444 to 419 million years."
+        "note": "Dates widened from 444 to 419 million years. Read a second time."
       }
     },
     {
@@ -2204,9 +2207,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Date narrowed from the whole Ordovician."
+        "note": "Date narrowed from the whole Ordovician. Read a second time."
       }
     },
     {
@@ -2250,9 +2253,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Date changed from 444 to 445 million years."
+        "note": "Date changed from 444 to 445 million years. Read a second time."
       }
     },
     {
@@ -2299,8 +2302,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2355,8 +2358,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Most call it a fungus; a 2026 study gives it an extinct kingdom of its own."
@@ -2404,8 +2407,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2430,7 +2433,7 @@
         "meaning": "Shown where the fossils are found today"
       },
       "summary": "Starfish, trilobites and fish were buried in mud that became the slate of the Hunsrück hills about 408 to 400 million years ago.",
-      "caption": "Pyrite replaced their soft parts, so X-rays can find them inside the slate. More than 260 animal species have been described.",
+      "caption": "Pyrite coats many of the fossils, and X-rays bring out soft parts that no other method shows. More than 260 animal species have been described.",
       "tone": "plain",
       "sources": [
         {
@@ -2453,9 +2456,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -2502,8 +2505,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Some analyses make it an insect, others a myriapod."
@@ -2607,8 +2610,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2618,10 +2621,10 @@
       "categories": ["evolution", "fossil site"],
       "regions": ["Oceania"],
       "time": {
-        "start": -381998050,
-        "end": -371998050,
+        "start": -383998050,
+        "end": -381998050,
         "precision": "million years",
-        "display": "about 382 to 372 million years ago",
+        "display": "about 384 to 382 million years ago",
         "confidence": "approximate"
       },
       "place": {
@@ -2632,7 +2635,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown where the fossils are found today"
       },
-      "summary": "More than fifty kinds of fish lived around a reef in what is now dry cattle country about 382 to 372 million years ago.",
+      "summary": "More than fifty kinds of fish lived around a reef in what is now dry cattle country about 384 to 382 million years ago.",
       "caption": "One armored fish was preserved with her unborn young still attached by its cord. The rock is dissolved away with weak acid, a little at a time.",
       "tone": "plain",
       "sources": [
@@ -2663,9 +2666,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -2709,9 +2712,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "agrees",
-        "note": "Dates, place and claims match the article."
+        "note": "Dates, place and claims match the article. Read a second time."
       },
       "dispute": "How long it lasted is uncertain, with estimates from 500,000 to 25 million years."
     },
@@ -2766,10 +2769,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Some see one long freeze, others as many as 25 separate ice sheets that came and went."
     },
     {
       "id": "toe-lepidodendron",
@@ -2791,7 +2795,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at Radnice, one of the places where the fossils are found"
       },
-      "summary": "Lepidodendron, a relative of today's club mosses, grew into trees up to 50 meters tall between about 359 and 299 million years ago.",
+      "summary": "Lepidodendron, a relative of today's quillworts, grew into trees up to 50 meters tall between about 359 and 299 million years ago.",
       "caption": "The bark was covered in diamond-shaped scars, so they are also called scale trees. Their remains became a good part of the coal we burn.",
       "tone": "plain",
       "sources": [
@@ -2815,9 +2819,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -2861,9 +2865,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Date changed from 300 to 335 million years."
+        "note": "Date changed from 300 to 335 million years. Read a second time."
       }
     },
     {
@@ -2910,8 +2914,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2959,8 +2963,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3007,8 +3011,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3056,8 +3060,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3082,7 +3086,7 @@
         "meaning": "Shown where the fossils are found today"
       },
       "summary": "Plants and soft-bodied animals were sealed inside ironstone lumps in what is now Illinois about 309 million years ago.",
-      "caption": "Each stone is a sort of mineral egg. Most of the creatures inside had no business becoming fossils at all.",
+      "caption": "Each stone is a sort of mineral egg. Many of the creatures inside had no business becoming fossils at all.",
       "tone": "plain",
       "sources": [
         {
@@ -3105,9 +3109,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -3131,7 +3135,7 @@
         "meaning": "Shown in Nova Scotia, where the fossils are found"
       },
       "summary": "Archaeothyris, one of the oldest undisputed synapsids, lived in what is now Nova Scotia about 306 million years ago.",
-      "caption": "Its name means ancient window, for an opening in the skull behind the eye. Mammals belong to the same branch and still have it.",
+      "caption": "Its name means ancient window, for an opening in the skull. Mammals belong to the same branch.",
       "tone": "plain",
       "sources": [
         {
@@ -3154,9 +3158,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -3252,8 +3256,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3301,8 +3305,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "One recent analysis finds a much smaller loss of sea life."
@@ -3351,8 +3355,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3407,8 +3411,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3456,8 +3460,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "One study finds it had no major influence on the rise of dinosaurs."
@@ -3537,7 +3541,7 @@
         "needsPlateReconstruction": true,
         "meaning": "Modern evidence locality or broad region; no reconstructed point supplied."
       },
-      "summary": "Brasilodon fossils show mammal-like dental replacement; the exact boundary of Mammalia is debated.",
+      "summary": "Brasilodon, a close relative of mammals, lived in what is now Brazil about 225 million years ago. A 2022 study suggests that it replaced its teeth only once.",
       "caption": "A small animal grows two sets of teeth. Mammalian dentistry gets an unusually early start.",
       "tone": "dry",
       "sources": [
@@ -3561,9 +3565,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
-        "result": "agrees",
-        "note": "Dates, place and claims match the article."
+        "checkedOn": "2026-12-30",
+        "result": "corrected",
+        "note": "Dates, place and claims match the article. Read a second time and corrected."
       },
       "dispute": "An earlier study found that its teeth were replaced more than once."
     },
@@ -3611,8 +3615,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3659,8 +3663,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3705,9 +3709,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "agrees",
-        "note": "Dates, place and claims match the article."
+        "note": "Dates, place and claims match the article. Read a second time."
       }
     },
     {
@@ -3760,8 +3764,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3815,8 +3819,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3841,7 +3845,7 @@
         "meaning": "Shown where the fossils are found today"
       },
       "summary": "Ichthyosaurs and other sea reptiles sank into airless black mud in what is now southern Germany about 183 to 181 million years ago.",
-      "caption": "The bottom was so short of oxygen that whole skeletons survived. The shale is named after a clam whose own name turned out to be invalid.",
+      "caption": "The bottom was so short of oxygen that whole skeletons survived. The shale is named after a relative of the oysters whose own name turned out to be invalid.",
       "tone": "plain",
       "sources": [
         {
@@ -3864,9 +3868,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -3887,7 +3891,7 @@
         "body": "earth"
       },
       "summary": "Continental rifting separated Pangaea; the subsequent evolution of the Atlantic continued over millions of years.",
-      "caption": "Pangaea breaks up, eventually creating an ocean between neighbours.",
+      "caption": "Pangaea breaks up, eventually creating an ocean between neighbors.",
       "tone": "dry",
       "sources": [
         {
@@ -3910,9 +3914,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Date changed from 225 to 200 million years."
+        "note": "Date changed from 225 to 200 million years. Read a second time."
       }
     },
     {
@@ -4009,8 +4013,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4065,8 +4069,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4113,9 +4117,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Date changed from 149 to 145 million years."
+        "note": "Date changed from 149 to 145 million years. Read a second time."
       },
       "dispute": "Older bird-like fossils have since been found, so it may not be the oldest known bird."
     },
@@ -4140,7 +4144,7 @@
         "meaning": "Shown at Iguazu Falls, inside the Paraná Basin"
       },
       "summary": "Lava spread over about a million square kilometers of what are now Brazil and Namibia from about 136 to 132 million years ago.",
-      "caption": "The South Atlantic then opened and cut the field in two. Africa was left with the smaller share.",
+      "caption": "The field has since been cut in two, with the South Atlantic in between. Africa was left with the smaller share, in Namibia and Angola.",
       "tone": "plain",
       "sources": [
         {
@@ -4163,9 +4167,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -4212,8 +4216,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4261,8 +4265,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Other fossils also compete for the title of the earliest flowering plant."
@@ -4281,10 +4285,10 @@
       },
       "place": {
         "kind": "region",
-        "label": "Yixian Formation, north-east China (modern findspot)",
+        "label": "Yixian Formation, northeast China (modern findspot)",
         "body": "earth"
       },
-      "summary": "Archaefructus, from north-east China, is one of the earliest known flowering plants.",
+      "summary": "Archaefructus, from northeast China, is one of the earliest known flowering plants.",
       "caption": "Flowers appear in the fossil record. The planet is quietly inventing an enormous future industry in pollination.",
       "tone": "dry",
       "sources": [
@@ -4308,9 +4312,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Date narrowed from 125 to 115 million years."
+        "note": "Date narrowed from 125 to 115 million years. Read a second time."
       }
     },
     {
@@ -4357,8 +4361,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Estimates of the age run from 75 to 150 million years."
@@ -4456,8 +4460,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4505,8 +4509,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4554,8 +4558,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4603,8 +4607,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4652,8 +4656,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Whether to call it a continent or a fragment of one is still discussed."
@@ -4702,8 +4706,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "A neighbor, Meiji Seamount, is probably older still."
@@ -4752,8 +4756,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The dates of its beginning and end are in dispute."
@@ -4802,8 +4806,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Their part in the extinction of the dinosaurs is now thought to be minor."
@@ -4914,8 +4918,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4962,8 +4966,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5010,8 +5014,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5056,9 +5060,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Length changed from 150,000 to 200,000 years."
+        "note": "Length changed from 150,000 to 200,000 years. Read a second time."
       }
     },
     {
@@ -5104,9 +5108,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Dates changed from 50 to 40 million years."
+        "note": "Dates changed from 50 to 40 million years. Read a second time."
       }
     },
     {
@@ -5153,8 +5157,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5202,8 +5206,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "This is a hypothesis, not an established event."
@@ -5250,8 +5254,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Estimates of the opening run from 49 to 17 million years ago."
@@ -5300,8 +5304,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5349,8 +5353,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Its age is debated: 47 to 40 or 43 to 35 million years, by different authors."
@@ -5399,8 +5403,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5423,8 +5427,8 @@
         "needsPlateReconstruction": true,
         "meaning": "Modern evidence locality or broad region; no reconstructed point supplied."
       },
-      "summary": "Permanent Antarctic glaciation began around 34 Ma, initially concentrated in East Antarctica.",
-      "caption": "Antarctica starts building an ice sheet, and it is still there. Parts of it are now over four kilometres thick.",
+      "summary": "An ice sheet first formed in East Antarctica about 34 million years ago. Only small glaciers and ice caps had been there before.",
+      "caption": "Antarctica starts building an ice sheet, and it is still there. Parts of it are now over four kilometers thick.",
       "tone": "dry",
       "sources": [
         {
@@ -5446,9 +5450,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
-        "result": "agrees",
-        "note": "Dates, place and claims match the article."
+        "checkedOn": "2026-12-30",
+        "result": "corrected",
+        "note": "Dates, place and claims match the article. Read a second time and corrected."
       }
     },
     {
@@ -5472,7 +5476,7 @@
         "meaning": "Shown in France, whose language gave the event its European name"
       },
       "summary": "A wave of extinctions wiped out several groups of mammals and cut into sea life from about 33.9 to 33.4 million years ago.",
-      "caption": "In Europe it is called the Grande Coupure, the great cut. For the planet at large it was one of the lesser disasters.",
+      "caption": "In Europe it is called the Grande Coupure, the great break. For the planet at large it was one of the lesser disasters.",
       "tone": "solemn",
       "sources": [
         {
@@ -5495,9 +5499,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -5542,8 +5546,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5589,8 +5593,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5638,10 +5642,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Crater counts suggest that some lava flows on its flank are only about 2 million years old."
     },
     {
       "id": "toe-riversleigh-world-heritage-area",
@@ -5687,8 +5692,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5736,8 +5741,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5761,7 +5766,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at Yakima, inside the lava fields"
       },
-      "summary": "Flood after flood of lava buried what are now Washington, Oregon and western Idaho between about 17 and 14 million years ago.",
+      "summary": "Flood after flood of lava buried much of what are now eastern Washington and Oregon and western Idaho between about 17 and 14 million years ago.",
       "caption": "There were more than 300 flows, and some followed the river down to the ocean. As these things go, it is the smallest of its kind.",
       "tone": "plain",
       "sources": [
@@ -5785,9 +5790,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -5859,7 +5864,7 @@
         "meaning": "Shown where the fossils are found today"
       },
       "summary": "Ash from a distant Yellowstone eruption killed rhinos, horses and camels around a waterhole in what is now Nebraska about 12 million years ago.",
-      "caption": "They breathed the ash and died slowly, the smallest first and the largest last. In the hollow of the waterhole the ash lay up to three meters deep.",
+      "caption": "They breathed the ash and their lungs failed, the smallest first and the largest last. In the hollow of the waterhole the ash lay up to three meters deep.",
       "tone": "solemn",
       "sources": [
         {
@@ -5882,9 +5887,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -5930,9 +5935,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Date changed from 7 to 6 million years."
+        "note": "Date changed from 7 to 6 million years. Read a second time."
       },
       "dispute": "It may be an early human relative, or closer to gorillas. Whether it walked upright is also argued."
     },
@@ -5980,8 +5985,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Where it belongs on the human family tree is debated."
@@ -6029,8 +6034,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Parts of the canyon may be as old as 70 million years."
@@ -6079,8 +6084,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6128,8 +6133,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6176,10 +6181,11 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Dates changed from 3.85 to 2.95 million years."
-      }
+        "note": "Dates changed from 3.85 to 2.95 million years. Read a second time and corrected."
+      },
+      "dispute": "Whether it really climbed trees, or only kept the build of ancestors that did, is debated."
     },
     {
       "id": "toe-laetoli",
@@ -6225,8 +6231,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6273,8 +6279,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Its age is disputed, with estimates from 2.2 to 3.67 million years."
@@ -6322,8 +6328,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6369,9 +6375,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Date changed from 2.8 to about 3 million years."
+        "note": "Date changed from 2.8 to about 3 million years. Read a second time."
       },
       "dispute": "Some recent studies say the land bridge is older, perhaps 4 million years."
     },
@@ -6467,8 +6473,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6493,7 +6499,7 @@
         "meaning": "Shown at Olduvai Gorge, where the first skull was found"
       },
       "summary": "Paranthropus boisei, a side branch of our family with a massive skull, lived in East Africa from about 2.5 to 1.15 million years ago.",
-      "caption": "It shared the landscape with early members of our own genus for a very long time. Mary Leakey found the best-known skull in 1959.",
+      "caption": "It shared the landscape with early members of our own genus for a very long time. Mary Leakey found the skull that defines the species in 1959.",
       "tone": "plain",
       "sources": [
         {
@@ -6516,9 +6522,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
       "dispute": "Some put it in the genus Australopithecus instead."
     },
@@ -6565,8 +6571,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6620,9 +6626,9 @@
       },
       "review": {
         "needsDecision": false,
-        "checkedOn": "2026-12-27",
+        "checkedOn": "2026-12-30",
         "result": "corrected",
-        "note": "Start changed from 1.89 to about 2 million years."
+        "note": "Start changed from 1.89 to about 2 million years. Read a second time."
       }
     },
     {
@@ -6669,8 +6675,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Whether it was an ancestor of ours or a side branch is contested."
@@ -6718,8 +6724,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "How to classify them is controversial."
@@ -6768,8 +6774,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Some experts call the species Homo ergaster."
@@ -6864,8 +6870,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6962,8 +6968,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Some researchers count it as a form of Homo erectus."
@@ -6988,7 +6994,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "A meteorite struck what is now western India and left the round hollow of Lonar Lake about 570,000 years ago.",
-      "caption": "The crater is 1.8 kilometers wide and 150 meters deep. Its water is both salty and full of soda, a rare combination.",
+      "caption": "The crater is 1.8 kilometers wide and 150 meters deep. Its water is both salty and full of soda.",
       "tone": "plain",
       "sources": [
         {
@@ -7011,11 +7017,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "Older studies gave a much younger age of about 52,000 years."
+      "dispute": "An older dating gave about 52,000 years, and the newer age has been questioned too."
     },
     {
       "id": "toe-sima-de-los-huesos-hominins",
@@ -7061,8 +7067,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7109,8 +7115,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7158,8 +7164,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7207,8 +7213,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "A 2022 study gives at least 233,000 years; older work gave 195,000."
@@ -7256,8 +7262,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7305,8 +7311,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "An older dating gave only an age of more than 50,000 years."
@@ -7355,8 +7361,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "How far people or the climate were to blame is a long-running argument."
@@ -7452,8 +7458,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Dates for the burials run from about 92,000 to 100,000 years ago."
@@ -7501,8 +7507,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7549,8 +7555,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The flower burial is doubted; animals or bees may have brought the pollen."
@@ -7575,7 +7581,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Animals were getting stuck in natural asphalt in what is now the middle of Los Angeles about 38,000 years ago.",
-      "caption": "Hunters came for the trapped animals and got stuck as well. A museum stands over the seeps, and the asphalt is still bubbling.",
+      "caption": "Hunters came for the trapped animals and got stuck as well. A museum stands beside the pits, and the asphalt is still bubbling.",
       "tone": "plain",
       "sources": [
         {
@@ -7598,9 +7604,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -7646,8 +7652,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7693,8 +7699,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7789,8 +7795,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7836,8 +7842,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Whether the spots show real horses or something else is debated."
@@ -7884,8 +7890,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Some date the culture as late as 15,000 years ago."
@@ -7934,8 +7940,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "dataset": "timeline-of-everything-animals",
-  "version": "2.17.0",
-  "generated": "2026-12-28",
+  "version": "2.20.0",
+  "generated": "2026-12-30",
   "status": "private-research",
   "timeScale": "Signed astronomical Gregorian years; 0 = 1 BCE; BP epoch 1950. Source date and display precision are independent of sort values.",
   "events": [
@@ -47,11 +47,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "Whether sponges are the sister group to all other animals is not settled."
+      "dispute": "Fossils 890 million years old may be sponges. Whether sponges are sister to all other animals is open."
     },
     {
       "id": "toe-dickinsonia",
@@ -73,7 +73,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Dickinsonia lived in what is now Australia, China, Russia, Canada and Ukraine about 567 to 550 million years ago.",
-      "caption": "A ribbed oval, from a few millimetres to over a metre long. It has been called a jellyfish, a lichen and a giant protist. Animal is now the popular answer.",
+      "caption": "A ribbed oval, from a few millimeters to over a meter long. It has been called a jellyfish, a lichen and a giant protist. Animal is now the popular answer.",
       "tone": "dry",
       "sources": [
         {
@@ -96,8 +96,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "What Dickinsonia was is heavily debated. Many now read it as a seafloor animal."
@@ -145,8 +145,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Its relationship to snails and other molluscs is debated."
@@ -170,7 +170,7 @@
         "meaning": "A worldwide or widely scattered group; no single place."
       },
       "summary": "Cloudinids, an early animal family with some mineralised members, lived about 550 million years ago.",
-      "caption": "Cloudinids build millimetre-scale cones, one inside another. The cones survive. What the animal looked like, nobody knows.",
+      "caption": "Cloudinids build millimeter-scale cones, one inside another. The cones survive. What the animal looked like, nobody knows.",
       "tone": "dry",
       "sources": [
         {
@@ -240,8 +240,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -264,7 +264,7 @@
         "meaning": "A worldwide or widely scattered group; no single place."
       },
       "summary": "Wiwaxia lived in Cambrian seas about 520 to 505 million years ago.",
-      "caption": "Up to five centimetres of scales and spines. Researchers were long split between worm and mollusc. The evidence has been leaning towards mollusc.",
+      "caption": "Up to five centimeters of scales and spines. Researchers were long split between worm and mollusc. The evidence has been leaning towards mollusc.",
       "tone": "dry",
       "sources": [
         {
@@ -287,8 +287,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Its place among the animals has been debated. Evidence for a mollusc link is growing."
@@ -312,7 +312,7 @@
         "needsPlateReconstruction": true,
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
-      "summary": "Anomalocaris lived in what is now British Columbia, Canada, about 520 to 499 million years ago.",
+      "summary": "Anomalocaris lived in Cambrian seas about 520 to 499 million years ago. It is best known from British Columbia, Canada.",
       "caption": "The name means unlike other shrimp. It has swimming flaps, big compound eyes and a pair of grasping limbs at the front. Shrimp are relieved.",
       "tone": "dry",
       "sources": [
@@ -336,9 +336,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -384,8 +384,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -439,8 +439,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -487,8 +487,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -535,8 +535,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -697,8 +697,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -759,10 +759,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Its age is argued over. A 2023 study makes it about 430 million years old, which others doubt."
     },
     {
       "id": "toe-coelacanth",
@@ -806,8 +807,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -831,7 +832,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Dunkleosteus lived in what is now North America, Europe and Morocco about 382 to 358 million years ago.",
-      "caption": "An armoured fish patrols the open ocean, one of the first backboned animals to sit at the top of any food chain. Reviews from other fish are lost.",
+      "caption": "An armored fish patrols the open ocean, one of the first backboned animals to sit at the top of any food chain. Reviews from other fish are lost.",
       "tone": "dry",
       "sources": [
         {
@@ -854,8 +855,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -902,14 +903,14 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
     {
       "id": "toe-arthropleura",
-      "title": "Arthropleura, two metres of millipede",
+      "title": "Arthropleura, two meters of millipede",
       "categories": ["animals", "evolution"],
       "regions": ["Europe", "North America"],
       "time": {
@@ -927,7 +928,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Arthropleura lived in what is now Europe and North America about 344 to 292 million years ago.",
-      "caption": "A millipede at least two metres long walks the open woods near water. It is the largest land arthropod known. Its tracks are half a metre wide.",
+      "caption": "A millipede at least two meters long walks the open woods near water. It is the largest land arthropod known. Its tracks are up to half a meter wide.",
       "tone": "dry",
       "sources": [
         {
@@ -950,9 +951,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -1045,8 +1046,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "A 2025 study puts Hylonomus outside the group that holds reptiles and mammals."
@@ -1094,8 +1095,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "What kind of animal it was remains a subject of controversy."
@@ -1143,8 +1144,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1191,14 +1192,14 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
     {
       "id": "toe-meganeura",
-      "title": "Meganeura patrols the coal forests",
+      "title": "Meganeura, not quite a dragonfly",
       "categories": ["animals", "evolution"],
       "regions": ["Europe"],
       "time": {
@@ -1239,9 +1240,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -1287,8 +1288,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1335,8 +1336,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1382,14 +1383,14 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
     {
       "id": "toe-mesosaurus",
-      "title": "Mesosaurus, one lizard, two continents",
+      "title": "Mesosaurus, one reptile, two continents",
       "categories": ["animals", "evolution"],
       "regions": ["Southern Africa", "Africa", "South America"],
       "time": {
@@ -1430,9 +1431,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -1478,8 +1479,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Molecular dating suggests frogs split from other amphibians earlier, some 265 million years ago."
@@ -1526,8 +1527,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1574,8 +1575,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1622,8 +1623,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1641,12 +1642,12 @@
       },
       "place": {
         "kind": "region",
-        "label": "North-western Argentina (modern findspot)",
+        "label": "Northwestern Argentina (modern findspot)",
         "body": "earth",
         "needsPlateReconstruction": true,
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
-      "summary": "Eoraptor lived in what is now north-western Argentina about 231 to 228 million years ago.",
+      "summary": "Eoraptor lived in what is now northwestern Argentina about 231 to 228 million years ago.",
       "caption": "One of the earliest known dinosaurs is small and lightly built. It has several shapes of tooth, which suggests it ate more or less anything.",
       "tone": "dry",
       "sources": [
@@ -1670,8 +1671,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1765,8 +1766,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1784,13 +1785,13 @@
       },
       "place": {
         "kind": "region",
-        "label": "South-western United States (modern findspots)",
+        "label": "Southwestern United States (modern findspots)",
         "body": "earth",
         "needsPlateReconstruction": true,
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
-      "summary": "Coelophysis lived in what is now the south-western United States about 215 to 201 million years ago.",
-      "caption": "A slender two-legged hunter up to three metres long, and one of the earliest known dinosaur genera.",
+      "summary": "Coelophysis lived in what is now the southwestern United States about 215 to 201 million years ago.",
+      "caption": "A slender two-legged hunter up to three meters long, and one of the earliest known dinosaur genera.",
       "tone": "dry",
       "sources": [
         {
@@ -1813,8 +1814,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1861,8 +1862,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1886,7 +1887,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Proganochelys lived in what is now Germany and Switzerland about 210 million years ago.",
-      "caption": "A turtle about a metre long, with a complete shell already fitted. For over a century it was the most primitive turtle anyone knew.",
+      "caption": "A turtle about a meter long, with a complete shell already fitted. For over a century it was the most primitive turtle anyone knew.",
       "tone": "dry",
       "sources": [
         {
@@ -1909,8 +1910,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1933,7 +1934,7 @@
         "needsPlateReconstruction": true,
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
-      "summary": "Morganucodon lived in what is now Glamorgan, Wales, about 205 million years ago.",
+      "summary": "Morganucodon first appeared about 205 million years ago. Most of its fossils come from Glamorgan, Wales, and are somewhat younger.",
       "caption": "An early cousin of the mammals leaves plenty of bones in Glamorgan, Wales, and takes its name from the county. Almost none are still attached.",
       "tone": "dry",
       "sources": [
@@ -1957,9 +1958,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -2004,8 +2005,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Records of true sharks may go back as far as the Permian."
@@ -2030,7 +2031,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Plesiosaurus lived in what is now England about 200 to 193 million years ago.",
-      "caption": "Small head, long neck, broad turtle-like body, four paddles. It is about three and a half metres long and has lent its name to a whole order.",
+      "caption": "Small head, long neck, broad turtle-like body, four paddles. It is about three and a half meters long and has lent its name to a whole order.",
       "tone": "dry",
       "sources": [
         {
@@ -2053,8 +2054,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2078,7 +2079,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Cryolophosaurus lived in what is now Antarctica about 196 to 188 million years ago.",
-      "caption": "The first meat-eating dinosaur found in Antarctica, dug out in 1991. It had grown six or seven metres long, and was not yet full size.",
+      "caption": "The first meat-eating dinosaur found in Antarctica, dug out in 1991. It had grown six or seven meters long, and was not yet full size.",
       "tone": "dry",
       "sources": [
         {
@@ -2101,8 +2102,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2149,10 +2150,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Its rocks are hard to date. The estimates run from about 196 to 186 million years ago."
     },
     {
       "id": "toe-glacialisaurus",
@@ -2197,8 +2199,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2251,8 +2253,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2299,10 +2301,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "The oldest known animal on the salamander line, Triassurus of Kyrgyzstan, is older still, from the Triassic."
     },
     {
       "id": "toe-leedsichthys",
@@ -2324,7 +2327,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Leedsichthys lived in Jurassic oceans about 165 to 148 million years ago.",
-      "caption": "Among the largest fish ever to live, and mostly cartilage, which seldom fossilises. The species is called problematicus.",
+      "caption": "Among the largest fish ever to live, and mostly cartilage, which seldom fossilizes. The species is called problematicus.",
       "tone": "dry",
       "sources": [
         {
@@ -2347,8 +2350,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2395,8 +2398,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2420,7 +2423,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Brachiosaurus lived in what is now Colorado, United States, about 156 to 145 million years ago.",
-      "caption": "Eighteen to 22 metres long, with front limbs so long that it is named the arm lizard. The very long neck took no part in the naming.",
+      "caption": "Eighteen to 22 meters long, with front limbs so long that it is named the arm lizard. The very long neck took no part in the naming.",
       "tone": "dry",
       "sources": [
         {
@@ -2443,8 +2446,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2491,8 +2494,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2510,12 +2513,12 @@
       },
       "place": {
         "kind": "region",
-        "label": "Western United States (modern findspots)",
+        "label": "Western United States and Portugal (modern findspots)",
         "body": "earth",
         "needsPlateReconstruction": true,
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
-      "summary": "Diplodocus lived in what is now the western United States about 152 to 149 million years ago.",
+      "summary": "Diplodocus lived in what is now the western United States and Portugal. Most of its fossils are about 152 to 149 million years old.",
       "caption": "Named double beam in 1878 for some small bones under the tail that were thought unique. The rest of the animal was also noticeable.",
       "tone": "dry",
       "sources": [
@@ -2539,9 +2542,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -2564,7 +2567,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Pterodactylus lived in what is now Bavaria, Germany, about 151 to 148 million years ago.",
-      "caption": "The first pterosaur ever named and recognised as a flying reptile. The name means winged finger, which is exactly how it works.",
+      "caption": "The first pterosaur ever named and recognized as a flying reptile. The name means winged finger, which is exactly how it works.",
       "tone": "dry",
       "sources": [
         {
@@ -2587,8 +2590,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2635,8 +2638,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2660,7 +2663,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Iguanodon lived in what is now Belgium, Germany and Spain about 130 to 120 million years ago.",
-      "caption": "A plant eater nine to 11 metres long with a large spike on each thumb. They were possibly for defence. Nobody has asked it closely.",
+      "caption": "A plant eater nine to 11 meters long with a large spike on each thumb. They were possibly for defense. Nobody has asked it closely.",
       "tone": "dry",
       "sources": [
         {
@@ -2730,11 +2733,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
-      "dispute": "Some have argued that the feathers are collagen fibres instead."
+      "dispute": "Some have argued that the feathers are collagen fibers instead."
     },
     {
       "id": "toe-yutyrannus",
@@ -2779,8 +2782,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2827,8 +2830,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "It is not fully clear whether it mostly hunted dinosaurs or scavenged them."
@@ -2876,8 +2879,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2924,8 +2927,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2972,14 +2975,14 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
     {
       "id": "toe-nigersaurus",
-      "title": "Nigersaurus mows the riverbank",
+      "title": "Nigersaurus mows the ground",
       "categories": ["animals", "evolution"],
       "regions": ["West Africa", "Africa"],
       "time": {
@@ -2996,7 +2999,7 @@
         "point": [9.5, 16.8],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "Nigersaurus grazed in what is now the Sahara about 115 to 105 million years ago.",
+      "summary": "Nigersaurus lived in what is now Niger about 115 to 105 million years ago.",
       "caption": "It weighed about as much as an elephant and fed with its head close to the ground. Its wide mouth held more than 500 teeth.",
       "tone": "plain",
       "sources": [
@@ -3020,14 +3023,15 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Dates differ. Another range given for it is about 120 to 112 million years ago."
     },
     {
       "id": "toe-ant",
-      "title": "Ants get organised",
+      "title": "Ants get organized",
       "categories": ["animals", "evolution"],
       "regions": ["global"],
       "time": {
@@ -3115,8 +3119,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3140,7 +3144,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Argentinosaurus lived in what is now Patagonia, Argentina, about 106 million years ago.",
-      "caption": "Thirty to 35 metres long and 65 to 80 tonnes, going by a few bones. A farmer found the first one on his farm in 1987.",
+      "caption": "Thirty to 35 meters long and 65 to 80 metric tons, going by a few bones. A farmer found the first one on his farm in 1987.",
       "tone": "dry",
       "sources": [
         {
@@ -3163,10 +3167,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "A 2026 study makes its rocks this old. Earlier work took them to be millions of years younger."
     },
     {
       "id": "toe-patagotitan",
@@ -3188,7 +3193,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Giant sauropods of the genus Patagotitan lived in Patagonia about 101.6 million years ago.",
-      "caption": "A farm worker, Aurelio Hernández, found the first bone in 2010. Since then the giant has been put on a diet: from 69 tonnes on paper to 50 or 60.",
+      "caption": "A farm worker, Aurelio Hernández, found the first bone in 2010. Since then the giant has been put on a diet: from 69 metric tons on paper to 50 or 60.",
       "tone": "plain",
       "sources": [
         {
@@ -3211,9 +3216,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
       "dispute": "It is not settled which sauropod was the largest."
     },
@@ -3260,8 +3265,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Whether the known fossils belong to one species or two is unclear."
@@ -3309,8 +3314,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3357,8 +3362,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3404,8 +3409,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3428,7 +3433,7 @@
         "needsPlateReconstruction": true,
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
-      "summary": "Mosasaurus lived in what is now Maastricht, Netherlands, about 82 to 66 million years ago.",
+      "summary": "Mosasaurus lived in the seas about 82 to 66 million years ago. The first fossils known to science came from near Maastricht, Netherlands.",
       "caption": "A skull found near Maastricht is first taken for a crocodile or a whale. In 1808 Cuvier called it a giant marine lizard, and was right.",
       "tone": "dry",
       "sources": [
@@ -3452,9 +3457,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -3477,7 +3482,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Archelon lived in what is now South Dakota, United States, about 80 to 74 million years ago.",
-      "caption": "The largest turtle ever documented: 4.6 metres from head to tail and more than two tonnes.",
+      "caption": "The largest turtle ever documented: 4.6 meters from head to tail and more than two metric tons.",
       "tone": "dry",
       "sources": [
         {
@@ -3500,9 +3505,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -3525,7 +3530,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Parasaurolophus lived in what is now western North America about 76.5 to 73 million years ago.",
-      "caption": "A duck-billed plant eater over nine metres long, happy on two legs or four, with a crest sweeping off the back of its head.",
+      "caption": "A duck-billed plant eater over nine meters long, happy on two legs or four, with a crest sweeping off the back of its head.",
       "tone": "dry",
       "sources": [
         {
@@ -3548,8 +3553,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3573,7 +3578,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Oviraptor lived in what is now Mongolia about 75 to 71 million years ago.",
-      "caption": "Found by a nest of eggs in 1923 and named egg thief on the spot. The name has outlived the evidence.",
+      "caption": "Found by a nest of eggs in 1923 and named egg thief the next year. The eggs turned out to be its own. The name has outlived the evidence.",
       "tone": "dry",
       "sources": [
         {
@@ -3595,9 +3600,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -3620,7 +3625,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Velociraptor lived in what is now Mongolia and China about 75 to 71 million years ago.",
-      "caption": "The swift thief is about two metres long and weighs under 20 kilograms. The cinema has asked it to be bigger.",
+      "caption": "The swift thief is up to about two meters long and weighs under 20 kilograms. The cinema has asked it to be bigger.",
       "tone": "dry",
       "sources": [
         {
@@ -3643,9 +3648,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -3668,7 +3673,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Therizinosaurus lived in what is now Mongolia about 72 to 66 million years ago.",
-      "caption": "The scythe lizard is up to ten metres long and known from a few bones, including gigantic claws. Slow, and not one to startle.",
+      "caption": "The scythe lizard is up to ten meters long and known from a few bones, including gigantic claws. Slow, and not one to startle.",
       "tone": "dry",
       "sources": [
         {
@@ -3753,8 +3758,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Whether Vegavis was a modern bird, and which kind, has been debated since 2005."
@@ -3802,14 +3807,14 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
     {
       "id": "toe-ankylosaurus",
-      "title": "Ankylosaurus arrives in armour",
+      "title": "Ankylosaurus arrives in armor",
       "categories": ["animals", "evolution"],
       "regions": ["North America"],
       "time": {
@@ -3827,7 +3832,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Ankylosaurus lived in what is now western North America about 70 to 66 million years ago.",
-      "caption": "An armoured plant eater, the best known of its kind, though nobody has ever found a complete skeleton.",
+      "caption": "An armored plant eater, the best known of its kind, though nobody has ever found a complete skeleton.",
       "tone": "dry",
       "sources": [
         {
@@ -3875,7 +3880,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Pachycephalosaurus lived in what is now western North America about 70 to 66 million years ago.",
-      "caption": "Its skull roof is up to 22 centimetres thick. Most of what we know about it comes from skull roofs, for the same reason.",
+      "caption": "Its skull roof could be 22 to 25 centimeters thick. Most of what we know about it comes from skull roofs, for the same reason.",
       "tone": "dry",
       "sources": [
         {
@@ -3898,9 +3903,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -3946,8 +3951,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3994,8 +3999,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4042,8 +4047,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4067,7 +4072,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Quetzalcoatlus lived in what is now Texas, United States, about 68 to 66 million years ago.",
-      "caption": "A giant pterosaur, first known from several wing fragments, is named after the Aztec serpent god of the sky and the designer of a tailless aeroplane.",
+      "caption": "A giant pterosaur, first known from several wing fragments, is named after the Aztec serpent god of the sky and the designer of a tailless airplane.",
       "tone": "dry",
       "sources": [
         {
@@ -4090,8 +4095,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4138,8 +4143,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4150,9 +4155,9 @@
       "regions": ["Europe"],
       "time": {
         "start": -61658050,
-        "end": -40998050,
+        "end": -44998050,
         "precision": "1 million years",
-        "display": "about 62 to 41 million years ago",
+        "display": "about 62 to 45 million years ago",
         "confidence": "approximate"
       },
       "place": {
@@ -4162,7 +4167,7 @@
         "needsPlateReconstruction": true,
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
-      "summary": "Gastornis lived in what is now Europe about 62 to 41 million years ago.",
+      "summary": "Gastornis lived in what is now Europe about 62 to 45 million years ago.",
       "caption": "A very large flightless bird long cast as a hunter of tiny horses. The evidence now points elsewhere.",
       "tone": "dry",
       "sources": [
@@ -4200,9 +4205,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
       "dispute": "Whether the North American Diatryma is a separate genus is argued over."
     },
@@ -4226,7 +4231,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Passerines, the perching birds, originated in the Southern Hemisphere about 60 million years ago.",
-      "caption": "Three toes forward, one back, and a firm grip. About 60 per cent of all bird species now belong to this order, sparrows included.",
+      "caption": "Three toes forward, one back, and a firm grip. About 60 percent of all bird species now belong to this order, sparrows included.",
       "tone": "dry",
       "sources": [
         {
@@ -4249,10 +4254,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Another view puts the first perching birds later, around 50 million years ago."
     },
     {
       "id": "toe-titanoboa",
@@ -4274,7 +4280,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Titanoboa lived in what is now La Guajira, Colombia, about 60 to 58 million years ago.",
-      "caption": "A snake up to about 13 metres long lies in what is now a coal mine. Researchers took home 186 fossils of it, in pieces.",
+      "caption": "A snake up to about 13 meters long lies in what is now a coal mine. Researchers took home 186 fossils of it, in pieces.",
       "tone": "dry",
       "sources": [
         {
@@ -4297,8 +4303,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4344,8 +4350,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4392,8 +4398,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4438,8 +4444,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Molecular evidence suggests butterflies began earlier, in the Cretaceous."
@@ -4463,7 +4469,7 @@
         "meaning": "A worldwide or widely scattered group; no single place."
       },
       "summary": "The fossil range of rodents runs from the late Paleocene, about 56 million years ago, to the present.",
-      "caption": "One pair of front teeth in each jaw, always growing. It works. About 40 per cent of all mammal species are now rodents.",
+      "caption": "One pair of front teeth in each jaw, always growing. It works. About 40 percent of all mammal species are now rodents.",
       "tone": "dry",
       "sources": [
         {
@@ -4534,8 +4540,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4582,8 +4588,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4630,8 +4636,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4703,7 +4709,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Darwinius lived in what is now Messel, Germany, about 47 million years ago.",
-      "caption": "A young primate, 58 centimetres long, is found in 1983, split in two and sold separately. The halves were reunited in 2007.",
+      "caption": "A young primate, 58 centimeters long, is found in 1983, split in two and sold separately. The halves were reunited in 2007.",
       "tone": "dry",
       "sources": [
         {
@@ -4726,8 +4732,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4745,12 +4751,12 @@
       },
       "place": {
         "kind": "region",
-        "label": "The south-eastern United States and the Mediterranean region (modern findspots)",
+        "label": "The southeastern United States and the Mediterranean region (modern findspots)",
         "body": "earth",
         "needsPlateReconstruction": true,
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
-      "summary": "Basilosaurus lived in what is now the south-eastern United States and the Mediterranean region about 41 to 34 million years ago.",
+      "summary": "Basilosaurus lived in what is now the southeastern United States and the Mediterranean region about 41 to 34 million years ago.",
       "caption": "Named king lizard by mistake. It is a whale. The rules say the first name stands, so king lizard it remains.",
       "tone": "dry",
       "sources": [
@@ -4799,7 +4805,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Moeritherium lived in what is now North and West Africa about 37 to 35 million years ago.",
-      "caption": "An early member of the elephant order, about 75 centimetres at the shoulder, with four short tusks. A side branch, not a grandparent.",
+      "caption": "An early member of the elephant order, up to about 75 centimeters at the shoulder, with four tusks. A side branch, not a grandparent.",
       "tone": "dry",
       "sources": [
         {
@@ -4822,9 +4828,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -4847,7 +4853,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Paraceratherium lived across Eurasia about 34 to 23 million years ago.",
-      "caption": "About 4.8 metres at the shoulder and perhaps 15 to 20 tonnes, one of the largest land mammals ever. It did not bother with a horn.",
+      "caption": "About 4.8 meters at the shoulder and perhaps 15 to 20 metric tons, one of the largest land mammals ever. It did not bother with a horn.",
       "tone": "dry",
       "sources": [
         {
@@ -4870,10 +4876,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "A 2026 study cut the largest known animal to about 4.4 meters tall and 13.5 metric tons."
     },
     {
       "id": "toe-hummingbird",
@@ -4895,7 +4902,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Two hummingbird fossils found at Wiesloch in Germany are about 30 million years old.",
-      "caption": "Two hummingbird fossils sit in a Stuttgart drawer, unrecognised, because hummingbirds only live in the Americas. In 2004 somebody looks closer.",
+      "caption": "Two hummingbird fossils sit in a Stuttgart drawer, unrecognized, because hummingbirds only live in the Americas. In 2004 somebody looks closer.",
       "tone": "dry",
       "sources": [
         {
@@ -4918,9 +4925,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -4966,8 +4973,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5013,11 +5020,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "Its maximum size and body shape are uncertain."
+      "dispute": "Its size and shape are uncertain. So is its start, put anywhere from 28 to 16 million years ago."
     },
     {
       "id": "toe-kelenken",
@@ -5062,8 +5069,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5110,8 +5117,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5135,7 +5142,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Livyatan lived in what is now Peru about 9.9 to 8.9 million years ago.",
-      "caption": "A sperm whale up to 17 metres long, with an appetite. The species is named melvillei, after the author of Moby-Dick.",
+      "caption": "A sperm whale up to 17 meters long, with an appetite. The species is named melvillei, after the author of Moby-Dick.",
       "tone": "dry",
       "sources": [
         {
@@ -5158,8 +5165,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5183,7 +5190,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Argentavis lived in what is now Argentina about 9 to 6.8 million years ago.",
-      "caption": "The heaviest flying bird known, up to about 70 kilograms, with wings five or six metres across.",
+      "caption": "The heaviest flying bird known, up to about 70 kilograms, with wings five or six meters across.",
       "tone": "dry",
       "sources": [
         {
@@ -5206,14 +5213,14 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
     {
       "id": "toe-thylacosmilus",
-      "title": "Thylacosmilus copies the sabre teeth",
+      "title": "Thylacosmilus copies the saber teeth",
       "categories": ["animals", "evolution"],
       "regions": ["South America"],
       "time": {
@@ -5231,7 +5238,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Thylacosmilus lived in what is now Argentina about 9 to 3 million years ago.",
-      "caption": "It looks like a sabre-toothed cat and is closer to the marsupials. Evolution had the same idea twice.",
+      "caption": "It looks like a saber-toothed cat and is closer to the marsupials. Evolution had the same idea twice.",
       "tone": "dry",
       "sources": [
         {
@@ -5254,9 +5261,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -5279,7 +5286,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Mastodons lived in what is now North America about 8 million to 12,000 years ago.",
-      "caption": "Not mammoths. Mastodons split from the elephant family at least 28 million years ago and chewed differently.",
+      "caption": "Not mammoths. Mastodons split from the elephant family at least 28 million years ago and had molars of their own design.",
       "tone": "dry",
       "sources": [
         {
@@ -5302,14 +5309,14 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
       "id": "toe-toxodon",
-      "title": "Toxodon grazes the south",
+      "title": "Toxodon eats what is there",
       "categories": ["animals", "evolution"],
       "regions": ["South America"],
       "time": {
@@ -5327,7 +5334,7 @@
         "meaning": "Where the fossils are found today; no reconstructed point supplied."
       },
       "summary": "Toxodon lived in what is now South America about 5.3 million to 12,000 years ago.",
-      "caption": "A plant eater of about a tonne, from an order of South American hoofed animals that has no living members.",
+      "caption": "A plant eater of about a metric ton, from an order of South American hoofed animals that has no living members.",
       "tone": "dry",
       "sources": [
         {
@@ -5350,9 +5357,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -5398,8 +5405,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5470,7 +5477,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Megatherium lived in South America about 3.6 million to 12,000 years ago.",
-      "caption": "The largest species was an elephant-sized ground sloth of about four tonnes. It is not recorded in any tree.",
+      "caption": "The largest species was an elephant-sized ground sloth of about four metric tons. It is not recorded in any tree.",
       "tone": "dry",
       "sources": [
         {
@@ -5493,9 +5500,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -5549,7 +5556,7 @@
     },
     {
       "id": "toe-glyptodon",
-      "title": "Glyptodon, armoured and unhurried",
+      "title": "Glyptodon, armored and unhurried",
       "categories": ["animals", "evolution"],
       "regions": ["South America"],
       "time": {
@@ -5590,8 +5597,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5664,7 +5671,7 @@
         "meaning": "Shown at the largest collection of Smilodon fossils"
       },
       "summary": "Smilodon lived in the Americas about 2.5 million to 8,200 years ago.",
-      "caption": "Known as the sabre-toothed tiger, and not closely related to tigers. Hundreds of them followed dinner into the tar at La Brea.",
+      "caption": "Known as the saber-toothed tiger, and not closely related to tigers. Hundreds of them followed dinner into the tar at La Brea.",
       "tone": "dry",
       "sources": [
         {
@@ -5687,9 +5694,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -5710,7 +5717,7 @@
         "body": "earth",
         "representativePoint": [35.3512, -2.9936],
         "basis": "coordinates in the Wikipedia article on the place shown",
-        "meaning": "Where the first recognised remains were found"
+        "meaning": "Where the first recognized remains were found"
       },
       "summary": "Homo habilis lived in East and South Africa about 2.4 to 1.65 million years ago.",
       "caption": "One of the oldest species of early human, in East and South Africa. It was once drawn as a step on the way to us. The tree has more branches now.",
@@ -5736,15 +5743,15 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Whether it was our direct ancestor is contested. A jawbone may push it back to 2.8 million years."
     },
     {
       "id": "toe-lion",
-      "title": "Lions are recognisable",
+      "title": "Lions are recognizable",
       "categories": ["animals", "evolution"],
       "regions": ["East Africa", "Africa"],
       "time": {
@@ -5761,7 +5768,7 @@
         "representativePoint": [35.3512, -2.9936],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "The earliest fossils recognisable as lions, from Olduvai Gorge in Tanzania, are up to 2 million years old.",
+      "summary": "The earliest fossils recognizable as lions, from Olduvai Gorge in Tanzania, are up to 2 million years old.",
       "caption": "The earliest fossils anyone can call a lion come from Olduvai Gorge. Later its range will run from Africa to India.",
       "tone": "dry",
       "sources": [
@@ -5785,9 +5792,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -5833,8 +5840,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5881,8 +5888,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5929,8 +5936,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5954,7 +5961,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The steppe mammoths from which the Columbian mammoth descended reached North America about 1.5 to 1.3 million years ago.",
-      "caption": "Steppe mammoths from Eurasia reach North America, and the Columbian mammoth descends from them. It stands up to 4.2 metres at the shoulder.",
+      "caption": "Steppe mammoths from Eurasia reach North America, and the Columbian mammoth descends from them. It stands up to 4.2 meters at the shoulder.",
       "tone": "dry",
       "sources": [
         {
@@ -5977,8 +5984,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6025,8 +6032,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6050,7 +6057,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Megalania lived in Australia about 1.5 million to 50,000 years ago.",
-      "caption": "A giant monitor lizard, perhaps as long as seven metres. The Komodo dragon may be its closest living relative.",
+      "caption": "A giant monitor lizard, perhaps as long as seven meters. The Komodo dragon may be its closest living relative.",
       "tone": "dry",
       "sources": [
         {
@@ -6072,11 +6079,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
-      "dispute": "Its full size is highly uncertain. Estimates run from about 4.5 to 7 metres in total."
+      "dispute": "Its full size is highly uncertain. Estimates run from about 4.5 to 7 meters in total."
     },
     {
       "id": "toe-steppe-bison",
@@ -6098,7 +6105,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Steppe bison lived across the mammoth steppe about 650,000 to 3,000 years ago.",
-      "caption": "Steppe bison spread from Western Europe to Alaska. All the bison of North America, today's included, descend from them.",
+      "caption": "Steppe bison ranged from Western Europe to Alaska and Yukon. All the bison species of North America, today's included, descend from them.",
       "tone": "dry",
       "sources": [
         {
@@ -6121,10 +6128,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "When they died out is argued over. A 2022 study rejects Eurasian finds later than about 8,700 years ago."
     },
     {
       "id": "toe-palaeoloxodon-falconeri",
@@ -6146,7 +6154,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The dwarf elephant Palaeoloxodon falconeri lived on Sicily and Malta between about 500,000 and 200,000 years ago.",
-      "caption": "On Sicily and Malta, elephants shrink. The adults stand less than a metre tall. Their mainland relatives did not.",
+      "caption": "On Sicily and Malta, elephants shrink. The adults stand less than a meter tall. Their mainland relatives did not.",
       "tone": "dry",
       "sources": [
         {
@@ -6169,8 +6177,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6194,7 +6202,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Irish elk lived across northern Eurasia about 450,000 to 7,700 years ago.",
-      "caption": "A giant deer, ranging from Ireland to Lake Baikal and not closely related to elk. Its antlers could span more than 4.2 metres.",
+      "caption": "A giant deer, ranging from Ireland to Lake Baikal and not closely related to elk. Its antlers could span more than 4.2 meters.",
       "tone": "dry",
       "sources": [
         {
@@ -6217,10 +6225,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "The early date is uncertain. It rests on possible remains from Homersfield, England."
     },
     {
       "id": "toe-woolly-mammoth",
@@ -6264,8 +6273,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6313,8 +6322,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "How Homo naledi relates to other human species remains unclear."
@@ -6337,10 +6346,10 @@
         "body": "earth",
         "representativePoint": [6.9511, 51.2261],
         "basis": "coordinates in the Wikipedia article on the place shown",
-        "meaning": "Where the first recognised fossil was found"
+        "meaning": "Where the first recognized fossil was found"
       },
       "summary": "Neanderthals lived in Europe and Western and Central Asia about 240,000 to 40,000 years ago.",
-      "caption": "A separate branch of humans lives across Europe and western Asia. The first one recognised came out of the Neander Valley in 1856.",
+      "caption": "A separate branch of humans lives across Europe and western Asia. The first one recognized came out of the Neander Valley in 1856.",
       "tone": "dry",
       "sources": [
         {
@@ -6363,8 +6372,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The timeline of their extinction is uncertain. Some may have lasted longer in Iberia."
@@ -6413,8 +6422,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "They have no agreed species name, and new fossils are still being assigned to them."
@@ -6462,8 +6471,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6511,8 +6520,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6536,7 +6545,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Homo floresiensis lived on the island of Flores about 100,000 to 60,000 years ago.",
-      "caption": "A human about 1.1 metres tall lives on an island in Indonesia. Found in 2003 and nicknamed the hobbit. Islands do this.",
+      "caption": "A human about 1.1 meters tall lives on an island in Indonesia. Found in 2003 and nicknamed the hobbit. Islands do this.",
       "tone": "dry",
       "sources": [
         {
@@ -6559,8 +6568,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6584,7 +6593,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Genyornis, a large flightless bird, lived in Australia until about 50,000 to 40,000 years ago.",
-      "caption": "A flightless bird over two metres tall disappears as people arrive. Some of its eggs were cooked. It was closer to ducks and geese than to emus.",
+      "caption": "A flightless bird over two meters tall disappears as people arrive. Some of its eggs were cooked. It was closer to ducks and geese than to emus.",
       "tone": "dry",
       "sources": [
         {
@@ -6607,10 +6616,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "One study gave the cooked eggs to an extinct malleefowl. A 2022 study backed Genyornis."
     },
     {
       "id": "toe-procoptodon",
@@ -6656,8 +6666,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "It may have lasted until 18,000 years ago."
@@ -6704,8 +6714,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6728,7 +6738,7 @@
         "meaning": "A broad area; no single point supplied."
       },
       "summary": "Elasmotherium, a very large rhinoceros, survived until at least 39,000 years ago.",
-      "caption": "The last of a whole branch of rhinoceroses goes. It was the largest true rhinoceros known, at least 4.5 metres long.",
+      "caption": "The last of a whole branch of rhinoceroses goes. It was the largest true rhinoceros known, at least 4.5 meters long.",
       "tone": "dry",
       "sources": [
         {
@@ -6751,8 +6761,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6847,8 +6857,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6866,12 +6876,12 @@
       },
       "place": {
         "kind": "region",
-        "label": "North-east Siberia, Russia",
+        "label": "Northeast Siberia, Russia",
         "body": "earth",
         "representativePoint": [105.0, 61.0],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "The youngest reliable records of the woolly rhinoceros, from north-east Siberia, are about 14,000 years old.",
+      "summary": "The youngest reliable records of the woolly rhinoceros, from northeast Siberia, are about 14,000 years old.",
       "caption": "A rhinoceros in a fur coat with a hump. The climate warmed, and the coat became a problem.",
       "tone": "dry",
       "sources": [
@@ -6895,8 +6905,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "DNA in the soil may extend its survival to about 9,800 years ago."
@@ -6942,10 +6952,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "The range is also given as ending in 8000 BCE. The exact line of descent from wild sheep is unclear."
     },
     {
       "id": "toe-pig-domesticated",
@@ -6991,8 +7002,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7016,7 +7027,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Cattle were domesticated from wild aurochs in Anatolia, the Levant and western Iran about 10,500 years ago.",
-      "caption": "Someone looks at the aurochs, which has horns 80 centimetres long, and decides to keep some.",
+      "caption": "Someone looks at the aurochs, which has horns 80 centimeters long, and decides to keep some.",
       "tone": "dry",
       "sources": [
         {
@@ -7046,8 +7057,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7094,8 +7105,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "How early the bananas there were truly farmed is not certain."
@@ -7143,8 +7154,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7192,9 +7203,58 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
+      }
+    },
+    {
+      "id": "toe-chili-pepper",
+      "title": "Mexico starts to grow chilies",
+      "categories": ["animals", "domestication"],
+      "regions": ["Central America", "North America"],
+      "time": {
+        "start": -7050,
+        "end": -4050,
+        "precision": "century",
+        "display": "about 9,000 to 6,000 years ago",
+        "confidence": "approximate"
+      },
+      "place": {
+        "kind": "point",
+        "label": "East-central Mexico",
+        "body": "earth",
+        "point": [-97.393, 18.462],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Tehuacán"
+      },
+      "summary": "Farmers in east-central Mexico were growing chili peppers about 9,000 to 6,000 years ago.",
+      "caption": "The heat may be a plant's way of saying no, which people took as an invitation. After 1492 chilies reached the kitchens of nearly the whole world.",
+      "tone": "plain",
+      "sources": [
+        {
+          "title": "Chili pepper, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Chili_pepper",
+          "supports": "date, place and claims",
+          "kind": "wikipedia",
+          "revision": 1392327493
+        }
+      ],
+      "moreInfo": "https://en.wikipedia.org/wiki/Chili_pepper",
+      "image": {
+        "page": "https://commons.wikimedia.org/wiki/File:Madame_Jeanette_and_other_chillies.jpg",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "credit": "Takeaway",
+        "alt": "Yellow, red and green chili peppers on a white background",
+        "shows": "chilies today",
+        "status": "viewed"
+      },
+      "review": {
+        "needsDecision": false,
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -7240,8 +7300,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7287,8 +7347,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7361,7 +7421,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "The pin stands for Peru"
       },
-      "summary": "The oldest peanut pods yet found were left at a site in Peru about 7,600 years ago.",
+      "summary": "Peanut pods left about 7,600 years ago have been found in Peru.",
       "caption": "The plant came from farther south, near today's Bolivia and Argentina. It flowers above ground, then pushes its pods into the soil to ripen.",
       "tone": "plain",
       "sources": [
@@ -7384,9 +7444,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -7432,8 +7492,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7480,8 +7540,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "There may have been other domestications elsewhere in South Asia."
@@ -7529,8 +7589,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7578,8 +7638,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7601,9 +7661,9 @@
         "body": "earth",
         "representativePoint": [78.0, 21.0],
         "basis": "coordinates in the Wikipedia article on the place shown",
-        "meaning": "Shown at the centre of India"
+        "meaning": "Shown at the center of India"
       },
-      "summary": "The river-type water buffalo was domesticated in western India about 6,300 years ago.",
+      "summary": "The river-type water buffalo was probably domesticated in western India, about 6,300 years ago.",
       "caption": "The river buffalo is domesticated in India. The swamp buffalo of Southeast Asia is a separate story, with separate mud.",
       "tone": "dry",
       "sources": [
@@ -7627,58 +7687,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
-    },
-    {
-      "id": "toe-chili-pepper",
-      "title": "Mexico starts to grow chilies",
-      "categories": ["animals", "domestication"],
-      "regions": ["Central America", "North America"],
-      "time": {
-        "start": -4050,
-        "end": -4050,
-        "precision": "century",
-        "display": "about 6,000 years ago",
-        "confidence": "approximate"
-      },
-      "place": {
-        "kind": "point",
-        "label": "East-central Mexico",
-        "body": "earth",
-        "point": [-97.393, 18.462],
-        "basis": "coordinates in the Wikipedia article on the place shown",
-        "meaning": "Shown at Tehuacán"
-      },
-      "summary": "Farmers in east-central Mexico were growing chili peppers about 6,000 years ago.",
-      "caption": "The heat may be a plant's way of saying no, which people took as an invitation. After 1492 chilies reached the kitchens of nearly the whole world.",
-      "tone": "plain",
-      "sources": [
-        {
-          "title": "Chili pepper, Wikipedia",
-          "url": "https://en.wikipedia.org/wiki/Chili_pepper",
-          "supports": "date, place and claims",
-          "kind": "wikipedia",
-          "revision": 1392327493
-        }
-      ],
-      "moreInfo": "https://en.wikipedia.org/wiki/Chili_pepper",
-      "image": {
-        "page": "https://commons.wikimedia.org/wiki/File:Madame_Jeanette_and_other_chillies.jpg",
-        "license": "CC BY-SA 4.0",
-        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-        "credit": "Takeaway",
-        "alt": "Yellow, red and green chili peppers on a white background",
-        "shows": "chilies today",
-        "status": "viewed"
-      },
-      "review": {
-        "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -7702,7 +7713,7 @@
         "meaning": "The pin stands for New Guinea"
       },
       "summary": "People in New Guinea began to domesticate sugarcane about 6,000 years ago.",
-      "caption": "At first it was simply something sweet to chew. Turning the juice into crystals began in northern India, and much of the world's history followed the sugar.",
+      "caption": "At first it was mostly pig food. The earliest known sugar crystals were made later, in northern India, and much of the world's history followed the sugar.",
       "tone": "plain",
       "sources": [
         {
@@ -7724,9 +7735,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -7772,8 +7783,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7820,8 +7831,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7867,8 +7878,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Estimates run from about 3500 to 2000 BCE. Whether the Botai kept truly tame horses is disputed."
@@ -7916,8 +7927,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7942,7 +7953,7 @@
         "meaning": "The pin stands for Egypt"
       },
       "summary": "Egyptians were keeping bees by about 3100 BCE.",
-      "caption": "People had been robbing wild hives for much longer. Caves in Spain show honey gatherers from about 6000 BCE, long before anyone offered the bees housing.",
+      "caption": "People had been collecting wild honey for much longer. Cave paintings in Spain show them at it about 6000 BCE.",
       "tone": "plain",
       "sources": [
         {
@@ -7965,10 +7976,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "People may have tried keeping wild bees in artificial hives at least 10,000 years ago."
     },
     {
       "id": "toe-bombyx-mori-domesticated",
@@ -8013,8 +8025,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8060,8 +8072,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8109,11 +8121,10 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      },
-      "dispute": "Where exactly they were first tamed is unclear."
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      }
     },
     {
       "id": "toe-woolly-mammoth-extinct",
@@ -8158,8 +8169,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8206,8 +8217,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8231,7 +8242,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The dromedary was probably first domesticated in the Arabian Peninsula about 4,000 years ago.",
-      "caption": "A camel that can lose more than 30 per cent of its body water is put in charge of crossing deserts.",
+      "caption": "A camel that can lose more than 30 percent of its body water is put in charge of crossing deserts.",
       "tone": "dry",
       "sources": [
         {
@@ -8254,10 +8265,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Another account puts it earlier, in southern Arabia about 4000 to 3000 BCE."
     },
     {
       "id": "toe-domestic-duck-domesticated",
@@ -8302,10 +8314,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Few archaeological records exist, so the true date is unknown. The first writing on it is from about 500 BCE."
     },
     {
       "id": "toe-watermelon",
@@ -8351,10 +8364,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Which wild melon is the closest relative is not settled. A West African species is also named."
     },
     {
       "id": "toe-clove",
@@ -8398,8 +8412,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8446,10 +8460,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "The plant may instead be native to Southeast Asia."
     },
     {
       "id": "toe-oryza-glaberrima",
@@ -8494,8 +8509,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8520,7 +8535,7 @@
         "meaning": "The pin stands for the Tibetan Plateau"
       },
       "summary": "Herders in high Asia were keeping yaks by about 2,500 years ago.",
-      "caption": "That is the oldest dated proof, and people probably began earlier. The long-haired cattle are at home from the Himalayas to Mongolia and Siberia.",
+      "caption": "That is the oldest dated physical proof. The long-haired cattle are at home from the Himalayas to Mongolia and Siberia, and give milk, wool and meat.",
       "tone": "plain",
       "sources": [
         {
@@ -8543,9 +8558,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -8566,7 +8581,7 @@
         "body": "earth",
         "representativePoint": [-102.0, 23.0],
         "basis": "coordinates in the Wikipedia article on the place shown",
-        "meaning": "Shown at the centre of Mexico"
+        "meaning": "Shown at the center of Mexico"
       },
       "summary": "Turkeys were domesticated in central Mexico at least 2,000 years ago.",
       "caption": "People in central Mexico keep turkeys. The Spanish take some to Europe in the 16th century.",
@@ -8592,11 +8607,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
-      "dispute": "A second domestication may have happened in what is now the south-western United States."
+      "dispute": "A second domestication may have happened in what is now the southwestern United States."
     },
     {
       "id": "toe-goldfish-domesticated",
@@ -8617,8 +8632,8 @@
         "representativePoint": [103.0, 35.0],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "Red and orange colour mutations in the carp behind goldfish were first recorded in China during the Jin dynasty, 266 to 420 CE.",
-      "caption": "Some normally grey fish in China turn out red and orange. Somebody writes it down, and somebody else fetches a bowl.",
+      "summary": "Red and orange color mutations in the carp behind goldfish were first recorded in China during the Jin dynasty, 266 to 420 CE.",
+      "caption": "Some normally gray fish in China turn out red and orange. Somebody writes it down, and somebody else fetches a bowl.",
       "tone": "dry",
       "sources": [
         {
@@ -8641,8 +8656,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8688,8 +8703,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8713,7 +8728,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The moa of New Zealand died out within about 100 years of human settlement, which began around 1300.",
-      "caption": "Nine species of entirely wingless birds, some of them 3.6 metres tall at full stretch. People settled New Zealand and the moa lasted about a century.",
+      "caption": "Nine species of entirely wingless birds, some of them 3.6 meters tall at full stretch. People settled New Zealand and the moa lasted about a century.",
       "tone": "plain",
       "sources": [
         {
@@ -8736,8 +8751,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8784,8 +8799,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8832,8 +8847,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "It is not certain which animal Vespucci saw."
@@ -8858,7 +8873,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The last confirmed aurochs died in the Jaktorów forest in Poland in 1627.",
-      "caption": "The wild ancestor of cattle ends in a Polish forest. Its descendants number over 900 million and mostly stand in fields.",
+      "caption": "The wild ancestor of cattle ends in a Polish forest, where the last cow dies of natural causes. Its descendants mostly stand in fields.",
       "tone": "dry",
       "sources": [
         {
@@ -8881,11 +8896,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "Some reports suggest aurochs lasted up to a century longer in south-eastern Europe."
+      "dispute": "Some reports suggest aurochs lasted up to a century longer in southeastern Europe."
     },
     {
       "id": "toe-dodo-extinct",
@@ -8978,8 +8993,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9026,8 +9041,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The exact date is unknown."
@@ -9074,8 +9089,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9100,7 +9115,7 @@
         "meaning": "Shown at Bering Island"
       },
       "summary": "Steller's sea cow was hunted to extinction by 1768, 27 years after Europeans first met it.",
-      "caption": "Described by a shipwrecked naturalist in 1741. Slow, easily caught, nine metres long and edible. It was gone within 27 years.",
+      "caption": "Described by a shipwrecked naturalist in 1741. Slow, easily caught, nine meters long and edible. It was gone within 27 years.",
       "tone": "plain",
       "sources": [
         {
@@ -9123,10 +9138,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Sightings were still being reported after the official date of 1768."
     },
     {
       "id": "toe-platypus-1799",
@@ -9172,8 +9188,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9197,7 +9213,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The bluebuck, an antelope of South Africa, became extinct in 1799 or 1800.",
-      "caption": "A blue-grey antelope of the south-western Cape, extinct by about 1800.",
+      "caption": "A blue-grey antelope of the southwestern Cape, extinct by about 1800.",
       "tone": "dry",
       "sources": [
         {
@@ -9220,8 +9236,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9268,10 +9284,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "There are hints that it was still growing wild into the 1840s."
     },
     {
       "id": "toe-rafflesia-arnoldii",
@@ -9293,7 +9310,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "A Malay servant found a giant rafflesia flower on an expedition in Sumatra in 1818.",
-      "caption": "The naturalist Joseph Arnold and the governor Stamford Raffles got the names. The parasite's flower is a meter wide and smells of rotting flesh.",
+      "caption": "The surgeon Joseph Arnold and the governor Stamford Raffles got the names. The parasite's flower is a meter wide and smells of rotting flesh.",
       "tone": "plain",
       "sources": [
         {
@@ -9316,9 +9333,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -9341,7 +9358,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The breeding of ornamental koi began in Niigata, Japan, in the early 19th century.",
-      "caption": "Breeders in Niigata start selecting carp for colour. The carp were food until someone noticed the pattern.",
+      "caption": "Breeders in Niigata start selecting carp for color. The carp were food until someone noticed the pattern.",
       "tone": "dry",
       "sources": [
         {
@@ -9364,8 +9381,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9412,8 +9429,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "When the wild birds died out is unclear: between 1805 and 1836."
@@ -9462,8 +9479,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9558,8 +9575,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Whether it was a species or a kind of American mink is still debated."
@@ -9606,11 +9623,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "The same article also gives 1851."
+      "dispute": "The date is uncertain. About 1850 and 1851 are also given."
     },
     {
       "id": "toe-newtons-parakeet",
@@ -9632,7 +9649,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The last recorded specimen of Newton's parakeet was collected on Rodrigues in 1875.",
-      "caption": "It was slate blue in a family that is mostly green. Early visitors praised its flavor, and storms in the late 1800s are thought to have finished what hunger began.",
+      "caption": "Slate blue in a family that is mostly green. Early visitors praised its flavor. Lost forest made it scarce, and storms in the late 1800s are thought to have ended it.",
       "tone": "solemn",
       "sources": [
         {
@@ -9654,9 +9671,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -9733,7 +9750,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Kew Gardens sent about 2,000 rubber tree seedlings to Ceylon in 1876.",
-      "caption": "Henry Wickham had brought Kew some 70,000 seeds of the Amazon tree, and about one in 25 came up. Another 22 plants went to Singapore.",
+      "caption": "Henry Wickham had smuggled some 70,000 seeds of the Amazon tree to Kew, and about one in 25 came up. Another 22 plants went to Singapore.",
       "tone": "plain",
       "sources": [
         {
@@ -9755,9 +9772,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -9803,10 +9820,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "The IUCN gives 1875, the year of the last preserved bird, as the last time it was seen."
     },
     {
       "id": "toe-jack-baboon",
@@ -9898,8 +9916,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "His hatching year, about 1832, is an estimate."
@@ -9947,8 +9965,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9995,8 +10013,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10043,8 +10061,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10091,8 +10109,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10187,8 +10205,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10236,8 +10254,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10284,8 +10302,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10357,7 +10375,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "New Zealand put the dolphin Pelorus Jack under legal protection on 26 September 1904.",
-      "caption": "For 24 years he swam beside ships through a risky strait. Then someone on the steamer Penguin fired a rifle at him, and the government stepped in.",
+      "caption": "He swam beside ships near a dangerous channel from 1888 to 1912. In 1904 someone on the steamer Penguin tried to shoot him with a rifle, and the government stepped in.",
       "tone": "plain",
       "sources": [
         {
@@ -10379,9 +10397,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
       "dispute": "That it was the first law for a single sea animal is believed, not proven."
     },
@@ -10429,8 +10447,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Sightings of similar animals continue. Their identity is doubted."
@@ -10477,15 +10495,15 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "Another credible sighting was reported in 1924."
+      "dispute": "Later sightings called credible were reported in 1924, 1952, 1961 and 1963."
     },
     {
       "id": "toe-komodo-dragon-1910",
-      "title": "Rumours of a land crocodile",
+      "title": "Rumors of a land crocodile",
       "categories": ["animals", "conservation"],
       "regions": ["Southeast Asia", "Asia"],
       "time": {
@@ -10503,7 +10521,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Europeans first documented the Komodo dragon in 1910.",
-      "caption": "Rumours of a land crocodile reach a Dutch colonial officer. The islanders already call it that. It is the largest living lizard, up to three metres long.",
+      "caption": "Rumors of a land crocodile reach a Dutch colonial officer. The islanders already call it that. It is the largest living lizard, up to three meters long.",
       "tone": "dry",
       "sources": [
         {
@@ -10526,8 +10544,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10551,7 +10569,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The laughing owl of New Zealand was largely or completely extinct by 1914.",
-      "caption": "It had been widespread when European settlers arrived. By 1914 it was largely or completely extinct.",
+      "caption": "It had been widespread when European settlers arrived. The last confirmed one was found dead at a station in Canterbury on 5 July 1914.",
       "tone": "plain",
       "sources": [
         {
@@ -10573,9 +10591,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -10621,8 +10639,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10669,8 +10687,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10717,8 +10735,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "That he saved the Lost Battalion is a legend that cannot be proved."
@@ -10766,8 +10784,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10814,10 +10832,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Balto was credited as the lead dog, but whether that is true was questioned."
     },
     {
       "id": "toe-hachiko",
@@ -10884,7 +10903,7 @@
         "body": "earth",
         "meaning": "A broad area; no single point supplied."
       },
-      "summary": "The last wild European bison was shot in the north-western Caucasus in 1927.",
+      "summary": "The last wild European bison was shot in the northwestern Caucasus in 1927.",
       "caption": "The species survives only in captivity. From those animals it is bred back, and by the late 2010s there are several thousand.",
       "tone": "plain",
       "sources": [
@@ -10908,8 +10927,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10931,10 +10950,10 @@
         "body": "earth",
         "representativePoint": [153.0933, -26.6542],
         "basis": "coordinates in the Wikipedia article on the place shown",
-        "meaning": "Shown at south-east Queensland, near its former range"
+        "meaning": "Shown at southeast Queensland, near its former range"
       },
       "summary": "The paradise parrot of eastern Australia became extinct in 1927.",
-      "caption": "A colourful parrot of the grassy woodland on the border of Queensland and New South Wales. The name did not protect it.",
+      "caption": "A colorful parrot of the grassy woodland on the border of Queensland and New South Wales. The name did not protect it.",
       "tone": "dry",
       "sources": [
         {
@@ -10956,8 +10975,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10975,13 +10994,14 @@
       },
       "place": {
         "kind": "region",
-        "label": "Syria",
+        "label": "Azraq, Jordan",
         "body": "earth",
-        "representativePoint": [38.0, 35.0],
-        "basis": "coordinates in the Wikipedia article on the place shown"
+        "representativePoint": [36.815, 31.834],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at the Azraq oasis, near where the last known wild one was shot"
       },
       "summary": "The Syrian wild ass became extinct in 1927.",
-      "caption": "It runs through Job, Psalms and Jeremiah, and out of the record in 1927.",
+      "caption": "It runs through Job, Psalms and Jeremiah, and out of the record in 1927. The last known wild one was shot near the Azraq oasis in Jordan.",
       "tone": "dry",
       "sources": [
         {
@@ -11003,9 +11023,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -11051,8 +11071,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11099,8 +11119,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11147,8 +11167,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11171,7 +11191,7 @@
         "representativePoint": [-70.6167, 41.4],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "The heath hen of the north-eastern United States became extinct in 1932.",
+      "summary": "The heath hen of the northeastern United States became extinct in 1932.",
       "caption": "Once so common that servants bargained not to be fed it more than a few days a week. The last one was nicknamed Booming Ben.",
       "tone": "dry",
       "sources": [
@@ -11194,8 +11214,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11241,10 +11261,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Its extinction is not certain. Unconfirmed sightings followed in the 1950s and 1970s."
     },
     {
       "id": "toe-congo-peafowl",
@@ -11337,8 +11358,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11386,8 +11407,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11433,10 +11454,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Antlers photographed in a shop in Laos in 1991 were taken as evidence that some had survived."
     },
     {
       "id": "toe-toolache-wallaby-extinct",
@@ -11458,8 +11480,8 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at Robe, within its former range"
       },
-      "summary": "The toolache wallaby of south-eastern Australia is listed as extinct since 1939.",
-      "caption": "A wallaby of south-eastern Australia is recorded as extinct from here on.",
+      "summary": "The toolache wallaby of southeastern Australia is listed as extinct since 1939.",
+      "caption": "The last wild ones were seen in 1924. The last known toolache wallaby lived on in captivity until 1939.",
       "tone": "plain",
       "sources": [
         {
@@ -11481,9 +11503,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -11529,8 +11551,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11577,8 +11599,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11625,8 +11647,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11673,8 +11695,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11721,8 +11743,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Accounts differ on who bought the cub."
@@ -11820,8 +11842,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11869,8 +11891,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11917,8 +11939,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11965,8 +11987,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12012,8 +12034,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12060,8 +12082,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12085,7 +12107,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Short-tailed albatrosses, declared extinct in 1949, laid an egg on Tori-shima in 1954.",
-      "caption": "Feather hunters had killed them by the million. About 50 young birds had been out at sea the whole time, missing both the slaughter and the obituary.",
+      "caption": "Feather hunters had killed them by the million, by some estimates. About 50 young birds had been out at sea the whole time, missing both the slaughter and the obituary.",
       "tone": "plain",
       "sources": [
         {
@@ -12108,9 +12130,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -12157,8 +12179,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12204,8 +12226,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12252,8 +12274,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "A 2019 study questioned what the experiment shows about domestication."
@@ -12301,8 +12323,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12326,7 +12348,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The last wild toromiro tree on Easter Island was cut down in 1960.",
-      "caption": "The Rapa Nui carved its wood into statues and ceremonial objects. Seeds that Thor Heyerdahl took from one tree keep it alive in gardens overseas.",
+      "caption": "The Rapa Nui carved its wood into statues and ceremonial objects. Seeds that Thor Heyerdahl took from one tree helped keep it alive in gardens overseas.",
       "tone": "solemn",
       "sources": [
         {
@@ -12349,9 +12371,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -12396,8 +12418,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12422,7 +12444,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Ham, a young chimpanzee, became the first ape in space on 31 January 1961.",
-      "caption": "For 16 minutes and 39 seconds he pulled his lever when the light flashed, as taught, for banana pellets. He came back well and lived until 1983.",
+      "caption": "In a flight of 16 minutes and 39 seconds he pushed his levers as trained: pellets for a right answer, a shock for a wrong one. He came back safely and lived until 1983.",
       "tone": "plain",
       "sources": [
         {
@@ -12444,9 +12466,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -12491,8 +12513,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Listed as possibly extinct, in case some survive."
@@ -12540,8 +12562,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12588,8 +12610,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Other accounts put the last bird in 1941, in Arabia."
@@ -12636,8 +12658,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12684,8 +12706,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12732,8 +12754,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "That Captain Cook gave the tortoise is a tradition, not proven."
@@ -12781,8 +12803,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12828,8 +12850,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12853,7 +12875,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Caspian tiger lived in western and central Asia until the 1970s.",
-      "caption": "Tigers lived from eastern Turkey to western China until about now. It was also called the Mazandaran tiger.",
+      "caption": "Its range once ran from eastern Turkey to western China. It was also called the Mazandaran tiger.",
       "tone": "plain",
       "sources": [
         {
@@ -12875,10 +12897,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Some may have lived on in eastern Turkey until the 1990s."
     },
     {
       "id": "toe-japanese-sea-lion-extinct",
@@ -12923,8 +12946,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12970,8 +12993,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13018,8 +13041,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13068,8 +13091,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13164,8 +13187,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13213,8 +13236,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13262,8 +13285,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13309,8 +13332,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13406,8 +13429,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13480,7 +13503,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Cologne Zoo gave the young lion Marjan to Kabul Zoo in 1978.",
-      "caption": "He lived through a coup, an occupation, a civil war and the Taliban, losing his sight on the way. When he died in 2002, Afghans mourned a survivor.",
+      "caption": "He lived through a coup, an occupation, a civil war and the Taliban, losing his sight on the way. He died in 2002, and Afghans see him as a symbol of survival.",
       "tone": "plain",
       "sources": [
         {
@@ -13498,9 +13521,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -13523,7 +13546,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The last official sighting of a Japanese otter was in Susaki, Kōchi, in 1979.",
-      "caption": "The last official sighting is a photograph at a river mouth in Kōchi. It was declared extinct in 2012, and remains a prefecture's official animal.",
+      "caption": "The last official sighting is a photograph at a river mouth in Kōchi. It was declared extinct in 2012, and remains the official animal of Ehime Prefecture.",
       "tone": "dry",
       "sources": [
         {
@@ -13546,9 +13569,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -13594,8 +13617,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13690,8 +13713,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13738,8 +13761,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13785,8 +13808,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13834,8 +13857,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13882,8 +13905,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13907,7 +13930,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The last confirmed sightings of the Alaotra grebe were in 1983 or 1985.",
-      "caption": "Fish-eating fish were introduced to its lake. They ate the grebe's food and probably the grebe.",
+      "caption": "Meat-eating fish were introduced to its lake. They probably ate the grebe's food, or the grebe, or both.",
       "tone": "dry",
       "sources": [
         {
@@ -13930,9 +13953,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -14075,10 +14098,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "The size of the 1985 herd is also given as 20 deer."
     },
     {
       "id": "toe-jerdons-courser",
@@ -14101,7 +14125,7 @@
         "meaning": "Shown at the Sri Lankamalleswara sanctuary"
       },
       "summary": "Jerdon's courser, unseen by science since 1848, was found again in 1986.",
-      "caption": "It had an excuse: it comes out only at night, in thorny scrub. It is known from just a small part of southeastern India.",
+      "caption": "It had an excuse: it is active mostly at dusk and by night, in sparse scrub forest. It is known from just a small part of southeastern India.",
       "tone": "plain",
       "sources": [
         {
@@ -14124,10 +14148,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Other reports place it near the Godavari river in the 1860s, and again some time before 1935."
     },
     {
       "id": "toe-california-condor-1987",
@@ -14172,8 +14197,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14219,8 +14244,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14267,8 +14292,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14293,7 +14318,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The last golden toad was seen near Monteverde, Costa Rica, on 15 May 1989.",
-      "caption": "One bright orange male, in a cloud forest four square kilometres across. It became the poster child for the decline of the amphibians.",
+      "caption": "One bright orange male, in a cloud forest four square kilometers across. It became the poster child for the decline of the amphibians.",
       "tone": "plain",
       "sources": [
         {
@@ -14315,8 +14340,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14340,7 +14365,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Edwin Duffus's dog chased a Jamaican iguana, thought extinct, into a hollow log in 1990.",
-      "caption": "None had been seen since 1948, and imported mongooses had the blame. Eggs and hatchlings now get a safe start at Hope Zoo.",
+      "caption": "None had been seen alive since 1940, and imported mongooses had the blame. Eggs and hatchlings now get a safe start at Hope Zoo.",
       "tone": "plain",
       "sources": [
         {
@@ -14363,9 +14388,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -14411,8 +14436,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14507,8 +14532,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "There is concern that the saola may already be extinct."
@@ -14556,8 +14581,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14581,7 +14606,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Kākāpō Recovery Programme began in New Zealand in 1995.",
-      "caption": "The only flightless parrot, and the heaviest. Efforts to save it had all failed until the recovery programme began.",
+      "caption": "The only flightless parrot, and the heaviest. Efforts to save it had all failed until the recovery program began.",
       "tone": "dry",
       "sources": [
         {
@@ -14652,8 +14677,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14748,8 +14773,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Whether it belongs to that ancient family has been disputed."
@@ -14798,8 +14823,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14846,8 +14871,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14894,8 +14919,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14943,8 +14968,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The species is listed as possibly extinct. An unconfirmed sighting was filmed later."
@@ -14965,9 +14990,9 @@
         "kind": "region",
         "label": "Andalusia, Spain",
         "body": "earth",
-        "representativePoint": [-4.0, 40.0],
+        "representativePoint": [-4.6, 37.3],
         "basis": "coordinates in the Wikipedia article on the place shown",
-        "meaning": "Shown at the centre of Spain"
+        "meaning": "Shown in the middle of Andalusia"
       },
       "summary": "In 2002 only 94 Iberian lynx survived, in Andalusia.",
       "caption": "Only 94 are left. Rabbits are restocked, lynx are moved, and by 2024 there are 2,401.",
@@ -14993,9 +15018,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -15019,7 +15044,7 @@
         "meaning": "Shown at Wuhan on the Yangtze"
       },
       "summary": "The Chinese paddlefish was last seen alive in 2003.",
-      "caption": "One of the largest freshwater fish, over 3.6 metres long and possibly seven. It was last seen alive in 2003.",
+      "caption": "One of the largest freshwater fish, over 3.6 meters long and possibly seven. It was last seen alive in 2003.",
       "tone": "plain",
       "sources": [
         {
@@ -15042,8 +15067,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15186,14 +15211,14 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
     {
       "id": "toe-poouli",
-      "title": "The last known poʻouli dies",
+      "title": "The last captive poʻouli dies",
       "categories": ["animals", "extinction"],
       "regions": ["Oceania"],
       "time": {
@@ -15212,7 +15237,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The last poʻouli in captivity died on Maui on 26 November 2004.",
-      "caption": "Students had found this Hawaiian honeycreeper only in 1973. Two birds were known to be left when one was caught for breeding, and the plan came too late.",
+      "caption": "Students had found this Hawaiian honeycreeper only in 1973. By 1997 just three birds were known. One was caught for breeding in 2004, but no mate could be found.",
       "tone": "solemn",
       "sources": [
         {
@@ -15234,9 +15259,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -15282,8 +15307,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15330,8 +15355,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15379,8 +15404,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15427,8 +15452,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15476,8 +15501,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Whether it was a species of its own is disputed."
@@ -15526,8 +15551,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15575,8 +15600,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15623,8 +15648,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Estimates of its weight vary widely."
@@ -15673,8 +15698,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15721,8 +15746,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15747,7 +15772,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Christmas Island pipistrelle, a small bat, was last detected on 26 August 2009.",
-      "caption": "Calls for a breeding programme began in 2006. It was approved in July 2009, when one bat was left. In August it was heard for the last time.",
+      "caption": "Calls for a breeding program began in 2006. It was approved in July 2009, when one bat was left. In August it was heard for the last time.",
       "tone": "plain",
       "sources": [
         {
@@ -15817,8 +15842,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15866,8 +15891,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15914,8 +15939,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15939,7 +15964,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The western black rhinoceros was declared extinct in 2011.",
-      "caption": "Poaching finished it. Surveys in Cameroon since 2006 had found none.",
+      "caption": "Poaching had cut its numbers down to a handful. Surveys in Cameroon since 2006 had found none.",
       "tone": "plain",
       "sources": [
         {
@@ -15961,9 +15986,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -16009,8 +16034,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The IUCN still lists it as extinct in the wild."
@@ -16111,8 +16136,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -16354,8 +16379,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -16454,8 +16479,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -16502,8 +16527,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -16550,8 +16575,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -16575,7 +16600,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "George, the last known snail of the species Achatinella apexfulva, died at the age of 14 in January 2019.",
-      "caption": "The species was named in 1789 from shells on a Hawaiian lei. A hunting snail that people brought to the islands ate most of the rest.",
+      "caption": "He was named after Lonesome George, the last Pinta Island tortoise. A hunting snail that people brought to Hawaii in the 1950s was a major cause of the decline.",
       "tone": "solemn",
       "sources": [
         {
@@ -16598,9 +16623,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -16645,8 +16670,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -16744,8 +16769,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -16793,10 +16818,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "The number set free in June 2022 is also given as eight."
     },
     {
       "id": "toe-african-cheetah-translocation-to-india",
@@ -16842,8 +16868,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The new cheetahs belong to a subspecies that is not native to India."
@@ -16941,8 +16967,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     }

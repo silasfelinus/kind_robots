@@ -3,6 +3,10 @@ import { createError, defineEventHandler, readBody } from 'h3'
 import prisma from '../../utils/prisma'
 import { errorHandler } from '../../utils/error'
 import { authAndGate } from '../../utils/comfyGate'
+import { effectiveShowMature } from '../../utils/contentAccess'
+import { requireChatMeshAdmin } from '../../utils/chatMeshAvailability'
+import { normalizeFigureForgeSource } from '../../utils/figureForgeSource'
+import { buildFigureArtRequest, parseFigureArtDraft } from '~/utils/figureForge'
 import {
   ART_REQUEST_KEY_REUSABLE_STATUSES,
   artRequestKeyFingerprint,
@@ -222,7 +226,43 @@ function facetRequest(body: ArtEnqueueRequest | null): {
 export default defineEventHandler(async (event) => {
   try {
     const rawBody = (await readBody(event)) as
-      (ArtEnqueueRequest & { dreamArtSetId?: unknown }) | null
+      | (ArtEnqueueRequest & { dreamArtSetId?: unknown; figureForge?: unknown })
+      | null
+    let figureBody: ArtEnqueueRequest | null = null
+    if (rawBody && Object.hasOwn(rawBody, 'figureForge')) {
+      const auth = await requireChatMeshAdmin(event)
+      const draft =
+        Object.keys(rawBody).length === 1
+          ? parseFigureArtDraft(rawBody.figureForge)
+          : null
+      if (!draft)
+        throw createError({
+          statusCode: 400,
+          message: 'Invalid Figure Forge reference request.',
+        })
+      if (
+        (draft.spec.variant === 'anatomy' || draft.spec.markMature) &&
+        !effectiveShowMature(auth.user)
+      )
+        throw createError({
+          statusCode: 403,
+          message: 'Mature content must be enabled for mature references.',
+        })
+      if (draft.sourceImageBase64) {
+        try {
+          draft.sourceImageBase64 = await normalizeFigureForgeSource(
+            draft.sourceImageBase64,
+          )
+        } catch {
+          throw createError({
+            statusCode: 400,
+            message:
+              'The reference image must be a valid JPEG up to 1024 × 1024.',
+          })
+        }
+      }
+      figureBody = buildFigureArtRequest(draft)
+    }
     const dreamSet =
       rawBody && Object.prototype.hasOwnProperty.call(rawBody, 'dreamArtSetId')
         ? await prepareDreamArtSetDispatch(
@@ -230,7 +270,8 @@ export default defineEventHandler(async (event) => {
             await requireDailyDreamMember(event),
           )
         : null
-    const body: ArtEnqueueRequest | null = dreamSet?.body ?? rawBody
+    const body: ArtEnqueueRequest | null =
+      figureBody ?? dreamSet?.body ?? rawBody
     const engine = normalizeEnqueueEngine(body?.engine)
     const requestedPrompt = String(
       body?.promptString || body?.artPrompt || body?.prompt || '',

@@ -16,6 +16,19 @@ test('pictured explicit Krea selection survives ordinary drawing intent parsing'
     'Can you draw me a picture of a fox woman? Krea2?',
   )
   assert.equal(model.model, 'krea2')
+  const mid = splitChatArtModel(
+    'Can you draw me a picture of a fox woman? Krea2? In a garden?',
+  )
+  assert.equal(mid.model, 'krea2')
+  assert.deepEqual(drawingAsk(mid.subject), {
+    kind: 'draw',
+    subject: 'a fox woman. In a garden',
+  })
+  assert.equal(splitChatArtModel('What can you do? Krea2?').model, null)
+  assert.equal(
+    splitChatArtModel('Draw a fox. A sign that says Krea2? In a garden.').model,
+    null,
+  )
   assert.deepEqual(drawingAsk(model.subject), {
     kind: 'draw',
     subject: 'a fox woman',

@@ -1,3 +1,4 @@
+import { drawingAsk } from './chatDrawing'
 import { MAX_LORAS_PER_JOB } from './loraLimits'
 
 export const CHAT_ART_LIMIT = MAX_LORAS_PER_JOB
@@ -83,12 +84,23 @@ export function applyChatArtPhrases(prompt: string, settings: ChatArtSettings) {
 
 /** Narrow explicit selectors; incidental references to Krea stay in the request. */
 export function splitChatArtModel(subject: string) {
-  const separateKrea = subject.match(/[.?!]\s+krea[\s-]*2(?:\s+turbo)?\s*\??$/i)
-  if (separateKrea?.index !== undefined)
-    return {
-      subject: subject.slice(0, separateKrea.index).trim(),
-      model: 'krea2',
-    }
+  const isolated = /[.?!]\s+krea[\s-]*2(?:\s+turbo)?\s*(?:[.?!](?=\s|$)|$)/gi
+  for (const clause of subject.matchAll(isolated)) {
+    if (clause.index === undefined) continue
+    const stop = clause.index + 1
+    const before = subject.slice(0, stop)
+    const ask = drawingAsk(before)
+    if (!ask || !['draw', 'again', 'surprise'].includes(ask.kind)) continue
+    // People often phrase a visual afterthought as a short question. Keep
+    // those fragments as caption detail without pulling in unrelated asks.
+    const after = subject
+      .slice(clause.index + clause[0].length)
+      .replace(
+        /(^|[.!?]\s+)(\s*(?:in|on|at|under|over|beside|near|behind|with|wearing|holding)\s+[^.!?]+)\?/gi,
+        '$1$2.',
+      )
+    return { subject: (before + after).trim(), model: 'krea2' }
+  }
   const match = subject.match(
     /\s+(?:using|with)\s+(?:(krea[\s-]*2(?:\s+turbo)?)|checkpoint\s+([^\n]{1,100}))\s*[.!?]?$/i,
   )

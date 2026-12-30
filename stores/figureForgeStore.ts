@@ -3,6 +3,10 @@ import { computed, reactive, ref, watch } from 'vue'
 import { performFetch } from '@/stores/utils'
 import { useUserStore } from '@/stores/userStore'
 import {
+  isFigureExpressionKey,
+  isFigureExpressionReceipt,
+} from '@/utils/figureExpressionSheet'
+import {
   DEFAULT_FIGURE,
   FIGURE_VIEW_ORDER,
   type FigureView,
@@ -138,6 +142,174 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
         !!readSavedView('front')?.imageId),
   )
 
+  const expressionJob = ref<{ key: string; id: number } | null>(null)
+  const expressionUrl = ref('')
+  const expressionStatus = ref('')
+  const expressionBusy = ref(false)
+  let expressionVersion = 0
+  let expressionTimer: ReturnType<typeof setTimeout> | null = null
+  const expressionStorage = computed(() =>
+    accountId.value && activeSheetId.value && sheetClass.value === 'clothed'
+      ? `${STORAGE_KEY}:${accountId.value}:${activeSheetId.value}:expression`
+      : null,
+  )
+  const canGenerateExpression = computed(
+    () =>
+      !!expressionStorage.value &&
+      !!sourceImageBase64.value &&
+      !preparingReferences.value &&
+      !expressionBusy.value,
+  )
+
+  function stopExpression() {
+    expressionVersion++
+    if (expressionTimer) clearTimeout(expressionTimer)
+    expressionTimer = null
+    if (expressionUrl.value) URL.revokeObjectURL(expressionUrl.value)
+    expressionUrl.value = ''
+    expressionJob.value = null
+    expressionStatus.value = ''
+    expressionBusy.value = false
+  }
+
+  async function pollExpression(current: number) {
+    const receipt = expressionJob.value
+    const owner = accountId.value
+    if (!receipt || !owner || current !== expressionVersion) return
+    expressionBusy.value = true
+    expressionStatus.value = 'Waiting for expression sheet…'
+    try {
+      const result = await performFetch<{
+        job: JobView & {
+          id: number
+          userId: number
+          payload?: {
+            requestKey?: unknown
+            save?: { isPublic?: boolean; isMature?: boolean }
+          }
+        }
+      }>(`/api/art/queue/${receipt.id}`, { cache: 'no-store' })
+      if (current !== expressionVersion) return
+      const job = result.success ? result.data?.job : null
+      if (
+        !job ||
+        job.id !== receipt.id ||
+        job.userId !== owner ||
+        job.payload?.requestKey !== receipt.key ||
+        !isFigureExpressionReceipt(job.payload) ||
+        job.payload.save?.isPublic !== false ||
+        job.payload.save?.isMature !== false
+      )
+        throw new Error('The private expression receipt is unavailable.')
+      if (job.status === 'PENDING' || job.status === 'RUNNING') {
+        expressionTimer = setTimeout(
+          () => void pollExpression(current),
+          POLL_MS,
+        )
+        return
+      }
+      if (
+        job.status !== 'DONE' ||
+        !Number.isSafeInteger(job.artImageId) ||
+        !job.artImageId ||
+        job.artImageId < 1
+      )
+        throw new Error(
+          'The expression sheet could not be generated. You can retry with your references.',
+        )
+      const id = job.artImageId
+      const token = userStore.token || userStore.user?.token || ''
+      const response = await fetch(`/api/art/image/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(60000),
+      })
+      const record = response.ok ? (await response.json()).data : null
+      if (current !== expressionVersion) return
+      if (
+        record?.id !== id ||
+        record.userId !== owner ||
+        record.isPublic !== false ||
+        record.isMature !== false
+      )
+        throw new Error(
+          'The saved expression sheet is no longer private to this account.',
+        )
+      const url = await fetchFile(`/api/art/images/${id}/file`, 'image/png')
+      if (current !== expressionVersion) return URL.revokeObjectURL(url)
+      expressionUrl.value = url
+      expressionStatus.value = ''
+      expressionBusy.value = false
+    } catch (cause) {
+      if (current !== expressionVersion) return
+      expressionBusy.value = false
+      expressionStatus.value =
+        cause instanceof Error
+          ? cause.message
+          : 'Could not display expression sheet.'
+    }
+  }
+
+  function reopenExpression() {
+    stopExpression()
+    const key = expressionStorage.value
+    if (!key || !import.meta.client) return
+    try {
+      const receipt = JSON.parse(window.localStorage.getItem(key) ?? 'null')
+      if (
+        !receipt ||
+        !isFigureExpressionKey(receipt.key) ||
+        !Number.isSafeInteger(receipt.id) ||
+        receipt.id < 1
+      )
+        return
+      expressionJob.value = receipt
+      void pollExpression(expressionVersion)
+    } catch {}
+  }
+
+  async function generateExpression() {
+    const storage = expressionStorage.value
+    if (!canGenerateExpression.value || !storage) return
+    stopExpression()
+    const current = expressionVersion
+    const key = `figure-expression:${crypto.randomUUID()}`
+    expressionBusy.value = true
+    expressionStatus.value = 'Submitting expression sheet…'
+    try {
+      const result = await performFetch<{ jobId: number }>('/api/art/enqueue', {
+        method: 'POST',
+        body: JSON.stringify({
+          figureExpression: {
+            requestKey: key,
+            seed: newSeed(),
+            sourceImageBase64: sourceImageBase64.value,
+          },
+        }),
+      })
+      if (current !== expressionVersion) return
+      const id = result.success ? result.data?.jobId : null
+      if (!id || !Number.isSafeInteger(id) || id < 1)
+        throw new Error(
+          result.message || 'Expression request was not accepted.',
+        )
+      expressionJob.value = { key, id }
+      try {
+        window.localStorage.setItem(storage, JSON.stringify({ key, id }))
+      } catch {}
+      await pollExpression(current)
+    } catch (cause) {
+      if (current !== expressionVersion) return
+      expressionBusy.value = false
+      expressionStatus.value =
+        cause instanceof Error
+          ? cause.message
+          : 'Could not submit expression sheet.'
+    }
+  }
+
+  watch(expressionStorage, reopenExpression, { flush: 'sync' })
+
   function readNamedSheets(): NamedSheet[] {
     if (!accountId.value || !import.meta.client) return []
     try {
@@ -192,6 +364,7 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
     }
     void resume()
     watchSavedAngles()
+    if (!expressionJob.value) reopenExpression()
   }
 
   function newNamedSheet(name: string) {
@@ -955,6 +1128,7 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
   )
 
   function close() {
+    stopExpression()
     cancelSheetExport()
     stopSheetWatch()
     clearReferenceFiles()
@@ -964,6 +1138,10 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
   }
 
   return {
+    canGenerateExpression,
+    expressionStatus,
+    expressionUrl,
+    generateExpression,
     spec,
     profile,
     imageId,

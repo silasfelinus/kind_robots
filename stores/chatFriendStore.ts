@@ -25,6 +25,10 @@ import {
   type ChatPartnerSource,
   type FreshPartnerInput,
 } from '@/utils/chatFriendPartners'
+import {
+  CHAT_PICTURE_ONLY_TEXT,
+  type ChatPictureInput,
+} from '@/utils/chatPicture'
 import type { ChatChoices } from '@/utils/chatChoices'
 import type { ChatDrawing } from '@/utils/chatDrawing'
 import type { ChatResponder } from '@/utils/chatResponder'
@@ -768,10 +772,10 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     avatarNotice.value = ''
   }
 
-  async function send(text: string) {
+  async function send(text: string, picture?: ChatPictureInput) {
     const thread = active.value
     const generation = openGeneration
-    const content = text.trim()
+    const content = text.trim() || (picture ? CHAT_PICTURE_ONLY_TEXT : '')
     if (!thread || !content || sending.value) return false
     if (!enabled.value) {
       error.value = 'Texting is paused. Your message was not sent.'
@@ -799,7 +803,11 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     error.value = ''
     notice.value = ''
     try {
-      const body = JSON.stringify({ content, requestId })
+      const body = JSON.stringify({
+        content,
+        requestId,
+        ...(picture ? { picture } : {}),
+      })
       const response = await performFetch<{
         message: ChatFriendMessage
         issue: string | null
@@ -1082,10 +1090,19 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     messageId: number,
     full = false,
   ) {
+    const generation = openGeneration
+    const account = user.user?.id
+    if (!account || active.value?.thread.id !== threadId) return null
     const response = await performFetch<{ jpeg: string }>(
       `/api/chat-threads/${threadId}/pictures/${messageId}${full ? '?full=1' : ''}`,
       { cache: 'no-store' },
     )
+    if (
+      generation !== openGeneration ||
+      account !== user.user?.id ||
+      active.value?.thread.id !== threadId
+    )
+      return null
     return response.success && response.data
       ? 'data:image/jpeg;base64,' + response.data.jpeg
       : null

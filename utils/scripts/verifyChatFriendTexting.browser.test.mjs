@@ -6,13 +6,14 @@ import { build } from 'esbuild'
 import { parse, compileScript } from '@vue/compiler-sfc'
 import { chromium } from 'playwright'
 
+const pictureOnly = process.argv.includes('--picture-attachment')
 const replyLengthOnly = process.argv.includes('--reply-length')
 
 const fixtures = {
   '@/stores/userStore':
-    "import { reactive } from 'vue'; const user = reactive({ user: { id: 7 }, isLoggedIn: true, isAdmin: REPLY_LENGTH_ADMIN, isFamily: true }); export const useUserStore = () => user".replace(
+    "import { reactive } from 'vue'; const user = reactive({ user: { id: 7 }, isLoggedIn: true, isAdmin: REPLY_LENGTH_ADMIN, isFamily: true, showMature: false }); export const useUserStore = () => user".replace(
       'REPLY_LENGTH_ADMIN',
-      String(replyLengthOnly),
+      String(replyLengthOnly || pictureOnly),
     ),
   '@/stores/utils':
     "export const performFetch = async (url, options) => (await fetch(url, { ...options, headers: { 'content-type': 'application/json' } })).json()",
@@ -29,6 +30,7 @@ const fixtures = {
     "import { createPinia } from 'pinia'",
     "import Conversation from '/components/chat-friend/chat-friend-conversation.vue'",
     "import Message from '/components/chat-friend/chat-friend-message.vue'",
+    "import Picture from '/components/chat-friend/chat-friend-picture.vue'",
     "import ArtSettings from '/components/chat-friend/chat-friend-art-settings.vue'",
     "import { useChatFriendStore } from '@/stores/chatFriendStore'",
     "import { useUserStore } from '@/stores/userStore'",
@@ -40,6 +42,7 @@ const fixtures = {
     '} })',
     'app.use(createPinia())',
     'app.component("chat-friend-message", Message)',
+    'app.component("chat-friend-picture", Picture)',
     'app.component("chat-friend-art-settings", ArtSettings)',
     'app.component("icon", { render: () => h("i") })',
     'app.mount("#app")',
@@ -200,6 +203,7 @@ async function exercise(viewport) {
   }
   const requests = { get: null, post: null }
   const sends = []
+  const pictures = new Map()
   const retries = []
   const holds = []
   function hold(method) {
@@ -250,6 +254,18 @@ async function exercise(viewport) {
       route.request().url(),
     ).pathname.split('/')
     const id = Number(thread)
+    if (operation === 'pictures') {
+      const messageId = Number(
+        new URL(route.request().url()).pathname.split('/').at(-1),
+      )
+      const jpeg = pictures.get(id + ':' + messageId)
+      await route.fulfill(
+        jpeg
+          ? { json: { success: true, data: { jpeg } } }
+          : { status: 404, json: { success: false } },
+      )
+      return
+    }
     if (route.request().method() === 'PATCH' && operation === 'responder') {
       const patch = route.request().postDataJSON()
       replyChoices.push({ id, ...patch })
@@ -284,6 +300,10 @@ async function exercise(viewport) {
         sent.content,
         sent.requestId,
       )
+      if (sent.picture) {
+        message.picture = { isMature: sent.picture.isMature }
+        pictures.set(id + ':' + message.id, sent.picture.jpeg)
+      }
       states.set(
         id,
         snapshot(id, 'delivered', [...states.get(id).messages, message]),
@@ -340,6 +360,85 @@ async function exercise(viewport) {
       timeout: 15000,
     })
     await compose.waitFor()
+    if (pictureOnly) {
+      const attach = page.getByRole('button', { name: 'Attach picture' })
+      const input = page.locator('input[aria-label="Choose picture"]')
+      const send = page.getByRole('button', { name: 'Send' })
+      const prepared = page.getByTestId('chat-friend-attachment-draft')
+      const dataUrl = await page.evaluate(() =>
+        document.createElement('canvas').toDataURL('image/png'),
+      )
+      const image = {
+        name: 'test.png',
+        mimeType: 'image/png',
+        buffer: Buffer.from(dataUrl.split(',')[1], 'base64'),
+      }
+      await input.setInputFiles({
+        name: 'no.exe',
+        mimeType: 'application/octet-stream',
+        buffer: Buffer.from('invalid'),
+      })
+      await page
+        .getByRole('alert')
+        .getByText('Choose a JPG, PNG or WebP picture.', { exact: false })
+        .waitFor()
+      await input.setInputFiles({
+        ...image,
+        buffer: Buffer.alloc(12 * 1024 * 1024 + 1),
+      })
+      await page
+        .getByText('Choose a picture smaller than 12 MB.', { exact: true })
+        .waitFor()
+      const chooser = page.waitForEvent('filechooser')
+      await attach.click()
+      await (await chooser).setFiles(image)
+      await prepared.getByText('test.png').waitFor()
+      await prepared
+        .getByRole('button', { name: 'Remove attached picture' })
+        .click()
+      await prepared.waitFor({ state: 'hidden' })
+      assert.equal(await send.isDisabled(), true)
+      assert.equal(sends.length, 0)
+      await input.setInputFiles(image)
+      await prepared.waitFor()
+      await send.click()
+      await prepared.waitFor({ state: 'hidden' })
+      assert.equal(sends[0]?.sent.content, 'Please look at this picture.')
+      assert.match(sends[0]?.sent.picture.jpeg, /^\/9j\//)
+      assert.equal(sends[0]?.sent.picture.isMature, false)
+      await page
+        .getByRole('button', { name: 'Open the picture full size' })
+        .waitFor()
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await page
+        .getByRole('button', { name: 'Open the picture full size' })
+        .waitFor()
+      await input.setInputFiles(image)
+      await prepared.waitFor()
+      await compose.fill('Look at the colors')
+      await send.click()
+      await prepared.waitFor({ state: 'hidden' })
+      assert.equal(sends[1]?.sent.content, 'Look at the colors')
+      await input.setInputFiles(image)
+      await prepared.waitFor()
+      await page
+        .getByRole('button', { name: 'Switch test account and partner' })
+        .click()
+      await prepared.waitFor({ state: 'hidden' })
+      await page.getByRole('textbox', { name: 'Message' }).waitFor()
+      assert.equal(
+        await page
+          .getByRole('button', { name: 'Open the picture full size' })
+          .count(),
+        0,
+      )
+      assert.deepEqual(pageErrors, [])
+      console.log(
+        'Private picture attach, remove, image-only and caption send, reload and account switch passed at',
+        viewport.width,
+      )
+      return
+    }
     await page.getByText('Art settings', { exact: true }).click()
     await page.getByText('Use these settings for requested pictures').click()
     await page.getByLabel('Default checkpoint').selectOption('37')

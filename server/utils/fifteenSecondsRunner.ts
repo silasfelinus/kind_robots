@@ -321,13 +321,18 @@ function scriptAnswer(result: string | null): string {
   }
 }
 
-function stillPromptProblem(doc: FilmDoc, script: FilmScript): string | null {
+function promptProblem(doc: FilmDoc, script: FilmScript): string | null {
   for (const shot of script.shots) {
     const [problem] = checkArtPromptContract({
       prompt: filmStillPrompt(doc, shot),
       engine: doc.look.checkpoint ? 'comfy' : 'krea2',
     })
     if (problem) return `A picture can't be painted. ${problem.detail}`
+    const [stuck] = checkArtPromptContract({
+      prompt: filmClipPrompt(doc, shot),
+      engine: 'ltx',
+    })
+    if (stuck) return `A shot can't be filmed. ${stuck.detail}`
   }
   return null
 }
@@ -373,7 +378,7 @@ async function stepWriting(film: FilmRow, doc: FilmDoc): Promise<void> {
   // The art queue refuses a picture with wording it knows paints badly, so
   // the director hears about it now, while there is time to write it again.
   const unpaintable =
-    verdict.ok && !lastTry ? stillPromptProblem(doc, verdict.script) : null
+    verdict.ok && !lastTry ? promptProblem(doc, verdict.script) : null
   if (unpaintable) verdict = { ok: false, reason: unpaintable }
   if (!verdict.ok) {
     if (lastTry) throw new Error(`No usable script. ${verdict.reason}`)

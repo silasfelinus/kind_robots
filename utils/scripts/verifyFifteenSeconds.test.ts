@@ -9,6 +9,7 @@ import {
   FILM_HOUSE_LOOK,
   FILM_MUSIC_SECONDS,
   applyFilmScript,
+  filmClipPrompt,
   filmClipSeconds,
   filmDirectorPrompt,
   filmFileName,
@@ -22,6 +23,7 @@ import {
   publicFilmTrouble,
   readFilmScript,
   tidyPicture,
+  usedFilmIdeas,
 } from '../fifteenSeconds'
 import {
   FILM_CARD_SECONDS,
@@ -30,6 +32,7 @@ import {
   filmShotSeconds,
 } from '../filmJoin'
 import { filmPitchAsk, filmSparks } from '../filmSparks'
+import { checkArtPromptContract } from '../../server/utils/artPromptContract'
 
 const picture =
   'A round copper robot with a paper crown waters a glowing sunflower on a rooftop at dusk'
@@ -163,6 +166,41 @@ assert.equal(filmDirectorPrompt(doc).split('=== IDEA END ===').length, 2)
 assert.ok(wrapped.ok)
 const planned = applyFilmScript(doc, wrapped.script)
 assert.equal(planned.shots.length, 2)
+// The queue refuses a prompt with a doubled full stop, and directors write
+// their pictures and motions as sentences.
+const sentences = read(
+  script({
+    shots: Array.from({ length: 2 }, () => ({
+      picture: `${picture}.`,
+      motion: 'The robot tips the can. The flower sneezes glitter!',
+    })),
+  }),
+)
+assert.ok(sentences.ok)
+for (const shot of applyFilmScript(doc, sentences.script).shots) {
+  const prompt = filmClipPrompt(doc, shot)
+  assert.match(prompt, /^The robot tips the can\. The flower sneezes glitter/)
+  assert.deepEqual(checkArtPromptContract({ prompt, engine: 'ltx' }), [])
+}
+// An idea is spent once it is filmed, or when it failed twice.
+const ideaFilm = (ideaChatId: number, status: string) => ({
+  ideaChatId,
+  chatId: null,
+  status,
+})
+assert.deepEqual(
+  [
+    ...usedFilmIdeas([
+      ideaFilm(1, 'FAILED'),
+      ideaFilm(2, 'FAILED'),
+      ideaFilm(2, 'FAILED'),
+      ideaFilm(3, 'DONE'),
+      ideaFilm(4, 'CLIPS'),
+      { ideaChatId: null, chatId: 9, status: 'DONE' },
+    ]),
+  ],
+  [2, 3, 4, 9],
+)
 // The setup is over quickly, and every clip is long enough for its shot.
 const lengths = filmShotSeconds(2)
 assert.ok(lengths[0]! < lengths[1]!)

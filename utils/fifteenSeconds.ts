@@ -586,10 +586,36 @@ export function filmStillPrompt(
   return [shot.picture, doc.look.style].filter(Boolean).join(', ')
 }
 
-export function filmClipPrompt(doc: FilmDoc, shot: FilmShot): string {
+/** A motion is a whole sentence with its own full stop. Joined to the picture
+ * with another one it read ".." and the queue refused every clip. */
+export function filmClipPrompt(
+  doc: FilmDoc,
+  shot: Pick<FilmShot, 'picture' | 'motion'>,
+): string {
   return [shot.motion || 'gentle movement', shot.picture, doc.look.style]
+    .map((part) => part.trim().replace(/[\s.,;:…]+$/, ''))
     .filter(Boolean)
     .join('. ')
+}
+
+/** Ideas no director may take any more: filmed, being filmed, or failed
+ * twice. A film that failed once gives its idea back. */
+export function usedFilmIdeas(
+  films: ReadonlyArray<{
+    ideaChatId: number | null
+    chatId: number | null
+    status: string
+  }>,
+): Set<number> {
+  const used = new Set<number>()
+  const failed = new Set<number>()
+  for (const { ideaChatId, chatId, status } of films) {
+    if (chatId !== null) used.add(chatId)
+    if (ideaChatId === null) continue
+    if (status !== 'FAILED' || failed.has(ideaChatId)) used.add(ideaChatId)
+    failed.add(ideaChatId)
+  }
+  return used
 }
 
 /** Endings the film maker words itself. Anything else a film stopped on may

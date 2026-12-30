@@ -33,7 +33,39 @@
       @submit.prevent="store.createReference()"
     >
       <div v-if="phase === 'references'" class="contents">
-        <h2 class="text-base font-bold">Figure references</h2>
+        <h2 class="text-base font-bold">Character sheet</h2>
+        <label class="flex flex-col gap-1 text-sm">
+          <span class="font-semibold">Saved sheets on this browser</span>
+          <select
+            class="select w-full"
+            :value="store.activeSheetId"
+            :disabled="store.submitting || store.addingViews"
+            @change="openSavedSheet"
+          >
+            <option value="">Quick workspace</option>
+            <option
+              v-for="sheet in store.savedSheets"
+              :key="sheet.id"
+              :value="sheet.id"
+            >
+              {{ sheet.name }}
+            </option>
+          </select>
+        </label>
+        <div class="flex flex-wrap items-end gap-2">
+          <label class="flex min-w-32 flex-1 flex-col gap-1 text-sm">
+            <span class="font-semibold">New sheet name</span>
+            <input v-model="newName" maxlength="60" class="input w-full" />
+          </label>
+          <button
+            type="button"
+            class="btn btn-outline"
+            :disabled="!newName.trim() || store.submitting || store.addingViews"
+            @click="addSavedSheet"
+          >
+            New sheet
+          </button>
+        </div>
         <template v-if="turnaround">
           <label
             v-if="turnaround.spec.variant === 'clothed'"
@@ -81,7 +113,7 @@
             <select
               v-model="turnaround.spec.variant"
               class="select w-full"
-              :disabled="store.busy"
+              :disabled="store.busy || store.namedOptionsLocked"
               @change="clearReferences"
             >
               <option value="clothed">Clothed</option>
@@ -96,6 +128,7 @@
           >
             <input
               v-model="turnaround.spec.fictionalAdultConfirmed"
+              :disabled="store.busy || store.namedOptionsLocked"
               type="checkbox"
               class="checkbox"
             />
@@ -119,7 +152,7 @@
           >
             <input
               v-model="turnaround.spec.markMature"
-              :disabled="store.busy"
+              :disabled="store.busy || store.namedOptionsLocked"
               type="checkbox"
               class="checkbox"
             />
@@ -134,6 +167,10 @@
           This older workflow creates a private anatomy reference from a
           description. For clothed art, use the studio’s Art library instead.
         </p>
+        <p v-if="store.namedOptionsLocked" class="text-xs">
+          This sheet keeps the same settings for every angle. Start a new sheet
+          to change them.
+        </p>
         <div class="grid grid-cols-2 gap-2">
           <label
             v-for="control in controls"
@@ -144,7 +181,7 @@
             <select
               v-model="store.spec[control.key]"
               class="select select-bordered w-full"
-              :disabled="store.busy"
+              :disabled="store.busy || store.namedOptionsLocked"
             >
               <option
                 v-for="(option, value) in control.options"
@@ -153,6 +190,34 @@
               >
                 {{ option.label }}
               </option>
+            </select>
+          </label>
+        </div>
+
+        <div v-if="turnaround" class="grid grid-cols-2 gap-2">
+          <label class="flex flex-col gap-1 text-sm">
+            <span class="font-semibold">Hair</span>
+            <select
+              v-model="store.spec.hair"
+              class="select w-full"
+              :disabled="store.busy || store.namedOptionsLocked"
+            >
+              <option value="reference">Keep hair</option>
+              <option value="none">No hair</option>
+            </select>
+          </label>
+          <label
+            v-if="turnaround.spec.variant === 'clothed'"
+            class="flex flex-col gap-1 text-sm"
+          >
+            <span class="font-semibold">Clothing finish</span>
+            <select
+              v-model="store.spec.clothingFinish"
+              class="select w-full"
+              :disabled="store.busy || store.namedOptionsLocked"
+            >
+              <option value="standard">Standard</option>
+              <option value="sheer-layer">Sheer over an opaque outfit</option>
             </select>
           </label>
         </div>
@@ -166,7 +231,7 @@
             v-model="store.spec.details"
             class="textarea textarea-bordered min-h-24 w-full"
             :maxlength="FIGURE_DETAILS_MAX"
-            :disabled="store.busy"
+            :disabled="store.busy || store.namedOptionsLocked"
             placeholder="broad shoulders, soft belly, strong thighs, wide nose"
           />
         </label>
@@ -185,8 +250,20 @@
         </p>
 
         <button
-          type="submit"
+          v-if="turnaround"
+          type="button"
           class="btn btn-primary"
+          :disabled="!store.canQueueTurnaround"
+          @click="store.queueTurnaround()"
+        >
+          {{
+            store.addingViews ? 'Queuing angles…' : 'Generate all four views'
+          }}
+        </button>
+        <button
+          type="submit"
+          class="btn"
+          :class="turnaround ? 'btn-outline' : 'btn-primary'"
           :disabled="
             store.busy ||
             Boolean(store.refusal) ||
@@ -221,8 +298,8 @@
           </button>
         </fieldset>
         <p class="text-xs">
-          Render each angle separately. A 3D job uses your selected rendered
-          angle.
+          You can render the angles together or one at a time. A 3D job uses
+          your selected rendered angle.
         </p>
         <template
           v-if="
@@ -231,6 +308,12 @@
             turnaround.exportTurnaroundSheet
           "
         >
+          <p class="text-sm" role="status">
+            {{ store.readyAngles }} of 4 views ready
+            <template v-if="store.queuedAngles">
+              · {{ store.queuedAngles }} queued
+            </template>
+          </p>
           <button
             type="button"
             class="btn btn-outline"
@@ -324,7 +407,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useFigureForgeStore } from '@/stores/figureForgeStore'
 import { useUserStore } from '@/stores/userStore'
 import {
@@ -339,6 +422,15 @@ import {
 
 const store = useFigureForgeStore()
 const userStore = useUserStore()
+const newName = ref('')
+
+function openSavedSheet(event: Event) {
+  store.selectSheet((event.currentTarget as HTMLSelectElement).value)
+}
+
+function addSavedSheet() {
+  if (store.newNamedSheet(newName.value)) newName.value = ''
+}
 defineProps<{ phase: 'references' | 'model' }>()
 defineEmits<{ model: [] }>()
 

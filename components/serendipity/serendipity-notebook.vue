@@ -76,6 +76,14 @@
           <p class="whitespace-pre-wrap break-words py-2 text-sm">
             {{ note.body }}
           </p>
+          <button
+            v-if="notebook.sourceAllowed && note.sourceThreadId"
+            type="button"
+            class="btn btn-ghost min-h-11"
+            @click="openSource(note)"
+          >
+            Open original conversation
+          </button>
           <p v-if="note.planError" class="text-sm" role="status">
             {{ note.planError }}
           </p>
@@ -259,7 +267,14 @@ import {
 } from '@/utils/serendipityNotebook'
 import { momentLabel } from '@/utils/momentLabel'
 
+const emit = defineEmits<{ 'open-thread': [id: number] }>()
+
 const notebook = useSerendipityNotebookStore()
+function openSource(note: NotebookNote) {
+  if (notebook.sourceAllowed && note.sourceThreadId)
+    emit('open-thread', note.sourceThreadId)
+}
+
 const answers = reactive<Record<number, string>>({})
 const answering = ref<number | null>(null)
 const toggled = reactive<Record<number, boolean>>({})

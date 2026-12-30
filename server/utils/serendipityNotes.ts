@@ -3,7 +3,11 @@
 // What the notebook routes read and write (serendipity/t-068). Every query is
 // scoped to the signed-in owner; the runner does the work itself.
 import { createError } from 'h3'
-import { createHash } from 'node:crypto'
+import {
+  matchingVoiceSources,
+  notebookVoiceReceipt,
+} from './notebookVoiceReceipt'
+import { chatFriendEnabled } from './chatFriendService'
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import type {
   NoteActionCommand,
@@ -87,7 +91,16 @@ async function modelProblem() {
   return wait ? chatProblemLine(wait, 'Serendipity') : null
 }
 
-export async function readNotebook(userId: number, before: number | null) {
+type NotebookAuthority = {
+  user: MaturityUser & { id: number }
+  isAdmin: boolean
+}
+
+export async function readNotebook(
+  auth: NotebookAuthority,
+  before: number | null,
+) {
+  const userId = auth.user.id
   const [rows, problem] = await Promise.all([
     prisma.serendipityNote.findMany({
       where: {
@@ -98,13 +111,67 @@ export async function readNotebook(userId: number, before: number | null) {
       },
       orderBy: { id: 'desc' },
       take: NOTES_SHOWN + 1,
-      select: noteSelect,
+      select: { ...noteSelect, requestId: true },
     }),
     modelProblem(),
   ])
+  const visibleRows = rows.slice(0, NOTES_SHOWN)
+  // Older sources outside this bounded recovery window are deliberately omitted.
+  // No reverse matching on note text and no title/body from the conversation.
+  const sources = new Map<string, number>()
+  if (auth.isAdmin && visibleRows.length)
+    await (async () => {
+      if (!(await chatFriendEnabled())) return
+      const candidates = await prisma.chatThread.findMany({
+        where: {
+          userId,
+          origin: VOICE_NOTE_ORIGIN,
+          passedAt: null,
+          partnerKind: 'BOT',
+          projectId: null,
+          id: { gt: 0 },
+        },
+        orderBy: { id: 'desc' },
+        take: 100,
+        select: { id: true },
+      })
+      const matches = matchingVoiceSources(
+        userId,
+        visibleRows.map((row) => row.requestId),
+        candidates.map((row) => row.id),
+      )
+      await Promise.all(
+        matches.map(async ({ threadId, requestId }) => {
+          const original = await ownVoiceTranscript(auth, threadId, true).catch(
+            () => null,
+          )
+          const body = visibleRows.find(
+            (row) => row.requestId === requestId,
+          )?.body
+          if (
+            original &&
+            parseNoteRequest({
+              requestId,
+              body: original.content,
+              allowDelegate: false,
+            })?.body === body
+          ) {
+            sources.set(requestId, threadId)
+          }
+        }),
+      )
+    })().catch(() => {
+      sources.clear()
+    })
   return {
     userId,
-    notes: rows.slice(0, NOTES_SHOWN).map(publicNote),
+    notes: visibleRows.map(({ requestId, ...note }) => {
+      const sourceThreadId = sources.get(requestId)
+      return {
+        ...publicNote(note),
+        ...(sourceThreadId ? { sourceThreadId } : {}),
+      }
+    }),
     more: rows.length > NOTES_SHOWN,
     agentDispatch: agentDispatchEnabled(),
     problem,
@@ -122,16 +189,24 @@ async function ownNote(userId: number, id: number) {
 
 /** Import the original voice transcript only. A later reply, assistant text,
  * deleted original, or picture must never silently become a new instruction. */
-export async function importNotebookVoiceNote(
-  auth: { user: MaturityUser & { id: number }; isAdmin: boolean },
+async function ownVoiceTranscript(
+  auth: NotebookAuthority,
   threadId: number,
+  unlinkedOnly = false,
 ) {
   if (!auth.isAdmin)
     throw createError({ statusCode: 403, message: 'Administrator required.' })
   const missing = () =>
     createError({ statusCode: 404, message: 'Voice note not available.' })
   const thread = await prisma.chatThread.findFirst({
-    where: { id: threadId, userId: auth.user.id, origin: VOICE_NOTE_ORIGIN },
+    where: {
+      id: threadId,
+      userId: auth.user.id,
+      origin: VOICE_NOTE_ORIGIN,
+      passedAt: null,
+      partnerKind: 'BOT',
+      ...(unlinkedOnly ? { projectId: null } : {}),
+    },
     select: {
       botId: true,
       partnerKey: true,
@@ -172,20 +247,18 @@ export async function importNotebookVoiceNote(
   )
     throw missing()
 
+  return original
+}
+
+export async function importNotebookVoiceNote(
+  auth: NotebookAuthority,
+  threadId: number,
+) {
+  const original = await ownVoiceTranscript(auth, threadId)
   // Stable, domain-separated receipt ID; retries or repeated clicks use the
   // same private note. The original conversation remains unchanged.
-  const hex = createHash('sha256')
-    .update('notebook-voice:' + auth.user.id + ':' + threadId)
-    .digest('hex')
-  const requestId = [
-    hex.slice(0, 8),
-    hex.slice(8, 12),
-    hex.slice(12, 16),
-    hex.slice(16, 20),
-    hex.slice(20, 32),
-  ].join('-')
   const input = parseNoteRequest({
-    requestId,
+    requestId: notebookVoiceReceipt(auth.user.id, threadId),
     body: original.content,
     allowDelegate: false,
   })

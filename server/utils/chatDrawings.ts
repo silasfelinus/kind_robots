@@ -8,6 +8,8 @@
 import sharp from 'sharp'
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
+import { splitChatArtModel } from '@/utils/chatArtPreferences'
+import { chatArtPayload } from './chatArtPreferences'
 import { enqueueArtForUser } from './artEnqueueForUser'
 import { readArtImageBytes } from './artImageBytes'
 import { chatArtHold } from './chatArtHold'
@@ -91,7 +93,8 @@ export async function drawingStep(
   threadId: number,
   message: { id: number; content: string },
 ): Promise<DrawingStep | null> {
-  const ask = drawingAsk(message.content)
+  const requested = splitChatArtModel(message.content)
+  const ask = drawingAsk(requested.subject)
   if (!ask) return null
   if (ask.kind === 'what') return { content: DRAWING_WHAT }
   if (ask.kind === 'viewer') return { content: DRAWING_VIEWER }
@@ -117,12 +120,21 @@ export async function drawingStep(
     (bot) => bot.companion === companion,
   )!
   let jobId: number
+  let skippedArtPresets = false
   try {
+    const { skippedLoras, settingsApplied, ...art } = await chatArtPayload(
+      userId,
+      drawingPrompt(subject),
+      requested.model,
+      mature,
+    )
+    skippedArtPresets = skippedLoras
+    const refused = settingsApplied && drawingRefusal(art.promptString)
+    if (refused) return { content: refused }
     const job = await enqueueArtForUser(
       userId,
       {
-        engine: 'krea2',
-        promptString: drawingPrompt(subject),
+        ...art,
         ...drawingSize(subject),
         isPublic: false,
         isMature: mature,
@@ -132,6 +144,7 @@ export async function drawingStep(
         requestKey: `chat-drawing:${message.id}`,
       },
       { chatDrawing: { askedById: message.id } },
+      settingsApplied ? { refuses: drawingRefusal } : {},
     )
     jobId = job.jobId
   } catch (error) {
@@ -139,7 +152,11 @@ export async function drawingStep(
     return { content: DRAWING_FAILED }
   }
   return {
-    content: drawingStartedText(subject),
+    content:
+      drawingStartedText(subject) +
+      (skippedArtPresets
+        ? ' I skipped LoRA presets that are incompatible or unavailable for this picture.'
+        : ''),
     drawing: {
       userId,
       threadId,

@@ -80,6 +80,14 @@
                   </h2>
 
                   <span class="kr-badge-accent-sm">Logged in</span>
+                  <NuxtLink
+                    v-if="userStore.isLoggedIn"
+                    to="/dashboard#edit-profile"
+                    class="btn btn-outline mt-2 min-h-11 rounded-xl"
+                    @click="focusProfileEditor"
+                  >
+                    Edit profile
+                  </NuxtLink>
                 </div>
               </div>
 
@@ -305,7 +313,15 @@
               <div
                 class="grid grid-cols-1 gap-4 2xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]"
               >
-                <user-panel class="min-w-0" />
+                <section
+                  id="edit-profile"
+                  ref="profileEditor"
+                  aria-label="Edit profile"
+                  tabindex="-1"
+                  class="min-w-0 scroll-mt-3 focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                  <user-panel class="min-w-0" />
+                </section>
                 <user-galleries class="min-w-0" />
                 <agent-credentials-panel class="min-w-0" />
                 <cache-clear />
@@ -320,7 +336,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, onUnmounted, provide, watch } from 'vue'
+import { computed, onMounted, onUnmounted, provide, ref, watch } from 'vue'
 import { useAccountStore } from '@/stores/accountStore'
 import { useAchievementStore } from '@/stores/achievementStore'
 import { useIntroStore } from '@/stores/introStore'
@@ -332,6 +348,7 @@ import { useThemeStore } from '@/stores/themeStore'
 import { useUploadStore } from '@/stores/uploadStore'
 import { useUserStore } from '@/stores/userStore'
 
+const route = useRoute()
 const maturityPreferenceStore = useMaturityPreferenceStore()
 const userStore = useUserStore()
 const imageUploadStore = useUploadStore()
@@ -347,6 +364,21 @@ provide('kr-page-bar-owner', true)
 
 const user = computed(() => userStore.user)
 const isGuest = computed(() => userStore.isGuest)
+const profileEditor = ref<HTMLElement | null>(null)
+
+function focusProfileEditor() {
+  if (!userStore.isLoggedIn || !profileEditor.value) return
+  profileEditor.value.focus({ preventScroll: true })
+  profileEditor.value.scrollIntoView({ block: 'start' })
+}
+
+watch(
+  [() => route.hash, profileEditor, () => userStore.isLoggedIn],
+  ([hash]) => {
+    if (hash === '#edit-profile') focusProfileEditor()
+  },
+  { flush: 'post' },
+)
 const showDashboardMaturityToggle = computed(
   () => maturityPreferenceStore.showDashboardMaturityToggle,
 )

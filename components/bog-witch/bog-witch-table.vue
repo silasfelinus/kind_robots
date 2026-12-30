@@ -99,7 +99,12 @@
             :key="step"
             class="bog-curse"
             :class="{ 'bog-curse-awake': step <= you.curses }"
-          />
+          >
+            <BogWitchPicture
+              v-if="step <= you.curses"
+              asset="ingredient/curse"
+            />
+          </span>
         </span>
       </div>
       <button
@@ -507,6 +512,10 @@ watch(
   overflow: hidden;
   border-radius: 0.5em;
 }
+.bog-plate-face :deep(img) {
+  object-position: 50% 45%;
+  scale: 1.4;
+}
 .bog-plate-state {
   display: flex;
   grid-area: state;
@@ -588,7 +597,10 @@ watch(
   border-radius: 50%;
 }
 .bog-curse-awake {
-  background: var(--color-secondary);
+  border-color: transparent;
+}
+.bog-curse-awake :deep(img) {
+  scale: 1.55;
 }
 .bog-familiars {
   display: flex;
@@ -722,8 +734,10 @@ watch(
   }
 }
 @container bog (max-width: 460px) and (max-height: 590px) {
-  .bog-stage-title,
-  .bog-market :deep(.bog-card-art) {
+  .bog-market {
+    --bog-card-type: 0.69rem;
+  }
+  .bog-stage-title {
     display: none;
   }
 }
@@ -742,9 +756,6 @@ watch(
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-rows: repeat(2, minmax(0, 1fr));
     place-content: stretch;
-  }
-  .bog-market :deep(.bog-card-art) {
-    display: none;
   }
   .bog-deck {
     display: flex;

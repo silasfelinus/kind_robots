@@ -8,10 +8,12 @@ subtitle: Six nights. One bog. Stop before the third curse.
 description: A press-your-luck and drafting card game for you and up to three bog witches. Gather ingredients, claim familiars, potions and hexes, and be crowned Her Most Moist Majesty.
 summary: Push your luck in a bog. Playtest version.
 icon: kind-icon:cards
+image: /bog-witch/art/scene/splash.webp
 route: /play/bog-witch
 sort: 119
 tutorial:
   title: How to be the best bog witch
+  image: /bog-witch/art/scene/splash.webp
   body: >-
     Six nights. Every night you forage for ingredients, draft cards with them,
     then bewitch: brew, hex and earn Renown. The most Renown after the sixth

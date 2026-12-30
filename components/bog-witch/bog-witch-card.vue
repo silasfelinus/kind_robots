@@ -122,9 +122,21 @@ button.bog-card:focus-visible {
   color: var(--color-primary);
 }
 .bog-card-art {
+  container: bog-art / size;
   flex: 1 1 0;
   min-height: 0;
   overflow: hidden;
+}
+/* A wide, short space shows the whole picture instead of a slice of it. */
+@container bog-art (min-aspect-ratio: 5/4) {
+  .bog-card-art :deep(img) {
+    object-fit: contain;
+  }
+}
+@container bog-art (max-height: 2.4rem) {
+  .bog-card-art > * {
+    visibility: hidden;
+  }
 }
 .bog-card-name {
   padding: 0 calc(0.6em / 1.12);
@@ -162,7 +174,7 @@ button.bog-card:focus-visible {
 }
 .bog-card-full .bog-card-art {
   flex: none;
-  height: min(12rem, 26cqh);
+  height: min(15rem, 32cqh);
 }
 @container bog (max-width: 460px) {
   .bog-card:not(.bog-card-full) {

@@ -6,7 +6,9 @@
         <div class="bog-splash-words">
           <h1 class="bog-title">Bog Witch</h1>
           <p class="bog-tagline">
-            The bog provides. The bog takes away. The bog has favorites.
+            <span>The bog provides. </span>
+            <span>The bog takes away. </span>
+            <span>The bog has favorites.</span>
           </p>
         </div>
       </header>
@@ -158,7 +160,7 @@ const PACES: { id: Pace; label: string }[] = [
 .bog-splash {
   position: relative;
   flex: none;
-  height: clamp(9rem, 40cqh, 26rem);
+  height: clamp(9rem, 32cqh, 26rem);
   overflow: hidden;
   border-radius: 0.9rem;
   background: #f9f2df;
@@ -169,7 +171,7 @@ const PACES: { id: Pace; label: string }[] = [
 }
 .bog-splash-words {
   position: absolute;
-  inset: 0 58% auto 0;
+  inset: 0 64% auto 0;
   padding: clamp(0.6rem, 2.5cqmin, 1.6rem);
 }
 .bog-home-body {
@@ -192,15 +194,19 @@ const PACES: { id: Pace; label: string }[] = [
   margin-bottom: auto;
 }
 .bog-title {
-  font-size: clamp(1.6rem, 7cqmin + 0.4rem, 4.5rem);
+  font-size: clamp(1.6rem, min(7cqmin + 0.4rem, 5.6cqw), 3.7rem);
   font-weight: 900;
   line-height: 0.95;
+  white-space: nowrap;
 }
 .bog-tagline {
   margin-top: 0.4rem;
   font-size: clamp(0.7rem, 1.6cqmin + 0.35rem, 1.05rem);
   font-style: italic;
   line-height: 1.3;
+}
+.bog-tagline span {
+  display: block;
 }
 .bog-steps {
   display: grid;
@@ -259,11 +265,15 @@ const PACES: { id: Pace; label: string }[] = [
 }
 .bog-rival-face {
   flex: none;
-  width: 2.6rem;
-  height: 2.6rem;
+  width: 3rem;
+  height: 3rem;
   overflow: hidden;
   border-radius: 0.5rem;
   font-size: 1.4rem;
+}
+.bog-rival-face :deep(img) {
+  object-position: 50% 45%;
+  scale: 1.4;
 }
 .bog-go {
   display: flex;
@@ -272,5 +282,30 @@ const PACES: { id: Pace; label: string }[] = [
   gap: 0.6rem;
   margin-inline: auto;
   padding: 0.5rem 1rem 0.8rem;
+}
+@container bog (max-width: 640px) {
+  .bog-splash {
+    display: flex;
+    height: auto;
+    flex-direction: column-reverse;
+  }
+  .bog-splash :deep(img) {
+    height: clamp(7rem, 30cqh, 18rem);
+    object-position: 60% 60%;
+  }
+  .bog-splash-words {
+    position: static;
+    padding-bottom: 0.3rem;
+    text-align: center;
+  }
+  .bog-title {
+    font-size: clamp(1.8rem, 11cqw, 3.4rem);
+  }
+  .bog-tagline {
+    text-wrap: balance;
+  }
+  .bog-tagline span {
+    display: inline;
+  }
 }
 </style>

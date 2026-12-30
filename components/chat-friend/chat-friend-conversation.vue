@@ -383,6 +383,11 @@
       </div>
     </Teleport>
 
+    <chat-friend-art-settings
+      v-if="(user.isAdmin || user.isFamily) && detail.partner.companion"
+      :key="user.user?.id"
+    />
+
     <p
       v-if="callBlocked && !onCall && detail.enabled"
       class="px-2 text-xs text-base-content/90"

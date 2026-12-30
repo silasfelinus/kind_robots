@@ -255,11 +255,15 @@ async function exercise(viewport) {
     ).pathname.split('/')
     const id = Number(thread)
     if (operation === 'pictures') {
-      const messageId = Number(new URL(route.request().url()).pathname.split('/').at(-1))
+      const messageId = Number(
+        new URL(route.request().url()).pathname.split('/').at(-1),
+      )
       const jpeg = pictures.get(id + ':' + messageId)
-      await route.fulfill(jpeg
-        ? { json: { success: true, data: { jpeg } } }
-        : { status: 404, json: { success: false } })
+      await route.fulfill(
+        jpeg
+          ? { json: { success: true, data: { jpeg } } }
+          : { status: 404, json: { success: false } },
+      )
       return
     }
     if (route.request().method() === 'PATCH' && operation === 'responder') {
@@ -361,17 +365,37 @@ async function exercise(viewport) {
       const input = page.locator('input[aria-label="Choose picture"]')
       const send = page.getByRole('button', { name: 'Send' })
       const prepared = page.getByTestId('chat-friend-attachment-draft')
-      const dataUrl = await page.evaluate(() => document.createElement('canvas').toDataURL('image/png'))
-      const image = { name: 'test.png', mimeType: 'image/png', buffer: Buffer.from(dataUrl.split(',')[1], 'base64') }
-      await input.setInputFiles({ name: 'no.exe', mimeType: 'application/octet-stream', buffer: Buffer.from('invalid') })
-      await page.getByRole('alert').getByText('Choose a JPG, PNG or WebP picture.', { exact: false }).waitFor()
-      await input.setInputFiles({ ...image, buffer: Buffer.alloc(12 * 1024 * 1024 + 1) })
-      await page.getByText('Choose a picture smaller than 12 MB.', { exact: true }).waitFor()
+      const dataUrl = await page.evaluate(() =>
+        document.createElement('canvas').toDataURL('image/png'),
+      )
+      const image = {
+        name: 'test.png',
+        mimeType: 'image/png',
+        buffer: Buffer.from(dataUrl.split(',')[1], 'base64'),
+      }
+      await input.setInputFiles({
+        name: 'no.exe',
+        mimeType: 'application/octet-stream',
+        buffer: Buffer.from('invalid'),
+      })
+      await page
+        .getByRole('alert')
+        .getByText('Choose a JPG, PNG or WebP picture.', { exact: false })
+        .waitFor()
+      await input.setInputFiles({
+        ...image,
+        buffer: Buffer.alloc(12 * 1024 * 1024 + 1),
+      })
+      await page
+        .getByText('Choose a picture smaller than 12 MB.', { exact: true })
+        .waitFor()
       const chooser = page.waitForEvent('filechooser')
       await attach.click()
       await (await chooser).setFiles(image)
       await prepared.getByText('test.png').waitFor()
-      await prepared.getByRole('button', { name: 'Remove attached picture' }).click()
+      await prepared
+        .getByRole('button', { name: 'Remove attached picture' })
+        .click()
       await prepared.waitFor({ state: 'hidden' })
       assert.equal(await send.isDisabled(), true)
       assert.equal(sends.length, 0)
@@ -382,9 +406,13 @@ async function exercise(viewport) {
       assert.equal(sends[0]?.sent.content, 'Please look at this picture.')
       assert.match(sends[0]?.sent.picture.jpeg, /^\/9j\//)
       assert.equal(sends[0]?.sent.picture.isMature, false)
-      await page.getByRole('button', { name: 'Open the picture full size' }).waitFor()
+      await page
+        .getByRole('button', { name: 'Open the picture full size' })
+        .waitFor()
       await page.reload({ waitUntil: 'domcontentloaded' })
-      await page.getByRole('button', { name: 'Open the picture full size' }).waitFor()
+      await page
+        .getByRole('button', { name: 'Open the picture full size' })
+        .waitFor()
       await input.setInputFiles(image)
       await prepared.waitFor()
       await compose.fill('Look at the colors')
@@ -393,12 +421,22 @@ async function exercise(viewport) {
       assert.equal(sends[1]?.sent.content, 'Look at the colors')
       await input.setInputFiles(image)
       await prepared.waitFor()
-      await page.getByRole('button', { name: 'Switch test account and partner' }).click()
+      await page
+        .getByRole('button', { name: 'Switch test account and partner' })
+        .click()
       await prepared.waitFor({ state: 'hidden' })
       await page.getByRole('textbox', { name: 'Message' }).waitFor()
-      assert.equal(await page.getByRole('button', { name: 'Open the picture full size' }).count(), 0)
+      assert.equal(
+        await page
+          .getByRole('button', { name: 'Open the picture full size' })
+          .count(),
+        0,
+      )
       assert.deepEqual(pageErrors, [])
-      console.log('Private picture attach, remove, image-only and caption send, reload and account switch passed at', viewport.width)
+      console.log(
+        'Private picture attach, remove, image-only and caption send, reload and account switch passed at',
+        viewport.width,
+      )
       return
     }
     await page.getByText('Art settings', { exact: true }).click()

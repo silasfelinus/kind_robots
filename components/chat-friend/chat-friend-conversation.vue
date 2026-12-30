@@ -567,13 +567,29 @@
       class="flex shrink-0 items-center gap-2 rounded-xl bg-base-300/50 p-2"
       data-testid="chat-friend-attachment-draft"
     >
-      <img :src="pendingPicture.preview" alt="Picture selected to attach" class="size-12 shrink-0 rounded-lg object-cover" />
-      <span class="min-w-0 flex-1 truncate text-sm">{{ pendingPicture.name }}</span>
-      <button type="button" class="btn btn-ghost min-h-11 min-w-11" aria-label="Remove attached picture" :disabled="chat.sending" @click="clearPicture">
+      <img
+        :src="pendingPicture.preview"
+        alt="Picture selected to attach"
+        class="size-12 shrink-0 rounded-lg object-cover"
+      />
+      <span class="min-w-0 flex-1 truncate text-sm">{{
+        pendingPicture.name
+      }}</span>
+      <button
+        type="button"
+        class="btn btn-ghost min-h-11 min-w-11"
+        aria-label="Remove attached picture"
+        :disabled="chat.sending"
+        @click="clearPicture"
+      >
         <icon name="kind-icon:close" class="size-4" />
       </button>
     </div>
-    <p v-if="pictureError && !onCall" role="alert" class="kr-says-error px-2 text-sm">
+    <p
+      v-if="pictureError && !onCall"
+      role="alert"
+      class="kr-says-error px-2 text-sm"
+    >
       {{ pictureError }}
     </p>
     <form
@@ -597,10 +613,26 @@
         @keydown.enter.exact.prevent="submit"
       />
       <template v-if="canAttachPicture">
-        <input ref="pictureInput" type="file" class="hidden" :accept="CHAT_PICTURE_FILE_ACCEPT" aria-label="Choose picture" @change="choosePicture" />
-        <button type="button" class="btn btn-ghost min-h-11 min-w-11 shrink-0" aria-label="Attach picture" title="Attach a JPG, PNG or WebP picture" :disabled="!detail.enabled || chat.sending || picturePreparing" @click="pictureInput?.click()">
+        <input
+          ref="pictureInput"
+          type="file"
+          class="hidden"
+          :accept="CHAT_PICTURE_FILE_ACCEPT"
+          aria-label="Choose picture"
+          @change="choosePicture"
+        />
+        <button
+          type="button"
+          class="btn btn-ghost min-h-11 min-w-11 shrink-0"
+          aria-label="Attach picture"
+          title="Attach a JPG, PNG or WebP picture"
+          :disabled="!detail.enabled || chat.sending || picturePreparing"
+          @click="pictureInput?.click()"
+        >
           <icon name="kind-icon:upload" class="size-4" />
-          <span class="hidden @sm:inline">{{ picturePreparing ? 'Preparing…' : 'Attach' }}</span>
+          <span class="hidden @sm:inline">{{
+            picturePreparing ? 'Preparing…' : 'Attach'
+          }}</span>
         </button>
       </template>
       <button
@@ -608,7 +640,12 @@
         class="btn btn-primary btn-sm btn-square shrink-0"
         :class="{ 'min-h-11 min-w-11': portalLayout }"
         aria-label="Send"
-        :disabled="!detail.enabled || (!draft.trim() && !pendingPicture) || chat.sending || picturePreparing"
+        :disabled="
+          !detail.enabled ||
+          (!draft.trim() && !pendingPicture) ||
+          chat.sending ||
+          picturePreparing
+        "
       >
         <icon name="kind-icon:send" class="size-4" />
       </button>
@@ -638,7 +675,10 @@ import { visitorName } from '@/utils/chatFriendEncounter'
 import { VOICE_NOTE_ORIGIN } from '@/utils/voiceNote'
 import { useCompanionWorkSteps } from '@/utils/useCompanionWorkSteps'
 import { momentLabel } from '@/utils/momentLabel'
-import { CHAT_PICTURE_FILE_ACCEPT, prepareChatPicture } from '@/utils/browserChatPicture'
+import {
+  CHAT_PICTURE_FILE_ACCEPT,
+  prepareChatPicture,
+} from '@/utils/browserChatPicture'
 
 const props = withDefaults(
   defineProps<{
@@ -679,7 +719,11 @@ const canAttachPicture = computed(
   () => user.isLoggedIn && user.isAdmin && !!detail.value?.partner.companion,
 )
 const pictureInput = ref<HTMLInputElement | null>(null)
-const pendingPicture = ref<{ preview: string; jpeg: string; name: string } | null>(null)
+const pendingPicture = ref<{
+  preview: string
+  jpeg: string
+  name: string
+} | null>(null)
 const pictureError = ref('')
 const picturePreparing = ref(false)
 let pictureVersion = 0
@@ -704,7 +748,10 @@ async function choosePicture(event: Event) {
       pendingPicture.value = { ...prepared, name: file.name }
   } catch (error) {
     if (version === pictureVersion)
-      pictureError.value = error instanceof Error ? error.message : 'Could not attach that picture.'
+      pictureError.value =
+        error instanceof Error
+          ? error.message
+          : 'Could not attach that picture.'
   } finally {
     if (version === pictureVersion) picturePreparing.value = false
   }
@@ -1003,10 +1050,14 @@ const activityLine = computed(() => {
 async function submit() {
   const text = draft.value
   const picture = canAttachPicture.value ? pendingPicture.value : null
-  if ((!text.trim() && !picture) || picturePreparing.value || chat.sending) return
+  if ((!text.trim() && !picture) || picturePreparing.value || chat.sending)
+    return
   const visit = draftVisit
   draft.value = ''
-  const ok = await chat.send(text, picture ? { jpeg: picture.jpeg, isMature: user.showMature } : undefined)
+  const ok = await chat.send(
+    text,
+    picture ? { jpeg: picture.jpeg, isMature: user.showMature } : undefined,
+  )
   if (visit !== draftVisit) return
   if (ok && pendingPicture.value === picture) clearPicture()
   if (!ok && !draft.value) draft.value = text

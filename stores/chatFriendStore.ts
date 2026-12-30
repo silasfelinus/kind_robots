@@ -25,7 +25,10 @@ import {
   type ChatPartnerSource,
   type FreshPartnerInput,
 } from '@/utils/chatFriendPartners'
-import { CHAT_PICTURE_ONLY_TEXT, type ChatPictureInput } from '@/utils/chatPicture'
+import {
+  CHAT_PICTURE_ONLY_TEXT,
+  type ChatPictureInput,
+} from '@/utils/chatPicture'
 import type { ChatChoices } from '@/utils/chatChoices'
 import type { ChatDrawing } from '@/utils/chatDrawing'
 import type { ChatResponder } from '@/utils/chatResponder'
@@ -800,7 +803,11 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     error.value = ''
     notice.value = ''
     try {
-      const body = JSON.stringify({ content, requestId, ...(picture ? { picture } : {}) })
+      const body = JSON.stringify({
+        content,
+        requestId,
+        ...(picture ? { picture } : {}),
+      })
       const response = await performFetch<{
         message: ChatFriendMessage
         issue: string | null
@@ -1094,7 +1101,8 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
       generation !== openGeneration ||
       account !== user.user?.id ||
       active.value?.thread.id !== threadId
-    ) return null
+    )
+      return null
     return response.success && response.data
       ? 'data:image/jpeg;base64,' + response.data.jpeg
       : null

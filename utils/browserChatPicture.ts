@@ -6,7 +6,9 @@ const MAX_SOURCE_BYTES = 12 * 1024 * 1024
 
 export async function prepareChatPicture(file: File) {
   if (!ACCEPTED.includes(file.type))
-    throw new Error('Choose a JPG, PNG or WebP picture. Other files are not supported yet.')
+    throw new Error(
+      'Choose a JPG, PNG or WebP picture. Other files are not supported yet.',
+    )
   if (!file.size || file.size > MAX_SOURCE_BYTES)
     throw new Error('Choose a picture smaller than 12 MB.')
   let bitmap: ImageBitmap
@@ -29,7 +31,10 @@ export async function prepareChatPicture(file: File) {
       const preview = canvas.toDataURL('image/jpeg', quality)
       const prefix = 'data:image/jpeg;base64,'
       const jpeg = preview.slice(prefix.length)
-      if (preview.startsWith(prefix) && jpeg.length <= Math.floor(CHAT_PICTURE_MAX_BYTES / 3) * 4)
+      if (
+        preview.startsWith(prefix) &&
+        jpeg.length <= Math.floor(CHAT_PICTURE_MAX_BYTES / 3) * 4
+      )
         return { preview, jpeg }
     }
     throw new Error('That picture is too large to send.')

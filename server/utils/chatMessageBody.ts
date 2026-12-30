@@ -31,6 +31,9 @@ export async function readChatMessageBody(event: H3Event) {
       ? (value as Record<string, unknown>)
       : null
   } catch {
-    throw createError({ statusCode: 400, message: 'Could not read the message.' })
+    throw createError({
+      statusCode: 400,
+      message: 'Could not read the message.',
+    })
   }
 }

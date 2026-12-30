@@ -71,14 +71,11 @@ export default defineEventHandler(async (event) => {
         statusCode: 200,
       }
     }
-    const picture = await acceptChatPicture(
-      pictureInput,
-      {
-        isAdmin: auth.isAdmin,
-        eligible: viewerShowsMature(auth.user),
-        responder: thread.responder,
-      },
-    )
+    const picture = await acceptChatPicture(pictureInput, {
+      isAdmin: auth.isAdmin,
+      eligible: viewerShowsMature(auth.user),
+      responder: thread.responder,
+    })
     const recent = await prisma.chatMessage.count({
       where: {
         threadId: thread.id,

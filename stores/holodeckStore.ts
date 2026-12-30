@@ -189,30 +189,39 @@ export const useHolodeckStore = defineStore('holodeck', () => {
     version: number,
     actor: number,
     token: string,
+    reviewJob: string | null,
   ) {
     meshState.value = 'loading'
+    const exact = reviewJob !== null
+    const suffix = exact ? `?jobId=${encodeURIComponent(reviewJob)}` : ''
     try {
       const result = await performFetch<HolodeckMeshShowcase[]>(
-        '/api/art/queue/mesh-showcase',
+        `/api/art/queue/mesh-showcase${suffix}`,
         { cache: 'no-store', headers: { Authorization: `Bearer ${token}` } },
       )
       if (!currentRequest(version, actor)) return
       const items = (result.success ? (result.data ?? []) : []).filter(
-        (item) => item.bytes <= MESH_SHOWCASE_MAX_BYTES,
+        (item) =>
+          item.bytes <= MESH_SHOWCASE_MAX_BYTES &&
+          (!exact || String(item.jobId) === reviewJob),
       )
       meshReview.value = meshReviewOrder(items)
       const first = meshReview.value[0]
-      if (first) await loadMesh(first, version, actor, token)
+      if (first) await loadMesh(first, version, actor, token, exact)
       else meshState.value = 'none'
     } catch {
       if (currentRequest(version, actor)) meshState.value = 'error'
     }
   }
 
-  async function readHeadsetCopy(item: HolodeckMeshShowcase, token: string) {
+  async function readHeadsetCopy(
+    item: HolodeckMeshShowcase,
+    token: string,
+    ownedReview: boolean,
+  ) {
     try {
       const result = await performFetch<HolodeckHeadsetCopy>(
-        `/api/art/queue/${item.jobId}/mesh-runtime?receipt=1`,
+        `/api/art/queue/${item.jobId}/mesh-runtime?receipt=1${ownedReview ? '&review=owned' : ''}`,
         { cache: 'no-store', headers: { Authorization: `Bearer ${token}` } },
       )
       return result.success && result.data?.sha256 ? result.data : null
@@ -227,6 +236,7 @@ export const useHolodeckStore = defineStore('holodeck', () => {
     version: number,
     actor: number,
     token: string,
+    ownedReview = false,
   ) {
     const request = ++meshRequest
     meshCurrentId.value = item.jobId
@@ -235,10 +245,10 @@ export const useHolodeckStore = defineStore('holodeck', () => {
     meshState.value = 'loading'
     meshCatalogError.value = ''
     try {
-      const copy = await readHeadsetCopy(item, token)
+      const copy = await readHeadsetCopy(item, token, ownedReview)
       if (!current()) return
       const response = await fetch(
-        `/api/art/queue/${item.jobId}/${copy ? 'mesh-runtime' : 'mesh'}`,
+        `/api/art/queue/${item.jobId}/${copy ? 'mesh-runtime' : 'mesh'}${ownedReview ? '?review=owned' : ''}`,
         {
           headers: { Authorization: `Bearer ${token}` },
           cache: 'no-store',
@@ -433,12 +443,15 @@ export const useHolodeckStore = defineStore('holodeck', () => {
     loading.value = false
   }
 
-  async function refresh() {
+  async function refresh(reviewJob: string | null = null) {
     const actor = userStore.userId
     // Refresh is not a new draft. Only preserve a same-identity selection,
     // and only restore it if the fresh authorized catalog still contains it.
     const previous =
-      actor !== null && loadedActor === actor && userStore.isAdmin
+      reviewJob === null &&
+      actor !== null &&
+      loadedActor === actor &&
+      userStore.isAdmin
         ? {
             id: selectedId.value,
             name: roomName.value,
@@ -458,7 +471,7 @@ export const useHolodeckStore = defineStore('holodeck', () => {
     loading.value = true
     void loadIdentityArt(version, actor)
     void verifyProjectPresentation(version, actor)
-    void loadMeshShowcase(version, actor, token)
+    void loadMeshShowcase(version, actor, token, reviewJob)
     try {
       const result = await performFetch<
         DreamWithRelations[],

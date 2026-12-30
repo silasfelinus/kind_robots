@@ -1,4 +1,6 @@
-import { createError } from 'h3'
+import { createError, type H3Event } from 'h3'
+import { requireChatMeshAdmin } from './chatMeshAvailability'
+import { effectiveShowMature } from './contentAccess'
 import prisma from '~/server/utils/prisma'
 import { parseArtJobPayload } from '~/server/utils/artJobPayload'
 import {
@@ -161,15 +163,29 @@ export function isPublicMesh(item: MeshShowcaseItem) {
   return Boolean(item.catalog?.isPublic) && !item.isMature
 }
 
-export async function findMeshShowcaseItem(id: number) {
+export async function findOwnedMeshShowcaseItem(event: H3Event, id: number) {
+  const { user } = await requireChatMeshAdmin(event)
+  return findMeshShowcaseItem(id, {
+    userId: user.id,
+    showMature: effectiveShowMature(user),
+  })
+}
+
+export async function findMeshShowcaseItem(
+  id: number,
+  owner?: { userId: number; showMature: boolean },
+) {
   if (!Number.isSafeInteger(id) || id <= 0)
     throw createError({ statusCode: 400, message: 'Invalid mesh job.' })
   const job = await prisma.artJob.findUnique({
-    where: { id },
+    where: {
+      id,
+      ...(owner ? { userId: owner.userId, projectSlug: 'holodeck' } : {}),
+    },
     select: MESH_SHOWCASE_SELECT,
   })
   const item = job ? meshShowcaseItem(job) : null
-  if (!job || !item)
+  if (!job || !item || (owner && item.isMature && !owner.showMature))
     throw createError({
       statusCode: 404,
       message: 'No delivered mesh for this job.',

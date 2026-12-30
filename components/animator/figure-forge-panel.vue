@@ -301,6 +301,15 @@
       >
         Download GLB
       </a>
+      <NuxtLink
+        v-if="
+          phase === 'model' && canShowOutput && store.meshUrl && store.meshJobId
+        "
+        :to="{ path: '/admin/holodeck', query: { mesh: store.meshJobId } }"
+        class="btn btn-outline"
+      >
+        Review this model
+      </NuxtLink>
       <p v-if="store.error" class="text-sm text-error" role="alert">
         {{ store.error }}
       </p>

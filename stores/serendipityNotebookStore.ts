@@ -34,6 +34,7 @@ export type NotebookNote = {
   status: NoteStatus
   allowDelegate: boolean
   planError: string | null
+  sourceThreadId?: number
   actions: NotebookAction[]
 }
 
@@ -54,6 +55,7 @@ export const useSerendipityNotebookStore = defineStore(
     const allowed = computed(
       () => user.isLoggedIn && (user.isAdmin || user.isFamily),
     )
+    const sourceAllowed = computed(() => allowed.value && user.isAdmin)
     const notes = ref<NotebookNote[]>([])
     const loaded = ref(false)
     const more = ref(false)
@@ -267,6 +269,7 @@ export const useSerendipityNotebookStore = defineStore(
     watch(() => [user.user?.id, allowed.value], reset, { flush: 'sync' })
     return {
       allowed,
+      sourceAllowed,
       notes,
       loaded,
       more,

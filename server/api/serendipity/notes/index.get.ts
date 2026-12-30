@@ -12,7 +12,7 @@ import { readNotebook } from '@/server/utils/serendipityNotes'
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
   try {
-    const { user } = await requireVoiceSettingUser(event)
+    const auth = await requireVoiceSettingUser(event)
     const { before } = getQuery(event)
     if (
       before !== undefined &&
@@ -22,7 +22,7 @@ export default defineEventHandler(async (event) => {
     void maybeAdvanceSerendipityNotebook()
     return {
       success: true,
-      data: await readNotebook(user.id, before ? Number(before) : null),
+      data: await readNotebook(auth, before ? Number(before) : null),
     }
   } catch (error) {
     const handled = errorHandler(error)

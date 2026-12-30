@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "dataset": "timeline-of-everything-countries",
-  "version": "1.1.0",
-  "generated": "2026-12-28",
+  "version": "1.2.0",
+  "generated": "2026-12-30",
   "status": "private-research",
   "timeScale": "Signed astronomical Gregorian years; 0 = 1 BCE; BP epoch 1950. Source date and display precision are independent of sort values.",
   "events": [
@@ -50,11 +50,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "There is no single start date. Wikipedia also lists 550 BCE, 1501 and 1979 as steps in the founding."
+      "dispute": "There is no single start date. 550 BCE, 1501 and 1979 are also given as steps in the founding."
     },
     {
       "id": "toe-china-formed",
@@ -107,8 +107,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The People's Republic and the Republic of China, on Taiwan, both claim to be China's government."
@@ -171,8 +171,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "How it happened is debated. Today Japan has island disputes with Russia, South Korea and China."
@@ -196,7 +196,7 @@
         "point": [12.4473, 43.9346],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "By tradition San Marino was founded on 3 September 301. The Papal States recognised its independence in 1291.",
+      "summary": "By tradition San Marino was founded on 3 September 301. The Papal States recognized its independence in 1291.",
       "caption": "San Marino says that it began on this day. The Papal States accepted that it was independent in 1291.",
       "tone": "dry",
       "sources": [
@@ -220,8 +220,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The founding date is a tradition."
@@ -277,8 +277,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -332,8 +332,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -379,11 +379,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "There is no single start date. Wikipedia also lists the republic of 1792."
+      "dispute": "There is no single start date. The French Republic dates from 22 September 1792."
     },
     {
       "id": "toe-norway-formed",
@@ -427,10 +427,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "The 872 date is a tradition. The realm was then mainly the southern coast."
     },
     {
       "id": "toe-iceland-formed",
@@ -476,8 +477,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -524,8 +525,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -572,11 +573,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "There is no single start date. Wikipedia also lists about 960, and the republics of 1919 and 1945."
+      "dispute": "There is no single start date. Others are about 960, and the republics of 1919 and 1945."
     },
     {
       "id": "toe-hungary-formed",
@@ -622,14 +623,14 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
     {
       "id": "toe-portugal-formed",
-      "title": "Portugal becomes a kingdom",
+      "title": "Portugal's king is recognized",
       "categories": ["states", "country formation"],
       "regions": ["Europe"],
       "time": {
@@ -646,8 +647,8 @@
         "point": [-5.7556, 41.4989],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "Portugal's independence dates from the Conference of Zamora of 4 and 5 October 1143. The Pope recognised the kingdom on 23 May 1179.",
-      "caption": "Portugal becomes a kingdom in talks at Zamora, in what is now Spain. The Pope recognised it in 1179.",
+      "summary": "Afonso Henriques's claim to Portugal was implicitly recognized at the Conference of Zamora of 4 and 5 October 1143. The Pope recognized it on 23 May 1179.",
+      "caption": "Afonso Henriques says he is king of Portugal. At Zamora, in what is now Spain, Alfonso VII of León implicitly agrees. The Pope followed in 1179.",
       "tone": "plain",
       "sources": [
         {
@@ -670,10 +671,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "By legend Afonso took the title of king in 1139. Portugal was formally a kingdom from 1179."
     },
     {
       "id": "toe-serbia-formed",
@@ -695,8 +697,8 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at today's capital"
       },
-      "summary": "Serbia became a kingdom in 1217. Its independence was recognised in 1878 and restored in 2006.",
-      "caption": "Serbia becomes a kingdom. Its independence was recognised in 1878, and restored in 2006.",
+      "summary": "Serbia became a kingdom in 1217. Its independence was recognized in 1878 and restored in 2006.",
+      "caption": "Serbia becomes a kingdom. Its independence was recognized in 1878, and restored in 2006.",
       "tone": "plain",
       "sources": [
         {
@@ -726,8 +728,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Kosovo declared independence in 2008. Serbia claims it as part of its own territory."
@@ -789,8 +791,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Thailand and Cambodia dispute parts of their border. There was fighting in July and December 2025."
@@ -838,8 +840,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -887,11 +889,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "There is no single start date. Wikipedia also lists Dʿmt, Aksum and the reunification of 1855."
+      "dispute": "There is no single start date. Others are Dʿmt, Aksum and the reunification of 1855."
     },
     {
       "id": "toe-andorra-formed",
@@ -936,8 +938,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -991,8 +993,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The day is traditional. A rival tradition has an oath on the Rütli meadow in 1307."
@@ -1095,8 +1097,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Spain claims Gibraltar, which is British. Morocco claims Ceuta and Melilla, which are Spanish."
@@ -1151,8 +1153,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "A unified Swedish state goes back further, to the late 10th century."
@@ -1215,7 +1217,7 @@
     },
     {
       "id": "toe-netherlands-formed",
-      "title": "The Dutch dismiss their king",
+      "title": "The Dutch dismiss Philip II",
       "categories": ["states", "country formation"],
       "regions": ["Europe"],
       "time": {
@@ -1233,7 +1235,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Provinces of the Netherlands declared independence from Philip II of Spain in the Act of Abjuration, signed at The Hague on 26 July 1581.",
-      "caption": "Dutch provinces declare that their king, Philip II of Spain, has failed in his duties. They let him go.",
+      "caption": "Dutch provinces declare that their lord, King Philip II of Spain, has failed in his duties. They let him go.",
       "tone": "dry",
       "sources": [
         {
@@ -1262,9 +1264,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
       "dispute": "There is no single start date. The Dutch Republic is counted from 1588."
     },
@@ -1319,8 +1321,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "The article's opening puts this in the 16th century and its fact box in 1616 to 1634. The fact box is used.",
-        "checkedOn": "2026-12-28",
+        "note": "The article's opening puts this in the 16th century and its fact box in 1616 to 1634. The fact box is used. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Bhutan and China disagree about parts of their border."
@@ -1369,8 +1371,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1419,8 +1421,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1476,11 +1478,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "There is no single start date. Wikipedia also lists an imamate of 750 and the change of name in 1970."
+      "dispute": "There is no single start date. Others are the imamate of 750 and the change of name in 1970."
     },
     {
       "id": "toe-afghanistan-formed",
@@ -1532,11 +1534,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "Some credit Dost Mohammad Khan instead. Full independence from Britain came in 1919."
+      "dispute": "Another account says 1748. Some credit Dost Mohammad Khan. Full independence from Britain came in 1919."
     },
     {
       "id": "toe-nepal-formed",
@@ -1559,8 +1561,8 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at the capital"
       },
-      "summary": "Nepal was unified under the Gorkha Kingdom on 25 September 1768. It was never colonised.",
-      "caption": "The Gorkha Kingdom unites Nepal. The country was never colonised, which spares it an independence day.",
+      "summary": "Nepal was unified under the Gorkha Kingdom on 25 September 1768. It was never colonized.",
+      "caption": "The Gorkha Kingdom unites Nepal. The country was never colonized, which spares it an independence day.",
       "tone": "dry",
       "sources": [
         {
@@ -1616,7 +1618,7 @@
         "point": [-75.1636, 39.9528],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "The United States declared independence from Great Britain on 4 July 1776. Britain recognised it on 3 September 1783.",
+      "summary": "The United States declared independence from Great Britain on 4 July 1776. Britain recognized it on 3 September 1783.",
       "caption": "The United States declares independence from Great Britain, which took seven years to agree.",
       "tone": "plain",
       "sources": [
@@ -1639,8 +1641,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1689,8 +1691,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1716,7 +1718,7 @@
         "meaning": "Shown at the capital"
       },
       "summary": "Paraguay became independent from Spain on 14 May 1811.",
-      "caption": "Paraguay becomes independent from Spain, ahead of all its neighbours. Formal recognition waited until 1842.",
+      "caption": "Paraguay becomes independent from Spain, ahead of all its neighbors. Formal recognition waited until 1842.",
       "tone": "plain",
       "sources": [
         {
@@ -1746,8 +1748,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1802,8 +1804,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Venezuela claims the Essequibo region, which Guyana governs."
@@ -1858,8 +1860,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Argentina claims the Falkland Islands, which the United Kingdom governs."
@@ -1908,8 +1910,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1934,8 +1936,8 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at the capital"
       },
-      "summary": "Peru declared independence from Spain on 28 July 1821. Spain recognised it on 14 August 1879.",
-      "caption": "Peru declares independence from Spain, which got round to recognising it 58 years later.",
+      "summary": "Peru declared independence from Spain on 28 July 1821. Spain recognized it on 14 August 1879.",
+      "caption": "Peru declares independence from Spain, which got round to recognizing it 58 years later.",
       "tone": "dry",
       "sources": [
         {
@@ -1964,8 +1966,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Peru and Colombia disagree about Santa Rosa Island."
@@ -1991,7 +1993,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at the capital"
       },
-      "summary": "Mexico became independent from Spain on 27 September 1821, after a war that began on 16 September 1810. Spain recognised it on 28 December 1836.",
+      "summary": "Mexico became independent from Spain on 27 September 1821, after a war that began on 16 September 1810. Spain recognized it on 28 December 1836.",
       "caption": "Mexico becomes independent after eleven years of war. Spain needed another fifteen to say so.",
       "tone": "plain",
       "sources": [
@@ -2014,8 +2016,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2040,7 +2042,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at the capital"
       },
-      "summary": "Greece declared independence from the Ottoman Empire on 1 January 1822. It was recognised on 3 February 1830.",
+      "summary": "Greece declared independence from the Ottoman Empire on 1 January 1822. It was recognized on 3 February 1830.",
       "caption": "Greece declares independence from the Ottoman Empire, nine months into the war for it. Recognition took eight more years.",
       "tone": "plain",
       "sources": [
@@ -2071,8 +2073,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Greece and Turkey both claim the Imia islets, which Turkey calls Kardak."
@@ -2098,7 +2100,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at today's capital"
       },
-      "summary": "Brazil declared independence from Portugal on 7 September 1822. Portugal recognised it on 29 August 1825.",
+      "summary": "Brazil declared independence from Portugal on 7 September 1822. Portugal recognized it on 29 August 1825.",
       "caption": "Brazil declares independence from Portugal, which took almost three years to agree.",
       "tone": "plain",
       "sources": [
@@ -2121,8 +2123,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2177,8 +2179,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2203,7 +2205,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at the capital"
       },
-      "summary": "Uruguay declared independence from the Empire of Brazil on 25 August 1825. It was recognised on 27 August 1828.",
+      "summary": "Uruguay declared independence from the Empire of Brazil on 25 August 1825. It was recognized on 27 August 1828.",
       "caption": "Uruguay declares independence from the Empire of Brazil, which had been independent itself for less than three years.",
       "tone": "dry",
       "sources": [
@@ -2233,8 +2235,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2283,8 +2285,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2309,7 +2311,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at the capital"
       },
-      "summary": "Belgium declared independence from the Netherlands on 4 October 1830. It was recognised on 19 April 1839.",
+      "summary": "Belgium declared independence from the Netherlands on 4 October 1830. It was recognized on 19 April 1839.",
       "caption": "Belgium declares independence from the Netherlands. Recognition took more than eight years.",
       "tone": "plain",
       "sources": [
@@ -2332,8 +2334,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2389,8 +2391,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2446,8 +2448,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2503,10 +2505,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Another account says Costa Rica formally declared independence from the federation in 1847."
     },
     {
       "id": "toe-guatemala-formed",
@@ -2559,8 +2562,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2585,8 +2588,8 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at the capital"
       },
-      "summary": "Luxembourg's independence is dated to 19 April 1839 in the article's fact box and to 1867 in its opening. The county dates from 963.",
-      "caption": "Luxembourg's independence is dated to the same day that Belgium was recognised. The county had been there since 963.",
+      "summary": "Luxembourg's independence is dated to 19 April 1839, though another account gives 1867. The county dates from 963.",
+      "caption": "Luxembourg's independence is dated to the same day that Belgium was recognized. The county had been there since 963.",
       "tone": "plain",
       "sources": [
         {
@@ -2615,11 +2618,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "Wikipedia's page gives 1839 in one place and 1867 in another."
+      "dispute": "Another account dates independence to 1867, after the Luxembourg Crisis."
     },
     {
       "id": "toe-new-zealand-formed",
@@ -2671,8 +2674,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Whether Māori gave up sovereignty in 1840 is still argued over."
@@ -2779,8 +2782,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2828,8 +2831,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2876,8 +2879,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2925,8 +2928,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2980,8 +2983,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3029,8 +3032,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3055,8 +3058,8 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at the capital"
       },
-      "summary": "The Philippines declared independence from Spain on 12 June 1898. The United States recognised it on 4 July 1946.",
-      "caption": "The Philippines declares independence from Spain. The United States took over instead, and recognised it 48 years later.",
+      "summary": "The Philippines declared independence from Spain on 12 June 1898. The United States recognized it on 4 July 1946.",
+      "caption": "The Philippines declares independence from Spain. The United States took over instead, and recognized it 48 years later.",
       "tone": "plain",
       "sources": [
         {
@@ -3093,8 +3096,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The Philippines has competing claims with China and others in the South China Sea."
@@ -3143,8 +3146,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3199,8 +3202,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Cuba disputes the United States naval base at Guantánamo Bay."
@@ -3250,8 +3253,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3303,8 +3306,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3353,8 +3356,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3410,8 +3413,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3458,8 +3461,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3514,8 +3517,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3570,8 +3573,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3627,8 +3630,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3677,14 +3680,14 @@
         "page": "https://commons.wikimedia.org/wiki/File:Fuad_I_of_Egypt.jpg",
         "license": "Public domain",
         "credit": "Bain News Service",
-        "alt": "A portrait photo of Fuad I in a fez and a dark uniform with a chain of honour.",
+        "alt": "A portrait photo of Fuad I in a fez and a dark uniform with a chain of honor.",
         "shows": "the first king",
         "status": "viewed"
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Egypt and Sudan both claim the Halaʼib Triangle."
@@ -3733,8 +3736,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3797,8 +3800,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Turkey and Greece both claim the Imia islets, which Turkey calls Kardak."
@@ -3846,8 +3849,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3945,8 +3948,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3972,7 +3975,7 @@
         "meaning": "Shown at the capital"
       },
       "summary": "Lebanon became independent from France on 22 November 1943.",
-      "caption": "Lebanon becomes independent from France. The last French troops left in April 1946.",
+      "caption": "Lebanon becomes independent from France. French troops left in 1946.",
       "tone": "plain",
       "sources": [
         {
@@ -4002,9 +4005,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
       "dispute": "Lebanon claims the Shebaa Farms, which Israel occupies."
     },
@@ -4029,8 +4032,8 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at the capital"
       },
-      "summary": "Indonesia proclaimed independence on 17 August 1945. The Netherlands recognised it on 27 December 1949.",
-      "caption": "Indonesia proclaims its independence. The Netherlands took four years to recognise it.",
+      "summary": "Indonesia proclaimed independence on 17 August 1945. The Netherlands recognized it on 27 December 1949.",
+      "caption": "Indonesia proclaims its independence. The Netherlands took four years to recognize it.",
       "tone": "plain",
       "sources": [
         {
@@ -4052,8 +4055,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4108,8 +4111,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Vietnam is one of several countries with competing claims in the South China Sea."
@@ -4136,7 +4139,7 @@
         "meaning": "Shown at the capital"
       },
       "summary": "Syria became independent from France on 17 April 1946.",
-      "caption": "Syria becomes independent from France, on the day the last French troops left Lebanon next door.",
+      "caption": "Syria becomes independent from France, as the French troops leave.",
       "tone": "plain",
       "sources": [
         {
@@ -4173,11 +4176,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "Israel holds the Golan Heights. Most countries count them as Syrian territory it occupies."
+      "dispute": "Independence is also dated to 1945. Israel holds the Golan Heights, which most countries count as Syrian."
     },
     {
       "id": "toe-jordan-formed",
@@ -4201,7 +4204,7 @@
         "meaning": "Shown at the capital"
       },
       "summary": "Jordan became independent from the United Kingdom on 25 May 1946.",
-      "caption": "Jordan becomes independent from the United Kingdom, five weeks after its neighbour Syria left French rule.",
+      "caption": "Jordan becomes independent from the United Kingdom, five weeks after its neighbor Syria left French rule.",
       "tone": "plain",
       "sources": [
         {
@@ -4231,8 +4234,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4295,8 +4298,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Pakistan and India dispute Kashmir. Afghanistan does not accept the Durand Line as the border."
@@ -4359,8 +4362,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "India disputes Kashmir with Pakistan and China, and China also claims Arunachal Pradesh."
@@ -4417,8 +4420,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4467,8 +4470,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4523,11 +4526,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
-      "dispute": "Israel's borders and the status of Jerusalem are unresolved. 23 UN members do not recognise it."
+      "dispute": "Israel's borders and the status of Jerusalem are unresolved. 23 UN members do not recognize it."
     },
     {
       "id": "toe-south-korea-formed",
@@ -4587,11 +4590,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "North and South Korea each claim to be the government of the whole peninsula."
+      "dispute": "South Korea claims to be the only lawful government of Korea. North Korea has dropped its own claim."
     },
     {
       "id": "toe-north-korea-formed",
@@ -4652,11 +4655,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "North and South Korea each claim to be the government of the whole peninsula."
+      "dispute": "North Korea has dropped its claim to the whole peninsula. South Korea still claims the north."
     },
     {
       "id": "toe-peoples-republic-of-china",
@@ -4715,8 +4718,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The People's Republic and the Republic of China, on Taiwan, both claim to be China's government."
@@ -4742,7 +4745,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Republic of China, founded in 1912, moved its government to Taipei on 7 December 1949.",
-      "caption": "The Republic of China, founded in 1912, moves its government to Taipei. Eleven UN members and the Holy See recognise it.",
+      "caption": "The Republic of China, founded in 1912, moves its government to Taipei. Eleven UN members and the Holy See recognize it.",
       "tone": "plain",
       "sources": [
         {
@@ -4772,8 +4775,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The People's Republic of China claims Taiwan as its territory. The status is unresolved."
@@ -4829,8 +4832,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Libya claims an area of land that Algeria governs."
@@ -4857,7 +4860,7 @@
         "meaning": "Shown at the capital"
       },
       "summary": "Laos became independent from France on 22 October 1953.",
-      "caption": "Laos becomes independent from France, a few weeks ahead of its neighbour Cambodia.",
+      "caption": "Laos becomes independent from France, a few weeks ahead of its neighbor Cambodia.",
       "tone": "plain",
       "sources": [
         {
@@ -4887,8 +4890,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4914,7 +4917,7 @@
         "meaning": "Shown at the capital"
       },
       "summary": "Cambodia became independent from France on 9 November 1953.",
-      "caption": "Cambodia becomes independent from France, eighteen days after its neighbour Laos.",
+      "caption": "Cambodia becomes independent from France, eighteen days after its neighbor Laos.",
       "tone": "plain",
       "sources": [
         {
@@ -4951,8 +4954,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Cambodia and Thailand dispute parts of their border. There was fighting in July and December 2025."
@@ -5008,8 +5011,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Morocco holds most of Western Sahara. The Sahrawi Republic claims all of it."
@@ -5065,8 +5068,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Sudan disputes Halaʼib with Egypt, Al-Fashaga with Ethiopia and Abyei with South Sudan."
@@ -5116,14 +5119,14 @@
         "page": "https://commons.wikimedia.org/wiki/File:Habib_Bourguiba_portrait4_(cropped).jpg",
         "license": "Public domain",
         "credit": "Habib Osman",
-        "alt": "A color portrait of Habib Bourguiba with a chain of honour and white tie.",
+        "alt": "A color portrait of Habib Bourguiba with a chain of honor and white tie.",
         "shows": "the independence leader",
         "status": "viewed"
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5179,8 +5182,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5228,8 +5231,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5285,8 +5288,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5342,8 +5345,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5392,8 +5395,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5456,8 +5459,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Madagascar claims the Scattered Islands, which France governs."
@@ -5514,8 +5517,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5570,8 +5573,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Somaliland declared itself separate in 1991. Somalia counts it as part of its own territory."
@@ -5628,8 +5631,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5655,7 +5658,7 @@
         "meaning": "Shown at the capital"
       },
       "summary": "Niger became independent from France on 3 August 1960.",
-      "caption": "Niger becomes independent from France, two days after its neighbour Benin. August 1960 was a busy month for flags.",
+      "caption": "Niger becomes independent from France, two days after its neighbor Benin. August 1960 was a busy month for flags.",
       "tone": "dry",
       "sources": [
         {
@@ -5685,8 +5688,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5742,8 +5745,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5798,8 +5801,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5855,8 +5858,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5911,11 +5914,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "Wikipedia's own pages give two dates, 13 August and 15 August."
+      "dispute": "Accounts give two dates, 13 August and 15 August. The holiday is on the 13th."
     },
     {
       "id": "toe-republic-of-the-congo-formed",
@@ -5939,7 +5942,7 @@
         "meaning": "Shown at the capital"
       },
       "summary": "The Republic of the Congo became independent from France on 15 August 1960.",
-      "caption": "The Republic of the Congo becomes independent from France. Its neighbour of almost the same name had left Belgian rule that June.",
+      "caption": "The Republic of the Congo becomes independent from France. Its neighbor of almost the same name had left Belgian rule that June.",
       "tone": "plain",
       "sources": [
         {
@@ -5969,8 +5972,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6025,11 +6028,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
-      "dispute": "The north declared itself a separate state in 1983. Only Turkey recognises it."
+      "dispute": "The north declared itself a separate state in 1983. Only Turkey recognizes it."
     },
     {
       "id": "toe-gabon-formed",
@@ -6083,8 +6086,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6110,7 +6113,7 @@
         "meaning": "Shown at the capital"
       },
       "summary": "The former French Sudan became independent on its own as Mali on 22 September 1960, a month after its federation with Senegal dissolved.",
-      "caption": "Mali becomes a country on its own, a month after its federation with Senegal came apart. That one had lasted two months.",
+      "caption": "Mali becomes a country on its own, a month after its federation with Senegal came apart. That one had been independent for two months.",
       "tone": "plain",
       "sources": [
         {
@@ -6133,9 +6136,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -6189,8 +6192,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6246,8 +6249,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6303,8 +6306,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6360,8 +6363,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6410,8 +6413,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6437,7 +6440,7 @@
         "meaning": "Shown at the capital"
       },
       "summary": "Burundi became independent from Belgium on 1 July 1962.",
-      "caption": "Burundi becomes independent from Belgium. Its neighbour Rwanda did the same on the same day.",
+      "caption": "Burundi becomes independent from Belgium. Its neighbor Rwanda did the same on the same day.",
       "tone": "plain",
       "sources": [
         {
@@ -6466,8 +6469,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6493,7 +6496,7 @@
         "meaning": "Shown at the capital"
       },
       "summary": "Rwanda became independent from Belgium on 1 July 1962.",
-      "caption": "Rwanda becomes independent from Belgium, on the same day as its neighbour Burundi.",
+      "caption": "Rwanda becomes independent from Belgium, on the same day as its neighbor Burundi.",
       "tone": "plain",
       "sources": [
         {
@@ -6523,8 +6526,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6573,8 +6576,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6629,8 +6632,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6679,8 +6682,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6723,16 +6726,17 @@
         "license": "CC BY-SA 4.0",
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "credit": "Lynettenakaye",
-        "alt": "The Independence Monument in Kampala, a tall carved figure on a labelled base.",
+        "alt": "The Independence Monument in Kampala, a tall carved figure on a labeled base.",
         "shows": "the monument to it",
         "status": "viewed"
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Another account says Uganda did not officially call itself a republic until the 1966 crisis."
     },
     {
       "id": "toe-malaysia-formed",
@@ -6792,8 +6796,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The Philippines claims part of Sabah, which Malaysia governs."
@@ -6850,8 +6854,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Kenya governs the Ilemi Triangle, which South Sudan also claims."
@@ -6901,8 +6905,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6952,14 +6956,14 @@
         "license": "CC BY-SA 4.0",
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "credit": "National Archives of Malawi",
-        "alt": "A portrait photo of Hastings Banda in a dark suit with a chain of honour.",
+        "alt": "A portrait photo of Hastings Banda in a dark suit with a chain of honor.",
         "shows": "the first president",
         "status": "viewed"
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Malawi and Tanzania disagree about where their border runs on Lake Nyasa."
@@ -7009,8 +7013,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7036,7 +7040,7 @@
         "meaning": "Shown at the capital"
       },
       "summary": "Zambia became independent from the United Kingdom on 24 October 1964.",
-      "caption": "Zambia becomes independent from the United Kingdom, less than four months after its neighbour Malawi.",
+      "caption": "Zambia becomes independent from the United Kingdom, less than four months after its neighbor Malawi.",
       "tone": "plain",
       "sources": [
         {
@@ -7066,8 +7070,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7123,8 +7127,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7180,8 +7184,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7229,8 +7233,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7284,8 +7288,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7341,8 +7345,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Venezuela claims the Essequibo region, and Suriname claims the New River Triangle."
@@ -7399,8 +7403,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7426,7 +7430,7 @@
         "meaning": "Shown at the capital"
       },
       "summary": "Lesotho became independent from the United Kingdom on 4 October 1966.",
-      "caption": "Basutoland becomes independent as Lesotho. It has one neighbour, South Africa, on every side.",
+      "caption": "Basutoland becomes independent as Lesotho. It has one neighbor, South Africa, on every side.",
       "tone": "plain",
       "sources": [
         {
@@ -7455,8 +7459,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7505,8 +7509,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7612,8 +7616,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The Chagos Islands are disputed. A British deal to hand them to Mauritius awaits ratification."
@@ -7670,8 +7674,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Eswatini claims KaNgwane, which South Africa governs."
@@ -7728,8 +7732,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7828,8 +7832,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7878,8 +7882,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7928,10 +7932,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Another account dates the declaration to 15 August 1971."
     },
     {
       "id": "toe-qatar-formed",
@@ -8041,11 +8046,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "The Emirates and Iran both claim the islands of Abu Musa and the Greater and Lesser Tunbs."
+      "dispute": "Iran and the UAE both claim Abu Musa and the Tunbs. Ras Al Khaimah's joining is also dated 10 January 1972."
     },
     {
       "id": "toe-bahamas-formed",
@@ -8099,8 +8104,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8125,7 +8130,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at the capital"
       },
-      "summary": "Guinea-Bissau declared independence from Portugal on 24 September 1973. It was recognised on 10 September 1974.",
+      "summary": "Guinea-Bissau declared independence from Portugal on 24 September 1973. It was recognized on 10 September 1974.",
       "caption": "Guinea-Bissau declares independence from Portugal. Recognition took almost another year.",
       "tone": "plain",
       "sources": [
@@ -8148,8 +8153,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8205,8 +8210,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8261,10 +8266,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Another account counts self-government from 3 September 1974, when voters approved the constitution."
     },
     {
       "id": "toe-mozambique-formed",
@@ -8317,8 +8323,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8374,8 +8380,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8431,8 +8437,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The Comoros claim Mayotte, which France governs."
@@ -8489,8 +8495,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8546,8 +8552,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8603,8 +8609,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8716,8 +8722,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Morocco holds most of Western Sahara and calls it part of Morocco. Its status is unresolved."
@@ -8774,8 +8780,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8837,8 +8843,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Djibouti and Eritrea disagree about their border at Doumeira."
@@ -8895,8 +8901,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8952,8 +8958,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8979,7 +8985,7 @@
         "meaning": "Shown at the capital"
       },
       "summary": "Dominica became independent from the United Kingdom on 3 November 1978.",
-      "caption": "Dominica becomes independent from the United Kingdom. It is not the Dominican Republic, which by then had been independent for 134 years.",
+      "caption": "Dominica becomes independent from the United Kingdom. It is not the Dominican Republic, which had broken away from Haiti 134 years before.",
       "tone": "dry",
       "sources": [
         {
@@ -9009,9 +9015,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -9123,8 +9129,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9173,8 +9179,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9200,7 +9206,7 @@
         "meaning": "Shown at the capital"
       },
       "summary": "Zimbabwe became independent from the United Kingdom on 18 April 1980.",
-      "caption": "Zimbabwe becomes independent, and this time it is recognised. A declaration made in 1965, under the name Rhodesia, had not been.",
+      "caption": "Zimbabwe becomes independent, and this time it is recognized. A declaration made in 1965, under the name Rhodesia, had not been.",
       "tone": "plain",
       "sources": [
         {
@@ -9223,10 +9229,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Another account has Southern Rhodesia become Zimbabwe on 11 April 1980, a week before the celebrations."
     },
     {
       "id": "toe-vanuatu-formed",
@@ -9273,8 +9280,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9336,11 +9343,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "Guatemala claims part of Belize. The case is before the International Court of Justice."
+      "dispute": "Guatemala claims about half of Belize, and formally all of it. The International Court has the case."
     },
     {
       "id": "toe-antigua-and-barbuda-formed",
@@ -9394,8 +9401,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9451,8 +9458,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9508,11 +9515,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
-      "dispute": "Only Turkey recognises it. A UN Security Council resolution called the declaration invalid."
+      "dispute": "Only Turkey recognizes it. A UN Security Council resolution called the declaration invalid."
     },
     {
       "id": "toe-brunei-formed",
@@ -9566,8 +9573,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Brunei is one of several countries with competing claims in the South China Sea."
@@ -9617,10 +9624,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Another account counts independence from May 1979, when the United States recognized the constitution."
     },
     {
       "id": "toe-federated-states-of-micronesia-formed",
@@ -9673,8 +9681,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9700,7 +9708,7 @@
         "meaning": "Shown at Jericho"
       },
       "summary": "The Palestine Liberation Organization declared the State of Palestine on 15 November 1988.",
-      "caption": "The Palestine Liberation Organization declares a State of Palestine. 157 of the 193 UN members now recognise it.",
+      "caption": "The Palestine Liberation Organization declares a State of Palestine. 157 of the 193 UN members now recognize it.",
       "tone": "plain",
       "sources": [
         {
@@ -9730,8 +9738,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Its borders, the status of Jerusalem and its statehood are all unresolved."
@@ -9795,8 +9803,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Namibia and South Africa disagree about where the border runs along the Orange River."
@@ -9846,8 +9854,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "A civil war since 2015 has left rival authorities claiming to govern Yemen."
@@ -9911,11 +9919,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
-      "dispute": "No UN member recognises it. Moldova claims the territory as its own."
+      "dispute": "No UN member recognizes it. Moldova claims the territory as its own."
     },
     {
       "id": "toe-georgia-formed",
@@ -9976,8 +9984,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Abkhazia and South Ossetia call themselves independent. Most countries count both as Georgia."
@@ -10004,7 +10012,7 @@
         "meaning": "Shown at the capital"
       },
       "summary": "Somaliland declared independence from Somalia on 18 May 1991.",
-      "caption": "Somaliland declares itself independent of Somalia. Israel was the first UN member to recognise it, in December 2025.",
+      "caption": "Somaliland declares itself independent of Somalia. Israel was the first UN member to recognize it, in December 2025.",
       "tone": "plain",
       "sources": [
         {
@@ -10034,8 +10042,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Somalia counts Somaliland as part of its own territory, as almost every country does."
@@ -10099,8 +10107,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Croatia and Serbia disagree about parts of their border along the Danube."
@@ -10164,8 +10172,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Slovenia and Croatia disagree about parts of their border."
@@ -10222,8 +10230,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Russia claims Crimea and four more regions. Most countries count them all as Ukraine."
@@ -10250,7 +10258,7 @@
         "meaning": "Shown at the capital"
       },
       "summary": "Belarus became independent from the Soviet Union on 25 August 1991.",
-      "caption": "Belarus becomes independent from the Soviet Union, a day after its neighbour Ukraine.",
+      "caption": "Belarus becomes independent from the Soviet Union, a day after its neighbor Ukraine.",
       "tone": "plain",
       "sources": [
         {
@@ -10280,8 +10288,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10307,7 +10315,7 @@
         "meaning": "Shown at the capital"
       },
       "summary": "Moldova became independent from the Soviet Union on 27 August 1991.",
-      "caption": "Moldova becomes independent from the Soviet Union, three days after its neighbour Ukraine.",
+      "caption": "Moldova becomes independent from the Soviet Union, three days after its neighbor Ukraine.",
       "tone": "plain",
       "sources": [
         {
@@ -10344,11 +10352,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
-      "dispute": "Transnistria, in the east, declared itself separate in 1990. No UN member recognises it."
+      "dispute": "Transnistria, in the east, declared itself separate in 1990. No UN member recognizes it."
     },
     {
       "id": "toe-kyrgyzstan-formed",
@@ -10402,10 +10410,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Independence was declared on 31 August. Another account counts it as complete on 25 December 1991."
     },
     {
       "id": "toe-uzbekistan-formed",
@@ -10429,7 +10438,7 @@
         "meaning": "Shown at the capital"
       },
       "summary": "Uzbekistan became independent from the Soviet Union on 1 September 1991.",
-      "caption": "Uzbekistan becomes independent from the Soviet Union, a day after its neighbour Kyrgyzstan.",
+      "caption": "Uzbekistan becomes independent from the Soviet Union, a day after its neighbor Kyrgyzstan.",
       "tone": "plain",
       "sources": [
         {
@@ -10459,10 +10468,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Another account has Uzbekistan declare independence on 31 August 1991, the same day as Kyrgyzstan."
     },
     {
       "id": "toe-north-macedonia-formed",
@@ -10516,8 +10526,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10573,8 +10583,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10630,8 +10640,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Armenia and Azerbaijan have not settled the small exclaves on each side of their border."
@@ -10694,11 +10704,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "Wikipedia's own pages give two dates, 27 September and 27 October."
+      "dispute": "Accounts give two dates, 27 September and 27 October. The new name was adopted on 27 October."
     },
     {
       "id": "toe-azerbaijan-formed",
@@ -10759,11 +10769,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "Armenia and Azerbaijan have not settled the small exclaves on each side of their border."
+      "dispute": "Independence was first announced on 30 August 1991. Small exclaves on the border with Armenia are unsettled."
     },
     {
       "id": "toe-kazakhstan-formed",
@@ -10817,8 +10827,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10881,11 +10891,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "Russia, Venezuela, Nicaragua and Syria recognise it. Most countries count it as part of Georgia."
+      "dispute": "Another account has it declare independence on 29 May 1992. Four UN members recognize it. Most do not."
     },
     {
       "id": "toe-bosnia-and-herzegovina-formed",
@@ -10907,7 +10917,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at the capital"
       },
-      "summary": "Bosnia and Herzegovina became independent from Yugoslavia on 1 to 3 March 1992.",
+      "summary": "Bosnia and Herzegovina held a referendum on leaving Yugoslavia that ended on 1 March 1992, and declared independence on 3 March 1992.",
       "caption": "Bosnia and Herzegovina leaves Yugoslavia after a referendum.",
       "tone": "solemn",
       "sources": [
@@ -10938,11 +10948,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "Wikipedia's own pages give two dates, 1 March and 3 March."
+      "dispute": "Independence was declared on 3 March. The country marks it on 1 March, the last day of the referendum."
     },
     {
       "id": "toe-abkhazia-formed",
@@ -10966,7 +10976,7 @@
         "meaning": "Shown at the capital"
       },
       "summary": "Abkhazia declared itself separate from Georgia on 23 July 1992. War followed in 1992 and 1993.",
-      "caption": "Abkhazia breaks with Georgia, and war follows. Georgians were driven out of Abkhazia in what Wikipedia calls ethnic cleansing.",
+      "caption": "Abkhazia breaks with Georgia, and war follows. Georgians were driven out of Abkhazia, in what the OSCE condemned as ethnic cleansing.",
       "tone": "solemn",
       "sources": [
         {
@@ -10995,11 +11005,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "The list of states with limited recognition dates the declaration to 1999. The article's own date is used.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "The list of states with limited recognition dates the declaration to 1999. The article's own date is used. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "Four UN members recognise Abkhazia. Most countries count it as part of Georgia."
+      "dispute": "Four UN members recognize Abkhazia. Most countries count it as part of Georgia."
     },
     {
       "id": "toe-czech-republic-formed",
@@ -11046,8 +11056,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11103,8 +11113,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11153,8 +11163,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11210,8 +11220,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11267,8 +11277,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11293,8 +11303,8 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at the capital"
       },
-      "summary": "Montenegro became independent on 3 June 2006. It had first been recognised as independent on 13 July 1878.",
-      "caption": "Montenegro becomes independent again. It had first been recognised as a country in 1878.",
+      "summary": "Montenegro became independent on 3 June 2006. It had first been recognized as independent on 13 July 1878.",
+      "caption": "Montenegro becomes independent again. It had first been recognized as a country in 1878.",
       "tone": "plain",
       "sources": [
         {
@@ -11317,8 +11327,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11381,11 +11391,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
-      "dispute": "At least 110 UN members recognise Kosovo. Serbia claims it as part of its own territory."
+      "dispute": "At least 110 UN members recognize Kosovo. Serbia claims it as part of its own territory."
     },
     {
       "id": "toe-south-sudan-formed",
@@ -11446,8 +11456,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Sudan and South Sudan both claim the Abyei area."

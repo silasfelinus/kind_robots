@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "dataset": "timeline-of-everything-disasters",
-  "version": "2.15.0",
-  "generated": "2026-12-28",
+  "version": "2.20.0",
+  "generated": "2026-12-30",
   "status": "private-research",
   "timeScale": "Signed astronomical Gregorian years; 0 = 1 BCE; BP epoch 1950. Source date and display precision are independent of sort values.",
   "events": [
@@ -26,7 +26,7 @@
         "meaning": "Shown at the Strait of Gibraltar. The coast has changed since."
       },
       "summary": "The Zanclean flood is thought to have refilled the Mediterranean Sea about 5.33 million years ago.",
-      "caption": "The Mediterranean had largely dried up. Then the Atlantic breaks through at Gibraltar, and most of the basin may have filled in two years or less.",
+      "caption": "The Mediterranean had largely dried up. Then the Atlantic broke through at Gibraltar, and most of the basin may have filled in two years or less.",
       "tone": "plain",
       "sources": [
         {
@@ -48,15 +48,15 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
       "dispute": "This is a theory. The sea may already have been partly connected to the Atlantic."
     },
     {
       "id": "toe-huckleberry-ridge-tuff",
-      "title": "Yellowstone's first great eruption",
+      "title": "A giant eruption at Yellowstone",
       "categories": ["disaster", "eruption"],
       "regions": ["North America"],
       "time": {
@@ -74,7 +74,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Huckleberry Ridge eruption at Yellowstone took place about 2.1 million years ago.",
-      "caption": "About 2,450 cubic kilometres of rock come out, probably in three phases with decades between them. Two more giant eruptions follow later.",
+      "caption": "About 2,450 cubic kilometers of rock come out, probably in three phases with decades between them. Two more giant eruptions follow later.",
       "tone": "plain",
       "sources": [
         {
@@ -97,9 +97,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -192,8 +192,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -217,7 +217,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Toba volcano in Sumatra erupted about 74,000 years ago.",
-      "caption": "A volcano in Sumatra produces the largest explosive eruption of the last 2.6 million years. The hole it left is now a lake.",
+      "caption": "It was the largest known explosive eruption of the last 2.6 million years. The hole it left is now a lake.",
       "tone": "plain",
       "sources": [
         {
@@ -240,9 +240,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -265,7 +265,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "A meteorite struck what is now northern Arizona about 50,000 years ago.",
-      "caption": "The crater is 1,200 metres wide, 170 metres deep, slightly square, and privately owned. It is called the best-preserved on Earth.",
+      "caption": "The crater is 1,200 meters wide, 170 meters deep, slightly square, and privately owned. It is called the best-preserved on Earth.",
       "tone": "plain",
       "sources": [
         {
@@ -287,8 +287,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -336,8 +336,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Claims that it helped to end the Neanderthals are doubted for lack of evidence."
@@ -362,7 +362,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Phlegraean Fields, near Naples, erupted about 39,800 years ago.",
-      "caption": "The fields west of Naples produce Europe's largest explosive eruption in 200,000 years. Naples now stands on the edge of the crater.",
+      "caption": "It was Europe's largest explosive eruption in 200,000 years. The crater lies partly under the western outskirts of Naples.",
       "tone": "plain",
       "sources": [
         {
@@ -384,9 +384,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -430,8 +430,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -477,8 +477,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -526,8 +526,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -573,8 +573,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -599,7 +599,7 @@
         "meaning": "Shown at Lake Missoula, Montana, where the water came from"
       },
       "summary": "Repeated floods from Glacial Lake Missoula swept the Columbia River region about 15,000 to 13,000 years ago.",
-      "caption": "An ice dam in Montana fails, a lake rushes out across Washington and Oregon, and the ice grows back. It happens over and over.",
+      "caption": "An ice dam on the Clark Fork River fails, a lake rushes out across Washington and Oregon, and the ice grows back. It happens over and over.",
       "tone": "plain",
       "sources": [
         {
@@ -622,9 +622,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -670,8 +670,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The dates and the number of floods are not settled."
@@ -717,8 +717,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -766,8 +766,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "When it ended is debated, and it may have ended at different times in different places."
@@ -815,8 +815,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -862,8 +862,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -910,8 +910,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -959,8 +959,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "A comet strike has been proposed as the cause, but most experts reject it."
@@ -1007,11 +1007,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "The article gives both 11,000 and 10,000 years ago."
+      "dispute": "Some estimates put it later, about 10,000 years ago."
     },
     {
       "id": "toe-flims-rockslide",
@@ -1056,8 +1056,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1104,8 +1104,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Whether the Storegga tsunami gave the last push is debated."
@@ -1153,8 +1153,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1178,7 +1178,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Storegga Slide, off the coast of Norway, took place about 6225 to 6170 BCE.",
-      "caption": "A piece of Norway's undersea shelf 290 kilometres long collapses and sends a tsunami across the North Atlantic.",
+      "caption": "A piece of Norway's undersea shelf 290 kilometers long collapses and sends a tsunami across the North Atlantic.",
       "tone": "plain",
       "sources": [
         {
@@ -1201,8 +1201,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1226,7 +1226,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Mount Mazama, in what is now Oregon, erupted about 7,700 years ago.",
-      "caption": "A mountain about 3,700 metres high erupts and loses its top. What fell in is now the bed of the deepest lake in the United States.",
+      "caption": "A mountain about 3,700 meters high erupts and loses its top. What fell in is now the bed of the deepest lake in the United States.",
       "tone": "plain",
       "sources": [
         {
@@ -1248,8 +1248,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1296,11 +1296,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "The flood is contested, and many researchers argue for a slow change."
+      "dispute": "The flood is contested. Many argue for a slow change, and a later study moved it to about 6800 BCE."
     },
     {
       "id": "toe-kikai-caldera",
@@ -1322,7 +1322,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Kikai Caldera, south of Kyushu in Japan, erupted about 7,300 years ago.",
-      "caption": "A volcano south of Kyushu erupts so violently that its crater, now mostly under the sea, is about 19 kilometres across.",
+      "caption": "A volcano south of Kyushu erupts so violently that its crater, now mostly under the sea, is about 19 kilometers across.",
       "tone": "plain",
       "sources": [
         {
@@ -1344,8 +1344,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1392,8 +1392,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Estimates have ranged from over 28,000 to less than 4,300 years ago."
@@ -1440,8 +1440,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The date is given as 2300 BCE, give or take 160 years."
@@ -1497,8 +1497,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Whether the drought caused those collapses, and how far it reached, is disputed."
@@ -1547,8 +1547,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The theory is controversial, both for the size of the flood and for the link to Yu."
@@ -1595,8 +1595,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The date has been debated for decades without agreement."
@@ -1644,8 +1644,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1692,14 +1692,15 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Published estimates of the age run from about 6400 BCE to about 400 BCE."
     },
     {
       "id": "toe-464-bc-sparta-earthquake",
-      "title": "Sparta is levelled",
+      "title": "Sparta is leveled",
       "categories": ["disaster", "earthquake"],
       "regions": ["Europe"],
       "time": {
@@ -1740,8 +1741,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Ancient sources put the dead at 20,000. Modern scholars think that is too high."
@@ -1838,8 +1839,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1885,8 +1886,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Some sources give 227 BCE."
@@ -1934,8 +1935,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The date is tentative, and the famine is known from this much later text."
@@ -1984,8 +1985,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Josephus gives 10,000 dead in one book and 30,000 in another."
@@ -2081,10 +2082,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Seneca's account points to the year 63 instead, but 62 is thought more likely."
     },
     {
       "id": "toe-eruption-of-mount-vesuvius-in-79-ad",
@@ -2106,7 +2108,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Mount Vesuvius erupted in 79 CE.",
-      "caption": "A cloud 33 kilometres high goes up. Pompeii, Herculaneum and other towns are buried under ash and burning gas.",
+      "caption": "A cloud 33 kilometers high goes up. Pompeii, Herculaneum and other towns are buried under ash and pumice.",
       "tone": "plain",
       "sources": [
         {
@@ -2128,9 +2130,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -2153,7 +2155,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "An earthquake struck Antioch on 13 December 115 CE.",
-      "caption": "Two emperors, Trajan and his successor Hadrian, are in the city and escape with slight injuries. A consul is killed with a great many others.",
+      "caption": "The emperor Trajan and Hadrian, who will succeed him, are in the city and escape with slight injuries. A consul is killed with a great many others.",
       "tone": "plain",
       "sources": [
         {
@@ -2175,9 +2177,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -2223,8 +2225,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "It was long thought to be smallpox. Genetic evidence has cast doubt on that."
@@ -2249,7 +2251,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Taupō erupted about 232 CE, give or take 10 years.",
-      "caption": "New Zealand's last great eruption throws out some 30 cubic kilometres of material in about 6 to 7 minutes.",
+      "caption": "Taupō's latest major eruption throws out some 30 cubic kilometers of material in about 6 to 7 minutes.",
       "tone": "plain",
       "sources": [
         {
@@ -2272,9 +2274,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -2319,10 +2321,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Some other sources put the eruption and the end of Cuicuilco in the 1st century BCE."
     },
     {
       "id": "toe-plague-of-cyprian",
@@ -2367,8 +2370,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The disease has never been identified, and the dates vary."
@@ -2393,7 +2396,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "An undersea earthquake struck near Crete on 21 July 365 CE.",
-      "caption": "Nearly every town on Crete is destroyed. A tsunami hits Libya, Alexandria and the Nile Delta, and throws ships three kilometres inland.",
+      "caption": "Nearly every town on Crete is destroyed. A tsunami hits Libya, Alexandria and the Nile Delta, and throws ships three kilometers inland.",
       "tone": "plain",
       "sources": [
         {
@@ -2463,8 +2466,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Older dating gave 410 to 535; a link to the dim skies of 536 is now thought unlikely."
@@ -2509,8 +2512,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2557,8 +2560,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2606,8 +2609,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Nobody is sure which volcano it was."
@@ -2656,8 +2659,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "How severe it was across the whole region is debated."
@@ -2705,8 +2708,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2754,8 +2757,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2802,8 +2805,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "It was probably two or more earthquakes between 747 and 749, later remembered as one."
@@ -2850,8 +2853,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2875,7 +2878,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "An earthquake struck Damghan, in what is now Iran, on 22 December 856 CE.",
-      "caption": "The damage runs for about 350 kilometres along the edge of the Alborz mountains. It is listed among the deadliest earthquakes on record.",
+      "caption": "The damage runs for about 350 kilometers along the edge of the Alborz mountains. It is listed among the deadliest earthquakes on record.",
       "tone": "plain",
       "sources": [
         {
@@ -2898,8 +2901,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The usual figure of 200,000 dead has been questioned."
@@ -2923,8 +2926,8 @@
         "point": [143.8, 38.5],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "The Jōgan earthquake struck off north-eastern Japan on 9 July 869 CE.",
-      "caption": "A tsunami floods the plain around Sendai. Its sand is found more than 4.5 kilometres inland in 2001, ten years before the next one like it.",
+      "summary": "The Jōgan earthquake struck off northeastern Japan on 9 July 869 CE.",
+      "caption": "A tsunami floods the plain around Sendai. Its sand is found more than 4.5 kilometers inland in 2001, ten years before the next one like it.",
       "tone": "plain",
       "sources": [
         {
@@ -2947,8 +2950,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2972,7 +2975,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "An earthquake around midnight destroyed the great Armenian city of Dvin on 28 December 893 CE.",
-      "caption": "About 30,000 people were lost. The Arabic name of the city, Dabil, later got the disaster entered in catalogs under Ardabil in Iran.",
+      "caption": "About 30,000 people were lost. The Arabic name of the city, Dabil, may be why several catalogs put the disaster at Ardabil in Iran.",
       "tone": "solemn",
       "sources": [
         {
@@ -2994,10 +2997,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Historical sources put the dead at anything from 20,000 to 180,000."
     },
     {
       "id": "toe-eldgja",
@@ -3042,8 +3046,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3090,8 +3094,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3139,8 +3143,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "It was not worldwide, and its peak came at different times in different regions."
@@ -3188,8 +3192,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3236,8 +3240,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3284,8 +3288,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The often repeated toll of 230,000 probably combines three different earthquakes."
@@ -3333,11 +3337,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "Tolls of 230,000 to 300,000 are widely thought too high or mixed up with other earthquakes."
+      "dispute": "Tolls of 230,000 to 300,000 are disputed as too high, or as mixed up with other earthquakes."
     },
     {
       "id": "toe-1202-syria-earthquake",
@@ -3353,7 +3357,7 @@
       },
       "place": {
         "kind": "point",
-        "label": "South-western Syria",
+        "label": "Southwestern Syria",
         "body": "earth",
         "point": [36.0, 33.5],
         "basis": "coordinates in the Wikipedia article on the place shown"
@@ -3382,10 +3386,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Some researchers see two earthquakes, one on 6 June 1201 and a smaller one on 20 May 1202."
     },
     {
       "id": "toe-1257-samalas-eruption",
@@ -3430,8 +3435,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3478,8 +3483,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3526,11 +3531,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "Many experts count only the 16th to 19th centuries, and seven causes have been proposed."
+      "dispute": "It is usually dated from the 16th to the 19th century, and its causes are still debated."
     },
     {
       "id": "toe-1303-crete-earthquake",
@@ -3575,8 +3580,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3623,8 +3628,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3719,8 +3724,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3745,7 +3750,7 @@
         "meaning": "Shown at Caffa, now Feodosia, in Crimea"
       },
       "summary": "The Black Death spread through Europe and the Middle East from 1346 to 1353.",
-      "caption": "Plague kills up to 50 million people. Between 30 and 60 per cent of everyone in Europe dies, and about a third of the Middle East.",
+      "caption": "Plague kills up to 50 million people. Between 30 and 60 percent of everyone in Europe dies, and about a third of the Middle East.",
       "tone": "solemn",
       "sources": [
         {
@@ -3767,8 +3772,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3815,8 +3820,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3863,8 +3868,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3912,8 +3917,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Where exactly it stood is debated."
@@ -3939,7 +3944,7 @@
         "meaning": "Shown at Dordrecht"
       },
       "summary": "St. Elizabeth's flood struck Holland on 19 November 1421.",
-      "caption": "A night storm breaks the dykes and swallows whole villages. Between 2,000 and 10,000 people are lost, and Dordrecht is cut off from its neighbour.",
+      "caption": "A night storm breaks the dykes and swallows whole villages. Between 2,000 and 10,000 people are lost, and Dordrecht is cut off from its neighbor.",
       "tone": "solemn",
       "sources": [
         {
@@ -3961,8 +3966,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4009,10 +4014,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "A 2018 study concluded that it erupted only once, about 600 years ago, possibly in two phases."
     },
     {
       "id": "toe-1498-meio-earthquake",
@@ -4057,8 +4063,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The death toll is uncertain. Reports run from 5,000 to 41,000."
@@ -4106,8 +4112,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4153,8 +4159,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Estimates of the toll run from 1,000 to 13,000."
@@ -4202,11 +4208,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "The article gives both 10 and 11 September."
+      "dispute": "Another account gives 11 September."
     },
     {
       "id": "toe-cocoliztli-epidemics",
@@ -4252,8 +4258,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Its cause is not agreed. Salmonella and a haemorrhagic virus are both proposed."
@@ -4300,8 +4306,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The traditional toll of 830,000 counts everyone who died later or left."
@@ -4349,8 +4355,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The old casualty figures are rough. Up to 25,000 deaths is a cautious estimate."
@@ -4376,7 +4382,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Huaynaputina erupted in southern Peru on 19 February 1600.",
-      "caption": "The largest eruption ever recorded in South America buries the land around it two metres deep. The people of Arequipa watch it happen.",
+      "caption": "The largest eruption ever recorded in South America buries the land around it two meters deep. The people of Arequipa watch it happen.",
       "tone": "plain",
       "sources": [
         {
@@ -4398,8 +4404,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4424,7 +4430,7 @@
         "meaning": "Shown at Moscow"
       },
       "summary": "A famine struck Russia from 1601 to 1603.",
-      "caption": "Record cold winters ruin the harvests, and perhaps two million people die, about 30 per cent of the country. The cold is linked to a volcano in Peru.",
+      "caption": "Record cold winters ruin the harvests, and perhaps two million people die, about 30 percent of the country. The cold is linked to a volcano in Peru.",
       "tone": "solemn",
       "sources": [
         {
@@ -4446,8 +4452,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4495,8 +4501,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4544,8 +4550,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "How much of the blame lies with Shah Jahan's wars is debated."
@@ -4592,8 +4598,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4639,8 +4645,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4688,8 +4694,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4735,11 +4741,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "The article also dates it to the late 17th or early 18th century, and its size is argued over."
+      "dispute": "Another dating gives the late 17th or early 18th century, and estimates of its size differ widely."
     },
     {
       "id": "toe-great-plague-of-london",
@@ -4783,8 +4789,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4831,8 +4837,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4879,8 +4885,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4928,8 +4934,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4953,7 +4959,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "An earthquake struck Port Royal, Jamaica, on 7 June 1692.",
-      "caption": "A rich port, popular with pirates, slides into the sea in minutes. About 5,000 people die. A watch found in the harbour in 1959 had stopped at 11:43.",
+      "caption": "A rich port, popular with pirates, slides into the sea in minutes. About 5,000 people die. A watch found in the harbor in 1959 had stopped at 11:43.",
       "tone": "plain",
       "sources": [
         {
@@ -4975,8 +4981,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5024,8 +5030,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5071,8 +5077,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5169,8 +5175,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5218,8 +5224,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5267,8 +5273,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5315,8 +5321,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5414,8 +5420,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The often repeated toll of 300,000 is doubted, since Calcutta had about 20,000 people."
@@ -5463,8 +5469,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5512,8 +5518,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5561,8 +5567,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5610,8 +5616,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5659,8 +5665,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5708,8 +5714,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5756,8 +5762,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5782,7 +5788,7 @@
         "meaning": "Shown at Barbados"
       },
       "summary": "The Great Hurricane struck the Lesser Antilles from 10 to 16 October 1780.",
-      "caption": "About 22,000 people die as it passes over Barbados, Martinique and Saint Lucia. It also wrecks much of the British fleet.",
+      "caption": "About 22,000 people die across the islands, with the worst of it on Barbados, Martinique and Saint Lucia. The British fleet takes heavy losses.",
       "tone": "solemn",
       "sources": [
         {
@@ -5804,10 +5810,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Estimates of the death toll run from 22,000 to about 28,500."
     },
     {
       "id": "toe-great-tenmei-famine",
@@ -5852,8 +5859,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5899,8 +5906,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5947,8 +5954,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5994,10 +6001,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "The governor at the time put the deaths at about half of the people around the harbor."
     },
     {
       "id": "toe-1790-footprints",
@@ -6041,8 +6049,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Whether the famous footprints belong to those warriors is not certain."
@@ -6090,8 +6098,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Estimates of its magnitude run from 5.5 to 7.5."
@@ -6139,8 +6147,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6188,8 +6196,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Estimates of the toll run from 6,000 to 40,000."
@@ -6236,8 +6244,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6284,10 +6292,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Estimates of the dead run from 1,000 to 20,000. One study puts Caracas alone at about 2,000."
     },
     {
       "id": "toe-year-without-a-summer",
@@ -6332,8 +6341,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6389,8 +6398,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6438,14 +6447,14 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
     {
       "id": "toe-1835-concepcion-earthquake",
-      "title": "Concepción falls again",
+      "title": "Darwin sees Concepción in ruins",
       "categories": ["disaster", "earthquake"],
       "regions": ["South America"],
       "time": {
@@ -6486,9 +6495,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -6511,7 +6520,7 @@
         "point": [82.233, 16.8],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "A cyclone struck Coringa, on India's south-east coast, on 25 November 1839.",
+      "summary": "A cyclone struck Coringa, on India's southeast coast, on 25 November 1839.",
       "caption": "A cyclone and its storm surge kill more than 300,000 people and wipe out a port. The city was never rebuilt.",
       "tone": "solemn",
       "sources": [
@@ -6633,8 +6642,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Estimates of the dead run from 775,000 to 1.5 million."
@@ -6683,8 +6692,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6739,14 +6748,14 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
     {
       "id": "toe-1855-wairarapa-earthquake",
-      "title": "The ground moves 18 metres",
+      "title": "The ground moves 18 meters",
       "categories": ["disaster", "earthquake"],
       "regions": ["Oceania"],
       "time": {
@@ -6765,7 +6774,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Wairarapa earthquake struck New Zealand on 23 January 1855.",
-      "caption": "The ground shifts sideways by as much as 18 metres. Wellington shakes for at least 50 seconds. It may have helped geologists see what faults do.",
+      "caption": "The ground shifts sideways by as much as 18 meters. Wellington shakes for at least 50 seconds. It may have helped geologists see what faults do.",
       "tone": "plain",
       "sources": [
         {
@@ -6787,10 +6796,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "A later estimate raises the greatest sideways movement to about 20 meters."
     },
     {
       "id": "toe-carrington-event",
@@ -6810,7 +6820,7 @@
         "body": "earth",
         "representativePoint": [-0.173, 51.239],
         "basis": "coordinates in the Wikipedia article on the place shown",
-        "meaning": "Shown at Redhill, England, where Carrington saw the flare"
+        "meaning": "Shown at Redhill, England, site of Carrington's observatory"
       },
       "summary": "The Carrington Event, a solar storm, reached the Earth from 1 to 2 September 1859.",
       "caption": "The strongest solar storm on record hits the Earth. Auroras appear around the world, telegraph stations spark, and some catch fire.",
@@ -6822,6 +6832,13 @@
           "supports": "date, place and claims",
           "kind": "wikipedia",
           "revision": 1389407487
+        },
+        {
+          "title": "Richard Christopher Carrington, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Richard_Christopher_Carrington",
+          "supports": "place",
+          "kind": "wikipedia",
+          "revision": 1393765557
         }
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Carrington_Event",
@@ -6835,9 +6852,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -6883,8 +6900,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6930,8 +6947,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Estimates of the toll run from about 13,500 to 26,200."
@@ -6956,7 +6973,7 @@
         "point": [-87.75, 45.05],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "The Peshtigo fire burned through north-eastern Wisconsin on 8 October 1871.",
+      "summary": "The Peshtigo fire burned through northeastern Wisconsin on 8 October 1871.",
       "caption": "The deadliest wildfire on record burns in Wisconsin on the same night as the Great Chicago Fire, which got the attention.",
       "tone": "solemn",
       "sources": [
@@ -6979,8 +6996,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The number of dead is debated. Estimates run from 1,500 to 2,500."
@@ -7028,8 +7045,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Estimates run from 5.6 to 9.6 million."
@@ -7078,8 +7095,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7103,8 +7120,8 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at Fortaleza"
       },
-      "summary": "The Grande Seca struck north-eastern Brazil from 1877 to 1878.",
-      "caption": "Brazil's worst drought kills between 400,000 and 500,000 people in the north-east. Pleas for help get almost no answer.",
+      "summary": "The Grande Seca struck northeastern Brazil from 1877 to 1878.",
+      "caption": "Brazil's worst drought kills between 400,000 and 500,000 people in the northeast. Pleas for help get almost no answer.",
       "tone": "solemn",
       "sources": [
         {
@@ -7127,8 +7144,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7176,8 +7193,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7202,7 +7219,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Krakatoa erupted on 27 August 1883.",
-      "caption": "The loudest sound known is heard 4,800 kilometres away. Most of the island is gone. Its tsunamis cause many of the 36,417 recorded deaths.",
+      "caption": "The loudest sound known is heard 4,800 kilometers away. Most of the island is gone. Its tsunamis cause many of the 36,417 recorded deaths.",
       "tone": "solemn",
       "sources": [
         {
@@ -7224,8 +7241,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7250,7 +7267,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Mount Tarawera erupted on 10 June 1886.",
-      "caption": "The mountain erupts at two in the morning and leaves a rift 17 kilometres long. About 120 people die. It is heard 500 kilometres away.",
+      "caption": "The mountain erupts at two in the morning and leaves a rift 17 kilometers long. About 120 people die. It is heard 500 kilometers away.",
       "tone": "plain",
       "sources": [
         {
@@ -7272,8 +7289,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7321,8 +7338,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7340,14 +7357,14 @@
       },
       "place": {
         "kind": "region",
-        "label": "The north-eastern United States",
+        "label": "The northeastern United States",
         "body": "earth",
         "representativePoint": [-74.006, 40.713],
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at New York"
       },
-      "summary": "The Great Blizzard struck the north-eastern United States from 11 to 14 March 1888.",
-      "caption": "Snow drifts to 15 metres and people are shut in for up to a week. Afterwards, cities start putting wires and railways underground.",
+      "summary": "The Great Blizzard struck the northeastern United States from 11 to 14 March 1888.",
+      "caption": "Snow drifts to 15 meters and people are shut in for up to a week. Afterwards, cities start putting wires and railways underground.",
       "tone": "plain",
       "sources": [
         {
@@ -7369,8 +7386,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7466,8 +7483,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "It may not have been flu at all. Some researchers suspect a coronavirus."
@@ -7516,8 +7533,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7564,8 +7581,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7612,8 +7629,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7638,7 +7655,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "An earthquake and tsunami struck the Sanriku coast of Japan on 15 June 1896.",
-      "caption": "Two waves, one of them 38 metres high, destroy about 9,000 homes and kill at least 22,000 people. The record stood until 2011.",
+      "caption": "Two waves destroy about 9,000 homes and kill at least 22,000 people. They reach a height of 38 meters, a record that stood until 2011.",
       "tone": "solemn",
       "sources": [
         {
@@ -7660,9 +7677,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -7708,8 +7725,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Reports of a surge 13 meters high are doubted; some models give 2 to 3 meters."
@@ -7758,8 +7775,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Estimates of the dead run from 6,000 to 12,000. The usual figure is 8,000."
@@ -7807,8 +7824,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7855,8 +7872,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7903,8 +7920,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7950,8 +7967,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7976,7 +7993,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "An earthquake struck San Francisco on 18 April 1906.",
-      "caption": "The earthquake comes just after five in the morning and the fires last for days. More than 3,000 people die and 80 per cent of the city is gone.",
+      "caption": "The earthquake comes just after five in the morning and the fires last for days. More than 3,000 people die and 80 percent of the city is gone.",
       "tone": "solemn",
       "sources": [
         {
@@ -7998,8 +8015,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8024,7 +8041,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "A large explosion took place over the Tunguska region of Siberia on 30 June 1908.",
-      "caption": "A blast over the forest breaks windows 200 kilometres away, and nights glow across Europe and Asia. The first scientists set out 13 years later.",
+      "caption": "A blast over the forest breaks windows 200 kilometers away, and nights glow across Europe and Asia. The first scientists set out 13 years later.",
       "tone": "plain",
       "sources": [
         {
@@ -8046,8 +8063,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8094,8 +8111,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8119,7 +8136,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The volcano Novarupta erupted in Alaska in June 1912.",
-      "caption": "A new volcano forms in Alaska and lets out 30 times as much magma as Mount St. Helens does in 1980. Few people live near enough to notice.",
+      "caption": "A new volcano forms in Alaska and lets out 30 times as much magma as Mount St. Helens does in 1980. The Native villages under the heaviest ash are abandoned.",
       "tone": "plain",
       "sources": [
         {
@@ -8141,9 +8158,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -8189,8 +8206,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Estimates of the dead run from 17 to 50 million, and possibly up to 100 million."
@@ -8239,8 +8256,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8264,7 +8281,7 @@
         "point": [105.643, 36.565],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "An earthquake struck Haiyuan, in north-west China, on 16 December 1920.",
+      "summary": "An earthquake struck Haiyuan, in northwest China, on 16 December 1920.",
       "caption": "One of the deadliest earthquakes in China's history. Estimates of the dead run from about 259,000 to 273,000.",
       "tone": "solemn",
       "sources": [
@@ -8288,8 +8305,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8344,8 +8361,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8370,7 +8387,7 @@
         "meaning": "Shown at Greenville, Mississippi"
       },
       "summary": "The Great Mississippi Flood took place along the lower Mississippi River in early 1927.",
-      "caption": "Water covers 70,000 square kilometres for months. More than 200,000 African Americans lose their homes, and many leave the South for good.",
+      "caption": "Water covers 70,000 square kilometers for months. More than 200,000 African Americans lose their homes, and many leave the South for good.",
       "tone": "solemn",
       "sources": [
         {
@@ -8392,8 +8409,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8467,7 +8484,7 @@
         "meaning": "Shown at Boise City, Oklahoma"
       },
       "summary": "The Dust Bowl struck the plains of North America from 1930 to 1940.",
-      "caption": "Farmers plough up the grass that held the soil down, and then the rain stops. The land blows away in storms for years.",
+      "caption": "Farmers plow up the grass that held the soil down, and then the rain stops. The land blows away in storms for years.",
       "tone": "plain",
       "sources": [
         {
@@ -8489,8 +8506,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8537,8 +8554,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8585,8 +8602,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8633,8 +8650,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Counts vary widely. The official report said 140,000 drowned and 2 million died in all."
@@ -8660,7 +8677,7 @@
         "meaning": "Shown at Kharkiv, then the capital of Soviet Ukraine"
       },
       "summary": "The Holodomor, a man-made famine, struck Soviet Ukraine from 1932 to 1933.",
-      "caption": "Millions of Ukrainians starve in one of the world's great grain-growing lands. Scholars agree that Soviet policy was the main cause.",
+      "caption": "Millions of Ukrainians starve in one of the biggest grain-growing parts of the Soviet Union. Scholars agree that the causes were mainly man-made.",
       "tone": "solemn",
       "sources": [
         {
@@ -8683,9 +8700,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
       "dispute": "Whether it was intended, and whether it was genocide, is still disputed."
     },
@@ -8782,8 +8799,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8830,8 +8847,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8856,7 +8873,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "An earthquake struck Erzincan, in eastern Turkey, on 27 December 1939.",
-      "caption": "It strikes at two on a winter morning and kills 32,968 people. The ground splits along 360 kilometres of the fault.",
+      "caption": "It strikes at two on a winter morning and kills 32,968 people. The ground splits along 360 kilometers of the fault.",
       "tone": "solemn",
       "sources": [
         {
@@ -8879,8 +8896,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8927,8 +8944,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Estimates of the toll run from 1,800 to 7,000."
@@ -8976,8 +8993,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Estimates of the dead run from 800,000 to 3.8 million."
@@ -9026,15 +9043,15 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Estimates of the toll run from 400,000 to 2 million."
     },
     {
       "id": "toe-1948-ashgabat-earthquake",
-      "title": "The earthquake nobody was told about",
+      "title": "An earthquake kept out of the news",
       "categories": ["disaster", "earthquake"],
       "regions": ["Central Asia", "Asia"],
       "time": {
@@ -9053,7 +9070,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "An earthquake struck Ashgabat on 6 October 1948.",
-      "caption": "The Soviet government keeps the scale of the disaster out of the news. Historians think that also kept help from being sent.",
+      "caption": "The Soviet government keeps the scale of the disaster out of the news. Historians tend to agree that this also kept it from paying for enough help.",
       "tone": "solemn",
       "sources": [
         {
@@ -9076,9 +9093,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -9102,7 +9119,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Mount Lamington erupted in what is now Papua New Guinea on 21 January 1951.",
-      "caption": "Nobody had recognised the forested mountain as a volcano. A cloud of burning gas and ash kills 2,942 people.",
+      "caption": "Nobody had recognized the forested mountain as a volcano. A cloud of burning gas and ash kills 2,942 people.",
       "tone": "solemn",
       "sources": [
         {
@@ -9172,8 +9189,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9219,8 +9236,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9267,8 +9284,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The toll is highly contested. Most estimates fall between 15 and 46 million."
@@ -9315,8 +9332,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9368,7 +9385,7 @@
         "checkedOn": "2026-12-29",
         "result": "agrees"
       },
-      "dispute": "The article dates the start of the shrinking to both the 1950s and the 1960s."
+      "dispute": "The start of the shrinking is dated to both the 1950s and the 1960s."
     },
     {
       "id": "toe-1960-agadir-earthquake",
@@ -9413,8 +9430,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9439,7 +9456,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "An earthquake struck Valdivia, in southern Chile, on 22 May 1960.",
-      "caption": "It lasts ten minutes. The tsunami crosses the Pacific and wrecks Hilo in Hawaii, more than 10,000 kilometres away.",
+      "caption": "It lasts ten minutes. The tsunami crosses the Pacific and wrecks Hilo in Hawaii, more than 10,000 kilometers away.",
       "tone": "solemn",
       "sources": [
         {
@@ -9461,8 +9478,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9508,8 +9525,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9556,8 +9573,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9605,11 +9622,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "Estimates of the toll run from 15 to 200."
+      "dispute": "The official toll was 15. Other estimates run from 200 to 0.5 percent of the city's 1.1 million people."
     },
     {
       "id": "toe-droughts-in-the-sahel",
@@ -9654,8 +9671,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9703,8 +9720,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9751,8 +9768,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9800,14 +9817,14 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
     {
       "id": "toe-1972-iran-blizzard",
-      "title": "Eight metres of snow",
+      "title": "Eight meters of snow",
       "categories": ["disaster", "storm"],
       "regions": ["West Asia", "Asia"],
       "time": {
@@ -9826,7 +9843,7 @@
         "meaning": "Shown at Ardakan, Fars"
       },
       "summary": "A blizzard struck Iran from 3 to 9 February 1972.",
-      "caption": "After four years of drought, southern Iran gets up to 7.9 metres of snow in a week. More than 4,000 people die, and whole villages are buried.",
+      "caption": "After four years of drought, southern Iran gets up to 7.9 meters of snow in a week. More than 4,000 people die, and whole villages are buried.",
       "tone": "solemn",
       "sources": [
         {
@@ -9848,8 +9865,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9896,8 +9913,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Estimates of the dead run from 4,000 to 11,000."
@@ -9922,7 +9939,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Cyclone Tracy struck Darwin, Australia, from 24 to 25 December 1974.",
-      "caption": "A small storm turns towards Darwin on Christmas Eve. Its wind gauge breaks at 217 kilometres an hour. Sixty-six people die.",
+      "caption": "A small storm turns towards Darwin on Christmas Eve. Its wind gauge breaks at 217 kilometers an hour. Sixty-six people die.",
       "tone": "solemn",
       "sources": [
         {
@@ -9944,8 +9961,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9992,8 +10009,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10018,7 +10035,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "An earthquake struck Tangshan, China, on 28 July 1976.",
-      "caption": "In a few minutes before dawn, 85 per cent of the buildings in an industrial city fall or are past using.",
+      "caption": "In a few minutes before dawn, 85 percent of the buildings in an industrial city fall or are past using.",
       "tone": "solemn",
       "sources": [
         {
@@ -10088,8 +10105,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10136,8 +10153,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10184,14 +10201,14 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
     {
       "id": "toe-hiv-aids",
-      "title": "AIDS is recognised",
+      "title": "AIDS is recognized",
       "categories": ["disaster", "epidemic"],
       "regions": ["global", "North America"],
       "time": {
@@ -10210,7 +10227,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at Los Angeles, where the first cases were described"
       },
-      "summary": "AIDS was first recognised in the United States on 5 June 1981.",
+      "summary": "AIDS was first recognized in the United States on 5 June 1981.",
       "caption": "Doctors report five cases of a new illness. The virus behind it had been in people since the early 20th century. It goes on to kill tens of millions.",
       "tone": "solemn",
       "sources": [
@@ -10220,6 +10237,13 @@
           "supports": "date, place and claims",
           "kind": "wikipedia",
           "revision": 1393719827
+        },
+        {
+          "title": "History of HIV/AIDS, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/History_of_HIV/AIDS",
+          "supports": "place",
+          "kind": "wikipedia",
+          "revision": 1391655405
         }
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/HIV%2FAIDS",
@@ -10233,8 +10257,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10280,8 +10304,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10327,10 +10351,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "It may also have erupted around 1850, but not everyone agrees."
     },
     {
       "id": "toe-19831985-famine-in-ethiopia",
@@ -10376,8 +10401,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Estimates of the dead run from 300,000 to 1.2 million."
@@ -10451,7 +10476,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "An earthquake struck Mexico City on 19 September 1985.",
-      "caption": "The earthquake is more than 350 kilometres away, but the city stands on the bed of an old lake. At least 5,000 people die.",
+      "caption": "The earthquake is more than 350 kilometers away, but the city stands on the bed of an old lake. At least 5,000 people die.",
       "tone": "solemn",
       "sources": [
         {
@@ -10473,10 +10498,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Estimates of the dead run from 5,000 to 45,000. Around 10,000 is the figure most often given."
     },
     {
       "id": "toe-armero-tragedy",
@@ -10521,8 +10547,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10569,8 +10595,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10617,8 +10643,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The Antarctic ozone layer is not expected back at its 1980 level until about 2066."
@@ -10666,8 +10692,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10716,8 +10742,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The death toll is very uncertain."
@@ -10742,8 +10768,8 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "point": [91.833, 22.335]
       },
-      "summary": "A cyclone struck south-eastern Bangladesh on 29 April 1991.",
-      "caption": "Winds of 250 kilometres an hour push a wall of water six metres high over the coast. It is among the deadliest cyclones on record.",
+      "summary": "A cyclone struck southeastern Bangladesh on 29 April 1991.",
+      "caption": "Winds of 250 kilometers an hour push a wall of water six meters high over the coast. It is among the deadliest cyclones on record.",
       "tone": "solemn",
       "sources": [
         {
@@ -10765,8 +10791,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10813,8 +10839,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10861,8 +10887,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10909,8 +10935,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10934,7 +10960,7 @@
         "point": [-43.206, -22.911],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "The first global climate treaty was opened for signature at the Earth Summit in Rio de Janeiro on 4 June 1992.",
+      "summary": "A global climate treaty was opened for signature at the Earth Summit in Rio de Janeiro on 4 June 1992.",
       "caption": "154 states signed it that year, and it came into force in 1994. The treaties of Kyoto and Paris were both built on it.",
       "tone": "plain",
       "sources": [
@@ -10958,9 +10984,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -11054,8 +11080,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11102,8 +11128,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11128,7 +11154,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "An earthquake struck Kobe on 17 January 1995.",
-      "caption": "Twenty seconds before dawn. At least 5,000 people die, most of them in Kobe, the closest big city.",
+      "caption": "It lasts about twenty seconds, just before six in the morning. At least 5,000 people die, most of them in Kobe, the closest big city.",
       "tone": "solemn",
       "sources": [
         {
@@ -11151,9 +11177,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -11200,8 +11226,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11248,8 +11274,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11296,8 +11322,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11321,7 +11347,7 @@
         "point": [29.864, 40.748],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "An earthquake struck İzmit, in north-western Turkey, on 17 August 1999.",
+      "summary": "An earthquake struck İzmit, in northwestern Turkey, on 17 August 1999.",
       "caption": "Thirty-seven seconds at three in the morning. The official count is 18,373 dead, with 5,840 people missing.",
       "tone": "solemn",
       "sources": [
@@ -11344,8 +11370,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11393,8 +11419,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11441,8 +11467,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11491,8 +11517,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11539,8 +11565,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11588,8 +11614,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11636,8 +11662,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11685,8 +11711,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11733,8 +11759,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11765,7 +11791,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "An earthquake and tsunami struck the Indian Ocean on 26 December 2004.",
-      "caption": "An earthquake off Sumatra sends waves up to 30 metres high across the Indian Ocean. An estimated 227,898 people die in 14 countries.",
+      "caption": "An earthquake off Sumatra sends waves up to 30 meters high across the Indian Ocean. An estimated 227,898 people die in 14 countries.",
       "tone": "solemn",
       "sources": [
         {
@@ -11787,8 +11813,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11835,8 +11861,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11885,8 +11911,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11933,8 +11959,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11982,8 +12008,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12009,7 +12035,7 @@
         "meaning": "Shown at Labutta"
       },
       "summary": "Cyclone Nargis struck Myanmar on 2 May 2008.",
-      "caption": "A storm surge runs 40 kilometres up the crowded Irrawaddy Delta. At least 138,373 people die in the worst natural disaster in Myanmar's history.",
+      "caption": "A storm surge runs 40 kilometers up the crowded Irrawaddy Delta. At least 138,373 people die in the worst natural disaster in Myanmar's history.",
       "tone": "solemn",
       "sources": [
         {
@@ -12031,8 +12057,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The government is said to have stopped counting the dead."
@@ -12058,7 +12084,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "An earthquake struck Sichuan, China, on 12 May 2008.",
-      "caption": "Office towers sway in Beijing, 1,500 kilometres away. Over 69,000 people die, and landslides block rivers into more than 800 new lakes.",
+      "caption": "Office towers sway in Beijing, 1,500 kilometers away. Over 69,000 people die, and landslides block rivers into more than 800 new lakes.",
       "tone": "solemn",
       "sources": [
         {
@@ -12081,8 +12107,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12129,8 +12155,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12177,8 +12203,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12226,14 +12252,14 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
     {
       "id": "toe-2009-samoa-earthquake-and-tsunami",
-      "title": "Four waves for Samoa and Tonga",
+      "title": "A tsunami strikes Samoa and Tonga",
       "categories": ["disaster", "tsunami"],
       "regions": ["Oceania"],
       "time": {
@@ -12275,9 +12301,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -12324,8 +12350,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The toll is disputed. Estimates run from 100,000 to 316,000."
@@ -12351,7 +12377,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "An earthquake struck central Chile on 27 February 2010.",
-      "caption": "One of the strongest earthquakes ever recorded shakes most of Chile for three minutes, and a tsunami follows. There are 525 confirmed deaths.",
+      "caption": "One of the strongest earthquakes ever recorded lasts about three minutes, and a tsunami follows. There are 525 confirmed deaths.",
       "tone": "solemn",
       "sources": [
         {
@@ -12374,9 +12400,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -12448,7 +12474,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Eyjafjallajökull erupted in Iceland from March to June 2010.",
-      "caption": "Ash from a volcano under Icelandic ice closes the skies over about 20 countries. Some 10 million travellers have to make other plans.",
+      "caption": "Ash from a volcano under Icelandic ice closes the skies over about 20 countries. Some 10 million travelers have to make other plans.",
       "tone": "plain",
       "sources": [
         {
@@ -12471,8 +12497,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12497,7 +12523,7 @@
         "meaning": "Shown at Nowshera"
       },
       "summary": "Floods covered much of Pakistan from late July 2010.",
-      "caption": "Monsoon rain floods about a fifth of the country and affects 20 million people. By mid-August only 20 per cent of the aid asked for had come.",
+      "caption": "Monsoon rain floods about a fifth of the country and affects 20 million people. By mid-August only 20 percent of the aid asked for had come.",
       "tone": "solemn",
       "sources": [
         {
@@ -12519,8 +12545,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12567,8 +12593,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12615,8 +12641,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12664,8 +12690,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12689,8 +12715,8 @@
         "point": [142.369, 38.322],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "An earthquake and tsunami struck north-eastern Japan on 11 March 2011.",
-      "caption": "Six minutes of shaking, then waves up to 40 metres high that run 10 kilometres inland. Sendai has eight to ten minutes of warning.",
+      "summary": "An earthquake and tsunami struck northeastern Japan on 11 March 2011.",
+      "caption": "Six minutes of shaking, then waves up to 40 meters high that run 10 kilometers inland. Sendai has eight to ten minutes of warning.",
       "tone": "solemn",
       "sources": [
         {
@@ -12712,8 +12738,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12760,8 +12786,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12808,8 +12834,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12834,7 +12860,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "A meteor exploded over Chelyabinsk, Russia, on 15 February 2013.",
-      "caption": "An asteroid 18 metres wide explodes 30 kilometres up. For a moment it is brighter than the Sun. Nobody saw it coming.",
+      "caption": "An asteroid 18 meters wide explodes 30 kilometers up. For a moment it is brighter than the Sun. Nobody saw it coming.",
       "tone": "plain",
       "sources": [
         {
@@ -12906,8 +12932,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12955,8 +12981,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12981,7 +13007,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "An earthquake struck Nepal on 25 April 2015.",
-      "caption": "Nearly 9,000 people die in Nepal and its neighbours. An avalanche on Everest kills 22. Many villagers were outdoors at work, which saved lives.",
+      "caption": "Nearly 9,000 people die in Nepal and its neighbors. An avalanche on Everest kills 22. Many villagers were outdoors at work, which saved lives.",
       "tone": "solemn",
       "sources": [
         {
@@ -13003,8 +13029,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13050,14 +13076,14 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
     {
       "id": "toe-paris-agreement",
-      "title": "Nearly every country signs up in Paris",
+      "title": "Nearly every country agrees in Paris",
       "categories": ["climate", "agreement"],
       "regions": ["global", "Europe"],
       "time": {
@@ -13099,9 +13125,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -13124,7 +13150,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "A marine heat wave bleached the Great Barrier Reef and killed coral along its northern part in 2016.",
-      "caption": "Corals turn white when hot water makes them lose the algae that feed them. The reef bleached again in 2017, 2020 and 2022.",
+      "caption": "Corals turn white when hot water makes them lose the algae that feed them. The reef bleached again in 2017, 2020, 2022, 2024 and 2025.",
       "tone": "plain",
       "sources": [
         {
@@ -13154,9 +13180,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -13202,8 +13228,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13251,8 +13277,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13300,8 +13326,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13349,10 +13375,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "It is also called only the deadliest since 1834 in Dominica and since 1899 in Puerto Rico."
     },
     {
       "id": "toe-2018-sulawesi-earthquake-and-tsunami",
@@ -13398,8 +13425,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13445,8 +13472,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13464,7 +13491,7 @@
       },
       "place": {
         "kind": "region",
-        "label": "South-eastern Australia",
+        "label": "Southeastern Australia",
         "body": "earth",
         "representativePoint": [149.75, -37.55],
         "basis": "coordinates in the Wikipedia article on the place shown",
@@ -13494,8 +13521,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13519,7 +13546,7 @@
         "point": [-20.881, 64.598],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "A plaque was set up at Okjökull, the first glacier in Iceland to lose its status as a glacier on 18 August 2019.",
+      "summary": "On 18 August 2019 a plaque was set up at Okjökull, the first glacier in Iceland to lose its status as one.",
       "caption": "It had been declared dead in 2014. The plaque is a letter to the future about the ice and what needs to be done. It says: \"Only you know if we did it.\"",
       "tone": "plain",
       "sources": [
@@ -13543,9 +13570,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -13592,8 +13619,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Where the virus came from is not settled."
@@ -13641,8 +13668,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13689,8 +13716,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13785,8 +13812,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13833,8 +13860,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13882,8 +13909,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13930,8 +13957,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13979,8 +14006,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14026,8 +14053,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14074,10 +14101,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "The official count is 31 deaths. One study puts the true number closer to 440."
     },
     {
       "id": "toe-2025-myanmar-earthquake",
@@ -14130,8 +14158,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14179,8 +14207,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     }

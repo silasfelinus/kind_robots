@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "dataset": "timeline-of-everything-discoveries",
-  "version": "2.18.0",
-  "generated": "2026-12-28",
+  "version": "2.20.0",
+  "generated": "2026-12-30",
   "status": "private-research",
   "timeScale": "Signed astronomical Gregorian years; 0 = 1 BCE; BP epoch 1950. Source date and display precision are independent of sort values.",
   "events": [
@@ -153,10 +153,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Its end is not well defined. 130,000 years ago is the latest date, and counts a style called Sangoan."
     },
     {
       "id": "toe-control-of-fire-by-early-humans",
@@ -201,8 +202,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Claims for the first use of fire run from about 2 million years ago to much later."
@@ -275,7 +276,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Wooden spears were left at Schöningen, in Germany, about 400,000 to 200,000 years ago.",
-      "caption": "Ten wooden weapons survive in a coal mine, beside the bones of the animals they were used on. Their owners were better organised than anyone had expected.",
+      "caption": "Ten wooden weapons survive in a coal mine, beside the bones of the animals they were used on. Their owners were better organized than anyone had expected.",
       "tone": "plain",
       "sources": [
         {
@@ -298,15 +299,15 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Their age is debated. Estimates run from about 400,000 to 200,000 years."
     },
     {
       "id": "toe-birch-bark-tar",
-      "title": "Neanderthals cook the first glue",
+      "title": "Neanderthals cook up some glue",
       "categories": ["discovery", "technology"],
       "regions": ["Europe"],
       "time": {
@@ -325,7 +326,7 @@
         "meaning": "The pin stands for Italy as a whole"
       },
       "summary": "Neanderthals had learned to make tar by heating birch bark without air about 200,000 years ago.",
-      "caption": "Two stone tools from Campitello were backed with it. Glue is one of the first things that anyone cooked up on purpose.",
+      "caption": "Two small stone tools from Campitello were backed with it. It was glue, and somebody had to cook the bark to get it.",
       "tone": "plain",
       "sources": [
         {
@@ -348,9 +349,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -373,7 +374,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "People were working at Blombos Cave, in South Africa, about 100,000 to 70,000 years ago.",
-      "caption": "Finds from this cave are at the centre of the argument about when people began to think the way we do.",
+      "caption": "Finds from this cave are at the center of the argument about when people began to think the way we do.",
       "tone": "plain",
       "sources": [
         {
@@ -396,8 +397,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -444,8 +445,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Many scientists think animals made the holes."
@@ -493,8 +494,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "A point from Sibudu Cave in South Africa, 61,000 years old, may also be from a needle."
@@ -519,7 +520,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Someone cut a row of notches into a baboon's leg bone about 43,000 to 42,000 years ago.",
-      "caption": "It could be a tally, a ritual or something to do with the hands. Whoever made it isn't saying.",
+      "caption": "It could be a tally, a ritual or just decoration. Whoever made it isn't saying.",
       "tone": "plain",
       "sources": [
         {
@@ -541,9 +542,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
       "dispute": "What the notches were for is not known."
     },
@@ -590,8 +591,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -638,8 +639,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -686,11 +687,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "Whether the marks are mathematics is debated."
+      "dispute": "Whether the marks are mathematics is debated, and so is the age of the bone."
     },
     {
       "id": "toe-xianren-cave",
@@ -735,8 +736,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -833,8 +834,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -881,8 +882,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "A 2018 study found signs of brewing; a 2019 reply says the grain may have been ground for bread."
@@ -931,8 +932,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "A throwing stick of mammoth tusk from Poland is thought to be far older, about 40,000 years."
@@ -1000,14 +1001,14 @@
       },
       "place": {
         "kind": "region",
-        "label": "Southern Peru and north-western Bolivia",
+        "label": "Southern Peru and northwestern Bolivia",
         "body": "earth",
         "representativePoint": [-69.325, -15.825],
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at Lake Titicaca"
       },
       "summary": "People in the Andes domesticated the potato some time between 10,000 and 7,000 years ago.",
-      "caption": "Farmers near Lake Titicaca tame a small, bitter tuber. There are now over 5,000 varieties, and at least that many ways to cook them.",
+      "caption": "Farmers around Lake Titicaca tame a wild tuber. There are now over 5,000 varieties, and at least that many ways to cook them.",
       "tone": "plain",
       "sources": [
         {
@@ -1029,9 +1030,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -1078,8 +1079,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1125,8 +1126,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1174,8 +1175,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1222,8 +1223,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1319,8 +1320,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1367,8 +1368,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Whether it worked as a calendar is contested; the gaps may be too wide for exact sightings."
@@ -1416,8 +1417,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1464,10 +1465,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Traces of silk in tombs at Jiahu, in China, are older, from more than 8,500 years ago."
     },
     {
       "id": "toe-nahal-mishmar-hoard",
@@ -1560,8 +1562,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1585,7 +1587,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "A wooden wheel was left in the Ljubljana Marsh about 5,350 to 5,100 years ago.",
-      "caption": "The oldest wooden wheel yet found, kept wet for five thousand years. It was not the first wheel, only the one that didn't rot.",
+      "caption": "The oldest wooden wheel yet found, kept wet for five thousand years. It need not have been the first wheel, only the one that didn't rot.",
       "tone": "plain",
       "sources": [
         {
@@ -1608,9 +1610,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -1633,7 +1635,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "People at Santa Ana, in the highlands of Ecuador, were already using cacao about 3300 BCE.",
-      "caption": "Three separate lines of evidence point to it. The site was only found in 2002, so chocolate was missing its opening chapter until then.",
+      "caption": "Three separate lines of evidence point to it. Digging began in 2002 and the cacao was reported in 2018. Until then chocolate was missing its opening chapter.",
       "tone": "plain",
       "sources": [
         {
@@ -1656,9 +1658,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -1703,10 +1705,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Another account has it first made in the Fourth Dynasty, some centuries later."
     },
     {
       "id": "toe-egyptian-hieroglyphs",
@@ -1750,8 +1753,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1798,8 +1801,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1846,8 +1849,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1895,8 +1898,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1943,8 +1946,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -1968,7 +1971,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "An inspector called Merer kept a logbook on papyrus about 2560 BCE.",
-      "caption": "The oldest papyri with writing on them are a work diary: how a crew shipped limestone down the Nile for the Great Pyramid. It is mostly lists.",
+      "caption": "The oldest papyri with writing on them are a work diary: how a crew shipped limestone down the Nile, most likely for the Great Pyramid. It is mostly lists.",
       "tone": "plain",
       "sources": [
         {
@@ -1997,9 +2000,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -2045,8 +2048,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "It may have begun in Syria, Mesopotamia or Egypt."
@@ -2142,8 +2145,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The dock is disputed; critics see an irrigation tank in the same basin."
@@ -2240,10 +2243,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Which king had the laws written is disputed. Some scholars credit Ur-Nammu's son Shulgi."
     },
     {
       "id": "toe-proto-sinaitic-script",
@@ -2287,8 +2291,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Scholars argue for a date near 1850 or near 1550 BCE."
@@ -2314,7 +2318,7 @@
         "meaning": "Shown at El Lahun, which gave the papyrus one of its names"
       },
       "summary": "The oldest medical text known from Egypt was written down about 1825 BCE.",
-      "caption": "It deals with women's health, from pregnancy to fertility. Medicine for women is as old as medical writing itself.",
+      "caption": "It deals with women's health, from pregnancy to fertility. In Egypt, medicine for women is as old as any medical writing we have.",
       "tone": "plain",
       "sources": [
         {
@@ -2336,9 +2340,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -2383,8 +2387,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2430,8 +2434,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2525,8 +2529,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2551,7 +2555,7 @@
         "meaning": "Shown at Tahiti"
       },
       "summary": "Polynesian navigators and their ancestors found their way across the open Pacific from about 1600 BCE to 1200 CE.",
-      "caption": "No compass and no chart: stars, swells, birds and a great deal of memorising. They find nearly every island in the largest ocean on Earth.",
+      "caption": "No instruments on board: just stars, swells, birds and a great deal of memorizing. They reach nearly every island in the vast Polynesian Triangle.",
       "tone": "plain",
       "sources": [
         {
@@ -2588,9 +2592,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -2635,8 +2639,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Minoans on Crete may have done it centuries earlier."
@@ -2685,8 +2689,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2732,8 +2736,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2780,8 +2784,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2828,8 +2832,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2853,7 +2857,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Diviners for the Shang kings carved questions on bones and turtle shells from 1250 to 1050 BCE.",
-      "caption": "The oldest known Chinese writing. A question goes on a bone, the bone goes in the fire, and the cracks are the answer.",
+      "caption": "The oldest known Chinese writing. A bone goes to the fire and the cracks are read as the answer. Question and reading are then carved on the same bone.",
       "tone": "plain",
       "sources": [
         {
@@ -2876,9 +2880,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -2925,8 +2929,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -2951,7 +2955,7 @@
         "meaning": "Shown at Hattusa, Turkey"
       },
       "summary": "People from Greece to India were smelting iron from ore by the end of the 2nd millennium BCE.",
-      "caption": "Iron had been known for ages, but it came from meteorites. Now people can make it from rock, and it stops being jewellery.",
+      "caption": "Iron had been known for ages, but it came from meteorites. Now people can make it from rock, and it stops being jewelry.",
       "tone": "plain",
       "sources": [
         {
@@ -2974,8 +2978,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Where and when smelting began is not known."
@@ -3073,10 +3077,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Some sources give southeast Arabia as the birthplace, not Iran."
     },
     {
       "id": "toe-greek-alphabet",
@@ -3122,8 +3127,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3171,8 +3176,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3220,8 +3225,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3269,8 +3274,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Many scholars doubt that Thales predicted it. Some give other dates."
@@ -3318,8 +3323,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3367,8 +3372,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3415,8 +3420,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3513,8 +3518,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3561,8 +3566,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3609,8 +3614,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3752,8 +3757,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3799,8 +3804,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3848,8 +3853,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -3944,8 +3949,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4041,8 +4046,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4088,8 +4093,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4113,7 +4118,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Romans were using concrete widely about 150 BCE.",
-      "caption": "It holds up bridges and harbours for two thousand years. Lumps of lime in the mix may let it mend its own cracks.",
+      "caption": "It holds up bridges and harbors for two thousand years. Lumps of lime in the mix may let it mend its own cracks.",
       "tone": "plain",
       "sources": [
         {
@@ -4186,8 +4191,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4233,8 +4238,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4281,8 +4286,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The Long Count is probably older than the Maya, and possibly an Olmec invention."
@@ -4329,8 +4334,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Vitruvius had described one a century earlier."
@@ -4379,8 +4384,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Whether the air was really preheated has been debated by archaeologists."
@@ -4429,10 +4434,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "A papyrus find from Egypt may put the first pages about three centuries earlier."
     },
     {
       "id": "toe-hinduarabic-numeral-system",
@@ -4477,8 +4483,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4526,8 +4532,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Bronze hinges from Luoyang, 6th century BCE, may be from much older ones."
@@ -4552,7 +4558,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Cai Lun presented his way of making paper to the Han court about 105 CE.",
-      "caption": "A court official makes sheets from bark, hemp, rags and old fishing nets. Something like paper had been around for 200 years, but this version catches on.",
+      "caption": "A court official makes sheets from bark, hemp, rags and old fishing nets. Something like paper had been around for centuries, but this version catches on.",
       "tone": "plain",
       "sources": [
         {
@@ -4581,9 +4587,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -4629,8 +4635,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4678,8 +4684,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Sources differ: 150 CE or 150 BCE."
@@ -4728,8 +4734,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4775,8 +4781,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "It probably stood somewhere else at first, possibly at the Udayagiri Caves."
@@ -4824,8 +4830,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Their age is disputed; about 500 is an estimate of some archaeologists."
@@ -4874,8 +4880,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The story of the ladies comes from a book written some eight centuries later."
@@ -4924,8 +4930,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -4971,8 +4977,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5020,8 +5026,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5046,7 +5052,7 @@
         "meaning": "Shown at Huari, the Wari capital"
       },
       "summary": "People in the Andes were keeping records on knotted cords in the 1st millennium CE.",
-      "caption": "Numbers go into knots, by position, on coloured cords. The Inca later run an empire on them.",
+      "caption": "Numbers go into knots, by position, on colored cords. The Inca later run an empire on them.",
       "tone": "plain",
       "sources": [
         {
@@ -5069,10 +5075,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "A possible quipu from Caral may be thousands of years older. That claim has not been fully tested."
     },
     {
       "id": "toe-dunhuang-star-chart",
@@ -5117,8 +5124,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5166,8 +5173,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5191,7 +5198,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Cheomseongdae, the star-gazing tower of Silla, was built in the reign of Queen Seondeok between 632 and 647.",
-      "caption": "It is the oldest surviving observatory in Asia, and possibly anywhere. The queen has a tower for the stars to go with her name, which beats a statue.",
+      "caption": "It is the oldest surviving observatory in Asia, and possibly anywhere. It now leans a little to the northeast, which is fair after 1,300 years.",
       "tone": "plain",
       "sources": [
         {
@@ -5214,9 +5221,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -5262,8 +5269,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5311,10 +5318,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "One story puts windmills in Persia in the 7th century, but it was first written down in the 10th."
     },
     {
       "id": "toe-house-of-wisdom",
@@ -5358,8 +5366,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "What we know rests on a few later sources."
@@ -5453,8 +5461,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5478,7 +5486,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Fatima al-Fihri founded the mosque of al-Qarawiyyin in Fez between 857 and 859.",
-      "caption": "It grows into a great centre of learning, and it is still open. It is often called the oldest university in the world.",
+      "caption": "It grows into a great center of learning, and it is still open. It is often called the oldest university in the world.",
       "tone": "plain",
       "sources": [
         {
@@ -5501,11 +5509,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "Whether to call it a university that early is debated."
+      "dispute": "An inscription of 877 names another founder, and Fatima may be a legend. \"University\" is debated too."
     },
     {
       "id": "toe-diamond-sutra",
@@ -5550,8 +5558,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5597,8 +5605,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The text itself is much older, but how old is not agreed."
@@ -5623,7 +5631,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Al-ʻIjliyyah was making astrolabes in Aleppo in the 10th century.",
-      "caption": "She is one of the few instrument makers of her age whose name we know. Only one old source mentions her at all.",
+      "caption": "She and her father, another astrolabe maker, both learned from a master from Baghdad. Only one old source mentions her at all.",
       "tone": "plain",
       "sources": [
         {
@@ -5646,9 +5654,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
       "dispute": "The first name Mariam, often given to her today, is not in that source."
     },
@@ -5695,8 +5703,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Its use as an observatory is suggested by its sight lines, not proven."
@@ -5769,7 +5777,7 @@
         "meaning": "Shown at Huai'an, near the old slipways"
       },
       "summary": "Qiao Weiyue built a canal lock with two gates and a basin between them in 984 CE.",
-      "caption": "On the old slipways barges broke up, sometimes because soldiers and bandits had arranged it to steal the grain. Two gates ended that business.",
+      "caption": "Grain barges kept being wrecked on the old slipways. At one of them, soldiers had plotted with bandits to steal the cargo. His answer had two gates and a roof.",
       "tone": "plain",
       "sources": [
         {
@@ -5792,9 +5800,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -5840,8 +5848,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5887,8 +5895,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -5912,7 +5920,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Maya scribes made the book now called the Dresden Codex in the 11th or 12th century.",
-      "caption": "Tables of the Moon and planets on 3.7 metres of folded bark paper. It has survived a conquest, a sea voyage and the bombing of Dresden.",
+      "caption": "Tables of the Moon and planets on 3.7 meters of folded bark paper. It has survived a conquest, a sea voyage and the bombing of Dresden.",
       "tone": "plain",
       "sources": [
         {
@@ -5934,10 +5942,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Other estimates put it later, between about 1200 and 1345. It may be a copy of an older book."
     },
     {
       "id": "toe-book-of-optics",
@@ -5981,8 +5990,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6000,11 +6009,11 @@
       },
       "place": {
         "kind": "region",
-        "label": "Persia, now Iran",
+        "label": "Hamadan, Iran",
         "body": "earth",
-        "representativePoint": [51.67, 32.665],
+        "representativePoint": [48.515, 34.798],
         "basis": "coordinates in the Wikipedia article on the place shown",
-        "meaning": "Shown at Isfahan"
+        "meaning": "Shown at Hamadan, where it was finished"
       },
       "summary": "Ibn Sina finished the Canon of Medicine in 1025.",
       "caption": "Five books on everything doctors knew. Students from Persia to Europe are still being set it as a textbook centuries later.",
@@ -6030,9 +6039,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -6056,7 +6065,7 @@
         "meaning": "Shown at Kaifeng, the Song capital"
       },
       "summary": "Bi Sheng made movable type from baked clay about 1040.",
-      "caption": "One clay stamp for each character, to be used again and again. Chinese has thousands of characters, so it is slow to catch on.",
+      "caption": "Each character got several clay stamps, and the common ones twenty or more. When not in use, they waited in wooden cases, sorted by rhyme.",
       "tone": "plain",
       "sources": [
         {
@@ -6079,9 +6088,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -6153,7 +6162,7 @@
         "meaning": "Shown at Zhenjiang, near his estate"
       },
       "summary": "Shen Kuo published the Dream Pool Essays, his notes on almost everything, in 1088.",
-      "caption": "He was the first to write down the use of a compass at sea. He had been pushed out of office, which left him time to think.",
+      "caption": "He was the first to write down the use of a compass for finding the way. He had been pushed out of office, which left him time to think.",
       "tone": "plain",
       "sources": [
         {
@@ -6175,9 +6184,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -6270,8 +6279,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6366,8 +6375,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6461,8 +6470,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6509,11 +6518,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "Other clocks make the same claim."
+      "dispute": "Other clocks claim the same, and some doubt that this is the clock mentioned in 1386."
     },
     {
       "id": "toe-jamshid-al-kashi",
@@ -6558,8 +6567,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6606,8 +6615,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6654,8 +6663,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6679,7 +6688,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "King Sejong's new alphabet for Korean was finished and published in the 1440s.",
-      "caption": "King Sejong wants his people to be able to read. The elite look down on the new letters for centuries. Everyone else learns them.",
+      "caption": "King Sejong wants his people to be able to read. The elite look down on the new letters for centuries, but slowly take them up like everyone else.",
       "tone": "plain",
       "sources": [
         {
@@ -6701,9 +6710,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -6749,8 +6758,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Stories put its origin in Ethiopia, much earlier."
@@ -6798,8 +6807,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6845,8 +6854,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -6894,8 +6903,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The date and the claim to be first are likely, not certain."
@@ -6943,8 +6952,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Some sources put its start in the 11th century."
@@ -6991,8 +7000,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7038,8 +7047,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7085,8 +7094,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7134,8 +7143,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "More than one Dutch maker claimed the idea."
@@ -7182,8 +7191,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7229,10 +7238,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Gan De of China may have seen one of the moons in 365 BCE. Simon Marius claimed them in 1609."
     },
     {
       "id": "toe-logarithm",
@@ -7276,8 +7286,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7324,8 +7334,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Galileo, Drebbel and Fludd are also named as inventors of the thermometer."
@@ -7344,10 +7354,11 @@
       },
       "place": {
         "kind": "point",
-        "label": "London, England",
+        "label": "Frankfurt, Germany",
         "body": "earth",
-        "point": [-0.128, 51.507],
-        "basis": "coordinates in the Wikipedia article on the place shown"
+        "point": [8.682, 50.111],
+        "basis": "coordinates in the Wikipedia article on the place shown",
+        "meaning": "Shown at Frankfurt, where the book was published"
       },
       "summary": "William Harvey published his proof that blood circulates in 1628.",
       "caption": "Harvey ties off veins, does the sums and shows that the same blood keeps going round.",
@@ -7359,6 +7370,13 @@
           "supports": "date, place and claims",
           "kind": "wikipedia",
           "revision": 1388234567
+        },
+        {
+          "title": "William Harvey, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/William_Harvey",
+          "supports": "place",
+          "kind": "wikipedia",
+          "revision": 1393725877
         }
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Exercitatio_Anatomica_de_Motu_Cordis_et_Sanguinis_in_Animalibus",
@@ -7372,9 +7390,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -7420,10 +7438,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "1644 may be more likely. The year 1643 was only suggested after Torricelli's death."
     },
     {
       "id": "toe-magdeburg-hemispheres",
@@ -7468,8 +7487,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7515,8 +7534,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7563,8 +7582,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7610,8 +7629,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7657,8 +7676,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7754,8 +7773,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7802,8 +7821,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7849,8 +7868,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7896,8 +7915,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7944,8 +7963,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -7991,8 +8010,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8039,8 +8058,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8086,8 +8105,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8133,8 +8152,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8180,8 +8199,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8227,8 +8246,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8274,8 +8293,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8321,8 +8340,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8368,8 +8387,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Franklin reported it later, and the details are uncertain."
@@ -8416,8 +8435,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8464,8 +8483,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8512,8 +8531,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8560,8 +8579,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8608,8 +8627,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8656,11 +8675,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
-      "dispute": "Who should be called the discoverer is still argued over."
+      "dispute": "Michael Sendivogius had isolated it before 1604. Who counts as the discoverer is still argued over."
     },
     {
       "id": "toe-the-iron-bridge",
@@ -8705,8 +8724,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8801,8 +8820,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8849,8 +8868,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8897,8 +8916,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8945,8 +8964,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -8993,14 +9012,15 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "A few others had tried cowpox before Jenner. Benjamin Jesty, a Dorset farmer, gave it to his family in 1774."
     },
     {
       "id": "toe-metre",
-      "title": "The metre",
+      "title": "The meter",
       "categories": ["discovery", "physics"],
       "regions": ["Europe"],
       "time": {
@@ -9017,8 +9037,8 @@
         "point": [2.352, 48.857],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "France fixed the metre with a prototype bar in 1799.",
-      "caption": "One metal bar in Paris decides how long a metre is. Light has the job now, and it is harder to lose.",
+      "summary": "France fixed the meter with a prototype bar in 1799.",
+      "caption": "One metal bar in Paris decides how long a meter is. Light has the job now, and it is harder to lose.",
       "tone": "plain",
       "sources": [
         {
@@ -9041,8 +9061,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9089,8 +9109,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9137,8 +9157,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9186,8 +9206,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9234,8 +9254,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9282,8 +9302,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9330,8 +9350,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9378,8 +9398,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9427,8 +9447,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9476,8 +9496,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9523,8 +9543,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9571,8 +9591,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9618,8 +9638,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9666,8 +9686,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9738,7 +9758,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Michael Faraday showed that a changing magnetic field makes a current in 1831.",
-      "caption": "Move a magnet near a wire and a current flows. Nearly all the world's power stations still work this way.",
+      "caption": "Move a magnet near a wire and a current flows. Generators still work this way.",
       "tone": "plain",
       "sources": [
         {
@@ -9760,9 +9780,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -9808,8 +9828,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9856,8 +9876,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9903,8 +9923,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9927,7 +9947,7 @@
         "point": [-71.153, 42.479],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "Charles Goodyear found that heat and sulphur make rubber tough in 1839.",
+      "summary": "Charles Goodyear found that heat and sulfur make rubber tough in 1839.",
       "caption": "Rubber used to go soft and sticky in the heat. Goodyear drops some in a hot frying pan by accident. Mesoamericans had made rubber balls and sandals long before.",
       "tone": "plain",
       "sources": [
@@ -9950,8 +9970,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -9999,8 +10019,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10047,8 +10067,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The British also claimed a share for John Couch Adams."
@@ -10097,8 +10117,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10122,7 +10142,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Ignaz Semmelweis had doctors at a Vienna clinic wash their hands in 1847.",
-      "caption": "Deaths among new mothers fall from 18 per cent to under 2. Many doctors are offended by the suggestion.",
+      "caption": "Deaths among new mothers fall from 18 percent to under 2. Some doctors are offended by the suggestion.",
       "tone": "solemn",
       "sources": [
         {
@@ -10144,9 +10164,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -10193,8 +10213,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Charles Rowley of Birmingham patented a similar pin that October, and Mycenaean brooches worked alike."
@@ -10242,8 +10262,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10290,8 +10310,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10337,8 +10357,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10528,8 +10548,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10575,8 +10595,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10697,7 +10717,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The Suez Canal opened on 17 November 1869.",
-      "caption": "A ditch 193 kilometres long saves ships the trip round Africa. It takes ten years to dig, much of it at first by forced labour.",
+      "caption": "A ditch 193 kilometers long saves ships the trip round Africa. It takes ten years to dig, much of it at first by forced labor.",
       "tone": "plain",
       "sources": [
         {
@@ -10719,8 +10739,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10815,8 +10835,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Who invented the telephone is still disputed."
@@ -10863,8 +10883,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -10911,8 +10931,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Many inventors have a claim."
@@ -11008,8 +11028,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11056,8 +11076,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11081,7 +11101,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "John Kemp Starley sold his Rover safety bicycle in 1885.",
-      "caption": "Two wheels the same size, a chain, and a much shorter fall. The penny-farthing goes to the museum.",
+      "caption": "Smaller wheels, a chain, and a much shorter fall. The penny-farthing goes to the museum.",
       "tone": "plain",
       "sources": [
         {
@@ -11104,9 +11124,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -11139,6 +11159,13 @@
           "supports": "date, place and claims",
           "kind": "wikipedia",
           "revision": 1386919362
+        },
+        {
+          "title": "Joseph Meister, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Joseph_Meister",
+          "supports": "claims",
+          "kind": "wikipedia",
+          "revision": 1389751067
         }
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Rabies_vaccine",
@@ -11153,8 +11180,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11200,8 +11227,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11247,8 +11274,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11295,8 +11322,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11343,8 +11370,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11391,8 +11418,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11438,8 +11465,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Who invented radio is disputed."
@@ -11487,8 +11514,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11536,8 +11563,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Others had shown moving pictures to paying audiences before."
@@ -11571,6 +11598,13 @@
           "supports": "date, place and claims",
           "kind": "wikipedia",
           "revision": 1393620453
+        },
+        {
+          "title": "Henri Becquerel, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Henri_Becquerel",
+          "supports": "claims",
+          "kind": "wikipedia",
+          "revision": 1392217391
         }
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Radioactive_decay",
@@ -11584,8 +11618,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11631,8 +11665,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11679,8 +11713,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11713,6 +11747,13 @@
           "supports": "date, place and claims",
           "kind": "wikipedia",
           "revision": 1389697838
+        },
+        {
+          "title": "History of aspirin, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/History_of_aspirin",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1392194911
         }
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Aspirin",
@@ -11726,8 +11767,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -11774,10 +11815,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Another account gives the date as 18 August 1898."
     },
     {
       "id": "toe-abo-blood-group-system",
@@ -11846,8 +11888,8 @@
         "point": [-75.67, 36.026],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "The Wright brothers made the first controlled flight in a powered aeroplane on 17 December 1903.",
-      "caption": "Four flights before lunch, the best of them 260 metres. Then the wind picks the machine up and wrecks it.",
+      "summary": "The Wright brothers made the first controlled flight in a powered airplane on 17 December 1903.",
+      "caption": "Four flights before lunch, the best of them 260 meters. Then the wind picks the machine up and wrecks it.",
       "tone": "plain",
       "sources": [
         {
@@ -11869,8 +11911,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Other early flyers have their supporters."
@@ -11943,7 +11985,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Alberto Santos-Dumont flew his 14-bis in front of a crowd in Paris on 23 October 1906.",
-      "caption": "The first aeroplane flight in Europe that anyone official saw. In Brazil, many people hold that it was the first anywhere.",
+      "caption": "The first airplane flight in Europe that anyone official saw. In Brazil, many people hold that it was the first anywhere.",
       "tone": "plain",
       "sources": [
         {
@@ -11965,8 +12007,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The Wright brothers had flown in 1903, with few witnesses."
@@ -12014,8 +12056,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12039,7 +12081,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Kikunae Ikeda found glutamate in kelp broth and named its taste umami in 1908.",
-      "caption": "He was after the thing that made the soup taste good. Within a year he could make it by the ton and had a brand name for it.",
+      "caption": "He was after the thing that made his soup taste good. By 1909 he had a way to mass-produce it, and he gave it a brand name.",
       "tone": "plain",
       "sources": [
         {
@@ -12061,9 +12103,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -12095,6 +12137,13 @@
           "supports": "date, place and claims",
           "kind": "wikipedia",
           "revision": 1391810642
+        },
+        {
+          "title": "Carlos Chagas, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Carlos_Chagas",
+          "supports": "date and place",
+          "kind": "wikipedia",
+          "revision": 1393277564
         }
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Chagas_disease",
@@ -12108,14 +12157,14 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
     {
       "id": "toe-haberbosch-process",
-      "title": "Fertiliser out of the air",
+      "title": "Fertilizer out of the air",
       "categories": ["discovery", "chemistry"],
       "regions": ["Europe"],
       "time": {
@@ -12155,8 +12204,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12203,8 +12252,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12252,8 +12301,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12308,8 +12357,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12355,8 +12404,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12381,7 +12430,7 @@
         "meaning": "Shown at Hoboken, where his company had been"
       },
       "summary": "Gideon Sundback's modern zip went on sale in 1913.",
-      "caption": "An earlier version kept coming open. This one goes on rubber boots, and a boot company thinks up the name.",
+      "caption": "An earlier version tended to jam and did not sell well. This one goes on rubber boots, and a boot company thinks up the name.",
       "tone": "plain",
       "sources": [
         {
@@ -12404,9 +12453,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -12452,8 +12501,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Albert Hustin of Belgium announced the same use of citrate that March, on his own."
@@ -12501,8 +12550,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12548,8 +12597,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12620,8 +12669,8 @@
         "point": [72.864, 30.629],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "Archaeologists realised that ruins at Harappa and Mohenjo-daro were one lost civilisation in 1923 and 1924.",
-      "caption": "A whole civilisation, with drains, turns out to have been missing from the history books. Some of its bricks had gone under a railway.",
+      "summary": "Archaeologists realized that ruins at Harappa and Mohenjo-daro were one lost civilization in 1923 and 1924.",
+      "caption": "A whole civilization, with drains, turns out to have been missing from the history books. Some of its bricks had gone under a railway.",
       "tone": "plain",
       "sources": [
         {
@@ -12643,8 +12692,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12691,8 +12740,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12716,7 +12765,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Workers at a limestone quarry in Taung found the skull of a child from an early human relative in 1924.",
-      "caption": "Raymond Dart says that it shows that people came from Africa. The experts, who were expecting Europe or Asia, take over twenty years to agree.",
+      "caption": "Raymond Dart says that it shows that people came from Africa. The experts, who were expecting Asia, take over twenty years to agree.",
       "tone": "plain",
       "sources": [
         {
@@ -12739,9 +12788,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -12765,7 +12814,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "John Logie Baird showed a working television to scientists in London on 26 January 1926.",
-      "caption": "The pictures are small and flicker badly. Everyone agrees that it has a future.",
+      "caption": "The picture is a moving face, made of only 30 lines. That is just enough to see that it is a face.",
       "tone": "plain",
       "sources": [
         {
@@ -12787,9 +12836,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
       "dispute": "Several inventors in several countries have a claim."
     },
@@ -12835,8 +12884,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -12938,8 +12987,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "The day is given as 16 or 28 February; Landsberg and Mandelstam saw it in Moscow that month."
@@ -12964,8 +13013,8 @@
         "point": [-0.173, 51.517],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "Alexander Fleming noticed that a mould killed bacteria on 3 September 1928.",
-      "caption": "He comes back from holiday to an untidy bench, and one of the dishes has gone mouldy. It takes other people ten more years to make a medicine of it.",
+      "summary": "Alexander Fleming noticed that a mold killed bacteria on 3 September 1928.",
+      "caption": "He comes back from holiday to an untidy bench, and one of the dishes has gone moldy. It takes other people more than ten years to make a medicine of it.",
       "tone": "plain",
       "sources": [
         {
@@ -12982,15 +13031,15 @@
         "license": "CC BY-SA 4.0",
         "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
         "credit": "Science Museum London",
-        "alt": "A small case with a gold front and a round window showing a sample of penicillin mould.",
+        "alt": "A small case with a gold front and a round window showing a sample of penicillin mold.",
         "shows": "a sample of the mould from 1935",
         "status": "viewed"
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -13036,8 +13085,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13084,8 +13133,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13132,8 +13181,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13179,8 +13228,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13204,8 +13253,8 @@
         "point": [-1.163, 52.258],
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
-      "summary": "A British test showed that radio waves could find an aeroplane on 26 February 1935.",
-      "caption": "They look into a death ray, decide that it won't work, and find aeroplanes instead. Several countries are working on the same thing in secret.",
+      "summary": "A British test showed that radio waves could find an airplane on 26 February 1935.",
+      "caption": "They look into a death ray, decide that it won't work, and find airplanes instead. Several countries are working on the same thing in secret.",
       "tone": "plain",
       "sources": [
         {
@@ -13228,8 +13277,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13276,8 +13325,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13323,8 +13372,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13371,8 +13420,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13406,6 +13455,13 @@
           "supports": "date, place and claims",
           "kind": "wikipedia",
           "revision": 1393705832
+        },
+        {
+          "title": "History of the jet engine, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/History_of_the_jet_engine",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1390140854
         }
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Jet_engine",
@@ -13419,8 +13475,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13467,8 +13523,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "John J. Loud had invented a ballpoint some 50 years earlier, but it did not sell."
@@ -13579,8 +13635,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13627,8 +13683,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13676,8 +13732,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13771,8 +13827,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13821,8 +13877,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13868,10 +13924,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "Why they were buried is debated. They may have been hidden on purpose, or placed in a grave."
     },
     {
       "id": "toe-eniac",
@@ -13916,8 +13973,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -13963,8 +14020,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14011,8 +14068,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14058,8 +14115,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14106,8 +14163,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14131,7 +14188,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "John Cade gave lithium to people with bipolar disorder and found that it helped, in 1948.",
-      "caption": "His laboratory was an unused hospital pantry. He took the stuff himself first, to be sure that it was safe for patients.",
+      "caption": "His laboratory was an unused hospital pantry. He took lithium himself first, to check that it was safe. Even so, one of his first patients died of its toxic effects.",
       "tone": "plain",
       "sources": [
         {
@@ -14153,9 +14210,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -14298,8 +14355,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14347,8 +14404,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14396,8 +14453,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14444,8 +14501,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Yuriy Voronyi had tried in 1933, and Ruth Tucker's transplant of 1950 worked for some months."
@@ -14499,8 +14556,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14548,8 +14605,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Some sources give the date as 1956."
@@ -14575,7 +14632,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Malcom McLean sent a shipload of metal containers from Newark to Houston on 26 April 1956.",
-      "caption": "A plain metal box changes world trade more than most treaties. Loading a ship falls from days to hours.",
+      "caption": "A plain metal box changes world trade more than most treaties. Loading a ship gets faster, and a great deal cheaper.",
       "tone": "plain",
       "sources": [
         {
@@ -14597,9 +14654,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -14644,8 +14701,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "France and Finland had earlier recorders for flight data, in 1939 and 1942."
@@ -14742,8 +14799,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14767,7 +14824,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Momofuku Ando put the first instant noodles on sale in 1958.",
-      "caption": "Ando works it out in a shed in the garden. Boiling water and a few minutes, and students everywhere are fed.",
+      "caption": "Ando works it out in his own workshop. Boiling water and two minutes, and students everywhere are fed.",
       "tone": "plain",
       "sources": [
         {
@@ -14790,9 +14847,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -14838,8 +14895,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14887,8 +14944,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -14907,7 +14964,7 @@
       },
       "place": {
         "kind": "point",
-        "label": "Stockholm, Sweden",
+        "label": "Solna, Sweden",
         "body": "earth",
         "point": [18.0, 59.35],
         "basis": "coordinates in the Wikipedia article on the place shown"
@@ -14935,9 +14992,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -14984,8 +15041,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15033,8 +15090,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15081,8 +15138,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15113,7 +15170,7 @@
         "meaning": "Shown at Ludhiana, in Punjab"
       },
       "summary": "New kinds of wheat and rice raised harvests across Asia and Latin America from the 1960s to 1980s.",
-      "caption": "Short, sturdy plants and a lot of fertiliser feed many more people. The water, the soil and small farmers pay for some of it.",
+      "caption": "Short, sturdy plants and a lot of fertilizer feed many more people. The water, the soil and small farmers pay for some of it.",
       "tone": "solemn",
       "sources": [
         {
@@ -15135,8 +15192,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15184,8 +15241,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15233,8 +15290,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15281,8 +15338,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15329,8 +15386,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Tests in water give mixed results, and some scientists doubt that the effect is real."
@@ -15379,8 +15436,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15426,8 +15483,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15451,7 +15508,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Dolosse, tangled blocks of concrete that break up waves, were first laid at East London harbor in 1964.",
-      "caption": "They are named after the bones used in divination and play. There was no patent, so coasts all over the world have them.",
+      "caption": "They are named after the bones used in divination and play. There was no patent, and they are now used as far away as Florida and California.",
       "tone": "plain",
       "sources": [
         {
@@ -15474,9 +15531,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       },
       "dispute": "Eric Merrifield is usually credited; Aubrey Kruger said that it was his idea as well."
     },
@@ -15501,7 +15558,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The first Shinkansen line opened, from Tokyo to Osaka, on 1 October 1964.",
-      "caption": "It opens just before the Olympics. If a train is a minute late, somebody says sorry.",
+      "caption": "It opens just before the Olympics. In 2016 the average delay per train on the line was 24 seconds.",
       "tone": "plain",
       "sources": [
         {
@@ -15524,9 +15581,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -15572,8 +15629,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15597,7 +15654,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown",
         "meaning": "Shown at Iceland, on the Mid-Atlantic Ridge"
       },
-      "summary": "Geologists came to accept plate tectonics between 1965 and 1967.",
+      "summary": "The theory of plate tectonics was set out in a series of papers between 1965 and 1967.",
       "caption": "The sea floor turns out to be spreading. Wegener was right, and has been dead for more than 30 years.",
       "tone": "plain",
       "sources": [
@@ -15621,9 +15678,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -15670,8 +15727,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15719,8 +15776,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15767,8 +15824,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15815,8 +15872,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -15863,10 +15920,11 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
-      }
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
+      },
+      "dispute": "A recent study suggests that Denise Darvall was not brain-dead by today's definition."
     },
     {
       "id": "toe-jaipur-foot",
@@ -15936,7 +15994,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Doctors in Bengal showed that a simple drink could save people with cholera between 1968 and 1971.",
-      "caption": "When the drips run out in the refugee camps of 1971, they hand out salt, sugar and water. Deaths are under 4 per cent, against 30 with drips.",
+      "caption": "When the drips run out in the refugee camps of 1971, they hand out salt, sugar and water. Deaths are under 4 percent, against 30 with drips.",
       "tone": "solemn",
       "sources": [
         {
@@ -15959,8 +16017,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -16057,8 +16115,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -16104,8 +16162,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -16177,7 +16235,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Daisuke Inoue built a karaoke machine in Kobe in 1971.",
-      "caption": "He never patents it. Everyone gets to be a star for three minutes, whatever the neighbours think.",
+      "caption": "He never patents it. Everyone gets to be a star for three minutes, whatever the neighbors think.",
       "tone": "plain",
       "sources": [
         {
@@ -16257,8 +16315,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -16306,8 +16364,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -16361,8 +16419,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -16410,8 +16468,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -16458,8 +16516,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Raymond Damadian also claimed the credit."
@@ -16508,8 +16566,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -16556,8 +16614,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -16604,8 +16662,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -16652,8 +16710,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -16701,8 +16759,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -16750,8 +16808,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -16805,7 +16863,7 @@
     },
     {
       "id": "toe-hydrothermal-vent",
-      "title": "Life in boiling water",
+      "title": "Life around hot springs in the deep sea",
       "categories": ["discovery", "biology"],
       "regions": ["global"],
       "time": {
@@ -16846,9 +16904,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -16894,8 +16952,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "How far it grew without outside influence has been questioned."
@@ -16950,8 +17008,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -17047,8 +17105,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -17082,6 +17140,13 @@
           "supports": "date, place and claims",
           "kind": "wikipedia",
           "revision": 1393403852
+        },
+        {
+          "title": "OPS 5111, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/OPS_5111",
+          "supports": "date and place",
+          "kind": "wikipedia",
+          "revision": 1343680650
         }
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Global_Positioning_System",
@@ -17096,8 +17161,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -17145,8 +17210,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -17193,8 +17258,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -17241,8 +17306,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -17289,8 +17354,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -17337,8 +17402,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -17385,8 +17450,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -17411,7 +17476,7 @@
         "meaning": "The pin stands for Guinea, one of the countries where it is taught"
       },
       "summary": "Ibrahima and Abdoulaye Barry, two teenage brothers, made an alphabet for the Fulani language about 1989.",
-      "caption": "One of their methods was to draw lines with their eyes shut and keep the best shapes. It is now on phones and computers everywhere.",
+      "caption": "One of their methods was to draw lines with their eyes shut and keep the best shapes. It now works on Android, Windows and Mac.",
       "tone": "plain",
       "sources": [
         {
@@ -17434,9 +17499,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -17468,6 +17533,13 @@
           "supports": "date, place and claims",
           "kind": "wikipedia",
           "revision": 1388884677
+        },
+        {
+          "title": "History of the World Wide Web, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/History_of_the_World_Wide_Web",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1391257724
         }
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/World_Wide_Web",
@@ -17482,8 +17554,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -17530,8 +17602,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -17550,7 +17622,7 @@
       },
       "place": {
         "kind": "point",
-        "label": "Cape Canaveral, Florida, United States",
+        "label": "Kennedy Space Center, Florida, United States",
         "body": "earth",
         "point": [-80.649, 28.525],
         "basis": "coordinates in the Wikipedia article on the place shown"
@@ -17578,9 +17650,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -17626,8 +17698,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -17674,8 +17746,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Teams at three American institutions also contributed; a US patent suit was settled in 2007."
@@ -17710,6 +17782,13 @@
           "supports": "date, place and claims",
           "kind": "wikipedia",
           "revision": 1393223532
+        },
+        {
+          "title": "History of Linux, Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/History_of_Linux",
+          "supports": "date and claims",
+          "kind": "wikipedia",
+          "revision": 1389907555
         }
       ],
       "moreInfo": "https://en.wikipedia.org/wiki/Linux",
@@ -17724,8 +17803,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -17771,8 +17850,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -17869,8 +17948,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -17918,14 +17997,14 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
     {
       "id": "toe-international-space-station",
-      "title": "Neighbours in orbit",
+      "title": "Neighbors in orbit",
       "categories": ["discovery", "space"],
       "regions": ["Central Asia", "Asia", "beyond Earth"],
       "time": {
@@ -17966,8 +18045,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -18014,8 +18093,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "An earlier set, from 1997, has since come to light."
@@ -18062,8 +18141,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "M-Systems of Israel, an IBM engineer and Netac of China have also claimed the invention."
@@ -18113,8 +18192,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -18140,7 +18219,7 @@
         "meaning": "Shown at Bethesda, in the United States"
       },
       "summary": "The Human Genome Project was declared complete on 14 April 2003.",
-      "caption": "About 92 per cent of it, that is. The awkward last bits take another twenty years.",
+      "caption": "About 92 percent of it, that is. The awkward last bits take another twenty years.",
       "tone": "plain",
       "sources": [
         {
@@ -18163,8 +18242,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -18211,8 +18290,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Hanns-Peter Boehm had described extremely thin flakes of graphite in 1961 and 1962."
@@ -18261,8 +18340,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "A Russian and American team at Dubna had reported it in 2003."
@@ -18309,8 +18388,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -18335,7 +18414,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Apple showed the first iPhone on 9 January 2007.",
-      "caption": "A phone with one button. People start looking down, and by and large they haven't looked up.",
+      "caption": "A phone with hardly any buttons. People start looking down, and by and large they haven't looked up.",
       "tone": "plain",
       "sources": [
         {
@@ -18358,9 +18437,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -18383,7 +18462,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "Safaricom launched M-PESA in Kenya in March 2007.",
-      "caption": "Anyone with a basic phone can send money home, with no bank. Much richer countries take years to catch up.",
+      "caption": "Anyone with a basic phone can send money home, with no bank. It has since spread to other countries in Africa.",
       "tone": "plain",
       "sources": [
         {
@@ -18406,9 +18485,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -18454,8 +18533,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -18551,8 +18630,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       },
       "dispute": "Who holds the patents was fought over for years."
@@ -18578,7 +18657,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "CERN announced a particle that looked like the Higgs boson on 4 July 2012.",
-      "caption": "Peter Higgs and others had predicted it in 1964. At 83, he is in the room, and takes out a handkerchief.",
+      "caption": "Peter Higgs and others had predicted it in 1964. At 83, he is there for the news, and calls it an incredible thing to happen in his lifetime.",
       "tone": "plain",
       "sources": [
         {
@@ -18601,9 +18680,9 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
-        "result": "agrees"
+        "note": "Written from the article and checked against it. Read a second time and corrected.",
+        "checkedOn": "2026-12-30",
+        "result": "corrected"
       }
     },
     {
@@ -18695,8 +18774,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -18743,8 +18822,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -18791,8 +18870,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -18839,8 +18918,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -18935,8 +19014,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -18985,8 +19064,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -19035,8 +19114,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -19059,7 +19138,7 @@
         "body": "earth"
       },
       "summary": "The helicopter Ingenuity made the first powered flight on another planet on 19 April 2021.",
-      "caption": "It is built for five flights and makes 72. A scrap of cloth from the Wright brothers' aeroplane is on board.",
+      "caption": "It is built for five flights and makes 72. A scrap of cloth from the Wright brothers' airplane is on board.",
       "tone": "plain",
       "sources": [
         {
@@ -19081,8 +19160,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -19107,7 +19186,7 @@
         "basis": "coordinates in the Wikipedia article on the place shown"
       },
       "summary": "The James Webb Space Telescope was launched on 25 December 2021.",
-      "caption": "It has to unfold itself perfectly, 1.5 million kilometres from the nearest repair shop. It does.",
+      "caption": "It has to unfold itself perfectly, 1.5 million kilometers from the nearest repair shop. It does.",
       "tone": "plain",
       "sources": [
         {
@@ -19129,8 +19208,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -19224,8 +19303,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-28",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -19273,8 +19352,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },
@@ -19322,8 +19401,8 @@
       },
       "review": {
         "needsDecision": false,
-        "note": "Written from the article and checked against it.",
-        "checkedOn": "2026-12-29",
+        "note": "Written from the article and checked against it. Read a second time.",
+        "checkedOn": "2026-12-30",
         "result": "agrees"
       }
     },

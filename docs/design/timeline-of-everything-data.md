@@ -337,13 +337,36 @@ pictures remain outstanding; avoid fabricated locations to fill gaps.
 era and region, events by era and layer, what the records hold, and pins that
 lie far from the country their label names. Run it before and after each batch.
 
-On 2026-12-29 two separate readings against Wikipedia tested the set. In a random
-sample of 161 events, 129 had nothing to correct and 3 stated something the
+On 2026-12-29 two separate readings against Wikipedia tested 487 events. In a
+random sample of 161, 129 had nothing to correct and 3 stated something the
 article contradicts. In 326 more, chosen because their text uses an absolute
 word such as "never" or "nobody", 27 needed a correction and 5 of those were
-contradicted. Everything found was corrected. By that measure about 2 in 100
-unread events still hold a wrong detail, and about 1 in 5 could be worded more
-exactly or say more about what is not settled.
+contradicted.
+
+On 2026-12-29 and 30 the other 4,547 events were read a second time. Each card
+was set beside the live text of its article: the opening, the fact box and the
+sentences that best match the card, with a search of the whole article where
+those did not settle a claim. So most articles were not read from end to end.
+The eight stretches of the set with the fewest corrections, 947 events, were
+then read once more. In all, 796 events were corrected:
+
+| Worst fault found                         | Events |
+| ----------------------------------------- | ------ |
+| Contradicted by the article               | 152    |
+| A detail the article does not give        | 173    |
+| Told as more certain or larger than it is | 139    |
+| A rival date or account left out          | 233    |
+| Wording or a pin note only                | 99     |
+
+What is left was measured with a random sample of 120 of the 4,547, read a
+third time after the main corrections and before the eight stretches were read
+again. In 102 nothing needed changing. Four stated something the article
+contradicts, five gave a detail it does not support, and the rest were a
+missing rival date or a word too strong. All 18 were corrected. By that measure
+about 3 in 100 events still hold a wrong detail (between 1 and 8 in 100, given
+the size of the sample), and about 1 in 7 could be more exact or say more about
+what is not settled. Each further reading finds less, but it does find
+something.
 
 ## Guided tours
 

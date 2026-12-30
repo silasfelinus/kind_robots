@@ -88,6 +88,7 @@ model ChatMessage {
   choices         String?             @db.Text
   thread          ChatThread          @relation(fields: [threadId], references: [id], onDelete: Cascade)
   picture         ChatMessagePicture?
+  attachment      ChatMessageAttachment?
 
   @@unique([threadId, clientId])
   @@index([threadId, id])
@@ -107,6 +108,25 @@ model ChatMessagePicture {
   isMature  Boolean     @default(false)
   jpeg      Bytes       @db.MediumBlob
   message   ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+}
+
+enum ChatAttachmentKind {
+  PDF
+  TEXT
+  MARKDOWN
+}
+
+/// Bounded document bytes kept apart from message polling and model inputs.
+/// Ownership comes only from ChatMessage.thread.userId. Attachment data is
+/// deleted with that message, not shared or copied to another thread.
+model ChatMessageAttachment {
+  messageId Int                @id
+  kind      ChatAttachmentKind
+  fileName  String             @db.VarChar(140)
+  sizeBytes Int
+  isMature  Boolean            @default(true)
+  bytes     Bytes              @db.MediumBlob
+  message   ChatMessage        @relation(fields: [messageId], references: [id], onDelete: Cascade)
 }
 
 /// Chat Friend memory (chat-friend phase 3). One remembered thing about the

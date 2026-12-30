@@ -6,10 +6,15 @@ import { join } from 'node:path'
 import { createHash } from 'node:crypto'
 import {
   importedMeshEntry,
+  importedMeshFingerprint,
   readImportedMesh,
   listImportedMeshIds,
   sameImportedReview,
 } from '../server/utils/meshImportReceipt'
+import {
+  inspectStudioImport,
+  studioImportCursor,
+} from '../server/utils/studioMeshImport'
 
 const hash = (value: Buffer | string) =>
   createHash('sha256').update(value).digest('hex')
@@ -160,4 +165,89 @@ test('revoked entitlement and altered bytes fail closed', async (t) => {
     readImportedMesh(f.storage, '../sibling'),
     /Invalid source/,
   )
+})
+
+test('Studio sees only an exact owner-approved import and reads no bytes when listing', async (t) => {
+  const f = await fixture(t)
+  const { review } = await readImportedMesh(f.storage, f.id)
+  const payload = {
+    media: 'mesh-import',
+    meshImport: {
+      ...review,
+      approvedBy: 1,
+      title: 'A studio chair',
+      isPublic: false,
+      approvedAt: '2026-12-20',
+    },
+  }
+  const owner = {
+    id: 20,
+    userId: 1,
+    attemptFingerprint: importedMeshFingerprint(f.id),
+    payload,
+  }
+  let unexpectedReads = 0
+  const never = async () => {
+    unexpectedReads++
+    throw new Error('ineligible import reached storage')
+  }
+  assert.equal(await inspectStudioImport(owner, 2, f.storage, {}, never), null)
+  assert.equal(
+    await inspectStudioImport({ ...owner, userId: 2 }, 2, f.storage, {}, never),
+    null,
+  )
+  assert.equal(
+    await inspectStudioImport(
+      { ...owner, payload: {} },
+      1,
+      f.storage,
+      {},
+      never,
+    ),
+    null,
+  )
+  assert.equal(
+    await inspectStudioImport(
+      { ...owner, attemptFingerprint: 'unregistered' },
+      1,
+      f.storage,
+      {},
+      never,
+    ),
+    null,
+  )
+  assert.equal(
+    await inspectStudioImport(owner, 1, f.storage, { query: 'desk' }, never),
+    null,
+  )
+  assert.equal(unexpectedReads, 0)
+  assert.deepEqual(
+    await inspectStudioImport(owner, 1, f.storage, { query: 'chair' }),
+    {
+      item: {
+        id: 20,
+        title: 'A studio chair',
+        bytes: f.data.length,
+        triangles: review.triangles,
+      },
+      data: undefined,
+    },
+  )
+  assert.deepEqual(
+    (await inspectStudioImport(owner, 1, f.storage, { runtime: true }))?.data,
+    f.data,
+  )
+  f.entitlement.ueOnly = true
+  await f.writeLedger()
+  assert.equal(await inspectStudioImport(owner, 1, f.storage), null)
+  assert.equal(
+    await inspectStudioImport(owner, 1, f.storage, { runtime: true }),
+    null,
+  )
+})
+
+test('Studio imports accept only positive Int IDs and strict cursors', () => {
+  for (const value of ['0', '01', '1e2', '-1', '2147483648', ['1'], null])
+    assert.equal(studioImportCursor(value), null)
+  assert.equal(studioImportCursor('2147483647'), 2147483647)
 })

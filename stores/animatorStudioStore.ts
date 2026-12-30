@@ -13,6 +13,21 @@ type StudioMesh = {
   isMature: boolean
   catalog: { title: string } | null
 }
+type OwnedModel = {
+  jobId: number
+  title: string
+  profile: string
+  isMature: boolean
+  isPublic: boolean
+}
+type OwnImport = {
+  id: number
+  title: string
+  bytes: number
+  triangles: number
+}
+type ShelfKind = 'generated' | 'unreal'
+
 type JobView = { status: string; error: string | null }
 
 const SET = '/holodeck/sets/sister-studio'
@@ -53,6 +68,15 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
   const working = ref(false)
   const notice = ref('')
   const error = ref('')
+  const shelfKind = ref<ShelfKind>('generated')
+  const ownedModels = ref<OwnedModel[]>([])
+  const unrealModels = ref<OwnImport[]>([])
+  const shelfCursor = ref<number | null>(null)
+  const shelfLoading = ref(false)
+  const previewOnly = ref(false)
+  const previewLoading = ref(false)
+  let shelfVersion = 0
+  let previewRequest: AbortController | null = null
   let ownedUrl = ''
   let timer: ReturnType<typeof setTimeout> | null = null
   let version = 0
@@ -69,6 +93,172 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
     },
     { flush: 'sync' },
   )
+
+  watch(
+    [
+      () => userStore.user?.id,
+      () => userStore.showMature,
+      () => userStore.isAdmin,
+    ],
+    () => {
+      clearShelf()
+      clearOwnedPreview()
+    },
+    { flush: 'sync' },
+  )
+
+  function clearShelf() {
+    shelfVersion++
+    ownedModels.value = []
+    unrealModels.value = []
+    shelfCursor.value = null
+    shelfLoading.value = false
+  }
+
+  function clearOwnedPreview() {
+    previewRequest?.abort()
+    previewRequest = null
+    previewLoading.value = false
+    if (!previewOnly.value) return
+    previewOnly.value = false
+    release()
+    clips.value = []
+    shapes.value = []
+    character.value = { ...SERENDIPITY }
+  }
+
+  function chooseShelf(kind: ShelfKind) {
+    if (shelfKind.value !== kind) {
+      clearOwnedPreview()
+      shelfKind.value = kind
+      clearShelf()
+    }
+    void loadOwnedShelf()
+  }
+
+  async function loadOwnedShelf(append = false) {
+    if (
+      !userStore.isAdmin ||
+      !userStore.user?.id ||
+      shelfLoading.value ||
+      (append && !shelfCursor.value)
+    )
+      return
+    const current = ++shelfVersion
+    const params = new URLSearchParams()
+    if (append && shelfCursor.value)
+      params.set('before', String(shelfCursor.value))
+    const query = params.size ? `?${params}` : ''
+    shelfLoading.value = true
+    error.value = ''
+    try {
+      if (shelfKind.value === 'generated') {
+        const result = await performFetch<{
+          items: OwnedModel[]
+          nextCursor: number | null
+        }>(`/api/art/queue/studio-models${query}`, { cache: 'no-store' })
+        if (current !== shelfVersion) return
+        if (!result.success || !result.data) {
+          error.value = result.message || 'Your models could not be loaded.'
+          return
+        }
+        ownedModels.value = append
+          ? [...ownedModels.value, ...result.data.items]
+          : result.data.items
+        shelfCursor.value = result.data.nextCursor
+      } else {
+        const result = await performFetch<{
+          items: OwnImport[]
+          nextCursor: number | null
+        }>(`/api/art/meshes/studio-imports${query}`, { cache: 'no-store' })
+        if (current !== shelfVersion) return
+        if (!result.success || !result.data) {
+          error.value = result.message || 'Unreal imports could not be loaded.'
+          return
+        }
+        unrealModels.value = append
+          ? [...unrealModels.value, ...result.data.items]
+          : result.data.items
+        shelfCursor.value = result.data.nextCursor
+      }
+    } finally {
+      if (current === shelfVersion) shelfLoading.value = false
+    }
+  }
+
+  async function previewOwnedModel(id: number, optimized = false) {
+    const owner = userStore.user?.id
+    const token = userStore.token || userStore.user?.token
+    if (!owner || !userStore.isAdmin || !token) return
+    const generated =
+      shelfKind.value === 'generated'
+        ? ownedModels.value.find((model) => model.jobId === id)
+        : null
+    const imported =
+      shelfKind.value === 'unreal'
+        ? unrealModels.value.find((model) => model.id === id)
+        : null
+    const entry = generated ?? imported
+    if (!entry || (generated?.isMature && !userStore.showMature)) return
+    previewRequest?.abort()
+    const controller = new AbortController()
+    previewRequest = controller
+    previewLoading.value = true
+    error.value = ''
+    const url = generated
+      ? `/api/art/queue/${id}/mesh?review=owned${optimized ? '&variant=optimized' : ''}`
+      : `/api/art/meshes/studio-imports/${id}/model`
+    try {
+      const response = await fetch(url, {
+        headers: { Authorization: `Bearer ${token}` },
+        redirect: 'error',
+        cache: 'no-store',
+        signal: AbortSignal.any([
+          controller.signal,
+          AbortSignal.timeout(90_000),
+        ]),
+      })
+      if (
+        !response.ok ||
+        !response.headers.get('content-type')?.startsWith('model/gltf-binary')
+      )
+        throw new Error(
+          optimized && response.status === 404
+            ? 'No verified optimized copy. Try Preview original.'
+            : 'This private model could not be opened.',
+        )
+      const objectUrl = URL.createObjectURL(await response.blob())
+      if (
+        previewRequest !== controller ||
+        owner !== userStore.user?.id ||
+        !userStore.isAdmin ||
+        (generated?.isMature && !userStore.showMature)
+      ) {
+        URL.revokeObjectURL(objectUrl)
+        return
+      }
+      release()
+      ownedUrl = objectUrl
+      clips.value = []
+      shapes.value = []
+      previewOnly.value = true
+      character.value = {
+        src: objectUrl,
+        hair: '',
+        makeup: '',
+        label: entry.title,
+      }
+    } catch (reason) {
+      if (previewRequest === controller)
+        error.value =
+          reason instanceof Error ? reason.message : 'Loading failed.'
+    } finally {
+      if (previewRequest === controller) {
+        previewRequest = null
+        previewLoading.value = false
+      }
+    }
+  }
 
   function meshTitle(mesh: StudioMesh) {
     return mesh.catalog?.title || `Model ${mesh.jobId}`
@@ -107,6 +297,7 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
   }
 
   function showSerendipity() {
+    clearOwnedPreview()
     release()
     error.value = ''
     character.value = { ...SERENDIPITY }
@@ -338,6 +529,7 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
         throw new Error('The rigged model could not be loaded.')
       const url = URL.createObjectURL(await response.blob())
       if (current !== version) return URL.revokeObjectURL(url)
+      clearOwnedPreview()
       release()
       ownedUrl = url
       character.value = {
@@ -372,6 +564,8 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
   }
 
   function close() {
+    clearShelf()
+    clearOwnedPreview()
     stop()
     release()
     character.value = { ...SERENDIPITY }
@@ -397,6 +591,17 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
     working,
     notice,
     error,
+    shelfKind,
+    ownedModels,
+    unrealModels,
+    shelfCursor,
+    shelfLoading,
+    previewLoading,
+    previewOnly,
+    chooseShelf,
+    loadOwnedShelf,
+    previewOwnedModel,
+    clearOwnedPreview,
     meshTitle,
     loaded,
     showSerendipity,

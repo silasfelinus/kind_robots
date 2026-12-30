@@ -231,6 +231,9 @@ try {
         await page.route('https://unexpected.test/**', () => {
           throw new Error('Raw artwork URL used')
         })
+        await page.route('**/figure-references?imageId=52&preview=1', (route) =>
+          route.fulfill({ status: 503, body: 'Synthetic preview failure' }),
+        )
         await page.goto(base + '/admin/animator-studio')
         await page
           .getByText('Use character or bot gallery', { exact: true })

@@ -83,8 +83,6 @@
             :disabled="
               disabled ||
               importing ||
-              failed.includes(image.id) ||
-              !previews[image.id] ||
               (!selected.includes(image.id) &&
                 selected.length >= FORGE_GALLERY_REFERENCE_MAX)
             "
@@ -101,7 +99,7 @@
               v-else
               class="grid aspect-square w-full place-items-center rounded bg-base-200"
             >
-              {{ failed.includes(image.id) ? 'Unavailable' : 'Loading' }}
+              {{ failed.includes(image.id) ? 'No preview' : 'Loading' }}
             </span>
             <span class="truncate p-1">{{ image.label }}</span>
           </button>
@@ -285,15 +283,13 @@ function failPreview(id: number) {
   const url = previews.value[id]
   if (url) URL.revokeObjectURL(url)
   delete previews.value[id]
-  selected.value = selected.value.filter((picked) => picked !== id)
 }
 
 function toggleImage(id: number) {
   if (
     props.disabled ||
     importing.value ||
-    !previews.value[id] ||
-    failed.value.includes(id)
+    !images.value.some((image) => image.id === id)
   )
     return
   if (selected.value.includes(id))

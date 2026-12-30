@@ -147,7 +147,10 @@
           </label>
         </div>
 
-        <label class="flex flex-col gap-1 text-sm">
+        <label
+          v-if="!turnaround || turnaround.spec.variant === 'clothed'"
+          class="flex flex-col gap-1 text-sm"
+        >
           <span class="font-semibold">Describe the body</span>
           <textarea
             v-model="store.spec.details"
@@ -211,6 +214,38 @@
           Render each angle separately. A 3D job uses your selected rendered
           angle.
         </p>
+        <template
+          v-if="
+            phase === 'references' &&
+            canShowOutput &&
+            turnaround.exportTurnaroundSheet
+          "
+        >
+          <button
+            type="button"
+            class="btn btn-outline"
+            :disabled="
+              !turnaround.canExportTurnaroundSheet ||
+              turnaround.exportingTurnaroundSheet
+            "
+            @click="turnaround.exportTurnaroundSheet?.()"
+          >
+            {{
+              turnaround.exportingTurnaroundSheet
+                ? 'Preparing sheet…'
+                : 'Download 360° sheet'
+            }}
+          </button>
+          <p
+            v-if="
+              !turnaround.canExportTurnaroundSheet &&
+              !turnaround.exportingTurnaroundSheet
+            "
+            class="text-xs"
+          >
+            Render all four angles to download a single sheet.
+          </p>
+        </template>
       </template>
       <button
         v-if="phase === 'references' && canShowOutput && store.imageId"
@@ -303,6 +338,9 @@ type Turnaround = {
   activeView: View
   viewOrder: readonly View[]
   setActiveView: (view: View) => void
+  canExportTurnaroundSheet?: boolean
+  exportingTurnaroundSheet?: boolean
+  exportTurnaroundSheet?: () => Promise<void>
 }
 
 const turnaround = computed(() => {

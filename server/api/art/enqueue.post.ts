@@ -6,7 +6,12 @@ import { authAndGate } from '../../utils/comfyGate'
 import { effectiveShowMature } from '../../utils/contentAccess'
 import { requireChatMeshAdmin } from '../../utils/chatMeshAvailability'
 import { normalizeFigureForgeSource } from '../../utils/figureForgeSource'
-import { buildFigureArtRequest, parseFigureArtDraft } from '~/utils/figureForge'
+import {
+  buildFigureArtRequest,
+  figureSheetClass,
+  parseFigureArtDraft,
+  type FigureArtDraft,
+} from '~/utils/figureForge'
 import {
   ART_REQUEST_KEY_REUSABLE_STATUSES,
   artRequestKeyFingerprint,
@@ -229,6 +234,8 @@ export default defineEventHandler(async (event) => {
       | (ArtEnqueueRequest & { dreamArtSetId?: unknown; figureForge?: unknown })
       | null
     let figureBody: ArtEnqueueRequest | null = null
+    let figureView: FigureArtDraft['view'] | null = null
+    let figureClass: ReturnType<typeof figureSheetClass> | null = null
     if (rawBody && Object.hasOwn(rawBody, 'figureForge')) {
       const auth = await requireChatMeshAdmin(event)
       const draft =
@@ -262,6 +269,8 @@ export default defineEventHandler(async (event) => {
         }
       }
       figureBody = buildFigureArtRequest(draft)
+      figureView = draft.view
+      figureClass = figureSheetClass(draft.spec)
     }
     const dreamSet =
       rawBody && Object.prototype.hasOwnProperty.call(rawBody, 'dreamArtSetId')
@@ -301,6 +310,11 @@ export default defineEventHandler(async (event) => {
       throw createError({
         statusCode: 400,
         message: 'Reserved Art Set request key.',
+      })
+    if (requestKey?.startsWith('figure-forge:') && !figureBody)
+      throw createError({
+        statusCode: 400,
+        message: 'Reserved Figure Forge request key.',
       })
     const narrativeContext = narrativeRequest(body)
     const brainstormContext = brainstormRequest(body)
@@ -591,6 +605,8 @@ export default defineEventHandler(async (event) => {
       facets,
       requestedFacets.facetBudget,
     )
+    if (figureView && figureClass)
+      payload.figureForge = { view: figureView, classification: figureClass }
     if (randomReferences)
       payload.randomReferenceProvenance = randomReferences.provenance
     if (narrativeContext) payload.narrativeContext = narrativeContext

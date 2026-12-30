@@ -6,6 +6,7 @@
 
 /** The JPEG itself, before base64. Holodeck makes them well under this. */
 export const CHAT_PICTURE_MAX_BYTES = 700_000
+export const CHAT_PICTURE_ONLY_TEXT = 'Please look at this picture.'
 /** A picture stays part of the talk for this many of the newest messages. */
 export const CHAT_PICTURE_TURNS = 8
 
@@ -44,5 +45,5 @@ export function withPicture<T extends { role: string }>(
 }
 
 export function pictureInstruction(viewerName: string): string {
-  return `${viewerName} sent a screenshot from the Holodeck with their last words or shortly before; it is attached. Answer from what you can see in it, name what you are unsure of, and never invent what is not there.`
+  return `${viewerName} sent a picture with their last words or shortly before; it is attached. Answer from what you can see in it, name what you are unsure of, and never invent what is not there.`
 }

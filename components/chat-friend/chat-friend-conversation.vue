@@ -546,6 +546,8 @@
         data-testid="chat-friend-work-through"
         :disabled="
           !detail.enabled ||
+          !!pendingPicture ||
+          picturePreparing ||
           !draft.trim() ||
           chat.sending ||
           workSaving ||
@@ -560,6 +562,20 @@
       </p>
     </div>
     <slot v-if="!onCall" name="composer-status" />
+    <div
+      v-if="canAttachPicture && !onCall && pendingPicture"
+      class="flex shrink-0 items-center gap-2 rounded-xl bg-base-300/50 p-2"
+      data-testid="chat-friend-attachment-draft"
+    >
+      <img :src="pendingPicture.preview" alt="Picture selected to attach" class="size-12 shrink-0 rounded-lg object-cover" />
+      <span class="min-w-0 flex-1 truncate text-sm">{{ pendingPicture.name }}</span>
+      <button type="button" class="btn btn-ghost min-h-11 min-w-11" aria-label="Remove attached picture" :disabled="chat.sending" @click="clearPicture">
+        <icon name="kind-icon:close" class="size-4" />
+      </button>
+    </div>
+    <p v-if="pictureError && !onCall" role="alert" class="kr-says-error px-2 text-sm">
+      {{ pictureError }}
+    </p>
     <form
       v-if="!onCall"
       class="flex items-end gap-2"
@@ -569,7 +585,7 @@
       <slot name="composer-leading" />
       <textarea
         v-model="draft"
-        class="textarea textarea-bordered textarea-sm min-h-10 flex-1 resize-none text-base"
+        class="textarea textarea-bordered textarea-sm min-h-10 min-w-0 flex-1 resize-none text-base"
         :class="{ 'min-h-11': portalLayout }"
         rows="1"
         :maxlength="CHAT_FRIEND_MAX_TEXT"
@@ -580,12 +596,19 @@
         aria-label="Message"
         @keydown.enter.exact.prevent="submit"
       />
+      <template v-if="canAttachPicture">
+        <input ref="pictureInput" type="file" class="hidden" :accept="CHAT_PICTURE_FILE_ACCEPT" aria-label="Choose picture" @change="choosePicture" />
+        <button type="button" class="btn btn-ghost min-h-11 min-w-11 shrink-0" aria-label="Attach picture" title="Attach a JPG, PNG or WebP picture" :disabled="!detail.enabled || chat.sending || picturePreparing" @click="pictureInput?.click()">
+          <icon name="kind-icon:upload" class="size-4" />
+          <span class="hidden @sm:inline">{{ picturePreparing ? 'Preparing…' : 'Attach' }}</span>
+        </button>
+      </template>
       <button
         type="submit"
-        class="btn btn-primary btn-sm btn-square"
+        class="btn btn-primary btn-sm btn-square shrink-0"
         :class="{ 'min-h-11 min-w-11': portalLayout }"
         aria-label="Send"
-        :disabled="!detail.enabled || !draft.trim() || chat.sending"
+        :disabled="!detail.enabled || (!draft.trim() && !pendingPicture) || chat.sending || picturePreparing"
       >
         <icon name="kind-icon:send" class="size-4" />
       </button>
@@ -615,6 +638,7 @@ import { visitorName } from '@/utils/chatFriendEncounter'
 import { VOICE_NOTE_ORIGIN } from '@/utils/voiceNote'
 import { useCompanionWorkSteps } from '@/utils/useCompanionWorkSteps'
 import { momentLabel } from '@/utils/momentLabel'
+import { CHAT_PICTURE_FILE_ACCEPT, prepareChatPicture } from '@/utils/browserChatPicture'
 
 const props = withDefaults(
   defineProps<{
@@ -651,11 +675,46 @@ const responderTarget = computed(() =>
   props.portalLayout ? responderDock.value : responderRow.value,
 )
 const detail = computed(() => chat.active)
+const canAttachPicture = computed(
+  () => user.isLoggedIn && user.isAdmin && !!detail.value?.partner.companion,
+)
+const pictureInput = ref<HTMLInputElement | null>(null)
+const pendingPicture = ref<{ preview: string; jpeg: string; name: string } | null>(null)
+const pictureError = ref('')
+const picturePreparing = ref(false)
+let pictureVersion = 0
+function clearPicture() {
+  pictureVersion++
+  pendingPicture.value = null
+  pictureError.value = ''
+  picturePreparing.value = false
+  if (pictureInput.value) pictureInput.value.value = ''
+}
+async function choosePicture(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = ''
+  if (!file || !canAttachPicture.value || chat.sending) return
+  const version = ++pictureVersion
+  pictureError.value = ''
+  picturePreparing.value = true
+  try {
+    const prepared = await prepareChatPicture(file)
+    if (version === pictureVersion && canAttachPicture.value)
+      pendingPicture.value = { ...prepared, name: file.name }
+  } catch (error) {
+    if (version === pictureVersion)
+      pictureError.value = error instanceof Error ? error.message : 'Could not attach that picture.'
+  } finally {
+    if (version === pictureVersion) picturePreparing.value = false
+  }
+}
 let draftVisit = 0
 watch(
   [() => user.user?.id, () => detail.value?.thread.id],
   ([account], [previousAccount, previousThread]) => {
     draftVisit++
+    clearPicture()
     if (account !== previousAccount || previousThread !== undefined)
       draft.value = ''
   },
@@ -943,11 +1002,14 @@ const activityLine = computed(() => {
 
 async function submit() {
   const text = draft.value
-  if (!text.trim()) return
+  const picture = canAttachPicture.value ? pendingPicture.value : null
+  if ((!text.trim() && !picture) || picturePreparing.value || chat.sending) return
   const visit = draftVisit
   draft.value = ''
-  const ok = await chat.send(text)
-  if (!ok && visit === draftVisit && !draft.value) draft.value = text
+  const ok = await chat.send(text, picture ? { jpeg: picture.jpeg, isMature: user.showMature } : undefined)
+  if (visit !== draftVisit) return
+  if (ok && pendingPicture.value === picture) clearPicture()
+  if (!ok && !draft.value) draft.value = text
 }
 
 watch(
@@ -1006,5 +1068,8 @@ watch(
   { flush: 'post' },
 )
 
-onBeforeUnmount(() => scrollerSize?.disconnect())
+onBeforeUnmount(() => {
+  clearPicture()
+  scrollerSize?.disconnect()
+})
 </script>

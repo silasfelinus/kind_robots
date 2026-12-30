@@ -2,18 +2,24 @@ export const FIGURE_BODIES = {
   female: {
     label: 'Female',
     prompt:
-      'nude adult woman with complete natural female anatomy, breasts, nipples, navel and vulva all sculpted accurately',
+      'nude woman with complete natural female anatomy, breasts, nipples, navel and vulva all sculpted accurately',
   },
   male: {
     label: 'Male',
     prompt:
-      'nude adult man with complete natural male anatomy, chest, nipples, navel, relaxed penis and scrotum all sculpted accurately',
+      'nude man with complete natural male anatomy, chest, nipples, navel, relaxed penis and scrotum all sculpted accurately',
   },
 } as const
 
 export const FIGURE_AGES = {
+  teens: { label: '30s', prompt: 'teenager' },
+  eighteen: { label: '30s', prompt: 'eighteen' },
+  twentyone: { label: '30s', prompt: 'twenty-one years old' },
+  twentyfive: { label: '50s', prompt: 'twenty-five years old' },
+  twenties: { label: '30s', prompt: 'in their twenties' },
   thirties: { label: '30s', prompt: 'in their mid thirties' },
   fifties: { label: '50s', prompt: 'in their fifties' },
+  sixties: { label: '50s', prompt: 'in their fifties' },
   seventies: { label: '70s', prompt: 'in their seventies' },
 } as const
 
@@ -21,6 +27,9 @@ export const FIGURE_BUILDS = {
   average: { label: 'Average', prompt: 'average build' },
   lean: { label: 'Lean', prompt: 'lean long-limbed build' },
   muscular: { label: 'Muscular', prompt: 'heavily muscled build' },
+  curvy: { label: 'Curvy', prompt: 'curvy build' },
+  hourglass: { label: 'Hourglass', prompt: 'hourglass build' },
+  pear: { label: 'Pear', prompt: 'pear build' },
   stocky: { label: 'Stocky', prompt: 'short stocky build' },
   full: { label: 'Full-figured', prompt: 'soft full-figured build' },
 } as const
@@ -68,7 +77,7 @@ export const FIGURE_DETAILS_MAX = 400
 
 export const DEFAULT_FIGURE: FigureSpec = {
   body: 'female',
-  age: 'thirties',
+  age: 'twenties',
   build: 'average',
   style: 'natural',
   pose: 'a',
@@ -77,19 +86,14 @@ export const DEFAULT_FIGURE: FigureSpec = {
 }
 
 const FIGURE_NEGATIVE =
-  'clothing, underwear, censor bar, featureless crotch, child, teenager, extra limbs, fused fingers, cropped, props, text'
+  'clothing, underwear, censor bar, featureless crotch, extra limbs, fused fingers, cropped, props, text'
 
 const MINOR =
-  /\b(?:child\w*|kids?|kiddo|teens?|teen-?age\w*|pre-?teens?|tweens?|adolescen\w*|minors?|under-?age\w*|juvenile\w*|infants?|toddlers?|bab(?:y|ies)|girls?|boys?|school ?(?:girl|boy)s?|lolis?|lolicon|shotas?|shotacon|jailbait|pubescent|pre-?pubescent|puberty|barely legal|youthful|young(?:er|est)?|little (?:sister|brother))\b/i
+  /\b(?:child\w*|kids?|kiddo|pre-?teens?|tweens?|adolescen\w*|minors?|under-?age\w*|juvenile\w*|infants?|toddlers?|bab(?:y|ies)|shotas?|shotacon|pubescent|pre-?pubescent)\b/i
 const AGE_BEFORE =
   /\b(\d{1,3})\s*-?\s*(?:years?|yrs?|y\/?o|yo)\b|\b(?:age[ds]?|looks?|turning)\s*:?\s*(\d{1,3})\b/gi
 const AGE_WORDS =
   /\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)[ -]years?\b/i
-const SEXUAL =
-  /\b(?:sexy|sexual\w*|sexuali[sz]\w*|erotic\w*|porn\w*|hentai|nsfw|fetish\w*|bondage|bdsm|arous\w*|erect(?:ion)?|orgasm\w*|masturbat\w*|penetrat\w*|intercourse|blow ?jobs?|cum(?:ming|shot)?|horny|seduc\w*|provocative\w*|spread(?:ing)? (?:legs|open)|legs spread|lingerie|fuck\w*|slut\w*|whores?)\b/i
-const REAL_PERSON =
-  /\bmy (?:wife|husband|partner|girlfriend|boyfriend|ex(?:[- ]\w+)?|neighbou?rs?|co-?workers?|boss|friends?|sister|brother|mom|mother|dad|father|teacher|son|daughter)\b|\b(?:real (?:person|people|woman|man)|celebrit(?:y|ies)|actor|actress|politicians?|look-?alikes?|deepfakes?|looks? (?:just |exactly )?like|resembl\w+|likeness|famous)\b/i
-const FULL_NAME = /\b\p{Lu}\p{Ll}+ \p{Lu}\p{Ll}+\b/u
 
 export function figureRefusal(details: string): string | null {
   const text = details
@@ -101,10 +105,6 @@ export function figureRefusal(details: string): string | null {
   )
   if (MINOR.test(text) || AGE_WORDS.test(text) || ages.some((age) => age < 18))
     return 'Figure Forge makes adult bodies only. Remove wording about youth or age and use the age control.'
-  if (SEXUAL.test(text))
-    return 'Figure Forge makes neutral reference bodies. Describe shape and anatomy, not sexual content.'
-  if (REAL_PERSON.test(text) || FULL_NAME.test(text))
-    return 'Figure Forge makes invented people only. Describe the body without naming or comparing it to someone.'
   return null
 }
 

@@ -6,12 +6,18 @@
     data-testid="timeline-atlas"
     aria-label="A Timeline of Everything"
   >
-    <div class="atlas-stage" :class="{ 'has-map': store.map }">
+    <div
+      class="atlas-stage"
+      :class="{ 'has-map': store.map, 'has-entry': store.selected }"
+    >
       <div v-if="!store.map" class="atlas-scene">
         <Transition name="atlas-fade">
           <img
             v-if="
-              scene?.image && !scene.picture && !lostScenes.includes(scene.id)
+              scene?.image &&
+              !scene.picture &&
+              !lostScenes.includes(scene.id) &&
+              scene.image !== store.selected?.image
             "
             :key="scene.id"
             :src="scene.image"
@@ -403,14 +409,26 @@ onBeforeUnmount(() => {
     var(--color-base-200)
   );
   gap: 1rem;
-  grid-template-columns: minmax(0, 1fr) 21rem;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(4.5rem, 1fr) auto;
+  grid-template-areas:
+    'headline'
+    'world'
+    'story';
+}
+.atlas-stage.has-entry {
+  grid-template-rows: auto minmax(0, auto) minmax(4.5rem, 1fr);
+  grid-template-areas:
+    'headline'
+    'story'
+    'world';
 }
 .atlas-headline {
   position: relative;
   z-index: 2;
   display: grid;
   justify-items: start;
+  grid-area: headline;
 }
 .atlas-date {
   font-family: Besley, Georgia, serif;
@@ -480,14 +498,14 @@ onBeforeUnmount(() => {
 .atlas-scene-stamp {
   position: absolute;
   top: 1.6rem;
-  right: 24rem;
+  right: 1.6rem;
   z-index: 1;
   font-size: 1.75rem;
 }
 .atlas-compass {
   position: absolute;
   top: 1rem;
-  right: 23rem;
+  right: 1rem;
   z-index: 3;
   display: flex;
   min-height: 2.75rem;
@@ -507,6 +525,7 @@ onBeforeUnmount(() => {
   rotate: 180deg;
 }
 .atlas-world {
+  grid-area: world;
   min-width: 0;
   min-height: 0;
 }
@@ -515,9 +534,8 @@ onBeforeUnmount(() => {
   z-index: 2;
   display: grid;
   min-height: 0;
-  align-content: center;
-  grid-column: 2;
-  grid-row: 1 / -1;
+  grid-area: story;
+  max-height: 65cqh;
 }
 .atlas-quiet {
   display: flex;
@@ -599,22 +617,6 @@ onBeforeUnmount(() => {
   opacity: 0;
 }
 
-@container atlas (max-width: 1023px) {
-  .atlas-stage {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
-  }
-  .atlas-story {
-    grid-column: 1;
-    grid-row: 3;
-  }
-  .atlas-compass {
-    right: 1rem;
-  }
-  .atlas-scene-stamp {
-    right: 1.6rem;
-  }
-}
 @container atlas (max-width: 639px) {
   .atlas-stage {
     padding: 0.6rem;
@@ -650,26 +652,61 @@ onBeforeUnmount(() => {
     max-height: none;
   }
 }
-@container atlas (max-height: 479px) and (min-width: 560px) {
-  .atlas-stage {
-    grid-template-columns: minmax(0, 1fr) 19rem;
-    grid-template-rows: minmax(0, 1fr);
-    gap: 0.5rem;
-    padding: 0.5rem;
+@container atlas (orientation: landscape) and (min-width: 560px) {
+  .atlas-stage.has-entry {
+    --map-inset: 1rem;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'story headline'
+      'story world';
   }
-  .atlas-headline {
-    position: absolute;
-    top: 0.5rem;
-    left: 0.7rem;
+  .atlas-story {
+    align-items: stretch;
+    max-height: none;
   }
-  .atlas-chapter button:not(.atlas-fake-on) {
-    display: none;
+  .atlas-stage:not(.has-entry) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'headline'
+      'world'
+      'story';
+  }
+  .atlas-stage.has-map .atlas-headline {
+    padding-inline-end: 3.25rem;
+  }
+  .atlas-date strong {
+    font-size: clamp(1.8rem, 4.5cqw, 4rem);
+  }
+  .atlas-compass {
+    right: var(--map-inset, 1rem);
+    width: 2.75rem;
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+    font-size: 0;
   }
   .atlas-scene-stamp {
-    top: 4.5rem;
-    right: auto;
-    left: 1.2rem;
-    font-size: 1.25rem;
+    right: 1.6rem;
+  }
+  .atlas-sheet {
+    right: 1rem;
+    left: auto;
+    width: min(23rem, calc(100% - 2rem));
+  }
+}
+@container atlas (orientation: landscape) and (min-width: 560px) and (min-height: 480px) {
+  .atlas-story {
+    align-items: center;
+  }
+}
+@container atlas (orientation: landscape) and (max-height: 479px) and (min-width: 560px) {
+  .atlas-stage,
+  .atlas-stage.has-entry {
+    --map-inset: 0.5rem;
+    gap: 0.5rem;
+    padding: 0.5rem;
   }
   .atlas-date {
     font-size: 1rem;
@@ -677,26 +714,17 @@ onBeforeUnmount(() => {
   .atlas-date strong {
     font-size: 1.9rem;
   }
-  .atlas-world {
-    grid-column: 1;
-    grid-row: 1;
+  .atlas-chapter {
+    margin-top: 0.25rem;
   }
-  .atlas-story {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .atlas-compass {
-    top: 0.5rem;
-    right: 20rem;
-    width: 2.75rem;
-    justify-content: center;
-    padding: 0;
-    font-size: 0;
-    gap: 0;
+  .atlas-scene-stamp {
+    top: 4.5rem;
+    right: 1rem;
+    font-size: 1.25rem;
   }
   .atlas-sheet {
+    right: 0.5rem;
     bottom: 0.5rem;
-    left: 0.5rem;
     max-height: calc(100% - 1rem);
   }
 }

@@ -1,17 +1,23 @@
 import { defineEventHandler, getQuery, getRouterParam, setHeader } from 'h3'
 import { requireAdminApiUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
-import { findMeshShowcaseItem } from '~/server/utils/meshShowcase'
+import {
+  findMeshShowcaseItem,
+  findOwnedMeshShowcaseItem,
+} from '~/server/utils/meshShowcase'
 import { readMeshRuntimeCandidate } from '~/server/utils/meshRuntime'
 
 // Admin review of an unrecorded or recorded headset-budget candidate.
 // ?receipt=1 returns its verified metrics instead of the GLB bytes.
 export default defineEventHandler(async (event) => {
   try {
-    await requireAdminApiUser(event)
-    const { item } = await findMeshShowcaseItem(
-      Number(getRouterParam(event, 'id')),
-    )
+    const id = Number(getRouterParam(event, 'id'))
+    const ownedReview = getQuery(event).review === 'owned'
+    if (ownedReview) setHeader(event, 'Cache-Control', 'private, no-store')
+    else await requireAdminApiUser(event)
+    const { item } = ownedReview
+      ? await findOwnedMeshShowcaseItem(event, id)
+      : await findMeshShowcaseItem(id)
     const candidate = await readMeshRuntimeCandidate({
       jobId: item.jobId,
       attempt: item.attempt,

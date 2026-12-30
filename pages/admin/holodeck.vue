@@ -30,12 +30,19 @@
         >
           {{ showImports ? 'Rooms' : 'Imported assets' }}
         </button>
+        <NuxtLink
+          v-if="ready && userStore.isAdmin && reviewJob !== null"
+          to="/admin/holodeck"
+          class="btn btn-ghost btn-xs"
+        >
+          All models
+        </NuxtLink>
         <button
           v-if="ready && userStore.isAdmin && !showInventory && !showImports"
           type="button"
           class="btn btn-ghost btn-xs"
           :disabled="store.loading"
-          @click="store.refresh()"
+          @click="store.refresh(reviewJob)"
         >
           <icon name="kind-icon:refresh" class="size-4" />
           <span class="sr-only sm:not-sr-only">Refresh</span>
@@ -175,7 +182,9 @@
                   : store.meshState === 'loading'
                     ? 'Loading'
                     : store.meshState === 'none'
-                      ? 'None delivered'
+                      ? reviewJob === null
+                        ? 'None delivered'
+                        : 'This model is unavailable'
                       : store.meshState === 'error'
                         ? 'Unverified'
                         : 'Checking'
@@ -428,6 +437,12 @@ import { resolveArtImageSrc } from '@/utils/artImageSrc'
 
 const userStore = useUserStore()
 const store = useHolodeckStore()
+const route = useRoute()
+const reviewJob = computed(() => {
+  const { mesh } = route.query
+  if (mesh === undefined) return null
+  return typeof mesh === 'string' ? mesh : ''
+})
 const ready = ref(false)
 const showInventory = ref(false)
 const showImports = ref(false)
@@ -572,21 +587,26 @@ watch(
 )
 
 watch(
-  () => [userStore.isAdmin, userStore.userId],
+  () => [
+    userStore.isAdmin,
+    userStore.userId,
+    reviewJob.value,
+    reviewJob.value !== null && userStore.showMature,
+  ],
   () => {
     loadedArt.value = ''
     loadedPickerArt.value = ''
     store.clear()
     showInventory.value = false
     showImports.value = false
-    if (ready.value && userStore.isAdmin) void store.refresh()
+    if (ready.value && userStore.isAdmin) void store.refresh(reviewJob.value)
   },
 )
 
 onMounted(async () => {
   await userStore.initialize()
   ready.value = true
-  if (userStore.isAdmin) await store.refresh()
+  if (userStore.isAdmin) await store.refresh(reviewJob.value)
 })
 
 onBeforeUnmount(() => store.clear())

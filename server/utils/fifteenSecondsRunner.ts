@@ -15,6 +15,7 @@
 // Kill switch: FIFTEEN_SECONDS_DISABLED=true.
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
+import type { CommunityIdeaTransaction } from './communityIdeaRunner'
 import { enqueueArtForUser } from './artEnqueueForUser'
 import { checkArtPromptContract } from './artPromptContract'
 import { readArtImageBytes, type ArtImageBytes } from './artImageBytes'
@@ -169,6 +170,7 @@ async function enqueueScript(
   doc: FilmDoc,
   director: Pick<FilmDirector, 'name' | 'bio'>,
   problem: string | null,
+  db: Pick<CommunityIdeaTransaction, 'textJob'> = prisma,
 ): Promise<number> {
   const model = pickFilmScriptModel(
     listTextWorkers()
@@ -195,7 +197,7 @@ async function enqueueScript(
     textJobDefaultsFromEnv(process.env),
   )
   if (film.roomId) return enqueueSealedTextJob(film.userId, enqueue)
-  const { job } = await enqueueTextJob(film.userId, enqueue)
+  const { job } = await enqueueTextJob(film.userId, enqueue, db)
   return job.id
 }
 
@@ -204,16 +206,28 @@ export type NewFilm = {
   /** One idea to film, or a few for the director to choose from. */
   ideas: readonly FilmIdea[]
   director: FilmDirector
+  community?: { quote: string; official: boolean }
   /** The forum bot's turn this film belongs to. */
   botRunId?: number | null
   /** The private film board it is made in. */
   room?: { id: number; isPrivate: boolean; isMature: boolean } | null
 }
 
-export async function startFilm(input: NewFilm): Promise<{ id: number }> {
+export function startFilm(input: NewFilm): Promise<{ id: number }>
+export function startFilm(
+  input: NewFilm,
+  tx: CommunityIdeaTransaction,
+): Promise<{ id: number; scriptJobId: number }>
+export async function startFilm(
+  input: NewFilm,
+  tx?: CommunityIdeaTransaction,
+): Promise<{ id: number; scriptJobId?: number }> {
+  const db = tx ?? prisma
   const { ideas, director } = input
   const board = input.room ? filmBoardOf(input.room) : 'public'
   const roomId = board === 'public' ? null : input.room!.id
+  if (tx && roomId)
+    throw new Error('Transactional community films must be public.')
   if (!ideas.length) throw new Error('There is no idea to film.')
   for (const { text, author } of ideas) {
     const problem = filmTextProblem(text, board, author ?? '')
@@ -224,8 +238,9 @@ export async function startFilm(input: NewFilm): Promise<{ id: number }> {
     if (problem) throw new Error(`This look can't be filmed here. ${problem}`)
   }
   const doc = newFilmDoc(ideas, director.look, director.bio, board)
+  if (!roomId && input.community) doc.community = input.community
   const only = ideas.length === 1 ? ideas[0]! : null
-  const film = await prisma.fifteenSecondsFilm.create({
+  const film = await db.fifteenSecondsFilm.create({
     data: {
       userId: input.userId,
       doc: JSON.stringify(doc),
@@ -240,16 +255,16 @@ export async function startFilm(input: NewFilm): Promise<{ id: number }> {
     select: { id: true, userId: true, roomId: true },
   })
   try {
-    const textJobId = await enqueueScript(film, doc, director, null)
-    await prisma.fifteenSecondsFilm.update({
+    const textJobId = await enqueueScript(film, doc, director, null, db)
+    await db.fifteenSecondsFilm.update({
       where: { id: film.id },
       data: { textJobId },
     })
+    return tx ? { id: film.id, scriptJobId: textJobId } : { id: film.id }
   } catch (error) {
-    await failFilm(film.id, error)
+    if (!tx) await failFilm(film.id, error)
     throw error
   }
-  return { id: film.id }
 }
 
 async function failFilm(id: number, error: unknown): Promise<void> {

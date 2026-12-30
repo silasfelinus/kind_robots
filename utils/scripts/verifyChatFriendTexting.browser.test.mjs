@@ -7,6 +7,7 @@ import { parse, compileScript } from '@vue/compiler-sfc'
 import { chromium } from 'playwright'
 
 const replyLengthOnly = process.argv.includes('--reply-length')
+const mediaDefaultsOnly = process.argv.includes('--media-defaults')
 
 const fixtures = {
   '@/stores/userStore':
@@ -25,18 +26,20 @@ const fixtures = {
   '@/stores/serendipityNotebookStore':
     'export const useSerendipityNotebookStore = () => ({})',
   entry: [
-    "import { createApp, h } from 'vue'",
+    "import { createApp, h, ref } from 'vue'",
     "import { createPinia } from 'pinia'",
     "import Conversation from '/components/chat-friend/chat-friend-conversation.vue'",
     "import Message from '/components/chat-friend/chat-friend-message.vue'",
     "import ArtSettings from '/components/chat-friend/chat-friend-art-settings.vue'",
+    "import VideoWorkbench from '/components/serendipity/serendipity-video-workbench.vue'",
     "import { useChatFriendStore } from '@/stores/chatFriendStore'",
     "import { useUserStore } from '@/stores/userStore'",
     'const app = createApp({ setup() {',
     '  const chat = window.chat = useChatFriendStore()',
     '  const user = useUserStore()',
+    '  const videoDraft = ref(false)',
     '  void chat.openThread(1)',
-    '  return () => h("main", [h("button", { onClick() { user.user = { id: 8 }; void chat.openThread(2) } }, "Switch test account and partner"), h(Conversation, { portalLayout: true })])',
+    '  return () => h("main", [h("button", { onClick() { user.user = { id: 8 }; void chat.openThread(2) } }, "Switch test account and partner"), h("button", { onClick() { videoDraft.value = !videoDraft.value } }, "Toggle test video draft"), videoDraft.value ? h(VideoWorkbench, { initialPrompt: "Slow tide" }) : h(Conversation, { portalLayout: true })])',
     '} })',
     'app.use(createPinia())',
     'app.component("chat-friend-message", Message)',
@@ -218,11 +221,49 @@ async function exercise(viewport) {
     route.fulfill({ contentType: 'text/javascript', body: script.text }),
   )
   const artSaves = []
+  const videoPosts = []
+  const videoDefaults = []
+  await page.route(base + '/api/video/jobs?*', (route) =>
+    route.fulfill({ json: { success: true, data: { jobs: [], total: 0 } } }),
+  )
+  await page.route(base + '/api/serendipity/video', (route) => {
+    videoPosts.push(route.request().postDataJSON())
+    return route.fulfill({
+      json: {
+        success: true,
+        data: { jobId: 70 + videoPosts.length, status: 'PENDING' },
+      },
+    })
+  })
+  await page.route(base + '/api/art/queue/7*', (route) =>
+    route.fulfill({
+      json: {
+        success: true,
+        data: {
+          job: { status: 'FAILED', error: 'Synthetic video interception' },
+        },
+      },
+    }),
+  )
   await page.route(base + '/api/chat-threads/**', async (route) => {
     if (
       new URL(route.request().url()).pathname ===
       '/api/chat-threads/art-settings'
     ) {
+      if (
+        new URL(route.request().url()).searchParams.get('section') === 'video'
+      ) {
+        const receipt = videoDefaults.shift()
+        receipt?.entered.resolve()
+        if (receipt) await receipt.release.promise
+        await route.fulfill({
+          json: {
+            success: true,
+            data: { presetId: artSaves.at(-1)?.videoPresetId ?? null },
+          },
+        })
+        return
+      }
       if (route.request().method() === 'PUT') {
         const settings = route.request().postDataJSON()
         artSaves.push(settings)
@@ -341,6 +382,7 @@ async function exercise(viewport) {
     })
     await compose.waitFor()
     await page.getByText('Art settings', { exact: true }).click()
+    await page.getByText('Image', { exact: true }).click()
     await page.getByText('Use these settings for requested pictures').click()
     await page.getByLabel('Default checkpoint').selectOption('37')
     await page.getByRole('button', { name: 'Add phrase' }).click()
@@ -351,7 +393,64 @@ async function exercise(viewport) {
     assert.equal(artSaves[0]?.checkpointId, 37)
     assert.equal(artSaves[0]?.phrases[0]?.text, 'fog')
     assert.equal(artSaves[0]?.loras[0]?.id, 51)
-    await page.getByText('Art settings · on', { exact: true }).click()
+    if (mediaDefaultsOnly) {
+      await page.getByText('3D', { exact: true }).click()
+      await page.getByText(/needs a saved reference image/).waitFor()
+      await page.getByText('Video', { exact: true }).click()
+      await page
+        .getByLabel('Default clip format')
+        .selectOption('wan-startup-webp')
+      await page.getByRole('button', { name: 'Save art settings' }).click()
+      await page.getByText('Art settings saved.', { exact: true }).waitFor()
+      assert.equal(artSaves.at(-1).videoPresetId, 'wan-startup-webp')
+      assert.equal(artSaves.at(-1).checkpointId, 37)
+      assert.deepEqual(videoPosts, [])
+      const draft = page.getByRole('button', {
+        name: 'Toggle test video draft',
+      })
+      const format = page.locator('#private-video-preset')
+      const send = page.getByRole('button', { name: 'Queue private clip' })
+      await draft.click()
+      await page.waitForFunction(
+        () =>
+          document.querySelector('#private-video-preset')?.value ===
+          'wan-startup-webp',
+      )
+      const posted = page.waitForResponse((res) =>
+        /\/api\/art\/queue\/7\d$/.test(res.url()),
+      )
+      await send.click()
+      await posted
+      assert.equal(videoPosts.at(-1).presetId, 'wan-startup-webp')
+      assert.equal(videoPosts.at(-1).promptString, 'Slow tide')
+      assert.equal(videoPosts.at(-1).isMature, false)
+      await draft.click()
+      const delayed = gate()
+      videoDefaults.push(delayed)
+      await draft.click()
+      await reached(delayed.entered, 'loading video default')
+      await format.selectOption('wan-startup-webp')
+      await format.selectOption('wan-startup-webm')
+      const settled = page.waitForResponse((res) =>
+        res.url().endsWith('?section=video'),
+      )
+      delayed.release.resolve(true)
+      await settled
+      const secondPost = page.waitForResponse((res) =>
+        res.url().endsWith('/api/serendipity/video'),
+      )
+      await send.click()
+      await secondPost
+      assert.equal(videoPosts.length, 2)
+      assert.equal(videoPosts.at(-1).presetId, 'wan-startup-webm')
+      assert.deepEqual(pageErrors, [])
+      console.log(
+        'Nested art settings and private draft default/override passed at',
+        viewport.width,
+      )
+      return
+    }
+    await page.getByText('Art settings', { exact: true }).click()
     await page.evaluate(() => window.chat.stopPolling())
     if (replyLengthOnly) {
       const lengths = page.getByRole('combobox', { name: 'Reply length' })

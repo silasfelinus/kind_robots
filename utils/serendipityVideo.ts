@@ -5,6 +5,15 @@ export const PRIVATE_VIDEO_PRESETS = [
   'wan-startup-webp',
 ] as const
 export type PrivateVideoPreset = (typeof PRIVATE_VIDEO_PRESETS)[number]
+export const DEFAULT_PRIVATE_VIDEO_PRESET: PrivateVideoPreset =
+  'wan-startup-webm'
+
+export function isPrivateVideoPreset(
+  value: unknown,
+): value is PrivateVideoPreset {
+  return PRIVATE_VIDEO_PRESETS.some((preset) => preset === value)
+}
+
 export const PRIVATE_VIDEO_MAX_IMAGE_BYTES = 4 * 1024 * 1024
 
 export type PrivateVideoRetryDraft = {
@@ -66,10 +75,7 @@ export function privateVideoInput(value: unknown) {
     )
   )
     throw new Error('Invalid video request key.')
-  if (
-    typeof input.presetId !== 'string' ||
-    !PRIVATE_VIDEO_PRESETS.some((preset) => preset === input.presetId)
-  )
+  if (!isPrivateVideoPreset(input.presetId))
     throw new Error('Unsupported video preset.')
   if (typeof input.isMature !== 'boolean')
     throw new Error('Choose the content maturity.')
@@ -80,7 +86,7 @@ export function privateVideoInput(value: unknown) {
   return {
     requestKey: input.requestKey,
     engine: 'wan' as const,
-    presetId: input.presetId as PrivateVideoPreset,
+    presetId: input.presetId,
     videoWanMode: 'ti2v' as const,
     promptString,
     negativePrompt: '',

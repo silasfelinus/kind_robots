@@ -1,12 +1,12 @@
 {
   "source": "server/api",
-  "endpointCount": 1152,
+  "endpointCount": 1245,
   "authCounts": {
-    "public": 149,
+    "public": 192,
     "optional": 78,
-    "user": 553,
-    "worker": 73,
-    "admin": 299
+    "user": 575,
+    "worker": 75,
+    "admin": 325
   },
   "sections": [
     {
@@ -87,7 +87,7 @@
       "key": "admin",
       "label": "Admin",
       "section": "site",
-      "count": 52
+      "count": 61
     },
     {
       "key": "adverts",
@@ -99,7 +99,7 @@
       "key": "v1",
       "label": "Agent API v1",
       "section": "agents",
-      "count": 31
+      "count": 66
     },
     {
       "key": "agent-autopost",
@@ -141,13 +141,13 @@
       "key": "arcade",
       "label": "Arcade",
       "section": "games",
-      "count": 11
+      "count": 13
     },
     {
       "key": "art",
       "label": "Art",
       "section": "art",
-      "count": 103
+      "count": 108
     },
     {
       "key": "auth",
@@ -207,13 +207,13 @@
       "key": "chat-calls",
       "label": "Chat Calls",
       "section": "more",
-      "count": 7
+      "count": 8
     },
     {
       "key": "chat-threads",
       "label": "Chat Threads",
       "section": "more",
-      "count": 22
+      "count": 31
     },
     {
       "key": "chatgpt",
@@ -270,6 +270,12 @@
       "count": 5
     },
     {
+      "key": "creative-profiles",
+      "label": "Creative Profiles",
+      "section": "more",
+      "count": 8
+    },
+    {
       "key": "crystal-street",
       "label": "Crystal Street",
       "section": "games",
@@ -316,6 +322,12 @@
       "label": "Facets",
       "section": "art",
       "count": 7
+    },
+    {
+      "key": "fifteen-seconds",
+      "label": "Fifteen Seconds",
+      "section": "more",
+      "count": 4
     },
     {
       "key": "forum",
@@ -530,7 +542,7 @@
     {
       "key": "plumber-courses",
       "label": "Plumber Courses",
-      "section": "more",
+      "section": "games",
       "count": 11
     },
     {
@@ -615,7 +627,7 @@
       "key": "serendipity",
       "label": "Serendipity",
       "section": "stories",
-      "count": 39
+      "count": 51
     },
     {
       "key": "server",
@@ -669,7 +681,7 @@
       "key": "startup",
       "label": "Startup",
       "section": "site",
-      "count": 9
+      "count": 10
     },
     {
       "key": "store",
@@ -717,7 +729,7 @@
       "key": "text-jobs",
       "label": "Text Jobs",
       "section": "stories",
-      "count": 10
+      "count": 11
     },
     {
       "key": "text-schedules",
@@ -729,6 +741,12 @@
       "key": "themes",
       "label": "Themes",
       "section": "art",
+      "count": 6
+    },
+    {
+      "key": "timeline-reports",
+      "label": "Timeline Reports",
+      "section": "more",
       "count": 6
     },
     {
@@ -1206,6 +1224,42 @@
     },
     {
       "method": "GET",
+      "path": "/api/admin/forum/bots",
+      "group": "admin",
+      "section": "site",
+      "auth": "admin",
+      "summary": "Every shared bot and the admin's own, for Serendipity's Forum bots tab.",
+      "file": "server/api/admin/forum/bots/index.get.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/forum/bots/:id",
+      "group": "admin",
+      "section": "site",
+      "auth": "admin",
+      "summary": "Approve a bot, switch it on or off, or set its own daily pictures.",
+      "file": "server/api/admin/forum/bots/[id].patch.ts"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/admin/forum/bots/pause",
+      "group": "admin",
+      "section": "site",
+      "auth": "admin",
+      "summary": "The one switch that stops every forum bot.",
+      "file": "server/api/admin/forum/bots/pause.put.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/forum/community-ideas/:board/:id",
+      "group": "admin",
+      "section": "site",
+      "auth": "admin",
+      "summary": "Update one admin forum community idea by id.",
+      "file": "server/api/admin/forum/community-ideas/[board]/[id].patch.ts"
+    },
+    {
+      "method": "GET",
       "path": "/api/admin/forum/hidden-posts",
       "group": "admin",
       "section": "site",
@@ -1230,6 +1284,15 @@
       "auth": "admin",
       "summary": "Restore (admin forum hidden posts).",
       "file": "server/api/admin/forum/hidden-posts/[id]/restore.post.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/forum/rooms/:slug",
+      "group": "admin",
+      "section": "site",
+      "auth": "admin",
+      "summary": "How many pictures a day a public forum makes from the voted ideas.",
+      "file": "server/api/admin/forum/rooms/[slug].patch.ts"
     },
     {
       "method": "GET",
@@ -1365,6 +1428,42 @@
       "auth": "admin",
       "summary": "Get admin site stats.",
       "file": "server/api/admin/site-stats.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/squish-workshop",
+      "group": "admin",
+      "section": "site",
+      "auth": "admin",
+      "summary": "What this administrator has said about the workshop's sounds, and asked for.",
+      "file": "server/api/admin/squish-workshop/index.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/squish-workshop/report",
+      "group": "admin",
+      "section": "site",
+      "auth": "admin",
+      "summary": "Sends every choice to the agents as one GitHub issue, only when asked to.",
+      "file": "server/api/admin/squish-workshop/report.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/squish-workshop/requests",
+      "group": "admin",
+      "section": "site",
+      "auth": "admin",
+      "summary": "Asks for a sound.",
+      "file": "server/api/admin/squish-workshop/requests.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/squish-workshop/verdicts",
+      "group": "admin",
+      "section": "site",
+      "auth": "admin",
+      "summary": "One press of Prefer, Reject or Undecided.",
+      "file": "server/api/admin/squish-workshop/verdicts.post.ts"
     },
     {
       "method": "GET",
@@ -2070,6 +2169,24 @@
     },
     {
       "method": "GET",
+      "path": "/api/arcade/cabinet-art/:slug/:side",
+      "group": "arcade",
+      "section": "games",
+      "auth": "public",
+      "summary": "Get one arcade cabinet art by side.",
+      "file": "server/api/arcade/cabinet-art/[slug]/[side].get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/arcade/exterior-art",
+      "group": "arcade",
+      "section": "games",
+      "auth": "admin",
+      "summary": "Get arcade exterior art.",
+      "file": "server/api/arcade/exterior-art.get.ts"
+    },
+    {
+      "method": "GET",
       "path": "/api/arcade/leaderboard",
       "group": "arcade",
       "section": "games",
@@ -2565,6 +2682,15 @@
     },
     {
       "method": "GET",
+      "path": "/api/art/meshes/runtime-catalog",
+      "group": "art",
+      "section": "art",
+      "auth": "admin",
+      "summary": "Converted private packs stay in the separately entitled Unreal media library.",
+      "file": "server/api/art/meshes/runtime-catalog.get.ts"
+    },
+    {
+      "method": "GET",
       "path": "/api/art/prompt/:id",
       "group": "art",
       "section": "art",
@@ -2643,6 +2769,15 @@
       "auth": "user",
       "summary": "Feedback (art queue).",
       "file": "server/api/art/queue/[id]/feedback.post.ts"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/art/queue/:id/mesh",
+      "group": "art",
+      "section": "art",
+      "auth": "admin",
+      "summary": "Admin action: take a delivered model out of the review list, the 3D catalog and every room.",
+      "file": "server/api/art/queue/[id]/mesh.delete.ts"
     },
     {
       "method": "GET",
@@ -2753,6 +2888,24 @@
       "file": "server/api/art/queue/[id]/requeue.post.ts"
     },
     {
+      "method": "GET",
+      "path": "/api/art/queue/:id/rig",
+      "group": "art",
+      "section": "art",
+      "auth": "admin",
+      "summary": "Get art queue rig.",
+      "file": "server/api/art/queue/[id]/rig.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/art/queue/:id/rig",
+      "group": "art",
+      "section": "art",
+      "auth": "admin",
+      "summary": "Rig (art queue).",
+      "file": "server/api/art/queue/[id]/rig.post.ts"
+    },
+    {
       "method": "POST",
       "path": "/api/art/queue/:id/trainer-redo",
       "group": "art",
@@ -2805,6 +2958,15 @@
       "auth": "worker",
       "summary": "Control (art queue).",
       "file": "server/api/art/queue/control.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/art/queue/estimate",
+      "group": "art",
+      "section": "art",
+      "auth": "admin",
+      "summary": "Get art queue estimate.",
+      "file": "server/api/art/queue/estimate.get.ts"
     },
     {
       "method": "GET",
@@ -3878,6 +4040,15 @@
       "file": "server/api/chat-calls/[id]/turn.post.ts"
     },
     {
+      "method": "POST",
+      "path": "/api/chat-calls/art-delay",
+      "group": "chat-calls",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Art delay (chat calls).",
+      "file": "server/api/chat-calls/art-delay.post.ts"
+    },
+    {
       "method": "DELETE",
       "path": "/api/chat-calls/hold",
       "group": "chat-calls",
@@ -3923,6 +4094,15 @@
       "file": "server/api/chat-threads/index.post.ts"
     },
     {
+      "method": "DELETE",
+      "path": "/api/chat-threads/:id",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Delete one chat thread by id.",
+      "file": "server/api/chat-threads/[id].delete.ts"
+    },
+    {
       "method": "GET",
       "path": "/api/chat-threads/:id",
       "group": "chat-threads",
@@ -3942,21 +4122,21 @@
     },
     {
       "method": "PATCH",
-      "path": "/api/chat-threads/:id/away-lines",
-      "group": "chat-threads",
-      "section": "more",
-      "auth": "admin",
-      "summary": "Update chat threads away lines.",
-      "file": "server/api/chat-threads/[id]/away-lines.patch.ts"
-    },
-    {
-      "method": "PATCH",
       "path": "/api/chat-threads/:id/bond",
       "group": "chat-threads",
       "section": "more",
       "auth": "user",
       "summary": "Update chat threads bond.",
       "file": "server/api/chat-threads/[id]/bond.patch.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/chat-threads/:id/branch",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Branch (chat threads).",
+      "file": "server/api/chat-threads/[id]/branch.post.ts"
     },
     {
       "method": "PATCH",
@@ -3966,15 +4146,6 @@
       "auth": "user",
       "summary": "Update chat threads call voice.",
       "file": "server/api/chat-threads/[id]/call-voice.patch.ts"
-    },
-    {
-      "method": "POST",
-      "path": "/api/chat-threads/:id/drift",
-      "group": "chat-threads",
-      "section": "more",
-      "auth": "user",
-      "summary": "Drift (chat threads).",
-      "file": "server/api/chat-threads/[id]/drift.post.ts"
     },
     {
       "method": "DELETE",
@@ -3993,6 +4164,33 @@
       "auth": "user",
       "summary": "Messages (chat threads).",
       "file": "server/api/chat-threads/[id]/messages.post.ts"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/chat-threads/:id/messages/:messageId",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Delete one chat threads message by message id.",
+      "file": "server/api/chat-threads/[id]/messages/[messageId].delete.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-threads/:id/messages/:messageId",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Get one chat threads message by message id.",
+      "file": "server/api/chat-threads/[id]/messages/[messageId].get.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/chat-threads/:id/messages/:messageId",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Update one chat threads message by message id.",
+      "file": "server/api/chat-threads/[id]/messages/[messageId].patch.ts"
     },
     {
       "method": "PATCH",
@@ -4032,6 +4230,33 @@
     },
     {
       "method": "GET",
+      "path": "/api/chat-threads/:id/work-steps",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Get chat threads work steps.",
+      "file": "server/api/chat-threads/[id]/work-steps.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/chat-threads/:id/work-steps",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Work steps (chat threads).",
+      "file": "server/api/chat-threads/[id]/work-steps.post.ts"
+    },
+    {
+      "method": "ANY",
+      "path": "/api/chat-threads/art-settings",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Handle chat threads art settings.",
+      "file": "server/api/chat-threads/art-settings.ts"
+    },
+    {
+      "method": "GET",
       "path": "/api/chat-threads/control",
       "group": "chat-threads",
       "section": "more",
@@ -4065,6 +4290,33 @@
       "auth": "user",
       "summary": "Update chat threads favorites.",
       "file": "server/api/chat-threads/favorites.patch.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-threads/history",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Get chat threads history.",
+      "file": "server/api/chat-threads/history.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-threads/mesh",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Get chat threads mesh.",
+      "file": "server/api/chat-threads/mesh.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/chat-threads/mesh",
+      "group": "chat-threads",
+      "section": "more",
+      "auth": "user",
+      "summary": "Direct administrator session only; no delegated/bot credentials and no admission on GET.",
+      "file": "server/api/chat-threads/mesh.post.ts"
     },
     {
       "method": "GET",
@@ -4995,6 +5247,78 @@
     },
     {
       "method": "GET",
+      "path": "/api/creative-profiles",
+      "group": "creative-profiles",
+      "section": "more",
+      "auth": "user",
+      "summary": "Get creative profiles.",
+      "file": "server/api/creative-profiles/index.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/creative-profiles",
+      "group": "creative-profiles",
+      "section": "more",
+      "auth": "public",
+      "summary": "Create creative profiles.",
+      "file": "server/api/creative-profiles/index.post.ts"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/creative-profiles",
+      "group": "creative-profiles",
+      "section": "more",
+      "auth": "public",
+      "summary": "Update creative profiles.",
+      "file": "server/api/creative-profiles/index.put.ts"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/creative-profiles/:id",
+      "group": "creative-profiles",
+      "section": "more",
+      "auth": "public",
+      "summary": "Delete one creative profile by id.",
+      "file": "server/api/creative-profiles/[id].delete.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/creative-profiles/catalog",
+      "group": "creative-profiles",
+      "section": "more",
+      "auth": "public",
+      "summary": "Get creative profiles catalog.",
+      "file": "server/api/creative-profiles/catalog.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/creative-profiles/catalog/:id",
+      "group": "creative-profiles",
+      "section": "more",
+      "auth": "public",
+      "summary": "Get one creative profiles catalog by id.",
+      "file": "server/api/creative-profiles/catalog/[id]/index.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/creative-profiles/catalog/:id/portrait",
+      "group": "creative-profiles",
+      "section": "more",
+      "auth": "public",
+      "summary": "Get creative profiles catalog portrait.",
+      "file": "server/api/creative-profiles/catalog/[id]/portrait.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/creative-profiles/characters",
+      "group": "creative-profiles",
+      "section": "more",
+      "auth": "public",
+      "summary": "Get creative profiles characters.",
+      "file": "server/api/creative-profiles/characters.get.ts"
+    },
+    {
+      "method": "GET",
       "path": "/api/crystal-street/account-save",
       "group": "crystal-street",
       "section": "games",
@@ -5748,6 +6072,42 @@
       "auth": "optional",
       "summary": "Get facets taxonomies.",
       "file": "server/api/facets/taxonomies.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/fifteen-seconds",
+      "group": "fifteen-seconds",
+      "section": "more",
+      "auth": "admin",
+      "summary": "The admin's film desk: limits, the film in the works, finished and stopped films, and recent forum ideas that no film was made from yet.",
+      "file": "server/api/fifteen-seconds/index.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/fifteen-seconds/films",
+      "group": "fifteen-seconds",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Start one film by hand, from a forum idea or from words typed at the desk.",
+      "file": "server/api/fifteen-seconds/films/index.post.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/fifteen-seconds/films/:id",
+      "group": "fifteen-seconds",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Stop a film that is being made, or take a finished one off the public shelf and put it back.",
+      "file": "server/api/fifteen-seconds/films/[id].patch.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/fifteen-seconds/settings",
+      "group": "fifteen-seconds",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Settings (fifteen seconds).",
+      "file": "server/api/fifteen-seconds/settings.post.ts"
     },
     {
       "method": "PUT",
@@ -7508,7 +7868,7 @@
       "method": "GET",
       "path": "/api/plumber-courses",
       "group": "plumber-courses",
-      "section": "more",
+      "section": "games",
       "auth": "public",
       "summary": "Get plumber courses.",
       "file": "server/api/plumber-courses/index.get.ts"
@@ -7517,7 +7877,7 @@
       "method": "POST",
       "path": "/api/plumber-courses",
       "group": "plumber-courses",
-      "section": "more",
+      "section": "games",
       "auth": "user",
       "summary": "Save a maker course to the signed-in account.",
       "file": "server/api/plumber-courses/index.post.ts"
@@ -7526,7 +7886,7 @@
       "method": "DELETE",
       "path": "/api/plumber-courses/:code",
       "group": "plumber-courses",
-      "section": "more",
+      "section": "games",
       "auth": "user",
       "summary": "Delete one plumber course by code.",
       "file": "server/api/plumber-courses/[code]/index.delete.ts"
@@ -7535,7 +7895,7 @@
       "method": "GET",
       "path": "/api/plumber-courses/:code",
       "group": "plumber-courses",
-      "section": "more",
+      "section": "games",
       "auth": "public",
       "summary": "Get one plumber course by code.",
       "file": "server/api/plumber-courses/[code]/index.get.ts"
@@ -7544,7 +7904,7 @@
       "method": "PATCH",
       "path": "/api/plumber-courses/:code",
       "group": "plumber-courses",
-      "section": "more",
+      "section": "games",
       "auth": "user",
       "summary": "Change a course's details, or save a new version of it.",
       "file": "server/api/plumber-courses/[code]/index.patch.ts"
@@ -7553,7 +7913,7 @@
       "method": "POST",
       "path": "/api/plumber-courses/:code/fork",
       "group": "plumber-courses",
-      "section": "more",
+      "section": "games",
       "auth": "user",
       "summary": "Start a course of your own from one you can see.",
       "file": "server/api/plumber-courses/[code]/fork.post.ts"
@@ -7562,7 +7922,7 @@
       "method": "POST",
       "path": "/api/plumber-courses/:code/moderate",
       "group": "plumber-courses",
-      "section": "more",
+      "section": "games",
       "auth": "admin",
       "summary": "Admins take a course down, put it back, or dismiss its reports.",
       "file": "server/api/plumber-courses/[code]/moderate.post.ts"
@@ -7571,7 +7931,7 @@
       "method": "POST",
       "path": "/api/plumber-courses/:code/plays",
       "group": "plumber-courses",
-      "section": "more",
+      "section": "games",
       "auth": "user",
       "summary": "Count a run at a course.",
       "file": "server/api/plumber-courses/[code]/plays.post.ts"
@@ -7580,7 +7940,7 @@
       "method": "POST",
       "path": "/api/plumber-courses/:code/publish",
       "group": "plumber-courses",
-      "section": "more",
+      "section": "games",
       "auth": "user",
       "summary": "Publish a course or take it back.",
       "file": "server/api/plumber-courses/[code]/publish.post.ts"
@@ -7589,7 +7949,7 @@
       "method": "POST",
       "path": "/api/plumber-courses/:code/reports",
       "group": "plumber-courses",
-      "section": "more",
+      "section": "games",
       "auth": "user",
       "summary": "Tell the moderators about a course.",
       "file": "server/api/plumber-courses/[code]/reports.post.ts"
@@ -7598,7 +7958,7 @@
       "method": "GET",
       "path": "/api/plumber-courses/reports",
       "group": "plumber-courses",
-      "section": "more",
+      "section": "games",
       "auth": "admin",
       "summary": "Get plumber courses reports.",
       "file": "server/api/plumber-courses/reports/index.get.ts"
@@ -8514,6 +8874,15 @@
     },
     {
       "method": "GET",
+      "path": "/api/serendipity/chat/history",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Get serendipity chat history.",
+      "file": "server/api/serendipity/chat/history.get.ts"
+    },
+    {
+      "method": "GET",
       "path": "/api/serendipity/commands",
       "group": "serendipity",
       "section": "stories",
@@ -8559,6 +8928,33 @@
     },
     {
       "method": "GET",
+      "path": "/api/serendipity/folders",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "admin",
+      "summary": "Get serendipity folders.",
+      "file": "server/api/serendipity/folders/index.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/serendipity/folders",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "admin",
+      "summary": "Create serendipity folders.",
+      "file": "server/api/serendipity/folders/index.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/serendipity/folders/browse",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "admin",
+      "summary": "Browse (serendipity folders).",
+      "file": "server/api/serendipity/folders/browse.post.ts"
+    },
+    {
+      "method": "GET",
       "path": "/api/serendipity/github",
       "group": "serendipity",
       "section": "stories",
@@ -8601,6 +8997,24 @@
       "auth": "user",
       "summary": "Merge (serendipity github).",
       "file": "server/api/serendipity/github/merge.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/serendipity/host/poll",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "worker",
+      "summary": "Poll (serendipity host).",
+      "file": "server/api/serendipity/host/poll.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/serendipity/host/result",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "worker",
+      "summary": "Result (serendipity host).",
+      "file": "server/api/serendipity/host/result.post.ts"
     },
     {
       "method": "GET",
@@ -8655,6 +9069,42 @@
       "auth": "user",
       "summary": "News research (serendipity).",
       "file": "server/api/serendipity/news-research.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/serendipity/notes",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Get serendipity notes.",
+      "file": "server/api/serendipity/notes/index.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/serendipity/notes",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Create serendipity notes.",
+      "file": "server/api/serendipity/notes/index.post.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/serendipity/notes/:id",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Update one serendipity note by id.",
+      "file": "server/api/serendipity/notes/[id].patch.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/serendipity/notes/actions/:id",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Update one serendipity notes action by id.",
+      "file": "server/api/serendipity/notes/actions/[id].patch.ts"
     },
     {
       "method": "GET",
@@ -8754,6 +9204,24 @@
       "auth": "user",
       "summary": "Todos (serendipity).",
       "file": "server/api/serendipity/todos.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/serendipity/tools",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Get serendipity tools.",
+      "file": "server/api/serendipity/tools/index.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/serendipity/tools/:name/check",
+      "group": "serendipity",
+      "section": "stories",
+      "auth": "user",
+      "summary": "Check (serendipity tools).",
+      "file": "server/api/serendipity/tools/[name]/check.post.ts"
     },
     {
       "method": "POST",
@@ -9384,6 +9852,15 @@
       "auth": "admin",
       "summary": "Update startup messages.",
       "file": "server/api/startup/messages.put.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/startup/pitches",
+      "group": "startup",
+      "section": "site",
+      "auth": "admin",
+      "summary": "Create startup pitches.",
+      "file": "server/api/startup/pitches/index.post.ts"
     },
     {
       "method": "POST",
@@ -10043,6 +10520,15 @@
       "file": "server/api/text-jobs/[id]/todos.post.ts"
     },
     {
+      "method": "POST",
+      "path": "/api/text-jobs/cancel-failed",
+      "group": "text-jobs",
+      "section": "stories",
+      "auth": "admin",
+      "summary": "Cancel failed (text jobs).",
+      "file": "server/api/text-jobs/cancel-failed.post.ts"
+    },
+    {
       "method": "GET",
       "path": "/api/text-jobs/control",
       "group": "text-jobs",
@@ -10167,6 +10653,60 @@
       "auth": "user",
       "summary": "Batch (themes).",
       "file": "server/api/themes/batch.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/timeline-reports",
+      "group": "timeline-reports",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Get timeline reports.",
+      "file": "server/api/timeline-reports/index.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/timeline-reports",
+      "group": "timeline-reports",
+      "section": "more",
+      "auth": "user",
+      "summary": "Create timeline reports.",
+      "file": "server/api/timeline-reports/index.post.ts"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/timeline-reports/:code",
+      "group": "timeline-reports",
+      "section": "more",
+      "auth": "user",
+      "summary": "Delete one timeline report by code.",
+      "file": "server/api/timeline-reports/[code]/index.delete.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/timeline-reports/:code",
+      "group": "timeline-reports",
+      "section": "more",
+      "auth": "user",
+      "summary": "Update one timeline report by code.",
+      "file": "server/api/timeline-reports/[code]/index.patch.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/timeline-reports/:code/review",
+      "group": "timeline-reports",
+      "section": "more",
+      "auth": "admin",
+      "summary": "Review (timeline reports).",
+      "file": "server/api/timeline-reports/[code]/review.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/timeline-reports/mine",
+      "group": "timeline-reports",
+      "section": "more",
+      "auth": "user",
+      "summary": "Get timeline reports mine.",
+      "file": "server/api/timeline-reports/mine.get.ts"
     },
     {
       "method": "GET",
@@ -10620,6 +11160,42 @@
     },
     {
       "method": "GET",
+      "path": "/api/v1/fifteen-seconds",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "The finished films of \"We Gave AI 5 Seconds\", newest first, and the one being made.",
+      "file": "server/api/v1/fifteen-seconds/index.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/fifteen-seconds/:id",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "Get one v1 fifteen second by id.",
+      "file": "server/api/v1/fifteen-seconds/[id].get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/fifteen-seconds/:id/poster",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "Get v1 fifteen seconds poster.",
+      "file": "server/api/v1/fifteen-seconds/[id]/poster.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/fifteen-seconds/:id/video",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "The finished film itself: upright, or ?shape=wide.",
+      "file": "server/api/v1/fifteen-seconds/[id]/video.get.ts"
+    },
+    {
+      "method": "GET",
       "path": "/api/v1/forum/activity",
       "group": "v1",
       "section": "agents",
@@ -10629,12 +11205,147 @@
     },
     {
       "method": "GET",
+      "path": "/api/v1/forum/bots",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "The bots working in one forum; with ?mine=1 the asker's own; with ?shared=1 everyone's shared ones.",
+      "file": "server/api/v1/forum/bots/index.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/forum/bots",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "Create v1 forum bots.",
+      "file": "server/api/v1/forum/bots/index.post.ts"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/forum/bots/:id",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "Delete one v1 forum bot by id.",
+      "file": "server/api/v1/forum/bots/[id].delete.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/forum/bots/:id",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "A bot's own page.",
+      "file": "server/api/v1/forum/bots/[id].get.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/forum/bots/:id",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "Save a bot again, or with only `enabled` switch it on or off.",
+      "file": "server/api/v1/forum/bots/[id].patch.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/forum/bots/:id/portrait",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "The portrait of a bot whose picture is private, for whoever may meet it.",
+      "file": "server/api/v1/forum/bots/[id]/portrait.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/forum/bots/:id/run",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "Its maker asks for one turn now.",
+      "file": "server/api/v1/forum/bots/[id]/run.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/forum/bots/:id/works",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "What a bot has made that this viewer may see.",
+      "file": "server/api/v1/forum/bots/[id]/works.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/forum/bots/copies",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "Copy one or more shared bots onto the asker's own account.",
+      "file": "server/api/v1/forum/bots/copies.post.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/forum/bots/jobs",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "Give several of one's own bots the same job, or with `job: null` take their jobs away.",
+      "file": "server/api/v1/forum/bots/jobs.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/forum/bots/options",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "Everything the bot maker offers this person.",
+      "file": "server/api/v1/forum/bots/options.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/forum/bots/runs",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "Get v1 forum bots runs.",
+      "file": "server/api/v1/forum/bots/runs.get.ts"
+    },
+    {
+      "method": "GET",
       "path": "/api/v1/forum/channels",
       "group": "v1",
       "section": "agents",
       "auth": "public",
       "summary": "Get v1 forum channels.",
       "file": "server/api/v1/forum/channels.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/forum/community-ideas/:board",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "Get one v1 forum community idea by board.",
+      "file": "server/api/v1/forum/community-ideas/[board]/index.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/forum/community-ideas/:board",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "Act on one v1 forum community idea by board.",
+      "file": "server/api/v1/forum/community-ideas/[board]/index.post.ts"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/forum/community-ideas/:board/:id/vote",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "Update v1 forum community ideas vote.",
+      "file": "server/api/v1/forum/community-ideas/[board]/[id]/vote.put.ts"
     },
     {
       "method": "DELETE",
@@ -10680,6 +11391,132 @@
       "auth": "user",
       "summary": "Generate art (v1 forum posts).",
       "file": "server/api/v1/forum/posts/[id]/generate-art.post.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/forum/rooms",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "The forums bots work in: the public ones, and the asker's own.",
+      "file": "server/api/v1/forum/rooms/index.get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/forum/rooms",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "Create v1 forum rooms.",
+      "file": "server/api/v1/forum/rooms/index.post.ts"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/forum/rooms/:slug",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "Delete one v1 forum room by slug.",
+      "file": "server/api/v1/forum/rooms/[slug].delete.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/forum/rooms/:slug",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "A forum and a page of its threads, or one thread with ?thread=.",
+      "file": "server/api/v1/forum/rooms/[slug].get.ts"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/forum/rooms/:slug",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "Update one v1 forum room by slug.",
+      "file": "server/api/v1/forum/rooms/[slug].patch.ts"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/forum/rooms/:slug/films/:id",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "Stop the film that is being made in a private film board.",
+      "file": "server/api/v1/forum/rooms/[slug]/films/[id].delete.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/forum/rooms/:slug/films/:id/poster",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "The still a private film board's film shows before it plays.",
+      "file": "server/api/v1/forum/rooms/[slug]/films/[id]/poster.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/forum/rooms/:slug/films/:id/video",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "A private film board's film, for its owner only: upright, or ?shape=wide.",
+      "file": "server/api/v1/forum/rooms/[slug]/films/[id]/video.get.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/forum/rooms/:slug/ideas",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "Get v1 forum rooms ideas.",
+      "file": "server/api/v1/forum/rooms/[slug]/ideas/index.get.ts"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/forum/rooms/:slug/ideas/:id",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "Delete one v1 forum rooms idea by id.",
+      "file": "server/api/v1/forum/rooms/[slug]/ideas/[id].delete.ts"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/forum/rooms/:slug/ideas/:id/vote",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "Update v1 forum rooms ideas vote.",
+      "file": "server/api/v1/forum/rooms/[slug]/ideas/[id]/vote.put.ts"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/forum/rooms/:slug/pictures/:id",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "The bytes of a private forum's picture, for its owner only.",
+      "file": "server/api/v1/forum/rooms/[slug]/pictures/[id].get.ts"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/forum/rooms/:slug/posts",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "Private forums only: public ones take posts through /threads.",
+      "file": "server/api/v1/forum/rooms/[slug]/posts/index.post.ts"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/forum/rooms/:slug/posts/:id",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "Delete one v1 forum rooms post by id.",
+      "file": "server/api/v1/forum/rooms/[slug]/posts/[id].delete.ts"
     },
     {
       "method": "GET",
@@ -10799,6 +11636,15 @@
       "file": "server/api/v1/mission/pitches.get.ts"
     },
     {
+      "method": "ANY",
+      "path": "/api/v1/mission/rainbow-club",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "Handle v1 mission rainbow club.",
+      "file": "server/api/v1/mission/rainbow-club.ts"
+    },
+    {
       "method": "GET",
       "path": "/api/v1/mission/summary",
       "group": "v1",
@@ -10806,6 +11652,15 @@
       "auth": "public",
       "summary": "Get v1 mission summary.",
       "file": "server/api/v1/mission/summary.get.ts"
+    },
+    {
+      "method": "ANY",
+      "path": "/api/v1/mission/vibe-progress",
+      "group": "v1",
+      "section": "agents",
+      "auth": "public",
+      "summary": "Handle v1 mission vibe progress.",
+      "file": "server/api/v1/mission/vibe-progress.ts"
     },
     {
       "method": "GET",

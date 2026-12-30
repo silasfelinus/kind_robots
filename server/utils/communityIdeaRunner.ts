@@ -1,4 +1,8 @@
-import type { Prisma, PrismaClient } from '~/prisma/generated/prisma/client'
+import type prismaClient from './prisma'
+
+export type CommunityIdeaTransaction = Parameters<
+  Parameters<typeof prismaClient.$transaction>[0]
+>[0]
 import type { ForumRoomInfo } from './forumRooms'
 import { filmTextProblem, type FilmIdea } from '~/utils/fifteenSeconds'
 
@@ -34,7 +38,7 @@ type Appointment = {
 }
 
 export function communityIdeaRunner(
-  prisma: Pick<PrismaClient, 'forumCommunityIdea' | '$transaction'>,
+  prisma: Pick<typeof prismaClient, 'forumCommunityIdea' | '$transaction'>,
   env: NodeJS.ProcessEnv = process.env,
 ) {
   const enabled = () => env.KR_RAINBOW_COMMUNITY_IDEAS_ENABLED === 'true'
@@ -97,7 +101,7 @@ export function communityIdeaRunner(
     candidate: Idea,
     slot: Appointment,
     stage: (
-      tx: Prisma.TransactionClient,
+      tx: CommunityIdeaTransaction,
       runId: number,
       idea: FilmIdea,
       community: { quote: string; official: true },

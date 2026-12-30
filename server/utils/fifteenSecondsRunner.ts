@@ -15,6 +15,7 @@
 // Kill switch: FIFTEEN_SECONDS_DISABLED=true.
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
+import type { CommunityIdeaTransaction } from './communityIdeaRunner'
 import { enqueueArtForUser } from './artEnqueueForUser'
 import { checkArtPromptContract } from './artPromptContract'
 import { readArtImageBytes, type ArtImageBytes } from './artImageBytes'
@@ -169,7 +170,7 @@ async function enqueueScript(
   doc: FilmDoc,
   director: Pick<FilmDirector, 'name' | 'bio'>,
   problem: string | null,
-  db: Pick<Prisma.TransactionClient, 'textJob'> = prisma,
+  db: Pick<CommunityIdeaTransaction, 'textJob'> = prisma,
 ): Promise<number> {
   const model = pickFilmScriptModel(
     listTextWorkers()
@@ -215,11 +216,11 @@ export type NewFilm = {
 export function startFilm(input: NewFilm): Promise<{ id: number }>
 export function startFilm(
   input: NewFilm,
-  tx: Prisma.TransactionClient,
+  tx: CommunityIdeaTransaction,
 ): Promise<{ id: number; scriptJobId: number }>
 export async function startFilm(
   input: NewFilm,
-  tx?: Prisma.TransactionClient,
+  tx?: CommunityIdeaTransaction,
 ): Promise<{ id: number; scriptJobId?: number }> {
   const db = tx ?? prisma
   const { ideas, director } = input

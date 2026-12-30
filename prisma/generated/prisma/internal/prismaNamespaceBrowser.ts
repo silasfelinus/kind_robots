@@ -119,6 +119,7 @@ export const ModelName = {
   ForumCommunityIdea: 'ForumCommunityIdea',
   ForumCommunityIdeaVote: 'ForumCommunityIdeaVote',
   ForumCommunityIdeaAudit: 'ForumCommunityIdeaAudit',
+  ForumCommunityIdeaReceipt: 'ForumCommunityIdeaReceipt',
   ForumRoom: 'ForumRoom',
   ForumRoomPost: 'ForumRoomPost',
   ForumRoomPicture: 'ForumRoomPicture',
@@ -1494,6 +1495,18 @@ export const ForumCommunityIdeaAuditScalarFieldEnum = {
 } as const
 
 export type ForumCommunityIdeaAuditScalarFieldEnum = (typeof ForumCommunityIdeaAuditScalarFieldEnum)[keyof typeof ForumCommunityIdeaAuditScalarFieldEnum]
+
+
+export const ForumCommunityIdeaReceiptScalarFieldEnum = {
+  ideaId: 'ideaId',
+  ideaRevision: 'ideaRevision',
+  forumBotRunId: 'forumBotRunId',
+  filmId: 'filmId',
+  scriptJobId: 'scriptJobId',
+  usedAt: 'usedAt'
+} as const
+
+export type ForumCommunityIdeaReceiptScalarFieldEnum = (typeof ForumCommunityIdeaReceiptScalarFieldEnum)[keyof typeof ForumCommunityIdeaReceiptScalarFieldEnum]
 
 
 export const ForumRoomScalarFieldEnum = {

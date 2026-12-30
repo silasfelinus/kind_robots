@@ -274,6 +274,7 @@ export type ForumCommunityIdeaWhereInput = {
   revision?: Prisma.IntFilter<"ForumCommunityIdea"> | number
   votes?: Prisma.ForumCommunityIdeaVoteListRelationFilter
   audit?: Prisma.ForumCommunityIdeaAuditListRelationFilter
+  directorReceipt?: Prisma.XOR<Prisma.ForumCommunityIdeaReceiptNullableScalarRelationFilter, Prisma.ForumCommunityIdeaReceiptWhereInput> | null
 }
 
 export type ForumCommunityIdeaOrderByWithRelationInput = {
@@ -290,6 +291,7 @@ export type ForumCommunityIdeaOrderByWithRelationInput = {
   revision?: Prisma.SortOrder
   votes?: Prisma.ForumCommunityIdeaVoteOrderByRelationAggregateInput
   audit?: Prisma.ForumCommunityIdeaAuditOrderByRelationAggregateInput
+  directorReceipt?: Prisma.ForumCommunityIdeaReceiptOrderByWithRelationInput
   _relevance?: Prisma.ForumCommunityIdeaOrderByRelevanceInput
 }
 
@@ -310,6 +312,7 @@ export type ForumCommunityIdeaWhereUniqueInput = Prisma.AtLeast<{
   revision?: Prisma.IntFilter<"ForumCommunityIdea"> | number
   votes?: Prisma.ForumCommunityIdeaVoteListRelationFilter
   audit?: Prisma.ForumCommunityIdeaAuditListRelationFilter
+  directorReceipt?: Prisma.XOR<Prisma.ForumCommunityIdeaReceiptNullableScalarRelationFilter, Prisma.ForumCommunityIdeaReceiptWhereInput> | null
 }, "id">
 
 export type ForumCommunityIdeaOrderByWithAggregationInput = {
@@ -361,6 +364,7 @@ export type ForumCommunityIdeaCreateInput = {
   revision?: number
   votes?: Prisma.ForumCommunityIdeaVoteCreateNestedManyWithoutIdeaInput
   audit?: Prisma.ForumCommunityIdeaAuditCreateNestedManyWithoutIdeaInput
+  directorReceipt?: Prisma.ForumCommunityIdeaReceiptCreateNestedOneWithoutIdeaInput
 }
 
 export type ForumCommunityIdeaUncheckedCreateInput = {
@@ -377,6 +381,7 @@ export type ForumCommunityIdeaUncheckedCreateInput = {
   revision?: number
   votes?: Prisma.ForumCommunityIdeaVoteUncheckedCreateNestedManyWithoutIdeaInput
   audit?: Prisma.ForumCommunityIdeaAuditUncheckedCreateNestedManyWithoutIdeaInput
+  directorReceipt?: Prisma.ForumCommunityIdeaReceiptUncheckedCreateNestedOneWithoutIdeaInput
 }
 
 export type ForumCommunityIdeaUpdateInput = {
@@ -392,6 +397,7 @@ export type ForumCommunityIdeaUpdateInput = {
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   votes?: Prisma.ForumCommunityIdeaVoteUpdateManyWithoutIdeaNestedInput
   audit?: Prisma.ForumCommunityIdeaAuditUpdateManyWithoutIdeaNestedInput
+  directorReceipt?: Prisma.ForumCommunityIdeaReceiptUpdateOneWithoutIdeaNestedInput
 }
 
 export type ForumCommunityIdeaUncheckedUpdateInput = {
@@ -408,6 +414,7 @@ export type ForumCommunityIdeaUncheckedUpdateInput = {
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   votes?: Prisma.ForumCommunityIdeaVoteUncheckedUpdateManyWithoutIdeaNestedInput
   audit?: Prisma.ForumCommunityIdeaAuditUncheckedUpdateManyWithoutIdeaNestedInput
+  directorReceipt?: Prisma.ForumCommunityIdeaReceiptUncheckedUpdateOneWithoutIdeaNestedInput
 }
 
 export type ForumCommunityIdeaCreateManyInput = {
@@ -544,6 +551,20 @@ export type ForumCommunityIdeaUpdateOneRequiredWithoutAuditNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ForumCommunityIdeaUpdateToOneWithWhereWithoutAuditInput, Prisma.ForumCommunityIdeaUpdateWithoutAuditInput>, Prisma.ForumCommunityIdeaUncheckedUpdateWithoutAuditInput>
 }
 
+export type ForumCommunityIdeaCreateNestedOneWithoutDirectorReceiptInput = {
+  create?: Prisma.XOR<Prisma.ForumCommunityIdeaCreateWithoutDirectorReceiptInput, Prisma.ForumCommunityIdeaUncheckedCreateWithoutDirectorReceiptInput>
+  connectOrCreate?: Prisma.ForumCommunityIdeaCreateOrConnectWithoutDirectorReceiptInput
+  connect?: Prisma.ForumCommunityIdeaWhereUniqueInput
+}
+
+export type ForumCommunityIdeaUpdateOneRequiredWithoutDirectorReceiptNestedInput = {
+  create?: Prisma.XOR<Prisma.ForumCommunityIdeaCreateWithoutDirectorReceiptInput, Prisma.ForumCommunityIdeaUncheckedCreateWithoutDirectorReceiptInput>
+  connectOrCreate?: Prisma.ForumCommunityIdeaCreateOrConnectWithoutDirectorReceiptInput
+  upsert?: Prisma.ForumCommunityIdeaUpsertWithoutDirectorReceiptInput
+  connect?: Prisma.ForumCommunityIdeaWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ForumCommunityIdeaUpdateToOneWithWhereWithoutDirectorReceiptInput, Prisma.ForumCommunityIdeaUpdateWithoutDirectorReceiptInput>, Prisma.ForumCommunityIdeaUncheckedUpdateWithoutDirectorReceiptInput>
+}
+
 export type ForumCommunityIdeaCreateWithoutVotesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -556,6 +577,7 @@ export type ForumCommunityIdeaCreateWithoutVotesInput = {
   official?: boolean
   revision?: number
   audit?: Prisma.ForumCommunityIdeaAuditCreateNestedManyWithoutIdeaInput
+  directorReceipt?: Prisma.ForumCommunityIdeaReceiptCreateNestedOneWithoutIdeaInput
 }
 
 export type ForumCommunityIdeaUncheckedCreateWithoutVotesInput = {
@@ -571,6 +593,7 @@ export type ForumCommunityIdeaUncheckedCreateWithoutVotesInput = {
   official?: boolean
   revision?: number
   audit?: Prisma.ForumCommunityIdeaAuditUncheckedCreateNestedManyWithoutIdeaInput
+  directorReceipt?: Prisma.ForumCommunityIdeaReceiptUncheckedCreateNestedOneWithoutIdeaInput
 }
 
 export type ForumCommunityIdeaCreateOrConnectWithoutVotesInput = {
@@ -601,6 +624,7 @@ export type ForumCommunityIdeaUpdateWithoutVotesInput = {
   official?: Prisma.BoolFieldUpdateOperationsInput | boolean
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   audit?: Prisma.ForumCommunityIdeaAuditUpdateManyWithoutIdeaNestedInput
+  directorReceipt?: Prisma.ForumCommunityIdeaReceiptUpdateOneWithoutIdeaNestedInput
 }
 
 export type ForumCommunityIdeaUncheckedUpdateWithoutVotesInput = {
@@ -616,6 +640,7 @@ export type ForumCommunityIdeaUncheckedUpdateWithoutVotesInput = {
   official?: Prisma.BoolFieldUpdateOperationsInput | boolean
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   audit?: Prisma.ForumCommunityIdeaAuditUncheckedUpdateManyWithoutIdeaNestedInput
+  directorReceipt?: Prisma.ForumCommunityIdeaReceiptUncheckedUpdateOneWithoutIdeaNestedInput
 }
 
 export type ForumCommunityIdeaCreateWithoutAuditInput = {
@@ -630,6 +655,7 @@ export type ForumCommunityIdeaCreateWithoutAuditInput = {
   official?: boolean
   revision?: number
   votes?: Prisma.ForumCommunityIdeaVoteCreateNestedManyWithoutIdeaInput
+  directorReceipt?: Prisma.ForumCommunityIdeaReceiptCreateNestedOneWithoutIdeaInput
 }
 
 export type ForumCommunityIdeaUncheckedCreateWithoutAuditInput = {
@@ -645,6 +671,7 @@ export type ForumCommunityIdeaUncheckedCreateWithoutAuditInput = {
   official?: boolean
   revision?: number
   votes?: Prisma.ForumCommunityIdeaVoteUncheckedCreateNestedManyWithoutIdeaInput
+  directorReceipt?: Prisma.ForumCommunityIdeaReceiptUncheckedCreateNestedOneWithoutIdeaInput
 }
 
 export type ForumCommunityIdeaCreateOrConnectWithoutAuditInput = {
@@ -675,6 +702,7 @@ export type ForumCommunityIdeaUpdateWithoutAuditInput = {
   official?: Prisma.BoolFieldUpdateOperationsInput | boolean
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   votes?: Prisma.ForumCommunityIdeaVoteUpdateManyWithoutIdeaNestedInput
+  directorReceipt?: Prisma.ForumCommunityIdeaReceiptUpdateOneWithoutIdeaNestedInput
 }
 
 export type ForumCommunityIdeaUncheckedUpdateWithoutAuditInput = {
@@ -690,6 +718,85 @@ export type ForumCommunityIdeaUncheckedUpdateWithoutAuditInput = {
   official?: Prisma.BoolFieldUpdateOperationsInput | boolean
   revision?: Prisma.IntFieldUpdateOperationsInput | number
   votes?: Prisma.ForumCommunityIdeaVoteUncheckedUpdateManyWithoutIdeaNestedInput
+  directorReceipt?: Prisma.ForumCommunityIdeaReceiptUncheckedUpdateOneWithoutIdeaNestedInput
+}
+
+export type ForumCommunityIdeaCreateWithoutDirectorReceiptInput = {
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  board: string
+  title: string
+  body: string
+  authorUserId?: number | null
+  authorName: string
+  published?: boolean
+  official?: boolean
+  revision?: number
+  votes?: Prisma.ForumCommunityIdeaVoteCreateNestedManyWithoutIdeaInput
+  audit?: Prisma.ForumCommunityIdeaAuditCreateNestedManyWithoutIdeaInput
+}
+
+export type ForumCommunityIdeaUncheckedCreateWithoutDirectorReceiptInput = {
+  id?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  board: string
+  title: string
+  body: string
+  authorUserId?: number | null
+  authorName: string
+  published?: boolean
+  official?: boolean
+  revision?: number
+  votes?: Prisma.ForumCommunityIdeaVoteUncheckedCreateNestedManyWithoutIdeaInput
+  audit?: Prisma.ForumCommunityIdeaAuditUncheckedCreateNestedManyWithoutIdeaInput
+}
+
+export type ForumCommunityIdeaCreateOrConnectWithoutDirectorReceiptInput = {
+  where: Prisma.ForumCommunityIdeaWhereUniqueInput
+  create: Prisma.XOR<Prisma.ForumCommunityIdeaCreateWithoutDirectorReceiptInput, Prisma.ForumCommunityIdeaUncheckedCreateWithoutDirectorReceiptInput>
+}
+
+export type ForumCommunityIdeaUpsertWithoutDirectorReceiptInput = {
+  update: Prisma.XOR<Prisma.ForumCommunityIdeaUpdateWithoutDirectorReceiptInput, Prisma.ForumCommunityIdeaUncheckedUpdateWithoutDirectorReceiptInput>
+  create: Prisma.XOR<Prisma.ForumCommunityIdeaCreateWithoutDirectorReceiptInput, Prisma.ForumCommunityIdeaUncheckedCreateWithoutDirectorReceiptInput>
+  where?: Prisma.ForumCommunityIdeaWhereInput
+}
+
+export type ForumCommunityIdeaUpdateToOneWithWhereWithoutDirectorReceiptInput = {
+  where?: Prisma.ForumCommunityIdeaWhereInput
+  data: Prisma.XOR<Prisma.ForumCommunityIdeaUpdateWithoutDirectorReceiptInput, Prisma.ForumCommunityIdeaUncheckedUpdateWithoutDirectorReceiptInput>
+}
+
+export type ForumCommunityIdeaUpdateWithoutDirectorReceiptInput = {
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  board?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  authorUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  authorName?: Prisma.StringFieldUpdateOperationsInput | string
+  published?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  official?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
+  votes?: Prisma.ForumCommunityIdeaVoteUpdateManyWithoutIdeaNestedInput
+  audit?: Prisma.ForumCommunityIdeaAuditUpdateManyWithoutIdeaNestedInput
+}
+
+export type ForumCommunityIdeaUncheckedUpdateWithoutDirectorReceiptInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  board?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  authorUserId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  authorName?: Prisma.StringFieldUpdateOperationsInput | string
+  published?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  official?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  revision?: Prisma.IntFieldUpdateOperationsInput | number
+  votes?: Prisma.ForumCommunityIdeaVoteUncheckedUpdateManyWithoutIdeaNestedInput
+  audit?: Prisma.ForumCommunityIdeaAuditUncheckedUpdateManyWithoutIdeaNestedInput
 }
 
 
@@ -746,6 +853,7 @@ export type ForumCommunityIdeaSelect<ExtArgs extends runtime.Types.Extensions.In
   revision?: boolean
   votes?: boolean | Prisma.ForumCommunityIdea$votesArgs<ExtArgs>
   audit?: boolean | Prisma.ForumCommunityIdea$auditArgs<ExtArgs>
+  directorReceipt?: boolean | Prisma.ForumCommunityIdea$directorReceiptArgs<ExtArgs>
   _count?: boolean | Prisma.ForumCommunityIdeaCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["forumCommunityIdea"]>
 
@@ -769,6 +877,7 @@ export type ForumCommunityIdeaOmit<ExtArgs extends runtime.Types.Extensions.Inte
 export type ForumCommunityIdeaInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   votes?: boolean | Prisma.ForumCommunityIdea$votesArgs<ExtArgs>
   audit?: boolean | Prisma.ForumCommunityIdea$auditArgs<ExtArgs>
+  directorReceipt?: boolean | Prisma.ForumCommunityIdea$directorReceiptArgs<ExtArgs>
   _count?: boolean | Prisma.ForumCommunityIdeaCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -777,6 +886,7 @@ export type $ForumCommunityIdeaPayload<ExtArgs extends runtime.Types.Extensions.
   objects: {
     votes: Prisma.$ForumCommunityIdeaVotePayload<ExtArgs>[]
     audit: Prisma.$ForumCommunityIdeaAuditPayload<ExtArgs>[]
+    directorReceipt: Prisma.$ForumCommunityIdeaReceiptPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1132,6 +1242,7 @@ export interface Prisma__ForumCommunityIdeaClient<T, Null = never, ExtArgs exten
   readonly [Symbol.toStringTag]: "PrismaPromise"
   votes<T extends Prisma.ForumCommunityIdea$votesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ForumCommunityIdea$votesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ForumCommunityIdeaVotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   audit<T extends Prisma.ForumCommunityIdea$auditArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ForumCommunityIdea$auditArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ForumCommunityIdeaAuditPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  directorReceipt<T extends Prisma.ForumCommunityIdea$directorReceiptArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ForumCommunityIdea$directorReceiptArgs<ExtArgs>>): Prisma.Prisma__ForumCommunityIdeaReceiptClient<runtime.Types.Result.GetResult<Prisma.$ForumCommunityIdeaReceiptPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1565,6 +1676,25 @@ export type ForumCommunityIdea$auditArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.ForumCommunityIdeaAuditScalarFieldEnum | Prisma.ForumCommunityIdeaAuditScalarFieldEnum[]
+}
+
+/**
+ * ForumCommunityIdea.directorReceipt
+ */
+export type ForumCommunityIdea$directorReceiptArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ForumCommunityIdeaReceipt
+   */
+  select?: Prisma.ForumCommunityIdeaReceiptSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ForumCommunityIdeaReceipt
+   */
+  omit?: Prisma.ForumCommunityIdeaReceiptOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ForumCommunityIdeaReceiptInclude<ExtArgs> | null
+  where?: Prisma.ForumCommunityIdeaReceiptWhereInput
 }
 
 /**

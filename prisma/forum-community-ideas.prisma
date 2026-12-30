@@ -1,18 +1,19 @@
 /// Public community suggestions, separate from the bot art queue.
 model ForumCommunityIdea {
-  id           Int                       @id @default(autoincrement())
-  createdAt    DateTime                  @default(now())
-  updatedAt    DateTime                  @updatedAt
-  board        String                    @db.VarChar(32)
-  title        String                    @db.VarChar(100)
-  body         String                    @db.Text
-  authorUserId Int?
-  authorName   String                    @db.VarChar(120)
-  published    Boolean                   @default(false)
-  official     Boolean                   @default(false)
-  revision     Int                       @default(0)
-  votes        ForumCommunityIdeaVote[]
-  audit        ForumCommunityIdeaAudit[]
+  id              Int                        @id @default(autoincrement())
+  createdAt       DateTime                   @default(now())
+  updatedAt       DateTime                   @updatedAt
+  board           String                     @db.VarChar(32)
+  title           String                     @db.VarChar(100)
+  body            String                     @db.Text
+  authorUserId    Int?
+  authorName      String                     @db.VarChar(120)
+  published       Boolean                    @default(false)
+  official        Boolean                    @default(false)
+  revision        Int                        @default(0)
+  votes           ForumCommunityIdeaVote[]
+  audit           ForumCommunityIdeaAudit[]
+  directorReceipt ForumCommunityIdeaReceipt?
 
   @@index([board, published, official, id])
 }
@@ -37,4 +38,14 @@ model ForumCommunityIdeaAudit {
   idea        ForumCommunityIdea @relation(fields: [ideaId], references: [id], onDelete: Restrict)
 
   @@index([ideaId, id])
+}
+
+model ForumCommunityIdeaReceipt {
+  ideaId        Int                @id
+  ideaRevision  Int
+  forumBotRunId Int                @unique
+  filmId        Int                @unique
+  scriptJobId   Int                @unique
+  usedAt        DateTime           @default(now())
+  idea          ForumCommunityIdea @relation(fields: [ideaId], references: [id], onDelete: Restrict)
 }

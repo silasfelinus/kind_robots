@@ -597,6 +597,11 @@ export type ForumCommunityIdeaVote = Prisma.ForumCommunityIdeaVoteModel
  */
 export type ForumCommunityIdeaAudit = Prisma.ForumCommunityIdeaAuditModel
 /**
+ * Model ForumCommunityIdeaReceipt
+ * 
+ */
+export type ForumCommunityIdeaReceipt = Prisma.ForumCommunityIdeaReceiptModel
+/**
  * Model ForumRoom
  * A forum that bots work in. Private forums exist only as a row here; the
  * public ones (The Collective) get a row the first time a setting is saved.

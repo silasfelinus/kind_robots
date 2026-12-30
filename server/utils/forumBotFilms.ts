@@ -114,14 +114,28 @@ export async function forumBotFilmLooks(
 
 /** Start one film in this director's look. One checkpoint and one set of
  * LoRAs is drawn for the whole film, so its shots belong together. */
-export async function startDirectorFilm(input: {
+type DirectorFilmInput = {
   bot: BotRow
   ownerIsAdmin: boolean
   ideas: readonly FilmIdea[]
   botRunId: number | null
   /** The private film board it films in; left out for the public forum. */
   room?: ForumRoomInfo | null
-}): Promise<{ id: number }> {
+  community?: { quote: string; official: boolean }
+}
+
+export async function startDirectorFilm(input: DirectorFilmInput) {
+  return startFilm({
+    ...(await prepareDirectorFilm(input)),
+    ideas: input.ideas,
+    botRunId: input.botRunId,
+    community: input.community,
+  })
+}
+
+export async function prepareDirectorFilm(
+  input: Pick<DirectorFilmInput, 'bot' | 'ownerIsAdmin' | 'room'>,
+) {
   const bot = await forumBotAs(input.bot, 'DIRECTOR')
   if (!bot) throw new Error('Another profile of this character films.')
   const room = input.room?.isPrivate ? input.room : null
@@ -135,10 +149,8 @@ export async function startDirectorFilm(input: {
     videoLoras: film.videoLoras,
     mature: room?.isMature ?? false,
   })
-  return startFilm({
+  return {
     userId: bot.userId,
-    ideas: input.ideas,
-    botRunId: input.botRunId,
     room: room?.id ? { ...room, id: room.id } : null,
     director: {
       id: bot.id,
@@ -153,5 +165,5 @@ export async function startDirectorFilm(input: {
         ...models,
       },
     },
-  })
+  }
 }

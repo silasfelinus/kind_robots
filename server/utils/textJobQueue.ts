@@ -49,15 +49,16 @@ function shortError(value: unknown, fallback: string): string {
 export async function enqueueTextJob(
   userId: number,
   input: TextJobEnqueueInput,
+  db: Pick<typeof prisma, 'textJob'> = prisma,
 ) {
   if (input.idempotencyKey) {
-    const existing = await prisma.textJob.findFirst({
+    const existing = await db.textJob.findFirst({
       where: { userId, idempotencyKey: input.idempotencyKey },
     })
     if (existing) return { job: publicTextJob(existing), created: false }
   }
   try {
-    const job = await prisma.textJob.create({
+    const job = await db.textJob.create({
       data: {
         userId,
         provider: input.provider,
@@ -77,7 +78,7 @@ export async function enqueueTextJob(
       input.idempotencyKey &&
       (error as { code?: string } | null)?.code === 'P2002'
     ) {
-      const existing = await prisma.textJob.findFirst({
+      const existing = await db.textJob.findFirst({
         where: { userId, idempotencyKey: input.idempotencyKey },
       })
       if (existing) return { job: publicTextJob(existing), created: false }

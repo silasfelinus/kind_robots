@@ -301,7 +301,7 @@
 
     <Teleport v-if="responderTarget && user.isAdmin" :to="responderTarget">
       <div
-        class="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_5.25rem] items-end gap-1.5 px-1 py-1"
+        class="grid w-full min-w-0 grid-cols-[minmax(0,1fr)_7.5rem] items-end gap-1.5 px-1 py-1"
         data-testid="chat-friend-reply-controls"
       >
         <label class="grid min-w-0 gap-0.5 text-xs font-semibold">
@@ -341,25 +341,21 @@
           </select>
         </label>
         <label class="grid min-w-0 gap-0.5 text-xs font-semibold">
-          <span>Max tokens</span>
-          <input
-            v-model="replyTokensDraft"
-            class="input input-bordered input-sm min-h-9 w-full min-w-0 placeholder:text-base-content/75"
-            type="number"
-            :min="CHAT_REPLY_MIN_TOKENS"
-            :max="CHAT_REPLY_MAX_TOKENS"
-            step="1"
-            :placeholder="String(defaultReplyTokens)"
+          <span>Reply length</span>
+          <select
+            class="select select-bordered select-sm min-h-9 w-full min-w-0"
+            :value="replyLengthValue"
             :disabled="replyControlsSaving"
-            :title="
-              'Reply limit for this thread. Clear to restore the default of ' +
-              defaultReplyTokens +
-              ' tokens.'
-            "
             data-testid="chat-friend-reply-tokens"
-            @change="pickReplyTokens"
-            @keydown.enter.prevent="commitReplyTokens"
-          />
+            @change="pickReplyLength"
+          >
+            <option v-if="replyLengthValue === 'saved'" value="saved" disabled>
+              Saved length
+            </option>
+            <option value="96">Quick</option>
+            <option value="">Standard</option>
+            <option :value="detailedReplyTokens">Detailed</option>
+          </select>
         </label>
         <span
           v-if="replyControlsStatus"
@@ -603,12 +599,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
 import { useUserStore } from '@/stores/userStore'
 import { useSerendipityNotebookStore } from '@/stores/serendipityNotebookStore'
-import {
-  CHAT_REPLY_MIN_TOKENS,
-  CHAT_REPLY_MAX_TOKENS,
-  chatReplyTokens,
-  parseChatReplyControls,
-} from '@/utils/chatReplyControls'
+import { chatReplyTokens } from '@/utils/chatReplyControls'
 import { useChatFriendMemoryStore } from '@/stores/chatFriendMemoryStore'
 import { useCreativeProfileStore } from '@/stores/creativeProfileStore'
 import { useChatFriendCallStore } from '@/stores/chatFriendCallStore'
@@ -638,7 +629,6 @@ const notebook = useSerendipityNotebookStore()
 const voiceImportStatus = ref<'idle' | 'added' | 'failed'>('idle')
 const replyControlsSaving = ref(false)
 const replyControlsError = ref('')
-const replyTokensDraft = ref<number | string>('')
 const modelListFailed = ref(false)
 const modelsLoading = ref(false)
 const draft = ref('')
@@ -705,18 +695,21 @@ const automaticResponder = computed(() =>
     ? chat.automaticResponders?.mature || chat.automaticResponders?.standard
     : chat.automaticResponders?.standard,
 )
-watch(
-  [() => detail.value?.thread.id, () => detail.value?.thread.replyTokens],
-  ([, tokens]) => {
-    replyTokensDraft.value = tokens ?? ''
-  },
-  { immediate: true },
-)
 const defaultReplyTokens = computed(
   () =>
     detail.value?.thread.replyTokensDefault ??
     chatReplyTokens(null, detail.value?.thread.origin),
 )
+const detailedReplyTokens = computed(() =>
+  defaultReplyTokens.value >= 500 ? 900 : 512,
+)
+const replyLengthValue = computed(() => {
+  const saved = detail.value?.thread.replyTokens
+  if (saved == null || saved === defaultReplyTokens.value) return ''
+  return saved === 96 || saved === detailedReplyTokens.value
+    ? String(saved)
+    : 'saved'
+})
 const missingSelectedResponder = computed(() => {
   const selected = detail.value?.thread.responder
   return (
@@ -818,22 +811,22 @@ async function pickResponder(event: Event) {
   }
 }
 
-async function pickReplyTokens(event: Event) {
-  const input = event.target as HTMLInputElement
+async function pickReplyLength(event: Event) {
+  const input = event.target as HTMLSelectElement
   if (replyControlsSaving.value) return
   const restore = () => {
-    replyTokensDraft.value = detail.value?.thread.replyTokens ?? ''
-    input.value = String(replyTokensDraft.value)
+    input.value = replyLengthValue.value
   }
-  const tokens = input.value ? input.valueAsNumber : null
+  const choice = input.value
   if (
-    input.validity.badInput ||
-    !parseChatReplyControls({ replyTokens: tokens })
+    choice !== '' &&
+    choice !== '96' &&
+    choice !== String(detailedReplyTokens.value)
   ) {
     restore()
-    replyControlsError.value = 'Enter 32–2048 tokens, or clear for the default.'
     return
   }
+  const tokens = choice === '' ? null : Number(choice)
   if (tokens === (detail.value?.thread.replyTokens ?? null)) return
   const thread = detail.value?.thread.id
   replyControlsSaving.value = true
@@ -847,10 +840,6 @@ async function pickReplyTokens(event: Event) {
   } finally {
     replyControlsSaving.value = false
   }
-}
-
-function commitReplyTokens(event: KeyboardEvent) {
-  ;(event.target as HTMLInputElement).blur()
 }
 
 function isWalkIn(message: ChatFriendMessage) {

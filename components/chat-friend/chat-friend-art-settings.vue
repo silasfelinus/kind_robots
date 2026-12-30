@@ -1,5 +1,5 @@
 <template>
-  <details class="rounded-xl border border-base-300 px-2 py-1" @toggle="openPanel">
+  <details class="shrink-0 rounded-xl border border-base-300 px-2 py-1" @toggle="openPanel">
     <summary class="cursor-pointer text-xs font-semibold">
       Art settings{{ draft.enabled ? ' · on' : '' }}
     </summary>

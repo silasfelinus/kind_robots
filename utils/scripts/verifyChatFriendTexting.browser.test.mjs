@@ -24,6 +24,7 @@ const fixtures = {
     "import { createPinia } from 'pinia'",
     "import Conversation from '/components/chat-friend/chat-friend-conversation.vue'",
     "import Message from '/components/chat-friend/chat-friend-message.vue'",
+    "import ArtSettings from '/components/chat-friend/chat-friend-art-settings.vue'",
     "import { useChatFriendStore } from '@/stores/chatFriendStore'",
     "import { useUserStore } from '@/stores/userStore'",
     'const app = createApp({ setup() {',
@@ -34,6 +35,7 @@ const fixtures = {
     '} })',
     'app.use(createPinia())',
     'app.component("chat-friend-message", Message)',
+    'app.component("chat-friend-art-settings", ArtSettings)',
     'app.component("icon", { render: () => h("i") })',
     'app.mount("#app")',
   ].join('\n'),
@@ -152,7 +154,14 @@ function snapshot(id, activity, messages, previewText) {
       favoriteOrder: null,
       origin: 'DIRECT',
     },
-    partner: { id, kind: 'BOT', key: 'bot:' + id, name, isMature: false },
+    partner: {
+      id,
+      kind: 'BOT',
+      key: 'bot:' + id,
+      name,
+      isMature: false,
+      companion: id === 1 ? 'serendipity' : 'sabrina',
+    },
     messages,
     activity,
     previewText,
@@ -197,7 +206,27 @@ async function exercise(viewport) {
   await page.route(base + '/fixture.js', (route) =>
     route.fulfill({ contentType: 'text/javascript', body: script.text }),
   )
+  const artSaves = []
   await page.route(base + '/api/chat-threads/**', async (route) => {
+    if (new URL(route.request().url()).pathname === '/api/chat-threads/art-settings') {
+      if (route.request().method() === 'PUT') {
+        const settings = route.request().postDataJSON()
+        artSaves.push(settings)
+        await route.fulfill({ json: { success: true, data: { settings } } })
+        return
+      }
+      await route.fulfill({
+        json: {
+          success: true,
+          data: {
+            settings: { enabled: false, checkpointId: null, phrases: [], loras: [] },
+            checkpoints: [{ id: 37, label: 'Forest Draft' }],
+            loras: [{ id: 51, label: 'Ink Edge', checkpointIds: [37] }],
+          },
+        },
+      })
+      return
+    }
     const [, , , thread, operation] = new URL(
       route.request().url(),
     ).pathname.split('/')
@@ -278,6 +307,18 @@ async function exercise(viewport) {
       timeout: 15000,
     })
     await compose.waitFor()
+    await page.getByText('Art settings', { exact: true }).click()
+    await page.getByText('Use these settings for requested pictures').click()
+    await page.getByLabel('Default checkpoint').selectOption('37')
+    await page.getByRole('button', { name: 'Add phrase' }).click()
+    await page.getByRole('textbox', { name: 'Phrase 1' }).fill('fog')
+    await page.getByLabel('Add compatible LoRA').selectOption('51')
+    await page.getByRole('button', { name: 'Save art settings' }).click()
+    await page.getByText('Art settings saved.', { exact: true }).waitFor()
+    assert.equal(artSaves[0]?.checkpointId, 37)
+    assert.equal(artSaves[0]?.phrases[0]?.text, 'fog')
+    assert.equal(artSaves[0]?.loras[0]?.id, 51)
+    await page.getByText('Art settings · on', { exact: true }).click()
     await page.evaluate(() => window.chat.stopPolling())
     const first = hold('post')
     await compose.fill('Hello from the first visit')

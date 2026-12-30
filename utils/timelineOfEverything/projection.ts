@@ -84,6 +84,7 @@ export function projectPoint(
   height: number,
   lon: number,
   lat: number,
+  clipToViewport = true,
 ): ScreenPoint {
   const scale = mapScale(view.projection, width, height) * (view.zoom ?? 1)
   const turn = wrap(lon - view.lon)
@@ -114,10 +115,11 @@ export function projectPoint(
     y: screenY,
     visible:
       visible &&
-      screenX >= 0 &&
-      screenX <= width &&
-      screenY >= 0 &&
-      screenY <= height,
+      (!clipToViewport ||
+        (screenX >= 0 &&
+          screenX <= width &&
+          screenY >= 0 &&
+          screenY <= height)),
   }
 }
 

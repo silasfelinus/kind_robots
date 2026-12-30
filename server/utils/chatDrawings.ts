@@ -9,7 +9,10 @@ import sharp from 'sharp'
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
 import { splitChatArtModel } from '@/utils/chatArtPreferences'
-import { chatArtPayload } from './chatArtPreferences'
+import {
+  ChatArtCheckpointUnavailable,
+  chatArtPayload,
+} from './chatArtPreferences'
 import { enqueueArtForUser } from './artEnqueueForUser'
 import { readArtImageBytes } from './artImageBytes'
 import { chatArtHold } from './chatArtHold'
@@ -148,6 +151,10 @@ export async function drawingStep(
     )
     jobId = job.jobId
   } catch (error) {
+    if (error instanceof ChatArtCheckpointUnavailable)
+      return {
+        content: `${error.message} Pick an available checkpoint in Art settings, or ask for Krea 2.`,
+      }
     console.error('[chat drawing] not queued:', (error as Error)?.message)
     return { content: DRAWING_FAILED }
   }

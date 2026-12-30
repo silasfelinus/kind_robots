@@ -208,7 +208,10 @@ async function exercise(viewport) {
   )
   const artSaves = []
   await page.route(base + '/api/chat-threads/**', async (route) => {
-    if (new URL(route.request().url()).pathname === '/api/chat-threads/art-settings') {
+    if (
+      new URL(route.request().url()).pathname ===
+      '/api/chat-threads/art-settings'
+    ) {
       if (route.request().method() === 'PUT') {
         const settings = route.request().postDataJSON()
         artSaves.push(settings)
@@ -219,7 +222,12 @@ async function exercise(viewport) {
         json: {
           success: true,
           data: {
-            settings: { enabled: false, checkpointId: null, phrases: [], loras: [] },
+            settings: {
+              enabled: false,
+              checkpointId: null,
+              phrases: [],
+              loras: [],
+            },
             checkpoints: [{ id: 37, label: 'Forest Draft' }],
             loras: [{ id: 51, label: 'Ink Edge', checkpointIds: [37] }],
           },

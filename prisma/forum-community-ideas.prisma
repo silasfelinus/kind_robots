@@ -1,0 +1,40 @@
+/// Public community suggestions, separate from the bot art queue.
+model ForumCommunityIdea {
+  id           Int                       @id @default(autoincrement())
+  createdAt    DateTime                  @default(now())
+  updatedAt    DateTime                  @updatedAt
+  board        String                    @db.VarChar(32)
+  title        String                    @db.VarChar(100)
+  body         String                    @db.Text
+  authorUserId Int?
+  authorName   String                    @db.VarChar(120)
+  published    Boolean                   @default(false)
+  official     Boolean                   @default(false)
+  revision     Int                       @default(0)
+  votes        ForumCommunityIdeaVote[]
+  audit        ForumCommunityIdeaAudit[]
+
+  @@index([board, published, official, id])
+}
+
+model ForumCommunityIdeaVote {
+  ideaId    Int
+  userId    Int
+  createdAt DateTime           @default(now())
+  idea      ForumCommunityIdea @relation(fields: [ideaId], references: [id], onDelete: Cascade)
+
+  @@id([ideaId, userId])
+}
+
+model ForumCommunityIdeaAudit {
+  id          Int                @id @default(autoincrement())
+  createdAt   DateTime           @default(now())
+  ideaId      Int
+  adminUserId Int
+  action      String             @db.VarChar(12)
+  beforeValue Boolean
+  afterValue  Boolean
+  idea        ForumCommunityIdea @relation(fields: [ideaId], references: [id], onDelete: Restrict)
+
+  @@index([ideaId, id])
+}

@@ -462,6 +462,9 @@ export const ModelName = {
   ForumBotAuthor: 'ForumBotAuthor',
   ForumBotControl: 'ForumBotControl',
   ForumBotFilmLook: 'ForumBotFilmLook',
+  ForumCommunityIdea: 'ForumCommunityIdea',
+  ForumCommunityIdeaVote: 'ForumCommunityIdeaVote',
+  ForumCommunityIdeaAudit: 'ForumCommunityIdeaAudit',
   ForumRoom: 'ForumRoom',
   ForumRoomPost: 'ForumRoomPost',
   ForumRoomPicture: 'ForumRoomPicture',
@@ -663,7 +666,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "agentAutoPost" | "agentAutoPostRun" | "agentAutoPostCast" | "agentAutoPostMemory" | "forumCharacterAuthor" | "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "plumberCourseTime" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatDrawing" | "chatThread" | "chatMessage" | "chatMessagePicture" | "partnerMemory" | "partnerBond" | "chatCall" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "dailyDreamPreset" | "dailyDreamPresetBatchLine" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fifteenSecondsFilm" | "fifteenSecondsSettings" | "forumBot" | "forumBotCraft" | "characterCraft" | "forumBotPreset" | "forumBotSchedule" | "forumBotRun" | "forumArtIdea" | "forumArtIdeaVote" | "forumBotAuthor" | "forumBotControl" | "forumBotFilmLook" | "forumRoom" | "forumRoomPost" | "forumRoomPicture" | "forumRoomFilmFile" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "plumberCourse" | "plumberCourseVersion" | "plumberCoursePlay" | "plumberCourseReport" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerRequest" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "globalOverridePreset" | "globalOverrideState" | "globalOverrideAudit" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "holodeckPlayerAvatar" | "holodeckCompanionAvatar" | "holodeckSisterMakeover" | "holodeckWalkthroughAnswer" | "holodeckWalkthroughStage" | "soundWorkshopVerdict" | "soundWorkshopRequest" | "dailyDreamRecipeRun" | "startupLoop" | "startupLoopRequest" | "loadingMessage" | "screenFxSetting" | "serendipityHost" | "serendipityFolderGrant" | "serendipityFullFolder" | "serendipityFolderChange" | "serendipityNote" | "serendipityNoteAction" | "serendipityRequest" | "serendipityWorkerRun" | "serviceCheck" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "timelineReport" | "timelineReportAction" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
+    modelProps: "agentAutoPost" | "agentAutoPostRun" | "agentAutoPostCast" | "agentAutoPostMemory" | "forumCharacterAuthor" | "agentProfile" | "agentProfileCredential" | "agentCheckIn" | "agentNote" | "agentSocialAccount" | "atprotoOAuthStore" | "arcadeScore" | "arcadeReview" | "arcadeGuestRating" | "plumberCourseTime" | "archiveEntry" | "archiveActionPreset" | "artSlot" | "artCandidate" | "abodeShare" | "abodeLike" | "abodeVote" | "brainstormSession" | "brainstormCandidate" | "brainstormRiff" | "brainstormLine" | "chatDrawing" | "chatThread" | "chatMessage" | "chatMessagePicture" | "partnerMemory" | "partnerBond" | "chatCall" | "comicSeries" | "comicEntity" | "comicSlot" | "comicAttempt" | "comicIssue" | "comicCritique" | "chatRoom" | "chatRoomMessage" | "collectibleWallet" | "collectibleOwnership" | "collectiblePull" | "collectibleArt" | "dailyDreamPreset" | "dailyDreamPresetBatchLine" | "facetAlias" | "facetProfile" | "characterFacet" | "botFacet" | "rewardFacet" | "fifteenSecondsFilm" | "fifteenSecondsSettings" | "forumBot" | "forumBotCraft" | "characterCraft" | "forumBotPreset" | "forumBotSchedule" | "forumBotRun" | "forumArtIdea" | "forumArtIdeaVote" | "forumBotAuthor" | "forumBotControl" | "forumBotFilmLook" | "forumCommunityIdea" | "forumCommunityIdeaVote" | "forumCommunityIdeaAudit" | "forumRoom" | "forumRoomPost" | "forumRoomPicture" | "forumRoomFilmFile" | "fundraiser" | "fundraiserReport" | "gameAppearance" | "mandarinAudioAsset" | "mandarinCatalogOverride" | "mandarinCatalogChange" | "mandarinLessonProgress" | "mandarinPointEvent" | "mandarinLearnerProfile" | "mandarinRequestedCard" | "mandarinCustomSet" | "mandarinArtJobLink" | "mandarinCardProgress" | "mandarinReviewEvent" | "missionPitchIdea" | "missionPitchUnlock" | "modelBuildRun" | "modelBuildItem" | "modelBuildArtifact" | "modelBuildRevision" | "musicVideo" | "playbookEdit" | "playbookNote" | "playbookRunReview" | "projectPageContent" | "rainbowPageRequest" | "rainbowPageStyle" | "artImage" | "artCollection" | "bot" | "character" | "chat" | "dream" | "dreamRelation" | "project" | "facet" | "dreamFacet" | "scenarioFacet" | "projectFacet" | "projectArtImage" | "projectArtCollection" | "entityArtImage" | "facetArtImage" | "facetArtCollection" | "facetRelation" | "expressionMedia" | "expressionTransition" | "log" | "achievement" | "manaTransaction" | "revenueSplit" | "socialPostDraft" | "missionRemittance" | "product" | "order" | "orderItem" | "entitlement" | "printJob" | "grant" | "pack" | "achievementRecord" | "narratorTopic" | "narratorThread" | "pitchSheet" | "prompt" | "plumberLevel" | "plumberCourse" | "plumberCourseVersion" | "plumberCoursePlay" | "plumberCourseReport" | "reaction" | "resource" | "reward" | "scenario" | "server" | "serverHealthCheck" | "sceneAnimatorPrompt" | "smartIcon" | "theme" | "user" | "stylistClient" | "stylistAppointment" | "artJob" | "queueControl" | "downloadRequest" | "loraTraining" | "karmaTransaction" | "referral" | "userRelation" | "userRole" | "todo" | "challenge" | "challengeSubmission" | "contender" | "endingDeck" | "lifeRun" | "lifeChoice" | "lifeStat" | "lifeEnding" | "lifeAchievement" | "lifeAchievementUnlock" | "lifeRunArt" | "aquarium" | "aquariumStock" | "aquariumSet" | "aquariumDecor" | "aquariumCodexEntry" | "monster" | "aquariumEvent" | "authToken" | "agentCredential" | "conversation" | "conversationParticipant" | "directMessage" | "notification" | "monstriqueBibleEntry" | "githubInstallation" | "appRepo" | "mediaEntry" | "resourcePreview" | "hybridizerFusion" | "hybridizerRequest" | "hybridizerUpload" | "spaceCouchAlienGuide" | "spaceCouchVoyageSave" | "slimeCityAccount" | "zuzuGamebookSave" | "slimeCityMatch" | "tarotDeck" | "tarotCard" | "tarotDesign" | "tarotArt" | "arcadeCabinetSave" | "asyncGameMatch" | "asyncGameMatchMember" | "dailyDreamRequest" | "dailyDreamClaim" | "dailyDreamWorker" | "dailyDreamOutput" | "dailyDreamPitch" | "serendipityCommand" | "globalOverridePreset" | "globalOverrideState" | "globalOverrideAudit" | "dailyDreamArtSet" | "dailyDreamFeedback" | "dailyDreamPitchReaction" | "dailyDreamComment" | "characterVoiceSetting" | "holodeckPlayerAvatar" | "holodeckCompanionAvatar" | "holodeckSisterMakeover" | "holodeckWalkthroughAnswer" | "holodeckWalkthroughStage" | "soundWorkshopVerdict" | "soundWorkshopRequest" | "dailyDreamRecipeRun" | "startupLoop" | "startupLoopRequest" | "loadingMessage" | "screenFxSetting" | "serendipityHost" | "serendipityFolderGrant" | "serendipityFullFolder" | "serendipityFolderChange" | "serendipityNote" | "serendipityNoteAction" | "serendipityRequest" | "serendipityWorkerRun" | "serviceCheck" | "siteStatDaily" | "slimeRadioEntry" | "slimeRadioAudio" | "textJob" | "textSchedule" | "textScheduleRun" | "textTodoReceipt" | "timelineReport" | "timelineReportAction" | "tzaddikCandidate" | "tzaddikCandidateTag" | "tzaddikRecheckRequest"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4954,6 +4957,204 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ForumBotFilmLookCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ForumBotFilmLookCountAggregateOutputType> | number
+        }
+      }
+    }
+    ForumCommunityIdea: {
+      payload: Prisma.$ForumCommunityIdeaPayload<ExtArgs>
+      fields: Prisma.ForumCommunityIdeaFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ForumCommunityIdeaFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ForumCommunityIdeaFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaPayload>
+        }
+        findFirst: {
+          args: Prisma.ForumCommunityIdeaFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ForumCommunityIdeaFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaPayload>
+        }
+        findMany: {
+          args: Prisma.ForumCommunityIdeaFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaPayload>[]
+        }
+        create: {
+          args: Prisma.ForumCommunityIdeaCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaPayload>
+        }
+        createMany: {
+          args: Prisma.ForumCommunityIdeaCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ForumCommunityIdeaDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaPayload>
+        }
+        update: {
+          args: Prisma.ForumCommunityIdeaUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaPayload>
+        }
+        deleteMany: {
+          args: Prisma.ForumCommunityIdeaDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ForumCommunityIdeaUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ForumCommunityIdeaUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaPayload>
+        }
+        aggregate: {
+          args: Prisma.ForumCommunityIdeaAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateForumCommunityIdea>
+        }
+        groupBy: {
+          args: Prisma.ForumCommunityIdeaGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumCommunityIdeaGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ForumCommunityIdeaCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumCommunityIdeaCountAggregateOutputType> | number
+        }
+      }
+    }
+    ForumCommunityIdeaVote: {
+      payload: Prisma.$ForumCommunityIdeaVotePayload<ExtArgs>
+      fields: Prisma.ForumCommunityIdeaVoteFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ForumCommunityIdeaVoteFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaVotePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ForumCommunityIdeaVoteFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaVotePayload>
+        }
+        findFirst: {
+          args: Prisma.ForumCommunityIdeaVoteFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaVotePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ForumCommunityIdeaVoteFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaVotePayload>
+        }
+        findMany: {
+          args: Prisma.ForumCommunityIdeaVoteFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaVotePayload>[]
+        }
+        create: {
+          args: Prisma.ForumCommunityIdeaVoteCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaVotePayload>
+        }
+        createMany: {
+          args: Prisma.ForumCommunityIdeaVoteCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ForumCommunityIdeaVoteDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaVotePayload>
+        }
+        update: {
+          args: Prisma.ForumCommunityIdeaVoteUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaVotePayload>
+        }
+        deleteMany: {
+          args: Prisma.ForumCommunityIdeaVoteDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ForumCommunityIdeaVoteUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ForumCommunityIdeaVoteUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaVotePayload>
+        }
+        aggregate: {
+          args: Prisma.ForumCommunityIdeaVoteAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateForumCommunityIdeaVote>
+        }
+        groupBy: {
+          args: Prisma.ForumCommunityIdeaVoteGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumCommunityIdeaVoteGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ForumCommunityIdeaVoteCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumCommunityIdeaVoteCountAggregateOutputType> | number
+        }
+      }
+    }
+    ForumCommunityIdeaAudit: {
+      payload: Prisma.$ForumCommunityIdeaAuditPayload<ExtArgs>
+      fields: Prisma.ForumCommunityIdeaAuditFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ForumCommunityIdeaAuditFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaAuditPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ForumCommunityIdeaAuditFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaAuditPayload>
+        }
+        findFirst: {
+          args: Prisma.ForumCommunityIdeaAuditFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaAuditPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ForumCommunityIdeaAuditFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaAuditPayload>
+        }
+        findMany: {
+          args: Prisma.ForumCommunityIdeaAuditFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaAuditPayload>[]
+        }
+        create: {
+          args: Prisma.ForumCommunityIdeaAuditCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaAuditPayload>
+        }
+        createMany: {
+          args: Prisma.ForumCommunityIdeaAuditCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.ForumCommunityIdeaAuditDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaAuditPayload>
+        }
+        update: {
+          args: Prisma.ForumCommunityIdeaAuditUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaAuditPayload>
+        }
+        deleteMany: {
+          args: Prisma.ForumCommunityIdeaAuditDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ForumCommunityIdeaAuditUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.ForumCommunityIdeaAuditUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ForumCommunityIdeaAuditPayload>
+        }
+        aggregate: {
+          args: Prisma.ForumCommunityIdeaAuditAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateForumCommunityIdeaAudit>
+        }
+        groupBy: {
+          args: Prisma.ForumCommunityIdeaAuditGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumCommunityIdeaAuditGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ForumCommunityIdeaAuditCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ForumCommunityIdeaAuditCountAggregateOutputType> | number
         }
       }
     }
@@ -18406,6 +18607,45 @@ export const ForumBotFilmLookScalarFieldEnum = {
 export type ForumBotFilmLookScalarFieldEnum = (typeof ForumBotFilmLookScalarFieldEnum)[keyof typeof ForumBotFilmLookScalarFieldEnum]
 
 
+export const ForumCommunityIdeaScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  board: 'board',
+  title: 'title',
+  body: 'body',
+  authorUserId: 'authorUserId',
+  authorName: 'authorName',
+  published: 'published',
+  official: 'official',
+  revision: 'revision'
+} as const
+
+export type ForumCommunityIdeaScalarFieldEnum = (typeof ForumCommunityIdeaScalarFieldEnum)[keyof typeof ForumCommunityIdeaScalarFieldEnum]
+
+
+export const ForumCommunityIdeaVoteScalarFieldEnum = {
+  ideaId: 'ideaId',
+  userId: 'userId',
+  createdAt: 'createdAt'
+} as const
+
+export type ForumCommunityIdeaVoteScalarFieldEnum = (typeof ForumCommunityIdeaVoteScalarFieldEnum)[keyof typeof ForumCommunityIdeaVoteScalarFieldEnum]
+
+
+export const ForumCommunityIdeaAuditScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  ideaId: 'ideaId',
+  adminUserId: 'adminUserId',
+  action: 'action',
+  beforeValue: 'beforeValue',
+  afterValue: 'afterValue'
+} as const
+
+export type ForumCommunityIdeaAuditScalarFieldEnum = (typeof ForumCommunityIdeaAuditScalarFieldEnum)[keyof typeof ForumCommunityIdeaAuditScalarFieldEnum]
+
+
 export const ForumRoomScalarFieldEnum = {
   id: 'id',
   createdAt: 'createdAt',
@@ -22501,6 +22741,23 @@ export const ForumBotFilmLookOrderByRelevanceFieldEnum = {
 export type ForumBotFilmLookOrderByRelevanceFieldEnum = (typeof ForumBotFilmLookOrderByRelevanceFieldEnum)[keyof typeof ForumBotFilmLookOrderByRelevanceFieldEnum]
 
 
+export const ForumCommunityIdeaOrderByRelevanceFieldEnum = {
+  board: 'board',
+  title: 'title',
+  body: 'body',
+  authorName: 'authorName'
+} as const
+
+export type ForumCommunityIdeaOrderByRelevanceFieldEnum = (typeof ForumCommunityIdeaOrderByRelevanceFieldEnum)[keyof typeof ForumCommunityIdeaOrderByRelevanceFieldEnum]
+
+
+export const ForumCommunityIdeaAuditOrderByRelevanceFieldEnum = {
+  action: 'action'
+} as const
+
+export type ForumCommunityIdeaAuditOrderByRelevanceFieldEnum = (typeof ForumCommunityIdeaAuditOrderByRelevanceFieldEnum)[keyof typeof ForumCommunityIdeaAuditOrderByRelevanceFieldEnum]
+
+
 export const ForumRoomOrderByRelevanceFieldEnum = {
   slug: 'slug',
   label: 'label',
@@ -25270,6 +25527,9 @@ export type GlobalOmitConfig = {
   forumBotAuthor?: Prisma.ForumBotAuthorOmit
   forumBotControl?: Prisma.ForumBotControlOmit
   forumBotFilmLook?: Prisma.ForumBotFilmLookOmit
+  forumCommunityIdea?: Prisma.ForumCommunityIdeaOmit
+  forumCommunityIdeaVote?: Prisma.ForumCommunityIdeaVoteOmit
+  forumCommunityIdeaAudit?: Prisma.ForumCommunityIdeaAuditOmit
   forumRoom?: Prisma.ForumRoomOmit
   forumRoomPost?: Prisma.ForumRoomPostOmit
   forumRoomPicture?: Prisma.ForumRoomPictureOmit

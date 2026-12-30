@@ -80,7 +80,7 @@
               @change="clearReferences"
             >
               <option value="clothed">Clothed</option>
-              <option v-if="store.canUseMature" value="anatomy">
+              <option v-if="userStore.showMature" value="anatomy">
                 Private adult anatomy
               </option>
             </select>
@@ -101,7 +101,7 @@
           </label>
           <label
             v-if="
-              store.canUseMature &&
+              userStore.showMature &&
               turnaround.spec.variant === 'clothed' &&
               'markMature' in turnaround.spec
             "
@@ -164,7 +164,7 @@
           {{ store.refusal }}
         </p>
         <p
-          v-if="!turnaround && !store.canUseMature"
+          v-if="!turnaround && !userStore.showMature"
           class="text-sm text-warning"
           role="alert"
         >
@@ -177,7 +177,7 @@
           :disabled="
             store.busy ||
             Boolean(store.refusal) ||
-            !(turnaround?.canCreateReference ?? store.canUseMature)
+            !(turnaround?.canCreateReference ?? userStore.showMature)
           "
         >
           {{
@@ -272,6 +272,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useFigureForgeStore } from '@/stores/figureForgeStore'
+import { useUserStore } from '@/stores/userStore'
 import {
   FIGURE_AGES,
   FIGURE_BODIES,
@@ -283,6 +284,7 @@ import {
 } from '@/utils/figureForge'
 
 const store = useFigureForgeStore()
+const userStore = useUserStore()
 defineProps<{ phase: 'references' | 'model' }>()
 defineEmits<{ model: [] }>()
 
@@ -314,7 +316,7 @@ const canShowOutput = computed(
   () =>
     (turnaround.value?.spec.variant === 'clothed' &&
       !turnaround.value.spec.markMature) ||
-    store.canUseMature,
+    userStore.showMature,
 )
 
 function pickReferences(event: Event) {

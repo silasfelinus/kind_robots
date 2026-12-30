@@ -3,6 +3,7 @@ import { getOptionalApiUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
 import { listPublicFixedArtReferences } from '~/server/utils/artFixedReferences'
 import { isArtRandomObjectType } from '~/utils/artRandomOptions'
+import { isForgeGalleryKind } from '~/utils/figureForgeGallery'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -16,12 +17,23 @@ export default defineEventHandler(async (event) => {
     const query = getQuery(event)
     const type = typeof query.type === 'string' ? query.type : ''
     const search = query.search ?? ''
+    const figure = query.scope === 'figure'
+    if (
+      figure &&
+      (!auth.isAdmin || auth.kind !== 'jwt' || auth.user.isActive !== true)
+    )
+      throw createError({
+        statusCode: 403,
+        message: 'Administrator session required.',
+      })
     const after = query.after === undefined ? 0 : Number(query.after)
     if (
       !isArtRandomObjectType(type) ||
+      (figure && !isForgeGalleryKind(type)) ||
       (query.scope !== undefined &&
         query.scope !== 'public' &&
-        query.scope !== 'visible') ||
+        query.scope !== 'visible' &&
+        query.scope !== 'figure') ||
       (query.showMature !== undefined &&
         query.showMature !== 'true' &&
         query.showMature !== 'false') ||
@@ -51,6 +63,7 @@ export default defineEventHandler(async (event) => {
               showMature: query.showMature === 'true',
             }
           : undefined,
+        figure ? auth.user.id : undefined,
       ),
       statusCode: 200,
     }

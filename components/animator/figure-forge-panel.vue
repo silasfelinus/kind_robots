@@ -49,6 +49,11 @@
               @change="pickReferences"
             />
           </label>
+          <figure-forge-gallery-picker
+            v-if="turnaround.spec.variant === 'clothed'"
+            :disabled="store.busy || turnaround.preparingReferences"
+            @references="turnaround.setReferenceFiles"
+          />
           <div
             v-if="turnaround.referenceSources.length"
             class="grid grid-cols-4 gap-2"
@@ -319,6 +324,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import FigureForgeGalleryPicker from '@/components/animator/figure-forge-gallery-picker.vue'
 import { useFigureForgeStore } from '@/stores/figureForgeStore'
 import { useUserStore } from '@/stores/userStore'
 import {

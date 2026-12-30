@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import {
   ATLAS_EVENTS,
@@ -492,6 +492,28 @@ test('historical states and Indigenous histories sit on the society layer', () =
   }
 })
 
+test('the four archival pictures resolve to bounded WebPs with matching attribution', () => {
+  for (const slug of [
+    'brahmagupta-zero',
+    'lapita',
+    'last-smallpox',
+    'marie-curie',
+  ]) {
+    const event = ATLAS_EVENTS.find(({ id }) => id === `toe-${slug}`)
+    assert.ok(event?.picture, slug)
+    const path = `/timeline-of-everything/archive/${slug}.webp`
+    assert.equal(event.image, path)
+    assert.equal(event.thumb, path)
+    assert.equal(event.alt, event.picture.alt)
+    assert.ok(event.picture.page?.startsWith('https://'))
+    assert.ok(event.picture.license && event.picture.licenseUrl)
+    const media = readFileSync(new URL(`../public${path}`, import.meta.url))
+    assert.ok(media.byteLength < 100_000)
+    assert.equal(media.toString('ascii', 0, 4), 'RIFF')
+    assert.equal(media.toString('ascii', 8, 12), 'WEBP')
+  }
+})
+
 test('sourced pictures carry credit, license and what they show', () => {
   const sourced = ATLAS_EVENTS.filter((event) => event.picture)
   assert.ok(sourced.length >= 4900)
@@ -500,6 +522,7 @@ test('sourced pictures carry credit, license and what they show', () => {
     assert.ok(credit && license && shows && event.alt, event.id)
     assert.ok(license === 'Public domain' || licenseUrl, event.id)
     assert.doesNotMatch(`${credit}${event.alt}${shows}`, /[<>]/, event.id)
+    if (event.picture!.localPreview) continue
     assert.equal(event.image, commonsPicture(event.record!, 960))
     assert.match(
       event.thumb!,

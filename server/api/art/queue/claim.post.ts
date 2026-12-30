@@ -41,7 +41,7 @@ import { chatArtHold } from '../../../utils/chatArtHold'
 import { errorHandler } from '../../../utils/error'
 import { requireMachineUser } from '../../../utils/authGuard'
 import {
-  decodeArtJobPayload,
+  decodeClaimedArtJobPayload,
   parseArtJobPayload,
   serializeArtJobPayload,
 } from '../../../utils/artJobPayload'
@@ -223,7 +223,7 @@ export default defineEventHandler(async (event) => {
             message:
               'Recover the existing mesh attempt before claiming new work.',
             data: {
-              job: decodeArtJobPayload({ ...heldMesh, claimedAt: now }),
+              job: decodeClaimedArtJobPayload({ ...heldMesh, claimedAt: now }),
               meshRecovery: true,
               released: [],
               scheduling: { mode: 'MESH_RECOVERY' },
@@ -376,7 +376,7 @@ export default defineEventHandler(async (event) => {
           message: 'VACE motion pilot claimed by KR Relay.',
           statusCode: 200,
           data: {
-            job: claimed ? decodeArtJobPayload(claimed) : null,
+            job: claimed ? decodeClaimedArtJobPayload(claimed) : null,
             released,
             relayContract: {
               supportsCompletionProof,
@@ -608,7 +608,7 @@ export default defineEventHandler(async (event) => {
             success: true,
             message: 'Mesh ArtJob claimed through the shared queue.',
             data: {
-              job: job ? decodeArtJobPayload(job) : null,
+              job: job ? decodeClaimedArtJobPayload(job) : null,
               meshRecovery: false,
               released,
               scheduling: { mode: smartQueue ? 'SMART' : 'FIFO' },
@@ -678,7 +678,7 @@ export default defineEventHandler(async (event) => {
             success: true,
             message: 'Frozen Dream Studio view claimed.',
             data: {
-              job: job ? decodeArtJobPayload(job) : null,
+              job: job ? decodeClaimedArtJobPayload(job) : null,
               released,
               relayContract: {
                 supportsCompletionProof,

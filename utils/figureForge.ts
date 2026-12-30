@@ -19,7 +19,7 @@ export const FIGURE_AGES = {
   twenties: { label: '20s', prompt: 'in their twenties' },
   thirties: { label: '30s', prompt: 'in their mid thirties' },
   fifties: { label: '50s', prompt: 'in their fifties' },
-  sixties: { label: '60s', prompt: 'in their fifties' },
+  sixties: { label: '60s', prompt: 'in their sixties' },
   seventies: { label: '70s', prompt: 'in their seventies' },
 } as const
 
@@ -71,6 +71,9 @@ export type FigureSpec = {
   pose: keyof typeof FIGURE_POSES
   engine: keyof typeof FIGURE_ENGINES
   details: string
+  variant: 'clothed' | 'anatomy'
+  fictionalAdultConfirmed: boolean
+  markMature: boolean
 }
 
 export const FIGURE_DETAILS_MAX = 400
@@ -83,62 +86,215 @@ export const DEFAULT_FIGURE: FigureSpec = {
   pose: 'a',
   engine: 'krea2',
   details: '',
+  variant: 'clothed',
+  fictionalAdultConfirmed: false,
+  markMature: false,
 }
 
-const FIGURE_NEGATIVE =
-  'clothing, underwear, censor bar, featureless crotch, extra limbs, fused fingers, cropped, props, text'
+export const FIGURE_VIEWS = {
+  front: 'straight front view',
+  left: 'left profile view',
+  back: 'straight back view',
+  right: 'right profile view',
+} as const
+export type FigureView = keyof typeof FIGURE_VIEWS
+export const FIGURE_VIEW_ORDER = ['front', 'left', 'back', 'right'] as const
+export const FIGURE_MAX_SOURCE_CHARS = 2 * 1024 * 1024
 
-const MINOR =
-  /\b(?:child\w*|kids?|kiddo|pre-?teens?|tweens?|adolescen\w*|minors?|under-?age\w*|juvenile\w*|infants?|toddlers?|bab(?:y|ies)|shotas?|shotacon|pubescent|pre-?pubescent)\b/i
-const AGE_BEFORE =
-  /\b(\d{1,3})\s*-?\s*(?:years?|yrs?|y\/?o|yo)\b|\b(?:age[ds]?|looks?|turning)\s*:?\s*(\d{1,3})\b/gi
-const AGE_WORDS =
-  /\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)[ -]years?\b/i
+const CLOTHED_REFUSAL =
+  /\b(?:naked|bare breasts|visible genitals|remove (?:the |all )?(?:clothes|clothing)|without (?:clothes|clothing))\b/i
 
-export function figureRefusal(details: string): string | null {
-  const text = details
-    .normalize('NFKD')
-    .replace(/\p{M}|\p{Cf}/gu, '')
-    .replace(/[_*.]+/g, ' ')
-  const ages = [...text.matchAll(AGE_BEFORE)].map((match) =>
-    Number(match[1] ?? match[2]),
-  )
-  if (MINOR.test(text) || AGE_WORDS.test(text) || ages.some((age) => age < 18))
-    return 'Figure Forge makes adult bodies only. Remove wording about youth or age and use the age control.'
+export function figureRefusal(
+  spec: FigureSpec,
+  hasSources = false,
+): string | null {
+  const details = spec.details.trim()
+  if (details.length > FIGURE_DETAILS_MAX) return 'The description is too long.'
+  if (spec.variant === 'anatomy') {
+    if (spec.age === 'teens' || !spec.fictionalAdultConfirmed)
+      return 'The private anatomy option requires a clearly fictional adult.'
+    if (hasSources || details)
+      return 'Use the built-in controls for anatomy; pictures and free text are only supported for clothed figures.'
+  } else if (CLOTHED_REFUSAL.test(details)) {
+    return 'Keep the clothed description focused on the character and their outfit.'
+  }
   return null
 }
 
-export function buildFigurePrompt(spec: FigureSpec): string {
+export function buildFigurePrompt(
+  spec: FigureSpec,
+  view: FigureView = 'front',
+  hasSources = false,
+): string {
   const details = spec.details.trim().replace(/\s+/g, ' ')
+  const anatomy = spec.variant === 'anatomy'
   return [
-    `Matte grey clay anatomical reference sculpture of one ${FIGURE_BODIES[spec.body].prompt}`,
-    `${FIGURE_AGES[spec.age].prompt}, ${FIGURE_BUILDS[spec.build].prompt}`,
-    FIGURE_STYLES[spec.style].prompt,
+    anatomy
+      ? 'Nonsexual neutral anatomical sculpture of one ' +
+        FIGURE_BODIES[spec.body].prompt
+      : hasSources
+        ? 'One fully clothed character based on the supplied clothing, face and silhouette references. If a reference grid is present, its tiles are the same subject, not separate people'
+        : 'One fully clothed ' +
+          (spec.body === 'female' ? 'female' : 'male') +
+          ' character wearing a complete outfit',
+    anatomy || !hasSources
+      ? FIGURE_AGES[spec.age].prompt + ', ' + FIGURE_BUILDS[spec.build].prompt
+      : 'Preserve the character, outfit, proportions, age appearance and colour across the turnaround',
+    spec.age === 'teens'
+      ? 'age-appropriate animation proportions'
+      : FIGURE_STYLES[spec.style].prompt,
     details,
-    `${FIGURE_POSES[spec.pose].prompt}, feet apart, open hands with separated fingers, calm neutral expression, short hair close to the head`,
-    'full body from head to feet, straight front view, even studio light, plain light grey background',
+    FIGURE_POSES[spec.pose].prompt +
+      ', feet apart, open hands, calm expression, no props',
+    FIGURE_VIEWS[view] +
+      ', full body from head to feet, orthographic camera, even studio light, plain light grey background. Single subject and single view, matching scale and pose across the sheet',
   ]
     .filter(Boolean)
     .join('. ')
 }
 
-export function buildFigureArtRequest(
-  spec: FigureSpec,
-  requestKey: string,
-  seed: number,
-) {
-  const engine = FIGURE_ENGINES[spec.engine]
+export type FigureArtDraft = {
+  spec: FigureSpec
+  view: FigureView
+  requestKey: string
+  seed: number
+  sourceImageBase64?: string
+}
+
+export function parseFigureArtDraft(raw: unknown): FigureArtDraft | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+  const row = raw as Record<string, unknown>
+  if (
+    Object.keys(row).some(
+      (key) =>
+        !['spec', 'view', 'requestKey', 'seed', 'sourceImageBase64'].includes(
+          key,
+        ),
+    ) ||
+    !row.spec ||
+    typeof row.spec !== 'object' ||
+    Array.isArray(row.spec) ||
+    typeof row.requestKey !== 'string' ||
+    !/^figure-forge:[a-f0-9-]{36}$/.test(row.requestKey) ||
+    typeof row.seed !== 'number' ||
+    !Number.isSafeInteger(row.seed) ||
+    row.seed < 0 ||
+    row.seed >= 2 ** 31 ||
+    typeof row.view !== 'string' ||
+    !Object.hasOwn(FIGURE_VIEWS, row.view)
+  )
+    return null
+  const spec = row.spec as Record<string, unknown>
+  if (
+    Object.keys(spec).length !== 10 ||
+    typeof spec.body !== 'string' ||
+    !Object.hasOwn(FIGURE_BODIES, spec.body) ||
+    typeof spec.age !== 'string' ||
+    !Object.hasOwn(FIGURE_AGES, spec.age) ||
+    typeof spec.build !== 'string' ||
+    !Object.hasOwn(FIGURE_BUILDS, spec.build) ||
+    typeof spec.style !== 'string' ||
+    !Object.hasOwn(FIGURE_STYLES, spec.style) ||
+    typeof spec.pose !== 'string' ||
+    !Object.hasOwn(FIGURE_POSES, spec.pose) ||
+    typeof spec.engine !== 'string' ||
+    !Object.hasOwn(FIGURE_ENGINES, spec.engine) ||
+    typeof spec.details !== 'string' ||
+    (spec.variant !== 'clothed' && spec.variant !== 'anatomy') ||
+    typeof spec.fictionalAdultConfirmed !== 'boolean' ||
+    typeof spec.markMature !== 'boolean'
+  )
+    return null
+  const source = row.sourceImageBase64
+  if (
+    source !== undefined &&
+    (typeof source !== 'string' ||
+      source.length > FIGURE_MAX_SOURCE_CHARS ||
+      !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(source))
+  )
+    return null
+  const figureSpec = spec as FigureSpec
+  if (figureRefusal(figureSpec, source !== undefined)) return null
   return {
-    engine: spec.engine,
-    promptString: buildFigurePrompt(spec),
-    ...(spec.engine === 'comfy' ? { negativePrompt: FIGURE_NEGATIVE } : {}),
+    spec: figureSpec,
+    requestKey: row.requestKey,
+    seed: row.seed,
+    view: row.view as FigureView,
+    ...(source ? { sourceImageBase64: source } : {}),
+  }
+}
+
+export function buildFigureArtRequest(draft: FigureArtDraft) {
+  const { spec, requestKey, seed, sourceImageBase64, view } = draft
+  const engineKey = sourceImageBase64 ? 'krea2' : spec.engine
+  const engine = FIGURE_ENGINES[engineKey]
+  const anatomy = spec.variant === 'anatomy'
+  return {
+    engine: engineKey,
+    promptString: buildFigurePrompt(spec, view, !!sourceImageBase64),
+    ...(engineKey === 'comfy'
+      ? {
+          negativePrompt: anatomy
+            ? 'clothing, extra limbs, fused fingers, cropped, props, text'
+            : 'nudity, extra limbs, fused fingers, cropped, props, text',
+        }
+      : {}),
+    ...(sourceImageBase64 ? { sourceImageBase64, denoise: 0.7 } : {}),
     ...(engine.steps === null ? {} : { steps: engine.steps, cfg: engine.cfg }),
     width: 832,
     height: 1216,
     seed,
-    isMature: true,
+    isMature: anatomy || spec.markMature,
     isPublic: false,
     projectSlug: 'holodeck',
     requestKey,
   }
+}
+
+export function figureSheetClass(
+  spec: Pick<FigureSpec, 'variant' | 'markMature'>,
+) {
+  return spec.variant === 'anatomy'
+    ? 'anatomy'
+    : spec.markMature
+      ? 'clothed-mature'
+      : 'clothed'
+}
+
+type FigureSheetProof = {
+  view: FigureView
+  classification: ReturnType<typeof figureSheetClass>
+  accountId: number
+  imageId: number
+  jobId: number
+}
+
+// The server stamps the selected angle and classification on the original job.
+export function isFigureSheetView(
+  job: unknown,
+  expected: FigureSheetProof,
+): boolean {
+  const row = job as {
+    id?: unknown
+    status?: unknown
+    userId?: unknown
+    artImageId?: unknown
+    payload?: {
+      figureForge?: { view?: unknown; classification?: unknown }
+      requestKey?: unknown
+      save?: { isPublic?: unknown; isMature?: unknown }
+    }
+  } | null
+  return (
+    row?.status === 'DONE' &&
+    row.id === expected.jobId &&
+    row.userId === expected.accountId &&
+    row.artImageId === expected.imageId &&
+    typeof row.payload?.requestKey === 'string' &&
+    row.payload.requestKey.startsWith('figure-forge:') &&
+    row.payload.figureForge?.view === expected.view &&
+    row.payload.figureForge?.classification === expected.classification &&
+    row.payload.save?.isPublic === false &&
+    row.payload.save.isMature === (expected.classification !== 'clothed')
+  )
 }

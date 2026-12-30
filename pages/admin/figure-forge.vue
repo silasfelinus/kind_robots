@@ -31,7 +31,7 @@
           v-else-if="store.imageUrl"
           :src="store.imageUrl"
           alt="Front reference for the base body"
-          class="absolute inset-0 size-full object-contain"
+          class="absolute inset-x-0 top-0 bottom-9 h-[calc(100%-2.25rem)] w-full object-contain"
         />
         <div v-else class="absolute inset-0 grid place-items-center">
           <icon name="kind-icon:layers" class="size-16 text-primary/50" />
@@ -149,20 +149,27 @@ import {
   FIGURE_ENGINES,
   FIGURE_POSES,
   FIGURE_STYLES,
+  type FigureSpec,
 } from '@/utils/figureForge'
 
 const store = useFigureForgeStore()
 const userStore = useUserStore()
 const ready = ref(false)
 
-const controls = [
+type FigureControl = {
+  key: Exclude<keyof FigureSpec, 'details'>
+  label: string
+  options: Record<string, { label: string }>
+}
+
+const controls: FigureControl[] = [
   { key: 'body', label: 'Body', options: FIGURE_BODIES },
   { key: 'age', label: 'Age', options: FIGURE_AGES },
   { key: 'build', label: 'Build', options: FIGURE_BUILDS },
   { key: 'style', label: 'Proportions', options: FIGURE_STYLES },
   { key: 'pose', label: 'Pose', options: FIGURE_POSES },
   { key: 'engine', label: 'Image engine', options: FIGURE_ENGINES },
-] as const
+]
 
 const statusText = computed(() => {
   const waiting = store.jobStatus === 'RUNNING' ? 'rendering' : 'in the queue'

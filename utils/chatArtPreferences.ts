@@ -1,5 +1,9 @@
 import { drawingAsk } from './chatDrawing'
 import { MAX_LORAS_PER_JOB } from './loraLimits'
+import {
+  isPrivateVideoPreset,
+  type PrivateVideoPreset,
+} from './serendipityVideo'
 
 export const CHAT_ART_LIMIT = MAX_LORAS_PER_JOB
 export const CHAT_ART_PREF_KEY = 'serendipityChatArtV1'
@@ -7,6 +11,7 @@ export const CHAT_ART_PREF_KEY = 'serendipityChatArtV1'
 type Placement = 'before' | 'after'
 export type ChatArtSettings = {
   enabled: boolean
+  videoPresetId: PrivateVideoPreset | null
   checkpointId: number | null
   phrases: { text: string; enabled: boolean; placement: Placement }[]
   loras: { id: number; enabled: boolean; placement: Placement }[]
@@ -18,7 +23,13 @@ export type ChatArtChoice = {
 }
 
 export function emptyChatArtSettings(): ChatArtSettings {
-  return { enabled: false, checkpointId: null, phrases: [], loras: [] }
+  return {
+    enabled: false,
+    videoPresetId: null,
+    checkpointId: null,
+    phrases: [],
+    loras: [],
+  }
 }
 
 const isId = (x: unknown): x is number =>
@@ -45,6 +56,9 @@ export function parseChatArtSettings(input: unknown): ChatArtSettings | null {
     x.loras.length > CHAT_ART_LIMIT
   )
     return null
+  const videoPresetId = x.videoPresetId === undefined ? null : x.videoPresetId
+  if (videoPresetId !== null && !isPrivateVideoPreset(videoPresetId))
+    return null
   const phrases: ChatArtSettings['phrases'] = []
   for (const p of x.phrases) {
     if (
@@ -69,7 +83,13 @@ export function parseChatArtSettings(input: unknown): ChatArtSettings | null {
     seen.add(p.id)
     loras.push({ id: p.id, enabled: p.enabled, placement: p.placement })
   }
-  return { enabled: x.enabled, checkpointId: x.checkpointId, phrases, loras }
+  return {
+    enabled: x.enabled,
+    checkpointId: x.checkpointId,
+    videoPresetId,
+    phrases,
+    loras,
+  }
 }
 
 export function applyChatArtPhrases(prompt: string, settings: ChatArtSettings) {

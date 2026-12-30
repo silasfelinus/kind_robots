@@ -2,6 +2,7 @@ import {
   createError,
   defineEventHandler,
   getMethod,
+  getQuery,
   readBody,
   setResponseHeader,
 } from 'h3'
@@ -25,6 +26,13 @@ export default defineEventHandler(async (event) => {
   const method = getMethod(event)
   if (method !== 'GET' && method !== 'PUT')
     throw createError({ statusCode: 405, message: 'Method not allowed.' })
+  // The private video draft does not need image/LoRA inventory or their labels.
+  if (method === 'GET' && getQuery(event).section === 'video') {
+    return {
+      success: true,
+      data: { presetId: chatArtSettings(user).videoPresetId },
+    }
+  }
   const inventory = await chatArtInventory(user, true)
   if (method === 'GET') {
     return {
@@ -39,13 +47,17 @@ export default defineEventHandler(async (event) => {
       },
     }
   }
-  const next = parseChatArtSettings(await readBody(event))
+  const body: unknown = await readBody(event)
+  const next = parseChatArtSettings(body)
   const profile = artModelProfile(user.artModels)
   if (!next || !profile)
     throw createError({
       statusCode: 400,
       message: 'Could not save art settings.',
     })
+  // Old clients can still save image defaults without erasing a saved video preset.
+  if (!Object.hasOwn(body as object, 'videoPresetId'))
+    next.videoPresetId = chatArtSettings(user).videoPresetId
   if (
     next.enabled &&
     ((next.checkpointId !== null &&

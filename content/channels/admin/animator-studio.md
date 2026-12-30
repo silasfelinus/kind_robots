@@ -14,11 +14,10 @@ requiredRole: ADMIN
 tutorial:
   title: Animator Studio
   body: >-
-    Perform plays idle, listen, talk, walk, wave and dance clips, with face
-    presets when the model has face shapes. Create turns library art into a 3D
-    model, then rigs its body through Meshy after showing the credit price.
-    Download GLB saves the character with every clip included. The studio is for
-    clothed, invented characters.
+    Start with figure references or character art from the library. Use 3D Model
+    to generate and review a model. Normal library models can be rigged through
+    Meshy after the studio shows the credit price. Animate & Export previews
+    animation clips, changes playback speed, and downloads the animated GLB.
 ---
 
-Animator Studio rigs and animates original Kind Robots characters.
+Animator Studio brings figure references, 3D modeling and character animation together.

@@ -6,9 +6,14 @@ import { build } from 'esbuild'
 import { parse, compileScript } from '@vue/compiler-sfc'
 import { chromium } from 'playwright'
 
+const replyLengthOnly = process.argv.includes('--reply-length')
+
 const fixtures = {
   '@/stores/userStore':
-    "import { reactive } from 'vue'; const user = reactive({ user: { id: 7 }, isLoggedIn: true, isAdmin: false, isFamily: true }); export const useUserStore = () => user",
+    "import { reactive } from 'vue'; const user = reactive({ user: { id: 7 }, isLoggedIn: true, isAdmin: REPLY_LENGTH_ADMIN, isFamily: true }); export const useUserStore = () => user".replace(
+      'REPLY_LENGTH_ADMIN',
+      String(replyLengthOnly),
+    ),
   '@/stores/utils':
     "export const performFetch = async (url, options) => (await fetch(url, { ...options, headers: { 'content-type': 'application/json' } })).json()",
   '@/stores/chatFriendCallStore':
@@ -187,6 +192,12 @@ async function exercise(viewport) {
     [1, snapshot(1, 'idle', [])],
     [2, snapshot(2, 'idle', [])],
   ])
+  const replyChoices = []
+  let rejectFirstDetailed = true
+  if (replyLengthOnly) {
+    Object.assign(states.get(1).thread, { replyTokens: 337 })
+    Object.assign(states.get(2).thread, { origin: 'VOICE_NOTE' })
+  }
   const requests = { get: null, post: null }
   const sends = []
   const retries = []
@@ -239,6 +250,20 @@ async function exercise(viewport) {
       route.request().url(),
     ).pathname.split('/')
     const id = Number(thread)
+    if (route.request().method() === 'PATCH' && operation === 'responder') {
+      const patch = route.request().postDataJSON()
+      replyChoices.push({ id, ...patch })
+      if (patch.replyTokens === 512 && rejectFirstDetailed) {
+        rejectFirstDetailed = false
+        await route.fulfill({ json: { success: false, message: 'Try again' } })
+        return
+      }
+      Object.assign(states.get(id).thread, patch)
+      await route.fulfill({
+        json: { success: true, data: states.get(id).thread },
+      })
+      return
+    }
     if (route.request().method() === 'POST' && operation === 'messages') {
       const sent = route.request().postDataJSON()
       sends.push({ id, sent })
@@ -328,6 +353,62 @@ async function exercise(viewport) {
     assert.equal(artSaves[0]?.loras[0]?.id, 51)
     await page.getByText('Art settings · on', { exact: true }).click()
     await page.evaluate(() => window.chat.stopPolling())
+    if (replyLengthOnly) {
+      const lengths = page.getByRole('combobox', { name: 'Reply length' })
+      await lengths.waitFor()
+      assert.equal(await lengths.inputValue(), 'saved')
+      assert.deepEqual(
+        (await lengths.locator('option').allTextContents()).map((text) =>
+          text.trim(),
+        ),
+        ['Saved length', 'Quick', 'Standard', 'Detailed'],
+      )
+      await lengths.focus()
+      await refresh()
+      assert.equal(await lengths.inputValue(), 'saved')
+      assert.equal(states.get(1).thread.replyTokens, 337)
+      assert.deepEqual(replyChoices, [])
+      await lengths.selectOption('96')
+      await page.waitForFunction(
+        () => window.chat.active?.thread.replyTokens === 96,
+      )
+      assert.equal(states.get(1).thread.replyTokens, 96)
+      await lengths.selectOption('512')
+      await page.getByText('Could not save the reply limit.').waitFor()
+      assert.equal(await lengths.inputValue(), '96')
+      await lengths.selectOption('512')
+      await page.waitForFunction(
+        () => window.chat.active?.thread.replyTokens === 512,
+      )
+      assert.equal(states.get(1).thread.replyTokens, 512)
+      await lengths.selectOption('')
+      await page.waitForFunction(
+        () => window.chat.active?.thread.replyTokens === null,
+      )
+      assert.equal(states.get(1).thread.replyTokens, null)
+      await page.evaluate(() => window.chat.openThread(2))
+      await page.waitForFunction(() => window.chat.active?.thread.id === 2)
+      assert.equal(await lengths.inputValue(), '')
+      assert.equal(
+        await lengths
+          .locator('option')
+          .filter({ hasText: 'Detailed' })
+          .getAttribute('value'),
+        '900',
+      )
+      assert.deepEqual(replyChoices, [
+        { id: 1, replyTokens: 96 },
+        { id: 1, replyTokens: 512 },
+        { id: 1, replyTokens: 512 },
+        { id: 1, replyTokens: null },
+      ])
+      assert.deepEqual(pageErrors, [])
+      console.log(
+        'Reply length options preserve saved/default limits and send scoped PATCHes at',
+        viewport.width,
+      )
+      return
+    }
     const first = hold('post')
     await compose.fill('Hello from the first visit')
     await compose.press('Enter')

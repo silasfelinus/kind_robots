@@ -19,7 +19,7 @@ test('normalizes synthetic JPEGs and strips EXIF before worker staging', async (
   assert.ok((await sharp(image).metadata()).exif)
   const result = await normalizeFigureForgeSource(dataUrl(image))
   const info = await sharp(
-    Buffer.from(result.split(',')[1], 'base64'),
+    Buffer.from(result.slice('data:image/jpeg;base64,'.length), 'base64'),
   ).metadata()
   assert.equal(info.format, 'jpeg')
   assert.equal(info.width, 128)

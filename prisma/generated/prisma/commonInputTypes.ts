@@ -297,6 +297,23 @@ export type BytesWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedBytesFilter<$PrismaModel>
 }
 
+export type EnumChatAttachmentKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.ChatAttachmentKind | Prisma.EnumChatAttachmentKindFieldRefInput<$PrismaModel>
+  in?: $Enums.ChatAttachmentKind[]
+  notIn?: $Enums.ChatAttachmentKind[]
+  not?: Prisma.NestedEnumChatAttachmentKindFilter<$PrismaModel> | $Enums.ChatAttachmentKind
+}
+
+export type EnumChatAttachmentKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ChatAttachmentKind | Prisma.EnumChatAttachmentKindFieldRefInput<$PrismaModel>
+  in?: $Enums.ChatAttachmentKind[]
+  notIn?: $Enums.ChatAttachmentKind[]
+  not?: Prisma.NestedEnumChatAttachmentKindWithAggregatesFilter<$PrismaModel> | $Enums.ChatAttachmentKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumChatAttachmentKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumChatAttachmentKindFilter<$PrismaModel>
+}
+
 export type JsonFilter<$PrismaModel = never> =
 | Prisma.PatchUndefined<
     Prisma.Either<Required<JsonFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonFilterBase<$PrismaModel>>, 'path'>>,
@@ -2045,6 +2062,23 @@ export type NestedBytesWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedBytesFilter<$PrismaModel>
   _max?: Prisma.NestedBytesFilter<$PrismaModel>
+}
+
+export type NestedEnumChatAttachmentKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.ChatAttachmentKind | Prisma.EnumChatAttachmentKindFieldRefInput<$PrismaModel>
+  in?: $Enums.ChatAttachmentKind[]
+  notIn?: $Enums.ChatAttachmentKind[]
+  not?: Prisma.NestedEnumChatAttachmentKindFilter<$PrismaModel> | $Enums.ChatAttachmentKind
+}
+
+export type NestedEnumChatAttachmentKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ChatAttachmentKind | Prisma.EnumChatAttachmentKindFieldRefInput<$PrismaModel>
+  in?: $Enums.ChatAttachmentKind[]
+  notIn?: $Enums.ChatAttachmentKind[]
+  not?: Prisma.NestedEnumChatAttachmentKindWithAggregatesFilter<$PrismaModel> | $Enums.ChatAttachmentKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumChatAttachmentKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumChatAttachmentKindFilter<$PrismaModel>
 }
 
 export type NestedJsonFilter<$PrismaModel = never> =

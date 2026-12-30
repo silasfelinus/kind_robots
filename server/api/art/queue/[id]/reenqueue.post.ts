@@ -3,6 +3,7 @@ import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
 import prisma from '../../../../utils/prisma'
 import { isMesh3dArtJobPayload } from '~/utils/artJobMedia'
 import { isDreamCreationArtKey } from '../../../../utils/dailyDreamCreationArtPayload'
+import { isFigureExpressionReceipt } from '~/utils/figureExpressionSheet'
 import { isDreamDerivativeArtPayload } from '../../../../utils/dailyDreamDerivativeClaimContract'
 import {
   parseArtJobPayload,
@@ -95,6 +96,11 @@ export default defineEventHandler(async (event) => {
       })
 
     const original = parseArtJobPayload(source.payload)
+    if (isFigureExpressionReceipt(original))
+      throw createError({
+        statusCode: 409,
+        message: 'Retry expression sheets from Animator Studio.',
+      })
     if (original.media === 'mesh-import')
       throw createError({
         statusCode: 409,

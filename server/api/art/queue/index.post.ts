@@ -24,6 +24,7 @@ import {
 } from '../../../utils/artRequestKey'
 
 import { isDreamArtSetRequestKey } from '~/utils/dreamArtSetReceipt'
+import { isFigureExpressionKey } from '~/utils/figureExpressionSheet'
 import { isDreamCreationArtKey } from '../../../utils/dailyDreamCreationArtPayload'
 import {
   isDreamDerivativeArtKey,
@@ -119,6 +120,15 @@ export default defineEventHandler(async (event) => {
       throw createError({
         statusCode: 400,
         message: 'Reserved Dream Studio creation receipt.',
+      })
+    if (
+      isFigureExpressionKey(requestKey) ||
+      isFigureExpressionKey(rawPayload.requestKey) ||
+      Object.hasOwn(rawPayload, 'figureExpression')
+    )
+      throw createError({
+        statusCode: 400,
+        message: 'Reserved expression-sheet receipt.',
       })
     if (isDreamArtSetRequestKey(requestKey))
       throw createError({

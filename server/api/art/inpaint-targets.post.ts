@@ -10,6 +10,7 @@ import {
   normalizeArtRequestKey,
 } from '~/server/utils/artRequestKey'
 import { serializeArtJobPayload } from '~/server/utils/artJobPayload'
+import { isFigureExpressionKey } from '~/utils/figureExpressionSheet'
 import { isDreamDerivativeArtKey } from '~/server/utils/dailyDreamDerivativeClaimContract'
 import { isDreamCreationArtKey } from '~/server/utils/dailyDreamCreationArtPayload'
 import {
@@ -141,6 +142,11 @@ export default defineEventHandler(async (event) => {
       throw createError({
         statusCode: 400,
         message: 'Reserved Dream Studio request key.',
+      })
+    if (isFigureExpressionKey(requestKey))
+      throw createError({
+        statusCode: 400,
+        message: 'Reserved expression-sheet request key.',
       })
     let prepared
     try {

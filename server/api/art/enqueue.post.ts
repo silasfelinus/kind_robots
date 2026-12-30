@@ -6,6 +6,11 @@ import { authAndGate } from '../../utils/comfyGate'
 import { effectiveShowMature } from '../../utils/contentAccess'
 import { requireChatMeshAdmin } from '../../utils/chatMeshAvailability'
 import { normalizeFigureForgeSource } from '../../utils/figureForgeSource'
+import { prepareFigureExpressionRequest } from '../../utils/figureExpressionSheet'
+import {
+  FIGURE_EXPRESSION_RECEIPT,
+  isFigureExpressionKey,
+} from '~/utils/figureExpressionSheet'
 import {
   buildFigureArtRequest,
   figureSheetClass,
@@ -231,7 +236,11 @@ function facetRequest(body: ArtEnqueueRequest | null): {
 export default defineEventHandler(async (event) => {
   try {
     const rawBody = (await readBody(event)) as
-      | (ArtEnqueueRequest & { dreamArtSetId?: unknown; figureForge?: unknown })
+      | (ArtEnqueueRequest & {
+          dreamArtSetId?: unknown
+          figureForge?: unknown
+          figureExpression?: unknown
+        })
       | null
     let figureBody: ArtEnqueueRequest | null = null
     let figureView: FigureArtDraft['view'] | null = null
@@ -272,6 +281,22 @@ export default defineEventHandler(async (event) => {
       figureView = draft.view
       figureClass = figureSheetClass(draft.spec)
     }
+    let expressionBody: ArtEnqueueRequest | null = null
+    let expressionOwnerId: number | null = null
+    if (rawBody && Object.hasOwn(rawBody, 'figureExpression')) {
+      const auth = await requireChatMeshAdmin(event)
+      expressionOwnerId = auth.user.id
+      expressionBody =
+        Object.keys(rawBody).length === 1
+          ? await prepareFigureExpressionRequest(rawBody.figureExpression)
+          : null
+      if (!expressionBody)
+        throw createError({
+          statusCode: 400,
+          message:
+            'Choose a valid clothed expression-sheet reference JPEG up to 1024 × 1024.',
+        })
+    }
     const dreamSet =
       rawBody && Object.prototype.hasOwnProperty.call(rawBody, 'dreamArtSetId')
         ? await prepareDreamArtSetDispatch(
@@ -280,7 +305,7 @@ export default defineEventHandler(async (event) => {
           )
         : null
     const body: ArtEnqueueRequest | null =
-      figureBody ?? dreamSet?.body ?? rawBody
+      figureBody ?? expressionBody ?? dreamSet?.body ?? rawBody
     const engine = normalizeEnqueueEngine(body?.engine)
     const requestedPrompt = String(
       body?.promptString || body?.artPrompt || body?.prompt || '',
@@ -316,6 +341,11 @@ export default defineEventHandler(async (event) => {
         statusCode: 400,
         message: 'Reserved Figure Forge request key.',
       })
+    if (isFigureExpressionKey(requestKey) && !expressionBody)
+      throw createError({
+        statusCode: 400,
+        message: 'Reserved expression-sheet request key.',
+      })
     const narrativeContext = narrativeRequest(body)
     const brainstormContext = brainstormRequest(body)
     if (AUDIO_ENGINES.has(engine)) assertPlainAudioRequest(body)
@@ -331,6 +361,12 @@ export default defineEventHandler(async (event) => {
       frames: videoFrames,
       serverId: body?.serverId ?? null,
     })
+    if (expressionBody && (!gate.isAdmin || gate.user.id !== expressionOwnerId))
+      throw createError({
+        statusCode: 403,
+        message:
+          'The expression sheet must use the same administrator account.',
+      })
     if (dreamSet && (gate.user.id !== dreamSet.userId || !gate.free))
       throw createError({
         statusCode: 403,
@@ -607,6 +643,7 @@ export default defineEventHandler(async (event) => {
     )
     if (figureView && figureClass)
       payload.figureForge = { view: figureView, classification: figureClass }
+    if (expressionBody) payload.figureExpression = FIGURE_EXPRESSION_RECEIPT
     if (randomReferences)
       payload.randomReferenceProvenance = randomReferences.provenance
     if (narrativeContext) payload.narrativeContext = narrativeContext

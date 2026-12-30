@@ -2,7 +2,7 @@
 //
 // Admin action: return a stuck job to the queue. Resets it to PENDING, clears
 // the claim, and (by default) resets the attempt counter so a job that
-// exhausted its retries — or a "zombie" stuck RUNNING on a dead relay — can be
+// exhausted its retries ΓÇö or a "zombie" stuck RUNNING on a dead relay ΓÇö can be
 // picked up again. Used by the ArtJob dashboard's requeue button.
 //
 // Admin/server credentials only (same trust level as claim/complete).
@@ -20,6 +20,7 @@ import {
   serializeArtJobPayload,
 } from '../../../../utils/artJobPayload'
 import { isDreamCreationArtKey } from '../../../../utils/dailyDreamCreationArtPayload'
+import { isFigureExpressionReceipt } from '~/utils/figureExpressionSheet'
 import { isDreamDerivativeArtPayload } from '../../../../utils/dailyDreamDerivativeClaimContract'
 import {
   refreshArtJobCheckpointResource,
@@ -57,6 +58,11 @@ export default defineEventHandler(async (event) => {
     }
 
     const original = parseArtJobPayload(job.payload)
+    if (isFigureExpressionReceipt(original))
+      throw createError({
+        statusCode: 409,
+        message: 'Retry expression sheets from Animator Studio.',
+      })
     if (
       isDreamCreationArtKey(original.requestKey) ||
       original.dreamStudioCreation != null ||
@@ -75,7 +81,7 @@ export default defineEventHandler(async (event) => {
     if (job.status === 'DONE') {
       throw createError({
         statusCode: 409,
-        message: `Job ${id} is already DONE — nothing to requeue.`,
+        message: `Job ${id} is already DONE ΓÇö nothing to requeue.`,
       })
     }
 

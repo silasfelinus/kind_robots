@@ -1,6 +1,7 @@
 import type { ArtJob } from '~/prisma/generated/prisma/client'
 import { artRequestKeyFingerprint } from './artRequestKey'
 import { asRecord } from '~/utils/artJobFields'
+import { isFigureExpressionKey } from '~/utils/figureExpressionSheet'
 
 export type ArtJobPayloadRecord = Record<string, unknown>
 
@@ -63,8 +64,9 @@ export function decodeArtJobPayload<T extends Pick<ArtJob, 'payload'>>(
 ): DecodedArtJob<T> {
   const payload = { ...parseArtJobPayload(job.payload) }
   if (
-    typeof payload.requestKey === 'string' &&
-    payload.requestKey.startsWith('figure-forge:')
+    (typeof payload.requestKey === 'string' &&
+      payload.requestKey.startsWith('figure-forge:')) ||
+    isFigureExpressionKey(payload.requestKey)
   )
     delete payload.images
   return { ...job, payload }

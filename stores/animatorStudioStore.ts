@@ -1,0 +1,355 @@
+import { defineStore } from 'pinia'
+import { computed, ref } from 'vue'
+import { performFetch } from '@/stores/utils'
+import { useUserStore } from '@/stores/userStore'
+import { MESH3D_REVISION } from '@/utils/mesh3dArtJob'
+import { MESH_RIG_CREDITS, type MeshRigView } from '@/utils/meshRig'
+
+type LibraryImage = { id: number; thumbnailUrl: string; isMature: boolean }
+type StudioMesh = {
+  jobId: number
+  referenceArtImageId: number
+  requestKey: string | null
+  isMature: boolean
+  catalog: { title: string } | null
+}
+type JobView = { status: string; error: string | null }
+
+const SET = '/holodeck/sets/sister-studio'
+const STORAGE_KEY = 'kind-robots:animator-studio:v1'
+const POLL_MS = 5000
+const SERENDIPITY = {
+  src: `${SET}/serendipity.glb`,
+  hair: `${SET}/hair-curls.glb`,
+  makeup: `${SET}/serendipity-makeup-signature.webp`,
+  label: 'Serendipity',
+}
+
+export const FACE_PRESETS: Record<string, Record<string, number>> = {
+  Neutral: {},
+  Smile: { smile: 0.9 },
+  Grin: { grin: 1, browUp: 0.4 },
+  Surprise: { oh: 0.8, browUp: 1 },
+  Stern: { browDown: 1 },
+  Wink: { smile: 0.6, blinkLeft: 1 },
+}
+
+export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
+  const userStore = useUserStore()
+  const character = ref({ ...SERENDIPITY })
+  const clip = ref('idle')
+  const speed = ref(1)
+  const faceName = ref('Neutral')
+  const clips = ref<string[]>([])
+  const shapes = ref<string[]>([])
+  const images = ref<LibraryImage[]>([])
+  const nextCursor = ref<number | null>(null)
+  const search = ref('')
+  const meshes = ref<StudioMesh[]>([])
+  const imageId = ref<number | null>(null)
+  const buildJobId = ref<number | null>(null)
+  const meshId = ref<number | null>(null)
+  const rig = ref<MeshRigView | null>(null)
+  const working = ref(false)
+  const notice = ref('')
+  const error = ref('')
+  let ownedUrl = ''
+  let timer: ReturnType<typeof setTimeout> | null = null
+  let version = 0
+
+  const face = computed(() => FACE_PRESETS[faceName.value] ?? {})
+  const rigActive = computed(() =>
+    ['STARTING', 'PENDING', 'IN_PROGRESS'].includes(rig.value?.status ?? ''),
+  )
+
+  function meshTitle(mesh: StudioMesh) {
+    return mesh.catalog?.title || `Model ${mesh.jobId}`
+  }
+
+  function persistBuild() {
+    try {
+      if (buildJobId.value)
+        window.localStorage.setItem(STORAGE_KEY, String(buildJobId.value))
+      else window.localStorage.removeItem(STORAGE_KEY)
+    } catch {
+      return
+    }
+  }
+
+  function stop() {
+    version++
+    if (timer) clearTimeout(timer)
+    timer = null
+  }
+
+  function later(run: (current: number) => Promise<void>, current: number) {
+    if (current === version)
+      timer = setTimeout(() => void run(current), POLL_MS)
+  }
+
+  function release() {
+    if (ownedUrl) URL.revokeObjectURL(ownedUrl)
+    ownedUrl = ''
+  }
+
+  function loaded(details: { clips: string[]; shapes: string[] }) {
+    clips.value = details.clips
+    shapes.value = details.shapes
+    if (!details.clips.includes(clip.value)) clip.value = 'idle'
+  }
+
+  function showSerendipity() {
+    release()
+    error.value = ''
+    character.value = { ...SERENDIPITY }
+  }
+
+  async function loadImages(more = false) {
+    const query = new URLSearchParams({ maturity: 'safe', limit: '24' })
+    if (search.value.trim()) query.set('q', search.value.trim())
+    if (more && nextCursor.value) query.set('cursor', String(nextCursor.value))
+    const result = await performFetch<{
+      items: LibraryImage[]
+      nextCursor: number | null
+    }>(`/api/art/image/feed?${query}`)
+    if (!result.success || !result.data) {
+      error.value = result.message || 'The art library could not be loaded.'
+      return
+    }
+    const safe = result.data.items.filter((item) => item.isMature === false)
+    images.value = more ? [...images.value, ...safe] : safe
+    nextCursor.value = result.data.nextCursor
+  }
+
+  async function loadMeshes() {
+    const result = await performFetch<StudioMesh[]>(
+      '/api/art/queue/mesh-showcase',
+      { cache: 'no-store' },
+    )
+    if (result.success)
+      meshes.value = (result.data ?? []).filter((mesh) => !mesh.isMature)
+  }
+
+  async function pollBuild(current: number) {
+    if (current !== version || !buildJobId.value) return
+    const jobId = buildJobId.value
+    const result = await performFetch<{ job: JobView }>(
+      `/api/art/queue/${jobId}`,
+      { cache: 'no-store' },
+    )
+    if (current !== version) return
+    const job = result.success ? result.data?.job : null
+    if (!job) {
+      error.value = result.message || 'Could not check the 3D model.'
+      if (result.status === 404 || result.status === 403) {
+        buildJobId.value = null
+        persistBuild()
+        return
+      }
+      return later(pollBuild, current)
+    }
+    error.value = ''
+    if (job.status === 'DONE') {
+      buildJobId.value = null
+      persistBuild()
+      notice.value = '3D model ready to rig.'
+      await loadMeshes()
+      if (current === version) await chooseMesh(jobId)
+      return
+    }
+    if (job.status === 'FAILED' || job.status === 'CANCELLED') {
+      buildJobId.value = null
+      persistBuild()
+      notice.value = ''
+      error.value = job.error || 'The 3D model failed.'
+      return
+    }
+    notice.value =
+      job.status === 'RUNNING'
+        ? 'Building the 3D model.'
+        : '3D model is in the queue.'
+    later(pollBuild, current)
+  }
+
+  async function buildModel() {
+    if (!imageId.value || working.value || buildJobId.value || rigActive.value)
+      return
+    working.value = true
+    error.value = ''
+    const seed = Math.floor(Math.random() * (2 ** 31 - 1))
+    try {
+      const result = await performFetch<{ jobId: number }>(
+        '/api/art/queue/mesh-enqueue',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            requestKey: `animator-studio:${imageId.value}:${seed}`,
+            payload: {
+              media: 'mesh-3d',
+              mesh3d: {
+                schemaVersion: MESH3D_REVISION,
+                profile: 'trellis2',
+                referenceArtImageId: imageId.value,
+                seed,
+              },
+            },
+          }),
+        },
+      )
+      if (!result.success || !result.data?.jobId) {
+        error.value = result.message || 'The 3D request was not accepted.'
+        return
+      }
+      buildJobId.value = result.data.jobId
+      persistBuild()
+      notice.value = '3D model is in the queue.'
+    } finally {
+      working.value = false
+    }
+    stop()
+    later(pollBuild, version)
+  }
+
+  async function pollRig(current: number) {
+    const id = meshId.value
+    if (current !== version || !id) return
+    const result = await performFetch<MeshRigView | null>(
+      `/api/art/queue/${id}/rig`,
+      { cache: 'no-store' },
+    )
+    if (current !== version) return
+    if (!result.success) {
+      error.value = result.message || 'Could not check the rig.'
+      if (rigActive.value) later(pollRig, current)
+      return
+    }
+    rig.value = result.data?.status ? result.data : null
+    if (rig.value?.status === 'SUCCEEDED') return openRig(current)
+    if (rigActive.value) later(pollRig, current)
+  }
+
+  async function chooseMesh(id: number) {
+    stop()
+    meshId.value = id
+    rig.value = null
+    error.value = ''
+    await pollRig(version)
+  }
+
+  async function startRig() {
+    const id = meshId.value
+    if (!id || working.value || rigActive.value) return
+    stop()
+    working.value = true
+    error.value = ''
+    try {
+      const result = await performFetch<MeshRigView>(
+        `/api/art/queue/${id}/rig`,
+        {
+          method: 'POST',
+          body: JSON.stringify({ credits: MESH_RIG_CREDITS }),
+        },
+        0,
+        150_000,
+      )
+      if (!result.success || !result.data) {
+        error.value = result.message || 'Rigging could not start.'
+        return
+      }
+      rig.value = result.data
+    } finally {
+      working.value = false
+    }
+    later(pollRig, version)
+  }
+
+  async function openRig(current: number) {
+    const id = meshId.value
+    const mesh = meshes.value.find((item) => item.jobId === id)
+    const token = userStore.token || userStore.user?.token || ''
+    try {
+      const response = await fetch(`/api/art/queue/${id}/rig?file=1`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+        signal: AbortSignal.timeout(90_000),
+      })
+      if (
+        !response.ok ||
+        !(response.headers.get('content-type') || '').startsWith(
+          'model/gltf-binary',
+        )
+      )
+        throw new Error('The rigged model could not be loaded.')
+      const url = URL.createObjectURL(await response.blob())
+      if (current !== version) return URL.revokeObjectURL(url)
+      release()
+      ownedUrl = url
+      character.value = {
+        src: url,
+        hair: '',
+        makeup: '',
+        label: mesh ? meshTitle(mesh) : `Model ${id}`,
+      }
+    } catch (reason) {
+      if (current === version)
+        error.value =
+          reason instanceof Error ? reason.message : 'Loading failed.'
+    }
+  }
+
+  async function openLibrary() {
+    await Promise.all([loadImages(), loadMeshes()])
+  }
+
+  function resume() {
+    stop()
+    let saved: number
+    try {
+      saved = Number(window.localStorage.getItem(STORAGE_KEY))
+    } catch {
+      return
+    }
+    if (Number.isSafeInteger(saved) && saved > 0) {
+      buildJobId.value = saved
+      void pollBuild(version)
+    }
+  }
+
+  function close() {
+    stop()
+    release()
+    character.value = { ...SERENDIPITY }
+  }
+
+  return {
+    character,
+    clip,
+    speed,
+    faceName,
+    face,
+    clips,
+    shapes,
+    images,
+    nextCursor,
+    search,
+    meshes,
+    imageId,
+    buildJobId,
+    meshId,
+    rig,
+    rigActive,
+    working,
+    notice,
+    error,
+    meshTitle,
+    loaded,
+    showSerendipity,
+    loadImages,
+    openLibrary,
+    buildModel,
+    chooseMesh,
+    startRig,
+    resume,
+    close,
+  }
+})

@@ -1,0 +1,295 @@
+<template>
+  <div
+    ref="host"
+    class="absolute inset-0 touch-none"
+    data-testid="animator-stage"
+    :data-ready="ready ? 'true' : 'false'"
+    role="img"
+    :aria-label="label"
+  />
+</template>
+
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import * as THREE from 'three'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js'
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import {
+  buildStudioClips,
+  faceShapes,
+  missingBones,
+} from '@/utils/animatorClips'
+
+const props = defineProps<{
+  src: string
+  hair?: string
+  makeup?: string
+  label: string
+  clip: string
+  speed: number
+  face: Record<string, number>
+}>()
+const emit = defineEmits<{
+  loaded: [{ clips: string[]; shapes: string[] }]
+  failed: [string]
+}>()
+
+const CURLS = { scale: 1.6, lift: 0.5, forward: -0.3, color: 0x17131c }
+const EYELID = 0x8a63a8
+const host = ref<HTMLDivElement | null>(null)
+const ready = ref(false)
+const scene = new THREE.Scene()
+const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 100)
+const timer = new THREE.Timer()
+let renderer: THREE.WebGLRenderer | null = null
+let controls: OrbitControls | null = null
+let observer: ResizeObserver | null = null
+let model: THREE.Object3D | null = null
+let mixer: THREE.AnimationMixer | null = null
+let action: THREE.AnimationAction | null = null
+let clips: THREE.AnimationClip[] = []
+let frame = 0
+let version = 0
+const animated = new WeakMap<THREE.Mesh, number[]>()
+
+function dispose(object: THREE.Object3D) {
+  object.traverse((node) => {
+    const mesh = node as THREE.Mesh
+    if (!mesh.isMesh) return
+    mesh.geometry.dispose()
+    for (const material of [mesh.material].flat()) {
+      for (const value of Object.values(material))
+        if (value instanceof THREE.Texture) value.dispose()
+      material.dispose()
+    }
+  })
+}
+
+function clearModel() {
+  mixer?.stopAllAction()
+  mixer = null
+  action = null
+  clips = []
+  if (model) {
+    scene.remove(model)
+    dispose(model)
+  }
+  model = null
+  ready.value = false
+}
+
+function frameModel(object: THREE.Object3D) {
+  object.updateMatrixWorld(true)
+  const box = new THREE.Box3().setFromObject(object, true)
+  const size = box.getSize(new THREE.Vector3())
+  const center = box.getCenter(new THREE.Vector3())
+  const scale = 1.7 / (size.y || 1)
+  object.scale.multiplyScalar(scale)
+  object.position.sub(
+    new THREE.Vector3(center.x, box.min.y, center.z).multiplyScalar(scale),
+  )
+  camera.position.set(0.9, 1.25, 3.9)
+  controls?.target.set(0, 0.88, 0)
+  controls?.update()
+}
+
+async function addHair(root: THREE.Object3D, src: string) {
+  const head = root.getObjectByName('Head')
+  const cap = root.getObjectByName('buzz')
+  if (!head || !cap) return
+  const hair = (await new GLTFLoader().loadAsync(src)).scene
+  root.updateMatrixWorld(true)
+  const box = new THREE.Box3().setFromObject(cap, true)
+  const size = box.getSize(new THREE.Vector3())
+  hair.scale.setScalar(size.x * CURLS.scale)
+  hair.position.set(
+    (box.min.x + box.max.x) / 2,
+    box.max.y + size.x * CURLS.lift,
+    (box.min.z + box.max.z) / 2 + size.x * CURLS.forward,
+  )
+  hair.updateMatrixWorld(true)
+  hair.traverse((node) => {
+    const mesh = node as THREE.Mesh
+    if (!mesh.isMesh) return
+    for (const material of [mesh.material].flat())
+      if ('color' in material) (material.color as THREE.Color).set(CURLS.color)
+  })
+  cap.visible = false
+  head.attach(hair)
+}
+
+async function addMakeup(root: THREE.Object3D, src: string) {
+  const overlay = await new THREE.ImageLoader().loadAsync(src)
+  root.traverse((node) => {
+    const mesh = node as THREE.Mesh
+    if (!mesh.isMesh) return
+    const material = mesh.material as THREE.MeshStandardMaterial
+    if (mesh.name === 'shade') material.color.set(EYELID)
+    if (mesh.name !== 'face' || !material.map) return
+    const base = material.map.image as CanvasImageSource & {
+      width: number
+      height: number
+    }
+    const canvas = document.createElement('canvas')
+    canvas.width = base.width
+    canvas.height = base.height
+    const context = canvas.getContext('2d')
+    if (!context) return
+    context.drawImage(base, 0, 0)
+    context.drawImage(overlay, 0, 0, canvas.width, canvas.height)
+    const painted = new THREE.CanvasTexture(canvas)
+    painted.colorSpace = THREE.SRGBColorSpace
+    painted.flipY = false
+    material.map.dispose()
+    material.map = painted
+  })
+}
+
+async function dress(root: THREE.Object3D) {
+  if (props.makeup) await addMakeup(root, props.makeup)
+  if (props.hair) await addHair(root, props.hair)
+}
+
+function play(name: string) {
+  if (!mixer) return
+  const clip = clips.find((item) => item.name === name)
+  if (!clip) return
+  const next = mixer.clipAction(clip)
+  if (next === action) return
+  next.reset().play()
+  if (action) next.crossFadeFrom(action, 0.3, false)
+  action = next
+}
+
+function eachFace(run: (mesh: THREE.Mesh, weights: number[]) => void) {
+  model?.traverse((node) => {
+    const mesh = node as THREE.Mesh
+    if (
+      mesh.morphTargetDictionary &&
+      mesh.morphTargetInfluences &&
+      'blinkLeft' in mesh.morphTargetDictionary
+    )
+      run(mesh, mesh.morphTargetInfluences)
+  })
+}
+
+function updatePose(delta: number) {
+  eachFace((mesh, weights) => {
+    const saved = animated.get(mesh)
+    if (saved) saved.forEach((value, index) => (weights[index] = value))
+  })
+  mixer?.update(delta)
+  eachFace((mesh, weights) => {
+    animated.set(mesh, [...weights])
+    for (const [name, index] of Object.entries(mesh.morphTargetDictionary!))
+      weights[index] = Math.max(weights[index] ?? 0, props.face[name] ?? 0)
+  })
+}
+
+async function load() {
+  const current = ++version
+  clearModel()
+  if (!props.src) return
+  try {
+    const gltf = await new GLTFLoader().loadAsync(props.src)
+    if (current !== version) return dispose(gltf.scene)
+    const missing = missingBones(gltf.scene)
+    if (missing.length) {
+      dispose(gltf.scene)
+      emit('failed', 'This model has no matching body skeleton yet.')
+      return
+    }
+    clips = buildStudioClips(gltf.scene, gltf.animations)
+    await dress(gltf.scene)
+    if (current !== version) return dispose(gltf.scene)
+    model = gltf.scene
+    frameModel(model)
+    model.traverse((node) => (node.frustumCulled = false))
+    scene.add(model)
+    mixer = new THREE.AnimationMixer(model)
+    play(props.clip)
+    ready.value = true
+    emit('loaded', {
+      clips: clips.map((clip) => clip.name),
+      shapes: faceShapes(model),
+    })
+  } catch {
+    if (current === version) emit('failed', 'The model could not be loaded.')
+  }
+}
+
+function resize() {
+  const element = host.value
+  if (!element || !renderer) return
+  const width = Math.max(1, element.clientWidth)
+  const height = Math.max(1, element.clientHeight)
+  renderer.setSize(width, height, false)
+  camera.aspect = width / height
+  camera.updateProjectionMatrix()
+}
+
+function animate(time?: number) {
+  frame = requestAnimationFrame(animate)
+  timer.update(time)
+  updatePose(Math.min(timer.getDelta(), 0.1) * props.speed)
+  controls?.update()
+  renderer?.render(scene, camera)
+}
+
+async function exportGlb(): Promise<Blob> {
+  if (!props.src) throw new Error('Choose a character first.')
+  const gltf = await new GLTFLoader().loadAsync(props.src)
+  try {
+    const animations = buildStudioClips(gltf.scene, gltf.animations)
+    await dress(gltf.scene)
+    const result = await new GLTFExporter().parseAsync(gltf.scene, {
+      binary: true,
+      animations,
+      onlyVisible: true,
+    })
+    return new Blob([result as ArrayBuffer], { type: 'model/gltf-binary' })
+  } finally {
+    dispose(gltf.scene)
+  }
+}
+
+defineExpose({ exportGlb })
+
+onMounted(() => {
+  const element = host.value
+  if (!element) return
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+  renderer.domElement.className = 'size-full'
+  element.appendChild(renderer.domElement)
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x4a3a66, 2))
+  const key = new THREE.DirectionalLight(0xffffff, 2)
+  key.position.set(2, 4, 4)
+  scene.add(key)
+  controls = new OrbitControls(camera, renderer.domElement)
+  controls.enableDamping = true
+  controls.enablePan = false
+  controls.minDistance = 1
+  controls.maxDistance = 7
+  observer = new ResizeObserver(resize)
+  observer.observe(element)
+  resize()
+  animate()
+  void load()
+})
+
+watch(() => props.src, load)
+watch(() => props.clip, play)
+
+onBeforeUnmount(() => {
+  version++
+  cancelAnimationFrame(frame)
+  observer?.disconnect()
+  controls?.dispose()
+  clearModel()
+  renderer?.dispose()
+  renderer?.domElement.remove()
+  renderer = null
+})
+</script>

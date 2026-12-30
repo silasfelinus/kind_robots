@@ -157,10 +157,14 @@ export function workDependencies(
   }
 }
 
-
 const projectSlugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const words = (value: string) =>
-  ' ' + value.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' '
+  ' ' +
+  value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim() +
+  ' '
 
 /** The model never selects a project argument. Require an unambiguous name
  * from the owner's actual request and the current project list. */
@@ -204,8 +208,7 @@ export function workProjectRepository(
   const matches = allowed.filter((repo) => {
     const parts = repo.split('/')
     return (
-      parts.length === 2 &&
-      parts[1]?.toLowerCase().replace(/_/g, '-') === slug
+      parts.length === 2 && parts[1]?.toLowerCase().replace(/_/g, '-') === slug
     )
   })
   return matches.length === 1 ? matches[0]! : null

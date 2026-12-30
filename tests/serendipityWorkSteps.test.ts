@@ -116,10 +116,16 @@ test('project selectors require one explicitly named active project', () => {
     { slug: 'holodeck', name: 'Holodeck' },
     { slug: 'kind-robots', name: 'Kind Robots' },
   ]
-  assert.equal(namedWorkProject('Check Holodeck and its PRs', projects), 'holodeck')
+  assert.equal(
+    namedWorkProject('Check Holodeck and its PRs', projects),
+    'holodeck',
+  )
   assert.equal(namedWorkProject('Check kind_robots', projects), 'kind-robots')
   assert.equal(namedWorkProject('Check holodecks', projects), null)
-  assert.equal(namedWorkProject('Check Holodeck and Kind Robots', projects), null)
+  assert.equal(
+    namedWorkProject('Check Holodeck and Kind Robots', projects),
+    null,
+  )
   assert.equal(namedWorkProject('Check another repo', projects), null)
   assert.equal(namedWorkProject('Check Holodeck', []), null)
 })
@@ -127,7 +133,10 @@ test('project selectors require one explicitly named active project', () => {
 test('dependent project scope uses only an exact verified receipt and approved unique repository', () => {
   const slug = 'kind-robots'
   assert.equal(
-    checkedWorkProject({ links: [{ url: '/conductor?project=kind-robots' }] }, slug),
+    checkedWorkProject(
+      { links: [{ url: '/conductor?project=kind-robots' }] },
+      slug,
+    ),
     slug,
   )
   assert.equal(checkedWorkProject({ summary: 'kind-robots' }, slug), null)
@@ -156,7 +165,10 @@ test('dependent project scope uses only an exact verified receipt and approved u
     workProjectFromDependency('[0]', 1, [{ ...row, tool: 'art_queue' }], slug),
     null,
   )
-  assert.equal(workProjectRepository(slug, ['owner/kind_robots']), 'owner/kind_robots')
+  assert.equal(
+    workProjectRepository(slug, ['owner/kind_robots']),
+    'owner/kind_robots',
+  )
   assert.equal(workProjectRepository(slug, ['owner/other']), null)
   assert.equal(
     workProjectRepository(slug, ['owner/kind_robots', 'other/kind-robots']),

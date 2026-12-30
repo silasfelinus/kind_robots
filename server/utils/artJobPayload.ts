@@ -61,10 +61,19 @@ export function attemptFingerprintFromPayload(value: unknown): string | null {
 export function decodeArtJobPayload<T extends Pick<ArtJob, 'payload'>>(
   job: T,
 ): DecodedArtJob<T> {
-  return {
-    ...job,
-    payload: parseArtJobPayload(job.payload),
-  }
+  const payload = { ...parseArtJobPayload(job.payload) }
+  if (
+    typeof payload.requestKey === 'string' &&
+    payload.requestKey.startsWith('figure-forge:')
+  )
+    delete payload.images
+  return { ...job, payload }
+}
+
+export function decodeClaimedArtJobPayload<T extends Pick<ArtJob, 'payload'>>(
+  job: T,
+): DecodedArtJob<T> {
+  return { ...job, payload: parseArtJobPayload(job.payload) }
 }
 
 // The concrete seed a Comfy graph render actually used. For the graph engines

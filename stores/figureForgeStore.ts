@@ -1,20 +1,15 @@
 import { defineStore } from 'pinia'
-import { computed, reactive, ref } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import { performFetch } from '@/stores/utils'
 import { useUserStore } from '@/stores/userStore'
 import {
   DEFAULT_FIGURE,
-  FIGURE_AGES,
-  FIGURE_BODIES,
-  FIGURE_BUILDS,
-  FIGURE_ENGINES,
-  FIGURE_POSES,
-  FIGURE_STYLES,
-  buildFigureArtRequest,
+  FIGURE_VIEW_ORDER,
+  type FigureView,
   figureRefusal,
   type FigureSpec,
 } from '@/utils/figureForge'
-import { MESH3D_REVISION, type Mesh3dProfile } from '@/utils/mesh3dArtJob'
+type StudioMeshProfile = 'mv-turbo' | 'trellis2'
 
 type JobView = {
   status: string
@@ -23,20 +18,38 @@ type JobView = {
 }
 type Stage = 'idle' | 'image' | 'review' | 'mesh' | 'done'
 type SavedForge = {
-  spec: FigureSpec
   imageJobId: number | null
   imageId: number | null
   meshJobId: number | null
 }
 
-const STORAGE_KEY = 'kind-robots:figure-forge:v1'
+const STORAGE_KEY = 'kind-robots:figure-forge:v2'
 const POLL_MS = 5000
 const MAX_SEED = 2 ** 31 - 1
 
 export const useFigureForgeStore = defineStore('figureForge', () => {
   const userStore = useUserStore()
   const spec = reactive<FigureSpec>({ ...DEFAULT_FIGURE })
-  const profile = ref<Mesh3dProfile>('v2.1')
+  const profile = ref<StudioMeshProfile>('mv-turbo')
+  const activeView = ref<FigureView>('front')
+  const viewOrder = FIGURE_VIEW_ORDER
+  const referenceSources = ref<string[]>([])
+  const sourceImageBase64 = ref('')
+  const preparingReferences = ref(false)
+  let referenceVersion = 0
+  const showMature = computed(() => userStore.showMature)
+  const accountId = computed(() => userStore.user?.id)
+  const sheetClass = computed(() =>
+    spec.variant === 'anatomy'
+      ? 'anatomy'
+      : spec.markMature
+        ? 'clothed-mature'
+        : 'clothed',
+  )
+  const storageKey = () =>
+    accountId.value
+      ? `${STORAGE_KEY}:${accountId.value}:${sheetClass.value}:${activeView.value}`
+      : null
   const imageJobId = ref<number | null>(null)
   const imageId = ref<number | null>(null)
   const meshJobId = ref<number | null>(null)
@@ -48,8 +61,10 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
   let timer: ReturnType<typeof setTimeout> | null = null
   let version = 0
 
-  const refusal = computed(() => figureRefusal(spec.details))
-  const canUseMature = computed(() => userStore.showMature)
+  const refusal = computed(() => figureRefusal(spec, !!sourceImageBase64.value))
+  const canUseMature = computed(
+    () => sheetClass.value === 'clothed' || showMature.value,
+  )
   const stage = computed<Stage>(() => {
     if (meshUrl.value) return 'done'
     if (meshJobId.value) return 'mesh'
@@ -61,30 +76,107 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
     () => submitting.value || stage.value === 'image' || stage.value === 'mesh',
   )
 
+  const canCreateReference = computed(
+    () =>
+      !!accountId.value &&
+      !busy.value &&
+      !preparingReferences.value &&
+      canUseMature.value &&
+      !refusal.value,
+  )
+
   function persist() {
+    const key = storageKey()
+    if (!key) return
     const saved: SavedForge = {
-      spec: { ...spec },
       imageJobId: imageJobId.value,
       imageId: imageId.value,
       meshJobId: meshJobId.value,
     }
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(saved))
+      window.localStorage.setItem(key, JSON.stringify(saved))
     } catch {
       return
     }
   }
 
-  function restoreSpec(saved: Partial<FigureSpec> | undefined) {
-    if (!saved) return
-    if (saved.body && saved.body in FIGURE_BODIES) spec.body = saved.body
-    if (saved.age && saved.age in FIGURE_AGES) spec.age = saved.age
-    if (saved.build && saved.build in FIGURE_BUILDS) spec.build = saved.build
-    if (saved.style && saved.style in FIGURE_STYLES) spec.style = saved.style
-    if (saved.pose && saved.pose in FIGURE_POSES) spec.pose = saved.pose
-    if (saved.engine && saved.engine in FIGURE_ENGINES)
-      spec.engine = saved.engine
-    if (typeof saved.details === 'string') spec.details = saved.details
+  function clearReferenceFiles() {
+    referenceVersion++
+    preparingReferences.value = false
+    referenceSources.value.forEach((url) => URL.revokeObjectURL(url))
+    referenceSources.value = []
+    sourceImageBase64.value = ''
+  }
+
+  async function referenceJpeg(files: Blob[]) {
+    const canvas = document.createElement('canvas')
+    const multi = files.length > 1
+    canvas.width = 1024
+    canvas.height = files.length === 2 ? 512 : 1024
+    const context = canvas.getContext('2d')
+    if (!context) throw new Error('Image preparation is unavailable.')
+    context.fillStyle = '#ddd'
+    context.fillRect(0, 0, canvas.width, canvas.height)
+    for (const [index, file] of files.entries()) {
+      const bitmap = await createImageBitmap(file)
+      try {
+        if (
+          !bitmap.width ||
+          !bitmap.height ||
+          bitmap.width * bitmap.height > 40000000
+        )
+          throw new Error('Choose reference images smaller than 40 megapixels.')
+        const size = multi ? 512 : 1024
+        const ratio = Math.min(size / bitmap.width, size / bitmap.height)
+        const width = bitmap.width * ratio
+        const height = bitmap.height * ratio
+        context.drawImage(
+          bitmap,
+          (index % 2) * size + (size - width) / 2,
+          Math.floor(index / 2) * size + (size - height) / 2,
+          width,
+          height,
+        )
+      } finally {
+        bitmap.close()
+      }
+    }
+    return canvas.toDataURL('image/jpeg', 0.86)
+  }
+
+  async function setReferenceFiles(files: File[]) {
+    if (submitting.value || !files.length) return
+    if (spec.variant !== 'clothed') {
+      error.value = 'Photo references are only available for clothed sheets.'
+      return
+    }
+    if (
+      files.length > 4 ||
+      files.some(
+        (file) =>
+          !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
+          file.size > 12 * 1024 * 1024,
+      )
+    ) {
+      error.value =
+        'Choose up to four JPEG, PNG, or WebP images, each at most 12 MB.'
+      return
+    }
+    const current = ++referenceVersion
+    preparingReferences.value = true
+    error.value = ''
+    try {
+      const jpeg = await referenceJpeg(files)
+      if (current !== referenceVersion) return
+      clearReferenceFiles()
+      referenceSources.value = files.map((file) => URL.createObjectURL(file))
+      sourceImageBase64.value = jpeg
+    } catch {
+      if (current === referenceVersion)
+        error.value = 'Could not prepare those reference images.'
+    } finally {
+      if (current === referenceVersion) preparingReferences.value = false
+    }
   }
 
   function releaseMesh() {
@@ -215,15 +307,52 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
   }
 
   async function createReference() {
-    if (busy.value || refusal.value || !canUseMature.value) return
+    if (!canCreateReference.value) return
     stop()
     const current = version
     const seed = newSeed()
-    const jobId = await submit(
-      '/api/art/enqueue',
-      buildFigureArtRequest(spec, `figure-forge:${Date.now()}:${seed}`, seed),
-    )
-    if (!jobId) return
+    let source = sourceImageBase64.value
+    // A reviewed front view gives text-only characters an identity anchor.
+    if (!source && spec.variant === 'clothed' && activeView.value !== 'front') {
+      submitting.value = true
+      try {
+        const key = `${STORAGE_KEY}:${accountId.value}:${sheetClass.value}:front`
+        const front = JSON.parse(
+          window.localStorage.getItem(key) ?? 'null',
+        ) as SavedForge | null
+        if (!front?.imageId)
+          throw new Error('Generate and review the front view first.')
+        const url = await fetchFile(
+          `/api/art/images/${front.imageId}/file`,
+          'image/',
+        )
+        try {
+          source = await referenceJpeg([await (await fetch(url)).blob()])
+        } finally {
+          URL.revokeObjectURL(url)
+        }
+      } catch (reason) {
+        if (current === version)
+          error.value =
+            reason instanceof Error
+              ? reason.message
+              : 'Could not load the front view.'
+        return
+      } finally {
+        submitting.value = false
+      }
+    }
+    if (current !== version) return
+    const jobId = await submit('/api/art/enqueue', {
+      figureForge: {
+        spec: { ...spec },
+        view: activeView.value,
+        requestKey: `figure-forge:${crypto.randomUUID()}`,
+        seed,
+        ...(source ? { sourceImageBase64: source } : {}),
+      },
+    })
+    if (!jobId || current !== version) return
     releaseImage()
     releaseMesh()
     imageId.value = null
@@ -235,23 +364,16 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
   }
 
   async function createMesh() {
-    if (busy.value || !imageId.value) return
+    if (busy.value || !canUseMature.value || !imageId.value || !imageUrl.value)
+      return
     stop()
     const current = version
-    const seed = newSeed()
-    const jobId = await submit('/api/art/queue/mesh-enqueue', {
-      requestKey: `figure-forge:${imageId.value}:${seed}`,
-      payload: {
-        media: 'mesh-3d',
-        mesh3d: {
-          schemaVersion: MESH3D_REVISION,
-          profile: profile.value,
-          referenceArtImageId: imageId.value,
-          seed,
-        },
-      },
+    const jobId = await submit('/api/chat-threads/mesh', {
+      requestKey: `chat-mesh:${crypto.randomUUID()}`,
+      referenceArtImageId: imageId.value,
+      profile: profile.value,
     })
-    if (!jobId) return
+    if (!jobId || current !== version) return
     releaseMesh()
     meshJobId.value = jobId
     jobStatus.value = 'PENDING'
@@ -262,11 +384,18 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
   async function resume() {
     stop()
     const current = version
+    releaseImage()
+    releaseMesh()
+    imageJobId.value = null
+    imageId.value = null
+    meshJobId.value = null
+    jobStatus.value = ''
+    error.value = ''
+    if (!storageKey() || !canUseMature.value) return
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY)
+      const raw = window.localStorage.getItem(storageKey()!)
       if (raw) {
         const saved = JSON.parse(raw) as Partial<SavedForge>
-        restoreSpec(saved.spec)
         imageJobId.value = saved.imageJobId ?? null
         imageId.value = saved.imageId ?? null
         meshJobId.value = saved.meshJobId ?? null
@@ -280,7 +409,30 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
       await poll(current)
   }
 
+  function setActiveView(view: FigureView) {
+    if (viewOrder.includes(view) && !submitting.value) activeView.value = view
+  }
+
+  watch(
+    [activeView, sheetClass, showMature],
+    () => {
+      if (!import.meta.client) return
+      if (spec.variant === 'anatomy') clearReferenceFiles()
+      void resume()
+    },
+    { flush: 'sync' },
+  )
+  watch(
+    accountId,
+    () => {
+      clearReferenceFiles()
+      if (import.meta.client) void resume()
+    },
+    { flush: 'sync' },
+  )
+
   function close() {
+    clearReferenceFiles()
     stop()
     releaseImage()
     releaseMesh()
@@ -298,6 +450,15 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
     error,
     refusal,
     canUseMature,
+    showMature,
+    canCreateReference,
+    activeView,
+    viewOrder,
+    setActiveView,
+    referenceSources,
+    preparingReferences,
+    setReferenceFiles,
+    clearReferenceFiles,
     stage,
     busy,
     createReference,

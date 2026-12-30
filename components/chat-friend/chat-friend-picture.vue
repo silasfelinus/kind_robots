@@ -55,7 +55,7 @@ const viewer = ref<HTMLDialogElement | null>(null)
 const alt = computed(() =>
   props.drawn
     ? `A picture she drew: ${props.drawn}`
-    : 'The screenshot sent with this message',
+    : 'Picture attached to this message',
 )
 
 async function enlarge() {

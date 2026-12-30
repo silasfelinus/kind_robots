@@ -219,6 +219,7 @@
         id="private-video-preset"
         v-model="preset"
         class="select select-sm w-full"
+        @change="presetTouched = true"
       >
         <option value="wan-startup-webm">WebM video</option>
         <option value="wan-startup-webp">Animated WebP</option>
@@ -274,8 +275,11 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useUserStore } from '@/stores/userStore'
 import { useVideoStore } from '@/stores/videoStore'
+import { performFetch } from '@/stores/utils'
 import {
+  DEFAULT_PRIVATE_VIDEO_PRESET,
   PRIVATE_VIDEO_MAX_IMAGE_BYTES,
+  isPrivateVideoPreset,
   validPrivateVideoReference,
   type PrivateVideoPreset,
 } from '@/utils/serendipityVideo'
@@ -288,7 +292,10 @@ const reference = ref('')
 const referenceId = ref<number | null>(null)
 const referenceMature = ref(false)
 const recentVisible = ref(false)
-const preset = ref<PrivateVideoPreset>('wan-startup-webm')
+const preset = ref<PrivateVideoPreset>(DEFAULT_PRIVATE_VIDEO_PRESET)
+const presetTouched = ref(false)
+const startingPreset = ref(true)
+let mounted = true
 const mature = ref(false)
 const loadingReference = ref(false)
 const error = ref('')
@@ -333,6 +340,7 @@ const canSubmit = computed(
     allowed.value &&
     !!prompt.value.trim() &&
     !loadingReference.value &&
+    (!startingPreset.value || presetTouched.value) &&
     !retryLoading.value &&
     (!retryRequiresReference.value || !!reference.value) &&
     (!retryMature.value || (mature.value && canUseMature.value)) &&
@@ -466,6 +474,7 @@ async function loadRetryDraft(id: number) {
     retryRequiresReference.value = draft.requiresReference
     retryMature.value = draft.isMature
     prompt.value = draft.promptString
+    presetTouched.value = true
     preset.value = draft.presetId
     mature.value = draft.isMature
   } catch {
@@ -510,13 +519,44 @@ watch(
     prompt.value = value
   },
 )
+async function applySavedPreset() {
+  const account = user.user?.id
+  if (!allowed.value || !account) return
+  const response = await performFetch<{ presetId: PrivateVideoPreset | null }>(
+    '/api/chat-threads/art-settings?section=video',
+    { cache: 'no-store' },
+    1,
+    4_000,
+  )
+  if (
+    mounted &&
+    allowed.value &&
+    account === user.user?.id &&
+    !presetTouched.value &&
+    !retryLoading.value &&
+    !video.pendingSubmissionKey &&
+    response.success &&
+    isPrivateVideoPreset(response.data?.presetId)
+  ) {
+    preset.value = response.data.presetId
+  }
+}
+
 onMounted(() => {
-  if (allowed.value) void video.fetchJobs(1)
+  if (allowed.value) {
+    void video.fetchJobs(1)
+    void applySavedPreset()
+      .catch(() => {})
+      .finally(() => {
+        if (mounted) startingPreset.value = false
+      })
+  } else startingPreset.value = false
   timer = setInterval(() => {
     if (allowed.value && video.hasActiveJobs) void video.fetchJobs()
   }, 5000)
 })
 onBeforeUnmount(() => {
+  mounted = false
   resetRetryDraft()
   recentVisible.value = false
   if (timer) clearInterval(timer)

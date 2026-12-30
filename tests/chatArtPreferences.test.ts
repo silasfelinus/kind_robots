@@ -11,6 +11,38 @@ import {
   splitChatArtModel,
 } from '../utils/chatArtPreferences'
 
+import {
+  DEFAULT_PRIVATE_VIDEO_PRESET,
+  privateVideoInput,
+} from '../utils/serendipityVideo'
+
+test('legacy image settings keep the original clip default and reject unsupported presets', () => {
+  const legacy = { enabled: false, checkpointId: null, phrases: [], loras: [] }
+  assert.equal(parseChatArtSettings(legacy)?.videoPresetId, null)
+  assert.equal(DEFAULT_PRIVATE_VIDEO_PRESET, 'wan-startup-webm')
+  assert.equal(
+    parseChatArtSettings({ ...legacy, videoPresetId: 'ltx-full-quality' }),
+    null,
+  )
+  const settings = parseChatArtSettings({
+    ...legacy,
+    videoPresetId: 'wan-startup-webp',
+  })
+  assert.equal(settings?.videoPresetId, 'wan-startup-webp')
+  const input = privateVideoInput({
+    requestKey: 'serendipity-video:00000000-0000-0000-0000-000000000000',
+    promptString: 'Slow tide',
+    presetId: settings?.videoPresetId,
+    firstImageBase64: '',
+    isMature: false,
+  })
+  assert.equal(input.outputFormat, 'webp')
+  assert.equal(input.isPublic, false)
+  assert.equal(input.isMature, false)
+  assert.equal(input.engine, 'wan')
+  assert.equal(input.durationSeconds, 2.5)
+})
+
 test('pictured explicit Krea selection survives ordinary drawing intent parsing', () => {
   const model = splitChatArtModel(
     'Can you draw me a picture of a fox woman? Krea2?',

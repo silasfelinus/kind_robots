@@ -74,6 +74,7 @@ export type AtlasSource = {
 export type AtlasImage = {
   status: 'viewed' | 'missing' | 'rejected' | 'rights-unresolved'
   page?: string
+  localPreview?: string
   license?: string
   licenseUrl?: string | null
   credit?: string
@@ -286,6 +287,13 @@ function validatePlace(value: unknown, path: string) {
   }
 }
 
+export function isLocalAtlasPreview(path: unknown): path is string {
+  return (
+    typeof path === 'string' &&
+    /^\/timeline-of-everything\/archive\/[a-z0-9-]+\.webp$/.test(path)
+  )
+}
+
 function validateImage(value: unknown, path: string) {
   const image = object(value, path)
   choice(
@@ -305,6 +313,12 @@ function validateImage(value: unknown, path: string) {
   }
   for (const key of ['license', 'credit', 'alt', 'shows', 'reason']) {
     optionalText(image, key, path)
+  }
+  if (image.localPreview !== undefined) {
+    expect(
+      image.status === 'viewed' && isLocalAtlasPreview(image.localPreview),
+      `${path}.localPreview`,
+    )
   }
   if (image.page !== undefined) https(image.page, `${path}.page`)
   if (image.licenseUrl !== undefined && image.licenseUrl !== null) {

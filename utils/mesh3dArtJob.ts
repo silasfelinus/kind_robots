@@ -131,6 +131,21 @@ export function meshReferenceVisible(
   )
 }
 
+/** Shared reference acceptance; browser callers can narrow to their own shelf. */
+export function meshReferenceUsable(
+  image:
+    (Parameters<typeof meshReferenceVisible>[0] & { fileType: string }) | null,
+  requester: Parameters<typeof meshReferenceVisible>[1],
+  ownerOnly = false,
+) {
+  return (
+    !!image &&
+    (!ownerOnly || image.userId === requester.id) &&
+    meshReferenceVisible(image, requester) &&
+    ['png', 'jpg', 'jpeg', 'webp'].includes(image.fileType.toLowerCase())
+  )
+}
+
 export function meshReferenceMime(bytes: Uint8Array): string | null {
   if (!bytes.length || bytes.length > MESH_REFERENCE_MAX_BYTES) return null
   if ([137, 80, 78, 71, 13, 10, 26, 10].every((b, i) => bytes[i] === b))

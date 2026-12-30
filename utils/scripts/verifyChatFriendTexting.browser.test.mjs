@@ -6,13 +6,16 @@ import { build } from 'esbuild'
 import { parse, compileScript } from '@vue/compiler-sfc'
 import { chromium } from 'playwright'
 
+const pictureOnly = process.argv.includes('--picture-attachment')
 const replyLengthOnly = process.argv.includes('--reply-length')
+const mediaDefaultsOnly = process.argv.includes('--media-defaults')
+const meshOnly = process.argv.includes('--confirmed-mesh')
 
 const fixtures = {
   '@/stores/userStore':
-    "import { reactive } from 'vue'; const user = reactive({ user: { id: 7 }, isLoggedIn: true, isAdmin: REPLY_LENGTH_ADMIN, isFamily: true }); export const useUserStore = () => user".replace(
+    "import { reactive } from 'vue'; const user = reactive({ user: { id: 7 }, isLoggedIn: true, isAdmin: REPLY_LENGTH_ADMIN, isFamily: true, showMature: false }); export const useUserStore = () => user".replace(
       'REPLY_LENGTH_ADMIN',
-      String(replyLengthOnly),
+      String(replyLengthOnly || pictureOnly || meshOnly),
     ),
   '@/stores/utils':
     "export const performFetch = async (url, options) => (await fetch(url, { ...options, headers: { 'content-type': 'application/json' } })).json()",
@@ -25,21 +28,25 @@ const fixtures = {
   '@/stores/serendipityNotebookStore':
     'export const useSerendipityNotebookStore = () => ({})',
   entry: [
-    "import { createApp, h } from 'vue'",
+    "import { createApp, h, ref } from 'vue'",
     "import { createPinia } from 'pinia'",
     "import Conversation from '/components/chat-friend/chat-friend-conversation.vue'",
     "import Message from '/components/chat-friend/chat-friend-message.vue'",
+    "import Picture from '/components/chat-friend/chat-friend-picture.vue'",
     "import ArtSettings from '/components/chat-friend/chat-friend-art-settings.vue'",
+    "import VideoWorkbench from '/components/serendipity/serendipity-video-workbench.vue'",
     "import { useChatFriendStore } from '@/stores/chatFriendStore'",
     "import { useUserStore } from '@/stores/userStore'",
     'const app = createApp({ setup() {',
     '  const chat = window.chat = useChatFriendStore()',
     '  const user = useUserStore()',
+    '  const videoDraft = ref(false)',
     '  void chat.openThread(1)',
-    '  return () => h("main", [h("button", { onClick() { user.user = { id: 8 }; void chat.openThread(2) } }, "Switch test account and partner"), h(Conversation, { portalLayout: true })])',
+    '  return () => h("main", [h("button", { onClick() { user.user = { id: 8 }; void chat.openThread(2) } }, "Switch test account and partner"), h("button", { onClick() { videoDraft.value = !videoDraft.value } }, "Toggle test video draft"), videoDraft.value ? h(VideoWorkbench, { initialPrompt: "Slow tide" }) : h(Conversation, { portalLayout: true })])',
     '} })',
     'app.use(createPinia())',
     'app.component("chat-friend-message", Message)',
+    'app.component("chat-friend-picture", Picture)',
     'app.component("chat-friend-art-settings", ArtSettings)',
     'app.component("icon", { render: () => h("i") })',
     'app.mount("#app")',
@@ -200,6 +207,7 @@ async function exercise(viewport) {
   }
   const requests = { get: null, post: null }
   const sends = []
+  const pictures = new Map()
   const retries = []
   const holds = []
   function hold(method) {
@@ -218,11 +226,131 @@ async function exercise(viewport) {
     route.fulfill({ contentType: 'text/javascript', body: script.text }),
   )
   const artSaves = []
+  const videoPosts = []
+  const videoDefaults = []
+  const meshPosts = []
+  let meshStatus = 'closed'
+  let denyMesh = true
+  let loseMeshReceipt = true
+  const artReference = {
+    jobId: 31,
+    artImageId: 91,
+    finishedAt: '2026-12-29T00:00:00Z',
+    promptString: 'Private test pebble',
+    isMature: false,
+    isPublic: false,
+    fileType: 'png',
+    imagePath: '/fixture-art.png',
+  }
+  if (meshOnly) {
+    await page.route(base + '/api/art/queue/recent-images?*', (route) =>
+      route.fulfill({
+        json: {
+          success: true,
+          data: [
+            artReference,
+            {
+              ...artReference,
+              artImageId: 92,
+              isMature: true,
+              promptString: 'Hidden reference',
+            },
+          ],
+        },
+      }),
+    )
+    await page.route(base + '/api/art/image/91?*', (route) =>
+      route.fulfill({
+        json: {
+          success: true,
+          data: {
+            ...artReference,
+            id: 91,
+            imageData:
+              'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+kvL8AAAAASUVORK5CYII=',
+          },
+        },
+      }),
+    )
+  }
+  await page.route(base + '/api/video/jobs?*', (route) =>
+    route.fulfill({ json: { success: true, data: { jobs: [], total: 0 } } }),
+  )
+  await page.route(base + '/api/serendipity/video', (route) => {
+    videoPosts.push(route.request().postDataJSON())
+    return route.fulfill({
+      json: {
+        success: true,
+        data: { jobId: 70 + videoPosts.length, status: 'PENDING' },
+      },
+    })
+  })
+  await page.route(base + '/api/art/queue/7*', (route) =>
+    route.fulfill({
+      json: {
+        success: true,
+        data: {
+          job: { status: 'FAILED', error: 'Synthetic video interception' },
+        },
+      },
+    }),
+  )
   await page.route(base + '/api/chat-threads/**', async (route) => {
+    if (new URL(route.request().url()).pathname === '/api/chat-threads/mesh') {
+      if (route.request().method() === 'POST') {
+        meshPosts.push(route.request().postDataJSON())
+        if (denyMesh) {
+          denyMesh = false
+          await route.fulfill({
+            status: 404,
+            json: {
+              success: false,
+              statusCode: 404,
+              message: 'Mesh reference unavailable.',
+            },
+          })
+        } else if (loseMeshReceipt) {
+          loseMeshReceipt = false
+          await route.fulfill({
+            status: 500,
+            json: { success: false, statusCode: 500 },
+          })
+        } else
+          await route.fulfill({
+            status: 201,
+            json: { success: true, data: { jobId: 712, status: 'PENDING' } },
+          })
+      } else
+        await route.fulfill({
+          json: {
+            success: true,
+            data: {
+              state: meshStatus,
+              profiles: meshStatus === 'ready' ? ['mv-turbo', 'trellis2'] : [],
+            },
+          },
+        })
+      return
+    }
+
     if (
       new URL(route.request().url()).pathname ===
       '/api/chat-threads/art-settings'
     ) {
+      if (
+        new URL(route.request().url()).searchParams.get('section') === 'video'
+      ) {
+        const receipt = videoDefaults.shift()
+        receipt?.entered.resolve()
+        if (receipt) await receipt.release.promise
+        await route.fulfill({
+          json: {
+            success: true,
+            data: { presetId: artSaves.at(-1)?.videoPresetId ?? null },
+          },
+        })
+        return
+      }
       if (route.request().method() === 'PUT') {
         const settings = route.request().postDataJSON()
         artSaves.push(settings)
@@ -250,6 +378,18 @@ async function exercise(viewport) {
       route.request().url(),
     ).pathname.split('/')
     const id = Number(thread)
+    if (operation === 'pictures') {
+      const messageId = Number(
+        new URL(route.request().url()).pathname.split('/').at(-1),
+      )
+      const jpeg = pictures.get(id + ':' + messageId)
+      await route.fulfill(
+        jpeg
+          ? { json: { success: true, data: { jpeg } } }
+          : { status: 404, json: { success: false } },
+      )
+      return
+    }
     if (route.request().method() === 'PATCH' && operation === 'responder') {
       const patch = route.request().postDataJSON()
       replyChoices.push({ id, ...patch })
@@ -284,6 +424,10 @@ async function exercise(viewport) {
         sent.content,
         sent.requestId,
       )
+      if (sent.picture) {
+        message.picture = { isMature: sent.picture.isMature }
+        pictures.set(id + ':' + message.id, sent.picture.jpeg)
+      }
       states.set(
         id,
         snapshot(id, 'delivered', [...states.get(id).messages, message]),
@@ -340,7 +484,87 @@ async function exercise(viewport) {
       timeout: 15000,
     })
     await compose.waitFor()
+    if (pictureOnly) {
+      const attach = page.getByRole('button', { name: 'Attach picture' })
+      const input = page.locator('input[aria-label="Choose picture"]')
+      const send = page.getByRole('button', { name: 'Send' })
+      const prepared = page.getByTestId('chat-friend-attachment-draft')
+      const dataUrl = await page.evaluate(() =>
+        document.createElement('canvas').toDataURL('image/png'),
+      )
+      const image = {
+        name: 'test.png',
+        mimeType: 'image/png',
+        buffer: Buffer.from(dataUrl.split(',')[1], 'base64'),
+      }
+      await input.setInputFiles({
+        name: 'no.exe',
+        mimeType: 'application/octet-stream',
+        buffer: Buffer.from('invalid'),
+      })
+      await page
+        .getByRole('alert')
+        .getByText('Choose a JPG, PNG or WebP picture.', { exact: false })
+        .waitFor()
+      await input.setInputFiles({
+        ...image,
+        buffer: Buffer.alloc(12 * 1024 * 1024 + 1),
+      })
+      await page
+        .getByText('Choose a picture smaller than 12 MB.', { exact: true })
+        .waitFor()
+      const chooser = page.waitForEvent('filechooser')
+      await attach.click()
+      await (await chooser).setFiles(image)
+      await prepared.getByText('test.png').waitFor()
+      await prepared
+        .getByRole('button', { name: 'Remove attached picture' })
+        .click()
+      await prepared.waitFor({ state: 'hidden' })
+      assert.equal(await send.isDisabled(), true)
+      assert.equal(sends.length, 0)
+      await input.setInputFiles(image)
+      await prepared.waitFor()
+      await send.click()
+      await prepared.waitFor({ state: 'hidden' })
+      assert.equal(sends[0]?.sent.content, 'Please look at this picture.')
+      assert.match(sends[0]?.sent.picture.jpeg, /^\/9j\//)
+      assert.equal(sends[0]?.sent.picture.isMature, false)
+      await page
+        .getByRole('button', { name: 'Open the picture full size' })
+        .waitFor()
+      await page.reload({ waitUntil: 'domcontentloaded' })
+      await page
+        .getByRole('button', { name: 'Open the picture full size' })
+        .waitFor()
+      await input.setInputFiles(image)
+      await prepared.waitFor()
+      await compose.fill('Look at the colors')
+      await send.click()
+      await prepared.waitFor({ state: 'hidden' })
+      assert.equal(sends[1]?.sent.content, 'Look at the colors')
+      await input.setInputFiles(image)
+      await prepared.waitFor()
+      await page
+        .getByRole('button', { name: 'Switch test account and partner' })
+        .click()
+      await prepared.waitFor({ state: 'hidden' })
+      await page.getByRole('textbox', { name: 'Message' }).waitFor()
+      assert.equal(
+        await page
+          .getByRole('button', { name: 'Open the picture full size' })
+          .count(),
+        0,
+      )
+      assert.deepEqual(pageErrors, [])
+      console.log(
+        'Private picture attach, remove, image-only and caption send, reload and account switch passed at',
+        viewport.width,
+      )
+      return
+    }
     await page.getByText('Art settings', { exact: true }).click()
+    await page.getByText('Image', { exact: true }).click()
     await page.getByText('Use these settings for requested pictures').click()
     await page.getByLabel('Default checkpoint').selectOption('37')
     await page.getByRole('button', { name: 'Add phrase' }).click()
@@ -351,7 +575,122 @@ async function exercise(viewport) {
     assert.equal(artSaves[0]?.checkpointId, 37)
     assert.equal(artSaves[0]?.phrases[0]?.text, 'fog')
     assert.equal(artSaves[0]?.loras[0]?.id, 51)
-    await page.getByText('Art settings · on', { exact: true }).click()
+    if (meshOnly) {
+      await page.getByText('3D', { exact: true }).click()
+      const check = page.getByRole('button', { name: 'Check 3D models' })
+      await check.click()
+      await page.getByText('3D rendering is not enabled here.').waitFor()
+      assert.deepEqual(meshPosts, [])
+      meshStatus = 'waiting'
+      await check.click()
+      await page.getByText(/Waiting for a compatible 3D worker/).waitFor()
+      meshStatus = 'ready'
+      await check.click()
+      const defaultModel = page.getByLabel('Default 3D model')
+      await defaultModel.selectOption('trellis2')
+      await page.getByRole('button', { name: 'Save art settings' }).click()
+      await page.getByText('Art settings saved.', { exact: true }).waitFor()
+      assert.equal(artSaves.at(-1).meshProfile, 'trellis2')
+      assert.deepEqual(meshPosts, [])
+      assert.equal(
+        await page.getByRole('option', { name: /Hidden reference/ }).count(),
+        0,
+      )
+      const ref = page.getByLabel('Reference image')
+      const request = page.getByRole('button', { name: 'Review 3D request' })
+      const confirm = page.getByRole('button', {
+        name: 'Confirm and queue 3D model',
+      })
+      await ref.selectOption('91')
+      await page.getByAltText('Selected 3D model reference').waitFor()
+      await request.click()
+      await page.getByText(/Queue TRELLIS.2/).waitFor()
+      assert.deepEqual(meshPosts, [])
+      await confirm.click()
+      await page.getByText('Mesh reference unavailable.').waitFor()
+      assert.equal(meshPosts[0].profile, 'trellis2')
+      await page.getByLabel('Model for this request').selectOption('mv-turbo')
+      await request.click()
+      await page.getByText(/Queue Hunyuan MV Turbo/).waitFor()
+      await confirm.click()
+      await page.getByText(/No receipt yet/).waitFor()
+      await page.getByRole('button', { name: 'Retry same request' }).click()
+      await page.getByText('Private model queued (#712).').waitFor()
+      assert.equal(meshPosts.length, 3)
+      assert.deepEqual(meshPosts[2], meshPosts[1])
+      assert.equal(meshPosts[1].referenceArtImageId, 91)
+      assert.equal(meshPosts[1].profile, 'mv-turbo')
+      assert.match(meshPosts[1].requestKey, /^chat-mesh:/)
+      assert.deepEqual(Object.keys(meshPosts[1]).sort(), [
+        'profile',
+        'referenceArtImageId',
+        'requestKey',
+      ])
+      assert.deepEqual(pageErrors, [])
+      console.log(
+        'Confirmed 3D own-image preview, safety gates, default and override passed at',
+        viewport.width,
+      )
+      return
+    }
+    if (mediaDefaultsOnly) {
+      await page.getByText('3D', { exact: true }).click()
+      await page.getByText(/requires administrator access/).waitFor()
+      await page.getByText('Video', { exact: true }).click()
+      await page
+        .getByLabel('Default clip format')
+        .selectOption('wan-startup-webp')
+      await page.getByRole('button', { name: 'Save art settings' }).click()
+      await page.getByText('Art settings saved.', { exact: true }).waitFor()
+      assert.equal(artSaves.at(-1).videoPresetId, 'wan-startup-webp')
+      assert.equal(artSaves.at(-1).checkpointId, 37)
+      assert.deepEqual(videoPosts, [])
+      const draft = page.getByRole('button', {
+        name: 'Toggle test video draft',
+      })
+      const format = page.locator('#private-video-preset')
+      const send = page.getByRole('button', { name: 'Queue private clip' })
+      await draft.click()
+      await page.waitForFunction(
+        () =>
+          document.querySelector('#private-video-preset')?.value ===
+          'wan-startup-webp',
+      )
+      const posted = page.waitForResponse((res) =>
+        /\/api\/art\/queue\/7\d$/.test(res.url()),
+      )
+      await send.click()
+      await posted
+      assert.equal(videoPosts.at(-1).presetId, 'wan-startup-webp')
+      assert.equal(videoPosts.at(-1).promptString, 'Slow tide')
+      assert.equal(videoPosts.at(-1).isMature, false)
+      await draft.click()
+      const delayed = gate()
+      videoDefaults.push(delayed)
+      await draft.click()
+      await reached(delayed.entered, 'loading video default')
+      await format.selectOption('wan-startup-webp')
+      await format.selectOption('wan-startup-webm')
+      const settled = page.waitForResponse((res) =>
+        res.url().endsWith('?section=video'),
+      )
+      delayed.release.resolve(true)
+      await settled
+      const secondPost = page.waitForResponse((res) =>
+        res.url().endsWith('/api/serendipity/video'),
+      )
+      await send.click()
+      await secondPost
+      assert.equal(videoPosts.length, 2)
+      assert.equal(videoPosts.at(-1).presetId, 'wan-startup-webm')
+      assert.deepEqual(pageErrors, [])
+      console.log(
+        'Nested art settings and private draft default/override passed at',
+        viewport.width,
+      )
+      return
+    }
+    await page.getByText('Art settings', { exact: true }).click()
     await page.evaluate(() => window.chat.stopPolling())
     if (replyLengthOnly) {
       const lengths = page.getByRole('combobox', { name: 'Reply length' })

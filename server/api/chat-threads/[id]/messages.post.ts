@@ -5,7 +5,6 @@ import {
   createError,
   defineEventHandler,
   getRouterParam,
-  readBody,
   setResponseHeader,
 } from 'h3'
 import prisma from '@/server/utils/prisma'
@@ -22,6 +21,8 @@ import {
 import { acceptChatPicture } from '@/server/utils/chatPictures'
 import { viewerShowsMature } from '@/server/utils/contentAccess'
 import { parseChatText } from '@/utils/chatFriend'
+import { CHAT_PICTURE_ONLY_TEXT } from '@/utils/chatPicture'
+import { readChatMessageBody } from '@/server/utils/chatMessageBody'
 
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
@@ -40,8 +41,13 @@ export default defineEventHandler(async (event) => {
     const partner = ref ? await loadChatPartner(auth, ref.kind, ref.id) : null
     if (!thread || !partner)
       throw createError({ statusCode: 404, message: 'Chat not found.' })
-    const body: unknown = await readBody(event)
-    const input = parseChatText(body)
+    const body = await readChatMessageBody(event)
+    const pictureInput = body?.picture
+    const input = parseChatText(
+      pictureInput && body?.content === ''
+        ? { ...body, content: CHAT_PICTURE_ONLY_TEXT }
+        : body,
+    )
     if (!input)
       throw createError({
         statusCode: 400,
@@ -51,6 +57,7 @@ export default defineEventHandler(async (event) => {
       where: {
         threadId_clientId: { threadId: thread.id, clientId: input.requestId },
       },
+      include: { picture: { select: { isMature: true } } },
     })
     if (existing) {
       if (existing.content !== input.content)
@@ -64,14 +71,11 @@ export default defineEventHandler(async (event) => {
         statusCode: 200,
       }
     }
-    const picture = await acceptChatPicture(
-      (body as { picture?: unknown }).picture,
-      {
-        isAdmin: auth.isAdmin,
-        eligible: viewerShowsMature(auth.user),
-        responder: thread.responder,
-      },
-    )
+    const picture = await acceptChatPicture(pictureInput, {
+      isAdmin: auth.isAdmin,
+      eligible: viewerShowsMature(auth.user),
+      responder: thread.responder,
+    })
     const recent = await prisma.chatMessage.count({
       where: {
         threadId: thread.id,

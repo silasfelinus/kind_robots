@@ -100,6 +100,8 @@ export type RelayAgentStatus = {
   supportsDerivativeAttemptReceipt?: boolean
   engines: string[]
   agentVersion: string | null
+  meshReady?: boolean
+  meshColourReady?: boolean
   checkpointInventory?: RelayCheckpointInventory | null
 }
 
@@ -111,6 +113,8 @@ export type RecordRelayClaimAttemptInput = {
   supportsDerivativeAttemptReceipt?: boolean
   engines: string[]
   agentVersion?: string | null
+  meshReady?: boolean
+  meshColourReady?: boolean
   checkpointInventory?: unknown
 }
 
@@ -177,6 +181,9 @@ export function recordRelayClaimAttempt(
       : { supportsCompletionProof: input.supportsCompletionProof === true }),
     supportsDerivativeAttemptReceipt:
       input.supportsDerivativeAttemptReceipt === true,
+    ...(input.meshReady
+      ? { meshReady: true, meshColourReady: input.meshColourReady === true }
+      : {}),
     engines: input.engines,
     agentVersion: input.agentVersion?.trim() || null,
     checkpointInventory: readRelayCheckpointInventory(

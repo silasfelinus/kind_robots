@@ -99,7 +99,12 @@
             :key="step"
             class="bog-curse"
             :class="{ 'bog-curse-awake': step <= you.curses }"
-          />
+          >
+            <BogWitchPicture
+              v-if="step <= you.curses"
+              asset="ingredient/curse"
+            />
+          </span>
         </span>
       </div>
       <button
@@ -592,7 +597,10 @@ watch(
   border-radius: 50%;
 }
 .bog-curse-awake {
-  background: var(--color-secondary);
+  border-color: transparent;
+}
+.bog-curse-awake :deep(img) {
+  scale: 1.55;
 }
 .bog-familiars {
   display: flex;

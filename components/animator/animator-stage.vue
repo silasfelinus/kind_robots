@@ -23,6 +23,7 @@ import {
 
 const props = defineProps<{
   src: string
+  previewOnly?: boolean
   hair?: string
   makeup?: string
   label: string
@@ -192,15 +193,23 @@ async function load() {
   clearModel()
   if (!props.src) return
   try {
-    const gltf = await new GLTFLoader().loadAsync(props.src)
+    const manager = new THREE.LoadingManager()
+    if (props.previewOnly)
+      manager.setURLModifier((url) => {
+        if (url.startsWith('blob:') || url.startsWith('data:')) return url
+        throw new Error('Private previews must not load external files.')
+      })
+    const gltf = await new GLTFLoader(manager).loadAsync(props.src)
     if (current !== version) return dispose(gltf.scene)
     const missing = missingBones(gltf.scene)
-    if (missing.length) {
+    if (missing.length && !props.previewOnly) {
       dispose(gltf.scene)
       emit('failed', 'This model has no matching body skeleton yet.')
       return
     }
-    clips = buildStudioClips(gltf.scene, gltf.animations)
+    clips = missing.length
+      ? gltf.animations
+      : buildStudioClips(gltf.scene, gltf.animations)
     await dress(gltf.scene)
     if (current !== version) return dispose(gltf.scene)
     model = gltf.scene
@@ -238,7 +247,8 @@ function animate(time?: number) {
 }
 
 async function exportGlb(): Promise<Blob> {
-  if (!props.src) throw new Error('Choose a character first.')
+  if (!props.src || props.previewOnly)
+    throw new Error('Choose a rigged character first.')
   const gltf = await new GLTFLoader().loadAsync(props.src)
   try {
     const animations = buildStudioClips(gltf.scene, gltf.animations)

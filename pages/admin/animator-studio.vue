@@ -20,7 +20,7 @@
     <nav
       v-if="ready && userStore.isAdmin"
       aria-label="Studio workflow"
-      class="grid shrink-0 grid-cols-3 gap-1 px-3 pt-2"
+      class="grid shrink-0 grid-cols-4 gap-1 px-3 pt-2"
     >
       <button
         v-for="item in steps"
@@ -35,7 +35,11 @@
       </button>
     </nav>
     <div
-      v-if="ready && userStore.isAdmin && pane !== 'animate'"
+      v-if="
+        ready &&
+        userStore.isAdmin &&
+        (pane === 'references' || pane === 'model')
+      "
       class="flex shrink-0 flex-wrap gap-1 px-3 pt-2"
       aria-label="Source workflow"
     >
@@ -59,7 +63,12 @@
       </button>
     </div>
     <figure-forge-panel
-      v-if="ready && userStore.isAdmin && useForge && pane !== 'animate'"
+      v-if="
+        ready &&
+        userStore.isAdmin &&
+        useForge &&
+        (pane === 'references' || pane === 'model')
+      "
       :phase="pane"
       @model="openPane('model')"
     />
@@ -74,6 +83,7 @@
         <animator-stage
           ref="stage"
           :src="store.character.src"
+          :preview-only="store.previewOnly"
           :hair="store.character.hair"
           :makeup="store.character.makeup"
           :label="`${store.character.label}, animated 3D model`"
@@ -91,7 +101,110 @@
       <aside
         class="kr-scroll flex max-h-[48%] shrink-0 flex-col gap-3 overflow-y-auto rounded-2xl border border-base-content/10 bg-base-100 p-3 lg:max-h-none lg:w-96"
       >
-        <template v-if="pane === 'animate'">
+        <template v-if="pane === 'owned'">
+          <div class="flex flex-wrap gap-2" aria-label="My models sources">
+            <button
+              type="button"
+              class="btn btn-sm"
+              :aria-pressed="store.shelfKind === 'generated'"
+              @click="store.chooseShelf('generated')"
+            >
+              Generated
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm"
+              :aria-pressed="store.shelfKind === 'unreal'"
+              @click="store.chooseShelf('unreal')"
+            >
+              Unreal imports
+            </button>
+          </div>
+          <p class="text-sm">
+            Preview your own models without publishing or starting a rig.
+          </p>
+          <p v-if="store.shelfLoading" role="status">Loading models…</p>
+          <p v-if="store.previewLoading" role="status">
+            Loading private preview…
+          </p>
+          <template v-if="store.shelfKind === 'generated'">
+            <p v-if="!store.shelfLoading && !store.ownedModels.length">
+              No delivered models on this page.
+            </p>
+            <ul class="flex flex-col gap-2">
+              <li
+                v-for="model in store.ownedModels"
+                :key="model.jobId"
+                class="rounded-xl border border-base-content/15 p-2"
+              >
+                <p class="font-semibold">{{ model.title }}</p>
+                <p class="text-xs">
+                  {{
+                    model.isMature
+                      ? 'Private · Mature'
+                      : model.isPublic
+                        ? 'Public'
+                        : 'Private'
+                  }}
+                </p>
+                <div class="mt-1 flex flex-wrap gap-1">
+                  <button
+                    type="button"
+                    class="btn btn-outline btn-sm"
+                    :aria-label="`Preview original: ${model.title}`"
+                    @click="store.previewOwnedModel(model.jobId)"
+                  >
+                    Preview original
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-ghost btn-sm"
+                    :aria-label="`Preview optimized: ${model.title}`"
+                    @click="store.previewOwnedModel(model.jobId, true)"
+                  >
+                    Preview optimized
+                  </button>
+                </div>
+              </li>
+            </ul>
+          </template>
+          <template v-else>
+            <p class="text-xs">
+              Registered imports only. Unregistered Unreal Vault candidates are
+              not shown.
+            </p>
+            <p v-if="!store.shelfLoading && !store.unrealModels.length">
+              No registered Unreal imports on this page.
+            </p>
+            <ul class="flex flex-col gap-2">
+              <li
+                v-for="asset in store.unrealModels"
+                :key="asset.id"
+                class="rounded-xl border border-base-content/15 p-2"
+              >
+                <p class="font-semibold">{{ asset.title }}</p>
+                <button
+                  type="button"
+                  class="btn btn-outline btn-sm"
+                  :aria-label="`Preview Unreal import: ${asset.title}`"
+                  @click="store.previewOwnedModel(asset.id)"
+                >
+                  Preview private import
+                </button>
+              </li>
+            </ul>
+          </template>
+          <button
+            v-if="store.shelfCursor"
+            type="button"
+            class="btn btn-ghost"
+            :disabled="store.shelfLoading"
+            @click="store.loadOwnedShelf(true)"
+          >
+            Load more models
+          </button>
+        </template>
+        <template v-else-if="pane === 'animate'">
           <div class="grid grid-cols-3 gap-2" aria-label="Animation clips">
             <button
               v-for="item in availableClips"
@@ -140,7 +253,7 @@
           <button
             type="button"
             class="btn btn-outline"
-            :disabled="exporting || !store.clips.length"
+            :disabled="exporting || store.previewOnly || !store.clips.length"
             @click="download"
           >
             {{ exporting ? 'Preparing…' : 'Download GLB with clips' }}
@@ -338,14 +451,17 @@ const userStore = useUserStore()
 const ready = ref(false)
 const route = useRoute()
 const forge = useFigureForgeStore()
-type Pane = 'references' | 'model' | 'animate'
+type Pane = 'references' | 'model' | 'animate' | 'owned'
 const steps: { id: Pane; label: string }[] = [
   { id: 'references', label: 'References' },
   { id: 'model', label: '3D model' },
   { id: 'animate', label: 'Animate & export' },
+  { id: 'owned', label: 'My models' },
 ]
 const pane = ref<Pane>(
-  route.query.stage === 'model' || route.query.stage === 'animate'
+  route.query.stage === 'model' ||
+    route.query.stage === 'animate' ||
+    route.query.stage === 'owned'
     ? route.query.stage
     : 'references',
 )
@@ -367,10 +483,25 @@ const availableClips = computed(() =>
   STUDIO_CLIPS.filter((item) => store.clips.includes(item.name)),
 )
 
+watch(
+  [
+    () => userStore.user?.id,
+    () => userStore.showMature,
+    () => userStore.isAdmin,
+  ],
+  () => {
+    if (pane.value === 'owned' && userStore.isAdmin) void store.loadOwnedShelf()
+  },
+)
+
 let forgeOpened = false
 
 function loadSource() {
   if (pane.value === 'animate') return
+  if (pane.value === 'owned') {
+    void store.loadOwnedShelf()
+    return
+  }
   if (useForge.value) {
     if (!forgeOpened) {
       forgeOpened = true
@@ -382,6 +513,7 @@ function loadSource() {
 }
 
 function openPane(next: Pane) {
+  if (pane.value === 'owned' && next !== 'owned') store.clearOwnedPreview()
   pane.value = next
   loadSource()
 }

@@ -7,6 +7,7 @@ import {
   buildFigureArtRequest,
   buildFigurePrompt,
   figureRefusal,
+  isFigureSheetView,
   parseFigureArtDraft,
   type FigureArtDraft,
 } from '../utils/figureForge'
@@ -129,4 +130,42 @@ test('clothed art may be marked mature without switching to anatomy', () => {
   assert.equal(request.isMature, true)
   assert.equal(request.isPublic, false)
   assert.match(request.promptString, /fully clothed/)
+})
+
+test('sheet export proof binds completed image, account, classification, and immutable view slot', () => {
+  const expected = {
+    accountId: 5,
+    jobId: 11,
+    imageId: 21,
+    classification: 'clothed-mature',
+    view: 'left',
+  } as const
+  const payload = {
+    requestKey: draft.requestKey,
+    figureForge: { view: 'left', classification: 'clothed-mature' },
+    save: { isPublic: false, isMature: true },
+  }
+  const job = { id: 11, userId: 5, artImageId: 21, status: 'DONE', payload }
+  assert.equal(isFigureSheetView(job, expected), true)
+  for (const override of [
+    { userId: 6 },
+    { artImageId: 22 },
+    { id: 12 },
+    { status: 'PENDING' },
+    {
+      payload: {
+        ...payload,
+        figureForge: { view: 'front', classification: 'clothed-mature' },
+      },
+    },
+    {
+      payload: {
+        ...payload,
+        figureForge: { view: 'left', classification: 'anatomy' },
+      },
+    },
+    { payload: { ...payload, figureForge: undefined } },
+    { payload: { ...payload, save: { isPublic: true, isMature: true } } },
+  ])
+    assert.equal(isFigureSheetView({ ...job, ...override }, expected), false)
 })

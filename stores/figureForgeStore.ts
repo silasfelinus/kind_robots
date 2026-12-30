@@ -7,6 +7,8 @@ import {
   FIGURE_VIEW_ORDER,
   type FigureView,
   figureRefusal,
+  figureSheetClass,
+  isFigureSheetView,
   type FigureSpec,
 } from '@/utils/figureForge'
 type StudioMeshProfile = 'mv-turbo' | 'trellis2'
@@ -37,18 +39,15 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
   const sourceImageBase64 = ref('')
   const preparingReferences = ref(false)
   let referenceVersion = 0
+  let sheetExport: AbortController | null = null
+  const exportingTurnaroundSheet = ref(false)
+  const sheetSlotRevision = ref(0)
   const showMature = computed(() => userStore.showMature)
   const accountId = computed(() => userStore.user?.id)
-  const sheetClass = computed(() =>
-    spec.variant === 'anatomy'
-      ? 'anatomy'
-      : spec.markMature
-        ? 'clothed-mature'
-        : 'clothed',
-  )
-  const storageKey = () =>
+  const sheetClass = computed(() => figureSheetClass(spec))
+  const storageKey = (view: FigureView = activeView.value) =>
     accountId.value
-      ? `${STORAGE_KEY}:${accountId.value}:${sheetClass.value}:${activeView.value}`
+      ? `${STORAGE_KEY}:${accountId.value}:${sheetClass.value}:${view}`
       : null
   const imageJobId = ref<number | null>(null)
   const imageId = ref<number | null>(null)
@@ -61,7 +60,13 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
   let timer: ReturnType<typeof setTimeout> | null = null
   let version = 0
 
-  const refusal = computed(() => figureRefusal(spec, !!sourceImageBase64.value))
+  const submissionSpec = computed(() => ({
+    ...spec,
+    details: spec.variant === 'anatomy' ? '' : spec.details,
+  }))
+  const refusal = computed(() =>
+    figureRefusal(submissionSpec.value, !!sourceImageBase64.value),
+  )
   const canUseMature = computed(
     () => sheetClass.value === 'clothed' || showMature.value,
   )
@@ -85,6 +90,226 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
       !refusal.value,
   )
 
+  function readSavedView(view: FigureView): SavedForge | null {
+    const key = storageKey(view)
+    if (!key) return null
+    try {
+      const saved = JSON.parse(window.localStorage.getItem(key) ?? 'null')
+      return saved && typeof saved === 'object' ? saved : null
+    } catch {
+      return null
+    }
+  }
+
+  function exportSnapshot() {
+    // The revision invalidates a localStorage read after a completed/replaced slot.
+    void sheetSlotRevision.value
+    if (!accountId.value || !canUseMature.value || !import.meta.client)
+      return null
+    const entries = viewOrder.map((view) => {
+      const saved = readSavedView(view)
+      return { view, jobId: saved?.imageJobId, imageId: saved?.imageId }
+    })
+    if (
+      entries.some(
+        ({ jobId, imageId }) =>
+          typeof jobId !== 'number' ||
+          !Number.isSafeInteger(jobId) ||
+          jobId < 1 ||
+          typeof imageId !== 'number' ||
+          !Number.isSafeInteger(imageId) ||
+          imageId < 1,
+      ) ||
+      new Set(entries.map((entry) => entry.imageId)).size !==
+        viewOrder.length ||
+      new Set(entries.map((entry) => entry.jobId)).size !== viewOrder.length
+    )
+      return null
+    return {
+      accountId: accountId.value,
+      classification: sheetClass.value,
+      entries,
+    } as const
+  }
+
+  const canExportTurnaroundSheet = computed(
+    () =>
+      !exportingTurnaroundSheet.value &&
+      !submitting.value &&
+      !!exportSnapshot(),
+  )
+
+  async function exportTurnaroundSheet(): Promise<void> {
+    const snapshot = exportSnapshot()
+    if (!canExportTurnaroundSheet.value || !snapshot) return
+    const token = userStore.token || userStore.user?.token || ''
+    if (!token) return
+    const controller = new AbortController()
+    sheetExport = controller
+    exportingTurnaroundSheet.value = true
+    error.value = ''
+    const snapshotKey = JSON.stringify(snapshot)
+    const assertUnchanged = () => {
+      if (
+        controller.signal.aborted ||
+        snapshotKey !== JSON.stringify(exportSnapshot())
+      )
+        throw new Error('The turnaround changed. Try downloading it again.')
+    }
+    const settings = {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: 'no-store' as const,
+      signal: AbortSignal.any([controller.signal, AbortSignal.timeout(60000)]),
+    }
+    try {
+      const canvas = document.createElement('canvas')
+      const cellWidth = 640
+      const cellHeight = 864
+      canvas.width = cellWidth * 2
+      canvas.height = cellHeight * 2
+      const context = canvas.getContext('2d')
+      if (!context) throw new Error('The local sheet renderer is unavailable.')
+      context.fillStyle = '#15191d'
+      context.fillRect(0, 0, canvas.width, canvas.height)
+      for (const [index, entry] of snapshot.entries.entries()) {
+        assertUnchanged()
+        const proof = await fetch(`/api/art/queue/${entry.jobId}`, {
+          ...settings,
+          redirect: 'error',
+        })
+        if (!proof.ok) throw new Error('A finished reference is unavailable.')
+        const { data } = await proof.json()
+        const job = data?.job
+        if (
+          job?.userId === snapshot.accountId &&
+          job.artImageId === entry.imageId &&
+          job.status === 'DONE' &&
+          typeof job.payload?.requestKey === 'string' &&
+          job.payload.requestKey.startsWith('figure-forge:') &&
+          !job.payload?.figureForge
+        )
+          throw new Error(
+            `The ${entry.view} view predates sheet exports. Rerender it to include it.`,
+          )
+        if (
+          !entry.jobId ||
+          !entry.imageId ||
+          !isFigureSheetView(job, {
+            view: entry.view,
+            jobId: entry.jobId,
+            imageId: entry.imageId,
+            accountId: snapshot.accountId,
+            classification: snapshot.classification,
+          })
+        )
+          throw new Error(
+            'A reference is not a finished private view for this sheet.',
+          )
+        assertUnchanged()
+        const metadata = await fetch(`/api/art/image/${entry.imageId}`, {
+          ...settings,
+          redirect: 'error',
+        })
+        if (!metadata.ok) throw new Error('A reference record is unavailable.')
+        const record = (await metadata.json()).data
+        if (
+          record?.id !== entry.imageId ||
+          record.userId !== snapshot.accountId ||
+          record.isPublic !== false ||
+          record.isMature !== (snapshot.classification !== 'clothed')
+        )
+          throw new Error(
+            'The saved reference owner or visibility has changed.',
+          )
+        assertUnchanged()
+        const response = await fetch(
+          `/api/art/images/${entry.imageId}/file`,
+          settings,
+        )
+        if (
+          !response.ok ||
+          !response.headers.get('content-type')?.startsWith('image/')
+        )
+          throw new Error('A finished reference image could not be loaded.')
+        const blob = await response.blob()
+        if (blob.size > 12 * 1024 * 1024)
+          throw new Error(
+            'A reference image exceeds the local sheet size limit.',
+          )
+        const bitmap = await createImageBitmap(blob)
+        try {
+          assertUnchanged()
+          if (
+            !bitmap.width ||
+            !bitmap.height ||
+            bitmap.width * bitmap.height > 40000000
+          )
+            throw new Error(
+              'A reference image exceeds the local sheet dimensions.',
+            )
+          const x = (index % 2) * cellWidth
+          const y = Math.floor(index / 2) * cellHeight
+          const scale = Math.min(
+            (cellWidth - 44) / bitmap.width,
+            (cellHeight - 80) / bitmap.height,
+          )
+          const w = bitmap.width * scale
+          const h = bitmap.height * scale
+          context.fillStyle = '#dde0e1'
+          context.fillRect(x + 16, y + 16, cellWidth - 32, cellHeight - 64)
+          context.drawImage(
+            bitmap,
+            x + (cellWidth - w) / 2,
+            y + 16 + (cellHeight - 64 - h) / 2,
+            w,
+            h,
+          )
+          context.fillStyle = '#fff'
+          context.font = '24px sans-serif'
+          context.textAlign = 'center'
+          context.fillText(
+            entry.view.slice(0, 1).toUpperCase() + entry.view.slice(1),
+            x + cellWidth / 2,
+            y + cellHeight - 17,
+          )
+        } finally {
+          bitmap.close()
+        }
+      }
+      const output = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, 'image/png'),
+      )
+      assertUnchanged()
+      if (!output) throw new Error('The PNG could not be created.')
+      const url = URL.createObjectURL(output)
+      try {
+        const download = document.createElement('a')
+        download.href = url
+        download.download = `figure-turnaround-${snapshot.classification}.png`
+        download.click()
+      } finally {
+        setTimeout(() => URL.revokeObjectURL(url), 1000)
+      }
+    } catch (reason) {
+      if (!controller.signal.aborted)
+        error.value =
+          reason instanceof Error
+            ? reason.message
+            : 'The sheet could not be exported.'
+    } finally {
+      if (sheetExport === controller) {
+        sheetExport = null
+        exportingTurnaroundSheet.value = false
+      }
+    }
+  }
+
+  function cancelSheetExport() {
+    sheetExport?.abort()
+    sheetExport = null
+    exportingTurnaroundSheet.value = false
+  }
+
   function persist() {
     const key = storageKey()
     if (!key) return
@@ -95,6 +320,7 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
     }
     try {
       window.localStorage.setItem(key, JSON.stringify(saved))
+      sheetSlotRevision.value++
     } catch {
       return
     }
@@ -308,6 +534,7 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
 
   async function createReference() {
     if (!canCreateReference.value) return
+    cancelSheetExport()
     stop()
     const current = version
     const seed = newSeed()
@@ -345,7 +572,7 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
     if (current !== version) return
     const jobId = await submit('/api/art/enqueue', {
       figureForge: {
-        spec: { ...spec },
+        spec: submissionSpec.value,
         view: activeView.value,
         requestKey: `figure-forge:${crypto.randomUUID()}`,
         seed,
@@ -414,24 +641,25 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
   }
 
   watch(
-    [activeView, sheetClass, showMature],
+    activeView,
     () => {
-      if (!import.meta.client) return
-      if (spec.variant === 'anatomy') clearReferenceFiles()
-      void resume()
+      if (import.meta.client) void resume()
     },
     { flush: 'sync' },
   )
   watch(
-    accountId,
-    () => {
-      clearReferenceFiles()
+    [accountId, sheetClass, showMature],
+    ([account], [priorAccount]) => {
+      cancelSheetExport()
+      if (account !== priorAccount || spec.variant === 'anatomy')
+        clearReferenceFiles()
       if (import.meta.client) void resume()
     },
     { flush: 'sync' },
   )
 
   function close() {
+    cancelSheetExport()
     clearReferenceFiles()
     stop()
     releaseImage()
@@ -452,6 +680,9 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
     canUseMature,
     showMature,
     canCreateReference,
+    canExportTurnaroundSheet,
+    exportingTurnaroundSheet,
+    exportTurnaroundSheet,
     activeView,
     viewOrder,
     setActiveView,

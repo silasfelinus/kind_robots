@@ -250,3 +250,51 @@ export function buildFigureArtRequest(draft: FigureArtDraft) {
     requestKey,
   }
 }
+
+export function figureSheetClass(
+  spec: Pick<FigureSpec, 'variant' | 'markMature'>,
+) {
+  return spec.variant === 'anatomy'
+    ? 'anatomy'
+    : spec.markMature
+      ? 'clothed-mature'
+      : 'clothed'
+}
+
+type FigureSheetProof = {
+  view: FigureView
+  classification: ReturnType<typeof figureSheetClass>
+  accountId: number
+  imageId: number
+  jobId: number
+}
+
+// The server stamps the selected angle and classification on the original job.
+export function isFigureSheetView(
+  job: unknown,
+  expected: FigureSheetProof,
+): boolean {
+  const row = job as {
+    id?: unknown
+    status?: unknown
+    userId?: unknown
+    artImageId?: unknown
+    payload?: {
+      figureForge?: { view?: unknown; classification?: unknown }
+      requestKey?: unknown
+      save?: { isPublic?: unknown; isMature?: unknown }
+    }
+  } | null
+  return (
+    row?.status === 'DONE' &&
+    row.id === expected.jobId &&
+    row.userId === expected.accountId &&
+    row.artImageId === expected.imageId &&
+    typeof row.payload?.requestKey === 'string' &&
+    row.payload.requestKey.startsWith('figure-forge:') &&
+    row.payload.figureForge?.view === expected.view &&
+    row.payload.figureForge?.classification === expected.classification &&
+    row.payload.save?.isPublic === false &&
+    row.payload.save.isMature === (expected.classification !== 'clothed')
+  )
+}

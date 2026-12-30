@@ -44,6 +44,15 @@ export const ArchivePresetActionType = {
 export type ArchivePresetActionType = (typeof ArchivePresetActionType)[keyof typeof ArchivePresetActionType]
 
 
+export const ChatAttachmentKind = {
+  PDF: 'PDF',
+  TEXT: 'TEXT',
+  MARKDOWN: 'MARKDOWN'
+} as const
+
+export type ChatAttachmentKind = (typeof ChatAttachmentKind)[keyof typeof ChatAttachmentKind]
+
+
 export const FacetTaxonomy = {
   GENRE: 'GENRE',
   ANIMAL: 'ANIMAL',

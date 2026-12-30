@@ -58,8 +58,10 @@ apply the migration without explicit approval.
 ## Before approval and rollout
 
 1. Review the suggested account quota, Admin-only scope, and backup policy.
-2. Validate the SQL and cascade on an isolated MariaDB instance after approval
-   for that test; do not run this draft against production.
+2. Synthetic isolated MariaDB 11.8.9 bootstrap verified limits, ownership
+   relationships, and cascades against the exact draft. Capture target-version
+   parity in a disposable fixture if needed before rollout; do not run this draft
+   against production.
 3. Build runtime separately and verify private read, wrong-account and
    wrong-thread denial, maturity toggles, malformed byte signatures, streamed
    size cap, quota races, filename injection, safe download headers, retry,

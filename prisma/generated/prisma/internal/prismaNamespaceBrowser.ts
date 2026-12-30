@@ -81,6 +81,7 @@ export const ModelName = {
   ChatThread: 'ChatThread',
   ChatMessage: 'ChatMessage',
   ChatMessagePicture: 'ChatMessagePicture',
+  ChatMessageAttachment: 'ChatMessageAttachment',
   PartnerMemory: 'PartnerMemory',
   PartnerBond: 'PartnerBond',
   ChatCall: 'ChatCall',
@@ -844,6 +845,18 @@ export const ChatMessagePictureScalarFieldEnum = {
 } as const
 
 export type ChatMessagePictureScalarFieldEnum = (typeof ChatMessagePictureScalarFieldEnum)[keyof typeof ChatMessagePictureScalarFieldEnum]
+
+
+export const ChatMessageAttachmentScalarFieldEnum = {
+  messageId: 'messageId',
+  kind: 'kind',
+  fileName: 'fileName',
+  sizeBytes: 'sizeBytes',
+  isMature: 'isMature',
+  bytes: 'bytes'
+} as const
+
+export type ChatMessageAttachmentScalarFieldEnum = (typeof ChatMessageAttachmentScalarFieldEnum)[keyof typeof ChatMessageAttachmentScalarFieldEnum]
 
 
 export const PartnerMemoryScalarFieldEnum = {
@@ -5251,6 +5264,13 @@ export const ChatMessageOrderByRelevanceFieldEnum = {
 } as const
 
 export type ChatMessageOrderByRelevanceFieldEnum = (typeof ChatMessageOrderByRelevanceFieldEnum)[keyof typeof ChatMessageOrderByRelevanceFieldEnum]
+
+
+export const ChatMessageAttachmentOrderByRelevanceFieldEnum = {
+  fileName: 'fileName'
+} as const
+
+export type ChatMessageAttachmentOrderByRelevanceFieldEnum = (typeof ChatMessageAttachmentOrderByRelevanceFieldEnum)[keyof typeof ChatMessageAttachmentOrderByRelevanceFieldEnum]
 
 
 export const PartnerMemoryOrderByRelevanceFieldEnum = {

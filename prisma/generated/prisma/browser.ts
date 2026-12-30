@@ -317,6 +317,13 @@ export type ChatMessage = Prisma.ChatMessageModel
  */
 export type ChatMessagePicture = Prisma.ChatMessagePictureModel
 /**
+ * Model ChatMessageAttachment
+ * Bounded document bytes kept apart from message polling and model inputs.
+ * Ownership comes only from ChatMessage.thread.userId. Attachment data is
+ * deleted with that message, not shared or copied to another thread.
+ */
+export type ChatMessageAttachment = Prisma.ChatMessageAttachmentModel
+/**
  * Model PartnerMemory
  * Chat Friend memory (chat-friend phase 3). One remembered thing about the
  * viewer, kept per user and partner (partnerKey, like ChatThread) and never

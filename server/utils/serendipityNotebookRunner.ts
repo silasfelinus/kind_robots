@@ -48,6 +48,7 @@ import {
   type SerendipityToolCaller,
 } from './serendipityTools'
 import { workOrderHash } from './serendipityWorkOrders'
+import { githubOperationsAllowlist } from './serendipityGithubReadiness'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
 import { enqueueSealedTextJob, enqueueTextJob } from './textJobQueue'
 import { isSealedTextJob, openTextJobResult } from './sealedJob'
@@ -57,8 +58,12 @@ import {
   WORK_PARALLEL,
   WORK_PREFIX,
   WORK_TOOLS,
+  checkedWorkProject,
   isWorkTool,
+  namedWorkProject,
   parseWorkPlan,
+  workProjectFromDependency,
+  workProjectRepository,
   workDependencies,
   workPlannerPrompt,
   workThreadId,
@@ -367,7 +372,7 @@ async function advanceChatWorkRead(
   }
   const earlier = await prisma.serendipityNoteAction.findMany({
     where: { noteId: note.id, position: { lt: action.position } },
-    select: { position: true, status: true },
+    select: { position: true, status: true, tool: true, result: true },
     take: WORK_LIMIT,
   })
   const dependency = workDependencies(
@@ -403,7 +408,52 @@ async function advanceChatWorkRead(
   )
     return
   const held = { ...action, ...lease }
-  const outcome = await runSerendipityTool(action.tool, null, caller)
+  let arg: string | null = null
+  let project: string | null = null
+  if (
+    action.tool === 'project_status' ||
+    action.tool === 'github_pull_requests'
+  ) {
+    project = namedWorkProject(note.body, await liveConductorProjects())
+    if (project) {
+      arg =
+        action.tool === 'project_status'
+          ? project
+          : workProjectFromDependency(
+                action.args,
+                action.position,
+                earlier,
+                project,
+              )
+            ? workProjectRepository(
+                project,
+                githubOperationsAllowlist(
+                  process.env.SERENDIPITY_GITHUB_REPOSITORIES,
+                ),
+              )
+            : null
+    }
+    if (!arg) {
+      await move(held, {
+        status: 'BLOCKED',
+        detail: !project
+          ? 'Name one active project so I know what to check.'
+          : 'No verified, uniquely matching approved repository for this project.',
+        nextAttemptAt: null,
+      })
+      return
+    }
+  }
+  const current = await workCaller(note.userId, threadId)
+  if (!current) {
+    await move(held, {
+      status: 'BLOCKED',
+      detail: 'Access changed before this check started.',
+      nextAttemptAt: null,
+    })
+    return
+  }
+  const outcome = await runSerendipityTool(action.tool, arg, current)
   // A disallowed late result is not persisted or displayed.
   if (!(await workCaller(note.userId, threadId))) {
     await move(held, {
@@ -416,8 +466,19 @@ async function advanceChatWorkRead(
   if (outcome.state === 'ok' && !outcome.degraded) {
     const { summary, checkedAt } = safeWorkResult(outcome.result)
     if (summary && checkedAt) {
-      await move(held, finished({ summary, checkedAt }))
-      return
+      const projectSlug =
+        action.tool === 'project_status' && project
+          ? checkedWorkProject(outcome.result, project)
+          : null
+      if (action.tool !== 'project_status' || projectSlug) {
+        const receipt = {
+          summary,
+          checkedAt,
+          ...(projectSlug ? { projectSlug } : {}),
+        }
+        await move(held, finished(receipt))
+        return
+      }
     }
   }
   const source = WORK_TOOLS[action.tool].source

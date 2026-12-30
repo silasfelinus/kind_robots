@@ -1,4 +1,5 @@
 import { drawingAsk } from './chatDrawing'
+import { isChatMeshProfile, type ChatMeshProfile } from './chatMeshPreferences'
 import { MAX_LORAS_PER_JOB } from './loraLimits'
 import {
   isPrivateVideoPreset,
@@ -12,6 +13,7 @@ type Placement = 'before' | 'after'
 export type ChatArtSettings = {
   enabled: boolean
   videoPresetId: PrivateVideoPreset | null
+  meshProfile: ChatMeshProfile | null
   checkpointId: number | null
   phrases: { text: string; enabled: boolean; placement: Placement }[]
   loras: { id: number; enabled: boolean; placement: Placement }[]
@@ -26,6 +28,7 @@ export function emptyChatArtSettings(): ChatArtSettings {
   return {
     enabled: false,
     videoPresetId: null,
+    meshProfile: null,
     checkpointId: null,
     phrases: [],
     loras: [],
@@ -59,6 +62,8 @@ export function parseChatArtSettings(input: unknown): ChatArtSettings | null {
   const videoPresetId = x.videoPresetId === undefined ? null : x.videoPresetId
   if (videoPresetId !== null && !isPrivateVideoPreset(videoPresetId))
     return null
+  const meshProfile = x.meshProfile === undefined ? null : x.meshProfile
+  if (meshProfile !== null && !isChatMeshProfile(meshProfile)) return null
   const phrases: ChatArtSettings['phrases'] = []
   for (const p of x.phrases) {
     if (
@@ -87,6 +92,7 @@ export function parseChatArtSettings(input: unknown): ChatArtSettings | null {
     enabled: x.enabled,
     checkpointId: x.checkpointId,
     videoPresetId,
+    meshProfile,
     phrases,
     loras,
   }

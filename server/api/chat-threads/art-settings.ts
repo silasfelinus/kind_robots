@@ -17,6 +17,7 @@ import {
   chatArtOwner,
   chatArtSettings,
 } from '@/server/utils/chatArtPreferences'
+import { currentChatMeshAvailability } from '@/server/utils/chatMeshAvailability'
 import prisma from '@/server/utils/prisma'
 
 export default defineEventHandler(async (event) => {
@@ -58,6 +59,19 @@ export default defineEventHandler(async (event) => {
   // Old clients can still save image defaults without erasing a saved video preset.
   if (!Object.hasOwn(body as object, 'videoPresetId'))
     next.videoPresetId = chatArtSettings(user).videoPresetId
+  const currentMesh = chatArtSettings(user).meshProfile
+  if (!Object.hasOwn(body as object, 'meshProfile'))
+    next.meshProfile = currentMesh
+  if (
+    next.meshProfile !== currentMesh &&
+    (!auth.isAdmin ||
+      (next.meshProfile !== null &&
+        !currentChatMeshAvailability().profiles.includes(next.meshProfile)))
+  )
+    throw createError({
+      statusCode: 400,
+      message: 'Choose an available 3D model.',
+    })
   if (
     next.enabled &&
     ((next.checkpointId !== null &&

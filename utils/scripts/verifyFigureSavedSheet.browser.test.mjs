@@ -76,6 +76,8 @@ try {
       hasTouch: width < 500,
     })
     const renders = []
+    const expressions = []
+    let failExpression = true
     let png = Buffer.from(
       'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+l9k0AAAAASUVORK5CYII=',
       'base64',
@@ -93,7 +95,12 @@ try {
         return json({ items: [], nextCursor: null })
       if (pathname === '/api/art/queue/mesh-showcase') return json([])
       if (pathname === '/api/art/enqueue') {
-        const draft = request.postDataJSON().figureForge
+        const { figureForge: draft, figureExpression } = request.postDataJSON()
+        if (figureExpression) {
+          const id = 250 + expressions.length
+          expressions.push({ ...figureExpression, id })
+          return json({ jobId: id })
+        }
         const id = 100 + renders.length
         renders.push({ ...draft, id })
         return json({ jobId: id })
@@ -108,6 +115,30 @@ try {
         })
       const job = pathname.match(/^\/api\/art\/queue\/(\d+)$/)
       if (job) {
+        const expression = expressions.find(
+          (entry) => entry.id === Number(job[1]),
+        )
+        if (expression) {
+          const failed = failExpression
+          failExpression = false
+          return json({
+            job: {
+              id: expression.id,
+              userId: 7,
+              artImageId: expression.id + 1000,
+              status: failed ? 'FAILED' : 'DONE',
+              payload: {
+                requestKey: expression.requestKey,
+                figureExpression: {
+                  kind: 'expression-sheet',
+                  version: 1,
+                  classification: 'clothed',
+                },
+                save: { isPublic: false, isMature: false },
+              },
+            },
+          })
+        }
         const render = renders.find((entry) => entry.id === Number(job[1]))
         assert.ok(render)
         return json({
@@ -189,7 +220,30 @@ try {
       page.getByRole('button', { name: /Download 360/ }).click(),
     ])
     assert.equal(download.suggestedFilename(), 'Cirque-clothed.png')
+    const generateExpression = page.getByRole('button', {
+      name: 'Generate expression sheet',
+      exact: true,
+    })
+    await generateExpression.click()
+    await page
+      .getByText(/The expression sheet could not be generated/)
+      .waitFor()
+    await generateExpression.click()
+    const expressionImage = page.getByAltText(/Saved expression sheet/)
+    await expressionImage.waitFor()
+    assert.equal(expressions.length, 2)
+    assert.equal(expressions[1].sourceImageBase64, renders[0].sourceImageBase64)
+    assert.equal(renders.length, 4)
+    const [expressionDownload] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('link', { name: 'Download expression sheet' }).click(),
+    ])
+    assert.equal(
+      expressionDownload.suggestedFilename(),
+      'character-expressions.png',
+    )
     await newSheet('Second character')
+    assert.equal(await expressionImage.count(), 0)
     await page.getByText('0 of 4 views ready', { exact: true }).waitFor()
     await page.getByRole('button', { name: 'Render selected view' }).click()
     await page.getByText('1 of 4 views ready', { exact: true }).waitFor()
@@ -198,9 +252,11 @@ try {
     assert.equal(renders[4].spec.pose, 'a')
     await saved.selectOption({ label: 'Cirque' })
     await page.getByText('4 of 4 views ready', { exact: true }).waitFor()
+    await expressionImage.waitFor()
     await page.reload()
     await page.addScriptTag({ content: bundle.outputFiles[0].text })
     await page.getByText('4 of 4 views ready', { exact: true }).waitFor()
+    await expressionImage.waitFor()
     assert.equal(
       await page
         .locator('label')
@@ -212,6 +268,7 @@ try {
     await page.evaluate(() => {
       window.account.user = { id: 8 }
     })
+    await expressionImage.waitFor({ state: 'detached' })
     await page.getByText('0 of 4 views ready', { exact: true }).waitFor()
     assert.equal(
       await saved.getByRole('option', { name: 'Cirque', exact: true }).count(),

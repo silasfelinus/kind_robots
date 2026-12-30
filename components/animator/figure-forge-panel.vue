@@ -324,7 +324,6 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import FigureForgeGalleryPicker from '@/components/animator/figure-forge-gallery-picker.vue'
 import { useFigureForgeStore } from '@/stores/figureForgeStore'
 import { useUserStore } from '@/stores/userStore'
 import {

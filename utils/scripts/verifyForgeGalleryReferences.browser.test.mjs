@@ -128,9 +128,10 @@ const client = await bundle(
     "import { createApp, h } from 'vue'",
     "import { createPinia } from 'pinia'",
     "import Panel from '@/components/animator/figure-forge-panel.vue'",
+    "import Picker from '@/components/animator/figure-forge-gallery-picker.vue'",
     "import { useUserStore } from '@/stores/userStore'",
     "const app = createApp({ setup() { const user=useUserStore(); return () => [h('button',{ onClick:()=>{ user.userId=8; user.token='other'; user.user={id:8,token:'other'} } },'Switch account'),h(Panel,{phase:'references'})] } })",
-    "app.use(createPinia()); app.mount('#app')",
+    "app.use(createPinia()); app.component('figure-forge-gallery-picker', Picker); app.mount('#app')",
   ].join('\n'),
   {
     '@/stores/userStore':

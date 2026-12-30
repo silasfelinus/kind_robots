@@ -86,6 +86,7 @@
         <atlas-map
           v-if="store.map && target"
           :map="store.map"
+          :moment="store.moment"
           :target="target"
           :events="store.pinned"
           :selected="store.selected"

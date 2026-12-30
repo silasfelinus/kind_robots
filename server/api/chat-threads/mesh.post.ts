@@ -5,12 +5,14 @@ import {
   readBody,
   setResponseHeader,
 } from 'h3'
-import { requireChatMeshAdmin } from '@/server/utils/chatMeshAvailability'
+import {
+  requireChatMeshAdmin,
+  currentChatMeshAvailability,
+} from '@/server/utils/chatMeshAvailability'
 import {
   chatArtOwner,
   chatArtSettings,
 } from '@/server/utils/chatArtPreferences'
-import { currentChatMeshAvailability } from '@/server/utils/chatMeshAvailability'
 import { admitMesh3d } from '@/server/utils/admitMesh3d'
 import {
   chatMeshSubmission,

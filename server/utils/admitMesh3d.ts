@@ -7,11 +7,8 @@ import {
   parseArtJobPayload,
   serializeArtJobPayload,
 } from '~/server/utils/artJobPayload'
-import {
-  meshReferenceUsable,
-  parseMesh3dSubmission,
-  sameMesh3dSubmission,
-} from '~/utils/mesh3dArtJob'
+import type { parseMesh3dSubmission } from '~/utils/mesh3dArtJob'
+import { meshReferenceUsable, sameMesh3dSubmission } from '~/utils/mesh3dArtJob'
 
 type LockRow = { acquired?: number | bigint | string | null }
 

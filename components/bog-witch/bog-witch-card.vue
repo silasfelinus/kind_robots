@@ -7,6 +7,7 @@
     :data-category="card.category"
     :data-card="card.id"
     :data-ready="ready || undefined"
+    :style="frame"
   >
     <span class="bog-card-band">
       <span>{{ CATEGORY_LABEL[card.category] }}</span>
@@ -34,6 +35,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { bogArt } from '~/utils/bogWitch/art'
 import { cardOf, cardText, CATEGORY_LABEL } from '~/utils/bogWitch/cards'
 import { RULES } from '~/utils/bogWitch/engine'
 
@@ -45,10 +47,24 @@ const props = defineProps<{
   dim?: boolean
 }>()
 const card = computed(() => cardOf(props.id))
+const frame = computed(() => {
+  const source = props.full && bogArt(`frame/${card.value.category}`)
+  return source ? { '--bog-frame': `url(${source})` } : undefined
+})
 </script>
 
 <style scoped>
 .bog-card {
+  --color-base-100: #f9f2df;
+  --color-base-200: oklch(91% 0.034 86);
+  --color-base-300: oklch(80% 0.04 80);
+  --color-base-content: oklch(27% 0.035 50);
+  --color-primary: oklch(47% 0.12 130);
+  --color-secondary: oklch(43% 0.13 312);
+  --color-accent: oklch(46% 0.075 190);
+  --color-warning: oklch(52% 0.115 62);
+  --color-success: oklch(45% 0.1 135);
+  --color-error: oklch(47% 0.14 32);
   --tint: var(--color-accent);
   display: flex;
   min-width: 0;
@@ -131,8 +147,18 @@ button.bog-card:focus-visible {
 }
 .bog-card-full {
   --bog-card-type: 1rem;
+  position: relative;
   gap: 0.5em;
-  padding-bottom: 0.8em;
+  padding: 2.5em 2.1em 2.7em;
+  border-color: transparent;
+}
+.bog-card-full::after {
+  position: absolute;
+  inset: 0;
+  border: 3.4em solid transparent;
+  border-image: var(--bog-frame) 200 stretch;
+  content: '';
+  pointer-events: none;
 }
 .bog-card-full .bog-card-art {
   flex: none;

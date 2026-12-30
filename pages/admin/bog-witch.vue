@@ -43,16 +43,16 @@
           @click="styleId = option.id"
         >
           <img
-            :src="`/bog-witch/styles/${option.id}/witch.webp`"
+            :src="bogStyleFace(option)"
             alt=""
             class="hidden h-14 w-12 shrink-0 rounded-lg object-cover sm:block"
           />
           <span class="min-w-0">
             <b class="block text-sm leading-tight">{{ option.name }}</b>
             <span
-              v-if="option.verdict !== 'passed'"
+              v-if="option.verdict === 'chosen'"
               class="block text-xs font-bold text-primary"
-              >{{ option.verdict === 'chosen' ? 'Chosen' : 'New' }}</span
+              >Chosen</span
             >
           </span>
         </button>
@@ -115,6 +115,7 @@ import {
   BOG_STYLES,
   bogSampleSource,
   bogSamplesOf,
+  bogStyleFace,
 } from '~/utils/bogWitch/styles'
 
 const ROWS: {
@@ -127,7 +128,7 @@ const ROWS: {
   {
     kind: 'painting',
     label: 'Card paintings',
-    grid: 'grid-cols-1 sm:grid-cols-2',
+    grid: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4',
     image: '',
   },
   {
@@ -142,7 +143,18 @@ const ROWS: {
     grid: 'grid-cols-3 md:grid-cols-6',
     image: 'h-20 md:h-28',
   },
-  { kind: 'witch', label: 'Witch', grid: 'mx-auto w-full max-w-xl', image: '' },
+  {
+    kind: 'witch',
+    label: 'Witches',
+    grid: 'grid-cols-2 sm:grid-cols-3',
+    image: '',
+  },
+  {
+    kind: 'lesson',
+    label: 'Tutorial',
+    grid: 'grid-cols-1 sm:grid-cols-3',
+    image: '',
+  },
   { kind: 'frame', label: 'Card frames', grid: 'grid-cols-3', image: '' },
 ]
 

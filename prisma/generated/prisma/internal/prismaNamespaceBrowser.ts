@@ -116,6 +116,9 @@ export const ModelName = {
   ForumBotAuthor: 'ForumBotAuthor',
   ForumBotControl: 'ForumBotControl',
   ForumBotFilmLook: 'ForumBotFilmLook',
+  ForumCommunityIdea: 'ForumCommunityIdea',
+  ForumCommunityIdeaVote: 'ForumCommunityIdeaVote',
+  ForumCommunityIdeaAudit: 'ForumCommunityIdeaAudit',
   ForumRoom: 'ForumRoom',
   ForumRoomPost: 'ForumRoomPost',
   ForumRoomPicture: 'ForumRoomPicture',
@@ -1452,6 +1455,45 @@ export const ForumBotFilmLookScalarFieldEnum = {
 } as const
 
 export type ForumBotFilmLookScalarFieldEnum = (typeof ForumBotFilmLookScalarFieldEnum)[keyof typeof ForumBotFilmLookScalarFieldEnum]
+
+
+export const ForumCommunityIdeaScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  board: 'board',
+  title: 'title',
+  body: 'body',
+  authorUserId: 'authorUserId',
+  authorName: 'authorName',
+  published: 'published',
+  official: 'official',
+  revision: 'revision'
+} as const
+
+export type ForumCommunityIdeaScalarFieldEnum = (typeof ForumCommunityIdeaScalarFieldEnum)[keyof typeof ForumCommunityIdeaScalarFieldEnum]
+
+
+export const ForumCommunityIdeaVoteScalarFieldEnum = {
+  ideaId: 'ideaId',
+  userId: 'userId',
+  createdAt: 'createdAt'
+} as const
+
+export type ForumCommunityIdeaVoteScalarFieldEnum = (typeof ForumCommunityIdeaVoteScalarFieldEnum)[keyof typeof ForumCommunityIdeaVoteScalarFieldEnum]
+
+
+export const ForumCommunityIdeaAuditScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  ideaId: 'ideaId',
+  adminUserId: 'adminUserId',
+  action: 'action',
+  beforeValue: 'beforeValue',
+  afterValue: 'afterValue'
+} as const
+
+export type ForumCommunityIdeaAuditScalarFieldEnum = (typeof ForumCommunityIdeaAuditScalarFieldEnum)[keyof typeof ForumCommunityIdeaAuditScalarFieldEnum]
 
 
 export const ForumRoomScalarFieldEnum = {
@@ -5547,6 +5589,23 @@ export const ForumBotFilmLookOrderByRelevanceFieldEnum = {
 } as const
 
 export type ForumBotFilmLookOrderByRelevanceFieldEnum = (typeof ForumBotFilmLookOrderByRelevanceFieldEnum)[keyof typeof ForumBotFilmLookOrderByRelevanceFieldEnum]
+
+
+export const ForumCommunityIdeaOrderByRelevanceFieldEnum = {
+  board: 'board',
+  title: 'title',
+  body: 'body',
+  authorName: 'authorName'
+} as const
+
+export type ForumCommunityIdeaOrderByRelevanceFieldEnum = (typeof ForumCommunityIdeaOrderByRelevanceFieldEnum)[keyof typeof ForumCommunityIdeaOrderByRelevanceFieldEnum]
+
+
+export const ForumCommunityIdeaAuditOrderByRelevanceFieldEnum = {
+  action: 'action'
+} as const
+
+export type ForumCommunityIdeaAuditOrderByRelevanceFieldEnum = (typeof ForumCommunityIdeaAuditOrderByRelevanceFieldEnum)[keyof typeof ForumCommunityIdeaAuditOrderByRelevanceFieldEnum]
 
 
 export const ForumRoomOrderByRelevanceFieldEnum = {

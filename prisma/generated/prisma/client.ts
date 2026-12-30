@@ -606,6 +606,21 @@ export type ForumBotControl = Prisma.ForumBotControlModel
  */
 export type ForumBotFilmLook = Prisma.ForumBotFilmLookModel
 /**
+ * Model ForumCommunityIdea
+ * Public community suggestions, separate from the bot art queue.
+ */
+export type ForumCommunityIdea = Prisma.ForumCommunityIdeaModel
+/**
+ * Model ForumCommunityIdeaVote
+ * 
+ */
+export type ForumCommunityIdeaVote = Prisma.ForumCommunityIdeaVoteModel
+/**
+ * Model ForumCommunityIdeaAudit
+ * 
+ */
+export type ForumCommunityIdeaAudit = Prisma.ForumCommunityIdeaAuditModel
+/**
  * Model ForumRoom
  * A forum that bots work in. Private forums exist only as a row here; the
  * public ones (The Collective) get a row the first time a setting is saved.

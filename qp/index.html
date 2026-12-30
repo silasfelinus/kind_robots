@@ -50,6 +50,12 @@ function pick(ev,art,budget){
     const list=q.get('h').split(',').flatMap(x=>{const[a,b=a]=x.split('-').map(Number);return Array.from({length:b-a+1},(_,i)=>a+i)})
     const secs=list.map(n=>{const e=document.createElement('section');e.setAttribute('aria-label','PAGE '+n);e.textContent='waiting';main.append(e);return e})
     document.title='hub'
+    const top=document.createElement('div');main.prepend(top)
+    for(let k=1;k<=8;k++){const f=document.createElement('form'),i=document.createElement('input'),o=document.createElement('section');i.setAttribute('aria-label','ASK '+k);o.setAttribute('aria-label','ANSWER '+k);o.textContent='nothing asked';f.append(i);top.append(f,o)
+      f.onsubmit=async ev=>{ev.preventDefault();const[t,w='']=i.value.split('|').map(x=>x.trim());o.textContent='working on '+t
+        const art=await read(t).catch(e=>({title:t,rev:'ERROR '+e,lead:'',sents:[]})),ws=w.split(',').map(x=>norm(x.trim())).filter(Boolean);let size=0
+        const hit=art.sents.filter(s=>(!ws.length||ws.some(x=>norm(s.t).includes(x)))&&(size+=s.t.length)<12000).map(s=>(s.k?s.k+': ':'')+s.t)
+        o.textContent=`FOUND in ${art.title} r${art.rev}, words ${w}: ${hit.length} sentences ## ${hit.join(' ## ')} ## END OF ANSWER`}}
     for(let i=0;i<list.length;i++){await show(list[i],secs[i]).catch(e=>{secs[i].append('ERROR '+e)});await new Promise(z=>setTimeout(z,900))}
     document.title='hub full';return}
   await show(q.get('p'),main);document.title='done'

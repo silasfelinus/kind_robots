@@ -17,6 +17,13 @@ import {
 
 const progress = 'rainbow-malaria-progress-v1'
 const club = 'rainbow-secret-club-v1'
+const invitation = {
+  title: 'Super Secret Rainbow Club',
+  pitch:
+    'You’ve seen every way we tell the story. This club is for people curious enough to look at it from every angle. Will you join us?',
+} as const
+const stateView = (state: 'invited' | 'joined') => ({ state, ...invitation })
+
 const denied = () =>
   createError({ statusCode: 404, message: 'That did not open anything.' })
 const attempts = new Map<number, { end: number; count: number }>()
@@ -58,11 +65,9 @@ export default defineEventHandler(async (event) => {
     return {
       success: true,
       data:
-        state === 'joined'
-          ? { state }
-          : state === 'invited'
-            ? { state }
-            : { state: 'clue', clue },
+        state === 'joined' || state === 'invited'
+          ? stateView(state)
+          : { state: 'clue', clue },
     }
   }
   if (method !== 'POST') throw denied()
@@ -86,7 +91,8 @@ export default defineEventHandler(async (event) => {
       !join,
     )
     if (!state) throw denied()
-    if (state === current?.payload) return { success: true, data: { state } }
+    if (state === current?.payload)
+      return { success: true, data: stateView(state) }
     const written = await writeAccountSave(
       prisma.arcadeCabinetSave,
       user.id,
@@ -94,7 +100,7 @@ export default defineEventHandler(async (event) => {
       state,
       current?.revision ?? null,
     )
-    if (written.ok) return { success: true, data: { state } }
+    if (written.ok) return { success: true, data: stateView(state) }
   }
   throw denied()
 })

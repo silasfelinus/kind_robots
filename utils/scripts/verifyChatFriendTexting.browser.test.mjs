@@ -9,12 +9,13 @@ import { chromium } from 'playwright'
 const pictureOnly = process.argv.includes('--picture-attachment')
 const replyLengthOnly = process.argv.includes('--reply-length')
 const mediaDefaultsOnly = process.argv.includes('--media-defaults')
+const meshOnly = process.argv.includes('--confirmed-mesh')
 
 const fixtures = {
   '@/stores/userStore':
     "import { reactive } from 'vue'; const user = reactive({ user: { id: 7 }, isLoggedIn: true, isAdmin: REPLY_LENGTH_ADMIN, isFamily: true, showMature: false }); export const useUserStore = () => user".replace(
       'REPLY_LENGTH_ADMIN',
-      String(replyLengthOnly || pictureOnly),
+      String(replyLengthOnly || pictureOnly || meshOnly),
     ),
   '@/stores/utils':
     "export const performFetch = async (url, options) => (await fetch(url, { ...options, headers: { 'content-type': 'application/json' } })).json()",
@@ -227,6 +228,51 @@ async function exercise(viewport) {
   const artSaves = []
   const videoPosts = []
   const videoDefaults = []
+  const meshPosts = []
+  let meshStatus = 'closed'
+  let denyMesh = true
+  let loseMeshReceipt = true
+  const artReference = {
+    jobId: 31,
+    artImageId: 91,
+    finishedAt: '2026-12-29T00:00:00Z',
+    promptString: 'Private test pebble',
+    isMature: false,
+    isPublic: false,
+    fileType: 'png',
+    imagePath: '/fixture-art.png',
+  }
+  if (meshOnly) {
+    await page.route(base + '/api/art/queue/recent-images?*', (route) =>
+      route.fulfill({
+        json: {
+          success: true,
+          data: [
+            artReference,
+            {
+              ...artReference,
+              artImageId: 92,
+              isMature: true,
+              promptString: 'Hidden reference',
+            },
+          ],
+        },
+      }),
+    )
+    await page.route(base + '/api/art/image/91?*', (route) =>
+      route.fulfill({
+        json: {
+          success: true,
+          data: {
+            ...artReference,
+            id: 91,
+            imageData:
+              'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+kvL8AAAAASUVORK5CYII=',
+          },
+        },
+      }),
+    )
+  }
   await page.route(base + '/api/video/jobs?*', (route) =>
     route.fulfill({ json: { success: true, data: { jobs: [], total: 0 } } }),
   )
@@ -250,6 +296,43 @@ async function exercise(viewport) {
     }),
   )
   await page.route(base + '/api/chat-threads/**', async (route) => {
+    if (new URL(route.request().url()).pathname === '/api/chat-threads/mesh') {
+      if (route.request().method() === 'POST') {
+        meshPosts.push(route.request().postDataJSON())
+        if (denyMesh) {
+          denyMesh = false
+          await route.fulfill({
+            status: 404,
+            json: {
+              success: false,
+              statusCode: 404,
+              message: 'Mesh reference unavailable.',
+            },
+          })
+        } else if (loseMeshReceipt) {
+          loseMeshReceipt = false
+          await route.fulfill({
+            status: 500,
+            json: { success: false, statusCode: 500 },
+          })
+        } else
+          await route.fulfill({
+            status: 201,
+            json: { success: true, data: { jobId: 712, status: 'PENDING' } },
+          })
+      } else
+        await route.fulfill({
+          json: {
+            success: true,
+            data: {
+              state: meshStatus,
+              profiles: meshStatus === 'ready' ? ['mv-turbo', 'trellis2'] : [],
+            },
+          },
+        })
+      return
+    }
+
     if (
       new URL(route.request().url()).pathname ===
       '/api/chat-threads/art-settings'
@@ -492,9 +575,67 @@ async function exercise(viewport) {
     assert.equal(artSaves[0]?.checkpointId, 37)
     assert.equal(artSaves[0]?.phrases[0]?.text, 'fog')
     assert.equal(artSaves[0]?.loras[0]?.id, 51)
+    if (meshOnly) {
+      await page.getByText('3D', { exact: true }).click()
+      const check = page.getByRole('button', { name: 'Check 3D models' })
+      await check.click()
+      await page.getByText('3D rendering is not enabled here.').waitFor()
+      assert.deepEqual(meshPosts, [])
+      meshStatus = 'waiting'
+      await check.click()
+      await page.getByText(/Waiting for a compatible 3D worker/).waitFor()
+      meshStatus = 'ready'
+      await check.click()
+      const defaultModel = page.getByLabel('Default 3D model')
+      await defaultModel.selectOption('trellis2')
+      await page.getByRole('button', { name: 'Save art settings' }).click()
+      await page.getByText('Art settings saved.', { exact: true }).waitFor()
+      assert.equal(artSaves.at(-1).meshProfile, 'trellis2')
+      assert.deepEqual(meshPosts, [])
+      assert.equal(
+        await page.getByRole('option', { name: /Hidden reference/ }).count(),
+        0,
+      )
+      const ref = page.getByLabel('Reference image')
+      const request = page.getByRole('button', { name: 'Review 3D request' })
+      const confirm = page.getByRole('button', {
+        name: 'Confirm and queue 3D model',
+      })
+      await ref.selectOption('91')
+      await page.getByAltText('Selected 3D model reference').waitFor()
+      await request.click()
+      await page.getByText(/Queue TRELLIS.2/).waitFor()
+      assert.deepEqual(meshPosts, [])
+      await confirm.click()
+      await page.getByText('Mesh reference unavailable.').waitFor()
+      assert.equal(meshPosts[0].profile, 'trellis2')
+      await page.getByLabel('Model for this request').selectOption('mv-turbo')
+      await request.click()
+      await page.getByText(/Queue Hunyuan MV Turbo/).waitFor()
+      await confirm.click()
+      await page.getByText(/No receipt yet/).waitFor()
+      await page.getByRole('button', { name: 'Retry same request' }).click()
+      await page.getByText('Private model queued (#712).').waitFor()
+      assert.equal(meshPosts.length, 3)
+      assert.deepEqual(meshPosts[2], meshPosts[1])
+      assert.equal(meshPosts[1].referenceArtImageId, 91)
+      assert.equal(meshPosts[1].profile, 'mv-turbo')
+      assert.match(meshPosts[1].requestKey, /^chat-mesh:/)
+      assert.deepEqual(Object.keys(meshPosts[1]).sort(), [
+        'profile',
+        'referenceArtImageId',
+        'requestKey',
+      ])
+      assert.deepEqual(pageErrors, [])
+      console.log(
+        'Confirmed 3D own-image preview, safety gates, default and override passed at',
+        viewport.width,
+      )
+      return
+    }
     if (mediaDefaultsOnly) {
       await page.getByText('3D', { exact: true }).click()
-      await page.getByText(/needs a saved reference image/).waitFor()
+      await page.getByText(/requires administrator access/).waitFor()
       await page.getByText('Video', { exact: true }).click()
       await page
         .getByLabel('Default clip format')

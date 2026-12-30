@@ -132,10 +132,7 @@
       </details>
       <details class="rounded-lg border border-base-300 px-2 py-1">
         <summary class="cursor-pointer py-1 font-semibold">3D</summary>
-        <p class="py-2 text-base-content/75">
-          A 3D model needs a saved reference image. Messages doesn’t queue 3D
-          models yet.
-        </p>
+        <ChatFriendMeshSettings v-model="draft.meshProfile" />
       </details>
       <details class="rounded-lg border border-base-300 px-2 py-1">
         <summary class="cursor-pointer py-1 font-semibold">Video</summary>
@@ -166,6 +163,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import ChatFriendMeshSettings from './chat-friend-mesh-settings.vue'
 import { useUserStore } from '@/stores/userStore'
 import { performFetch } from '@/stores/utils'
 import {

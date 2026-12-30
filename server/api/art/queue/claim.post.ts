@@ -156,23 +156,6 @@ export default defineEventHandler(async (event) => {
     const smartQueue = body?.smartQueue !== false
     const singleSlot = body?.singleSlot !== false
 
-    recordRelayClaimAttempt({
-      agentId: claimedBy,
-      supportsInputImages,
-      supportsAudio,
-      supportsCompletionProof,
-      supportsDerivativeAttemptReceipt,
-      engines,
-      agentVersion: body?.agentVersion,
-      checkpointInventory: body?.checkpointInventory,
-    })
-
-    if (!engines.length) {
-      throw createError({ statusCode: 400, message: 'No valid engines given.' })
-    }
-
-    // A capable relay still uses the normal priority/affinity arbitration.
-    // An unresolved mesh owns the slot even if its lease timestamp is stale.
     const canRecoverMesh =
       engines.includes('COMFY') &&
       meshClaimCapability(
@@ -182,6 +165,25 @@ export default defineEventHandler(async (event) => {
         body?.mesh3dRevision,
         supportsInputImages,
       )
+    recordRelayClaimAttempt({
+      agentId: claimedBy,
+      supportsInputImages,
+      supportsAudio,
+      supportsCompletionProof,
+      supportsDerivativeAttemptReceipt,
+      engines,
+      agentVersion: body?.agentVersion,
+      checkpointInventory: body?.checkpointInventory,
+      meshReady: canRecoverMesh,
+      meshColourReady: canRecoverMesh && body?.supportsMeshColour === true,
+    })
+
+    if (!engines.length) {
+      throw createError({ statusCode: 400, message: 'No valid engines given.' })
+    }
+
+    // A capable relay still uses the normal priority/affinity arbitration.
+    // An unresolved mesh owns the slot even if its lease timestamp is stale.
     const canClaimMesh =
       canRecoverMesh && process.env.KR_MESH3D_QUEUE_ENABLED === 'true'
     const heldMesh = await prisma.artJob.findFirst({

@@ -886,17 +886,16 @@
         }
       ],
       "image": {
-        "page": "https://commons.wikimedia.org/wiki/File:876_CE_monolithic_rock_Chaturbhuj_Hindu_Temple_Gwalior_Fort,_Zero_Inscription_3.jpg",
-        "license": "CC BY 2.0",
-        "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
-        "credit": "Varun Shiv Kapur",
-        "alt": "Small carved stone temple against a cliff.",
-        "shows": "wrong subject",
-        "width": 1536,
-        "height": 2048,
-        "originalKB": 1505,
-        "status": "rejected",
-        "reason": "The file is named for a zero inscription but shows only the outside of the temple."
+        "status": "viewed",
+        "page": "https://commons.wikimedia.org/wiki/File:Algebra,_with_Arithmetic_and_mensuration,_from_the_Sanscrit_of_Brahmegupta_and_Bh%C3%A1scara._Translated_by_Henry_Thomas_Colebrooke_(IA_algebrawitharith00brahuoft).pdf",
+        "license": "Public domain",
+        "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "credit": "Brahmagupta, translated by Henry Thomas Colebrooke; University of Toronto scan",
+        "alt": "A printed page from an English translation giving rules for adding, subtracting, multiplying and dividing with zero.",
+        "shows": "Rules for zero in the 1817 English translation, p. 339",
+        "width": 740,
+        "height": 960,
+        "localPreview": "/timeline-of-everything/archive/brahmagupta-zero.webp"
       },
       "review": {
         "needsDecision": false,
@@ -1648,8 +1647,16 @@
         }
       ],
       "image": {
-        "status": "missing",
-        "reason": "The CDC library photo of the patient is marked copyright protected, and the free photo of a vaccination needle is only 118 pixels wide."
+        "status": "viewed",
+        "page": "https://wwwn.cdc.gov/phil/Details.aspx?pid=5700",
+        "license": "Public domain",
+        "licenseUrl": "https://wwwn.cdc.gov/phil/Details.aspx?pid=5700",
+        "credit": "WHO map via CDC Public Health Image Library",
+        "alt": "A 1977 world map with Somalia highlighted as the remaining country with endemic smallpox.",
+        "shows": "1977 map of the last endemic area",
+        "width": 700,
+        "height": 410,
+        "localPreview": "/timeline-of-everything/archive/last-smallpox.webp"
       },
       "review": {
         "needsDecision": false,
@@ -1792,8 +1799,16 @@
       "caption": "Lapita sailors settle one island group after another, all the way to Fiji, Tonga and Samoa. Their pottery is so distinctive that it works as a trail of receipts.",
       "tone": "dry",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared source picture yet. The atlas uses its own illustration."
+        "status": "viewed",
+        "page": "https://commons.wikimedia.org/wiki/File:PortVilaLapita.jpg",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "credit": "Torbenbrinker via Wikimedia Commons (resized)",
+        "alt": "A cracked, decorated Lapita plate displayed in a case at the Vanuatu Cultural Centre.",
+        "shows": "Excavated at Teouma, Éfaté, Vanuatu",
+        "width": 960,
+        "height": 720,
+        "localPreview": "/timeline-of-everything/archive/lapita.webp"
       },
       "sources": [
         {
@@ -1836,8 +1851,16 @@
       "caption": "Later known as Marie Curie. She won the Nobel Prize in Physics, then the one in Chemistry, as if to be thorough.",
       "tone": "dry",
       "image": {
-        "status": "missing",
-        "reason": "No separately cleared source picture yet. The atlas uses its own illustration."
+        "status": "viewed",
+        "page": "https://www.loc.gov/pictures/item/2014712466/",
+        "license": "No known restrictions on publication",
+        "licenseUrl": "https://www.loc.gov/pictures/item/2014712466/",
+        "credit": "Bain News Service; Library of Congress",
+        "alt": "A black-and-white portrait of Marie Curie seated in an upholstered chair as an adult.",
+        "shows": "Portrait from about 1920–1925",
+        "width": 656,
+        "height": 960,
+        "localPreview": "/timeline-of-everything/archive/marie-curie.webp"
       },
       "sources": [
         {

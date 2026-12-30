@@ -1,6 +1,10 @@
 import type { AtlasEvent, AtlasLayerId, LonLat } from './events'
 import { mapFor } from './maps'
-import type { AtlasDataset, AtlasRecord } from './schema'
+import {
+  isLocalAtlasPreview,
+  type AtlasDataset,
+  type AtlasRecord,
+} from './schema'
 
 export const LEGACY_EVENT_IDS: Record<string, string> = {
   'first-light': 'toe-recombination',
@@ -103,9 +107,13 @@ export function atlasEventsFromDataset(
     )
     const source = record.sources[0]!
     const scene = record.place.body === 'moon' || !mapFor(record.time.start)
-    const picture = illustration?.image
-      ? undefined
-      : commonsPicture(record, 960)
+    const archive =
+      record.image.status === 'viewed' &&
+      isLocalAtlasPreview(record.image.localPreview)
+        ? record.image.localPreview
+        : undefined
+    const picture =
+      archive ?? (illustration?.image ? undefined : commonsPicture(record, 960))
     return {
       id: record.id,
       layer: layerOf(record),
@@ -116,9 +124,9 @@ export function atlasEventsFromDataset(
       title: record.title,
       place: record.place.label,
       text: record.caption,
-      image: illustration?.image ?? picture,
-      thumb: picture && commonsPicture(record, 250),
-      alt: illustration?.alt ?? (picture ? (record.image.alt ?? '') : ''),
+      image: picture ?? illustration?.image,
+      thumb: picture && (archive ?? commonsPicture(record, 250)),
+      alt: picture ? (record.image.alt ?? '') : (illustration?.alt ?? ''),
       picture: picture ? record.image : undefined,
       scene,
       at: atlasMapPoint(record),

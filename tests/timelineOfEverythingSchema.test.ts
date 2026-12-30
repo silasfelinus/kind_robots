@@ -19,6 +19,22 @@ const fixture = readFileSync(
   'utf8',
 )
 
+test('local archival previews stay in the reviewed static WebP directory', () => {
+  const dataset = importAtlasDataset(fixture)
+  const record = dataset.events.find(({ id }) => id === 'toe-lapita')!
+  for (const path of [
+    '//example.com/picture.webp',
+    '/timeline-of-everything/archive/../lapita.webp',
+    '/timeline-of-everything/archive/lapita.webp?x=1',
+  ]) {
+    record.image.localPreview = path
+    assert.throws(() => validateAtlasDataset(dataset), /image.localPreview/)
+  }
+  record.image.localPreview = '/timeline-of-everything/archive/lapita.webp'
+  record.image.status = 'rights-unresolved'
+  assert.throws(() => validateAtlasDataset(dataset), /image.localPreview/)
+})
+
 test('private pilot keeps source and rights provenance', () => {
   const dataset = importAtlasDataset(fixture)
   assert.equal(dataset.events.length, 35)
@@ -28,7 +44,8 @@ test('private pilot keeps source and rights provenance', () => {
   const preview = dataset.events.filter(eligibleForEditorialPreview)
   assert.ok(preview.length >= 10)
   assert.ok(preview.every((event) => event.image.credit && event.image.license))
-  for (const id of ['toe-brahmagupta-zero', 'toe-adwa', 'toe-cascadia']) {
+  assert.ok(preview.some((event) => event.id === 'toe-brahmagupta-zero'))
+  for (const id of ['toe-adwa', 'toe-cascadia']) {
     assert.ok(!preview.some((event) => event.id === id))
   }
   assert.equal(

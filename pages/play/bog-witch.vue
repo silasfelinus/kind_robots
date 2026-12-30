@@ -78,7 +78,9 @@
         wide
         @close="browsing = false"
       >
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+          class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-3"
+        >
           <BogWitchCard
             v-for="card in CARDS"
             :id="card.id"

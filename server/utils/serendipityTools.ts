@@ -1176,8 +1176,11 @@ export async function runSerendipityTool(
   let outcome: SerendipityToolOutcome
   try {
     const names = await tool.names?.()
+    const exactRepo =
+      (name === 'github_pull_requests' || name === 'github_issues') &&
+      arg?.includes('/')
     outcome = await tool.run(
-      names
+      names && !exactRepo
         ? (namedInNote(arg ?? '', names) ?? namedInNote(note, names) ?? arg)
         : arg,
       caller,

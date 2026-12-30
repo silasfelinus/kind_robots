@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  checkedWorkProject,
+  namedWorkProject,
   parseWorkPlan,
+  workProjectFromDependency,
+  workProjectRepository,
   parseWorkRequest,
   workDependencies,
   workThreadId,
@@ -89,4 +93,85 @@ test('thread keys are namespaced and ordinary notebook routes cannot create them
     null,
   )
   assert.equal(parseWorkRequest({ requestId, content: '' }), null)
+})
+
+test('project PR checks require an earlier project check and no model arguments', () => {
+  const tools: WorkTool[] = ['project_status', 'github_pull_requests']
+  const project = { tool: 'project_status', after: [] }
+  const prs = { tool: 'github_pull_requests', after: [0] }
+  assert.ok(parseWorkPlan({ steps: [project, prs] }, tools))
+  assert.equal(parseWorkPlan({ steps: [prs] }, tools), null)
+  assert.equal(
+    parseWorkPlan({ steps: [project, { ...prs, after: [] }] }, tools),
+    null,
+  )
+  assert.equal(
+    parseWorkPlan({ steps: [project, { ...prs, arg: 'other/repo' }] }, tools),
+    null,
+  )
+})
+
+test('project selectors require one explicitly named active project', () => {
+  const projects = [
+    { slug: 'holodeck', name: 'Holodeck' },
+    { slug: 'kind-robots', name: 'Kind Robots' },
+  ]
+  assert.equal(
+    namedWorkProject('Check Holodeck and its PRs', projects),
+    'holodeck',
+  )
+  assert.equal(namedWorkProject('Check kind_robots', projects), 'kind-robots')
+  assert.equal(namedWorkProject('Check holodecks', projects), null)
+  assert.equal(
+    namedWorkProject('Check Holodeck and Kind Robots', projects),
+    null,
+  )
+  assert.equal(namedWorkProject('Check another repo', projects), null)
+  assert.equal(namedWorkProject('Check Holodeck', []), null)
+})
+
+test('dependent project scope uses only an exact verified receipt and approved unique repository', () => {
+  const slug = 'kind-robots'
+  assert.equal(
+    checkedWorkProject(
+      { links: [{ url: '/conductor?project=kind-robots' }] },
+      slug,
+    ),
+    slug,
+  )
+  assert.equal(checkedWorkProject({ summary: 'kind-robots' }, slug), null)
+  assert.equal(
+    checkedWorkProject({ links: [{ url: '/conductor?project=other' }] }, slug),
+    null,
+  )
+  const row = {
+    position: 0,
+    tool: 'project_status',
+    status: 'DONE',
+    result: JSON.stringify({
+      projectSlug: slug,
+      summary: 'Project checked',
+      checkedAt: '2026-12-29T12:00:00.000Z',
+    }),
+  }
+  assert.equal(workProjectFromDependency('[0]', 1, [row], slug), slug)
+  assert.equal(workProjectFromDependency('[]', 1, [row], slug), null)
+  assert.equal(workProjectFromDependency('[0]', 1, [row], 'holodeck'), null)
+  assert.equal(
+    workProjectFromDependency('[0]', 1, [{ ...row, status: 'FAILED' }], slug),
+    null,
+  )
+  assert.equal(
+    workProjectFromDependency('[0]', 1, [{ ...row, tool: 'art_queue' }], slug),
+    null,
+  )
+  assert.equal(
+    workProjectRepository(slug, ['owner/kind_robots']),
+    'owner/kind_robots',
+  )
+  assert.equal(workProjectRepository(slug, ['owner/other']), null)
+  assert.equal(
+    workProjectRepository(slug, ['owner/kind_robots', 'other/kind-robots']),
+    null,
+  )
 })

@@ -127,7 +127,8 @@ export const ATLAS_MAPS: AtlasMap[] = [
     kind: 'surveyed',
     file: TODAY_FILE,
     moment: PRESENT_EPOCH,
-    caption: "Today's coastline and relief. No borders.",
+    caption:
+      "Today's coastline and relief; political outlines are a separate layer.",
     credit: 'Natural Earth (public domain); depths from ETOPO20',
     source: 'https://www.naturalearthdata.com/',
     sampleVersion: 'atlas-v1-modern',

@@ -12,6 +12,26 @@
       @pointercancel="endDrag"
       @wheel.prevent="zoomMap"
     />
+    <canvas
+      ref="boundaryCanvas"
+      class="pointer-events-none absolute inset-0 h-full w-full"
+      aria-hidden="true"
+    />
+    <div
+      class="atlas-boundary-key"
+      :data-boundary-year="year"
+      :data-boundary-count="politicalLines.length"
+    >
+      {{ boundaryMessage }}
+      <a
+        v-if="politicalLines.length"
+        :href="BOUNDARY_SOURCE"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {{ BOUNDARY_CREDIT }}
+      </a>
+    </div>
     <p
       v-if="failed"
       class="absolute inset-x-6 top-1/2 -translate-y-1/2 text-center text-sm"
@@ -49,7 +69,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  watch,
+} from 'vue'
 import type { AtlasEvent } from '~/utils/timelineOfEverything/events'
 import { atlasEventName } from '~/utils/timelineOfEverything/fakeNews'
 import {
@@ -57,6 +84,17 @@ import {
   type AtlasRenderer,
 } from '~/utils/timelineOfEverything/mapRenderer'
 import { createSoftwareAtlasRenderer } from '~/utils/timelineOfEverything/mapSoftwareRenderer'
+import {
+  activeBoundaries,
+  BOUNDARY_CREDIT,
+  BOUNDARY_LAST,
+  BOUNDARY_SOURCE,
+  boundaryShard,
+  boundaryYear,
+  drawBoundaries,
+  loadBoundaryShard,
+  type BoundaryRow,
+} from '~/utils/timelineOfEverything/boundaries'
 import type { AtlasMap } from '~/utils/timelineOfEverything/maps'
 import {
   greatCircle,
@@ -69,6 +107,7 @@ import {
 
 const props = defineProps<{
   map: AtlasMap
+  moment: number
   target: AtlasView
   events: AtlasEvent[]
   selected: AtlasEvent | null
@@ -86,6 +125,26 @@ const TAB_PINS = 12
 
 const frame = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
+const boundaryCanvas = ref<HTMLCanvasElement | null>(null)
+const year = computed(() => boundaryYear(props.moment))
+const shard = computed(() => boundaryShard(year.value))
+const boundaryRows = shallowRef<BoundaryRow[]>([])
+const politicalLines = computed(() =>
+  activeBoundaries(boundaryRows.value, year.value),
+)
+const boundaryState = ref<'waiting' | 'loaded' | 'failed'>('waiting')
+const boundaryMessage = computed(() => {
+  if (year.value > BOUNDARY_LAST)
+    return 'No borders for this date · data ends in 2024'
+  if (shard.value === null) return 'No sourced borders for this date'
+  if (boundaryState.value === 'waiting') return 'Loading historical borders…'
+  if (boundaryState.value === 'failed') return 'Historical borders did not load'
+  if (!politicalLines.value.length) return 'No sourced borders for this date'
+  return 'Approximate historical borders'
+})
+let pendingBoundaries: AbortController | null = null
+let mounted = false
+const boundaryCache = new Map<number, BoundaryRow[]>()
 const width = ref(0)
 const height = ref(0)
 const view = ref<AtlasView>({ ...props.target })
@@ -104,7 +163,9 @@ let dragFrom: { x: number; y: number; view: AtlasView } | null = null
 
 const pinLabel = ({ event, more }: { event: AtlasEvent; more: number }) =>
   `${atlasEventName(event)}, ${event.when}${more ? `, and ${more} more here` : ''}`
-const description = computed(() => `World map. ${props.map.caption}`)
+const description = computed(
+  () => `World map. ${props.map.caption} ${boundaryMessage.value}`,
+)
 
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2)
@@ -174,6 +235,14 @@ function render(now: number) {
     fadeStarted ? blend : 1,
     busy || dragging.value,
   )
+  if (boundaryCanvas.value)
+    drawBoundaries(
+      boundaryCanvas.value,
+      politicalLines.value,
+      view.value,
+      width.value,
+      height.value,
+    )
   if (busy) requestRender()
 }
 
@@ -206,8 +275,42 @@ function resize() {
   height.value = box.height
   canvas.value.width = Math.max(1, Math.round(box.width * density))
   canvas.value.height = Math.max(1, Math.round(box.height * density))
+  if (boundaryCanvas.value) {
+    boundaryCanvas.value.width = canvas.value.width
+    boundaryCanvas.value.height = canvas.value.height
+  }
   requestRender()
 }
+
+async function changeBoundaries(next: number | null) {
+  pendingBoundaries?.abort()
+  const controller = (pendingBoundaries = new AbortController())
+  boundaryRows.value = []
+  boundaryState.value = 'waiting'
+  requestRender()
+  if (next === null) return
+  try {
+    const rows =
+      boundaryCache.get(next) ??
+      (await loadBoundaryShard(next, controller.signal))
+    if (controller.signal.aborted || next !== shard.value) return
+    boundaryCache.delete(next)
+    boundaryCache.set(next, rows)
+    if (boundaryCache.size > 3)
+      boundaryCache.delete(boundaryCache.keys().next().value!)
+    boundaryRows.value = rows
+    boundaryState.value = 'loaded'
+  } catch {
+    if (!controller.signal.aborted) boundaryState.value = 'failed'
+  }
+  requestRender()
+}
+watch(shard, (next) => {
+  if (mounted) void changeBoundaries(next)
+})
+watch(year, () => {
+  if (mounted) requestRender()
+})
 
 function startDrag(event: PointerEvent) {
   dragging.value = true
@@ -269,6 +372,8 @@ watch(
 
 onMounted(async () => {
   if (!canvas.value || !frame.value) return
+  mounted = true
+  void changeBoundaries(shard.value)
   renderer =
     createAtlasRenderer(canvas.value) ??
     createSoftwareAtlasRenderer(canvas.value)
@@ -280,6 +385,8 @@ onMounted(async () => {
   await changeMap(props.map)
 })
 onBeforeUnmount(() => {
+  mounted = false
+  pendingBoundaries?.abort()
   cancelAnimationFrame(frameId)
   observer?.disconnect()
   renderer?.dispose()
@@ -287,6 +394,23 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.atlas-boundary-key {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.55rem;
+  max-width: calc(100% - 1.5rem);
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.35rem;
+  color: #f9f4e5;
+  background: #172521e8;
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+.atlas-boundary-key a {
+  margin-left: 0.35em;
+  text-decoration: underline;
+}
+
 .atlas-route,
 .atlas-route-shadow {
   fill: none;

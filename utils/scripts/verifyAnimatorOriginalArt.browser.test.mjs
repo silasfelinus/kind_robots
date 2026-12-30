@@ -17,7 +17,7 @@ const entry = [
   "import { createApp, h } from 'vue'; import { createPinia } from 'pinia';",
   "import Page from './pages/admin/animator-studio.vue';",
   "import { user } from '@/stores/userStore';",
-  'window.account = user; window.useRoute = () => ({ query: {} });',
+  'window.account = user; window.useRoute = () => ({ query: {source:"library"} });',
   'const app = createApp(Page); app.use(createPinia());',
   "for (const name of ['HeaderPageBar','NuxtLink']) app.component(name,{setup(_,ctx){return ()=>h('div',ctx.slots.default?.())}});",
   "app.mount('#app');",

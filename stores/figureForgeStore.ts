@@ -7,6 +7,7 @@ import {
   FIGURE_VIEW_ORDER,
   type FigureView,
   figureRefusal,
+  parseFigureArtDraft,
   figureSheetClass,
   isFigureSheetView,
   type FigureSpec,
@@ -24,6 +25,8 @@ type SavedForge = {
   imageId: number | null
   meshJobId: number | null
 }
+
+type NamedSheet = { id: string; name: string; spec: FigureSpec }
 
 const STORAGE_KEY = 'kind-robots:figure-forge:v2'
 const POLL_MS = 5000
@@ -45,10 +48,24 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
   const showMature = computed(() => userStore.showMature)
   const accountId = computed(() => userStore.user?.id)
   const sheetClass = computed(() => figureSheetClass(spec))
+  const activeSheetId = ref('')
+  const shelfRevision = ref(0)
+  const namedShelfKey = computed(
+    () => `${STORAGE_KEY}:${accountId.value}:shelf`,
+  )
   const storageKey = (view: FigureView = activeView.value) =>
     accountId.value
-      ? `${STORAGE_KEY}:${accountId.value}:${sheetClass.value}:${view}`
+      ? `${STORAGE_KEY}:${accountId.value}:${sheetClass.value}:${
+          activeSheetId.value ? `${activeSheetId.value}:` : ''
+        }${view}`
       : null
+  const savedSheets = computed(() => {
+    void shelfRevision.value
+    return readNamedSheets().filter(
+      ({ spec: savedSpec }) =>
+        figureSheetClass(savedSpec) === 'clothed' || showMature.value,
+    )
+  })
   const imageJobId = ref<number | null>(null)
   const imageId = ref<number | null>(null)
   const meshJobId = ref<number | null>(null)
@@ -59,6 +76,9 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
   const error = ref('')
   let timer: ReturnType<typeof setTimeout> | null = null
   let version = 0
+  let sheetTimer: ReturnType<typeof setTimeout> | null = null
+  let sheetWatchVersion = 0
+  const addingViews = ref(false)
 
   const submissionSpec = computed(() => ({
     ...spec,
@@ -78,7 +98,11 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
     return 'idle'
   })
   const busy = computed(
-    () => submitting.value || stage.value === 'image' || stage.value === 'mesh',
+    () =>
+      submitting.value ||
+      addingViews.value ||
+      stage.value === 'image' ||
+      stage.value === 'mesh',
   )
 
   const canCreateReference = computed(
@@ -89,6 +113,141 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
       canUseMature.value &&
       !refusal.value,
   )
+
+  const readyAngles = computed(() => {
+    void sheetSlotRevision.value
+    return viewOrder.filter((view) => !!readSavedView(view)?.imageId).length
+  })
+  const queuedAngles = computed(() => {
+    void sheetSlotRevision.value
+    return viewOrder.filter((view) => {
+      const item = readSavedView(view)
+      return item?.imageJobId && !item.imageId
+    }).length
+  })
+  const namedOptionsLocked = computed(
+    () => !!activeSheetId.value && readyAngles.value + queuedAngles.value > 0,
+  )
+  const canQueueTurnaround = computed(
+    () =>
+      canCreateReference.value &&
+      !addingViews.value &&
+      readyAngles.value + queuedAngles.value < viewOrder.length &&
+      (spec.variant === 'anatomy' ||
+        !!sourceImageBase64.value ||
+        !!readSavedView('front')?.imageId),
+  )
+
+  function readNamedSheets(): NamedSheet[] {
+    if (!accountId.value || !import.meta.client) return []
+    try {
+      const saved: unknown = JSON.parse(
+        window.localStorage.getItem(namedShelfKey.value) ?? '[]',
+      )
+      if (!Array.isArray(saved)) return []
+      return saved.filter((item): item is NamedSheet => {
+        if (
+          typeof item?.id !== 'string' ||
+          !/^[a-f0-9-]{36}$/.test(item.id) ||
+          typeof item.name !== 'string' ||
+          item.name.length < 1 ||
+          item.name.length > 60 ||
+          !item.spec
+        )
+          return false
+        return Boolean(
+          parseFigureArtDraft({
+            spec: item.spec,
+            view: 'front',
+            requestKey: `figure-forge:${item.id}`,
+            seed: 0,
+          }),
+        )
+      })
+    } catch {
+      return []
+    }
+  }
+
+  function saveShelf(rows: NamedSheet[]) {
+    window.localStorage.setItem(namedShelfKey.value, JSON.stringify(rows))
+    shelfRevision.value++
+  }
+
+  function selectSheet(id: string) {
+    if (submitting.value || addingViews.value) return
+    const row = id ? savedSheets.value.find((item) => item.id === id) : null
+    if (id && !row) return
+    cancelSheetExport()
+    stopSheetWatch()
+    clearReferenceFiles()
+    activeSheetId.value = id
+    Object.assign(spec, row?.spec ?? DEFAULT_FIGURE)
+    activeView.value = 'front'
+    sheetSlotRevision.value++
+    try {
+      window.localStorage.setItem(`${namedShelfKey.value}:selected`, id)
+    } catch {
+      // Rendering is still usable if the browser disables local storage.
+    }
+    void resume()
+    watchSavedAngles()
+  }
+
+  function newNamedSheet(name: string) {
+    if (!accountId.value || submitting.value || addingViews.value) return false
+    const title = name.trim().slice(0, 60)
+    if (!title) return false
+    try {
+      const existing = readNamedSheets()
+      if (existing.length >= 40)
+        throw new Error('This browser has reached the 40-sheet limit.')
+      const row: NamedSheet = {
+        id: crypto.randomUUID(),
+        name: title,
+        spec: { ...DEFAULT_FIGURE },
+      }
+      saveShelf([row, ...existing])
+      selectSheet(row.id)
+      return true
+    } catch (reason) {
+      error.value =
+        reason instanceof Error
+          ? reason.message
+          : 'The sheet could not be saved.'
+      return false
+    }
+  }
+
+  function openSheets() {
+    if (!accountId.value || !import.meta.client) return
+    let id = ''
+    try {
+      const stored = window.localStorage.getItem(
+        `${namedShelfKey.value}:selected`,
+      )
+      if (stored && savedSheets.value.some((row) => row.id === stored))
+        id = stored
+    } catch {
+      // Fall back to the previous unnamed workspace.
+    }
+    selectSheet(id)
+  }
+
+  function rememberSheetOptions() {
+    if (!activeSheetId.value) return
+    try {
+      saveShelf(
+        readNamedSheets().map((row) =>
+          row.id === activeSheetId.value
+            ? { ...row, spec: { ...submissionSpec.value } }
+            : row,
+        ),
+      )
+    } catch {
+      // Job receipts remain private even if browser storage becomes unavailable.
+    }
+  }
 
   function readSavedView(view: FigureView): SavedForge | null {
     const key = storageKey(view)
@@ -285,7 +444,11 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
       try {
         const download = document.createElement('a')
         download.href = url
-        download.download = `figure-turnaround-${snapshot.classification}.png`
+        const sheetName = savedSheets.value.find(
+          (row) => row.id === activeSheetId.value,
+        )?.name
+        const fileLabel = sheetName?.replace(/[^\p{L}\p{N}]+/gu, '-')
+        download.download = `${fileLabel || 'figure-turnaround'}-${snapshot.classification}.png`
         download.click()
       } finally {
         setTimeout(() => URL.revokeObjectURL(url), 1000)
@@ -310,19 +473,135 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
     exportingTurnaroundSheet.value = false
   }
 
-  function persist() {
-    const key = storageKey()
+  function persistView(view: FigureView, saved: SavedForge) {
+    const key = storageKey(view)
     if (!key) return
-    const saved: SavedForge = {
-      imageJobId: imageJobId.value,
-      imageId: imageId.value,
-      meshJobId: meshJobId.value,
-    }
     try {
       window.localStorage.setItem(key, JSON.stringify(saved))
       sheetSlotRevision.value++
     } catch {
       return
+    }
+  }
+
+  function persist() {
+    persistView(activeView.value, {
+      imageJobId: imageJobId.value,
+      imageId: imageId.value,
+      meshJobId: meshJobId.value,
+    })
+  }
+
+  function stopSheetWatch() {
+    sheetWatchVersion++
+    if (sheetTimer) clearTimeout(sheetTimer)
+    sheetTimer = null
+  }
+
+  function watchSavedAngles() {
+    stopSheetWatch()
+    const current = sheetWatchVersion
+    const check = async () => {
+      if (current !== sheetWatchVersion || !canUseMature.value) return
+      await Promise.all(
+        viewOrder
+          .filter((view) => view !== activeView.value)
+          .map(async (view) => {
+            const saved = readSavedView(view)
+            const jobId = saved?.imageJobId
+            if (!saved || !jobId || saved.imageId) return
+            const result = await performFetch<{ job: JobView }>(
+              `/api/art/queue/${jobId}`,
+              { cache: 'no-store' },
+            )
+            if (
+              current !== sheetWatchVersion ||
+              view === activeView.value ||
+              readSavedView(view)?.imageJobId !== jobId
+            )
+              return
+            const job = result.success ? result.data?.job : null
+            if (
+              result.status === 403 ||
+              result.status === 404 ||
+              job?.status === 'FAILED' ||
+              job?.status === 'CANCELLED' ||
+              (job?.status === 'DONE' && !job.artImageId)
+            ) {
+              persistView(view, { ...saved, imageJobId: null })
+            } else if (job?.status === 'DONE' && job.artImageId) {
+              persistView(view, { ...saved, imageId: job.artImageId })
+            }
+          }),
+      )
+      if (current === sheetWatchVersion && queuedAngles.value)
+        sheetTimer = setTimeout(() => void check(), POLL_MS)
+    }
+    if (queuedAngles.value) sheetTimer = setTimeout(() => void check(), POLL_MS)
+  }
+
+  async function queueTurnaround() {
+    if (!canQueueTurnaround.value) return
+    cancelSheetExport()
+    rememberSheetOptions()
+    const owner = accountId.value
+    const classification = sheetClass.value
+    const draftId = activeSheetId.value
+    const requestSpec = { ...submissionSpec.value }
+    const versionBefore = version
+    const stillCurrent = () =>
+      accountId.value === owner &&
+      sheetClass.value === classification &&
+      activeSheetId.value === draftId &&
+      version === versionBefore &&
+      canUseMature.value
+    let source = sourceImageBase64.value
+    addingViews.value = true
+    let problem = ''
+    try {
+      if (!source && requestSpec.variant === 'clothed') {
+        const front = readSavedView('front')?.imageId
+        if (!front) return
+        const url = await fetchFile(`/api/art/images/${front}/file`, 'image/')
+        try {
+          source = await referenceJpeg([await (await fetch(url)).blob()])
+        } finally {
+          URL.revokeObjectURL(url)
+        }
+      }
+      const seed = newSeed()
+      for (const view of viewOrder) {
+        if (!stillCurrent()) return
+        if (readSavedView(view)?.imageJobId) continue
+        const jobId = await submit('/api/art/enqueue', {
+          figureForge: {
+            spec: requestSpec,
+            view,
+            requestKey: `figure-forge:${crypto.randomUUID()}`,
+            seed,
+            ...(source ? { sourceImageBase64: source } : {}),
+          },
+        })
+        if (!stillCurrent()) return
+        if (!jobId) {
+          problem = error.value || 'Some angles could not be queued.'
+          break
+        }
+        persistView(view, { imageJobId: jobId, imageId: null, meshJobId: null })
+      }
+    } catch (reason) {
+      if (stillCurrent())
+        problem =
+          reason instanceof Error
+            ? reason.message
+            : 'Could not queue the sheet.'
+    } finally {
+      addingViews.value = false
+    }
+    if (stillCurrent()) {
+      await resume()
+      watchSavedAngles()
+      if (problem) error.value = problem
     }
   }
 
@@ -371,7 +650,7 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
   }
 
   async function setReferenceFiles(files: File[]) {
-    if (submitting.value || !files.length) return
+    if (submitting.value || addingViews.value || !files.length) return
     if (spec.variant !== 'clothed') {
       error.value = 'Photo references are only available for clothed sheets.'
       return
@@ -533,8 +812,9 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
   }
 
   async function createReference() {
-    if (!canCreateReference.value) return
+    if (!canCreateReference.value || addingViews.value) return
     cancelSheetExport()
+    rememberSheetOptions()
     stop()
     const current = version
     const seed = newSeed()
@@ -543,10 +823,7 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
     if (!source && spec.variant === 'clothed' && activeView.value !== 'front') {
       submitting.value = true
       try {
-        const key = `${STORAGE_KEY}:${accountId.value}:${sheetClass.value}:front`
-        const front = JSON.parse(
-          window.localStorage.getItem(key) ?? 'null',
-        ) as SavedForge | null
+        const front = readSavedView('front')
         if (!front?.imageId)
           throw new Error('Generate and review the front view first.')
         const url = await fetchFile(
@@ -637,7 +914,8 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
   }
 
   function setActiveView(view: FigureView) {
-    if (viewOrder.includes(view) && !submitting.value) activeView.value = view
+    if (viewOrder.includes(view) && !submitting.value && !addingViews.value)
+      activeView.value = view
   }
 
   watch(
@@ -653,13 +931,32 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
       cancelSheetExport()
       if (account !== priorAccount || spec.variant === 'anatomy')
         clearReferenceFiles()
-      if (import.meta.client) void resume()
+      if (import.meta.client) {
+        if (account !== priorAccount) {
+          stopSheetWatch()
+          // Defer until an in-flight submission releases its UI lock.
+          activeSheetId.value = ''
+          void resume()
+          openSheets()
+        } else {
+          if (
+            activeSheetId.value &&
+            !savedSheets.value.some((row) => row.id === activeSheetId.value)
+          ) {
+            activeSheetId.value = ''
+            sheetSlotRevision.value++
+          }
+          void resume()
+          watchSavedAngles()
+        }
+      }
     },
     { flush: 'sync' },
   )
 
   function close() {
     cancelSheetExport()
+    stopSheetWatch()
     clearReferenceFiles()
     stop()
     releaseImage()
@@ -683,6 +980,17 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
     canExportTurnaroundSheet,
     exportingTurnaroundSheet,
     exportTurnaroundSheet,
+    activeSheetId,
+    savedSheets,
+    selectSheet,
+    newNamedSheet,
+    openSheets,
+    namedOptionsLocked,
+    readyAngles,
+    queuedAngles,
+    addingViews,
+    canQueueTurnaround,
+    queueTurnaround,
     activeView,
     viewOrder,
     setActiveView,

@@ -71,6 +71,8 @@ export type FigureSpec = {
   pose: keyof typeof FIGURE_POSES
   engine: keyof typeof FIGURE_ENGINES
   details: string
+  hair?: 'reference' | 'none'
+  clothingFinish?: 'standard' | 'sheer-layer'
   variant: 'clothed' | 'anatomy'
   fictionalAdultConfirmed: boolean
   markMature: boolean
@@ -86,6 +88,8 @@ export const DEFAULT_FIGURE: FigureSpec = {
   pose: 'a',
   engine: 'krea2',
   details: '',
+  hair: 'reference',
+  clothingFinish: 'standard',
   variant: 'clothed',
   fictionalAdultConfirmed: false,
   markMature: false,
@@ -143,6 +147,10 @@ export function buildFigurePrompt(
     spec.age === 'teens'
       ? 'age-appropriate animation proportions'
       : FIGURE_STYLES[spec.style].prompt,
+    spec.hair === 'none' ? 'hairless scalp, no hair or wig' : '',
+    !anatomy && spec.clothingFinish === 'sheer-layer'
+      ? 'sheer outer fabric over a fully opaque covering outfit, no exposed intimate areas'
+      : '',
     details,
     FIGURE_POSES[spec.pose].prompt +
       ', feet apart, open hands, calm expression, no props',
@@ -186,7 +194,13 @@ export function parseFigureArtDraft(raw: unknown): FigureArtDraft | null {
     return null
   const spec = row.spec as Record<string, unknown>
   if (
-    Object.keys(spec).length !== 10 ||
+    Object.keys(spec).some((key) => !Object.hasOwn(DEFAULT_FIGURE, key)) ||
+    (spec.hair !== undefined &&
+      spec.hair !== 'reference' &&
+      spec.hair !== 'none') ||
+    (spec.clothingFinish !== undefined &&
+      spec.clothingFinish !== 'standard' &&
+      spec.clothingFinish !== 'sheer-layer') ||
     typeof spec.body !== 'string' ||
     !Object.hasOwn(FIGURE_BODIES, spec.body) ||
     typeof spec.age !== 'string' ||

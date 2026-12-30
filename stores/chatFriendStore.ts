@@ -1083,10 +1083,18 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     messageId: number,
     full = false,
   ) {
+    const generation = openGeneration
+    const account = user.user?.id
+    if (!account || active.value?.thread.id !== threadId) return null
     const response = await performFetch<{ jpeg: string }>(
       `/api/chat-threads/${threadId}/pictures/${messageId}${full ? '?full=1' : ''}`,
       { cache: 'no-store' },
     )
+    if (
+      generation !== openGeneration ||
+      account !== user.user?.id ||
+      active.value?.thread.id !== threadId
+    ) return null
     return response.success && response.data
       ? 'data:image/jpeg;base64,' + response.data.jpeg
       : null

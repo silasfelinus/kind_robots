@@ -35,18 +35,17 @@
       <div v-if="phase === 'references'" class="contents">
         <h2 class="text-base font-bold">Figure references</h2>
         <template v-if="turnaround">
-          <label class="flex flex-col gap-1 text-sm">
+          <label
+            v-if="turnaround.spec.variant === 'clothed'"
+            class="flex flex-col gap-1 text-sm"
+          >
             <span class="font-semibold">Reference pictures (optional)</span>
             <input
               type="file"
               accept="image/png,image/jpeg,image/webp"
               multiple
               class="file-input w-full"
-              :disabled="
-                store.busy ||
-                turnaround.preparingReferences ||
-                turnaround.spec.variant !== 'clothed'
-              "
+              :disabled="store.busy || turnaround.preparingReferences"
               @change="pickReferences"
             />
           </label>
@@ -99,6 +98,11 @@
               picture of a real person for this option.</span
             >
           </label>
+          <p v-if="turnaround.spec.variant === 'anatomy'" class="text-sm">
+            This mode creates a new figure from the controls below; it does not
+            take uploads. To make a model from artwork you already have, choose
+            Existing art above.
+          </p>
           <label
             v-if="
               userStore.showMature &&

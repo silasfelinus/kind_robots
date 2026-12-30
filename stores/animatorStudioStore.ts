@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { performFetch } from '@/stores/utils'
 import { useUserStore } from '@/stores/userStore'
 import { MESH3D_REVISION } from '@/utils/mesh3dArtJob'
@@ -60,6 +60,14 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
   const face = computed(() => FACE_PRESETS[faceName.value] ?? {})
   const rigActive = computed(() =>
     ['STARTING', 'PENDING', 'IN_PROGRESS'].includes(rig.value?.status ?? ''),
+  )
+
+  watch(
+    () => userStore.user?.id,
+    () => {
+      imageId.value = null
+    },
+    { flush: 'sync' },
   )
 
   function meshTitle(mesh: StudioMesh) {
@@ -169,6 +177,54 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
         ? 'Building the 3D model.'
         : '3D model is in the queue.'
     later(pollBuild, current)
+  }
+
+  async function uploadOriginalArt(file: File) {
+    const owner = userStore.user?.id
+    if (!owner || !userStore.isAdmin || working.value) return false
+    error.value = ''
+    if (
+      !['image/png', 'image/jpeg', 'image/webp'].includes(file.type) ||
+      !file.size ||
+      file.size > 15 * 1024 * 1024
+    ) {
+      error.value = 'Choose a JPEG, PNG, or WebP image up to 15 MB.'
+      return false
+    }
+
+    const current = version
+    const form = new FormData()
+    form.append('file', file)
+    form.append('galleryName', 'animator-studio')
+    form.append('isPublic', 'false')
+    form.append('isMature', 'false')
+    working.value = true
+    try {
+      const result = await performFetch<{
+        id: number
+        userId: number
+        isPublic: boolean
+        isMature: boolean
+      }>('/api/art/upload', { method: 'POST', body: form })
+      if (current !== version || owner !== userStore.user?.id) return false
+      const image = result.data
+      if (
+        !result.success ||
+        !image ||
+        !Number.isSafeInteger(image.id) ||
+        image.id <= 0 ||
+        image.userId !== owner ||
+        image.isPublic !== false ||
+        image.isMature !== false
+      ) {
+        error.value = result.message || 'Could not save a private reference.'
+        return false
+      }
+      imageId.value = image.id
+      return true
+    } finally {
+      working.value = false
+    }
   }
 
   async function buildModel() {
@@ -346,6 +402,7 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
     showSerendipity,
     loadImages,
     openLibrary,
+    uploadOriginalArt,
     buildModel,
     chooseMesh,
     startRig,

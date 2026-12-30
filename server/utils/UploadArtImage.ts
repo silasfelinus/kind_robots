@@ -103,7 +103,7 @@ export async function uploadArtImage(
 
   let savedImagePath: string | null = null
 
-  if (process.env.APP_ENV !== 'production') {
+  if (isPublic && !isMature && process.env.APP_ENV !== 'production') {
     const imageRoot = getImageStorageRoot()
     const dirPath = path.join(imageRoot, safeGalleryName)
     const filePath = path.join(dirPath, finalFileName)

@@ -46,7 +46,7 @@
         :aria-pressed="!useForge"
         @click="chooseSource(false)"
       >
-        Art library
+        Existing art
       </button>
       <button
         type="button"
@@ -55,7 +55,7 @@
         :aria-pressed="useForge"
         @click="chooseSource(true)"
       >
-        Figure Forge
+        Generate views
       </button>
     </div>
     <figure-forge-panel
@@ -148,6 +148,30 @@
         </template>
 
         <template v-else-if="pane === 'references'">
+          <form class="flex flex-col gap-2" @submit.prevent="useOriginalArt">
+            <label class="flex flex-col gap-1 text-sm">
+              <span class="font-semibold">Upload original character art</span>
+              <input
+                ref="originalArtInput"
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                class="file-input w-full"
+                :disabled="store.working"
+                @change="pickOriginalArt"
+              />
+            </label>
+            <p class="text-sm">
+              Use a clothed, full-body image you have permission to use. The
+              reference stays private and goes straight to the 3D step.
+            </p>
+            <button
+              type="submit"
+              class="btn btn-primary w-fit"
+              :disabled="!originalArt || store.working"
+            >
+              {{ store.working ? 'Saving…' : 'Use this image' }}
+            </button>
+          </form>
           <button
             type="button"
             class="btn btn-outline"
@@ -297,7 +321,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AnimatorStage from '@/components/animator/animator-stage.vue'
 import FigureForgePanel from '@/components/animator/figure-forge-panel.vue'
 import { useFigureForgeStore } from '@/stores/figureForgeStore'
@@ -325,9 +349,16 @@ const pane = ref<Pane>(
     ? route.query.stage
     : 'references',
 )
-const useForge = ref(
-  route.query.source === 'figure' ||
-    (route.query.source !== 'library' && 'setReferenceFiles' in forge),
+const useForge = ref(route.query.source === 'figure')
+const originalArt = ref<File | null>(null)
+const originalArtInput = ref<HTMLInputElement | null>(null)
+watch(
+  () => userStore.user?.id,
+  () => {
+    originalArt.value = null
+    if (originalArtInput.value) originalArtInput.value.value = ''
+  },
+  { flush: 'sync' },
 )
 const exporting = ref(false)
 const stage = ref<InstanceType<typeof AnimatorStage> | null>(null)
@@ -358,6 +389,19 @@ function openPane(next: Pane) {
 function chooseSource(figure: boolean) {
   useForge.value = figure
   loadSource()
+}
+
+function pickOriginalArt(event: Event) {
+  originalArt.value =
+    (event.currentTarget as HTMLInputElement).files?.[0] ?? null
+}
+
+async function useOriginalArt() {
+  const file = originalArt.value
+  if (!file || !(await store.uploadOriginalArt(file))) return
+  originalArt.value = null
+  if (originalArtInput.value) originalArtInput.value.value = ''
+  if (!useForge.value && pane.value === 'references') openPane('model')
 }
 
 function showSerendipity() {

@@ -12,14 +12,14 @@ export const FIGURE_BODIES = {
 } as const
 
 export const FIGURE_AGES = {
-  teens: { label: '30s', prompt: 'teenager' },
-  eighteen: { label: '30s', prompt: 'eighteen' },
-  twentyone: { label: '30s', prompt: 'twenty-one years old' },
-  twentyfive: { label: '50s', prompt: 'twenty-five years old' },
-  twenties: { label: '30s', prompt: 'in their twenties' },
+  teens: { label: 'teen', prompt: 'teenager' },
+  eighteen: { label: '18', prompt: 'eighteen' },
+  twentyone: { label: '21', prompt: 'twenty-one years old' },
+  twentyfive: { label: '25', prompt: 'twenty-five years old' },
+  twenties: { label: '20s', prompt: 'in their twenties' },
   thirties: { label: '30s', prompt: 'in their mid thirties' },
   fifties: { label: '50s', prompt: 'in their fifties' },
-  sixties: { label: '50s', prompt: 'in their fifties' },
+  sixties: { label: '60s', prompt: 'in their fifties' },
   seventies: { label: '70s', prompt: 'in their seventies' },
 } as const
 

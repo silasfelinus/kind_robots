@@ -349,7 +349,7 @@ const pane = ref<Pane>(
     ? route.query.stage
     : 'references',
 )
-const useForge = ref(route.query.source === 'figure')
+const useForge = ref(route.query.source !== 'library')
 const originalArt = ref<File | null>(null)
 const originalArtInput = ref<HTMLInputElement | null>(null)
 watch(
@@ -374,7 +374,7 @@ function loadSource() {
   if (useForge.value) {
     if (!forgeOpened) {
       forgeOpened = true
-      void forge.resume()
+      forge.openSheets()
     }
   } else if (pane.value === 'model' || !store.images.length) {
     void store.openLibrary()

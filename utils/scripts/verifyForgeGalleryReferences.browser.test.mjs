@@ -130,7 +130,8 @@ const client = await bundle(
     "import Panel from '@/components/animator/figure-forge-panel.vue'",
     "import Picker from '@/components/animator/figure-forge-gallery-picker.vue'",
     "import { useUserStore } from '@/stores/userStore'",
-    "const app = createApp({ setup() { const user=useUserStore(); return () => [h('button',{ onClick:()=>{ user.userId=8; user.token='other'; user.user={id:8,token:'other'} } },'Switch account'),h(Panel,{phase:'references'})] } })",
+    "import { useFigureForgeStore } from '@/stores/figureForgeStore'",
+    "const app = createApp({ setup() { const user=useUserStore(), forge=useFigureForgeStore(); return () => [h('button',{onClick:()=>{forge.activeSheetId='two'}},'Switch sheet'),h('button',{ onClick:()=>{ user.userId=8; user.token='other'; user.user={id:8,token:'other'} } },'Switch account'),h(Panel,{phase:'references'})] } })",
     "app.use(createPinia()); app.component('figure-forge-gallery-picker', Picker); app.mount('#app')",
   ].join('\n'),
   {
@@ -139,7 +140,7 @@ const client = await bundle(
     '@/stores/utils':
       "import { useUserStore } from '@/stores/userStore'; export const performFetch=async (url,options)=> (await fetch(url,{...options,headers:{Authorization:'Bearer '+useUserStore().token}})).json()",
     '@/stores/figureForgeStore':
-      "import { reactive } from 'vue'; const forge=reactive({ spec:{variant:'clothed',details:''}, stage:'idle',referenceSources:[], viewOrder:['front'],activeView:'front',clearReferenceFiles(){},setReferenceFiles(files){window.selectedForgeReferences=files.map(f=>({name:f.name,type:f.type}))} }); export const useFigureForgeStore=()=>forge",
+      "import { reactive } from 'vue'; const forge=reactive({ spec:{variant:'clothed',details:''}, stage:'idle', activeSheetId:'one',referenceSources:[], viewOrder:['front'],activeView:'front',clearReferenceFiles(){},setReferenceFiles(files){window.selectedForgeReferences=files.map(f=>({name:f.name,type:f.type}))} }); export const useFigureForgeStore=()=>forge",
   },
   true,
 )
@@ -268,6 +269,13 @@ try {
             'reference-51.webp',
           ],
         )
+        await page.getByRole('button', { name: 'Switch sheet' }).click()
+        await page
+          .getByText('Synthetic Sister’s gallery', { exact: true })
+          .waitFor({ state: 'hidden' })
+        await page
+          .getByText('Use character or bot gallery', { exact: true })
+          .click()
         await page
           .getByRole('combobox', { name: 'Gallery subject type' })
           .selectOption('bot')

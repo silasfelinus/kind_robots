@@ -50,6 +50,7 @@
             />
           </label>
           <figure-forge-gallery-picker
+            :key="'activeSheetId' in store ? String(store.activeSheetId) : ''"
             v-if="turnaround.spec.variant === 'clothed'"
             :disabled="store.busy || turnaround.preparingReferences"
             @references="turnaround.setReferenceFiles"

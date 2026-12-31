@@ -18,7 +18,14 @@
               :aria-label="`Go to ${row.name}, ${row.found} of ${row.total}`"
               @click="emit('go', row.alcove)"
             >
-              <AlchemyLabOrb :id="row.face" class="h-10 w-10" />
+              <img
+                v-if="row.found === row.total"
+                :src="labArt(`plate-${row.id}`)"
+                alt=""
+                loading="lazy"
+                class="h-14 w-24 shrink-0 rounded-lg object-cover ring-2 ring-primary"
+              />
+              <AlchemyLabOrb v-else :id="row.face" class="h-10 w-10" />
               <span class="min-w-0 flex-1">
                 <span class="flex justify-between gap-2 text-sm font-semibold">
                   <span class="truncate">{{ row.name }}</span>
@@ -46,10 +53,16 @@
             :key="badge.id"
             class="flex items-center gap-3 rounded-xl bg-base-100 p-2"
           >
-            <Icon
-              name="kind-icon:trophy"
-              class="h-7 w-7 shrink-0"
-              :class="badge.earned ? 'text-primary' : 'opacity-35'"
+            <img
+              :src="labArt(`badge-${badge.id}`)"
+              alt=""
+              loading="lazy"
+              class="h-14 w-14 shrink-0 rounded-full object-cover"
+              :class="
+                badge.earned
+                  ? 'ring-2 ring-primary'
+                  : 'opacity-60 brightness-50 grayscale'
+              "
             />
             <span class="min-w-0 flex-1 text-sm">
               <b class="block leading-tight">{{ badge.name }}</b>
@@ -71,6 +84,7 @@ import { useAlchemyLabStore } from '~/stores/alchemyLabStore'
 import {
   COLLECTIONS,
   ELEMENTS,
+  labArt,
   LAB_ACHIEVEMENTS,
   totals,
 } from '~/utils/alchemyLab'

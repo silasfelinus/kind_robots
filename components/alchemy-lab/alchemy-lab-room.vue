@@ -2,7 +2,10 @@
   <section
     ref="room"
     class="lab-room relative h-full w-full select-none overflow-hidden"
-    :class="[`lab-${settings.textSize}`, { 'lab-contrast': settings.contrast }]"
+    :class="[
+      `lab-${settings.textSize}`,
+      { 'lab-plain': plain, 'lab-contrast': settings.contrast },
+    ]"
     aria-label="The laboratory"
     @pointermove="onMove"
     @pointerup="onRelease"
@@ -189,7 +192,11 @@
       </span>
 
       <p v-if="toast" class="lab-toast" :style="toastStyle" role="status">
-        <Icon name="kind-icon:trophy" class="h-5 w-5 shrink-0" />
+        <img
+          :src="labArt(`badge-${toast.id}`)"
+          alt=""
+          class="h-12 w-12 shrink-0 rounded-full object-cover"
+        />
         <span
           >You earned <b>{{ toast.name }}</b></span
         >
@@ -235,6 +242,7 @@ import {
   COLLECTIONS,
   elementOf,
   ELEMENTS,
+  labArt,
   type LabAchievement,
   type MixResult,
   pairKey,
@@ -1080,6 +1088,11 @@ defineExpose({ open })
   color: var(--lab-ink);
   background: radial-gradient(circle at 60% 40%, #3a2018, #120b0d 75%);
 }
+.lab-plain:not(.lab-contrast) {
+  background:
+    radial-gradient(circle at 60% 40%, #1a0e0a8c, #120b0de6 80%),
+    url('/alchemy-lab/art/ui/wall.webp') center / 30rem #120b0d;
+}
 .lab-large {
   --lab-size: 1.18;
 }
@@ -1179,17 +1192,9 @@ defineExpose({ open })
   border-radius: 50%;
 }
 .lab-pot-plain {
-  border-radius: 42% 42% 50% 50% / 24% 24% 72% 72%;
-  background:
-    radial-gradient(
-      ellipse 43% 11% at 50% 13%,
-      #59c46b 0 70%,
-      #1c3f25 88%,
-      transparent 90%
-    ),
-    radial-gradient(ellipse 50% 14% at 50% 13%, #b98b42 0 96%, transparent 98%),
-    radial-gradient(circle at 34% 42%, #4b4450, #1b171d 70%);
-  box-shadow: 0 0 3rem #59c46b40;
+  background: url('/alchemy-lab/art/ui/cauldron.webp') center / contain
+    no-repeat;
+  filter: drop-shadow(0 0 1.6rem #59c46b40);
 }
 .lab-waiting {
   position: absolute;

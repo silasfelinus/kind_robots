@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
 import { test } from 'node:test'
 import {
   BOOK,
@@ -11,11 +12,14 @@ import {
   freshProgress,
   hintedRecipe,
   hintsFor,
+  labArt,
   LAB_ACHIEVEMENTS,
   type LabProgress,
   mergeProgress,
   mix,
   openBook,
+  PAINTED,
+  paintingOf,
   pairKey,
   readProgress,
   recipeSet,
@@ -317,4 +321,16 @@ test('the special failures are all for real pairs that make nothing', () => {
     )
     assert.ok(!BOOK.results.has(key), key)
   }
+})
+
+test('every painting the laboratory asks for is there', () => {
+  const asked = [
+    ...[...PAINTED].map((id) => paintingOf(id)),
+    ...LAB_ACHIEVEMENTS.map(({ id }) => labArt(`badge-${id}`)),
+    ...COLLECTIONS.map(({ id }) => labArt(`plate-${id}`)),
+  ]
+  assert.deepEqual(
+    asked.filter((path) => !path || !existsSync(`public${path}`)),
+    [],
+  )
 })

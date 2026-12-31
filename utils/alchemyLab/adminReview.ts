@@ -28,6 +28,7 @@ export function reviewInput(input: unknown) {
   lines.push('', note.trim())
   return {
     key: element?.id ?? 'general',
+    note: note.trim(),
     title:
       REVIEW_PREFIX +
       (element?.id ?? 'general') +
@@ -35,6 +36,19 @@ export function reviewInput(input: unknown) {
       (element?.name ?? 'General feedback'),
     description: lines.join('\n'),
   }
+}
+
+export function appendReviewFollowUp(
+  existing: string | null | undefined,
+  note: string,
+  adminId: number,
+) {
+  const current = (existing ?? '').trimEnd()
+  const next = note.trim()
+  if (!next) return current
+  if (current.includes(next)) return current
+  const block = next + '\n\nSubmitted by admin #' + adminId
+  return current ? current + '\n\nFollow-up:\n' + block : block
 }
 
 export function reviewReceipts(

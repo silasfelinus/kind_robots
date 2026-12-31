@@ -1,6 +1,7 @@
 import { createError } from 'h3'
 import type prisma from './prisma'
 import {
+  appendReviewFollowUp,
   reviewAllowed,
   reviewInput,
   reviewReceipts,
@@ -72,9 +73,21 @@ export async function writeLabReview(
               status: 'OPEN',
             },
             orderBy: { id: 'desc' },
-            select: { id: true, status: true },
+            select: { id: true, status: true, description: true },
           })
-          if (existing) return existing as ReviewReceipt
+          if (existing) {
+            const description = appendReviewFollowUp(
+              existing.description,
+              record.note,
+              auth.user.id,
+            )
+            if (description !== (existing.description ?? '').trimEnd())
+              await tx.todo.update({
+                where: { id: existing.id },
+                data: { description },
+              })
+            return { id: existing.id, status: existing.status }
+          }
           return tx.todo.create({
             data: {
               title: record.title,

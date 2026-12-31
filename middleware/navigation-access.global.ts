@@ -3,6 +3,7 @@ import { evaluateNavigationRouteAccess } from '@/stores/helpers/navigationRouteA
 import { isSuperkateServicesViewer } from '@/stores/helpers/superkateNavigation'
 import { useChannelContentStore } from '@/stores/channelContentStore'
 import { useUserStore } from '@/stores/userStore'
+import { studioUnrealSource } from '@/utils/studioUnrealHandoff'
 
 const INITIALIZE_TIMEOUT_MS = 4000
 
@@ -120,6 +121,8 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
     if (!userStore.isLoggedIn && requiresAccount && to.path !== '/login') {
       rememberReturnPath(to.fullPath)
+      if (to.path === '/admin/animator-studio' && studioUnrealSource(to.hash))
+        return navigateTo('/login', { replace: true })
 
       return navigateTo({
         path: '/login',

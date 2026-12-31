@@ -6,6 +6,17 @@ import {
   sameImportedReview,
 } from './meshImportReceipt'
 
+export function studioRegistrationMatches(
+  row: { userId: number | null; payload: unknown },
+  userId: number,
+) {
+  const entry = importedMeshEntry(row.payload)
+  if (row.userId !== userId || entry?.approvedBy !== userId) return false
+  const payload =
+    typeof row.payload === 'string' ? row.payload : JSON.stringify(row.payload)
+  return typeof payload === 'string' && !payload.includes('"meshDeleted":')
+}
+
 export type StudioImportRow = {
   id: number
   userId: number | null

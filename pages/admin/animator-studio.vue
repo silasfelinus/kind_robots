@@ -82,26 +82,56 @@
       >
         <animator-stage
           ref="stage"
-          :src="store.character.src"
-          :preview-only="store.previewOnly"
+          :src="handoff.previewUrl || store.character.src"
+          :preview-only="Boolean(handoff.previewUrl) || store.previewOnly"
           :hair="store.character.hair"
           :makeup="store.character.makeup"
           :label="`${store.character.label}, animated 3D model`"
           :clip="store.clip"
           :speed="store.speed"
           :face="store.face"
-          @loaded="store.loaded"
-          @failed="store.error = $event"
+          @loaded="handoff.active ? handoff.loaded() : store.loaded($event)"
+          @failed="handoff.active ? handoff.failed() : (store.error = $event)"
         />
         <p class="absolute top-0 left-0 p-3 font-bold">
-          {{ store.character.label }}
+          {{ handoff.review?.title || store.character.label }}
         </p>
       </section>
 
       <aside
         class="kr-scroll flex max-h-[48%] shrink-0 flex-col gap-3 overflow-y-auto rounded-2xl border border-base-content/10 bg-base-100 p-3 lg:max-h-none lg:w-96"
       >
-        <template v-if="pane === 'owned'">
+        <template v-if="pane === 'owned' && handoff.active">
+          <h2 class="text-lg font-bold">Add from Unreal Vault</h2>
+          <p v-if="handoff.pending" role="status">
+            Checking your private model.
+          </p>
+          <p v-if="handoff.error" role="alert" class="text-error">
+            {{ handoff.error }}
+          </p>
+          <template v-if="handoff.review">
+            <p class="font-semibold">{{ handoff.review.title }}</p>
+            <p class="text-sm">
+              Private preview only. Nothing is published, exported, or rigged.
+            </p>
+            <p v-if="handoff.review.catalogId !== null" role="status">
+              Available in My models → Unreal imports.
+            </p>
+            <button
+              v-else
+              type="button"
+              class="btn btn-primary"
+              :disabled="handoff.adding || !handoff.previewReady"
+              @click="addUnreal"
+            >
+              {{ handoff.adding ? 'Adding…' : 'Add privately to My models' }}
+            </button>
+          </template>
+          <button type="button" class="btn btn-ghost" @click="closeUnreal">
+            Back to My models
+          </button>
+        </template>
+        <template v-else-if="pane === 'owned'">
           <div class="flex flex-wrap gap-2" aria-label="My models sources">
             <button
               type="button"
@@ -443,11 +473,14 @@ import {
   useAnimatorStudioStore,
 } from '@/stores/animatorStudioStore'
 import { useUserStore } from '@/stores/userStore'
+import { useStudioUnrealHandoffStore } from '@/stores/studioUnrealHandoffStore'
+import { studioUnrealSource } from '@/utils/studioUnrealHandoff'
 import { STUDIO_CLIPS } from '@/utils/animatorClips'
 import { MESH_RIG_CREDITS } from '@/utils/meshRig'
 
 const store = useAnimatorStudioStore()
 const userStore = useUserStore()
+const handoff = useStudioUnrealHandoffStore()
 const ready = ref(false)
 const route = useRoute()
 const forge = useFigureForgeStore()
@@ -513,9 +546,19 @@ function loadSource() {
 }
 
 function openPane(next: Pane) {
+  if (handoff.active) handoff.clear()
   if (pane.value === 'owned' && next !== 'owned') store.clearOwnedPreview()
   pane.value = next
   loadSource()
+}
+
+async function addUnreal() {
+  if (await handoff.add()) store.chooseShelf('unreal')
+}
+
+function closeUnreal() {
+  handoff.clear()
+  store.chooseShelf('unreal')
 }
 
 function chooseSource(figure: boolean) {
@@ -568,11 +611,22 @@ onMounted(async () => {
   ready.value = true
   if (userStore.isAdmin) {
     store.resume()
-    loadSource()
+    const hash = window.location.hash
+    if (studioUnrealSource(hash)) {
+      history.replaceState(
+        history.state,
+        '',
+        window.location.pathname + window.location.search,
+      )
+      pane.value = 'owned'
+      store.chooseShelf('unreal')
+      void handoff.open(hash)
+    } else loadSource()
   }
 })
 onBeforeUnmount(() => {
   store.close()
+  handoff.clear()
   if (forgeOpened) forge.close()
 })
 </script>

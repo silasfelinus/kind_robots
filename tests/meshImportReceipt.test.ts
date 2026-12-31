@@ -1,5 +1,6 @@
 import { test, type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
+import { studioUnrealSource } from '../utils/studioUnrealHandoff'
 import { mkdir, mkdtemp, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -14,6 +15,7 @@ import {
 import {
   inspectStudioImport,
   studioImportCursor,
+  studioRegistrationMatches,
 } from '../server/utils/studioMeshImport'
 
 const hash = (value: Buffer | string) =>
@@ -233,6 +235,16 @@ test('Studio sees only an exact owner-approved import and reads no bytes when li
       data: undefined,
     },
   )
+  assert.equal(studioRegistrationMatches(owner, 1), true)
+  assert.equal(studioRegistrationMatches(owner, 2), false)
+  assert.equal(studioRegistrationMatches({ ...owner, userId: 2 }, 2), false)
+  assert.equal(
+    studioRegistrationMatches(
+      { ...owner, payload: { ...payload, meshDeleted: true } },
+      1,
+    ),
+    false,
+  )
   assert.deepEqual(
     (await inspectStudioImport(owner, 1, f.storage, { runtime: true }))?.data,
     f.data,
@@ -250,4 +262,17 @@ test('Studio imports accept only positive Int IDs and strict cursors', () => {
   for (const value of ['0', '01', '1e2', '-1', '2147483648', ['1'], null])
     assert.equal(studioImportCursor(value), null)
   assert.equal(studioImportCursor('2147483647'), 2147483647)
+})
+
+test('Studio handoff accepts only the exact opaque source fragment', () => {
+  const digest = 'ab'.repeat(32)
+  assert.equal(studioUnrealSource('#unreal-import=' + digest), digest)
+  for (const hash of [
+    '#unreal-import=' + digest + '&path=other',
+    '#unreal-import=' + digest.toUpperCase(),
+    '?unreal-import=' + digest,
+    '#unreal-import=%2Ftmp%2Fmodel.glb',
+    '#unreal-import=' + digest.slice(2),
+  ])
+    assert.equal(studioUnrealSource(hash), null)
 })

@@ -11,6 +11,7 @@ import {
   readImportedMesh,
   sameImportedReview,
 } from '~/server/utils/meshImportReceipt'
+import { studioRegistrationMatches } from '~/server/utils/studioMeshImport'
 
 type LockRow = { acquired?: number | bigint | string | null }
 
@@ -22,7 +23,13 @@ export default defineEventHandler(async (event) => {
       sourceSha256?: unknown
       runtimeSha256?: unknown
       title?: unknown
+      studio?: unknown
     }>(event)
+    if (body?.studio === true && auth.kind !== 'jwt')
+      throw createError({
+        statusCode: 403,
+        message: 'Studio sign-in required.',
+      })
     const title = typeof body?.title === 'string' ? body.title.trim() : ''
     if (
       !meshDigest(body?.sourceSha256) ||
@@ -65,13 +72,15 @@ export default defineEventHandler(async (event) => {
         try {
           const existing = await tx.artJob.findFirst({
             where: { projectSlug: 'holodeck', attemptFingerprint: fingerprint },
-            select: { id: true, status: true, payload: true },
+            select: { id: true, status: true, payload: true, userId: true },
           })
           if (existing) {
             const item = importedMeshEntry(existing.payload)
             if (
               existing.status !== 'DONE' ||
               !item ||
+              (body.studio === true &&
+                !studioRegistrationMatches(existing, auth.user.id)) ||
               !sameImportedReview(review, item)
             )
               throw createError({

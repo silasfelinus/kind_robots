@@ -3,18 +3,42 @@
 // to change. Pictures never carry words, costs or numbers.
 //
 //   card/<card id>            12:11 illustration, shown square to very wide
-//   frame/<category>          card frame, clear in the middle
+//   frame/<category>          card frame, clear in the middle; `ingredient` too
+//   edge/<category>           slim border for cards on the table
 //   back/bog, back/market     card backs
 //   ingredient/<kind>         transparent icon, `curse` included
 //   witch/<id>/<mood>         portrait; `calm` stands in for missing moods
 //   step/<forage|draft|bewitch>
-//   scene/<splash|table>
+//   scene/<splash|title>
+//   layer/<name>              the bog behind the table, back to front
+//   panel/<paper|paper-lit|sheet>  the paper every note is written on
+//   button/<purple|moss|wood> painted signs
+//   icon/<name>               interface icons
 import { CARDS } from './cards'
 import { CPU_WITCHES } from './cpu'
 import { INGREDIENTS } from './types'
 
 export type BogMood =
   'calm' | 'tempted' | 'smug' | 'cursed' | 'burst' | 'crowned'
+
+export const BOG_ICONS = [
+  'hand',
+  'basket',
+  'hat',
+  'cauldron',
+  'candle',
+  'jar',
+  'burst',
+  'crown',
+  'cat',
+  'nail',
+  'moon',
+  'feather',
+] as const
+export type BogIcon = (typeof BOG_ICONS)[number]
+
+const LAYERS = ['bog', 'planks', 'reeds']
+const CATEGORIES = ['familiar', 'potion', 'hex']
 
 const at = (file: string) => `/bog-witch/art/${file}.webp`
 
@@ -34,10 +58,16 @@ export const BOG_ART: Readonly<Record<string, string>> = {
       at(`witch/${id}`),
     ]),
   ),
-  'back/bog': at('back/bog'),
-  'frame/familiar': at('frame/familiar'),
-  'frame/potion': at('frame/potion'),
-  'frame/hex': at('frame/hex'),
+  ...Object.fromEntries(
+    [
+      'back/bog',
+      ...CATEGORIES.map((id) => `frame/${id}`),
+      ...LAYERS.map((id) => `layer/${id}`),
+      ...['paper', 'paper-lit', 'sheet'].map((id) => `panel/${id}`),
+      ...['purple', 'moss', 'wood'].map((id) => `button/${id}`),
+      ...BOG_ICONS.map((id) => `icon/${id}`),
+    ].map((name) => [name, at(name)]),
+  ),
   'step/forage': at('step/forage'),
   'step/draft': at('step/draft'),
   'step/bewitch': at('step/bewitch'),

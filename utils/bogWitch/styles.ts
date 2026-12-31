@@ -1,7 +1,7 @@
 // What the art room shows: the pictures in the game, then the style studies its
 // look was chosen from. Each study paints the same subjects, so the files in
 // every folder share their names.
-import { bogArt } from './art'
+import { BOG_ICONS, bogArt } from './art'
 import { CARDS } from './cards'
 import { CPU_WITCHES } from './cpu'
 
@@ -111,10 +111,23 @@ const GAME_SAMPLES: readonly BogSample[] = [
       file: sample.file.replace('icon-', 'ingredient/'),
     }),
   ),
+  { file: 'scene/title', name: 'Title lettering', kind: 'splash' },
+  { file: 'layer/bog', name: 'The bog at dusk', kind: 'splash' },
+  { file: 'layer/planks', name: 'The table', kind: 'splash' },
   { file: 'back/bog', name: 'Bog deck back', kind: 'frame' },
+  { file: 'back/market', name: 'Market deck back', kind: 'frame' },
+  { file: 'frame/ingredient', name: 'Ingredient frame', kind: 'frame' },
   { file: 'frame/familiar', name: 'Familiar frame', kind: 'frame' },
   { file: 'frame/potion', name: 'Potion frame', kind: 'frame' },
   { file: 'frame/hex', name: 'Hex frame', kind: 'frame' },
+  { file: 'button/purple', name: 'Forage sign', kind: 'lesson' },
+  { file: 'button/moss', name: 'Keep sign', kind: 'lesson' },
+  { file: 'button/wood', name: 'Plain sign', kind: 'lesson' },
+  ...BOG_ICONS.map((id): BogSample => ({
+    file: `icon/${id}`,
+    name: `${id[0]?.toUpperCase()}${id.slice(1)}`,
+    kind: 'icon',
+  })),
   { file: 'step/forage', name: 'Forage', kind: 'lesson' },
   { file: 'step/draft', name: 'Draft', kind: 'lesson' },
   { file: 'step/bewitch', name: 'Bewitch', kind: 'lesson' },

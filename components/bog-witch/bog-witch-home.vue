@@ -1,10 +1,18 @@
 <template>
-  <div class="bog-home">
+  <div class="bog-home bog-hand">
     <div class="bog-home-body kr-scroll">
       <header class="bog-splash">
         <BogWitchPicture asset="scene/splash" />
         <div class="bog-splash-words">
-          <h1 class="bog-title">Bog Witch</h1>
+          <h1 class="bog-title bog-letters">
+            <img
+              v-if="lettering"
+              :src="lettering"
+              alt="Bog Witch"
+              draggable="false"
+            />
+            <template v-else>Bog Witch</template>
+          </h1>
           <p class="bog-tagline">
             <span>The bog provides. </span>
             <span>The bog takes away. </span>
@@ -20,13 +28,15 @@
               Picture to come
             </BogWitchPicture>
           </span>
-          <b>{{ index + 1 }}. {{ step.title }}</b>
+          <b class="bog-letters text-[1.2em]"
+            >{{ index + 1 }}. {{ step.title }}</b
+          >
           <span>{{ step.text }}</span>
         </li>
       </ol>
 
       <section class="bog-choose" aria-label="Choose your rivals">
-        <h2 class="font-bold">Choose one to three rivals</h2>
+        <h2 class="bog-letters text-xl">Choose one to three rivals</h2>
         <div class="bog-rivals">
           <button
             v-for="witch in CPU_WITCHES"
@@ -43,7 +53,9 @@
               }}</BogWitchPicture>
             </span>
             <span class="min-w-0">
-              <b class="block leading-tight">{{ witch.name }}</b>
+              <b class="bog-letters block text-[1.15em] leading-tight">{{
+                witch.name
+              }}</b>
               <span class="block text-[0.9em] leading-tight">{{
                 witch.line
               }}</span>
@@ -90,7 +102,7 @@
       <button
         v-if="store.hasSaved"
         type="button"
-        class="btn btn-secondary flex-1"
+        class="bog-sign bog-sign-purple min-h-14 flex-1"
         data-testid="bog-resume"
         @click="$emit('resume')"
       >
@@ -98,7 +110,7 @@
       </button>
       <button
         type="button"
-        class="btn btn-primary flex-1"
+        class="bog-sign bog-sign-moss min-h-14 flex-1"
         data-testid="bog-start"
         @click="$emit('start')"
       >
@@ -112,10 +124,13 @@
 import type { Pace } from '~/stores/bogWitchStore'
 import { useBogWitchStore } from '~/stores/bogWitchStore'
 import type { Skill } from '~/utils/bogWitch/cpu'
+import { bogArt } from '~/utils/bogWitch/art'
 import { CPU_WITCHES } from '~/utils/bogWitch/cpu'
+import '~/assets/css/bog-witch.css'
 
 defineEmits<{ start: []; resume: [] }>()
 const store = useBogWitchStore()
+const lettering = bogArt('scene/title')
 
 const STEPS = [
   {
@@ -198,6 +213,9 @@ const PACES: { id: Pace; label: string }[] = [
   font-weight: 900;
   line-height: 0.95;
   white-space: nowrap;
+}
+.bog-title img {
+  width: min(100%, 26rem);
 }
 .bog-tagline {
   margin-top: 0.4rem;

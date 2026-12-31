@@ -10,12 +10,16 @@
       <li
         v-for="account in ranked"
         :key="account.seat"
-        class="rounded-xl bg-base-100 p-3 text-sm"
-        :class="{ 'ring-2 ring-primary': isWinner(account.seat) }"
+        class="bog-account p-2 text-[0.95rem]"
+        :class="{ 'bog-account-won': isWinner(account.seat) }"
       >
         <p class="flex items-baseline justify-between gap-2 text-base">
-          <b class="truncate"
-            >{{ store.names[account.seat]
+          <b class="bog-letters truncate text-lg"
+            ><BogWitchIcon
+              v-if="isWinner(account.seat)"
+              name="crown"
+              class="mr-1 inline-block align-middle"
+            />{{ store.names[account.seat]
             }}<span v-if="isWinner(account.seat)"> — winner</span></b
           >
           <span class="shrink-0">
@@ -56,20 +60,24 @@
       <template v-if="store.report.final">
         <button
           type="button"
-          class="btn btn-primary flex-1"
+          class="bog-sign bog-sign-moss flex-1"
           data-testid="bog-again"
           @click="$emit('again')"
         >
           Another round
         </button>
-        <button type="button" class="btn flex-1" @click="$emit('home')">
+        <button
+          type="button"
+          class="bog-sign bog-sign-wood flex-1"
+          @click="$emit('home')"
+        >
           Front page
         </button>
       </template>
       <button
         v-else
         type="button"
-        class="btn btn-primary flex-1"
+        class="bog-sign bog-sign-moss flex-1"
         data-testid="bog-onward"
         @click="store.onward()"
       >
@@ -110,3 +118,13 @@ const title = computed(() => {
     : `${store.names[winners.value[0] ?? 0]} is Her Most Moist Majesty`
 })
 </script>
+
+<style scoped>
+.bog-account {
+  border-bottom: 1.5px dashed
+    color-mix(in oklab, var(--color-base-content) 40%, transparent);
+}
+.bog-account-won {
+  background: color-mix(in oklab, var(--color-warning) 18%, transparent);
+}
+</style>

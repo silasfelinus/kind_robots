@@ -45,7 +45,7 @@ button.bog-stack:hover .bog-stack-card:last-child {
   rotate: -3deg;
 }
 button.bog-stack:focus-visible {
-  outline: 3px solid var(--color-primary);
+  outline: 3px solid #f2b04c;
   outline-offset: 3px;
 }
 .bog-stack-cards,

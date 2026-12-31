@@ -37,7 +37,7 @@ export const BOG_ICONS = [
 ] as const
 export type BogIcon = (typeof BOG_ICONS)[number]
 
-const LAYERS = ['bog', 'planks', 'reeds']
+const LAYERS = ['bog', 'planks', 'moss', 'clump', 'reeds']
 const CATEGORIES = ['familiar', 'potion', 'hex']
 
 const at = (file: string) => `/bog-witch/art/${file}.webp`
@@ -60,8 +60,9 @@ export const BOG_ART: Readonly<Record<string, string>> = {
   ),
   ...Object.fromEntries(
     [
-      'back/bog',
-      ...CATEGORIES.map((id) => `frame/${id}`),
+      ...['bog', 'market'].map((id) => `back/${id}`),
+      ...[...CATEGORIES, 'ingredient'].map((id) => `frame/${id}`),
+      ...CATEGORIES.map((id) => `edge/${id}`),
       ...LAYERS.map((id) => `layer/${id}`),
       ...['paper', 'paper-lit', 'sheet'].map((id) => `panel/${id}`),
       ...['purple', 'moss', 'wood'].map((id) => `button/${id}`),
@@ -72,6 +73,7 @@ export const BOG_ART: Readonly<Record<string, string>> = {
   'step/draft': at('step/draft'),
   'step/bewitch': at('step/bewitch'),
   'scene/splash': at('scene/splash'),
+  'scene/title': at('scene/title'),
 }
 
 export function bogArt(name: string): string | null {

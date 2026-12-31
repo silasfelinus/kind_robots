@@ -129,8 +129,7 @@
   opacity: 0.45;
 }
 @media (prefers-reduced-motion: reduce) {
-  .bog-sign,
-  .bog-plate {
+  .bog-sign {
     transition: none;
   }
   .bog-sign:hover,

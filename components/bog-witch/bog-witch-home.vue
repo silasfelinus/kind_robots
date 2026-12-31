@@ -186,7 +186,7 @@ const PACES: { id: Pace; label: string }[] = [
 }
 .bog-splash-words {
   position: absolute;
-  inset: 0 64% auto 0;
+  inset: 0 59% auto 0;
   padding: clamp(0.6rem, 2.5cqmin, 1.6rem);
 }
 .bog-home-body {
@@ -215,7 +215,8 @@ const PACES: { id: Pace; label: string }[] = [
   white-space: nowrap;
 }
 .bog-title img {
-  width: min(100%, 26rem);
+  width: min(100%, 24rem);
+  margin-inline: auto;
 }
 .bog-tagline {
   margin-top: 0.4rem;

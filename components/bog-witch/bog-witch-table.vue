@@ -538,14 +538,13 @@ watch(
   line-height: 1.25;
   text-align: left;
   cursor: pointer;
-  transition: translate 140ms ease;
 }
 .bog-plate:hover {
   translate: 0 -2px;
 }
 .bog-plate:focus-visible,
 .bog-familiars:focus-visible {
-  outline: 3px solid var(--color-primary);
+  outline: 3px solid #f2b04c;
 }
 .bog-plate-turn {
   --bog-paper: var(--bog-paper-lit);
@@ -797,6 +796,7 @@ watch(
 }
 @container bog (min-width: 640px) and (max-aspect-ratio: 11/10) {
   .bog-market {
+    gap: 1rem;
     grid-template-rows: repeat(2, minmax(0, 24rem));
     align-content: center;
   }
@@ -806,6 +806,7 @@ watch(
     grid-template-columns: repeat(var(--cards), minmax(0, 15rem));
     grid-template-rows: minmax(0, 24rem);
     place-content: center;
+    gap: 1.15rem;
   }
 }
 @container bog (max-width: 460px) {
@@ -850,9 +851,7 @@ watch(
     place-content: stretch;
   }
   .bog-deck {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    align-content: space-between;
   }
 }
 @container bog (min-width: 1000px) and (min-height: 560px) {

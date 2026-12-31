@@ -124,7 +124,7 @@ const ROWS: {
   grid: string
   image: string
 }[] = [
-  { kind: 'splash', label: 'Splash screen', grid: 'grid-cols-1', image: '' },
+  { kind: 'splash', label: 'Scenes', grid: 'grid-cols-1', image: '' },
   {
     kind: 'painting',
     label: 'Card paintings',
@@ -139,7 +139,7 @@ const ROWS: {
   },
   {
     kind: 'icon',
-    label: 'Ingredients',
+    label: 'Ingredients and icons',
     grid: 'grid-cols-3 md:grid-cols-6',
     image: 'h-20 md:h-28',
   },
@@ -151,11 +151,11 @@ const ROWS: {
   },
   {
     kind: 'lesson',
-    label: 'Tutorial',
+    label: 'Tutorial and signs',
     grid: 'grid-cols-1 sm:grid-cols-3',
     image: '',
   },
-  { kind: 'frame', label: 'Card frames', grid: 'grid-cols-3', image: '' },
+  { kind: 'frame', label: 'Frames and backs', grid: 'grid-cols-3', image: '' },
 ]
 
 const user = useUserStore()

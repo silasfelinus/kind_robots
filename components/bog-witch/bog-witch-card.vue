@@ -60,6 +60,8 @@ const frame = computed(() => {
 <style scoped>
 .bog-card {
   --tint: var(--color-accent);
+  --bog-vine: 2.1em;
+  --bog-over: 0.35em;
   position: relative;
   display: flex;
   min-width: 0;
@@ -67,8 +69,8 @@ const frame = computed(() => {
   flex-direction: column;
   align-items: stretch;
   gap: 0.28em;
-  padding: 0.6em 0.35em 0.7em;
-  border-radius: 0.7em;
+  padding: 0.85em 0.5em 0.95em;
+  border-radius: 1em;
   background: var(--color-base-100);
   color: var(--color-base-content);
   font-size: var(--bog-card-type, 0.8rem);
@@ -82,15 +84,15 @@ const frame = computed(() => {
   --tint: var(--color-warning);
 }
 button.bog-card {
-  clip-path: inset(-0.4em round 0.9em);
+  clip-path: inset(-0.5em);
   cursor: pointer;
   transition: translate 140ms ease;
 }
 button.bog-card::after {
   position: absolute;
-  inset: -0.25em;
-  border: 1.6em solid transparent;
-  border-image: var(--bog-frame) 110 stretch;
+  inset: calc(-1 * var(--bog-over));
+  border: var(--bog-vine) solid transparent;
+  border-image: var(--bog-frame) 96 stretch;
   content: '';
   pointer-events: none;
 }
@@ -183,7 +185,10 @@ button.bog-card:focus-visible {
 }
 @container bog (max-width: 460px) {
   .bog-card:not(.bog-card-full) {
+    --bog-vine: 1.6em;
+    --bog-over: 0.18em;
     gap: 0.2em;
+    padding: 0.7em 0.3em 0.75em;
     line-height: 1.18;
   }
   .bog-card:not(.bog-card-full) > :not(.bog-card-band, .bog-card-art) {

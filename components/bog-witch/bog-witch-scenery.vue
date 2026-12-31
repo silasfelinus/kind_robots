@@ -58,9 +58,9 @@ const layers = computed(() =>
   object-position: 50% 0;
 }
 .bog-lip {
-  top: calc(var(--shore) - var(--lip) * 0.62);
+  --lip: calc(100cqw * 259 / 1507);
+  top: calc(var(--shore) - var(--lip) * 0.52);
   height: var(--lip);
-  --lip: clamp(1.6rem, 5cqh, 3.2rem);
 }
 .bog-clump-left,
 .bog-clump-right {

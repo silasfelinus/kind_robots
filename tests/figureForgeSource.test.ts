@@ -1,9 +1,11 @@
 import { readFile } from 'node:fs/promises'
-import { vettedFictionalFigureSource } from '../server/utils/figureForgeSource'
+import {
+  vettedFictionalFigureSource,
+  normalizeFigureForgeSource,
+} from '../server/utils/figureForgeSource'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
-import { normalizeFigureForgeSource } from '../server/utils/figureForgeSource'
 
 const fixture = (width: number, height: number) =>
   sharp({

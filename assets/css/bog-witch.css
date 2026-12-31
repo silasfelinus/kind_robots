@@ -1,0 +1,146 @@
+@font-face {
+  font-family: 'Bog Letters';
+  src: url('/bog-witch/fonts/almendra-latin-700-normal.woff2') format('woff2');
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Bog Text';
+  src: url('/bog-witch/fonts/alegreya-latin-500-normal.woff2') format('woff2');
+  font-weight: 400 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Bog Text';
+  src: url('/bog-witch/fonts/alegreya-latin-700-normal.woff2') format('woff2');
+  font-weight: 700 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Bog Text';
+  src: url('/bog-witch/fonts/alegreya-latin-500-italic.woff2') format('woff2');
+  font-weight: 400 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+.bog-hand {
+  --bog-letters: 'Bog Letters', 'Iowan Old Style', Georgia, serif;
+  --bog-text: 'Bog Text', 'Iowan Old Style', Georgia, serif;
+  font-family: var(--bog-text);
+  font-size-adjust: 0.5;
+  font-variant-numeric: lining-nums;
+}
+.bog-letters {
+  font-family: var(--bog-letters);
+  font-weight: 700;
+}
+
+/* Anything drawn on the witch's paper takes ink colors instead of lamplight. */
+.bog-ink {
+  --color-base-100: #f9f2df;
+  --color-base-200: oklch(91% 0.034 86);
+  --color-base-300: oklch(80% 0.04 80);
+  --color-base-content: oklch(27% 0.035 50);
+  --color-primary: oklch(47% 0.12 130);
+  --color-primary-content: #f9f2df;
+  --color-secondary: oklch(43% 0.13 312);
+  --color-secondary-content: #f9f2df;
+  --color-accent: oklch(46% 0.075 190);
+  --color-accent-content: #f9f2df;
+  --color-warning: oklch(52% 0.115 62);
+  --color-success: oklch(45% 0.1 135);
+  --color-error: oklch(47% 0.14 32);
+  color: var(--color-base-content);
+}
+
+/* One painted sheet, stretched between its inked corners. */
+.bog-paper {
+  --bog-paper: url('/bog-witch/art/panel/paper.webp');
+  --bog-paper-lit: url('/bog-witch/art/panel/paper-lit.webp');
+  border: var(--bog-paper-edge, 0.45rem) solid transparent;
+  border-image: var(--bog-paper) 80 fill / 1.2rem / 0.2rem stretch;
+  filter: drop-shadow(0 2px 3px rgb(12 9 6 / 0.55));
+}
+
+.bog-hand {
+  --bog-ink-halo:
+    0 0 3px #1a1108, 0 1px 2px #1a1108, 0 0 8px rgb(26 17 8 / 0.8);
+}
+
+.bog-sign {
+  --bog-sign: url('/bog-witch/art/button/wood.webp');
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  padding: 0.1rem 0.4rem;
+  border: 0.5rem solid transparent;
+  border-image: var(--bog-sign) 42 90 fill / 1rem 2.1rem / 0.15rem stretch;
+  color: #2b1d16;
+  font-family: var(--bog-letters);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+  cursor: pointer;
+  filter: drop-shadow(0 3px 2px rgb(12 9 6 / 0.6));
+  transition:
+    translate 120ms ease,
+    filter 120ms ease;
+}
+.bog-sign-moss,
+.bog-sign-purple {
+  color: #fdf6e2;
+  text-shadow:
+    0 1px 2px rgb(20 12 6 / 0.9),
+    0 0 5px rgb(20 12 6 / 0.7);
+}
+.bog-sign-moss {
+  --bog-sign: url('/bog-witch/art/button/moss.webp');
+}
+.bog-sign-purple {
+  --bog-sign: url('/bog-witch/art/button/purple.webp');
+}
+.bog-sign:hover {
+  translate: 0 -2px;
+  filter: brightness(1.12) drop-shadow(0 5px 3px rgb(12 9 6 / 0.6));
+}
+.bog-sign:active {
+  translate: 0 2px;
+  filter: brightness(0.92) drop-shadow(0 1px 1px rgb(12 9 6 / 0.6));
+}
+.bog-sign:focus-visible {
+  outline: 3px solid #f2b04c;
+  outline-offset: 3px;
+}
+.bog-sign:disabled,
+.bog-sign[aria-disabled='true'] {
+  --bog-sign: url('/bog-witch/art/button/wood.webp');
+  color: #4a3b30;
+  text-shadow: none;
+  translate: none;
+  filter: saturate(0.5) brightness(0.86);
+  cursor: default;
+}
+.bog-sign:disabled .bog-icon,
+.bog-sign[aria-disabled='true'] .bog-icon {
+  opacity: 0.45;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bog-sign,
+  .bog-plate {
+    transition: none;
+  }
+  .bog-sign:hover,
+  .bog-sign:active,
+  .bog-plate:hover {
+    translate: none;
+  }
+}
+.bog-paper-sheet {
+  --bog-paper-edge: 1.1rem;
+  border-image: url('/bog-witch/art/panel/sheet.webp') 90 fill / 2.1rem / 0.4rem
+    stretch;
+}

@@ -28,8 +28,8 @@ const name = computed(() => {
   align-items: baseline;
   gap: 0.3em;
   padding: 0.1em 0.45em;
-  border-radius: 0.4em;
-  border: 1px solid color-mix(in oklab, var(--tint) 55%, transparent);
+  border: 1.5px solid color-mix(in oklab, var(--tint) 70%, transparent);
+  border-radius: 0.9em 0.45em 0.8em 0.5em / 0.5em 0.9em 0.45em 0.8em;
   background: color-mix(in oklab, var(--tint) 16%, var(--color-base-100));
   color: color-mix(in oklab, var(--tint) 45%, var(--color-base-content));
   line-height: 1.25;
@@ -54,8 +54,8 @@ const name = computed(() => {
   font-weight: 800;
 }
 .bog-ingredient-art {
-  width: 1.4em;
-  height: 1.4em;
+  width: 1.6em;
+  height: 1.6em;
   align-self: center;
   object-fit: contain;
 }

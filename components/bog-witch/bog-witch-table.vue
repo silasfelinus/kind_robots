@@ -1,27 +1,40 @@
 <template>
-  <div v-if="match && you" class="bog-table" :data-phase="match.phase">
-    <div class="bog-backdrop" aria-hidden="true">
-      <BogWitchPicture asset="scene/table" />
-    </div>
+  <div v-if="match && you" class="bog-table bog-hand" :data-phase="match.phase">
+    <BogWitchScenery />
 
     <ol class="bog-plates" aria-label="Witches">
       <li v-for="witch in match.witches" :key="witch.seat">
         <button
           type="button"
-          class="bog-plate"
+          class="bog-plate bog-paper bog-ink"
           :class="{ 'bog-plate-turn': isActing(witch.seat) }"
           @click="looking = witch.seat"
         >
+          <BogWitchIcon
+            v-if="isActing(witch.seat)"
+            name="candle"
+            class="bog-plate-candle"
+          />
           <span class="bog-plate-face">
             <BogWitchPicture :asset="face(witch)">{{
               witch.name.charAt(0)
             }}</BogWitchPicture>
           </span>
-          <span class="bog-plate-name">{{ witch.name }}</span>
+          <span class="bog-plate-name bog-letters">{{ witch.name }}</span>
           <span class="bog-plate-renown">
             <b>{{ witch.renown }}</b> Renown
           </span>
           <span class="bog-plate-state">
+            <BogWitchIcon
+              v-if="witch.status === 'burst'"
+              name="burst"
+              class="bog-plate-mark"
+            />
+            <BogWitchIcon
+              v-else-if="match.phase === 'forage' && witch.status === 'kept'"
+              name="jar"
+              class="bog-plate-mark"
+            />
             {{ stateOf(witch) }}
             <span
               v-if="match.phase === 'forage' && witch.status === 'foraging'"
@@ -44,7 +57,7 @@
     </ol>
 
     <section class="bog-stage" :aria-label="stageTitle">
-      <h2 class="bog-stage-title">{{ stageTitle }}</h2>
+      <h2 class="bog-stage-title bog-letters">{{ stageTitle }}</h2>
       <div
         class="bog-market"
         :class="{ 'bog-hexes': choosingHex && shownCards.length <= 3 }"
@@ -69,9 +82,10 @@
       </div>
     </section>
 
-    <section class="bog-harvest" aria-label="Your harvest">
+    <section class="bog-harvest bog-paper bog-ink" aria-label="Your harvest">
+      <BogWitchIcon name="cauldron" class="bog-cauldron" />
       <div class="bog-pot">
-        <span class="bog-label">
+        <span class="bog-label bog-letters">
           Your harvest
           <b>{{ harvestSize }}</b>
         </span>
@@ -92,7 +106,7 @@
         role="img"
         :aria-label="`${you.curses} of ${match.rules.curseLimit} curses`"
       >
-        <span class="bog-label">Curses</span>
+        <span class="bog-label bog-letters">Curses</span>
         <span class="flex gap-1">
           <span
             v-for="step in match.rules.curseLimit"
@@ -113,7 +127,9 @@
         class="bog-familiars"
         @click="looking = you.seat"
       >
-        <span class="bog-label">Familiars</span>
+        <span class="bog-label bog-letters"
+          ><BogWitchIcon name="cat" />Familiars</span
+        >
         <span class="bog-familiar-names">{{ familiarNames }}</span>
         <b class="bog-familiar-count" aria-hidden="true">{{
           you.familiars.length
@@ -126,13 +142,23 @@
         class="bog-familiars bog-hexed"
         @click="picked = id"
       >
-        <span class="bog-label">Hexed</span>
+        <span class="bog-label bog-letters"
+          ><BogWitchIcon name="nail" />Hexed</span
+        >
         <span class="bog-familiar-names">{{ cardOf(id).name }}</span>
         <b class="bog-familiar-count" aria-hidden="true">1</b>
       </button>
     </section>
 
     <section class="bog-deck" aria-label="What you can do">
+      <BogWitchStack
+        back="bog"
+        class="bog-deck-bog"
+        :count="bogSize"
+        :label="`The bog. ${bogSize} cards left. See what is in it`"
+        data-testid="bog-stack"
+        @click="wading = true"
+      />
       <p class="bog-line" role="status" data-testid="bog-line">
         {{ prompt }}
       </p>
@@ -140,52 +166,58 @@
         <template v-if="match.phase === 'forage' && you.status === 'foraging'">
           <button
             type="button"
-            class="bog-button btn btn-secondary"
+            class="bog-button bog-sign bog-sign-purple"
             :aria-disabled="!can('draw')"
             data-testid="bog-draw"
             @click="can('draw') && store.act({ type: 'draw' })"
           >
+            <BogWitchIcon name="hand" />
             {{ you.drawn.length > 0 ? 'Forage again' : 'Forage' }}
           </button>
           <button
             v-if="hasHat"
             type="button"
-            class="bog-button btn btn-accent"
+            class="bog-button bog-sign bog-sign-wood"
             :aria-disabled="!can('peek')"
             @click="can('peek') && store.act({ type: 'peek' })"
           >
+            <BogWitchIcon name="hat" />
             Ask the hat
           </button>
           <button
             type="button"
-            class="bog-button btn btn-primary"
+            class="bog-button bog-sign bog-sign-moss"
             :aria-disabled="!can('keep')"
             data-testid="bog-keep"
             @click="can('keep') && store.act({ type: 'keep' })"
           >
+            <BogWitchIcon name="basket" />
             Keep harvest
           </button>
         </template>
         <button
           v-else-if="store.yourTurn && match.phase === 'draft'"
           type="button"
-          class="bog-button btn btn-primary"
+          class="bog-button bog-sign bog-sign-moss"
           data-testid="bog-pass"
           @click="store.act({ type: 'pass' })"
         >
+          <BogWitchIcon name="cauldron" />
           Done, stew the rest
         </button>
         <button
           v-else-if="store.yourTurn && match.phase === 'bewitch'"
           type="button"
-          class="bog-button btn btn-primary"
+          class="bog-button bog-sign bog-sign-moss"
           data-testid="bog-rest"
           @click="store.act({ type: 'rest' })"
         >
+          <BogWitchIcon name="moon" />
           Save my hexes
         </button>
         <p v-else class="bog-waiting">{{ waiting }}</p>
       </div>
+      <BogWitchStack back="market" class="bog-deck-market" />
     </section>
 
     <BogWitchSheet
@@ -201,8 +233,8 @@
             v-for="id in you.familiars"
             :key="id"
             type="button"
-            class="btn btn-sm h-auto justify-start py-2"
-            :class="{ 'btn-accent': release === id }"
+            class="bog-sign bog-sign-wood"
+            :class="{ 'bog-sign-purple': release === id }"
             :aria-pressed="release === id"
             @click="release = id"
           >
@@ -214,7 +246,7 @@
         <button
           v-if="claims.has(picked)"
           type="button"
-          class="btn btn-primary flex-1"
+          class="bog-sign bog-sign-moss flex-1"
           :disabled="mustRelease && !release"
           data-testid="bog-claim"
           @click="claim"
@@ -227,7 +259,7 @@
             v-for="target in playable.get(picked)"
             :key="target"
             type="button"
-            class="btn btn-secondary h-auto min-h-11 flex-1 py-1 leading-tight"
+            class="bog-sign bog-sign-purple flex-1"
             :data-testid="`bog-hex-${target}`"
             @click="hex(target)"
           >
@@ -245,6 +277,14 @@
       <BogWitchDossier :witch="lookedAt" @look="lookCloser" />
     </BogWitchSheet>
 
+    <BogWitchSheet
+      v-else-if="wading"
+      title="Still in the bog"
+      @close="wading = false"
+    >
+      <BogWitchMurk :left="left" />
+    </BogWitchSheet>
+
     <BogWitchReport
       v-if="store.report"
       @again="$emit('again')"
@@ -258,10 +298,12 @@ import { computed, ref, watch } from 'vue'
 import { useBogWitchOnlineStore } from '~/stores/bogWitchOnlineStore'
 import { useBogWitchStore } from '~/stores/bogWitchStore'
 import { cardOf } from '~/utils/bogWitch/cards'
-import { awake } from '~/utils/bogWitch/engine'
+import { awake, BOG } from '~/utils/bogWitch/engine'
 import { pouchSize } from '~/utils/bogWitch/pouch'
 import type { Mark, Move, Witch } from '~/utils/bogWitch/types'
 import { INGREDIENTS } from '~/utils/bogWitch/types'
+import { leftInBog } from '~/utils/bogWitch/view'
+import '~/assets/css/bog-witch.css'
 
 defineEmits<{ again: []; home: [] }>()
 
@@ -284,7 +326,12 @@ const you = computed(() => store.value.you)
 const picked = ref<string | null>(null)
 const release = ref<string | null>(null)
 const looking = ref<number | null>(null)
+const wading = ref(false)
 
+const left = computed(() => (match.value ? leftInBog(match.value) : BOG))
+const bogSize = computed(() =>
+  Object.values(left.value).reduce((sum, count) => sum + count, 0),
+)
 const lookedAt = computed(() =>
   looking.value === null ? null : match.value?.witches[looking.value],
 )
@@ -440,6 +487,7 @@ watch(
     if (!report) return
     picked.value = null
     looking.value = null
+    wading.value = false
   },
 )
 </script>
@@ -447,6 +495,8 @@ watch(
 <style scoped>
 .bog-table {
   --gap: clamp(0.35rem, 1.2cqmin, 0.75rem);
+  --shore: clamp(4.4rem, 17cqh, 10rem);
+  --lamplight: #f6ecd2;
   position: relative;
   display: grid;
   width: 100%;
@@ -460,19 +510,9 @@ watch(
   gap: var(--gap);
   padding: var(--gap);
   overflow: hidden;
-  background: var(--color-base-200);
-  color: var(--color-base-content);
+  color: var(--lamplight);
   font-size: clamp(0.72rem, 1.5cqmin + 0.35rem, 1rem);
   isolation: isolate;
-}
-.bog-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  opacity: 0.55;
-}
-.bog-backdrop :deep([data-art-missing]) {
-  background: transparent;
 }
 .bog-plates {
   grid-area: plates;
@@ -482,6 +522,7 @@ watch(
   gap: var(--gap);
 }
 .bog-plate {
+  position: relative;
   display: grid;
   width: 100%;
   height: 100%;
@@ -496,22 +537,30 @@ watch(
   padding: 0.3em 0.45em;
   line-height: 1.25;
   text-align: left;
-  border: 2px solid transparent;
-  border-radius: 0.6em;
-  background: var(--color-base-100);
   cursor: pointer;
+  transition: translate 140ms ease;
+}
+.bog-plate:hover {
+  translate: 0 -2px;
 }
 .bog-plate:focus-visible,
 .bog-familiars:focus-visible {
   outline: 3px solid var(--color-primary);
 }
 .bog-plate-turn {
-  border-color: var(--color-primary);
+  --bog-paper: var(--bog-paper-lit);
+}
+.bog-plate-candle {
+  position: absolute;
+  top: -0.75em;
+  right: -0.25em;
+  width: 2.1em;
+  height: 2.1em;
 }
 .bog-plate-name {
   grid-area: name;
   overflow: hidden;
-  font-weight: 700;
+  font-size: 1.08em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -546,7 +595,7 @@ watch(
   width: 0.62em;
   height: 0.62em;
   border: 1.5px solid var(--color-secondary);
-  border-radius: 50%;
+  border-radius: 55% 45% 52% 48% / 48% 56% 44% 52%;
 }
 .bog-pip-awake {
   background: var(--color-secondary);
@@ -559,9 +608,18 @@ watch(
   gap: 0.3em;
 }
 .bog-stage-title {
+  max-width: 100%;
   flex: none;
-  font-weight: 800;
+  align-self: center;
+  padding: 0.05em 0.9em;
+  border: 0.3rem solid transparent;
+  border-image: url('/bog-witch/art/button/wood.webp') 42 90 fill / 0.7rem
+    1.5rem / 0.1rem stretch;
+  color: #2b1d16;
+  font-size: 1.25em;
+  line-height: 1.1;
   text-align: center;
+  filter: drop-shadow(0 2px 2px rgb(12 9 6 / 0.5));
 }
 .bog-market {
   --bog-card-type: clamp(0.66rem, 0.34rem + 1.7cqmin, 1.05rem);
@@ -584,9 +642,12 @@ watch(
   flex-wrap: wrap;
   align-items: center;
   gap: 0.4em 1em;
-  padding: 0.5em 0.7em;
-  border-radius: 0.7em;
-  background: var(--color-base-100);
+  padding: 0.35em 0.5em;
+}
+.bog-cauldron {
+  width: 3em;
+  height: 3em;
+  margin-block: -0.6em;
 }
 .bog-pot {
   flex: 1 1 12em;
@@ -601,15 +662,24 @@ watch(
 }
 .bog-label {
   display: block;
-  font-size: 0.85em;
-  font-weight: 700;
-  opacity: 0.8;
+  font-size: 0.95em;
+  line-height: 1.2;
+}
+.bog-label .bog-icon {
+  width: 1.3em;
+  height: 1.3em;
+  margin: -0.2em 0.25em -0.1em 0;
+}
+.bog-plate-mark {
+  width: 1.45em;
+  height: 1.45em;
+  margin-right: -0.25em;
 }
 .bog-curse {
   width: 1.35em;
   height: 1.35em;
   border: 2px solid var(--color-secondary);
-  border-radius: 50%;
+  border-radius: 55% 45% 52% 48% / 48% 56% 44% 52%;
 }
 .bog-curse-awake {
   border-color: transparent;
@@ -639,22 +709,38 @@ watch(
   opacity: 1;
 }
 .bog-deck {
+  --bog-stack: 3rem;
+  display: grid;
   grid-area: deck;
+  grid-template:
+    'bog line market' auto
+    'buttons buttons buttons' auto / 3.4rem minmax(0, 1fr) 3.4rem;
+  align-items: center;
+  row-gap: var(--gap);
+}
+.bog-deck-bog {
+  grid-area: bog;
+  justify-self: center;
+}
+.bog-deck-market {
+  grid-area: market;
+  justify-self: center;
 }
 .bog-line {
   display: grid;
+  grid-area: line;
   min-height: 2.5em;
-  padding-bottom: 0.4em;
-  box-sizing: content-box;
   place-items: center;
-  font-size: 1.05em;
-  font-weight: 600;
+  font-size: 1.15em;
+  font-weight: 700;
   line-height: 1.25;
   text-align: center;
+  text-shadow: var(--bog-ink-halo);
   text-wrap: balance;
 }
 .bog-buttons {
   display: flex;
+  grid-area: buttons;
   height: 3.1rem;
   align-items: stretch;
   gap: var(--gap);
@@ -662,22 +748,13 @@ watch(
 .bog-button {
   height: 100%;
   flex: 1 1 0;
-  padding-inline: 0.5rem;
-  font-size: 1rem;
-  font-weight: 800;
-  line-height: 1.1;
-}
-.bog-button[aria-disabled='true'] {
-  border-color: transparent;
-  background: var(--color-base-100);
-  color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
-  cursor: default;
+  font-size: 1.15rem;
 }
 .bog-waiting {
   flex: 1;
   align-self: center;
   text-align: center;
-  opacity: 0.8;
+  text-shadow: var(--bog-ink-halo);
 }
 .bog-drop-enter-active {
   transition:
@@ -780,10 +857,20 @@ watch(
 }
 @container bog (min-width: 1000px) and (min-height: 560px) {
   .bog-table {
+    --shore: 37cqh;
     font-size: 1rem;
   }
+  .bog-harvest {
+    width: min(100%, 60rem);
+    justify-self: center;
+  }
   .bog-deck {
-    width: min(100%, 44rem);
+    --bog-stack: 6rem;
+    width: min(100%, 60rem);
+    grid-template:
+      'bog line market' auto
+      'bog buttons market' auto / 6rem minmax(0, 1fr) 6rem;
+    column-gap: 1.2rem;
     justify-self: center;
   }
 }

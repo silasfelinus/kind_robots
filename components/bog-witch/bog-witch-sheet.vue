@@ -1,12 +1,12 @@
 <template>
   <div
-    class="absolute inset-0 z-20 grid place-items-center bg-base-300/85 p-3"
+    class="bog-hand absolute inset-0 z-20 grid place-items-center bg-[#15100b]/70 p-3"
     @click.self="close"
     @keydown="onKeydown"
   >
     <section
       ref="panel"
-      class="flex max-h-full w-full flex-col overflow-hidden rounded-2xl border border-base-content/20 bg-base-200 text-base-content shadow-xl"
+      class="bog-paper bog-paper-sheet bog-ink flex max-h-full w-full flex-col"
       :class="wide ? 'max-w-4xl' : 'max-w-md'"
       data-bog-sheet
       role="dialog"
@@ -15,16 +15,17 @@
       tabindex="-1"
     >
       <header
-        class="flex shrink-0 items-center justify-between gap-2 border-b border-base-content/15 px-3 py-2"
+        class="flex shrink-0 items-center justify-between gap-2 px-3 pb-1"
       >
-        <h2 class="text-lg font-extrabold leading-tight">{{ title }}</h2>
+        <h2 class="bog-letters text-2xl leading-tight">{{ title }}</h2>
         <button
           v-if="!keepOpen"
           type="button"
-          class="btn btn-ghost btn-sm"
+          class="bog-close"
+          aria-label="Close"
           @click="close"
         >
-          Close
+          <BogWitchPicture asset="ingredient/bone" />
         </button>
       </header>
       <div class="kr-scroll min-h-0 flex-1 overflow-y-auto p-3">
@@ -32,7 +33,7 @@
       </div>
       <footer
         v-if="$slots.actions"
-        class="flex shrink-0 flex-wrap gap-2 border-t border-base-content/15 p-3"
+        class="flex shrink-0 flex-wrap gap-2 px-3 pt-2"
       >
         <slot name="actions" />
       </footer>
@@ -44,6 +45,7 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { modalTabTarget } from '~/utils/bogWitch/accessibility'
+import '~/assets/css/bog-witch.css'
 
 const props = defineProps<{
   title: string
@@ -116,3 +118,26 @@ onBeforeUnmount(() => {
   if (before instanceof HTMLElement && before.isConnected) before.focus()
 })
 </script>
+
+<style scoped>
+.bog-close {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  place-items: center;
+  padding: 0.45rem;
+  cursor: pointer;
+}
+.bog-close:hover {
+  rotate: 8deg;
+}
+.bog-close:focus-visible {
+  outline: 3px solid var(--color-secondary);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bog-close:hover {
+    rotate: none;
+  }
+}
+</style>

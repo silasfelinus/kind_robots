@@ -50,6 +50,7 @@ import {
   openArtJob,
   openArtJobPayload,
   resealArtJobPayload,
+  sealedArtValidationError,
 } from '../../../utils/sealedJob'
 import {
   enrichArtJobPayload,
@@ -797,7 +798,7 @@ export default defineEventHandler(async (event) => {
           data: {
             status: 'FAILED',
             error: isSealedArtJob(candidate.originalPayload)
-              ? 'A private forum picture did not pass validation.'
+              ? sealedArtValidationError(handled.message)
               : `ArtJob validation failed before claim: ${handled.message}`.slice(
                   0,
                   4000,

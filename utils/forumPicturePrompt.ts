@@ -3,6 +3,7 @@
 // How forum bots word a picture. The home model writes every scene as literal
 // phrases with commas between them, which is what Krea 2 draws best (Conductor
 // ART-PROMPTS.md). Each checkpoint family then gets those phrases its own way.
+import { plainArtCopy } from './plainArtCopy'
 import type { ResourceFamily } from './resourceFamily'
 
 /** What the home model is told about the "prompt" it writes. */
@@ -16,7 +17,7 @@ const QUALITY: Partial<Record<ResourceFamily, string>> = {
 }
 
 function phrases(text: string): string[] {
-  return text
+  return plainArtCopy(text)
     .split(/[,;\n]|\.(?:\s|$)/)
     .map((phrase) => phrase.trim())
     .filter(Boolean)

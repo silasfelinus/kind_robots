@@ -102,6 +102,7 @@ const PLAY_TITLES: Record<string, string> = {
   'alien-midwife': 'Alien Midwife',
   'alchemy-lab': 'Alchemy Lab',
   'bog-witch': 'Bog Witch',
+  'break-a-leg': 'Break a Leg!',
   wizbattle: 'WizBattle',
   'zuzu-pinball': 'Zuzu Pinball',
   'zuzu-shifting-lands': 'Zuzu: Shifting Lands',

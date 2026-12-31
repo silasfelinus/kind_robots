@@ -12,15 +12,19 @@
           <span class="shrink-0" data-testid="lab-total">
             {{ store.found.size }} / {{ ELEMENTS.length }}
           </span>
+          <span class="badge badge-warning badge-sm ml-auto shrink-0"
+            >Playtest</span
+          >
           <button
             type="button"
-            class="btn btn-xs ml-auto shrink-0"
+            class="btn btn-xs shrink-0"
             data-testid="lab-settings"
             @click="room?.open('settings')"
           >
             Settings
           </button>
           <NuxtLink
+            v-if="user.isAdmin"
             to="/admin/alchemy-lab-art"
             class="btn btn-xs shrink-0"
             data-testid="lab-art-room"
@@ -30,15 +34,7 @@
         </template>
       </div>
     </header-page-bar>
-    <p
-      v-if="!user.isAdmin"
-      class="m-auto max-w-sm p-5 text-center text-sm"
-      role="status"
-    >
-      The laboratory is still being built. Log in with an administrator account
-      to look around.
-    </p>
-    <div v-else class="relative min-h-0 flex-1">
+    <div class="relative min-h-0 flex-1">
       <p
         v-if="!ready"
         class="grid h-full place-items-center p-5 text-sm"
@@ -65,11 +61,10 @@ const ready = ref(false)
 let turn = 0
 
 watch(
-  () => (user.isAdmin ? user.authenticatedUserId : undefined),
+  () => user.authenticatedUserId,
   async (id) => {
     const mine = ++turn
     ready.value = false
-    if (id === undefined) return
     // This device's globes are there at once; the account may take a moment.
     await Promise.race([
       store.open(id),

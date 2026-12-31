@@ -477,6 +477,12 @@ onMounted(() => {
   watcher = new ResizeObserver(measure)
   watcher.observe(room.value!)
   sounds.level(settings.value.music, settings.value.effects)
+  const left = store.guestFinds()
+  if (left)
+    said.value = {
+      line: `${left} ${left === 1 ? 'globe' : 'globes'} you found before signing in can join these.`,
+      more: 'Open Settings to bring them over.',
+    }
   document.addEventListener('visibilitychange', onVisible)
   room.value?.addEventListener('pointerdown', wake)
   room.value?.addEventListener('keydown', wake)

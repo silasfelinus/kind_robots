@@ -19,6 +19,12 @@ export const GAME_LINK_PREVIEWS: Record<string, GameLinkPreview> = {
     image: '/ban-meme/base.webp',
     path: '/ban-meme',
   },
+  'alchemy-lab': {
+    title: 'Alchemy Lab | Kind Robots',
+    description:
+      'Four little globes, a cauldron and 296 more to find. A free discovery game in your browser, no account needed.',
+    image: '/alchemy-lab/laboratory.webp',
+  },
   'crystal-street': {
     title: 'Terrors on Crystal Street | Kind Robots',
     description:

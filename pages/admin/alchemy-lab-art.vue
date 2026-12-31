@@ -9,7 +9,7 @@
       <div class="flex min-w-0 flex-1 items-center gap-2 text-sm font-bold">
         <h1 class="truncate">Alchemy Lab art</h1>
         <NuxtLink
-          to="/admin/alchemy-lab"
+          to="/play/alchemy-lab"
           class="btn btn-xs ml-auto shrink-0"
           data-testid="lab-art-play"
         >

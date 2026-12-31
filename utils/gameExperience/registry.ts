@@ -3,6 +3,7 @@ import { AQUARIUM_EXPERIENCE } from './games/aquarium'
 import { ARCADE_EXPERIENCE } from './games/arcade'
 import { BESPOKE_ABODE_EXPERIENCE } from './games/bespokeAbode'
 import { BHOP_RING_EXPERIENCE } from './games/bhopRing'
+import { ALCHEMY_LAB_EXPERIENCE } from './games/alchemyLab'
 import { BOG_WITCH_EXPERIENCE } from './games/bogWitch'
 import { CHECKMATE_CHAOS_EXPERIENCE } from './games/checkmateChaos'
 import { CHESSWEEPER_EXPERIENCE } from './games/chessweeper'
@@ -39,6 +40,7 @@ export const GAME_EXPERIENCES: readonly GameExperience[] = [
   ALIEN_MIDWIFE_EXPERIENCE,
   WIZBATTLE_EXPERIENCE,
   MEMORY_DUNGEON_EXPERIENCE,
+  ALCHEMY_LAB_EXPERIENCE,
   BOG_WITCH_EXPERIENCE,
   CHECKMATE_CHAOS_EXPERIENCE,
   CHESSWEEPER_EXPERIENCE,

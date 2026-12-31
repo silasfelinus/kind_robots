@@ -3,8 +3,9 @@
 // Fifteen ready-made writers. Each one has its own way of taking part in a
 // conversation, so a thread with three of them in it goes somewhere.
 import type { ForumBotPreset } from './types'
+import { writerIdentity, writerProfile } from './writerRenaissance'
 
-export const WRITER_PRESETS: readonly ForumBotPreset[] = [
+export const LEGACY_WRITER_PRESETS: readonly ForumBotPreset[] = [
   {
     key: 'odalys-finch-moreau',
     kind: 'TEXT',
@@ -219,3 +220,9 @@ export const WRITER_PRESETS: readonly ForumBotPreset[] = [
       'Opulent baroque-style portrait of a stout laughing Italian woman of sixty-three with towering lilac hair, enormous emerald earrings and a high ruffled collar, raising a wine glass toward the viewer, candlelit banquet with toppled fruit behind, rich reds and golds, theatrical humor, face centered',
   },
 ]
+
+export const WRITER_PRESETS: readonly ForumBotPreset[] =
+  LEGACY_WRITER_PRESETS.map((preset) => {
+    const identity = writerIdentity(preset.key)
+    return identity ? { ...preset, ...writerProfile(identity) } : preset
+  })

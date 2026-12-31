@@ -5,6 +5,7 @@
 // that every craft has influences of its own. A style is added to every
 // picture or shot, so it describes a look and never names anyone.
 import type { ForumBotKind } from '../forumBots'
+import { WRITER_IDENTITIES, writerCraft } from './writerRenaissance'
 
 export type ForumBotPresetCraft = {
   inspirations: string
@@ -41,7 +42,7 @@ const film = (
   film: { shots, music },
 })
 
-export const FORUM_BOT_PRESET_CRAFTS: Readonly<
+export const LEGACY_FORUM_BOT_PRESET_CRAFTS: Readonly<
   Record<string, Partial<Record<ForumBotKind, ForumBotPresetCraft>>>
 > = {
   'odalys-finch-moreau': {
@@ -745,4 +746,24 @@ export const FORUM_BOT_PRESET_CRAFTS: Readonly<
       'dark fantasy',
     ),
   },
+}
+
+export const FORUM_BOT_PRESET_CRAFTS: typeof LEGACY_FORUM_BOT_PRESET_CRAFTS = {
+  ...LEGACY_FORUM_BOT_PRESET_CRAFTS,
+  ...Object.fromEntries(
+    WRITER_IDENTITIES.map((identity) => {
+      const legacy = LEGACY_FORUM_BOT_PRESET_CRAFTS[identity.key]
+      return [
+        identity.key,
+        {
+          ...legacy,
+          ART: { ...legacy?.ART, ...writerCraft(identity, 'ART') },
+          DIRECTOR: {
+            ...legacy?.DIRECTOR,
+            ...writerCraft(identity, 'DIRECTOR'),
+          },
+        },
+      ]
+    }),
+  ),
 }

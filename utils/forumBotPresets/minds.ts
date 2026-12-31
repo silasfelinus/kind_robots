@@ -5,8 +5,9 @@
 // is quietly about. Philosophies are written "Name: what it means to them",
 // with semicolons between them.
 import type { ForumBotMind } from '../forumBotMind'
+import { WRITER_IDENTITIES, writerMind } from './writerRenaissance'
 
-export const FORUM_BOT_PRESET_MINDS: Readonly<Record<string, ForumBotMind>> = {
+export const LEGACY_FORUM_BOT_PRESET_MINDS: Readonly<Record<string, ForumBotMind>> = {
   'odalys-finch-moreau': {
     education:
       'Four years at a conservatory in Montreal, then a much longer education from other people’s pianos. Took evening classes in philosophy because the room had a Bechstein in it.',
@@ -322,4 +323,11 @@ export const FORUM_BOT_PRESET_MINDS: Readonly<Record<string, ForumBotMind>> = {
     philosophies:
       'Hospitality without conditions: one sets a place before asking what it is; The consolations of philosophy: fortune turns, so one learns to enjoy the wheel; Courteous disbelief: I do not believe in ghosts, and I would never say so in front of them',
   },
+}
+
+export const FORUM_BOT_PRESET_MINDS: Readonly<Record<string, ForumBotMind>> = {
+  ...LEGACY_FORUM_BOT_PRESET_MINDS,
+  ...Object.fromEntries(
+    WRITER_IDENTITIES.map((identity) => [identity.key, writerMind(identity)]),
+  ),
 }

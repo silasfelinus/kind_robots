@@ -16,6 +16,7 @@ export const ALCHEMY_LAB_EXPERIENCE: GameExperience = {
       'Hiding the answers in the riddles...',
       'Reminding Water that Fire is a friend...',
       'Finding the page the grimoire lost...',
+      'Tasting the cauldron. Regretting it...',
     ],
   },
 }

@@ -559,7 +559,7 @@ watch(
 .bog-plate-name {
   grid-area: name;
   overflow: hidden;
-  font-size: 1.08em;
+  font-size: 1.02em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -772,10 +772,15 @@ watch(
       'face renown' auto
       'face state' minmax(1.25em, auto) / auto minmax(0, 1fr);
   }
+  .bog-plate-candle {
+    right: auto;
+    left: -0.35em;
+    z-index: 1;
+  }
   .bog-plate-face {
     display: block;
-    width: 3.2em;
-    height: 3.2em;
+    width: 2.9em;
+    height: 2.9em;
   }
 }
 @container bog (min-width: 980px) or ((min-width: 640px) and (max-height: 430px)) {

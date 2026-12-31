@@ -55,7 +55,7 @@ const short = computed(() => {
     overflow: visible;
     clip-path: none;
     white-space: normal;
-    font-weight: 600;
+    font-weight: 700;
     line-height: 1.2;
   }
 }

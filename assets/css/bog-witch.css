@@ -1,6 +1,8 @@
 @font-face {
   font-family: 'Bog Letters';
   src: url('/bog-witch/fonts/almendra-latin-700-normal.woff2') format('woff2');
+  /* Its small old figures are hard to read, so numbers come from Bog Text. */
+  unicode-range: U+0-2F, U+3A-10FFFF;
   font-weight: 400 900;
   font-display: swap;
 }
@@ -25,7 +27,7 @@
 }
 
 .bog-hand {
-  --bog-letters: 'Bog Letters', 'Iowan Old Style', Georgia, serif;
+  --bog-letters: 'Bog Letters', 'Bog Text', 'Iowan Old Style', Georgia, serif;
   --bog-text: 'Bog Text', 'Iowan Old Style', Georgia, serif;
   font-family: var(--bog-text);
   font-size-adjust: 0.5;
@@ -60,6 +62,7 @@
   --bog-paper-lit: url('/bog-witch/art/panel/paper-lit.webp');
   border: var(--bog-paper-edge, 0.45rem) solid transparent;
   border-image: var(--bog-paper) 80 fill / 1.2rem / 0.2rem stretch;
+  background: #f4ecd8 padding-box;
   filter: drop-shadow(0 2px 3px rgb(12 9 6 / 0.55));
 }
 
@@ -78,6 +81,7 @@
   padding: 0.1rem 0.4rem;
   border: 0.5rem solid transparent;
   border-image: var(--bog-sign) 42 90 fill / 1rem 2.1rem / 0.15rem stretch;
+  background: #b5a184 padding-box;
   color: #2b1d16;
   font-family: var(--bog-letters);
   font-size: 1.1rem;
@@ -99,9 +103,11 @@
 }
 .bog-sign-moss {
   --bog-sign: url('/bog-witch/art/button/moss.webp');
+  background-color: #4c5530;
 }
 .bog-sign-purple {
   --bog-sign: url('/bog-witch/art/button/purple.webp');
+  background-color: #4d3260;
 }
 .bog-sign:hover {
   translate: 0 -2px;
@@ -118,6 +124,7 @@
 .bog-sign:disabled,
 .bog-sign[aria-disabled='true'] {
   --bog-sign: url('/bog-witch/art/button/wood.webp');
+  background-color: #b5a184;
   color: #4a3b30;
   text-shadow: none;
   translate: none;

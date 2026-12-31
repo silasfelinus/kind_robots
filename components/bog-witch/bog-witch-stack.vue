@@ -78,7 +78,7 @@ button.bog-stack:focus-visible {
 .bog-stack-count {
   position: absolute;
   right: -0.5em;
-  bottom: -0.35em;
+  bottom: 0;
   min-width: 1.7em;
   padding: 0.05em 0.35em;
   border: 1.5px solid #2b1d16;

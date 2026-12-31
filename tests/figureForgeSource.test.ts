@@ -1,3 +1,5 @@
+import { readFile } from 'node:fs/promises'
+import { vettedFictionalFigureSource } from '../server/utils/figureForgeSource'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
@@ -41,3 +43,46 @@ test('rejects malformed, spoofed, wide, and over-pixel-cap references', async ()
   ])
     await assert.rejects(() => normalizeFigureForgeSource(dataUrl(bytes)))
 })
+
+test('arbitrary PNGs and unverified URLs do not become anatomy sources', async () => {
+  await assert.rejects(
+    vettedFictionalFigureSource('data:image/png;base64,iVBORw0KGgo=', 'front'),
+    /Unapproved/,
+  )
+  await assert.rejects(
+    vettedFictionalFigureSource('https://example.com/file.png', 'front'),
+    /Unapproved/,
+  )
+})
+
+test(
+  'approved Debbie original normalizes to distinct source views without retaining metadata',
+  { skip: !process.env.FIGURE_FICTIONAL_FIXTURE },
+  async () => {
+    const file = await readFile(process.env.FIGURE_FICTIONAL_FIXTURE!)
+    const source = 'data:image/png;base64,' + file.toString('base64')
+    const views = await Promise.all(
+      ['front', 'back', 'right'].map((view) =>
+        vettedFictionalFigureSource(source, view as 'front' | 'back' | 'right'),
+      ),
+    )
+    assert.equal(new Set(views).size, 3)
+    for (const jpeg of views) {
+      const meta = await sharp(
+        Buffer.from(jpeg.split(',')[1]!, 'base64'),
+      ).metadata()
+      assert.equal(meta.format, 'jpeg')
+      assert.equal(meta.height, 1024)
+      assert.equal(meta.exif, undefined)
+    }
+    const changed = Buffer.from(file)
+    changed[100] = changed[100]! ^ 1
+    await assert.rejects(
+      vettedFictionalFigureSource(
+        'data:image/png;base64,' + changed.toString('base64'),
+        'front',
+      ),
+      /Unapproved/,
+    )
+  },
+)

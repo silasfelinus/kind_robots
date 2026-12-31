@@ -66,6 +66,7 @@
       "
       :phase="pane"
       @model="openPane('model')"
+      @existing-art="openOriginalArtUpload"
     />
     <div
       v-else-if="ready && userStore.isAdmin"
@@ -459,7 +460,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AnimatorStage from '@/components/animator/animator-stage.vue'
 import FigureForgePanel from '@/components/animator/figure-forge-panel.vue'
 import { useFigureForgeStore } from '@/stores/figureForgeStore'
@@ -559,6 +560,12 @@ function closeUnreal() {
 function chooseSource(figure: boolean) {
   useForge.value = figure
   loadSource()
+}
+
+async function openOriginalArtUpload() {
+  chooseSource(false)
+  await nextTick()
+  originalArtInput.value?.focus()
 }
 
 function pickOriginalArt(event: Event) {

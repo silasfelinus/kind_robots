@@ -9,6 +9,8 @@ import {
 import {
   DEFAULT_FIGURE,
   FIGURE_VIEW_ORDER,
+  DEBBIE_APPROVED_ART_SHA256,
+  FIGURE_ORIGINAL_ART_BYTES,
   type FigureView,
   figureRefusal,
   parseFigureArtDraft,
@@ -44,6 +46,7 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
   const viewOrder = FIGURE_VIEW_ORDER
   const referenceSources = ref<string[]>([])
   const sourceImageBase64 = ref('')
+  const fictionalArtBase64 = ref('')
   const preparingReferences = ref(false)
   let referenceVersion = 0
   let sheetExport: AbortController | null = null
@@ -89,7 +92,11 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
     details: spec.variant === 'anatomy' ? '' : spec.details,
   }))
   const refusal = computed(() =>
-    figureRefusal(submissionSpec.value, !!sourceImageBase64.value),
+    figureRefusal(
+      submissionSpec.value,
+      !!sourceImageBase64.value,
+      !!fictionalArtBase64.value,
+    ),
   )
   const canUseMature = computed(
     () => sheetClass.value === 'clothed' || showMature.value,
@@ -324,12 +331,14 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
           typeof item.name !== 'string' ||
           item.name.length < 1 ||
           item.name.length > 60 ||
-          !item.spec
+          !item.spec ||
+          (item.spec.matchOriginalArt !== undefined &&
+            typeof item.spec.matchOriginalArt !== 'boolean')
         )
           return false
         return Boolean(
           parseFigureArtDraft({
-            spec: item.spec,
+            spec: { ...item.spec, matchOriginalArt: false },
             view: 'front',
             requestKey: `figure-forge:${item.id}`,
             seed: 0,
@@ -354,7 +363,7 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
     stopSheetWatch()
     clearReferenceFiles()
     activeSheetId.value = id
-    Object.assign(spec, row?.spec ?? DEFAULT_FIGURE)
+    Object.assign(spec, DEFAULT_FIGURE, row?.spec)
     activeView.value = 'front'
     sheetSlotRevision.value++
     try {
@@ -729,6 +738,7 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
       version === versionBefore &&
       canUseMature.value
     let source = sourceImageBase64.value
+    const fictional = spec.variant === 'anatomy' ? fictionalArtBase64.value : ''
     addingViews.value = true
     let problem = ''
     try {
@@ -753,6 +763,7 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
             requestKey: `figure-forge:${crypto.randomUUID()}`,
             seed,
             ...(source ? { sourceImageBase64: source } : {}),
+            ...(fictional ? { fictionalArtBase64: fictional } : {}),
           },
         })
         if (!stillCurrent()) return
@@ -784,6 +795,7 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
     referenceSources.value.forEach((url) => URL.revokeObjectURL(url))
     referenceSources.value = []
     sourceImageBase64.value = ''
+    fictionalArtBase64.value = ''
   }
 
   async function referenceJpeg(files: Blob[]) {
@@ -824,8 +836,56 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
 
   async function setReferenceFiles(files: File[]) {
     if (submitting.value || addingViews.value || !files.length) return
-    if (spec.variant !== 'clothed') {
-      error.value = 'Photo references are only available for clothed sheets.'
+    if (spec.variant === 'anatomy') {
+      if (!spec.matchOriginalArt || !showMature.value) return
+      clearReferenceFiles()
+      const file = files[0]
+      if (
+        files.length !== 1 ||
+        !file ||
+        file.type !== 'image/png' ||
+        file.size > FIGURE_ORIGINAL_ART_BYTES
+      ) {
+        error.value = 'Choose one unmodified approved original character PNG.'
+        return
+      }
+      const current = ++referenceVersion
+      preparingReferences.value = true
+      error.value = ''
+      try {
+        const hash = await crypto.subtle.digest(
+          'SHA-256',
+          await file.arrayBuffer(),
+        )
+        const hex = Array.from(new Uint8Array(hash), (byte) =>
+          byte.toString(16).padStart(2, '0'),
+        ).join('')
+        if (hex !== DEBBIE_APPROVED_ART_SHA256)
+          throw new Error('not an approved illustration')
+        const data = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader()
+          reader.onload = () =>
+            typeof reader.result === 'string'
+              ? resolve(reader.result)
+              : reject(new Error('No artwork data'))
+          reader.onerror = () => reject(new Error('Could not read the artwork'))
+          reader.readAsDataURL(file)
+        })
+        if (
+          current !== referenceVersion ||
+          !spec.matchOriginalArt ||
+          !showMature.value
+        )
+          return
+        fictionalArtBase64.value = data
+        referenceSources.value = [URL.createObjectURL(file)]
+      } catch {
+        if (current === referenceVersion)
+          error.value =
+            'That file is not an approved original. Use the unmodified Debbie pose sheet PNG.'
+      } finally {
+        if (current === referenceVersion) preparingReferences.value = false
+      }
       return
     }
     if (
@@ -992,6 +1052,7 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
     const current = version
     const seed = newSeed()
     let source = sourceImageBase64.value
+    const fictional = spec.variant === 'anatomy' ? fictionalArtBase64.value : ''
     // A reviewed front view gives text-only characters an identity anchor.
     if (!source && spec.variant === 'clothed' && activeView.value !== 'front') {
       submitting.value = true
@@ -1027,6 +1088,7 @@ export const useFigureForgeStore = defineStore('figureForge', () => {
         requestKey: `figure-forge:${crypto.randomUUID()}`,
         seed,
         ...(source ? { sourceImageBase64: source } : {}),
+        ...(fictional ? { fictionalArtBase64: fictional } : {}),
       },
     })
     if (!jobId || current !== version) return

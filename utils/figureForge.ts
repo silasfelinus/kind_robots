@@ -75,6 +75,7 @@ export type FigureSpec = {
   clothingFinish?: 'standard' | 'sheer-layer'
   variant: 'clothed' | 'anatomy'
   fictionalAdultConfirmed: boolean
+  matchOriginalArt?: boolean
   markMature: boolean
 }
 
@@ -92,6 +93,7 @@ export const DEFAULT_FIGURE: FigureSpec = {
   clothingFinish: 'standard',
   variant: 'clothed',
   fictionalAdultConfirmed: false,
+  matchOriginalArt: false,
   markMature: false,
 }
 
@@ -104,6 +106,10 @@ export const FIGURE_VIEWS = {
 export type FigureView = keyof typeof FIGURE_VIEWS
 export const FIGURE_VIEW_ORDER = ['front', 'left', 'back', 'right'] as const
 export const FIGURE_MAX_SOURCE_CHARS = 2 * 1024 * 1024
+export const FIGURE_ORIGINAL_ART_BYTES = 3 * 1024 * 1024
+export const DEBBIE_APPROVED_ART_SHA256 =
+  'e8da5ff3799332385b6cfb87b27c80ae51bafa17bd6b5b09c135802f341c4ec7'
+export const FIGURE_ORIGINAL_ART_PREFIX = 'data:image/png;base64,'
 
 const CLOTHED_REFUSAL =
   /\b(?:naked|bare breasts|visible genitals|remove (?:the |all )?(?:clothes|clothing)|without (?:clothes|clothing))\b/i
@@ -111,6 +117,7 @@ const CLOTHED_REFUSAL =
 export function figureRefusal(
   spec: FigureSpec,
   hasSources = false,
+  hasVerifiedOriginal = false,
 ): string | null {
   const details = spec.details.trim()
   if (details.length > FIGURE_DETAILS_MAX) return 'The description is too long.'
@@ -118,7 +125,9 @@ export function figureRefusal(
     if (spec.age === 'teens' || !spec.fictionalAdultConfirmed)
       return 'The private anatomy option requires a clearly fictional adult.'
     if (hasSources || details)
-      return 'Use the built-in controls for anatomy; pictures and free text are only supported for clothed figures.'
+      return 'Private anatomy accepts approved original character art only, not arbitrary pictures or free text.'
+    if (spec.matchOriginalArt && !hasVerifiedOriginal)
+      return 'Choose the original approved character art to match this sheet.'
   } else if (CLOTHED_REFUSAL.test(details)) {
     return 'Keep the clothed description focused on the character and their outfit.'
   }
@@ -135,15 +144,20 @@ export function buildFigurePrompt(
   return [
     anatomy
       ? 'Nonsexual neutral anatomical sculpture of one ' +
-        FIGURE_BODIES[spec.body].prompt
+        FIGURE_BODIES[spec.body].prompt +
+        (hasSources
+          ? '; match facial features, proportions, and silhouette of the same fictional adult from the approved illustration'
+          : '')
       : hasSources
         ? 'One fully clothed character based on the supplied clothing, face and silhouette references. If a reference grid is present, its tiles are the same subject, not separate people'
         : 'One fully clothed ' +
           (spec.body === 'female' ? 'female' : 'male') +
           ' character wearing a complete outfit',
-    anatomy || !hasSources
+    !hasSources
       ? FIGURE_AGES[spec.age].prompt + ', ' + FIGURE_BUILDS[spec.build].prompt
-      : 'Preserve the character, outfit, proportions, age appearance and colour across the turnaround',
+      : anatomy
+        ? 'Keep the original illustrated adult build and character identity consistent across views'
+        : 'Preserve the character, outfit, proportions, age appearance and colour across the turnaround',
     spec.age === 'teens'
       ? 'age-appropriate animation proportions'
       : FIGURE_STYLES[spec.style].prompt,
@@ -167,6 +181,7 @@ export type FigureArtDraft = {
   requestKey: string
   seed: number
   sourceImageBase64?: string
+  fictionalArtBase64?: string
 }
 
 export function parseFigureArtDraft(raw: unknown): FigureArtDraft | null {
@@ -175,9 +190,14 @@ export function parseFigureArtDraft(raw: unknown): FigureArtDraft | null {
   if (
     Object.keys(row).some(
       (key) =>
-        !['spec', 'view', 'requestKey', 'seed', 'sourceImageBase64'].includes(
-          key,
-        ),
+        ![
+          'spec',
+          'view',
+          'requestKey',
+          'seed',
+          'sourceImageBase64',
+          'fictionalArtBase64',
+        ].includes(key),
     ) ||
     !row.spec ||
     typeof row.spec !== 'object' ||
@@ -216,6 +236,8 @@ export function parseFigureArtDraft(raw: unknown): FigureArtDraft | null {
     typeof spec.details !== 'string' ||
     (spec.variant !== 'clothed' && spec.variant !== 'anatomy') ||
     typeof spec.fictionalAdultConfirmed !== 'boolean' ||
+    (spec.matchOriginalArt !== undefined &&
+      typeof spec.matchOriginalArt !== 'boolean') ||
     typeof spec.markMature !== 'boolean'
   )
     return null
@@ -228,18 +250,46 @@ export function parseFigureArtDraft(raw: unknown): FigureArtDraft | null {
   )
     return null
   const figureSpec = spec as FigureSpec
-  if (figureRefusal(figureSpec, source !== undefined)) return null
+  const fictionalArt = row.fictionalArtBase64
+  if (
+    fictionalArt !== undefined &&
+    (figureSpec.variant !== 'anatomy' ||
+      figureSpec.matchOriginalArt !== true ||
+      source !== undefined ||
+      typeof fictionalArt !== 'string' ||
+      fictionalArt.length >
+        FIGURE_ORIGINAL_ART_PREFIX.length +
+          4 * Math.ceil(FIGURE_ORIGINAL_ART_BYTES / 3) ||
+      !/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(fictionalArt))
+  )
+    return null
+  if (
+    figureRefusal(figureSpec, source !== undefined, fictionalArt !== undefined)
+  )
+    return null
   return {
     spec: figureSpec,
     requestKey: row.requestKey,
     seed: row.seed,
     view: row.view as FigureView,
     ...(source ? { sourceImageBase64: source } : {}),
+    ...(fictionalArt ? { fictionalArtBase64: fictionalArt } : {}),
   }
 }
 
-export function buildFigureArtRequest(draft: FigureArtDraft) {
-  const { spec, requestKey, seed, sourceImageBase64, view } = draft
+export function buildFigureArtRequest(
+  draft: FigureArtDraft,
+  verifiedFictionalJpeg?: string,
+) {
+  const { spec, requestKey, seed, view } = draft
+  if (
+    spec.variant === 'anatomy' &&
+    spec.matchOriginalArt &&
+    !verifiedFictionalJpeg
+  )
+    throw new Error('Original character art requires server verification.')
+  const sourceImageBase64 =
+    spec.variant === 'anatomy' ? verifiedFictionalJpeg : draft.sourceImageBase64
   const engineKey = sourceImageBase64 ? 'krea2' : spec.engine
   const engine = FIGURE_ENGINES[engineKey]
   const anatomy = spec.variant === 'anatomy'

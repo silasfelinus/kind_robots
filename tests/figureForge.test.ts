@@ -169,3 +169,39 @@ test('sheet export proof binds completed image, account, classification, and imm
   ])
     assert.equal(isFigureSheetView({ ...job, ...override }, expected), false)
 })
+
+test('original-art anatomy must match an approved source admitted by the server', () => {
+  const matched = { ...anatomy, matchOriginalArt: true }
+  const fictionalArtBase64 = 'data:image/png;base64,iVBORw0KGgo='
+  assert.equal(parseFigureArtDraft({ ...draft, spec: matched }), null)
+  assert.equal(
+    parseFigureArtDraft({ ...draft, spec: anatomy, fictionalArtBase64 }),
+    null,
+  )
+  assert.equal(
+    parseFigureArtDraft({
+      ...draft,
+      spec: matched,
+      fictionalArtBase64,
+      sourceImageBase64: source,
+    }),
+    null,
+  )
+  const parsed = parseFigureArtDraft({
+    ...draft,
+    spec: matched,
+    fictionalArtBase64,
+  })
+  assert.ok(parsed)
+  assert.throws(() => buildFigureArtRequest(parsed), /server verification/)
+  const request = buildFigureArtRequest(parsed, source)
+  assert.equal(request.engine, 'krea2')
+  assert.equal(request.isMature, true)
+  assert.equal(request.isPublic, false)
+  assert.equal(request.sourceImageBase64, source)
+  assert.match(
+    request.promptString,
+    /match facial features, proportions, and silhouette/,
+  )
+  assert.doesNotMatch(request.promptString, /fully clothed/)
+})

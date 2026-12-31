@@ -809,6 +809,12 @@ watch(
     align-content: center;
   }
 }
+/* Two rows on a tablet: slightly smaller words leave every card its picture. */
+@container bog (min-width: 461px) and (max-width: 899px) {
+  .bog-market {
+    --bog-card-type: clamp(0.66rem, 0.34rem + 1.7cqmin, 0.94rem);
+  }
+}
 @container bog (min-width: 900px) and (min-aspect-ratio: 11/10) {
   .bog-market {
     grid-template-columns: repeat(var(--cards), minmax(0, 15rem));

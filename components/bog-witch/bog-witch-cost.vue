@@ -43,6 +43,12 @@ const short = computed(() => {
 </script>
 
 <style scoped>
+/* Between phone and desktop the picture needs the room that the names take. */
+@container bog (min-width: 461px) and (max-width: 899px) {
+  .bog-cost[data-compact='true'] :deep(.bog-ingredient-name) {
+    display: none;
+  }
+}
 @container bog (max-width: 460px) {
   .bog-cost[data-compact='true'] .bog-cost-chip {
     display: none;

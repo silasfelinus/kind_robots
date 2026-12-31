@@ -312,6 +312,9 @@ const PACES: { id: Pace; label: string }[] = [
     height: clamp(7rem, 30cqh, 18rem);
     object-position: 60% 60%;
   }
+  .bog-splash .bog-title img {
+    height: auto;
+  }
   .bog-splash-words {
     position: static;
     padding-bottom: 0.3rem;

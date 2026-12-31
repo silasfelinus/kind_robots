@@ -1,6 +1,6 @@
 <template>
   <div
-    class="absolute inset-0 z-20 grid place-items-center p-3"
+    class="absolute inset-0 z-20 grid grid-rows-[minmax(0,1fr)] place-items-center p-3"
     :class="paper ? 'bog-hand bg-[#15100b]/70' : 'bg-base-300/85'"
     @click.self="close"
     @keydown="onKeydown"

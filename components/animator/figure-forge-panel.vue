@@ -402,6 +402,54 @@
       <p v-if="store.error" class="text-sm text-error" role="alert">
         {{ store.error }}
       </p>
+      <section
+        v-if="
+          phase === 'references' &&
+          turnaround &&
+          store.activeSheetId &&
+          store.spec.variant === 'clothed' &&
+          !store.spec.markMature
+        "
+        class="mt-3 space-y-2 rounded-2xl border border-base-300 p-3"
+        aria-label="Expression sheet"
+      >
+        <h3 class="font-semibold">Expression sheet</h3>
+        <p class="text-sm">
+          Optional. Use the selected clothed reference pictures to make a
+          separate sheet of six expressions. It won’t change the body views or
+          mesh input.
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            class="btn btn-outline btn-sm"
+            :disabled="!store.canGenerateExpression"
+            @click="store.generateExpression()"
+          >
+            {{
+              store.expressionUrl
+                ? 'Regenerate expression sheet'
+                : 'Generate expression sheet'
+            }}
+          </button>
+          <a
+            v-if="store.expressionUrl"
+            class="btn btn-outline btn-sm"
+            :href="store.expressionUrl"
+            download="character-expressions.png"
+            >Download expression sheet</a
+          >
+        </div>
+        <p v-if="store.expressionStatus" role="status" class="text-sm">
+          {{ store.expressionStatus }}
+        </p>
+        <img
+          v-if="store.expressionUrl"
+          :src="store.expressionUrl"
+          class="w-full max-w-xl rounded-xl"
+          alt="Saved expression sheet: neutral, smile, laugh, angry, sad, surprised"
+        />
+      </section>
     </form>
   </div>
 </template>

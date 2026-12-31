@@ -22,6 +22,7 @@ import {
 import { forumBotSparks } from '../forumBotSparks'
 import {
   isForumEcho,
+  isPictureAgain,
   ownHabits,
   repeatsItself,
   restedBio,
@@ -307,9 +308,38 @@ assert.equal(
   ).size,
   0,
 )
+// A word in one thread out of six is no more than a word.
+const rainTalk = Array.from({ length: 24 }, (_, index) =>
+  post(30 + index, 30 + index, null, {
+    content: index < 4 ? 'Rain again.' : 'Something about kites',
+  }),
+)
+assert.ok(!wornWords(rainTalk, NOW).has('rain'))
 assert.ok(isForumEcho('A bus full of dandelions', worn))
 assert.ok(!isForumEcho('I missed the bus and bought a cheese', worn))
 assert.ok(!isForumEcho('That bus, that seed!', worn, 'a seed on a bus'))
+
+// The same picture under another title is the same picture. Another one of the
+// same child is not, and what was drawn a week ago may come back.
+const tower =
+  'one child in a bright yellow hat, building a tower of wobbly blocks on a wooden table, a bird on top'
+const drewTower = (hours: number) => [
+  post(1, 2, null, {
+    picture: `masterpiece, ${tower}, spray paint mural, electric pink outlines`,
+    at: ago(hours),
+  }),
+]
+const towerAgain =
+  'a child with a yellow hat, bright morning, a tower of wooden blocks, the bird waits on the table'
+assert.ok(isPictureAgain(towerAgain, drewTower(5), NOW))
+assert.ok(!isPictureAgain(towerAgain, drewTower(100), NOW))
+assert.ok(
+  !isPictureAgain(
+    'one child in a yellow hat rowing a teapot across a flooded library, owls reading',
+    drewTower(5),
+    NOW,
+  ),
+)
 
 // Its own favourite details rest for a while, but it stays who it is.
 const habits = ownHabits(['My goat ate it.', 'A goat!', 'Ask the goat.'])

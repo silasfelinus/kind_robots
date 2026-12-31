@@ -2,23 +2,23 @@
 contentType: tab
 channelKey: admin
 tabKey: alchemy-lab-art
-label: Alchemy Lab art
-title: Alchemy Lab Art Room
-subtitle: All 300 globes and how each one looks
-summary: Look through every globe in Alchemy Lab.
-description: Administrator view of the 300 globes in Alchemy Lab, what each one should show, and which have been painted so far.
+label: Alchemy Lab review
+title: Alchemy Lab Review
+subtitle: Owner notes on every globe
+summary: Review Alchemy Lab globes and send notes to Conductor.
+description: Administrator review of the 300 Alchemy Lab globes, with per-globe comments, review status and Conductor Todos.
 icon: kind-icon:image
 image: /alchemy-lab/laboratory.webp
 route: /admin/alchemy-lab-art
 sort: 16
 requiredRole: ADMIN
 tutorial:
-  title: Looking through the globes
+  title: Reviewing the globes
   body: >-
-    Choose an alcove along the top to see its thirty globes. The line under
-    each name says what the globe should show. The count tells you how many are
-    painted. Tap a globe to enlarge it. Play opens the laboratory, where an Art
-    button brings you back here.
+    Choose an alcove and whether to see unreviewed globes. Each globe keeps its
+    permanent id. Write a private note and use Submit and continue to queue one
+    Conductor Todo. A second submit for the same globe reuses the open Todo.
+    Play opens the laboratory, where a Review button brings you back here.
 ---
 
-Look through every globe in Alchemy Lab.
+Review every globe in Alchemy Lab.

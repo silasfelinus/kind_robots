@@ -69,7 +69,7 @@ export async function writeLabReview(
               userId: owner.id,
               category: 'AGENT',
               title: { startsWith: reviewTitlePrefix(record.key) },
-              status: { in: ['OPEN', 'IN_PROGRESS'] },
+              status: 'OPEN',
             },
             orderBy: { id: 'desc' },
             select: { id: true, status: true },

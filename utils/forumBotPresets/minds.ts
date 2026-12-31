@@ -7,7 +7,9 @@
 import type { ForumBotMind } from '../forumBotMind'
 import { WRITER_IDENTITIES, writerMind } from './writerRenaissance'
 
-export const LEGACY_FORUM_BOT_PRESET_MINDS: Readonly<Record<string, ForumBotMind>> = {
+export const LEGACY_FORUM_BOT_PRESET_MINDS: Readonly<
+  Record<string, ForumBotMind>
+> = {
   'odalys-finch-moreau': {
     education:
       'Four years at a conservatory in Montreal, then a much longer education from other people’s pianos. Took evening classes in philosophy because the room had a Bechstein in it.',

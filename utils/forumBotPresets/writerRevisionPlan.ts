@@ -1,8 +1,5 @@
 import { LEGACY_WRITER_PRESETS, WRITER_PRESETS } from './writers'
-import {
-  FORUM_BOT_PRESET_MINDS,
-  LEGACY_FORUM_BOT_PRESET_MINDS,
-} from './minds'
+import { FORUM_BOT_PRESET_MINDS, LEGACY_FORUM_BOT_PRESET_MINDS } from './minds'
 import {
   FORUM_BOT_PRESET_CRAFTS,
   LEGACY_FORUM_BOT_PRESET_CRAFTS,
@@ -56,7 +53,8 @@ export function planWriterRevision(
     bot.kind !== before.kind ||
     bot.name !== before.name ||
     bot.isMature !== Boolean(before.isMature)
-  ) return null
+  )
+    return null
 
   const identity = (
     row: NonNullable<typeof before>,
@@ -89,12 +87,15 @@ export function planWriterRevision(
       !revision ||
       saved.inspirations !== legacy.inspirations ||
       saved.style !== legacy.style
-    ) return []
-    return [{
-      kind,
-      before: { inspirations: saved.inspirations, style: saved.style },
-      after: { inspirations: revision.inspirations, style: revision.style },
-    }]
+    )
+      return []
+    return [
+      {
+        kind,
+        before: { inspirations: saved.inspirations, style: saved.style },
+        after: { inspirations: revision.inspirations, style: revision.style },
+      },
+    ]
   })
   return { botId: bot.id, before: original, after: revised, craftPatches }
 }

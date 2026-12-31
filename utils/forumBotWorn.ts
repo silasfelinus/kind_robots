@@ -9,10 +9,12 @@ import type { RoomPost } from './forumBots'
 
 const DAY_MS = 86_400_000
 const WORN_MS = 3 * DAY_MS
-/** Threads and writers a word has to turn up with before it is worn. */
+/** Threads and writers a word has to turn up with before it is worn. With a
+ * lower share plain words like rain and clock count too, and half of all good
+ * posts are refused. */
 const LEAST_THREADS = 4
 const LEAST_WRITERS = 3
-const LEAST_SHARE = 0.12
+const LEAST_SHARE = 0.25
 const MOST_WORN = 24
 /** Worn words in one text that make it an echo. */
 const ECHO = 2
@@ -95,6 +97,31 @@ export function isForumEcho(
     (word) => worn.has(word) && !answered.has(word),
   )
   return echoed.length >= ECHO
+}
+
+/** How much of a picture has to be in an earlier one to be the same again. */
+const SAME_SHARE = 0.6
+const SAME_WORDS = 6
+
+/** Whether a forum has just seen this picture, under whatever title. The
+ * shorter description counts, since a stored one also holds the art style. */
+export function isPictureAgain(
+  prompt: string,
+  posts: readonly RoomPost[],
+  now: Date,
+): boolean {
+  const shows = tellingWords(prompt)
+  return posts.some((post) => {
+    if (!post.picture || now.getTime() - post.at.getTime() > WORN_MS) {
+      return false
+    }
+    const shown = tellingWords(post.picture)
+    const same = [...shows].filter((word) => shown.has(word)).length
+    return (
+      same >= SAME_WORDS &&
+      same >= SAME_SHARE * Math.min(shows.size, shown.size)
+    )
+  })
 }
 
 /** What one writer says in post after post of its own. */

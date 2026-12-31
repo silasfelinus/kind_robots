@@ -64,6 +64,7 @@ import { filmPitchAsk } from '~/utils/filmSparks'
 import { forumBotSparks } from '~/utils/forumBotSparks'
 import {
   isForumEcho,
+  isPictureAgain,
   ownHabits,
   repeatsItself,
   restedBio,
@@ -314,6 +315,13 @@ function staleIn(...asked: Parameters<typeof wornIn>) {
   return (thread: readonly RoomPost[]) => isForumEcho(threadText(thread), worn)
 }
 
+/** Tells whether a public forum just saw a picture. In a private one its owner
+ * may want the same thing again and again. */
+function seenIn(room: ForumRoomInfo, posts: readonly RoomPost[], now: Date) {
+  return (prompt: string) =>
+    !room.isPrivate && isPictureAgain(prompt, posts, now)
+}
+
 /** What this bot did in a forum, newest first. */
 function pastRuns(botId: number, room: string) {
   return prisma.forumBotRun.findMany({
@@ -529,16 +537,18 @@ async function planTurn(input: {
       : undefined
   const ownNote = forumBotOwnNote(action, schedule.brief)
   const drawing = form === 'PICTURE' || form === 'IDEAS'
-  // Everybody sees the talk without what the forum has heard too often. An
-  // artist whose note asks for the talk itself gets all the rest of it.
+  // Everybody sees the talk without what the forum has heard too often. In
+  // public an artist sees neither its own threads nor what other pictures
+  // show, or it paints the same one again. A note that asks for the talk
+  // itself gets all the rest of it.
   const drawn = drawing && ownNote !== null
+  const others = drawn || (drawing && !room.isPrivate)
   const talk = roomThreads(drawn ? forumTalkToDraw(posts) : posts)
     .filter(
-      (thread) => !isStale(thread) && !(drawn && thread[0]!.botId === bot.id),
+      (thread) => !isStale(thread) && !(others && thread[0]!.botId === bot.id),
     )
     .flat()
-    // An artist who reads what another picture shows paints that one again.
-    .map((post) => (drawn ? { ...post, picture: null } : post))
+    .map((post) => (others ? { ...post, picture: null } : post))
   const hello = room.slug === INTRODUCTIONS_ROOM
   const ownTopic =
     form !== 'REPLY' &&
@@ -631,7 +641,7 @@ async function planTurn(input: {
   const ideas =
     action === 'IDEAS'
       ? (await openIdeas(room.slug, bot.id, now))
-          .filter(isFreshIdea(posts, worn))
+          .filter(isFreshIdea(posts, worn, seenIn(room, posts, now)))
           .slice(0, OPEN_IDEAS_SHOWN)
       : []
   const news = form === 'THREAD' ? place.news : null
@@ -698,11 +708,15 @@ async function openIdeas(
 }
 
 /** Leaves out the ideas that show what was just drawn or said too often. */
-function isFreshIdea(posts: readonly RoomPost[], worn: ReadonlySet<string>) {
+function isFreshIdea(
+  posts: readonly RoomPost[],
+  worn: ReadonlySet<string>,
+  isSeen: (prompt: string) => boolean,
+) {
   const { isWorn } = forumDrawnLately(posts)
   return (idea: { title: string; prompt: string }) => {
     const text = `${idea.title} ${idea.prompt}`
-    return !isWorn(text) && !isForumEcho(text, worn)
+    return !isWorn(text) && !isForumEcho(text, worn) && !isSeen(idea.prompt)
   }
 }
 
@@ -1206,6 +1220,7 @@ type DoneJob = Pick<
 
 const SECOND_TRY = ':2'
 const ECHOES = 'Only went on about what this forum has heard too often.'
+const SEEN = 'Shows what another picture here just showed.'
 
 /** One more try for an answer that only said what was said before. */
 async function askAgain(
@@ -1270,6 +1285,7 @@ async function takeAnswer(run: RunRow, job: DoneJob) {
       )?.brief
     : ''
   const worn = wornIn(room, posts, new Date(), brief)
+  const isSeen = seenIn(room, posts, new Date())
 
   if (run.action === 'IDEAS') {
     const asked = JSON.parse(run.sources || '{}') as {
@@ -1287,7 +1303,9 @@ async function takeAnswer(run: RunRow, job: DoneJob) {
     if (!verdict.ok) return void (await reject(verdict.reason))
     const { votes } = verdict.draft
     const ideas = verdict.draft.ideas.filter(
-      (idea) => !isForumEcho(`${idea.title} ${idea.prompt}`, worn),
+      (idea) =>
+        !isForumEcho(`${idea.title} ${idea.prompt}`, worn) &&
+        !isSeen(idea.prompt),
     )
     if (!ideas.length && !votes.length) return void (await again(ECHOES))
     if (!(await settle(run, { outcome: 'PUBLISHING' }))) return
@@ -1329,6 +1347,7 @@ async function takeAnswer(run: RunRow, job: DoneJob) {
       room,
       raw,
       worn,
+      isSeen,
       reject,
       again,
     }))
@@ -1435,6 +1454,7 @@ async function takePictures(
     room: ForumRoomInfo
     raw: string
     worn: ReadonlySet<string>
+    isSeen: (prompt: string) => boolean
     reject: (detail: string) => Promise<boolean>
     again: (detail: string) => Promise<boolean>
   },
@@ -1451,7 +1471,9 @@ async function takePictures(
     count: asked.n,
   })
   if (!verdict.ok) return void (await input.reject(verdict.reason))
-  const fresh = verdict.draft.filter(
+  const unseen = verdict.draft.filter(({ prompt }) => !input.isSeen(prompt))
+  if (!unseen.length) return void (await input.again(SEEN))
+  const fresh = unseen.filter(
     ({ title, prompt, caption }) =>
       !isForumEcho(`${title} ${prompt} ${caption}`, input.worn),
   )
@@ -1737,7 +1759,9 @@ async function drawBestIdea(
   for (const { botId } of today) made.set(botId, (made.get(botId) ?? 0) + 1)
   const posts = await roomPosts(room, now)
   let left = ideas
-    .filter(isFreshIdea(posts, wornIn(room, posts, now)))
+    .filter(
+      isFreshIdea(posts, wornIn(room, posts, now), seenIn(room, posts, now)),
+    )
     .map((idea) => ({ ...idea, votes: count.get(idea.id) ?? 0 }))
   for (let tries = 0; tries < 3; tries += 1) {
     const idea = pickForumArtIdea(left, made, now)

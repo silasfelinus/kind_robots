@@ -1,6 +1,6 @@
 import type { PublicActionRecap } from './match'
 
-export type OnlineGame = 'game-of-captains' | 'deepheart'
+export type OnlineGame = 'game-of-captains' | 'deepheart' | 'bog-witch'
 export type OnlineMatchStatus = 'lobby' | 'playing' | 'finished' | 'resigned'
 export type OnlineTurn = 'invited' | 'your-turn' | 'waiting' | 'finished'
 

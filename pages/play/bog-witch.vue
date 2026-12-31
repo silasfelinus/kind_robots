@@ -17,7 +17,7 @@
         >
           Saves
         </button>
-        <template v-if="playing && store.match">
+        <template v-if="!onlineRoom && playing && store.match">
           <span class="shrink-0" data-testid="bog-night">
             Night {{ store.match.night }} / {{ store.match.rules.nights }}
           </span>
@@ -38,6 +38,9 @@
           </button>
         </template>
         <template v-else>
+          <button v-if="ready" type="button" class="btn btn-xs shrink-0" @click="toggleOnline">
+            {{ onlineRoom ? 'Solo play' : 'Play online' }}
+          </button>
           <span class="badge badge-warning badge-sm ml-auto shrink-0"
             >Playtest</span
           >
@@ -57,6 +60,7 @@
       <div v-if="!ready" class="grid h-full place-items-center" role="status">
         Getting your bog ready…
       </div>
+      <BogWitchOnlineRoom v-else-if="onlineRoom" :invite="invite" />
       <BogWitchTable v-else-if="playing" @again="start" @home="leave" />
       <BogWitchHome v-else @start="start" @resume="resume" />
       <BogWitchSheet
@@ -118,6 +122,18 @@ const playing = computed(() => store.match !== null)
 
 /** `?size=366x540` shows the table at another screen's size, for playtests. */
 const route = useRoute()
+const router = useRouter()
+const invite = computed(() => typeof route.query.match === 'string' ? route.query.match : '')
+const onlineRoom = ref(Boolean(invite.value))
+watch(invite, (id) => { if (id) onlineRoom.value = true })
+function toggleOnline() {
+  onlineRoom.value = !onlineRoom.value
+  if (!onlineRoom.value && invite.value) {
+    const query = { ...route.query }
+    delete query.match
+    void router.replace({ query })
+  }
+}
 const trySize = computed(() => {
   const [, width, height] =
     /^(\d{3,4})x(\d{3,4})$/.exec(String(route.query.size ?? '')) ?? []

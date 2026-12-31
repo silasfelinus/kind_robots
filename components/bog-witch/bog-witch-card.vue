@@ -198,6 +198,9 @@ button.bog-card:focus-visible {
   }
 }
 @container bog (max-width: 460px) {
+  .bog-card-full .bog-card-art {
+    height: min(15rem, 25cqh);
+  }
   .bog-card:not(.bog-card-full) {
     --bog-vine: 1.6em;
     --bog-over: 0.18em;

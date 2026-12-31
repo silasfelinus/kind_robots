@@ -318,7 +318,7 @@ export const FAUNA: ElementSeed[] = [
       "Bring the jungle's stripes indoors. Within a week it will behave as though it paid for the place.",
     note: 'You have not discovered it. It has permitted you.',
     globe:
-      'A grey tabby asleep in the only patch of sun, one ear turned toward you.',
+      'A gray tabby asleep in the only patch of sun, one ear turned toward you.',
     tags: ['animal', 'feline'],
   },
   {
@@ -416,7 +416,7 @@ export const FAUNA: ElementSeed[] = [
     riddle:
       'Ask the tallest, greyest, most patient peak you know if it would like a heartbeat and a nose.',
     note: 'Remembers everything. Forgives most of it.',
-    globe: 'A grey elephant at a waterhole, spraying the inside of the glass.',
+    globe: 'A gray elephant at a waterhole, spraying the inside of the glass.',
     tags: ['animal'],
   },
   {

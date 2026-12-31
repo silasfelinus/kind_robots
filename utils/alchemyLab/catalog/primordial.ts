@@ -15,7 +15,7 @@ export const PRIMORDIAL: ElementSeed[] = [
     name: 'Air',
     from: [],
     riddle: '',
-    note: 'The globe looks empty. Shake it and it takes offence.',
+    note: 'The globe looks empty. Shake it and it takes offense.',
     globe:
       'Pale ribbons of breeze circling a drifting feather in an otherwise empty sky.',
   },
@@ -105,7 +105,7 @@ export const PRIMORDIAL: ElementSeed[] = [
       'The burning river ran into something cold and wet. Now it will never go anywhere again.',
     note: 'Reliable. Not much of a talker.',
     globe:
-      'A stack of three balanced grey stones, the top one very slightly swaying.',
+      'A stack of three balanced gray stones, the top one very slightly swaying.',
   },
   {
     id: 'sand',
@@ -174,7 +174,7 @@ export const PRIMORDIAL: ElementSeed[] = [
     ],
     riddle: 'What a flame says when it breathes out.',
     note: 'It keeps drawing shapes. The shapes keep being rude.',
-    globe: 'Blue-grey smoke folding itself into slow, half-recognizable faces.',
+    globe: 'Blue-gray smoke folding itself into slow, half-recognizable faces.',
   },
   {
     id: 'ash',
@@ -189,9 +189,9 @@ export const PRIMORDIAL: ElementSeed[] = [
       ['house', 'fire'],
     ],
     riddle:
-      'Hand a flame something already dry, grey and finished. I am what is left of the leftovers.',
+      'Hand a flame something already dry, gray and finished. I am what is left of the leftovers.',
     note: 'An ending, but a very good fertilizer.',
-    globe: 'Soft grey flakes settling over one ember that refuses to go out.',
+    globe: 'Soft gray flakes settling over one ember that refuses to go out.',
   },
   {
     id: 'wind',

@@ -78,12 +78,13 @@
           @pointerdown="onGrab(entry.id, $event)"
           @contextmenu.prevent="look(entry.id)"
         >
-          <AlchemyLabOrb
-            v-if="plain"
-            :id="entry.id"
-            class="absolute left-1/2 top-1 w-3/5 -translate-x-1/2"
-            :locked="!entry.found"
-          />
+          <span v-if="plain" class="absolute" :style="plainStyle">
+            <AlchemyLabOrb
+              :id="entry.id"
+              class="w-full"
+              :locked="!entry.found"
+            />
+          </span>
           <span class="lab-plate" :style="plateStyle">{{
             entry.found ? entry.name : '?'
           }}</span>
@@ -92,7 +93,8 @@
 
       <button
         type="button"
-        class="absolute rounded-full"
+        class="lab-pot"
+        :class="{ 'lab-pot-plain': plain }"
         :style="spotStyle(layout.pot, 1.1)"
         :aria-label="
           first ? 'The cauldron, waiting for one more' : 'Stir the cauldron'
@@ -114,6 +116,7 @@
       </template>
 
       <div
+        v-show="!looking"
         class="lab-words"
         :style="boxStyle(layout.words)"
         aria-live="polite"
@@ -124,6 +127,7 @@
       </div>
 
       <div
+        v-show="!looking"
         class="lab-bench kr-scroll"
         :style="boxStyle(layout.bench)"
         role="group"
@@ -164,15 +168,30 @@
       <div
         v-if="looking"
         class="absolute touch-none"
-        :style="spotStyle(lookSpot, 1.2)"
+        :style="spotStyle(lookSpot, 1)"
         aria-hidden="true"
         @pointerdown="onSpinStart"
-      />
+      >
+        <AlchemyLabOrb
+          v-if="plain"
+          :id="looking"
+          class="w-full"
+          :locked="!isFound(looking)"
+        />
+      </div>
 
-      <p v-if="toast" class="lab-toast" role="status">
+      <span
+        v-if="ghost"
+        class="lab-ghost"
+        :style="{ left: `${ghost.x}px`, top: `${ghost.y}px` }"
+      >
+        <AlchemyLabOrb :id="ghost.id" class="w-full" />
+      </span>
+
+      <p v-if="toast" class="lab-toast" :style="toastStyle" role="status">
         <Icon name="kind-icon:trophy" class="h-5 w-5 shrink-0" />
         <span
-          ><b>{{ toast.name }}</b> {{ toast.requirement }}</span
+          >You earned <b>{{ toast.name }}</b></span
         >
       </p>
     </template>
@@ -203,7 +222,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  watch,
+} from 'vue'
 import { useAlchemyLabStore } from '~/stores/alchemyLabStore'
 import {
   COLLECTIONS,
@@ -264,7 +290,7 @@ const first = ref<string | null>(null)
 const second = ref<string | null>(null)
 const looking = ref<string | null>(null)
 const sheet = ref<Sheet | null>(null)
-const toast = ref<LabAchievement | null>(null)
+const toast = shallowRef<LabAchievement | null>(null)
 const arrived = ref(false)
 const tried = ref<ReadonlySet<string>>(new Set())
 /** Found, but still on its way to the shelf. */
@@ -328,6 +354,8 @@ const words = computed<{ line: string; more?: string }>(() => {
       return { line: `${nameOf(first.value)} it is.`, more: 'Now tap Water.' }
     return { line: `${nameOf(first.value)}, and…` }
   }
+  if (first.value && second.value)
+    return { line: `${nameOf(first.value)} and ${nameOf(second.value)}…` }
   if (said.value) return said.value
   if (lesson.value === 1)
     return { line: 'Four globes were waiting for you.', more: 'Tap Fire.' }
@@ -367,6 +395,10 @@ const cellAbove = computed(() => {
   return plan.cell.height - plan.plate - plan.room.board
 })
 const plateStyle = computed(() => ({
+  '--lab-plate':
+    (layout.value?.room.board ?? 0) > 19 && layout.value?.wide
+      ? '0.85rem'
+      : '0.69rem',
   top: `${(layout.value?.plate ?? 0) + cellAbove.value}px`,
   maxHeight: `${(layout.value?.room.board ?? 24) + 1}px`,
 }))
@@ -381,6 +413,18 @@ function placeStyle(index: number) {
   }
 }
 
+/** Where the simple globe sits in its button. */
+const plainStyle = computed(() => {
+  const plan = layout.value
+  if (!plan) return {}
+  const { r } = plan.places[0]!
+  return {
+    left: `${plan.cell.width / 2 - r}px`,
+    top: `${cellAbove.value - r}px`,
+    width: `${r * 2}px`,
+  }
+})
+
 const cardTop = computed(() => {
   const { top, bottom } = layout.value!.hearth
   return top + Math.max(96, (bottom - top) * 0.42)
@@ -394,9 +438,23 @@ const lookSpot = computed<Spot>(() => {
     r: Math.min(half * 0.74, (right - left) * 0.3),
   }
 })
+/** Over the cauldron, clear of the shelves. */
+const toastStyle = computed(() => {
+  const { left, right, top } = layout.value!.hearth
+  return {
+    top: `${top + 10}px`,
+    left: `${(left + right) / 2}px`,
+    maxWidth: `${right - left - 16}px`,
+  }
+})
 const cardStyle = computed(() => {
   const { left, right, bottom } = layout.value!.hearth
-  return boxStyle({ left, right, bottom, top: cardTop.value })
+  return {
+    left: `${left}px`,
+    width: `${right - left}px`,
+    bottom: `${size.value.height - bottom}px`,
+    maxHeight: `${bottom - cardTop.value}px`,
+  }
 })
 
 // ---- Drawing ---------------------------------------------------------------
@@ -802,6 +860,8 @@ interface Grab {
   trail: { x: number; y: number; at: number }[]
 }
 let grab: Grab | null = null
+/** What the finger carries when there is no drawing to carry it. */
+const ghost = ref<{ id: string; x: number; y: number } | null>(null)
 let skipClick = false
 
 function onGrab(id: string, event: PointerEvent) {
@@ -826,6 +886,7 @@ function onGrab(id: string, event: PointerEvent) {
 function release() {
   if (grab) clearTimeout(grab.timer)
   grab = null
+  ghost.value = null
 }
 
 function onMove(event: PointerEvent) {
@@ -860,7 +921,9 @@ function onMove(event: PointerEvent) {
   const y = event.clientY - box.top
   grab.trail.push({ x, y, at: event.timeStamp })
   if (grab.trail.length > 6) grab.trail.shift()
-  if (isFound(grab.id)) stage?.drag(`shelf:${grab.id}`, x, y)
+  if (!isFound(grab.id)) return
+  stage?.drag(`shelf:${grab.id}`, x, y)
+  if (plain.value) ghost.value = { id: grab.id, x, y }
 }
 
 function onRelease(event: PointerEvent) {
@@ -1091,7 +1154,7 @@ defineExpose({ open })
   padding: 0 0.15rem;
   translate: -50% 0;
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: calc(0.69rem * var(--lab-size));
+  font-size: calc(var(--lab-plate, 0.69rem) * var(--lab-size));
   font-weight: 600;
   line-height: 1.08;
   text-align: center;
@@ -1111,6 +1174,23 @@ defineExpose({ open })
   color: #fff;
   opacity: 1;
 }
+.lab-pot {
+  position: absolute;
+  border-radius: 50%;
+}
+.lab-pot-plain {
+  border-radius: 42% 42% 50% 50% / 24% 24% 72% 72%;
+  background:
+    radial-gradient(
+      ellipse 43% 11% at 50% 13%,
+      #59c46b 0 70%,
+      #1c3f25 88%,
+      transparent 90%
+    ),
+    radial-gradient(ellipse 50% 14% at 50% 13%, #b98b42 0 96%, transparent 98%),
+    radial-gradient(circle at 34% 42%, #4b4450, #1b171d 70%);
+  box-shadow: 0 0 3rem #59c46b40;
+}
 .lab-waiting {
   position: absolute;
   border-radius: 50%;
@@ -1127,6 +1207,17 @@ defineExpose({ open })
     0 1px 3px #000,
     0 0 9px #000;
   pointer-events: none;
+}
+.lab-ghost {
+  position: absolute;
+  z-index: 6;
+  width: 4rem;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.lab-line,
+.lab-more {
+  text-wrap: balance;
 }
 .lab-line {
   font-family: Georgia, 'Times New Roman', serif;
@@ -1181,13 +1272,11 @@ defineExpose({ open })
 }
 .lab-toast {
   position: absolute;
-  top: 3.4rem;
-  left: 50%;
   z-index: 10;
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  max-width: calc(100% - 1.5rem);
+  width: max-content;
   padding: 0.6rem 1rem;
   translate: -50% 0;
   border: 1px solid #ffcf70;

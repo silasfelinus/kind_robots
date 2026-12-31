@@ -90,7 +90,7 @@ export const ABSURD: ElementSeed[] = [
       ['elephant', 'school'],
     ],
     riddle:
-      'The large grey one that remembers everything has come indoors, and is standing right behind you, and nobody is going to say it.',
+      'The large gray one that remembers everything has come indoors, and is standing right behind you, and nobody is going to say it.',
     note: 'We should talk about this. No? Lovely weather, then.',
     globe:
       'A tidy sitting room completely full of elephant, with everyone else having tea around it.',
@@ -364,7 +364,7 @@ export const ABSURD: ElementSeed[] = [
       'The roasted bean and the thing that ticks meet once a week, at dawn, and neither of them wants to be there.',
     note: 'This globe cannot be smashed until Tuesday. It can. It feels like it cannot.',
     globe:
-      'A grey sky, a cold mug and an alarm clock ringing itself across a bedside table.',
+      'A gray sky, a cold mug and an alarm clock ringing itself across a bedside table.',
   },
   {
     id: 'missing-sock',

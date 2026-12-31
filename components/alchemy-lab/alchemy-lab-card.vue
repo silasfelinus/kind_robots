@@ -9,13 +9,17 @@
         <h2 class="font-serif text-xl font-bold leading-tight">
           {{ element.name }}
         </h2>
-        <button type="button" class="btn btn-xs" @click="emit('close')">
+        <button
+          type="button"
+          class="btn btn-neutral btn-xs"
+          @click="emit('close')"
+        >
           Put back
         </button>
       </div>
       <p class="lab-card-text">{{ element.note }}</p>
       <p class="text-xs opacity-80">{{ recipeCount }}</p>
-      <div class="mt-auto flex flex-wrap gap-2">
+      <div class="mt-1 flex flex-wrap gap-2">
         <button
           type="button"
           class="btn btn-primary btn-sm"
@@ -25,7 +29,7 @@
         </button>
         <button
           type="button"
-          class="btn btn-sm"
+          class="btn btn-neutral btn-sm"
           :aria-pressed="store.isFavorite(id)"
           @click="store.toggleFavorite(id)"
         >
@@ -35,7 +39,11 @@
           />
           {{ store.isFavorite(id) ? 'Kept close' : 'Keep close' }}
         </button>
-        <button type="button" class="btn btn-sm" @click="emit('smash')">
+        <button
+          type="button"
+          class="btn btn-neutral btn-sm"
+          @click="emit('smash')"
+        >
           Smash it
         </button>
       </div>
@@ -44,7 +52,11 @@
     <template v-else>
       <div class="flex items-start justify-between gap-2">
         <h2 class="lab-riddle font-serif italic">{{ element.riddle }}</h2>
-        <button type="button" class="btn btn-xs" @click="emit('close')">
+        <button
+          type="button"
+          class="btn btn-neutral btn-xs"
+          @click="emit('close')"
+        >
           Close
         </button>
       </div>
@@ -54,7 +66,7 @@
       <button
         v-if="hints.length < 3"
         type="button"
-        class="btn btn-sm mt-auto self-start"
+        class="btn btn-primary btn-sm self-start"
         data-testid="lab-hint"
         @click="ask"
       >
@@ -98,7 +110,7 @@ function ask() {
   z-index: 5;
   border: 1px solid #c79a4f;
   border-radius: 1rem 1rem 0 0;
-  background: #24140ff2;
+  background: #24140f;
   box-shadow: 0 -0.5rem 2rem #000a;
 }
 .lab-riddle {

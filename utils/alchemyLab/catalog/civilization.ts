@@ -273,7 +273,7 @@ export const CIVILIZATION: ElementSeed[] = [
       ['metal', 'philosophers-stone'],
     ],
     riddle:
-      'What the old alchemists wanted: dull grey ore, persuaded to hold the color of noon.',
+      'What the old alchemists wanted: dull gray ore, persuaded to hold the color of noon.',
     note: 'Three thousand years of trying, and you did it with a soup pot.',
     globe: 'A slow heap of gleaming coins that rearranges itself into a grin.',
   },

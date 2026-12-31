@@ -22,7 +22,7 @@
             class="tab h-auto min-h-8 gap-1.5 rounded-xl px-3"
             :class="{ 'tab-active': galleryView === view.value }"
             :aria-selected="galleryView === view.value"
-            @click="galleryView = view.value"
+            @click="selectGalleryView(view.value)"
           >
             <icon :name="view.icon" class="kr-icon-3-5" />
             {{ view.label }}
@@ -92,6 +92,7 @@
         variant="dashboard"
         :show-header="false"
         :show-selected-panel="false"
+        sync-collection-route
       />
     </section>
 
@@ -257,7 +258,7 @@
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useSlots, watch } from 'vue'
-import { useRoute } from '#app'
+import { useRoute, useRouter } from '#app'
 import { useArtJobStore, type QueuePanel } from '@/stores/artJobStore'
 import { useArtStore } from '@/stores/artStore'
 import { useCheckpointStore } from '@/stores/checkpointStore'
@@ -266,7 +267,7 @@ import { useNavStore } from '@/stores/navStore'
 import { useServerStore } from '@/stores/serverStore'
 import { useTextJobStore } from '@/stores/textJobStore'
 import { useUserStore } from '@/stores/userStore'
-import { querySelectionId } from '@/utils/routeSelection'
+import { querySelectionId, querySelectionSlug } from '@/utils/routeSelection'
 
 type ArtTab =
   | 'generate'
@@ -295,7 +296,20 @@ const serverStore = useServerStore()
 const textJobStore = useTextJobStore()
 const userStore = useUserStore()
 const route = useRoute()
-const galleryView = ref<(typeof GALLERY_VIEWS)[number]['value']>('images')
+const router = useRouter()
+const routeCollection = computed(() =>
+  querySelectionSlug(route.query.collection),
+)
+const galleryView = ref<(typeof GALLERY_VIEWS)[number]['value']>(
+  routeCollection.value ? 'collections' : 'images',
+)
+
+function selectGalleryView(view: (typeof GALLERY_VIEWS)[number]['value']) {
+  galleryView.value = view
+  if (view === 'images' && routeCollection.value) {
+    void router.push({ query: { ...route.query, collection: undefined } })
+  }
+}
 const QUEUE_VIEW_PANELS = [
   { key: 'text', label: 'Text' },
   { key: 'art', label: 'Art' },
@@ -534,9 +548,15 @@ watch(activeTab, () => {
  * landed on the prompt form, which is the opposite of "leads to something".
  */
 async function syncArtFromRoute(): Promise<void> {
+  if (routeCollection.value) {
+    galleryView.value = 'collections'
+    navStore.setDashboardTab(dashboardKey.value, 'gallery')
+    return
+  }
   const id = querySelectionId(route.query.artId ?? route.query.art)
   if (!id) return
 
+  galleryView.value = 'images'
   navStore.setDashboardTab(dashboardKey.value, 'gallery')
   await artStore.selectArtImage(id)
 }
@@ -562,7 +582,7 @@ onMounted(async () => {
 
   watch(() => [route.query.lane, route.query.status], openLinkedQueuePanel)
   watch(
-    () => [route.query.artId, route.query.art],
+    () => [route.query.artId, route.query.art, route.query.collection],
     () => {
       void syncArtFromRoute()
     },

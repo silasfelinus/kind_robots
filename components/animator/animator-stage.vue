@@ -20,12 +20,22 @@ import {
   faceShapes,
   missingBones,
 } from '@/utils/animatorClips'
+import {
+  ADULT_GEAR_SLOTS,
+  gearPiece,
+  gearSrc,
+  type AdultGearSlot,
+  type AdultLook,
+} from '@/utils/adultStudio'
+import { buildInsertable } from '@/utils/adultStudioInsertables'
 
 const props = defineProps<{
   src: string
   previewOnly?: boolean
   hair?: string
   makeup?: string
+  gear?: AdultLook['gear']
+  insertable?: string
   label: string
   clip: string
   speed: number
@@ -147,9 +157,36 @@ async function addMakeup(root: THREE.Object3D, src: string) {
   })
 }
 
+async function addGear(root: THREE.Object3D, gear: AdultLook['gear'] = {}) {
+  for (const slot of ADULT_GEAR_SLOTS) {
+    const id = gear[slot as AdultGearSlot]
+    if (!id) continue
+    const piece = gearPiece(slot as AdultGearSlot, id)
+    const src = gearSrc(slot as AdultGearSlot, id)
+    const bone = piece ? root.getObjectByName(piece.bone) : null
+    if (!piece || !src || !bone) continue
+    const item = (await new GLTFLoader().loadAsync(src)).scene
+    item.name = `gear-${slot}`
+    root.add(item)
+    root.updateMatrixWorld(true)
+    bone.attach(item)
+  }
+}
+
+function addInsertable(root: THREE.Object3D, id: string) {
+  const bone = root.getObjectByName('Hips')
+  const item = buildInsertable(id)
+  if (!bone || !item) return
+  bone.add(item)
+}
+
 async function dress(root: THREE.Object3D) {
   if (props.makeup) await addMakeup(root, props.makeup)
   if (props.hair) await addHair(root, props.hair)
+  if (!props.previewOnly) {
+    await addGear(root, props.gear)
+    if (props.insertable) addInsertable(root, props.insertable)
+  }
 }
 
 function play(name: string) {
@@ -291,6 +328,17 @@ onMounted(() => {
 
 watch(() => props.src, load)
 watch(() => props.clip, play)
+watch(
+  () => [
+    props.hair,
+    props.makeup,
+    props.insertable,
+    JSON.stringify(props.gear ?? {}),
+  ],
+  () => {
+    if (ready.value) void load()
+  },
+)
 
 onBeforeUnmount(() => {
   version++

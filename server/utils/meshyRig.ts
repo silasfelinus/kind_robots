@@ -59,11 +59,15 @@ export function meshRigEntry(
   }
 }
 
-export function assertRiggableMesh(item: { isMature: boolean; bytes: number }) {
-  if (item.isMature)
+export function assertRiggableMesh(
+  item: { isMature: boolean; bytes: number },
+  allowMature = false,
+) {
+  if (item.isMature && !allowMature)
     throw createError({
       statusCode: 409,
-      message: 'Animator Studio rigs general-audience characters only.',
+      message:
+        'Mature models can be rigged only when the adult preference is on.',
     })
   if (item.bytes > MESH_RIG_MAX_BYTES)
     throw createError({

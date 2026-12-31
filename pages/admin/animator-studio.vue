@@ -21,7 +21,7 @@
       v-if="ready && userStore.isAdmin"
       class="mx-3 mt-2 shrink-0 rounded-2xl border border-base-content/15 bg-base-100 p-1.5 text-base-content"
     >
-      <nav aria-label="Studio workflow" class="grid grid-cols-4 gap-1">
+      <nav aria-label="Studio workflow" class="grid grid-cols-5 gap-1">
         <button
           v-for="item in steps"
           :key="item.id"
@@ -82,6 +82,8 @@
           :preview-only="Boolean(handoff.previewUrl) || store.previewOnly"
           :hair="store.character.hair"
           :makeup="store.character.makeup"
+          :gear="store.look.gear"
+          :insertable="userStore.showMature ? store.look.insertable : ''"
           :label="`${store.character.label}, animated 3D model`"
           :clip="store.clip"
           :speed="store.speed"
@@ -230,6 +232,109 @@
             Load more models
           </button>
         </template>
+        <template v-else-if="pane === 'looks'">
+          <p class="text-sm">
+            Start from a clothed adult base, then add hair, gear, and costumes.
+          </p>
+          <div class="grid grid-cols-3 gap-2" aria-label="Studio bases">
+            <button
+              type="button"
+              class="btn"
+              :class="
+                store.look.base === 'serendipity'
+                  ? 'btn-primary'
+                  : 'btn-outline'
+              "
+              @click="store.showSerendipity()"
+            >
+              Serendipity
+            </button>
+            <button
+              type="button"
+              class="btn"
+              :class="
+                store.look.base === 'female' ? 'btn-primary' : 'btn-outline'
+              "
+              @click="store.showAdultBase('female')"
+            >
+              Female base
+            </button>
+            <button
+              type="button"
+              class="btn"
+              :class="
+                store.look.base === 'male' ? 'btn-primary' : 'btn-outline'
+              "
+              @click="store.showAdultBase('male')"
+            >
+              Male base
+            </button>
+          </div>
+          <label class="flex flex-col gap-1 text-sm">
+            <span class="font-semibold">Hair</span>
+            <select
+              class="select select-bordered w-full"
+              :value="store.look.hair"
+              @change="
+                store.setHair(
+                  ($event.target as HTMLSelectElement).value as AdultHairId,
+                )
+              "
+            >
+              <option v-for="hair in ADULT_HAIR" :key="hair" :value="hair">
+                {{ hair === 'none' ? 'No hair' : hair }}
+              </option>
+            </select>
+          </label>
+          <label
+            v-for="slot in ADULT_GEAR_SLOTS"
+            :key="slot"
+            class="flex flex-col gap-1 text-sm"
+          >
+            <span class="font-semibold">{{ GEAR_LABELS[slot] }}</span>
+            <select
+              class="select select-bordered w-full"
+              :value="store.look.gear[slot] ?? ''"
+              @change="
+                store.setGear(slot, ($event.target as HTMLSelectElement).value)
+              "
+            >
+              <option value="">None</option>
+              <option
+                v-for="piece in ADULT_GEAR[slot]"
+                :key="piece.id"
+                :value="piece.id"
+              >
+                {{ piece.label }}
+              </option>
+            </select>
+          </label>
+          <label
+            v-if="userStore.showMature"
+            class="flex flex-col gap-1 text-sm"
+          >
+            <span class="font-semibold">Insertable</span>
+            <select
+              class="select select-bordered w-full"
+              :value="store.look.insertable"
+              @change="
+                store.setInsertable(
+                  ($event.target as HTMLSelectElement).value as
+                    AdultInsertableId | '',
+                )
+              "
+            >
+              <option value="">None</option>
+              <option
+                v-for="item in visibleInsertables(true)"
+                :key="item.id"
+                :value="item.id"
+              >
+                {{ item.label }}
+              </option>
+            </select>
+          </label>
+        </template>
         <template v-else-if="pane === 'animate'">
           <div class="grid grid-cols-3 gap-2" aria-label="Animation clips">
             <button
@@ -300,9 +405,20 @@
               />
             </label>
             <p class="text-sm">
-              Use a clothed, full-body image you have permission to use. The
-              reference stays private and goes straight to the 3D step.
+              Use a full-body image you have permission to use. The reference
+              stays private and goes straight to the 3D step.
             </p>
+            <label
+              v-if="userStore.showMature"
+              class="flex items-start gap-2 text-sm"
+            >
+              <input
+                v-model="store.matureUpload"
+                type="checkbox"
+                class="checkbox"
+              />
+              <span>Mark this private adult reference as mature</span>
+            </label>
             <button
               type="submit"
               class="btn btn-primary w-fit"
@@ -330,8 +446,9 @@
             <button type="submit" class="btn">Search</button>
           </form>
           <p class="text-sm">
-            Pick a clothed, full-body image for a normal model. For a riggable
-            character, choose a pose with the arms away from the body.
+            Pick a full-body image for a model. Adult references appear when the
+            adult preference is on. For a riggable character, choose a pose with
+            the arms away from the body.
           </p>
           <div class="grid grid-cols-4 gap-2">
             <button
@@ -473,6 +590,14 @@ import { useStudioUnrealHandoffStore } from '@/stores/studioUnrealHandoffStore'
 import { studioUnrealSource } from '@/utils/studioUnrealHandoff'
 import { STUDIO_CLIPS } from '@/utils/animatorClips'
 import { MESH_RIG_CREDITS } from '@/utils/meshRig'
+import {
+  ADULT_GEAR,
+  ADULT_GEAR_SLOTS,
+  ADULT_HAIR,
+  visibleInsertables,
+  type AdultHairId,
+  type AdultInsertableId,
+} from '@/utils/adultStudio'
 
 const store = useAnimatorStudioStore()
 const userStore = useUserStore()
@@ -480,15 +605,25 @@ const handoff = useStudioUnrealHandoffStore()
 const ready = ref(false)
 const route = useRoute()
 const forge = useFigureForgeStore()
-type Pane = 'references' | 'model' | 'animate' | 'owned'
+type Pane = 'references' | 'model' | 'looks' | 'animate' | 'owned'
 const steps: { id: Pane; label: string }[] = [
   { id: 'references', label: 'References' },
   { id: 'model', label: '3D model' },
-  { id: 'animate', label: 'Animate & export' },
+  { id: 'looks', label: 'Looks' },
+  { id: 'animate', label: 'Animate' },
   { id: 'owned', label: 'My models' },
 ]
+const GEAR_LABELS = {
+  top: 'Top',
+  bottom: 'Bottom',
+  footwear: 'Footwear',
+  headwear: 'Headwear',
+  eyewear: 'Eyewear',
+  gloves: 'Gloves',
+}
 const pane = ref<Pane>(
   route.query.stage === 'model' ||
+    route.query.stage === 'looks' ||
     route.query.stage === 'animate' ||
     route.query.stage === 'owned'
     ? route.query.stage

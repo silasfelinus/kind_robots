@@ -4,6 +4,16 @@ import { performFetch } from '@/stores/utils'
 import { useUserStore } from '@/stores/userStore'
 import { MESH3D_REVISION } from '@/utils/mesh3dArtJob'
 import { MESH_RIG_CREDITS, type MeshRigView } from '@/utils/meshRig'
+import {
+  DEFAULT_ADULT_LOOK,
+  parseAdultLook,
+  studioBaseCharacter,
+  type AdultBaseId,
+  type AdultGearSlot,
+  type AdultHairId,
+  type AdultInsertableId,
+  type AdultLook,
+} from '@/utils/adultStudio'
 
 type LibraryImage = { id: number; thumbnailUrl: string; isMature: boolean }
 type StudioMesh = {
@@ -51,6 +61,7 @@ export const FACE_PRESETS: Record<string, Record<string, number>> = {
 
 export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
   const userStore = useUserStore()
+  const look = ref<AdultLook>({ ...DEFAULT_ADULT_LOOK, gear: {} })
   const character = ref({ ...SERENDIPITY })
   const clip = ref('idle')
   const speed = ref(1)
@@ -74,6 +85,7 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
   const shelfCursor = ref<number | null>(null)
   const shelfLoading = ref(false)
   const previewOnly = ref(false)
+  const matureUpload = ref(false)
   const previewLoading = ref(false)
   let shelfVersion = 0
   let previewRequest: AbortController | null = null
@@ -103,6 +115,7 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
     () => {
       clearShelf()
       clearOwnedPreview()
+      if (!userStore.showMature) look.value = parseAdultLook(look.value, false)
     },
     { flush: 'sync' },
   )
@@ -124,6 +137,7 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
     release()
     clips.value = []
     shapes.value = []
+    look.value = { ...DEFAULT_ADULT_LOOK, gear: {} }
     character.value = { ...SERENDIPITY }
   }
 
@@ -296,15 +310,57 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
     if (!details.clips.includes(clip.value)) clip.value = 'idle'
   }
 
+  function applyLook() {
+    const next = studioBaseCharacter(look.value)
+    character.value = {
+      src: next.src,
+      hair: next.hair,
+      makeup: next.makeup,
+      label: next.label,
+    }
+  }
+
   function showSerendipity() {
     clearOwnedPreview()
     release()
     error.value = ''
-    character.value = { ...SERENDIPITY }
+    look.value = { ...DEFAULT_ADULT_LOOK, gear: { ...look.value.gear } }
+    applyLook()
+  }
+
+  function showAdultBase(base: AdultBaseId) {
+    clearOwnedPreview()
+    release()
+    error.value = ''
+    look.value = { ...look.value, base, insertable: look.value.insertable }
+    applyLook()
+  }
+
+  function setHair(hair: AdultHairId) {
+    look.value = { ...look.value, hair }
+    if (look.value.base !== 'serendipity' || hair !== 'none') applyLook()
+    else character.value = { ...character.value, hair: '' }
+  }
+
+  function setGear(slot: AdultGearSlot, id: string) {
+    const gear = { ...look.value.gear }
+    if (!id) delete gear[slot]
+    else gear[slot] = id
+    look.value = { ...look.value, gear }
+  }
+
+  function setInsertable(insertable: AdultInsertableId | '') {
+    look.value = {
+      ...look.value,
+      insertable: userStore.showMature ? insertable : '',
+    }
   }
 
   async function loadImages(more = false) {
-    const query = new URLSearchParams({ maturity: 'safe', limit: '24' })
+    const query = new URLSearchParams({
+      maturity: userStore.showMature ? 'all' : 'safe',
+      limit: '24',
+    })
     if (search.value.trim()) query.set('q', search.value.trim())
     if (more && nextCursor.value) query.set('cursor', String(nextCursor.value))
     const result = await performFetch<{
@@ -315,8 +371,10 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
       error.value = result.message || 'The art library could not be loaded.'
       return
     }
-    const safe = result.data.items.filter((item) => item.isMature === false)
-    images.value = more ? [...images.value, ...safe] : safe
+    const visible = result.data.items.filter(
+      (item) => item.isMature === false || userStore.showMature,
+    )
+    images.value = more ? [...images.value, ...visible] : visible
     nextCursor.value = result.data.nextCursor
   }
 
@@ -326,7 +384,9 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
       { cache: 'no-store' },
     )
     if (result.success)
-      meshes.value = (result.data ?? []).filter((mesh) => !mesh.isMature)
+      meshes.value = (result.data ?? []).filter(
+        (mesh) => !mesh.isMature || userStore.showMature,
+      )
   }
 
   async function pollBuild(current: number) {
@@ -388,7 +448,10 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
     form.append('file', file)
     form.append('galleryName', 'animator-studio')
     form.append('isPublic', 'false')
-    form.append('isMature', 'false')
+    form.append(
+      'isMature',
+      userStore.showMature && matureUpload.value ? 'true' : 'false',
+    )
     working.value = true
     try {
       const result = await performFetch<{
@@ -406,7 +469,7 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
         image.id <= 0 ||
         image.userId !== owner ||
         image.isPublic !== false ||
-        image.isMature !== false
+        image.isMature !== (userStore.showMature && matureUpload.value)
       ) {
         error.value = result.message || 'Could not save a private reference.'
         return false
@@ -568,11 +631,14 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
     clearOwnedPreview()
     stop()
     release()
+    look.value = { ...DEFAULT_ADULT_LOOK, gear: {} }
     character.value = { ...SERENDIPITY }
   }
 
   return {
     character,
+    look,
+    matureUpload,
     clip,
     speed,
     faceName,
@@ -605,6 +671,10 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
     meshTitle,
     loaded,
     showSerendipity,
+    showAdultBase,
+    setHair,
+    setGear,
+    setInsertable,
     loadImages,
     openLibrary,
     uploadOriginalArt,

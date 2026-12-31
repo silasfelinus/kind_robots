@@ -92,10 +92,11 @@ test('a model without the skeleton gets no clips', () => {
   assert.deepEqual(buildStudioClips(new THREE.Group(), []), [])
 })
 
-test('mature and oversized models are never sent for rigging', () => {
+test('mature models stay gated and oversized models are never sent for rigging', () => {
   assert.throws(() => assertRiggableMesh({ isMature: true, bytes: 10 }))
   assert.throws(() => assertRiggableMesh({ isMature: false, bytes: 2e8 }))
   assertRiggableMesh({ isMature: false, bytes: 10 })
+  assertRiggableMesh({ isMature: true, bytes: 10 }, true)
 })
 
 test('rig downloads come only from Meshy and records match the model', () => {

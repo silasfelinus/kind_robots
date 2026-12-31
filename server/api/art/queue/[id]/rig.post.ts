@@ -20,6 +20,7 @@ import {
   type MeshRigEntry,
 } from '~/server/utils/meshyRig'
 import { MESH_RIG_CREDITS } from '~/utils/meshRig'
+import { effectiveShowMature } from '~/server/utils/contentAccess'
 
 async function saveRig(id: number, before: string, rig: MeshRigEntry | null) {
   const fields = { ...parseArtJobPayload(before) } as Record<string, unknown>
@@ -45,7 +46,7 @@ export default defineEventHandler(async (event) => {
     const { job, item } = await findMeshShowcaseItem(
       Number(getRouterParam(event, 'id')),
     )
-    assertRiggableMesh(item)
+    assertRiggableMesh(item, effectiveShowMature(auth.user))
     assertMeshyKey()
 
     const before = String(job.payload)

@@ -45,7 +45,11 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { modalTabTarget } from '~/utils/bogWitch/accessibility'
 
-const props = defineProps<{ title: string; wide?: boolean; keepOpen?: boolean }>()
+const props = defineProps<{
+  title: string
+  wide?: boolean
+  keepOpen?: boolean
+}>()
 const emit = defineEmits<{ close: [] }>()
 
 const panel = ref<HTMLElement | null>(null)
@@ -56,17 +60,23 @@ function close() {
 }
 
 function topmost() {
-  return Array.from(document.querySelectorAll('[data-bog-sheet]')).at(-1) === panel.value
+  return (
+    Array.from(document.querySelectorAll('[data-bog-sheet]')).at(-1) ===
+    panel.value
+  )
 }
 
 function controls(): HTMLElement[] {
-  return Array.from(panel.value?.querySelectorAll<HTMLElement>(
-    'a[href], button, input, select, textarea, [tabindex], [contenteditable="true"]',
-  ) ?? []).filter((element) =>
-    element.tabIndex >= 0 &&
-    !element.matches(':disabled, [aria-disabled="true"]') &&
-    !element.closest('[inert], [hidden]') &&
-    element.getClientRects().length > 0,
+  return Array.from(
+    panel.value?.querySelectorAll<HTMLElement>(
+      'a[href], button, input, select, textarea, [tabindex], [contenteditable="true"]',
+    ) ?? [],
+  ).filter(
+    (element) =>
+      element.tabIndex >= 0 &&
+      !element.matches(':disabled, [aria-disabled="true"]') &&
+      !element.closest('[inert], [hidden]') &&
+      element.getClientRects().length > 0,
   )
 }
 
@@ -88,7 +98,11 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 function keepFocus(event: FocusEvent) {
-  if (topmost() && event.target instanceof Node && !panel.value?.contains(event.target))
+  if (
+    topmost() &&
+    event.target instanceof Node &&
+    !panel.value?.contains(event.target)
+  )
     panel.value?.focus()
 }
 
@@ -99,7 +113,6 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   document.removeEventListener('focusin', keepFocus)
-  if (before instanceof HTMLElement && before.isConnected)
-    before.focus()
+  if (before instanceof HTMLElement && before.isConnected) before.focus()
 })
 </script>

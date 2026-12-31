@@ -278,7 +278,7 @@ for (let seed = 0; seed < 40; seed++) {
     assists: ['pads', 'rings'],
     drafting: false,
   })
-  for (const list of [world.keys, world.enemies, world.helpers]) {
+  for (const list of [world.enemies, world.helpers]) {
     const thirds = new Set(
       list.map((at) => {
         const angle = Math.atan2(at.x, at.z) - Math.atan2(body.x, body.z)
@@ -289,7 +289,7 @@ for (let seed = 0; seed < 40; seed++) {
     assert.equal(thirds.size, 3, 'every part of the ring is used')
     assert.ok(list.every((at) => Math.hypot(at.x, at.z) <= arena))
   }
-  for (const at of [...world.keys, ...world.enemies])
+  for (const at of world.enemies)
     assert.ok(Math.hypot(at.x - body.x, at.z - body.z) > 100, 'a clear start')
 }
 
@@ -542,23 +542,7 @@ assert.ok(
 const picking = inRound(['hound', 'hound', 'hound'])
 Object.assign(picking.body, { x: 0, z: 0 })
 picking.step(input())
-assert.equal(picking.phase, 'running', 'the middle is locked without the keys')
-const [high] = picking.world.keys
-Object.assign(picking.body, { x: high!.x, z: high!.z, y: 20 })
-picking.step(input())
-assert.equal(high!.taken, false, 'keys cannot be grabbed from the sky')
-const found = picking.world.keys.flatMap((key) => {
-  picking.world.safe = 1
-  Object.assign(picking.body, { x: key.x, z: key.z, y: 0, vx: 0, vz: 0 })
-  return picking.step(input())
-})
-assert.deepEqual(
-  found.filter((event) => event === 'key' || event === 'open'),
-  ['key', 'key', 'open'],
-)
-Object.assign(picking.body, { x: 0, z: 0 })
-picking.step(input())
-assert.equal(picking.phase, 'draft')
+assert.equal(picking.phase, 'draft', 'the middle is open from the start')
 assert.ok(picking.pick(picking.offers[0]!))
 assert.equal(picking.phase, 'assist', 'an even round adds an assist pick')
 const halfway = readRunSave(picking.save())!

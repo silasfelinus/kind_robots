@@ -1,5 +1,5 @@
 /**
- * One run: start at the edge, collect the keys, reach the middle, draft an enemy, repeat. After
+ * One run: start at the edge, reach the middle, draft an enemy, repeat. After
  * every second round you draft an assist too. Every pick stays for the rest of
  * the run, and one hit ends it.
  */
@@ -22,7 +22,7 @@ import {
   type EnemyKind,
   type EnemyWorld,
 } from './enemies'
-import { KEY_HEIGHT, KEY_REACH, nextStop, placeKeys } from './keys'
+import { nextStop, placeRingSpots } from './keys'
 import {
   MOVE,
   PLAYER_RADIUS,
@@ -88,15 +88,7 @@ type Spot = { x: number; z: number }
 
 export type RunPhase = 'ready' | 'running' | 'draft' | 'assist' | 'over'
 export type RunEvent =
-  | EnemyEvent
-  | AssistEvent
-  | 'key'
-  | 'open'
-  | 'pop'
-  | 'bump'
-  | 'hop'
-  | 'clear'
-  | 'over'
+  EnemyEvent | AssistEvent | 'pop' | 'bump' | 'hop' | 'clear' | 'over'
 
 const mix = (seed: number, round: number, salt: number) =>
   (Math.imul(seed ^ salt, 0x9e3779b1) + Math.imul(round, 0x85ebca6b)) >>> 0
@@ -198,13 +190,9 @@ export class BhopRun {
     return this.round > 1 && this.arena > arenaRadius(this.round - 1)
   }
 
-  get keysLeft() {
-    return this.world.keys.filter((key) => !key.taken).length
-  }
-
-  /** Where to go now: the nearest key left, or the middle once it is open. */
+  /** Where to go now: the light in the middle. */
   get stop() {
-    return nextStop(this.world.keys, this.body)
+    return nextStop()
   }
 
   get offers() {
@@ -231,7 +219,7 @@ export class BhopRun {
       this.round,
       this.arena,
       this.random,
-      placeKeys(this.arena, bearing, this.random),
+      placeRingSpots(this.arena, bearing, this.random),
       this.body,
     )
     placeHelpers(this.world, this.assists, this.random)
@@ -279,14 +267,8 @@ export class BhopRun {
     const spots = [...passed, this.body]
     const near = (at: Spot, reach: number) =>
       spots.some((spot) => Math.hypot(spot.x - at.x, spot.z - at.z) < reach)
-    for (const key of this.world.keys) {
-      if (key.taken || this.body.y > KEY_HEIGHT || !near(key, KEY_REACH))
-        continue
-      key.taken = true
-      events.push(this.keysLeft ? 'key' : 'open')
-    }
 
-    if (this.keysLeft === 0 && near({ x: 0, z: 0 }, GOAL_RADIUS)) {
+    if (near({ x: 0, z: 0 }, GOAL_RADIUS)) {
       this.clear()
       events.push('clear')
       return events

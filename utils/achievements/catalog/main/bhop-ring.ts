@@ -59,7 +59,7 @@ export const BHOP_RING_ACHIEVEMENTS: GameAchievementDef[] = [
     label: 'Thirty Seconds Flat',
     message: 'Thirty Seconds Flat earned!',
     tooltip: 'Clear a round in under thirty seconds.',
-    subtleHint: 'Speed first, then the keys.',
+    subtleHint: 'Speed first, then the middle.',
     icon: 'kind-icon:clock',
     rule: { kind: 'event' },
     artPrompt: `A cracked stopwatch spinning in the dust with a shoe print across its face. ${STYLE}`,

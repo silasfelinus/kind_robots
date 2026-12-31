@@ -257,7 +257,7 @@ const WARP_RUN_UP = 50
 
 /** Puts the player in front of the next stop, still going the same way. */
 function warp(world: EnemyWorld, player: Body) {
-  const stop = nextStop(world.keys, player)
+  const stop = nextStop()
   const speed = speedOf(player) || 1
   player.x = stop.x - (player.vx / speed) * WARP_RUN_UP
   player.z = stop.z - (player.vz / speed) * WARP_RUN_UP

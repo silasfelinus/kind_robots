@@ -3,7 +3,6 @@ import { FINGER_JUMP, MouseFilter, limitTurn } from './look'
 import { TICK, speedOf } from './movement'
 import { ASSIST_COLOR } from './assists'
 import { ENEMIES, type EnemyKind } from './enemies'
-import { KEY_COLOR, KEY_REACH } from './keys'
 import { GOAL_RADIUS, type BhopRun, type RunEvent } from './run'
 import { RingSound } from './sound'
 import { ringTheme } from './themes'
@@ -23,9 +22,8 @@ export type Hud = {
   speed: number
   seconds: number
   chain: number
-  /** Metres to the nearest key, or to the middle once it is open. */
+  /** Metres to the light in the middle. */
   toStop: number
-  keysLeft: number
   /** False mouse jumps ignored so far. */
   blocked: number
 }
@@ -323,13 +321,14 @@ export class RingGame {
     if (!run) return
     this.hudAt = 0
     const { x, z } = run.stop
-    const reach = run.keysLeft ? KEY_REACH : GOAL_RADIUS
     this.host.onHud({
       speed: speedOf(run.body),
       seconds: run.seconds,
       chain: run.chain,
-      toStop: Math.max(0, Math.hypot(run.body.x - x, run.body.z - z) - reach),
-      keysLeft: run.keysLeft,
+      toStop: Math.max(
+        0,
+        Math.hypot(run.body.x - x, run.body.z - z) - GOAL_RADIUS,
+      ),
       blocked: this.mouse.blocked,
     })
     this.paintRadar(run)
@@ -387,15 +386,13 @@ export class RingGame {
     for (const helper of run.world.helpers)
       if (helper.timer === 0) dot(helper.x, helper.z, 2, ASSIST_COLOR)
     const { goal } = ringTheme(this.host.options().theme)
-    dot(0, 0, run.keysLeft ? 3 : 8, run.keysLeft ? '#8b8fa8' : goal)
+    dot(0, 0, 8, goal)
     for (const hazard of run.world.hazards)
       if (hazard.kind === 'orb' || hazard.kind === 'mine')
         dot(hazard.x, hazard.z, 2, '#ffffff')
     for (const enemy of run.world.enemies)
       if (enemy.kind !== 'spinner' && enemy.kind !== 'gate')
         dot(enemy.x, enemy.z, 5, ENEMIES[enemy.kind as EnemyKind].color)
-    for (const key of run.world.keys)
-      if (!key.taken) dot(key.x, key.z, 7, KEY_COLOR)
     paint.fillStyle = '#ffffff'
     paint.beginPath()
     paint.moveTo(half, half - 7)

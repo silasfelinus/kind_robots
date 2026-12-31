@@ -4,7 +4,7 @@
  */
 import { PLAYER_RADIUS, TICK, type Body } from './movement'
 import type { Helper } from './assists'
-import type { RingKey } from './keys'
+import type { RingSpot } from './keys'
 import type { Random } from './random'
 import { blockByWalls, pushOut, topOf, type Wall } from './walls'
 
@@ -318,7 +318,7 @@ export type EnemyWorld = {
   hazards: Hazard[]
   walls: Wall[]
   helpers: Helper[]
-  keys: RingKey[]
+  keys: RingSpot[]
   /** Seconds that enemies stay frozen. */
   freeze: number
   /** Seconds that nothing can hit the player. */
@@ -382,7 +382,7 @@ export function createEnemies(
   round: number,
   arena: number,
   random: Random,
-  keys: RingKey[] = [],
+  keys: RingSpot[] = [],
   start?: { x: number; z: number },
 ): EnemyWorld {
   const world: EnemyWorld = {

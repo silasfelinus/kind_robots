@@ -26,26 +26,6 @@
           <div class="rounded-xl bg-black/55 px-3 py-2">
             <p class="bhop-big text-2xl leading-none">Round {{ round }}</p>
             <p class="text-sm font-bold">{{ score.toLocaleString() }} points</p>
-            <p
-              class="flex items-center gap-1 text-lg font-bold"
-              data-testid="bhop-keys"
-              :aria-label="`${KEY_COUNT - hud.keysLeft} of ${KEY_COUNT} keys`"
-            >
-              <template v-if="hud.keysLeft">
-                <Icon
-                  v-for="n in KEY_COUNT"
-                  :key="n"
-                  name="kind-icon:key"
-                  class="size-6"
-                  :class="
-                    n <= KEY_COUNT - hud.keysLeft
-                      ? 'text-yellow-300'
-                      : 'opacity-35'
-                  "
-                />
-              </template>
-              <template v-else>The middle is open!</template>
-            </p>
           </div>
           <canvas
             ref="radar"
@@ -58,8 +38,7 @@
         <div class="flex items-end justify-between gap-2">
           <p class="rounded-xl bg-black/55 px-3 py-2 text-sm font-bold">
             {{ hud.seconds.toFixed(1) }}s<br />
-            {{ Math.ceil(hud.toStop) }}m to
-            {{ hud.keysLeft ? 'the next key' : 'the middle' }}
+            {{ Math.ceil(hud.toStop) }}m to the middle
           </p>
           <p class="rounded-xl bg-black/55 px-4 py-2 text-center">
             <span
@@ -98,7 +77,7 @@
       >
         <span class="max-w-md rounded-2xl bg-black/70 p-5 text-center">
           <span class="block text-3xl font-black"
-            >Grab 3 keys, then get to the light</span
+            >Get to the light in the middle</span
           >
           <span
             v-if="run?.grew"
@@ -261,8 +240,8 @@
             </ul>
             <ol v-else class="list-decimal space-y-1 pl-5 text-sm">
               <li>
-                Grab the three keys around the ring. They open the light in the
-                middle, so get there last. Keys sit low, so come down for them.
+                Get to the light in the middle. The whole ring is open from the
+                start.
               </li>
               <li>
                 Hold the hop control so you never touch the ground for long. The
@@ -356,7 +335,6 @@ import {
 } from '~/utils/bhopRing/enemies'
 import type { GameOptions, Hud, RingGame } from '~/utils/bhopRing/game'
 import { BhopRun, type RunEvent } from '~/utils/bhopRing/run'
-import { KEY_COUNT } from '~/utils/bhopRing/keys'
 import type { Portraits } from '~/utils/bhopRing/view'
 import { BHOP_GAME } from '~/utils/bhopRing/save'
 
@@ -401,7 +379,6 @@ const hud = ref<Hud>({
   seconds: 0,
   chain: 0,
   toStop: 0,
-  keysLeft: KEY_COUNT,
   blocked: 0,
 })
 let game: RingGame | null = null
@@ -433,7 +410,7 @@ const line = computed(() => {
   if (screen.value === 'title')
     return props.practice
       ? 'Test round. Nothing is saved or scored.'
-      : 'Grab three keys, reach the middle, choose what hunts you.'
+      : 'Reach the middle, choose what hunts you.'
   if (screen.value === 'paused') {
     const { blocked } = hud.value
     return blocked

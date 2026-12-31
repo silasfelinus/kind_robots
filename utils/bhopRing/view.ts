@@ -44,7 +44,6 @@ import {
   buildEnemy,
   buildHazard,
   buildHelper,
-  buildKey,
   buildRunner,
   buildWall,
   buildWings,
@@ -493,13 +492,6 @@ export class RingView {
       mover.visible =
         Math.hypot(helper.x - body.x, helper.z - body.z) < HELP_SIGHT
     }
-    for (const key of world.keys) {
-      if (key.taken) continue
-      alive.add(key.id)
-      const mover = this.keep(key.id, buildKey)
-      mover.position.set(key.x, 0, key.z)
-      mover.getObjectByName('key')!.rotation.y = calm ? 0.6 : time * 1.8
-    }
     for (const [id, mover] of this.movers) {
       if (alive.has(id)) continue
       this.scene.remove(mover)
@@ -507,12 +499,11 @@ export class RingView {
       this.movers.delete(id)
     }
 
-    const open = world.keys.every((key) => key.taken)
     const light = this.beacon.getObjectByName('light')
-    if (light) light.visible = open
+    if (light) light.visible = true
     const gem = this.beacon.getObjectByName('gem')
     if (gem) {
-      gem.visible = open
+      gem.visible = true
       gem.rotation.y = calm ? 0 : time
       gem.position.y = 7 + (calm ? 0 : Math.sin(time * 1.5) * 0.6)
     }

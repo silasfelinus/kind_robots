@@ -323,6 +323,51 @@
 }
 
 /*
+ * ── ALCHEMY LAB ───────────────────────────────────────────────────────
+ *
+ * Dark wood, antique brass and candlelight, around the laboratory's own
+ * drawing.
+ */
+@plugin "daisyui/theme" {
+  name: 'alchemy-lab';
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+
+  --color-base-100: oklch(28% 0.035 45);
+  --color-base-200: oklch(21% 0.028 40);
+  --color-base-300: oklch(15% 0.02 35);
+  --color-base-content: oklch(93% 0.035 85);
+
+  --color-primary: oklch(78% 0.13 80);
+  --color-primary-content: oklch(22% 0.05 60);
+  --color-secondary: oklch(64% 0.14 305);
+  --color-secondary-content: oklch(97% 0.02 305);
+  --color-accent: oklch(76% 0.12 165);
+  --color-accent-content: oklch(20% 0.04 165);
+  --color-neutral: oklch(34% 0.035 45);
+  --color-neutral-content: oklch(93% 0.035 85);
+
+  --color-info: oklch(76% 0.1 220);
+  --color-info-content: oklch(19% 0.04 230);
+  --color-success: oklch(77% 0.15 145);
+  --color-success-content: oklch(20% 0.04 145);
+  --color-warning: oklch(81% 0.14 75);
+  --color-warning-content: oklch(21% 0.05 70);
+  --color-error: oklch(68% 0.17 30);
+  --color-error-content: oklch(16% 0.04 30);
+
+  --radius-selector: 0.5rem;
+  --radius-field: 0.6rem;
+  --radius-box: 0.9rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/*
  * ── BOG WITCH ─────────────────────────────────────────────────────────
  *
  * Applied to the whole shell while /play/bog-witch is mounted. The palette of

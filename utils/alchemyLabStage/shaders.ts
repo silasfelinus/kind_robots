@@ -25,18 +25,18 @@ float fbm(vec2 p) {
   }
   return sum;
 }
-vec2 cell(vec2 p) {
+vec3 cell(vec2 p) {
   vec2 i = floor(p), f = fract(p);
-  float near = 9.0, next = 9.0;
+  float near = 9.0, next = 9.0, own = 0.0;
   for (int y = -1; y <= 1; y++)
     for (int x = -1; x <= 1; x++) {
       vec2 g = vec2(x, y);
       vec2 o = vec2(hash(i + g), hash(i + g + 31.7));
       float d = length(g + o - f);
-      if (d < near) { next = near; near = d; }
+      if (d < near) { next = near; near = d; own = hash(i + g + 7.3); }
       else if (d < next) next = d;
     }
-  return vec2(near, next - near);
+  return vec3(near, next - near, own);
 }
 mat2 turn(float a) {
   float c = cos(a), s = sin(a);
@@ -61,7 +61,7 @@ precision highp float;
 in vec2 vPixel;
 out vec4 color;
 uniform vec4 uShelf;
-uniform float uRows[5];
+uniform float uRows[6];
 uniform float uEdge;
 uniform vec4 uWindow;
 uniform float uFloor;
@@ -95,8 +95,8 @@ void main() {
     float d = arch(p, uWindow, 0.95);
     if (d < 0.0) {
       float unit = (uWindow.z - uWindow.x) / 5.0;
-      vec2 pane = cell(p / unit + 3.0);
-      float pick = hash(floor(p / unit) + pane.x * 0.02);
+      vec3 pane = cell(p / unit + 3.0);
+      float pick = pane.z;
       vec2 mid = vec2((uWindow.x + uWindow.z) * 0.5, uWindow.y + (uWindow.z - uWindow.x) * 0.55);
       float ringed = length(p - mid) / unit;
       vec3 a = vec3(0.32, 0.16, 0.52), b = vec3(0.08, 0.34, 0.44), e = vec3(0.62, 0.32, 0.12);
@@ -112,6 +112,15 @@ void main() {
     c *= 1.0 - 0.5 * smoothstep(26.0, 8.0, d) * step(8.0, d);
   }
 
+  if (uFloor > 0.0 && p.y > uFloor) {
+    float depth = (p.y - uFloor) / 46.0;
+    vec2 slab = vec2(p.x / (60.0 + depth * 26.0), pow(depth, 0.7) * 2.2);
+    vec2 joint = abs(fract(slab + vec2(floor(slab.y) * 0.5, 0.0)) - 0.5);
+    vec3 stone = vec3(0.16, 0.14, 0.155) * (0.65 + 0.8 * fbm(slab * 3.0 + floor(slab) * 7.0));
+    stone *= smoothstep(0.5, 0.47, max(joint.x, joint.y));
+    c = stone * smoothstep(0.0, 0.7, depth + 0.35);
+  }
+
   if (uShelf.z > uShelf.x) {
     vec4 niche = uShelf;
     float inside = max(max(niche.x - p.x, p.x - niche.z), max(niche.y - p.y, p.y - niche.w));
@@ -119,7 +128,7 @@ void main() {
       vec3 back = wood(p.yx * 1.3 + 400.0, vec3(0.045, 0.028, 0.035), vec3(0.13, 0.078, 0.075));
       back += uTint * 0.05;
       float row = 0.0;
-      for (int i = 0; i < 5; i++) {
+      for (int i = 0; i < 6; i++) {
         float y = p.y - uRows[i];
         if (y > 0.0 && y < uEdge) {
           vec3 board = wood(p + float(i) * 57.0, vec3(0.17, 0.09, 0.06), vec3(0.46, 0.27, 0.165));
@@ -138,15 +147,6 @@ void main() {
     c = mix(c, trim, post);
     c *= 1.0 - 0.45 * smoothstep(30.0, 9.0, inside) * step(9.0, inside);
   }
-
-  if (uFloor > 0.0 && p.y > uFloor) {
-    float depth = (p.y - uFloor) / 46.0;
-    vec2 slab = vec2(p.x / (60.0 + depth * 26.0), pow(depth, 0.7) * 2.2);
-    vec2 joint = abs(fract(slab + vec2(floor(slab.y) * 0.5, 0.0)) - 0.5);
-    vec3 stone = vec3(0.16, 0.14, 0.155) * (0.65 + 0.8 * fbm(slab * 3.0 + floor(slab) * 7.0));
-    stone *= smoothstep(0.5, 0.47, max(joint.x, joint.y));
-    c = stone * smoothstep(0.0, 0.7, depth + 0.35);
-  }
   color = vec4(c, 1.0);
 }`
 
@@ -162,8 +162,8 @@ uniform float uLife;
 uniform vec4 uWindow;
 uniform float uTime;
 void main() {
-  vec3 base = texture(uRoom, vPixel / uSize).rgb;
-  vec3 light = vec3(0.34, 0.32, 0.42) + uLife * vec3(0.2, 0.17, 0.2);
+  vec3 base = texture(uRoom, vec2(vPixel.x, uSize.y - vPixel.y) / uSize).rgb;
+  vec3 light = vec3(0.5, 0.45, 0.54) + uLife * vec3(0.26, 0.22, 0.24);
   for (int i = 0; i < 8; i++) {
     vec2 away = vPixel - uLights[i].xy;
     float near = uLights[i].z;
@@ -348,8 +348,8 @@ vec3 inside(vec2 q, float t, out float shine) {
   }
   if (motion == 9) {
     vec2 z = turn(t * 0.08 + seed) * q;
-    vec2 v = cell(z * 2.7 + seed);
-    float face = fract(v.x * 3.7 + hash(floor(z * 2.7 + seed)) + sin(t * 0.8 + v.x * 9.0) * 0.12);
+    vec3 v = cell(z * 2.7 + seed);
+    float face = clamp(v.z + 0.28 * sin(t * 0.8 + v.z * 40.0) + 0.3 * (0.5 - v.x), 0.0, 1.0);
     vec3 c = mix(deep, bright, face * 0.85 + 0.1);
     c += smoothstep(0.07, 0.0, v.y) * bright * 0.7;
     shine = face;
@@ -426,8 +426,8 @@ void main() {
     }
     vec3 glass = c;
     vec3 tint = found > 0.5 ? mix(vec3(0.8, 0.88, 1.0), vBright.rgb, 0.35) : vec3(0.42, 0.42, 0.55);
-    glass += tint * rim * (found > 0.5 ? 0.75 : 0.28);
-    float dim = mix(0.32, 1.0, found);
+    glass += tint * rim * (found > 0.5 ? 0.75 : 0.5);
+    float dim = mix(0.5, 1.0, found);
     vec2 w = (p - vec2(-0.4, 0.46)) * turn(0.55);
     float pane = smoothstep(0.24, 0.17, abs(w.x) * 1.0 + 0.09 * w.y) * smoothstep(0.13, 0.08, abs(w.y));
     pane *= smoothstep(0.0, 0.025, abs(w.x + 0.02));
@@ -467,7 +467,7 @@ void main() {
     float band = smoothstep(1.06, 1.045, m);
     vec3 iron = vec3(0.17, 0.15, 0.17) * (0.7 + 0.5 * noise(p * 9.0)) + vec3(0.75, 0.52, 0.25) * 0.3 * smoothstep(0.03, 0.0, abs(m - 1.02));
     vec3 c = iron;
-    vec2 q = mouth * vec2(1.0, 1.0) + vec2(0.0, 0.2);
+    vec2 q = mouth + vec2(0.0, 0.2);
     float in_ = smoothstep(0.96, 0.93, m);
     if (m < 0.97) {
       float well = smoothstep(0.98, 0.9, length(q / vec2(0.95, 1.0)));
@@ -478,9 +478,11 @@ void main() {
       vec2 id = floor(b);
       float age = fract(t * (0.35 + uBoil * 0.8) + hash(id) * 7.0);
       float size = 0.36 * sin(age * 3.14159) * step(0.55 - uBoil * 0.4, hash(id + 3.0));
-      float d = length((fract(b) - 0.5) * vec2(1.0, 1.0));
+      vec2 off = fract(b) - 0.5 - 0.3 * (vec2(hash(id + 11.0), hash(id + 13.0)) - 0.5);
+      size *= 0.55 + 0.45 * hash(id + 17.0);
+      float d = length(off);
       brew += uBrewA * smoothstep(0.06, 0.0, abs(d - size)) * step(0.05, size) * 0.9;
-      brew += vec3(1.0) * smoothstep(0.08, 0.0, length(fract(b) - 0.5 - vec2(-0.12, 0.14) * size * 2.0)) * step(0.1, size) * 0.6;
+      brew += vec3(1.0) * smoothstep(0.08, 0.0, length(off - vec2(-0.12, 0.14) * size * 2.0)) * step(0.1, size) * 0.6;
       brew *= 0.75 + uBoil * 0.7;
       vec3 wall = vec3(0.05, 0.045, 0.055) + uBrewA * 0.32 * smoothstep(-0.2, 1.0, q.y);
       c = mix(c, mix(wall, brew, well), in_);
@@ -489,8 +491,7 @@ void main() {
   } else {
     float y = (p.y + 0.52) / 0.82;
     float w = 1.13 * sqrt(max(0.0, 1.0 - y * y));
-    float neck = 1.0 + 0.0 * p.y;
-    w = p.y > -0.18 ? max(neck, w) : w;
+    w = p.y > -0.18 ? max(1.0, w) : w;
     float body = smoothstep(w, w - 0.018, abs(p.x)) * step(p.y, 0.0) * step(-1.36, p.y);
     body *= smoothstep(1.0, 1.03, m);
     float k = p.x / max(w, 0.01);
@@ -503,7 +504,12 @@ void main() {
     float a = asin(clamp(k, -1.0, 1.0)) * 6.0;
     vec2 rune = vec2(fract(a) - 0.5, (p.y + 0.5) * 9.0);
     float id = floor(a);
-    float mark = min(abs(rune.x + rune.y * (hash(vec2(id, 1.0)) - 0.5)), abs(length(rune - vec2(0.0, 0.15)) - 0.18 - 0.12 * hash(vec2(id, 4.0))));
+    float kind = hash(vec2(id, 4.0));
+    float mark = abs(rune.x + rune.y * (hash(vec2(id, 1.0)) - 0.5));
+    if (kind < 0.35) mark = min(mark, abs(length(rune - vec2(0.0, 0.15)) - 0.2));
+    else if (kind < 0.6) mark = min(mark, abs(abs(rune.x) + rune.y * 0.7 - 0.12));
+    else if (kind < 0.8) mark = min(abs(abs(rune.x) - 0.2), abs(rune.y - rune.x));
+    else mark = abs(length(rune) - 0.27 + 0.12 * sin(atan(rune.y, rune.x) * 3.0));
     mark = smoothstep(0.075, 0.03, mark) * step(abs(rune.x), 0.32) * step(abs(rune.y), 0.45);
     iron = mix(iron, iron * 0.55, belly);
     iron += uBrewA * mark * belly * (0.3 + uBoil * 1.7) * (0.75 + 0.25 * sin(t * 2.0 + id));

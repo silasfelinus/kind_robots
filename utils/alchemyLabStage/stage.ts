@@ -172,6 +172,7 @@ export class LabStage {
   private clock = 0
   private running = false
   private highlighted = new Map<string, number>()
+  private dimmed: ReadonlySet<string> = new Set()
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -228,7 +229,7 @@ export class LabStage {
       gl.RGBA8,
       PAINTING_SIZE,
       PAINTING_SIZE,
-      paintingFor('fire') ? PAINTING_PLACES : 1,
+      PAINTING_PLACES,
     )
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
@@ -335,6 +336,11 @@ export class LabStage {
     this.shelf = globes
   }
 
+  /** Shelf globes that would add nothing right now. */
+  dim(ids: ReadonlySet<string>) {
+    this.dimmed = ids
+  }
+
   highlight(id: string, strength: number) {
     if (strength > 0) this.highlighted.set(id, strength)
     else this.highlighted.delete(id)
@@ -362,7 +368,7 @@ export class LabStage {
   // ---- Globes in the air -------------------------------------------------
 
   /** Puts a globe in the air under a name, or moves the one already there. */
-  hold(key: string, id: string, spot: Spot) {
+  hold(key: string, id: string, spot: Spot, found = true) {
     this.cancel(key)
     this.movers.set(key, {
       ...spot,
@@ -372,8 +378,8 @@ export class LabStage {
       turn: 0,
       tilt: [0, 0],
       stir: 0,
-      alpha: 1,
-      glow: 0.4,
+      alpha: found ? 1 : -1,
+      glow: found ? 0.4 : 0,
       floats: false,
       hidden: false,
     })
@@ -386,6 +392,15 @@ export class LabStage {
   spotOf(key: string): Spot | null {
     const mover = this.movers.get(key)
     return mover ? { x: mover.x, y: mover.y, r: mover.r } : null
+  }
+
+  /** Carries on under another name, from wherever it is. */
+  rename(key: string, next: string) {
+    const mover = this.movers.get(key)
+    if (!mover) return
+    this.drop(key)
+    this.drop(next)
+    this.movers.set(next, mover)
   }
 
   drop(key: string) {
@@ -740,6 +755,22 @@ export class LabStage {
     brew.a = mixed(brew.a, brew.toA)
     brew.b = mixed(brew.b, brew.toB)
     this.flash *= Math.exp(-passed * 3.4)
+    // The fuller the shelves, the more there is in the air.
+    if (!this.calm && Math.random() < passed * (0.8 + this.life * 7))
+      this.add(
+        'spark',
+        {
+          x: Math.random() * this.width,
+          y: this.height * (0.2 + Math.random() * 0.8),
+        },
+        Math.random() < this.life ? [0.6, 0.8, 1] : [0.9, 0.62, 0.3],
+        {
+          vx: (Math.random() - 0.5) * 16,
+          vy: -6 - Math.random() * 12,
+          size: 2 + Math.random() * 3,
+          life: 3 + Math.random() * 4,
+        },
+      )
     const pot = this.plan?.pot
     if (pot && !this.calm && Math.random() < passed * (3 + brew.boil * 26))
       this.add(
@@ -844,8 +875,8 @@ export class LabStage {
     gl.useProgram(program)
     this.setBox(program, 'uShelf', plan.shelf)
     this.setBox(program, 'uWindow', plan.window)
-    const rows = new Float32Array(5).fill(-1000)
-    rows.set(plan.rows.slice(0, 5))
+    const rows = new Float32Array(6).fill(-1000)
+    rows.set(plan.rows.slice(0, 6))
     gl.uniform1fv(this.at(program, 'uRows'), rows)
     gl.uniform1f(this.at(program, 'uEdge'), plan.board)
     gl.uniform1f(this.at(program, 'uFloor'), plan.floor)
@@ -932,7 +963,7 @@ export class LabStage {
         turn: 0,
         tilt: [0, 0],
         stir: 0,
-        alpha: globe.found ? 1 : -1,
+        alpha: globe.found ? (this.dimmed.has(globe.id) ? 0.3 : 1) : -1,
         glow: this.highlighted.get(globe.id) ?? 0,
         floats: false,
         hidden: false,

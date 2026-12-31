@@ -7,7 +7,6 @@ import {
   reviewReceipts,
   reviewTitlePrefix,
   REVIEW_PREFIX,
-  type ReviewReceipt,
 } from '../../utils/alchemyLab/adminReview'
 
 type ReviewDb = typeof prisma

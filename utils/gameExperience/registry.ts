@@ -5,6 +5,7 @@ import { BESPOKE_ABODE_EXPERIENCE } from './games/bespokeAbode'
 import { BHOP_RING_EXPERIENCE } from './games/bhopRing'
 import { ALCHEMY_LAB_EXPERIENCE } from './games/alchemyLab'
 import { BOG_WITCH_EXPERIENCE } from './games/bogWitch'
+import { BREAK_A_LEG_EXPERIENCE } from './games/breakALeg'
 import { CHECKMATE_CHAOS_EXPERIENCE } from './games/checkmateChaos'
 import { CHESSWEEPER_EXPERIENCE } from './games/chessweeper'
 import { COMET_CITY_ACADEMY_EXPERIENCE } from './games/cometCityAcademy'
@@ -42,6 +43,7 @@ export const GAME_EXPERIENCES: readonly GameExperience[] = [
   MEMORY_DUNGEON_EXPERIENCE,
   ALCHEMY_LAB_EXPERIENCE,
   BOG_WITCH_EXPERIENCE,
+  BREAK_A_LEG_EXPERIENCE,
   CHECKMATE_CHAOS_EXPERIENCE,
   CHESSWEEPER_EXPERIENCE,
   ZUZU_SHOWDOWN_EXPERIENCE,

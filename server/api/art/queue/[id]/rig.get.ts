@@ -15,15 +15,16 @@ import {
   readMeshyRig,
 } from '~/server/utils/meshyRig'
 import { MESH_RIG_MAX_BYTES } from '~/utils/meshRig'
+import { effectiveShowMature } from '~/server/utils/contentAccess'
 
 export default defineEventHandler(async (event) => {
   setHeader(event, 'Cache-Control', 'private, no-store')
   try {
-    await requireAdminApiUser(event)
+    const auth = await requireAdminApiUser(event)
     const { job, item } = await findMeshShowcaseItem(
       Number(getRouterParam(event, 'id')),
     )
-    assertRiggableMesh(item)
+    assertRiggableMesh(item, effectiveShowMature(auth.user))
     const rig = meshRigEntry(
       (parseArtJobPayload(job.payload) as Record<string, unknown>).meshRig,
       item.sha256,

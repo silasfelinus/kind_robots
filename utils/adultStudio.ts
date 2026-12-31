@@ -1,0 +1,168 @@
+export const ADULT_STUDIO_SET = '/holodeck/sets/adult-studio'
+export const SISTER_STUDIO_SET = '/holodeck/sets/sister-studio'
+
+export const ADULT_BASES = {
+  female: {
+    id: 'female',
+    label: 'Adult female base',
+    src: `${ADULT_STUDIO_SET}/female-base.glb`,
+  },
+  male: {
+    id: 'male',
+    label: 'Adult male base',
+    src: `${ADULT_STUDIO_SET}/male-base.glb`,
+  },
+} as const
+export type AdultBaseId = keyof typeof ADULT_BASES
+
+export const ADULT_HAIR = [
+  'none',
+  'bob',
+  'bun',
+  'curls',
+  'locs',
+  'pixie',
+  'ponytail',
+  'straight',
+  'wave',
+  'undercut',
+  'mohawk',
+] as const
+export type AdultHairId = (typeof ADULT_HAIR)[number]
+
+const HAIR_FILE: Record<Exclude<AdultHairId, 'none'>, string> = {
+  bob: 'hair-bob.glb',
+  bun: 'hair-buns.glb',
+  curls: 'hair-curls.glb',
+  locs: 'hair-locs.glb',
+  pixie: 'hair-pixie.glb',
+  ponytail: 'hair-ponytail.glb',
+  straight: 'hair-straight.glb',
+  wave: 'hair-wave.glb',
+  undercut: 'hair-undercut.glb',
+  mohawk: 'hair-mohawk.glb',
+}
+
+export const ADULT_GEAR_SLOTS = [
+  'top',
+  'bottom',
+  'footwear',
+  'headwear',
+  'eyewear',
+  'gloves',
+] as const
+export type AdultGearSlot = (typeof ADULT_GEAR_SLOTS)[number]
+
+export const ADULT_GEAR: Record<
+  AdultGearSlot,
+  readonly { id: string; label: string; file: string; bone: string }[]
+> = {
+  top: [
+    { id: 'jacket', label: 'Jacket', file: 'jacket.glb', bone: 'Spine' },
+    { id: 'tunic', label: 'Tunic', file: 'tunic.glb', bone: 'Spine' },
+  ],
+  bottom: [
+    { id: 'trousers', label: 'Trousers', file: 'trousers.glb', bone: 'Hips' },
+    { id: 'skirt', label: 'Skirt', file: 'skirt.glb', bone: 'Hips' },
+  ],
+  footwear: [
+    { id: 'shoes', label: 'Shoes', file: 'shoes.glb', bone: 'Hips' },
+    { id: 'boots', label: 'Boots', file: 'boots.glb', bone: 'Hips' },
+  ],
+  headwear: [
+    { id: 'beret', label: 'Beret', file: 'beret.glb', bone: 'Head' },
+    { id: 'top-hat', label: 'Top hat', file: 'top-hat.glb', bone: 'Head' },
+  ],
+  eyewear: [
+    { id: 'glasses', label: 'Glasses', file: 'glasses.glb', bone: 'Head' },
+  ],
+  gloves: [
+    { id: 'gloves', label: 'Gloves', file: 'gloves.glb', bone: 'Spine' },
+  ],
+}
+
+export const ADULT_INSERTABLES = [
+  { id: 'wand', label: 'Wand', bone: 'Hips' },
+  { id: 'curve', label: 'Curve', bone: 'Hips' },
+  { id: 'plug', label: 'Plug', bone: 'Hips' },
+] as const
+export type AdultInsertableId = (typeof ADULT_INSERTABLES)[number]['id']
+
+export type AdultLook = {
+  base: AdultBaseId | 'serendipity'
+  hair: AdultHairId
+  gear: Partial<Record<AdultGearSlot, string>>
+  insertable: AdultInsertableId | ''
+}
+
+export const DEFAULT_ADULT_LOOK: AdultLook = {
+  base: 'serendipity',
+  hair: 'curls',
+  gear: {},
+  insertable: '',
+}
+
+export function hairSrc(hair: AdultHairId): string {
+  if (hair === 'none') return ''
+  return `${SISTER_STUDIO_SET}/${HAIR_FILE[hair]}`
+}
+
+export function gearPiece(slot: AdultGearSlot, id: string) {
+  return ADULT_GEAR[slot].find((piece) => piece.id === id) ?? null
+}
+
+export function gearSrc(slot: AdultGearSlot, id: string): string {
+  const piece = gearPiece(slot, id)
+  return piece ? `${ADULT_STUDIO_SET}/gear/${piece.file}` : ''
+}
+
+export function visibleInsertables(showMature: boolean) {
+  return showMature ? ADULT_INSERTABLES : []
+}
+
+export function parseAdultLook(value: unknown, showMature: boolean): AdultLook {
+  const row =
+    value !== null && typeof value === 'object' && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : {}
+  const base =
+    row.base === 'female' || row.base === 'male' || row.base === 'serendipity'
+      ? row.base
+      : DEFAULT_ADULT_LOOK.base
+  const hair = ADULT_HAIR.find((item) => item === row.hair) ?? 'none'
+  const gear: AdultLook['gear'] = {}
+  const rawGear =
+    row.gear !== null &&
+    typeof row.gear === 'object' &&
+    !Array.isArray(row.gear)
+      ? (row.gear as Record<string, unknown>)
+      : {}
+  for (const slot of ADULT_GEAR_SLOTS) {
+    const id = rawGear[slot]
+    if (typeof id === 'string' && gearPiece(slot, id)) gear[slot] = id
+  }
+  const insertable =
+    showMature &&
+    typeof row.insertable === 'string' &&
+    ADULT_INSERTABLES.some((item) => item.id === row.insertable)
+      ? (row.insertable as AdultInsertableId)
+      : ''
+  return { base, hair, gear, insertable }
+}
+
+export function studioBaseCharacter(look: AdultLook) {
+  if (look.base === 'serendipity')
+    return {
+      src: `${SISTER_STUDIO_SET}/serendipity.glb`,
+      hair: hairSrc(look.hair === 'none' ? 'curls' : look.hair),
+      makeup: `${SISTER_STUDIO_SET}/serendipity-makeup-signature.webp`,
+      label: 'Serendipity',
+    }
+  const base = ADULT_BASES[look.base]
+  return {
+    src: base.src,
+    hair: hairSrc(look.hair),
+    makeup: '',
+    label: base.label,
+  }
+}

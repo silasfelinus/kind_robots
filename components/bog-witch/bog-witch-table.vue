@@ -111,7 +111,7 @@
         v-if="you.familiars.length > 0"
         type="button"
         class="bog-familiars"
-        @click="looking = 0"
+        @click="looking = you.seat"
       >
         <span class="bog-label">Familiars</span>
         <span class="bog-familiar-names">{{ familiarNames }}</span>
@@ -255,6 +255,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useBogWitchOnlineStore } from '~/stores/bogWitchOnlineStore'
 import { useBogWitchStore } from '~/stores/bogWitchStore'
 import { cardOf } from '~/utils/bogWitch/cards'
 import { awake } from '~/utils/bogWitch/engine'
@@ -274,9 +275,12 @@ const MARK_CARD: Record<Mark, string> = {
   oneMore: 'go-on-one-more',
 }
 
-const store = useBogWitchStore()
-const match = computed(() => store.match)
-const you = computed(() => store.you)
+const props = defineProps<{ online?: boolean }>()
+const local = useBogWitchStore()
+const remote = useBogWitchOnlineStore()
+const store = computed(() => (props.online ? remote : local))
+const match = computed(() => store.value.match)
+const you = computed(() => store.value.you)
 const picked = ref<string | null>(null)
 const release = ref<string | null>(null)
 const looking = ref<number | null>(null)
@@ -302,18 +306,20 @@ const familiarNames = computed(() =>
 const claims = computed(
   () =>
     new Set(
-      store.moves.flatMap((move) => (move.type === 'claim' ? [move.card] : [])),
+      store.value.moves.flatMap((move) =>
+        move.type === 'claim' ? [move.card] : [],
+      ),
     ),
 )
 const playable = computed(() => {
   const targets = new Map<string, number[]>()
-  for (const move of store.moves)
+  for (const move of store.value.moves)
     if (move.type === 'hex')
       targets.set(move.card, [...(targets.get(move.card) ?? []), move.target])
   return targets
 })
 const choosingHex = computed(
-  () => store.yourTurn && match.value?.phase === 'bewitch',
+  () => store.value.yourTurn && match.value?.phase === 'bewitch',
 )
 const shownCards = computed(() =>
   choosingHex.value ? (you.value?.hexes ?? []) : (match.value?.market ?? []),
@@ -344,21 +350,23 @@ const stageTitle = computed(() => {
 })
 
 const can = (type: Move['type']) =>
-  store.moves.some((move) => move.type === type)
+  store.value.moves.some((move) => move.type === type)
 const isActing = (seat: number) =>
-  match.value?.turn === seat && match.value.phase !== 'over' && !store.report
+  match.value?.turn === seat &&
+  match.value.phase !== 'over' &&
+  !store.value.report
 
-const chance = computed(() => `${Math.round(store.curseOdds * 100)}%`)
+const chance = computed(() => `${Math.round(store.value.curseOdds * 100)}%`)
 const prompt = computed(() => {
   const now = match.value
   const me = you.value
   if (!now || !me) return ''
-  if (!store.yourTurn) return store.latest?.text ?? ''
+  if (!store.value.yourTurn) return store.value.latest?.text ?? ''
   if (now.phase === 'forage') {
-    if (store.peeked)
-      return store.peeked === 'curse'
+    if (store.value.peeked)
+      return store.value.peeked === 'curse'
         ? 'The hat whispers: the next one is a curse.'
-        : `The hat whispers: the next one is ${store.peeked === 'bogweed' ? 'bogweed' : `a ${store.peeked}`}.`
+        : `The hat whispers: the next one is ${store.value.peeked === 'bogweed' ? 'bogweed' : `a ${store.value.peeked}`}.`
     const danger = me.curses >= now.rules.curseLimit - 1
     return danger
       ? `One more curse is a Bogburst. Chance on the next draw: ${chance.value}.`
@@ -370,15 +378,18 @@ const prompt = computed(() => {
 })
 const waiting = computed(() => {
   const now = match.value
-  if (!now || store.report) return ''
-  const name = store.names[now.turn] ?? ''
+  if (!now || store.value.report) return ''
+  const name = store.value.names[now.turn] ?? ''
   if (now.phase === 'forage') return `${name} is foraging…`
   if (now.phase === 'draft') return `${name} is choosing…`
   return `${name} is up to something…`
 })
 
 function face(witch: Witch): string {
-  const id = witch.seat === 0 ? 'you' : store.cast[witch.seat - 1]
+  const id =
+    witch.seat === you.value?.seat || witch.seat === 0
+      ? 'you'
+      : store.value.cast[witch.seat - 1]
   const mood =
     witch.status === 'burst'
       ? 'burst'
@@ -409,18 +420,22 @@ function claim() {
   const card = picked.value
   if (!card) return
   const goodbye = mustRelease.value ? release.value : null
-  store.act({ type: 'claim', card, ...(goodbye ? { release: goodbye } : {}) })
+  store.value.act({
+    type: 'claim',
+    card,
+    ...(goodbye ? { release: goodbye } : {}),
+  })
   picked.value = null
 }
 
 function hex(target: number) {
-  if (picked.value) store.act({ type: 'hex', card: picked.value, target })
+  if (picked.value) store.value.act({ type: 'hex', card: picked.value, target })
   picked.value = null
 }
 
 watch(picked, () => (release.value = null))
 watch(
-  () => store.report,
+  () => store.value.report,
   (report) => {
     if (!report) return
     picked.value = null

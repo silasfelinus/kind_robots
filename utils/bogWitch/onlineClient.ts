@@ -16,10 +16,15 @@ export function bogOnlineBoard(view: OnlineMatchView | null): MatchView | null {
 }
 
 export function bogOnlineMoves(view: OnlineMatchView | null): Move[] {
-  if (!bogOnlineBoard(view) || view?.status !== 'playing' ||
-      view.turn !== 'your-turn') return []
+  if (
+    !bogOnlineBoard(view) ||
+    view?.status !== 'playing' ||
+    view.turn !== 'your-turn'
+  )
+    return []
   return view.legalActions.filter(
-    (move): move is Record<string, unknown> & Move => bogCommandKey(move) !== null,
+    (move): move is Record<string, unknown> & Move =>
+      bogCommandKey(move) !== null,
   )
 }
 

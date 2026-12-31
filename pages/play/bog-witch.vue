@@ -38,7 +38,12 @@
           </button>
         </template>
         <template v-else>
-          <button v-if="ready" type="button" class="btn btn-xs shrink-0" @click="toggleOnline">
+          <button
+            v-if="ready"
+            type="button"
+            class="btn btn-xs shrink-0"
+            @click="toggleOnline"
+          >
             {{ onlineRoom ? 'Solo play' : 'Play online' }}
           </button>
           <span class="badge badge-warning badge-sm ml-auto shrink-0"
@@ -123,9 +128,13 @@ const playing = computed(() => store.match !== null)
 /** `?size=366x540` shows the table at another screen's size, for playtests. */
 const route = useRoute()
 const router = useRouter()
-const invite = computed(() => typeof route.query.match === 'string' ? route.query.match : '')
+const invite = computed(() =>
+  typeof route.query.match === 'string' ? route.query.match : '',
+)
 const onlineRoom = ref(Boolean(invite.value))
-watch(invite, (id) => { if (id) onlineRoom.value = true })
+watch(invite, (id) => {
+  if (id) onlineRoom.value = true
+})
 function toggleOnline() {
   onlineRoom.value = !onlineRoom.value
   if (!onlineRoom.value && invite.value) {

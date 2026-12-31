@@ -278,7 +278,7 @@ const MARK_CARD: Record<Mark, string> = {
 const props = defineProps<{ online?: boolean }>()
 const local = useBogWitchStore()
 const remote = useBogWitchOnlineStore()
-const store = computed(() => props.online ? remote : local)
+const store = computed(() => (props.online ? remote : local))
 const match = computed(() => store.value.match)
 const you = computed(() => store.value.you)
 const picked = ref<string | null>(null)
@@ -306,7 +306,9 @@ const familiarNames = computed(() =>
 const claims = computed(
   () =>
     new Set(
-      store.value.moves.flatMap((move) => (move.type === 'claim' ? [move.card] : [])),
+      store.value.moves.flatMap((move) =>
+        move.type === 'claim' ? [move.card] : [],
+      ),
     ),
 )
 const playable = computed(() => {
@@ -350,7 +352,9 @@ const stageTitle = computed(() => {
 const can = (type: Move['type']) =>
   store.value.moves.some((move) => move.type === type)
 const isActing = (seat: number) =>
-  match.value?.turn === seat && match.value.phase !== 'over' && !store.value.report
+  match.value?.turn === seat &&
+  match.value.phase !== 'over' &&
+  !store.value.report
 
 const chance = computed(() => `${Math.round(store.value.curseOdds * 100)}%`)
 const prompt = computed(() => {
@@ -416,7 +420,11 @@ function claim() {
   const card = picked.value
   if (!card) return
   const goodbye = mustRelease.value ? release.value : null
-  store.value.act({ type: 'claim', card, ...(goodbye ? { release: goodbye } : {}) })
+  store.value.act({
+    type: 'claim',
+    card,
+    ...(goodbye ? { release: goodbye } : {}),
+  })
   picked.value = null
 }
 

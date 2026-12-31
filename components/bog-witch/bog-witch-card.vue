@@ -149,7 +149,7 @@ button.bog-card:focus-visible {
     object-fit: contain;
   }
 }
-@container bog-art (max-height: 2.4rem) {
+@container bog-art (max-height: 1.5rem) {
   .bog-card-art > * {
     visibility: hidden;
   }

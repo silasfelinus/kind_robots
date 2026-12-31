@@ -14,7 +14,10 @@
         :class="{ 'ring-2 ring-primary': isWinner(account.seat) }"
       >
         <p class="flex items-baseline justify-between gap-2 text-base">
-          <b class="truncate">{{ store.names[account.seat] }}</b>
+          <b class="truncate"
+            >{{ store.names[account.seat]
+            }}<span v-if="isWinner(account.seat)"> — winner</span></b
+          >
           <span class="shrink-0">
             <b>{{ account.total }}</b> Renown
           </span>

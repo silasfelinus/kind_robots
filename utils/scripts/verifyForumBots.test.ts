@@ -437,6 +437,19 @@ assert.equal(
   'A red kite, on a chimney, ink, gold leaf',
 )
 assert.equal(
+  forumPicturePrompt('krea2', 'kite..on a chimney', 'ink wash'),
+  'kite.on a chimney, ink wash',
+)
+assert.deepEqual(
+  checkArtPromptContract({
+    prompt: forumPicturePrompt('krea2', 'hello... world', 'ink wash'),
+    engine: 'krea2',
+    steps: 8,
+    cfg: 1,
+  }),
+  [],
+)
+assert.equal(
   forumPicturePrompt('pony', 'A red kite, on a chimney.', 'Ink'),
   'score_9, score_8_up, score_7_up, red kite, on a chimney, ink',
 )
@@ -573,11 +586,26 @@ assert.ok(forumRoomJobProblem({ isFilms: true }, 'IDEAS'))
 Object.assign(globalThis, {
   useRuntimeConfig: () => ({ jwtSecret: 'forum-bot-test-secret' }),
 })
-const { openArtJobPayload, sealArtJobPayload } =
+const { openArtJobPayload, sealArtJobPayload, sealedArtValidationError } =
   await import('../../server/utils/sealedJob')
 const sealed = sealArtJobPayload({ promptString: 'a quiet lighthouse' })
 assert.ok(!sealed.includes('lighthouse'))
 assert.equal(openArtJobPayload(sealed).promptString, 'a quiet lighthouse')
+assert.equal(
+  sealedArtValidationError(
+    'Art prompt rejected by the prompt contract (1 violation):\n  [assembled-copy] "l.." has a doubled full stop',
+  ),
+  'A private forum picture did not pass validation (assembled-copy).',
+)
+assert.equal(
+  sealedArtValidationError('Selected Facet changed or is unavailable.'),
+  'A private forum picture did not pass validation.',
+)
+assert.ok(
+  !sealedArtValidationError(
+    'Art prompt rejected by the prompt contract (1 violation):\n  [assembled-copy] "secret scene.." has a doubled full stop',
+  ).includes('secret scene'),
+)
 
 // "Every 4 hours" is an average: gaps differ, no gap is under an hour, and
 // over a season the turns add up to what was set.

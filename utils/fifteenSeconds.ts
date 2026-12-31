@@ -15,6 +15,7 @@ import { pickAgentAutoPostModel } from './agentAutoPostRules'
 import { forumAdultProblem } from './forumAdultCheck'
 import { checkScenePrompt } from './musicVideoScenes'
 import { filmShotSeconds } from './filmJoin'
+import { plainArtCopy } from './plainArtCopy'
 
 export type ArtLoraChoice = { resourceId: number; strength: number }
 
@@ -583,7 +584,10 @@ export function filmStillPrompt(
   doc: FilmDoc,
   shot: Pick<FilmShot, 'picture'>,
 ): string {
-  return [shot.picture, doc.look.style].filter(Boolean).join(', ')
+  return [shot.picture, doc.look.style]
+    .map((part) => plainArtCopy(part))
+    .filter(Boolean)
+    .join(', ')
 }
 
 /** A motion is a whole sentence with its own full stop. Joined to the picture
@@ -593,7 +597,11 @@ export function filmClipPrompt(
   shot: Pick<FilmShot, 'picture' | 'motion'>,
 ): string {
   return [shot.motion || 'gentle movement', shot.picture, doc.look.style]
-    .map((part) => part.trim().replace(/[\s.,;:…]+$/, ''))
+    .map((part) =>
+      plainArtCopy(part)
+        .trim()
+        .replace(/[\s.,;:…]+$/, ''),
+    )
     .filter(Boolean)
     .join('. ')
 }

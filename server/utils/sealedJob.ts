@@ -108,6 +108,19 @@ export function isSealedArtJob(payload: unknown): boolean {
   return typeof parseArtJobPayload(payload).sealed === 'string'
 }
 
+/** Queue listing may name the contract rule, never the private prompt. */
+export function sealedArtValidationError(message: string): string {
+  const rules = [
+    ...new Set(
+      [...message.matchAll(/\[([a-z0-9][a-z0-9-]*)\]/g)].map(
+        (match) => match[1],
+      ),
+    ),
+  ]
+  if (!rules.length) return 'A private forum picture did not pass validation.'
+  return `A private forum picture did not pass validation (${rules.join(', ')}).`
+}
+
 /** What anyone listing the queue sees of a private forum's picture. */
 export function sealArtJobPayload(payload: ArtJobPayloadRecord): string {
   return serializeArtJobPayload({

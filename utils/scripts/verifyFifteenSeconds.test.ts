@@ -182,6 +182,12 @@ for (const shot of applyFilmScript(doc, sentences.script).shots) {
   assert.match(prompt, /^The robot tips the can\. The flower sneezes glitter/)
   assert.deepEqual(checkArtPromptContract({ prompt, engine: 'ltx' }), [])
 }
+const dotted = filmClipPrompt(doc, {
+  picture: 'A round copper robot.. watering a sunflower',
+  motion: 'The robot tips the can...',
+})
+assert.equal(dotted.includes('..'), false)
+assert.deepEqual(checkArtPromptContract({ prompt: dotted, engine: 'ltx' }), [])
 // An idea is spent once it is filmed, or when it failed twice.
 const ideaFilm = (ideaChatId: number, status: string) => ({
   ideaChatId,

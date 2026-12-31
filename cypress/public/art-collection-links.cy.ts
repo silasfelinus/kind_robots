@@ -55,9 +55,9 @@ describe('Shareable art collections', () => {
 
   it('does not open a collection absent from the authorized list', () => {
     cy.visit('/art?collection=not-visible')
-    cy.contains('This collection is unavailable with the current filters.').should(
-      'be.visible',
-    )
+    cy.contains(
+      'This collection is unavailable with the current filters.',
+    ).should('be.visible')
     cy.contains('h3', collection.label).should('not.exist')
   })
 })

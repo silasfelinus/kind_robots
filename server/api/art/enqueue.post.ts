@@ -5,7 +5,10 @@ import { errorHandler } from '../../utils/error'
 import { authAndGate } from '../../utils/comfyGate'
 import { effectiveShowMature } from '../../utils/contentAccess'
 import { requireChatMeshAdmin } from '../../utils/chatMeshAvailability'
-import { normalizeFigureForgeSource } from '../../utils/figureForgeSource'
+import {
+  normalizeFigureForgeSource,
+  vettedFictionalFigureSource,
+} from '../../utils/figureForgeSource'
 import { prepareFigureExpressionRequest } from '../../utils/figureExpressionSheet'
 import {
   FIGURE_EXPRESSION_RECEIPT,
@@ -277,7 +280,22 @@ export default defineEventHandler(async (event) => {
           })
         }
       }
-      figureBody = buildFigureArtRequest(draft)
+      let verifiedFictionalJpeg: string | undefined
+      if (draft.fictionalArtBase64) {
+        try {
+          verifiedFictionalJpeg = await vettedFictionalFigureSource(
+            draft.fictionalArtBase64,
+            draft.view,
+          )
+        } catch {
+          throw createError({
+            statusCode: 400,
+            message:
+              'Choose the unmodified approved original character illustration for private anatomy.',
+          })
+        }
+      }
+      figureBody = buildFigureArtRequest(draft, verifiedFictionalJpeg)
       figureView = draft.view
       figureClass = figureSheetClass(draft.spec)
     }

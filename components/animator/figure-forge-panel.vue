@@ -118,7 +118,7 @@
             >
               <option value="clothed">Clothed</option>
               <option v-if="userStore.showMature" value="anatomy">
-                Private adult anatomy
+                Private adult anatomy (no uploads)
               </option>
             </select>
           </label>
@@ -137,11 +137,47 @@
               picture of a real person for this option.</span
             >
           </label>
-          <p v-if="turnaround.spec.variant === 'anatomy'" class="text-sm">
-            This mode creates a new figure from the controls below; it does not
-            take uploads. To make a model from artwork you already have, choose
-            Existing art above.
-          </p>
+          <div
+            v-if="turnaround.spec.variant === 'anatomy'"
+            class="flex flex-col gap-2"
+          >
+            <label class="flex items-start gap-2 text-sm">
+              <input
+                v-model="turnaround.spec.matchOriginalArt"
+                :disabled="store.busy || store.namedOptionsLocked"
+                type="checkbox"
+                class="checkbox"
+                @change="clearReferences"
+              />
+              <span>Match approved original character art</span>
+            </label>
+            <label
+              v-if="turnaround.spec.matchOriginalArt"
+              class="flex flex-col gap-1 text-sm"
+            >
+              <span class="font-semibold">Approved original character PNG</span>
+              <input
+                type="file"
+                accept="image/png"
+                class="file-input w-full"
+                :disabled="store.busy || turnaround.preparingReferences"
+                @change="pickReferences"
+              />
+            </label>
+            <p class="text-sm">
+              Use the unmodified approved Debbie pose sheet PNG to match her.
+              Other uploads and photos are not accepted in private anatomy. With
+              matching off, the studio makes a new body from settings.
+            </p>
+            <button
+              type="button"
+              class="btn btn-outline self-start"
+              :disabled="store.busy"
+              @click="$emit('existingArt')"
+            >
+              Upload original art instead
+            </button>
+          </div>
           <label
             v-if="
               userStore.showMature &&
@@ -480,13 +516,14 @@ function addSavedSheet() {
   if (store.newNamedSheet(newName.value)) newName.value = ''
 }
 defineProps<{ phase: 'references' | 'model' }>()
-defineEmits<{ model: [] }>()
+defineEmits<{ model: []; existingArt: [] }>()
 
 type View = 'front' | 'left' | 'back' | 'right'
 type Turnaround = {
   spec: {
     variant: 'clothed' | 'anatomy'
     fictionalAdultConfirmed: boolean
+    matchOriginalArt?: boolean
     markMature?: boolean
   }
   canCreateReference: boolean

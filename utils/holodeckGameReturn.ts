@@ -18,6 +18,7 @@ const gamePaths = new Set([
   '/play/memory',
   '/play/monstrique',
   '/play/rainbow-bullet-hell-space-princess',
+  '/admin/rainbow-bullet-hell-space-princess',
   '/play/ruler-hooked',
   '/play/save-the-plumber',
   '/play/shifting-desks',

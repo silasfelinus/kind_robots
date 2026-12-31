@@ -63,7 +63,7 @@ const orb = computed(() => {
   border-radius: 50%;
   background: radial-gradient(
     circle at 32% 26%,
-    #ffffffd9 0 5%,
+    #ffffff66 0 3%,
     transparent 13%
   );
   box-shadow: inset 0 0 8px #000a;

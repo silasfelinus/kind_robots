@@ -7,12 +7,18 @@ export const LAB_ART_ROOT = '/alchemy-lab/art'
 /** Ids of the elements whose painting is in the game. */
 export const PAINTED: ReadonlySet<string> = new Set(
   `
-    earth air fire water steam mud cloud lava stone sand glass rain smoke ash
-    wind ice snow storm energy lightning thunder metal crystal pressure light
-    shadow plasma life ocean river mountain volcano valley desert beach island
-    glacier earthquake tsunami sky aurora night sun moon constellation supernova
-    algae seed grass flower tree forest jungle bog mushroom fairy-ring glowcap
-    puppeteer-fungus kelp bamboo ivy rose sunflower
+    earth air fire water steam mud cloud lava stone sand glass rain dust smoke
+    ash wind ice snow storm energy lightning thunder metal crystal pressure
+    light shadow plasma life ocean river mountain volcano cave valley desert
+    beach island glacier geyser earthquake tsunami sky rainbow aurora night star
+    sun moon planet meteor constellation galaxy nebula supernova black-hole
+    eclipse algae moss seed plant grass flower tree forest jungle bog mushroom
+    spore fairy-ring glowcap puppeteer-fungus cactus kelp bamboo ivy rose
+    sunflower flytrap moonflower dandelion fruit pumpkin wheat coffee redwood
+    fish insect bee ant frog snake dinosaur bird egg chicken duck bat wolf dog
+    tiger cat horse cow sheep pig monkey rabbit elephant octopus jellyfish human
+    family house village city farmer farm garden campfire brick bread
+    buttered-toast cheese pizza wine yarn monarch castle
   `
     .trim()
     .split(/\s+/),

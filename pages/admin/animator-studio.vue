@@ -17,50 +17,45 @@
       Administrator access required.
     </div>
 
-    <nav
-      v-if="ready && userStore.isAdmin"
-      aria-label="Studio workflow"
-      class="grid shrink-0 grid-cols-4 gap-1 px-3 pt-2"
-    >
-      <button
-        v-for="item in steps"
-        :key="item.id"
-        type="button"
-        class="btn btn-sm h-auto min-h-11 px-1"
-        :class="pane === item.id ? 'btn-primary' : 'btn-ghost'"
-        :aria-pressed="pane === item.id"
-        @click="openPane(item.id)"
-      >
-        {{ item.label }}
-      </button>
-    </nav>
     <div
-      v-if="
-        ready &&
-        userStore.isAdmin &&
-        (pane === 'references' || pane === 'model')
-      "
-      class="flex shrink-0 flex-wrap gap-1 px-3 pt-2"
-      aria-label="Source workflow"
+      v-if="ready && userStore.isAdmin"
+      class="mx-3 mt-2 shrink-0 rounded-2xl border border-base-content/15 bg-base-100 p-1.5 text-base-content"
     >
-      <button
-        type="button"
-        class="btn btn-sm"
-        :class="!useForge ? 'btn-outline' : 'btn-ghost'"
-        :aria-pressed="!useForge"
-        @click="chooseSource(false)"
+      <nav aria-label="Studio workflow" class="grid grid-cols-4 gap-1">
+        <button
+          v-for="item in steps"
+          :key="item.id"
+          type="button"
+          class="studio-choice"
+          :aria-pressed="pane === item.id"
+          @click="openPane(item.id)"
+        >
+          {{ item.label }}
+        </button>
+      </nav>
+      <div
+        v-if="pane === 'references' || pane === 'model'"
+        class="mt-1 flex flex-wrap gap-1 border-t border-base-content/15 pt-1"
+        role="group"
+        aria-label="Source workflow"
       >
-        Existing art
-      </button>
-      <button
-        type="button"
-        class="btn btn-sm"
-        :class="useForge ? 'btn-outline' : 'btn-ghost'"
-        :aria-pressed="useForge"
-        @click="chooseSource(true)"
-      >
-        Generate views
-      </button>
+        <button
+          type="button"
+          class="studio-choice"
+          :aria-pressed="!useForge"
+          @click="chooseSource(false)"
+        >
+          Existing art
+        </button>
+        <button
+          type="button"
+          class="studio-choice"
+          :aria-pressed="useForge"
+          @click="chooseSource(true)"
+        >
+          Generate views
+        </button>
+      </div>
     </div>
     <figure-forge-panel
       v-if="
@@ -630,3 +625,34 @@ onBeforeUnmount(() => {
   if (forgeOpened) forge.close()
 })
 </script>
+
+<style scoped>
+.studio-choice {
+  min-height: 2.75rem;
+  min-width: 0;
+  border-radius: 0.75rem;
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+  padding: 0.25rem 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.studio-choice:hover {
+  background: var(--color-base-200);
+}
+
+.studio-choice[aria-pressed='true'] {
+  background: var(--color-base-300);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.studio-choice:focus-visible {
+  outline: 2px solid var(--color-base-content);
+  outline-offset: -2px;
+}
+</style>

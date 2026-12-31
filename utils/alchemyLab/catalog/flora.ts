@@ -173,7 +173,7 @@ export const FLORA: ElementSeed[] = [
       "The small round hat sneezed into a gust. I am now everybody's problem.",
     note: 'Too small to see, too many to count, already in the bread.',
     globe:
-      'Golden powder puffing from a grey puffball and hanging in the air like stars.',
+      'Golden powder puffing from a gray puffball and hanging in the air like stars.',
   },
   {
     id: 'fairy-ring',

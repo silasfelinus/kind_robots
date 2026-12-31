@@ -22,7 +22,9 @@
             :key="size"
             type="button"
             class="btn btn-sm join-item flex-1"
-            :class="{ 'btn-primary': store.settings.textSize === size }"
+            :class="
+              store.settings.textSize === size ? 'btn-primary' : 'btn-neutral'
+            "
             :aria-pressed="store.settings.textSize === size"
             @click="store.setSettings({ textSize: size })"
           >
@@ -39,7 +41,9 @@
             :key="motion"
             type="button"
             class="btn btn-sm join-item flex-1"
-            :class="{ 'btn-primary': store.settings.motion === motion }"
+            :class="
+              store.settings.motion === motion ? 'btn-primary' : 'btn-neutral'
+            "
             :aria-pressed="store.settings.motion === motion"
             @click="store.setSettings({ motion })"
           >
@@ -66,7 +70,7 @@
         <button
           v-if="waiting"
           type="button"
-          class="btn btn-sm mt-2"
+          class="btn btn-neutral btn-sm mt-2"
           @click="bring"
         >
           Bring {{ waiting }} {{ waiting === 1 ? 'globe' : 'globes' }} found
@@ -81,7 +85,11 @@
             <button type="button" class="btn btn-error btn-sm" @click="reset">
               Empty the shelves
             </button>
-            <button type="button" class="btn btn-sm" @click="sure = false">
+            <button
+              type="button"
+              class="btn btn-neutral btn-sm"
+              @click="sure = false"
+            >
               Keep my globes
             </button>
           </div>
@@ -89,7 +97,7 @@
         <button
           v-else
           type="button"
-          class="btn btn-sm mt-2"
+          class="btn btn-neutral btn-sm mt-2"
           @click="sure = true"
         >
           Start over

@@ -30,7 +30,7 @@
             :key="option"
             type="button"
             class="btn btn-sm join-item"
-            :class="{ 'btn-primary': shown === option }"
+            :class="shown === option ? 'btn-primary' : 'btn-neutral'"
             :aria-pressed="shown === option"
             @click="shown = option"
           >

@@ -222,6 +222,7 @@
 
     <BogWitchSheet
       v-if="picked && pickedCard"
+      paper
       :title="pickedCard.name"
       @close="picked = null"
     >
@@ -271,6 +272,7 @@
 
     <BogWitchSheet
       v-else-if="looking !== null && lookedAt"
+      paper
       :title="lookedAt.name"
       @close="looking = null"
     >
@@ -279,6 +281,7 @@
 
     <BogWitchSheet
       v-else-if="wading"
+      paper
       title="Still in the bog"
       @close="wading = false"
     >
@@ -538,14 +541,13 @@ watch(
   line-height: 1.25;
   text-align: left;
   cursor: pointer;
-  transition: translate 140ms ease;
 }
 .bog-plate:hover {
   translate: 0 -2px;
 }
 .bog-plate:focus-visible,
 .bog-familiars:focus-visible {
-  outline: 3px solid var(--color-primary);
+  outline: 3px solid #f2b04c;
 }
 .bog-plate-turn {
   --bog-paper: var(--bog-paper-lit);
@@ -560,7 +562,7 @@ watch(
 .bog-plate-name {
   grid-area: name;
   overflow: hidden;
-  font-size: 1.08em;
+  font-size: 1.02em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -773,10 +775,15 @@ watch(
       'face renown' auto
       'face state' minmax(1.25em, auto) / auto minmax(0, 1fr);
   }
+  .bog-plate-candle {
+    right: auto;
+    left: -0.35em;
+    z-index: 1;
+  }
   .bog-plate-face {
     display: block;
-    width: 3.2em;
-    height: 3.2em;
+    width: 2.9em;
+    height: 2.9em;
   }
 }
 @container bog (min-width: 980px) or ((min-width: 640px) and (max-height: 430px)) {
@@ -797,6 +804,7 @@ watch(
 }
 @container bog (min-width: 640px) and (max-aspect-ratio: 11/10) {
   .bog-market {
+    gap: 1rem;
     grid-template-rows: repeat(2, minmax(0, 24rem));
     align-content: center;
   }
@@ -806,9 +814,21 @@ watch(
     grid-template-columns: repeat(var(--cards), minmax(0, 15rem));
     grid-template-rows: minmax(0, 24rem);
     place-content: center;
+    gap: 1.15rem;
   }
 }
 @container bog (max-width: 460px) {
+  .bog-plate {
+    padding-inline: 0.2em 0;
+  }
+  .bog-plate-name {
+    font-size: 0.96em;
+  }
+  .bog-plate-candle {
+    top: 1em;
+    width: 1.6em;
+    height: 1.6em;
+  }
   .bog-harvest {
     flex-wrap: nowrap;
     gap: 0.9em;
@@ -850,9 +870,7 @@ watch(
     place-content: stretch;
   }
   .bog-deck {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+    align-content: space-between;
   }
 }
 @container bog (min-width: 1000px) and (min-height: 560px) {

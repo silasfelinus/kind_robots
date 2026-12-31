@@ -14,7 +14,7 @@
       <span v-if="ready" class="bog-card-ready">{{
         playing ? 'Can play' : 'Can claim'
       }}</span>
-      <span v-else-if="dim" class="bog-card-unavailable">Cannot claim</span>
+      <span v-else-if="dim" class="bog-card-unavailable">Can’t claim</span>
     </span>
     <span class="bog-card-art">
       <BogWitchPicture
@@ -60,6 +60,8 @@ const frame = computed(() => {
 <style scoped>
 .bog-card {
   --tint: var(--color-accent);
+  --bog-vine: 2.1em;
+  --bog-over: 0.35em;
   position: relative;
   display: flex;
   min-width: 0;
@@ -67,8 +69,8 @@ const frame = computed(() => {
   flex-direction: column;
   align-items: stretch;
   gap: 0.28em;
-  padding: 0.6em 0.35em 0.7em;
-  border-radius: 0.7em;
+  padding: 0.85em 0.5em 0.95em;
+  border-radius: 1em;
   background: var(--color-base-100);
   color: var(--color-base-content);
   font-size: var(--bog-card-type, 0.8rem);
@@ -82,15 +84,15 @@ const frame = computed(() => {
   --tint: var(--color-warning);
 }
 button.bog-card {
-  clip-path: inset(-0.4em round 0.9em);
+  clip-path: inset(-0.5em);
   cursor: pointer;
   transition: translate 140ms ease;
 }
 button.bog-card::after {
   position: absolute;
-  inset: -0.25em;
-  border: 1.6em solid transparent;
-  border-image: var(--bog-frame) 110 stretch;
+  inset: calc(-1 * var(--bog-over));
+  border: var(--bog-vine) solid transparent;
+  border-image: var(--bog-frame) 96 stretch;
   content: '';
   pointer-events: none;
 }
@@ -120,6 +122,7 @@ button.bog-card:focus-visible {
   color: var(--tint);
   font-size: 0.92em;
   line-height: 1.2;
+  white-space: nowrap;
 }
 .bog-card-ready {
   color: var(--color-primary);
@@ -131,7 +134,7 @@ button.bog-card:focus-visible {
   overflow: hidden;
 }
 .bog-card-art :deep(img) {
-  filter: brightness(1.07);
+  filter: brightness(1.15) contrast(1.06);
   mix-blend-mode: multiply;
 }
 /* A wide, short space shows the whole picture instead of a slice of it. */
@@ -167,7 +170,8 @@ button.bog-card:focus-visible {
   --bog-card-type: 1rem;
   position: relative;
   gap: 0.5em;
-  padding: 2.5em 2.1em 2.7em;
+  background: transparent;
+  padding: 3.1em 2.3em 2.9em;
 }
 .bog-card-full::after {
   position: absolute;
@@ -181,10 +185,24 @@ button.bog-card:focus-visible {
   flex: none;
   height: min(15rem, 32cqh);
 }
+@container bog (min-width: 461px) {
+  .bog-card:not(.bog-card-full) {
+    font-size-adjust: 0.47;
+    line-height: 1.18;
+  }
+}
 @container bog (max-width: 460px) {
   .bog-card:not(.bog-card-full) {
+    --bog-vine: 1.6em;
+    --bog-over: 0.18em;
     gap: 0.2em;
+    padding: 0.7em 0.3em 0.75em;
     line-height: 1.18;
+  }
+  .bog-card:not(.bog-card-full) .bog-card-band {
+    gap: 0.25em;
+    padding-inline: 0.5em;
+    font-size: 0.86em;
   }
   .bog-card:not(.bog-card-full) > :not(.bog-card-band, .bog-card-art) {
     padding-inline: 0.45em;

@@ -29,7 +29,7 @@
             class="btn btn-xs shrink-0"
             data-testid="lab-art-room"
           >
-            Art
+            Review
           </NuxtLink>
         </template>
       </div>

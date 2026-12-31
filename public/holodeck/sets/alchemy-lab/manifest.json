@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "sets": {
+    "alchemy-lab": [
+      {
+        "file": "alchemy-glow.webp",
+        "bytes": 46408,
+        "sha256": "37f080a5d0b0dc439092b1fd083d5f85f0664bc99155a09d70b7c4d30e3fbacd",
+        "core": true
+      },
+      {
+        "file": "alchemy-room.glb",
+        "bytes": 1886944,
+        "sha256": "c93899a158cbf45be9dacee1b6dbab8cb6bd5100e736b7e011a207e6305f11ca",
+        "core": true
+      },
+      {
+        "file": "alchemy-shelves.webp",
+        "bytes": 143652,
+        "sha256": "2dbb7dcb6f371a3e298ef48dbc770149956d0dff82ffddad824f7cb12e66be8a",
+        "core": true
+      },
+      {
+        "file": "alchemy-things.webp",
+        "bytes": 484504,
+        "sha256": "519e7fd5dc758f06a8130a4051f548791e7eaa550414ce917478547c1f3de0ed",
+        "core": true
+      },
+      {
+        "file": "alchemy-wedge.webp",
+        "bytes": 125808,
+        "sha256": "3c3252f391d7b09788f859ad0f37e9283d6d2054756a915e6c719cc4927b8a41",
+        "core": true
+      }
+    ]
+  }
+}

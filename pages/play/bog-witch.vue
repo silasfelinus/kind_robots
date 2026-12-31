@@ -70,6 +70,7 @@
       <BogWitchHome v-else @start="start" @resume="resume" />
       <BogWitchSheet
         v-if="ready && saving"
+        paper
         title="Saved progress"
         @close="saving = false"
       >
@@ -83,6 +84,7 @@
       </BogWitchSheet>
       <BogWitchSheet
         v-if="browsing"
+        paper
         title="All 36 cards"
         wide
         @close="browsing = false"

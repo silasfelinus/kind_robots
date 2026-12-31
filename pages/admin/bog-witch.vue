@@ -93,6 +93,7 @@
 
       <BogWitchSheet
         v-if="open"
+        paper
         :title="`${open.name}, ${style.name}`"
         wide
         @close="open = null"

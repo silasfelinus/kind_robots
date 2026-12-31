@@ -1,6 +1,7 @@
 <template>
   <BogWitchSheet
     v-if="store.report"
+    paper
     :title="title"
     wide
     keep-open

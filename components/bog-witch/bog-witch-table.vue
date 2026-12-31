@@ -222,6 +222,7 @@
 
     <BogWitchSheet
       v-if="picked && pickedCard"
+      paper
       :title="pickedCard.name"
       @close="picked = null"
     >
@@ -271,6 +272,7 @@
 
     <BogWitchSheet
       v-else-if="looking !== null && lookedAt"
+      paper
       :title="lookedAt.name"
       @close="looking = null"
     >
@@ -279,6 +281,7 @@
 
     <BogWitchSheet
       v-else-if="wading"
+      paper
       title="Still in the bog"
       @close="wading = false"
     >
@@ -815,6 +818,17 @@ watch(
   }
 }
 @container bog (max-width: 460px) {
+  .bog-plate {
+    padding-inline: 0.2em 0;
+  }
+  .bog-plate-name {
+    font-size: 0.96em;
+  }
+  .bog-plate-candle {
+    top: 1em;
+    width: 1.6em;
+    height: 1.6em;
+  }
   .bog-harvest {
     flex-wrap: nowrap;
     gap: 0.9em;

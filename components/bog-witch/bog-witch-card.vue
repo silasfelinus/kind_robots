@@ -14,7 +14,7 @@
       <span v-if="ready" class="bog-card-ready">{{
         playing ? 'Can play' : 'Can claim'
       }}</span>
-      <span v-else-if="dim" class="bog-card-unavailable">Cannot claim</span>
+      <span v-else-if="dim" class="bog-card-unavailable">Can’t claim</span>
     </span>
     <span class="bog-card-art">
       <BogWitchPicture
@@ -122,6 +122,7 @@ button.bog-card:focus-visible {
   color: var(--tint);
   font-size: 0.92em;
   line-height: 1.2;
+  white-space: nowrap;
 }
 .bog-card-ready {
   color: var(--color-primary);
@@ -169,6 +170,7 @@ button.bog-card:focus-visible {
   --bog-card-type: 1rem;
   position: relative;
   gap: 0.5em;
+  background: transparent;
   padding: 3.1em 2.3em 2.9em;
 }
 .bog-card-full::after {
@@ -196,6 +198,11 @@ button.bog-card:focus-visible {
     gap: 0.2em;
     padding: 0.7em 0.3em 0.75em;
     line-height: 1.18;
+  }
+  .bog-card:not(.bog-card-full) .bog-card-band {
+    gap: 0.25em;
+    padding-inline: 0.5em;
+    font-size: 0.86em;
   }
   .bog-card:not(.bog-card-full) > :not(.bog-card-band, .bog-card-art) {
     padding-inline: 0.45em;

@@ -1,13 +1,19 @@
 <template>
   <div
-    class="bog-hand absolute inset-0 z-20 grid place-items-center bg-[#15100b]/70 p-3"
+    class="absolute inset-0 z-20 grid place-items-center p-3"
+    :class="paper ? 'bog-hand bg-[#15100b]/70' : 'bg-base-300/85'"
     @click.self="close"
     @keydown="onKeydown"
   >
     <section
       ref="panel"
-      class="bog-paper bog-paper-sheet bog-ink flex max-h-full w-full flex-col"
-      :class="wide ? 'max-w-4xl' : 'max-w-md'"
+      class="flex max-h-full w-full flex-col"
+      :class="[
+        wide ? 'max-w-4xl' : 'max-w-md',
+        paper
+          ? 'bog-paper bog-paper-sheet bog-ink'
+          : 'overflow-hidden rounded-2xl border border-base-content/20 bg-base-200 text-base-content shadow-xl',
+      ]"
       data-bog-sheet
       role="dialog"
       aria-modal="true"
@@ -15,11 +21,25 @@
       tabindex="-1"
     >
       <header
-        class="flex shrink-0 items-center justify-between gap-2 px-3 pb-1"
+        class="flex shrink-0 items-center justify-between gap-2 px-3"
+        :class="paper ? 'pb-1' : 'border-b border-base-content/15 py-2'"
       >
-        <h2 class="bog-letters text-2xl leading-tight">{{ title }}</h2>
+        <h2
+          class="leading-tight"
+          :class="paper ? 'bog-letters text-2xl' : 'text-lg font-extrabold'"
+        >
+          {{ title }}
+        </h2>
         <button
-          v-if="!keepOpen"
+          v-if="!keepOpen && !paper"
+          type="button"
+          class="btn btn-ghost btn-sm"
+          @click="close"
+        >
+          Close
+        </button>
+        <button
+          v-else-if="!keepOpen"
           type="button"
           class="bog-close"
           aria-label="Close"
@@ -33,7 +53,8 @@
       </div>
       <footer
         v-if="$slots.actions"
-        class="flex shrink-0 flex-wrap gap-2 px-3 pt-2"
+        class="flex shrink-0 flex-wrap gap-2"
+        :class="paper ? 'px-3 pt-2' : 'border-t border-base-content/15 p-3'"
       >
         <slot name="actions" />
       </footer>
@@ -51,6 +72,8 @@ const props = defineProps<{
   title: string
   wide?: boolean
   keepOpen?: boolean
+  /** Bog Witch's own painted paper; other games keep their theme's panel. */
+  paper?: boolean
 }>()
 const emit = defineEmits<{ close: [] }>()
 

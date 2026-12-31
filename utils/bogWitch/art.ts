@@ -34,6 +34,7 @@ export const BOG_ART: Readonly<Record<string, string>> = {
       at(`witch/${id}`),
     ]),
   ),
+  'back/bog': at('back/bog'),
   'frame/familiar': at('frame/familiar'),
   'frame/potion': at('frame/potion'),
   'frame/hex': at('frame/hex'),

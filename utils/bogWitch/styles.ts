@@ -111,6 +111,7 @@ const GAME_SAMPLES: readonly BogSample[] = [
       file: sample.file.replace('icon-', 'ingredient/'),
     }),
   ),
+  { file: 'back/bog', name: 'Bog deck back', kind: 'frame' },
   { file: 'frame/familiar', name: 'Familiar frame', kind: 'frame' },
   { file: 'frame/potion', name: 'Potion frame', kind: 'frame' },
   { file: 'frame/hex', name: 'Hex frame', kind: 'frame' },

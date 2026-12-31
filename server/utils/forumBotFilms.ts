@@ -17,6 +17,7 @@ import {
   filmBoardOf,
   filmShotCount,
   pickFilmIdeas,
+  usedFilmIdeas,
   type FilmIdea,
 } from '~/utils/fifteenSeconds'
 import { forumBotThought } from '~/utils/forumBotMind'
@@ -47,13 +48,12 @@ export async function openFilmIdeas(
       roomId: room.isPrivate ? room.id : null,
       OR: [{ ideaChatId: { in: ids } }, { chatId: { in: ids } }],
     },
-    select: { ideaChatId: true, chatId: true },
+    select: { ideaChatId: true, chatId: true, status: true },
   })
-  return pickFilmIdeas(
-    posts,
-    new Set(films.flatMap((film) => [film.ideaChatId ?? 0, film.chatId ?? 0])),
-    filmBoardOf(room),
-  ).slice(0, FILM_IDEAS_SHOWN)
+  return pickFilmIdeas(posts, usedFilmIdeas(films), filmBoardOf(room)).slice(
+    0,
+    FILM_IDEAS_SHOWN,
+  )
 }
 
 /** Pitches a director should have to choose from. */

@@ -134,8 +134,6 @@ const sourcePageRedirects: Readonly<Record<string, string>> = {
   '/admin/checkmate-chaos': '/play/checkmate-chaos',
   '/admin/crystal-street': '/play/crystal-street',
   '/admin/emperor-of-dust': '/play/emperor-of-dust',
-  '/admin/rainbow-bullet-hell-space-princess':
-    '/play/rainbow-bullet-hell-space-princess',
   '/admin/save-the-plumber': '/play/save-the-plumber',
   '/admin/slime-city-pvp': '/play/slime-city-pvp',
   '/admin/zuzu-pinball': '/play/zuzu-pinball',

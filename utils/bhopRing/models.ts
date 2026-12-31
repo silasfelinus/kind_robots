@@ -26,7 +26,6 @@ import {
   type EnemyKind,
   type Hazard,
 } from './enemies'
-import { KEY_COLOR, KEY_REACH } from './keys'
 import type { Wall } from './walls'
 
 export const solid = (color: string, glow = 0.25) =>
@@ -332,32 +331,6 @@ export function buildWall(wall: Wall): Object3D {
   part(group, cap, trim, 0, 0.96, 0)
   const band = new BoxGeometry(width + 0.05, 0.04, depth + 0.05)
   part(group, band, trim, 0, 0.45, 0)
-  return group
-}
-
-/** A spinning key in a tall beam of light, to be seen from anywhere. */
-export function buildKey(): Group {
-  const group = new Group()
-  const gold = solid(KEY_COLOR, 0.6)
-  const beam = new MeshBasicMaterial({
-    color: KEY_COLOR,
-    transparent: true,
-    opacity: 0.55,
-    side: DoubleSide,
-    depthWrite: false,
-    fog: false,
-  })
-  part(group, new CylinderGeometry(3, 3, 120, 24, 1, true), beam, 0, 60, 0)
-  const pad = new CylinderGeometry(KEY_REACH, KEY_REACH, 0.12, 48)
-  part(group, pad, beam, 0, 0.07, 0)
-  const key = new Group()
-  key.name = 'key'
-  key.position.y = 4.5
-  part(key, new TorusGeometry(1.5, 0.45, 12, 32), gold, 0, 1.6, 0)
-  part(key, new BoxGeometry(0.75, 4.2, 0.75), gold, 0, -1.8, 0)
-  for (const y of [-2.3, -3.5])
-    part(key, new BoxGeometry(1.6, 0.6, 0.7), gold, 0.9, y, 0)
-  group.add(key)
   return group
 }
 

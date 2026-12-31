@@ -45,6 +45,6 @@ const practice = computed(() => {
 useHead({ title: 'Bhop Ring · Kind Robots' })
 useSeoMeta({
   description:
-    'Bunny-hop around a giant ring for three keys, reach the light in the middle, then choose which of three enemies hunts you next.',
+    'Bunny-hop around a giant ring, reach the light in the middle, then choose which of three enemies hunts you next.',
 })
 </script>

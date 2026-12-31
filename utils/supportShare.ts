@@ -100,6 +100,7 @@ const PLAY_TITLES: Record<string, string> = {
   'rainbow-bullet-hell-space-princess': 'Rainbow Bullet Hell Space Princess',
   'kind-band': 'Kind Band',
   'alien-midwife': 'Alien Midwife',
+  'alchemy-lab': 'Alchemy Lab',
   'bog-witch': 'Bog Witch',
   wizbattle: 'WizBattle',
   'zuzu-pinball': 'Zuzu Pinball',

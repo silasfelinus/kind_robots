@@ -1,17 +1,16 @@
 ---
 contentType: tab
-channelKey: admin
+channelKey: arcade
 tabKey: alchemy-lab
 label: Alchemy Lab
 title: Alchemy Lab
 subtitle: Four little globes, and 296 more to find
-summary: Brew two globes at a time and fill every shelf in the laboratory.
-description: Administrator preview of Alchemy Lab. Mix any two globes in the cauldron, solve the riddles on the empty places, and fill 300 permanent places on the shelves.
+summary: Brew two globes at a time and fill every shelf. Playtest version.
+description: A discovery game for one alchemist. Mix any two globes in the cauldron, solve the riddles on the empty places, and fill 300 permanent places on the shelves.
 icon: kind-icon:flask
 image: /alchemy-lab/laboratory.webp
-route: /admin/alchemy-lab
-sort: 15
-requiredRole: ADMIN
+route: /play/alchemy-lab
+sort: 118
 tutorial:
   title: Filling the shelves
   body: >-

@@ -242,9 +242,9 @@ export const PROJECT_PLACEMENTS: Record<string, ProjectPlacement> = {
     route: '/play/alien-midwife',
   },
   'alchemy-lab': {
-    channelKey: 'admin',
+    channelKey: 'arcade',
     tabKey: 'alchemy-lab',
-    route: '/admin/alchemy-lab',
+    route: '/play/alchemy-lab',
   },
   'bog-witch': {
     channelKey: 'arcade',

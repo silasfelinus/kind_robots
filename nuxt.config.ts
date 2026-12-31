@@ -385,6 +385,9 @@ const websiteConfig = defineNuxtConfig({
     '/wonderlab': { redirect: { to: '/plan', statusCode: 301 } },
     '/user-admin': { redirect: { to: '/admin/user-admin', statusCode: 302 } },
     '/storymaker': { redirect: { to: '/storybook', statusCode: 301 } },
+    '/admin/alchemy-lab': {
+      redirect: { to: '/play/alchemy-lab', statusCode: 302 },
+    },
     '/play/davinci': { redirect: { to: '/storybook', statusCode: 301 } },
     '/taskmaster': { redirect: { to: '/storybook', statusCode: 301 } },
     '/admin/music-video': {

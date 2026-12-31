@@ -83,6 +83,12 @@ const frame = computed(() => {
 .bog-card[data-category='hex'] {
   --tint: var(--color-warning);
 }
+/* The root wanders further in than the rope or the bramble. */
+button.bog-card[data-category='familiar'] {
+  --bog-over: 0.6em;
+  padding: 1.2em 0.55em 1.25em;
+  border-radius: 1.8em;
+}
 button.bog-card {
   clip-path: inset(-0.5em);
   cursor: pointer;
@@ -192,12 +198,19 @@ button.bog-card:focus-visible {
   }
 }
 @container bog (max-width: 460px) {
+  .bog-card-full .bog-card-art {
+    height: min(15rem, 25cqh);
+  }
   .bog-card:not(.bog-card-full) {
     --bog-vine: 1.6em;
     --bog-over: 0.18em;
     gap: 0.2em;
     padding: 0.7em 0.3em 0.75em;
     line-height: 1.18;
+  }
+  button.bog-card[data-category='familiar'] {
+    --bog-over: 0.32em;
+    padding: 1em 0.42em 0.95em;
   }
   .bog-card:not(.bog-card-full) .bog-card-band {
     gap: 0.25em;

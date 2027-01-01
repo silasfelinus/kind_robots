@@ -5,14 +5,22 @@
     data-testid="rainbow-guided-admin"
   >
     <header-page-bar compact>
-      <div class="flex min-w-0 flex-1 items-center gap-2 text-sm font-bold">
+      <div
+        class="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-sm font-bold"
+      >
         <Icon name="kind-icon:rainbow" class="size-4 shrink-0 text-primary" />
-        <span class="truncate">Rainbow Space Princess · guided flight</span>
+        <span class="mr-auto">Space Princess · Pinkwake cockpit</span>
+        <NuxtLink
+          to="/play/space-princess-vr#style-studies"
+          class="btn btn-xs shrink-0"
+        >
+          Checkpoint styles
+        </NuxtLink>
         <NuxtLink
           to="/play/rainbow-bullet-hell-space-princess"
-          class="btn btn-xs ml-auto shrink-0"
+          class="btn btn-xs shrink-0"
         >
-          2D cabinet
+          Original 2D game
         </NuxtLink>
       </div>
     </header-page-bar>

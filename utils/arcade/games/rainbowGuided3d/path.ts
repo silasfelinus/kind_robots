@@ -56,3 +56,21 @@ export function offsetAlongRail(
     z: origin.z + right.z * lateral + tangent.z * ahead,
   }
 }
+
+/** The pilot's eye stays over the ship, not behind its exterior sprite. */
+export function guided3dCockpitPose(
+  ship: Vec3,
+  pathTick: number,
+  seated: boolean,
+) {
+  const direction = guided3dTangent(pathTick)
+  const eye = { ...ship, y: ship.y + (seated ? 0.34 : 0.68) }
+  return {
+    eye,
+    ahead: {
+      x: eye.x + direction.x,
+      y: eye.y + direction.y,
+      z: eye.z + direction.z,
+    },
+  }
+}

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { rainbowBossPhase } from '../utils/arcade/games/rainbowPinkwakeBoss'
 import {
+  guided3dCockpitPose,
   guided3dHeading,
   guided3dPoint,
 } from '../utils/arcade/games/rainbowGuided3d/path'
@@ -195,4 +196,14 @@ test('boss telegraph is a readable window before a volley', () => {
   } else {
     assert.ok(state.pathTick <= GUIDED3D_PATH_TICKS)
   }
+})
+
+test('cockpit view rides at the pilot seat and looks forward along the rail', () => {
+  const ship = guided3dPoint(350)
+  const seated = guided3dCockpitPose(ship, 350, true)
+  const standing = guided3dCockpitPose(ship, 350, false)
+  assert.equal(seated.eye.x, ship.x)
+  assert.equal(seated.eye.z, ship.z)
+  assert.ok(seated.eye.y > ship.y && seated.eye.y < standing.eye.y)
+  assert.ok(seated.ahead.z > seated.eye.z)
 })

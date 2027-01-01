@@ -56,6 +56,7 @@ const AHEAD_SECONDS = 1.3
 const LOOK_MS = 350
 /** One helping of work on the instruments, and the rest after it. */
 const WORK_MS = 4
+const MOST_WORK_MS = 24
 const REST_MS = 22
 /** What the music steps back for. */
 const SOLOS: ReadonlySet<LabSound> = new Set([
@@ -176,9 +177,14 @@ export class LabSounds {
 
   private work() {
     if (this.bench || !this.making || this.levels.music <= 0) return
+    const asked = performance.now()
     this.bench = setTimeout(() => {
       this.bench = null
-      const stop = performance.now() + WORK_MS
+      // Where a turn is long in coming, a helping can be bigger unnoticed.
+      const waited = performance.now() - asked
+      const stop =
+        performance.now() +
+        Math.min(MOST_WORK_MS, Math.max(WORK_MS, waited * 0.15))
       while (this.making && performance.now() < stop)
         if (this.making.next().done) this.making = null
       this.work()

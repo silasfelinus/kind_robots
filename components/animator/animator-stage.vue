@@ -28,6 +28,12 @@ import {
   type AdultLook,
 } from '@/utils/adultStudio'
 import { buildInsertable } from '@/utils/adultStudioInsertables'
+import {
+  POSE_JOINTS,
+  PRACTICE_RIG,
+  type PoseJoint,
+  type PracticePose,
+} from '@/utils/animatorPosePractice'
 
 const props = defineProps<{
   src: string
@@ -40,6 +46,7 @@ const props = defineProps<{
   clip: string
   speed: number
   face: Record<string, number>
+  practicePose?: PracticePose | null
 }>()
 const emit = defineEmits<{
   loaded: [{ clips: string[]; shapes: string[] }]
@@ -62,6 +69,13 @@ let action: THREE.AnimationAction | null = null
 let clips: THREE.AnimationClip[] = []
 let frame = 0
 let version = 0
+let practicing = false
+const restJoints = new Map<
+  PoseJoint,
+  { bone: THREE.Bone; rest: THREE.Quaternion }
+>()
+const offset = new THREE.Quaternion()
+const euler = new THREE.Euler()
 const animated = new WeakMap<THREE.Mesh, number[]>()
 
 function dispose(object: THREE.Object3D) {
@@ -82,6 +96,8 @@ function clearModel() {
   mixer = null
   action = null
   clips = []
+  restJoints.clear()
+  practicing = false
   if (model) {
     scene.remove(model)
     dispose(model)
@@ -190,7 +206,7 @@ async function dress(root: THREE.Object3D) {
 }
 
 function play(name: string) {
-  if (!mixer) return
+  if (!mixer || practicing) return
   const clip = clips.find((item) => item.name === name)
   if (!clip) return
   const next = mixer.clipAction(clip)
@@ -198,6 +214,35 @@ function play(name: string) {
   next.reset().play()
   if (action) next.crossFadeFrom(action, 0.3, false)
   action = next
+}
+
+function applyPracticePose() {
+  const pose =
+    props.src === PRACTICE_RIG && !props.previewOnly && !props.insertable
+      ? props.practicePose
+      : null
+  if (pose && restJoints.size) {
+    if (!practicing) {
+      mixer?.stopAllAction()
+      action = null
+      practicing = true
+    }
+    for (const [name, { bone, rest }] of restJoints) {
+      const [x, y, z] = pose[name] ?? [0, 0, 0]
+      offset.setFromEuler(
+        euler.set(
+          THREE.MathUtils.degToRad(x),
+          THREE.MathUtils.degToRad(y),
+          THREE.MathUtils.degToRad(z),
+        ),
+      )
+      bone.quaternion.copy(rest).multiply(offset)
+    }
+  } else if (practicing) {
+    for (const { bone, rest } of restJoints.values()) bone.quaternion.copy(rest)
+    practicing = false
+    play(props.clip)
+  }
 }
 
 function eachFace(run: (mesh: THREE.Mesh, weights: number[]) => void) {
@@ -217,7 +262,7 @@ function updatePose(delta: number) {
     const saved = animated.get(mesh)
     if (saved) saved.forEach((value, index) => (weights[index] = value))
   })
-  mixer?.update(delta)
+  if (!practicing) mixer?.update(delta)
   eachFace((mesh, weights) => {
     animated.set(mesh, [...weights])
     for (const [name, index] of Object.entries(mesh.morphTargetDictionary!))
@@ -254,6 +299,14 @@ async function load() {
     model.traverse((node) => (node.frustumCulled = false))
     scene.add(model)
     mixer = new THREE.AnimationMixer(model)
+    if (props.src === PRACTICE_RIG && !props.previewOnly) {
+      for (const name of Object.keys(POSE_JOINTS) as PoseJoint[]) {
+        const bone = model.getObjectByName(name)
+        if (bone instanceof THREE.Bone)
+          restJoints.set(name, { bone, rest: bone.quaternion.clone() })
+      }
+    }
+    applyPracticePose()
     play(props.clip)
     ready.value = true
     emit('loaded', {
@@ -328,6 +381,7 @@ onMounted(() => {
 
 watch(() => props.src, load)
 watch(() => props.clip, play)
+watch(() => props.practicePose, applyPracticePose)
 watch(
   () => [
     props.hair,

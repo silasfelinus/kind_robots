@@ -57,6 +57,13 @@ test('duplicate IDs, unapproved references and invalid transforms are rejected',
     }),
     scene,
   )
+  assert.equal(
+    setSceneTransform(scene, 'actor', {
+      ...defaultSceneTransform(),
+      position: Array(3),
+    }),
+    scene,
+  )
   for (let i = 1; i < MAX_SCENE_INSTANCES; i++)
     scene = addSceneInstance(scene, 'top-hat', `prop-${i}`)
   assert.equal(scene.instances.length, MAX_SCENE_INSTANCES)

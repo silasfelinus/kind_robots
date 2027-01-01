@@ -63,7 +63,7 @@ function vector(
   if (
     !Array.isArray(value) ||
     value.length !== 3 ||
-    !value.every(
+    ![...value].every(
       (n) => typeof n === 'number' && Number.isFinite(n) && n >= min && n <= max,
     )
   )

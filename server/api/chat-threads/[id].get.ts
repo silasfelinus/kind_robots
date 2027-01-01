@@ -12,6 +12,7 @@ import prisma from '@/server/utils/prisma'
 import { errorHandler } from '@/server/utils/error'
 import { chatDrawingsOf, landChatDrawings } from '@/server/utils/chatDrawings'
 import {
+  CHAT_MESSAGE_EXTRAS,
   chatFriendEnabled,
   encounterCard,
   ensureReplyJob,
@@ -35,6 +36,7 @@ import {
   protectArtState,
   threadCallVoice,
 } from '@/server/utils/chatFriendCallService'
+import { viewerShowsMature } from '@/server/utils/contentAccess'
 import { originLabel, parseScene } from '@/utils/chatFriendEncounter'
 import { chatReplyTokens } from '@/utils/chatReplyControls'
 import { isUnnamedThread } from '@/utils/chatThreadTitle'
@@ -85,8 +87,9 @@ export default defineEventHandler(async (event) => {
       where: { threadId: thread.id },
       orderBy: { id: 'desc' },
       take: 120,
-      include: { picture: { select: { isMature: true } } },
+      include: CHAT_MESSAGE_EXTRAS,
     })
+    const eligible = viewerShowsMature(auth.user)
     const drawings = await chatDrawingsOf(auth.user.id, messages)
     const [live, protect] = await Promise.all([liveCall(), protectArtState()])
     const { activity, awayLine, problem, previewText } = await threadActivity(
@@ -127,7 +130,7 @@ export default defineEventHandler(async (event) => {
         voiceSubject: crossover ? null : await partnerVoiceSubject(thread),
         expressionArt: await expressionArt(ref.kind, ref.id),
         messages: messages.reverse().map((row) => ({
-          ...publicChatMessage(row),
+          ...publicChatMessage(row, eligible),
           ...drawings.get(row.id),
           ...(row.sender === 'USER' &&
           /^[a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12}$/i.test(

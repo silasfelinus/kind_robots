@@ -1,5 +1,6 @@
 // /server/utils/userPurge.ts
 import prisma from './prisma'
+import { removeAccountChatFiles } from './chatFileFolder'
 import { eraseForumRooms } from './forumRoomStore'
 import type { OnlineMatch } from './onlineMatchService'
 import { removeOnlineMatchMember } from './onlineMatchMemberRemoval'
@@ -16,7 +17,7 @@ export type UserPurgeCounts = Record<string, number>
 export async function deleteUserWithOwnedData(
   userId: number,
 ): Promise<UserPurgeCounts> {
-  return prisma.$transaction(
+  const purged = await prisma.$transaction(
     async (tx) => {
       const counts: UserPurgeCounts = {}
       const track = (label: string, result: { count: number }) => {
@@ -187,4 +188,8 @@ export async function deleteUserWithOwnedData(
     },
     { timeout: 30000 },
   )
+  await removeAccountChatFiles(userId).catch((error) => {
+    console.warn(`[user-purge] chat files of ${userId} are still there`, error)
+  })
+  return purged
 }

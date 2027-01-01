@@ -116,16 +116,18 @@ enum ChatAttachmentKind {
   MARKDOWN
 }
 
-/// Bounded document bytes kept apart from message polling and model inputs.
-/// Ownership comes only from ChatMessage.thread.userId. Attachment data is
-/// deleted with that message, not shared or copied to another thread.
+/// A PDF, text or Markdown file sent along with a text (utils/chatFile.ts). The
+/// file is in the private kindrobots folder at storageKey and is deleted with
+/// its text (server/utils/chatFiles.ts). Ownership comes only from
+/// ChatMessage.thread.userId. bytes is unused.
 model ChatMessageAttachment {
   messageId Int                @id
   kind      ChatAttachmentKind
   fileName  String             @db.VarChar(140)
   sizeBytes Int
   isMature  Boolean            @default(true)
-  bytes     Bytes              @db.MediumBlob
+  storageKey String            @db.VarChar(80)
+  bytes     Bytes?             @db.MediumBlob
   message   ChatMessage        @relation(fields: [messageId], references: [id], onDelete: Cascade)
 }
 

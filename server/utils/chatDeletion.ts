@@ -4,11 +4,13 @@
 // A deleted text also leaves whatever would hand it to a model again: the
 // reply that is waiting in line, the memory digest that has not run yet, the
 // queue's old job rows and any walk-in's handoff. A deleted thread takes its
-// pictures, its calls and what the partner learned in it along. Copies in a
+// pictures, its files, its calls and what the partner learned in it along.
+// Files go last, so that one that will not go keeps its text too. Copies in a
 // thread that was started from a reply are that thread's own and stay.
 import { createError } from 'h3'
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from './prisma'
+import { removeChatFiles } from './chatFileFolder'
 import { liveCall } from './chatFriendCallService'
 import { findThreadText } from './chatThreadBranch'
 import { TEXT_JOB_TERMINAL_STATUSES } from './textJobContract'
@@ -206,6 +208,10 @@ export async function deleteThreadText(thread: OwnThread, messageId: number) {
         { askedById: message.id, landedAt: null },
       ],
     })
+    const files = await tx.chatMessageAttachment.findMany({
+      where: { messageId: message.id },
+      select: { storageKey: true },
+    })
     await tx.chatMessage.deleteMany({
       where: { id: message.id, threadId: thread.id },
     })
@@ -227,6 +233,7 @@ export async function deleteThreadText(thread: OwnThread, messageId: number) {
         where: { id: thread.id, unreadCount: { gt: 0 } },
         data: { unreadCount: { decrement: 1 } },
       })
+    await removeChatFiles(files.map((file) => file.storageKey))
   })
   await forgetJobs(
     thread,
@@ -296,9 +303,14 @@ export async function deleteThread(thread: OwnThread) {
       }
     }
     await forgetDrawings(tx, { threadId: thread.id })
+    const files = await tx.chatMessageAttachment.findMany({
+      where: { message: { threadId: thread.id } },
+      select: { storageKey: true },
+    })
     await tx.chatThread.deleteMany({
       where: { id: thread.id, userId: thread.userId },
     })
+    await removeChatFiles(files.map((file) => file.storageKey))
   })
   await forgetJobs(thread)
 }

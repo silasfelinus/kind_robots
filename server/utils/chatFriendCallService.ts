@@ -14,6 +14,7 @@ import { userHasRole, userIsAdmin } from './authUser'
 import type { requireVoiceSettingUser } from './characterVoiceSettings'
 import { chatArtDelay } from './chatArtDelay'
 import { chatArtHold } from './chatArtHold'
+import { recentChatFile } from './chatFiles'
 import { recallForPrompt, ensureBond } from './chatFriendMemoryService'
 import { parseTextJobEnqueue, textJobDefaultsFromEnv } from './textJobContract'
 import { replyTokenBudget } from '@/utils/serendipityChatPreset'
@@ -24,6 +25,7 @@ import {
   answerCompanionToolQuestion,
   chatToolHonesty,
 } from './serendipityChatTools'
+import { fileInstruction } from '@/utils/chatFile'
 import { historyMessages } from '@/utils/chatFriend'
 import {
   CHAT_CALL_HISTORY,
@@ -386,6 +388,7 @@ export async function ensureCallReplyJob(
     thread,
     unanswered.map((row) => row.content),
   )
+  const hasFile = await recentChatFile(thread.id)
   const honesty = await chatToolHonesty(
     { ...thread, origin: 'DIRECT' },
     unanswered.map((row) => row.content),
@@ -399,7 +402,13 @@ export async function ensureCallReplyJob(
       messages: [
         {
           role: 'system',
-          content: [system, memory, callInstruction(viewerName), honesty]
+          content: [
+            system,
+            memory,
+            callInstruction(viewerName),
+            hasFile ? fileInstruction(viewerName) : '',
+            honesty,
+          ]
             .filter(Boolean)
             .join('\n\n'),
         },

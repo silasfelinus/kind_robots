@@ -29,6 +29,7 @@ import {
   CHAT_PICTURE_ONLY_TEXT,
   type ChatPictureInput,
 } from '@/utils/chatPicture'
+import { CHAT_FILE_ONLY_TEXT, type ChatFileCard } from '@/utils/chatFile'
 import type { ChatChoices } from '@/utils/chatChoices'
 import type { ChatDrawing } from '@/utils/chatDrawing'
 import type { ChatResponder } from '@/utils/chatResponder'
@@ -59,6 +60,8 @@ export type ChatFriendMessage = {
   /** Set when a screenshot was sent along or a companion drew a picture, with
    * what it is of. loadPicture fetches it. */
   picture?: { isMature: boolean; drawn?: string } | null
+  /** The file sent along with this text. downloadFile gets it. */
+  file?: ChatFileCard | null
   /** How far a picture is that this text of hers promised. */
   drawing?: ChatDrawing
   pending?: boolean
@@ -66,6 +69,21 @@ export type ChatFriendMessage = {
 }
 
 type ChatThreadProject = { slug: string; title: string }
+
+const FILE_TIMEOUT_MS = 180_000
+
+function fileForm(
+  content: string,
+  requestId: string,
+  { file, isMature }: { file: File; isMature: boolean },
+) {
+  const form = new FormData()
+  form.set('content', content)
+  form.set('requestId', requestId)
+  form.set('isMature', String(isMature))
+  form.set('file', file, file.name)
+  return form
+}
 
 export type ChatFriendThreadSummary = {
   id: number
@@ -772,10 +790,16 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     avatarNotice.value = ''
   }
 
-  async function send(text: string, picture?: ChatPictureInput) {
+  async function send(
+    text: string,
+    picture?: ChatPictureInput,
+    file?: { file: File; isMature: boolean },
+  ) {
     const thread = active.value
     const generation = openGeneration
-    const content = text.trim() || (picture ? CHAT_PICTURE_ONLY_TEXT : '')
+    const content =
+      text.trim() ||
+      (file ? CHAT_FILE_ONLY_TEXT : picture ? CHAT_PICTURE_ONLY_TEXT : '')
     if (!thread || !content || sending.value) return false
     if (!enabled.value) {
       error.value = 'Texting is paused. Your message was not sent.'
@@ -803,11 +827,13 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     error.value = ''
     notice.value = ''
     try {
-      const body = JSON.stringify({
-        content,
-        requestId,
-        ...(picture ? { picture } : {}),
-      })
+      const body = file
+        ? fileForm(content, requestId, file)
+        : JSON.stringify({
+            content,
+            requestId,
+            ...(picture ? { picture } : {}),
+          })
       const response = await performFetch<{
         message: ChatFriendMessage
         issue: string | null
@@ -815,6 +841,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
         `/api/chat-threads/${thread.thread.id}/messages`,
         { method: 'POST', body },
         2,
+        file ? FILE_TIMEOUT_MS : undefined,
       )
       if (generation !== openGeneration)
         return Boolean(response.success && response.data)
@@ -1084,6 +1111,43 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     return true
   }
 
+  /** Saves the file a text carries to the viewer's device. Returns what went
+   * wrong, or an empty line. */
+  async function downloadFile(threadId: number, messageId: number) {
+    const failed = 'The file could not be downloaded.'
+    const token = user.token || user.user?.token || ''
+    try {
+      const response = await fetch(
+        `/api/chat-threads/${threadId}/files/${messageId}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: 'no-store',
+          signal: AbortSignal.timeout(FILE_TIMEOUT_MS),
+        },
+      )
+      if (!response.ok) {
+        const problem = (await response.json().catch(() => null)) as {
+          message?: string
+        } | null
+        return problem?.message || failed
+      }
+      const name =
+        active.value?.thread.id === threadId
+          ? active.value.messages.find((row) => row.id === messageId)?.file
+              ?.name
+          : null
+      const url = URL.createObjectURL(await response.blob())
+      const link = document.createElement('a')
+      link.href = url
+      link.download = name || 'file'
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(url), 60_000)
+      return ''
+    } catch {
+      return failed
+    }
+  }
+
   /** The picture a text carries, ready for an img. */
   async function loadPicture(
     threadId: number,
@@ -1248,6 +1312,7 @@ export const useChatFriendStore = defineStore('chatFriend', () => {
     setResponder,
     setReplyTokens,
     loadPicture,
+    downloadFile,
     stopPolling,
   }
 })

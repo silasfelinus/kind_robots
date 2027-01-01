@@ -97,7 +97,13 @@ import {
   withoutOpenChoices,
 } from '@/utils/chatChoices'
 import { CHAT_TITLE_LINE_TOKENS } from '@/utils/chatThreadTitle'
+import {
+  fileInstruction,
+  type ChatFileCard,
+  type ChatFileKind,
+} from '@/utils/chatFile'
 import { pictureInstruction } from '@/utils/chatPicture'
+import { recentChatFile } from './chatFiles'
 import { recentChatPicture } from './chatPictures'
 import { honestAboutPictures } from './chatDrawings'
 import { openTextJobResult } from './sealedJob'
@@ -914,10 +920,18 @@ export async function ensureReplyJob(
       textJobId: null,
     },
     orderBy: { id: 'desc' },
-    select: { id: true, content: true, kind: true },
+    select: {
+      id: true,
+      content: true,
+      kind: true,
+      attachment: { select: { messageId: true } },
+    },
   })
   if (!target) return { queued: false, issue: null }
-  if (await answerCompanionToolQuestion(auth, thread.id, target))
+  if (
+    !target.attachment &&
+    (await answerCompanionToolQuestion(auth, thread.id, target))
+  )
     return { queued: false, issue: null }
   const eligible = viewerShowsMature(auth.user)
   const pictureId = await recentChatPicture(thread.id, eligible)
@@ -986,6 +1000,7 @@ export async function ensureReplyJob(
     unanswered.map((row) => row.content),
   )
   const work = await recentWorkNote(auth, thread)
+  const hasFile = await recentChatFile(thread.id)
   const mayAsk =
     thread.origin === 'DIRECT' && (await isCompanionBot(thread.botId))
   const now = new Date()
@@ -1002,6 +1017,7 @@ export async function ensureReplyJob(
             work,
             memory,
             seeing ? pictureInstruction(viewerName) : '',
+            hasFile ? fileInstruction(viewerName) : '',
             reactionNote(viewerName, answered),
             prompt.tail,
             mayAsk ? choicesInstruction(viewerName) : '',
@@ -1140,21 +1156,51 @@ export async function threadActivity(
   }
 }
 
-export function publicChatMessage(row: {
-  id: number
-  createdAt: Date
-  sender: string
-  kind: string
-  content: string
-  expression: string | null
-  status: string
-  error: string | null
-  speaker?: string | null
-  linkThreadId?: number | null
-  reaction?: string | null
-  choices?: string | null
-  picture?: { isMature: boolean } | null
-}) {
+/** What publicChatMessage needs beside the text itself. */
+export const CHAT_MESSAGE_EXTRAS = {
+  picture: { select: { isMature: true } },
+  attachment: {
+    select: { kind: true, fileName: true, sizeBytes: true, isMature: true },
+  },
+} as const
+
+function fileCard(
+  file: {
+    kind: ChatFileKind
+    fileName: string
+    sizeBytes: number
+    isMature: boolean
+  },
+  showMature: boolean,
+): ChatFileCard {
+  const hidden = file.isMature && !showMature
+  return {
+    kind: file.kind,
+    name: hidden ? '' : file.fileName,
+    sizeBytes: hidden ? 0 : file.sizeBytes,
+    hidden,
+  }
+}
+
+export function publicChatMessage(
+  row: {
+    id: number
+    createdAt: Date
+    sender: string
+    kind: string
+    content: string
+    expression: string | null
+    status: string
+    error: string | null
+    speaker?: string | null
+    linkThreadId?: number | null
+    reaction?: string | null
+    choices?: string | null
+    picture?: { isMature: boolean } | null
+    attachment?: Parameters<typeof fileCard>[0] | null
+  },
+  showMature = false,
+) {
   return {
     id: row.id,
     createdAt: row.createdAt,
@@ -1169,6 +1215,7 @@ export function publicChatMessage(row: {
     reaction: row.reaction ?? null,
     choices: parseChoices(row.choices),
     picture: row.picture ? { isMature: row.picture.isMature } : null,
+    file: row.attachment ? fileCard(row.attachment, showMature) : null,
   }
 }
 

@@ -29,6 +29,10 @@ import {
 } from '@/utils/adultStudio'
 import { buildInsertable } from '@/utils/adultStudioInsertables'
 import {
+  inspectAnimationRig,
+  type RigInspection,
+} from '@/utils/animatorRigInspection'
+import {
   POSE_JOINTS,
   PRACTICE_RIG,
   type PoseJoint,
@@ -47,10 +51,12 @@ const props = defineProps<{
   speed: number
   face: Record<string, number>
   practicePose?: PracticePose | null
+  inspectOnly?: boolean
 }>()
 const emit = defineEmits<{
   loaded: [{ clips: string[]; shapes: string[] }]
   failed: [string]
+  inspected: [RigInspection]
 }>()
 
 const CURLS = { scale: 1.6, lift: 0.5, forward: -0.3, color: 0x17131c }
@@ -206,7 +212,7 @@ async function dress(root: THREE.Object3D) {
 }
 
 function play(name: string) {
-  if (!mixer || practicing) return
+  if (!mixer || practicing || props.inspectOnly) return
   const clip = clips.find((item) => item.name === name)
   if (!clip) return
   const next = mixer.clipAction(clip)
@@ -309,6 +315,7 @@ async function load() {
     applyPracticePose()
     play(props.clip)
     ready.value = true
+    emit('inspected', inspectAnimationRig(model, gltf.animations))
     emit('loaded', {
       clips: clips.map((clip) => clip.name),
       shapes: faceShapes(model),
@@ -382,6 +389,17 @@ onMounted(() => {
 watch(() => props.src, load)
 watch(() => props.clip, play)
 watch(() => props.practicePose, applyPracticePose)
+watch(
+  () => props.inspectOnly,
+  (inspectOnly) => {
+    if (inspectOnly) {
+      mixer?.stopAllAction()
+      action = null
+    } else {
+      play(props.clip)
+    }
+  },
+)
 watch(
   () => [
     props.hair,

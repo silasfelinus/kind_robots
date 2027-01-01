@@ -56,6 +56,8 @@ import {
   readForumBotIdeas,
   readForumBotPictures,
   readForumBotPost,
+  forumBotUserPrompt,
+  withoutOpenIdeas,
   withoutForumBotFooter,
 } from '../forumBotPrompts'
 
@@ -329,16 +331,75 @@ const drewTower = (hours: number) => [
     at: ago(hours),
   }),
 ]
-const towerAgain =
-  'a child with a yellow hat, bright morning, a tower of wooden blocks, the bird waits on the table'
+const again = (prompt: string, title = '') => ({ title, prompt })
+const towerAgain = again(
+  'a child with a yellow hat, bright morning, a tower of wooden blocks, the bird waits on the table',
+)
 assert.ok(isPictureAgain(towerAgain, drewTower(5), NOW))
 assert.ok(!isPictureAgain(towerAgain, drewTower(100), NOW))
 assert.ok(
   !isPictureAgain(
-    'one child in a yellow hat rowing a teapot across a flooded library, owls reading',
+    again(
+      'one child in a yellow hat rowing a teapot across a flooded library, owls reading',
+    ),
     drewTower(5),
     NOW,
   ),
+)
+// What a picture is of comes first, so a new surrounding does not make it new.
+const drewButton = [
+  post(1, 2, null, {
+    title: 'A Single Button in the Moonlight',
+    picture:
+      'one button, smooth and worn, on a wooden window ledge, lying in the moonlight, beside a single fallen feather, a bent paper clip, a cracked porcelain cup, layered cut-paper diorama, crisp silhouettes',
+    at: ago(1),
+  }),
+]
+assert.ok(
+  isPictureAgain(
+    again(
+      'one button, smooth and worn, on a wooden window ledge, lying in the moonlight, a puddle reflecting the moon, deep shadow of the street, film noir photograph',
+    ),
+    drewButton,
+    NOW,
+  ),
+)
+assert.ok(
+  !isPictureAgain(
+    again(
+      'a goat in a raincoat selling umbrellas on a pier, one button missing, moonlight on a wooden crate',
+    ),
+    drewButton,
+    NOW,
+  ),
+)
+// Neither does the same title over something else.
+assert.ok(
+  isPictureAgain(
+    again('a goat on a pier', 'Single button in the moonlight!'),
+    drewButton,
+    NOW,
+  ),
+)
+
+// A second try for ideas no longer sees the ideas it copied.
+const ideasAsk = {
+  form: 'IDEAS' as const,
+  reading: '',
+  count: 1,
+  ownTopic: true,
+}
+assert.equal(
+  withoutOpenIdeas(
+    forumBotUserPrompt({
+      ...ideasAsk,
+      ideas: [
+        { id: 1, title: 'Three Clay Fingers', prompt: 'three clay fingers' },
+        { id: 2, title: 'A button', prompt: 'one button on a ledge' },
+      ],
+    }),
+  ),
+  forumBotUserPrompt({ ...ideasAsk, ideas: [] }),
 )
 
 // Its own favourite details rest for a while, but it stays who it is.
@@ -811,6 +872,16 @@ const talkIds = (extra: ReturnType<typeof post>[] = []) =>
     ...extra,
   ]).map(({ id }) => id)
 assert.deepEqual(talkIds(), [3])
+// Where artists are told what was drawn, no thread is ever drawn twice.
+const older = Array.from({ length: 12 }, (_, index) =>
+  drawnPost(20 + index, `Picture ${index}`, index ? `Other ${index}` : 'Soup'),
+)
+const soup = post(4, 4, null, { title: 'Soup', content: 'Hot.', at: ago(3) })
+assert.equal(forumTalkToDraw([soup], older).length, 0)
+assert.equal(
+  forumTalkToDraw([soup, ...older]).filter((p) => p.id === 4).length,
+  1,
+)
 const nod = (form: 'REPLY' | 'THREAD') =>
   readForumBotPost({
     raw: JSON.stringify({ title: 'A small nod', body: 'Oh, yes!' }),

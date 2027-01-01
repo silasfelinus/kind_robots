@@ -14,9 +14,10 @@ import type * as Prisma from "../internal/prismaNamespace"
 
 /**
  * Model ChatMessageAttachment
- * Bounded document bytes kept apart from message polling and model inputs.
- * Ownership comes only from ChatMessage.thread.userId. Attachment data is
- * deleted with that message, not shared or copied to another thread.
+ * A PDF, text or Markdown file sent along with a text (utils/chatFile.ts). The
+ * file is in the private kindrobots folder at storageKey and is deleted with
+ * its text (server/utils/chatFiles.ts). Ownership comes only from
+ * ChatMessage.thread.userId. bytes is unused.
  */
 export type ChatMessageAttachmentModel = runtime.Types.Result.DefaultSelection<Prisma.$ChatMessageAttachmentPayload>
 
@@ -44,6 +45,7 @@ export type ChatMessageAttachmentMinAggregateOutputType = {
   fileName: string | null
   sizeBytes: number | null
   isMature: boolean | null
+  storageKey: string | null
   bytes: runtime.Bytes | null
 }
 
@@ -53,6 +55,7 @@ export type ChatMessageAttachmentMaxAggregateOutputType = {
   fileName: string | null
   sizeBytes: number | null
   isMature: boolean | null
+  storageKey: string | null
   bytes: runtime.Bytes | null
 }
 
@@ -62,6 +65,7 @@ export type ChatMessageAttachmentCountAggregateOutputType = {
   fileName: number
   sizeBytes: number
   isMature: number
+  storageKey: number
   bytes: number
   _all: number
 }
@@ -83,6 +87,7 @@ export type ChatMessageAttachmentMinAggregateInputType = {
   fileName?: true
   sizeBytes?: true
   isMature?: true
+  storageKey?: true
   bytes?: true
 }
 
@@ -92,6 +97,7 @@ export type ChatMessageAttachmentMaxAggregateInputType = {
   fileName?: true
   sizeBytes?: true
   isMature?: true
+  storageKey?: true
   bytes?: true
 }
 
@@ -101,6 +107,7 @@ export type ChatMessageAttachmentCountAggregateInputType = {
   fileName?: true
   sizeBytes?: true
   isMature?: true
+  storageKey?: true
   bytes?: true
   _all?: true
 }
@@ -197,7 +204,8 @@ export type ChatMessageAttachmentGroupByOutputType = {
   fileName: string
   sizeBytes: number
   isMature: boolean
-  bytes: runtime.Bytes
+  storageKey: string
+  bytes: runtime.Bytes | null
   _count: ChatMessageAttachmentCountAggregateOutputType | null
   _avg: ChatMessageAttachmentAvgAggregateOutputType | null
   _sum: ChatMessageAttachmentSumAggregateOutputType | null
@@ -229,7 +237,8 @@ export type ChatMessageAttachmentWhereInput = {
   fileName?: Prisma.StringFilter<"ChatMessageAttachment"> | string
   sizeBytes?: Prisma.IntFilter<"ChatMessageAttachment"> | number
   isMature?: Prisma.BoolFilter<"ChatMessageAttachment"> | boolean
-  bytes?: Prisma.BytesFilter<"ChatMessageAttachment"> | runtime.Bytes
+  storageKey?: Prisma.StringFilter<"ChatMessageAttachment"> | string
+  bytes?: Prisma.BytesNullableFilter<"ChatMessageAttachment"> | runtime.Bytes | null
   message?: Prisma.XOR<Prisma.ChatMessageScalarRelationFilter, Prisma.ChatMessageWhereInput>
 }
 
@@ -239,7 +248,8 @@ export type ChatMessageAttachmentOrderByWithRelationInput = {
   fileName?: Prisma.SortOrder
   sizeBytes?: Prisma.SortOrder
   isMature?: Prisma.SortOrder
-  bytes?: Prisma.SortOrder
+  storageKey?: Prisma.SortOrder
+  bytes?: Prisma.SortOrderInput | Prisma.SortOrder
   message?: Prisma.ChatMessageOrderByWithRelationInput
   _relevance?: Prisma.ChatMessageAttachmentOrderByRelevanceInput
 }
@@ -253,7 +263,8 @@ export type ChatMessageAttachmentWhereUniqueInput = Prisma.AtLeast<{
   fileName?: Prisma.StringFilter<"ChatMessageAttachment"> | string
   sizeBytes?: Prisma.IntFilter<"ChatMessageAttachment"> | number
   isMature?: Prisma.BoolFilter<"ChatMessageAttachment"> | boolean
-  bytes?: Prisma.BytesFilter<"ChatMessageAttachment"> | runtime.Bytes
+  storageKey?: Prisma.StringFilter<"ChatMessageAttachment"> | string
+  bytes?: Prisma.BytesNullableFilter<"ChatMessageAttachment"> | runtime.Bytes | null
   message?: Prisma.XOR<Prisma.ChatMessageScalarRelationFilter, Prisma.ChatMessageWhereInput>
 }, "messageId">
 
@@ -263,7 +274,8 @@ export type ChatMessageAttachmentOrderByWithAggregationInput = {
   fileName?: Prisma.SortOrder
   sizeBytes?: Prisma.SortOrder
   isMature?: Prisma.SortOrder
-  bytes?: Prisma.SortOrder
+  storageKey?: Prisma.SortOrder
+  bytes?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.ChatMessageAttachmentCountOrderByAggregateInput
   _avg?: Prisma.ChatMessageAttachmentAvgOrderByAggregateInput
   _max?: Prisma.ChatMessageAttachmentMaxOrderByAggregateInput
@@ -280,7 +292,8 @@ export type ChatMessageAttachmentScalarWhereWithAggregatesInput = {
   fileName?: Prisma.StringWithAggregatesFilter<"ChatMessageAttachment"> | string
   sizeBytes?: Prisma.IntWithAggregatesFilter<"ChatMessageAttachment"> | number
   isMature?: Prisma.BoolWithAggregatesFilter<"ChatMessageAttachment"> | boolean
-  bytes?: Prisma.BytesWithAggregatesFilter<"ChatMessageAttachment"> | runtime.Bytes
+  storageKey?: Prisma.StringWithAggregatesFilter<"ChatMessageAttachment"> | string
+  bytes?: Prisma.BytesNullableWithAggregatesFilter<"ChatMessageAttachment"> | runtime.Bytes | null
 }
 
 export type ChatMessageAttachmentCreateInput = {
@@ -288,7 +301,8 @@ export type ChatMessageAttachmentCreateInput = {
   fileName: string
   sizeBytes: number
   isMature?: boolean
-  bytes: runtime.Bytes
+  storageKey: string
+  bytes?: runtime.Bytes | null
   message: Prisma.ChatMessageCreateNestedOneWithoutAttachmentInput
 }
 
@@ -298,7 +312,8 @@ export type ChatMessageAttachmentUncheckedCreateInput = {
   fileName: string
   sizeBytes: number
   isMature?: boolean
-  bytes: runtime.Bytes
+  storageKey: string
+  bytes?: runtime.Bytes | null
 }
 
 export type ChatMessageAttachmentUpdateInput = {
@@ -306,7 +321,8 @@ export type ChatMessageAttachmentUpdateInput = {
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  bytes?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  bytes?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
   message?: Prisma.ChatMessageUpdateOneRequiredWithoutAttachmentNestedInput
 }
 
@@ -316,7 +332,8 @@ export type ChatMessageAttachmentUncheckedUpdateInput = {
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  bytes?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  bytes?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
 }
 
 export type ChatMessageAttachmentCreateManyInput = {
@@ -325,7 +342,8 @@ export type ChatMessageAttachmentCreateManyInput = {
   fileName: string
   sizeBytes: number
   isMature?: boolean
-  bytes: runtime.Bytes
+  storageKey: string
+  bytes?: runtime.Bytes | null
 }
 
 export type ChatMessageAttachmentUpdateManyMutationInput = {
@@ -333,7 +351,8 @@ export type ChatMessageAttachmentUpdateManyMutationInput = {
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  bytes?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  bytes?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
 }
 
 export type ChatMessageAttachmentUncheckedUpdateManyInput = {
@@ -342,7 +361,8 @@ export type ChatMessageAttachmentUncheckedUpdateManyInput = {
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  bytes?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  bytes?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
 }
 
 export type ChatMessageAttachmentNullableScalarRelationFilter = {
@@ -362,6 +382,7 @@ export type ChatMessageAttachmentCountOrderByAggregateInput = {
   fileName?: Prisma.SortOrder
   sizeBytes?: Prisma.SortOrder
   isMature?: Prisma.SortOrder
+  storageKey?: Prisma.SortOrder
   bytes?: Prisma.SortOrder
 }
 
@@ -376,6 +397,7 @@ export type ChatMessageAttachmentMaxOrderByAggregateInput = {
   fileName?: Prisma.SortOrder
   sizeBytes?: Prisma.SortOrder
   isMature?: Prisma.SortOrder
+  storageKey?: Prisma.SortOrder
   bytes?: Prisma.SortOrder
 }
 
@@ -385,6 +407,7 @@ export type ChatMessageAttachmentMinOrderByAggregateInput = {
   fileName?: Prisma.SortOrder
   sizeBytes?: Prisma.SortOrder
   isMature?: Prisma.SortOrder
+  storageKey?: Prisma.SortOrder
   bytes?: Prisma.SortOrder
 }
 
@@ -429,12 +452,17 @@ export type EnumChatAttachmentKindFieldUpdateOperationsInput = {
   set?: $Enums.ChatAttachmentKind
 }
 
+export type NullableBytesFieldUpdateOperationsInput = {
+  set?: runtime.Bytes | null
+}
+
 export type ChatMessageAttachmentCreateWithoutMessageInput = {
   kind: $Enums.ChatAttachmentKind
   fileName: string
   sizeBytes: number
   isMature?: boolean
-  bytes: runtime.Bytes
+  storageKey: string
+  bytes?: runtime.Bytes | null
 }
 
 export type ChatMessageAttachmentUncheckedCreateWithoutMessageInput = {
@@ -442,7 +470,8 @@ export type ChatMessageAttachmentUncheckedCreateWithoutMessageInput = {
   fileName: string
   sizeBytes: number
   isMature?: boolean
-  bytes: runtime.Bytes
+  storageKey: string
+  bytes?: runtime.Bytes | null
 }
 
 export type ChatMessageAttachmentCreateOrConnectWithoutMessageInput = {
@@ -466,7 +495,8 @@ export type ChatMessageAttachmentUpdateWithoutMessageInput = {
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  bytes?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  bytes?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
 }
 
 export type ChatMessageAttachmentUncheckedUpdateWithoutMessageInput = {
@@ -474,7 +504,8 @@ export type ChatMessageAttachmentUncheckedUpdateWithoutMessageInput = {
   fileName?: Prisma.StringFieldUpdateOperationsInput | string
   sizeBytes?: Prisma.IntFieldUpdateOperationsInput | number
   isMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
-  bytes?: Prisma.BytesFieldUpdateOperationsInput | runtime.Bytes
+  storageKey?: Prisma.StringFieldUpdateOperationsInput | string
+  bytes?: Prisma.NullableBytesFieldUpdateOperationsInput | runtime.Bytes | null
 }
 
 
@@ -485,6 +516,7 @@ export type ChatMessageAttachmentSelect<ExtArgs extends runtime.Types.Extensions
   fileName?: boolean
   sizeBytes?: boolean
   isMature?: boolean
+  storageKey?: boolean
   bytes?: boolean
   message?: boolean | Prisma.ChatMessageDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["chatMessageAttachment"]>
@@ -497,10 +529,11 @@ export type ChatMessageAttachmentSelectScalar = {
   fileName?: boolean
   sizeBytes?: boolean
   isMature?: boolean
+  storageKey?: boolean
   bytes?: boolean
 }
 
-export type ChatMessageAttachmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"messageId" | "kind" | "fileName" | "sizeBytes" | "isMature" | "bytes", ExtArgs["result"]["chatMessageAttachment"]>
+export type ChatMessageAttachmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"messageId" | "kind" | "fileName" | "sizeBytes" | "isMature" | "storageKey" | "bytes", ExtArgs["result"]["chatMessageAttachment"]>
 export type ChatMessageAttachmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   message?: boolean | Prisma.ChatMessageDefaultArgs<ExtArgs>
 }
@@ -516,7 +549,8 @@ export type $ChatMessageAttachmentPayload<ExtArgs extends runtime.Types.Extensio
     fileName: string
     sizeBytes: number
     isMature: boolean
-    bytes: runtime.Bytes
+    storageKey: string
+    bytes: runtime.Bytes | null
   }, ExtArgs["result"]["chatMessageAttachment"]>
   composites: {}
 }
@@ -892,6 +926,7 @@ export interface ChatMessageAttachmentFieldRefs {
   readonly fileName: Prisma.FieldRef<"ChatMessageAttachment", 'String'>
   readonly sizeBytes: Prisma.FieldRef<"ChatMessageAttachment", 'Int'>
   readonly isMature: Prisma.FieldRef<"ChatMessageAttachment", 'Boolean'>
+  readonly storageKey: Prisma.FieldRef<"ChatMessageAttachment", 'String'>
   readonly bytes: Prisma.FieldRef<"ChatMessageAttachment", 'Bytes'>
 }
     

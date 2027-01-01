@@ -342,9 +342,10 @@ export type ChatMessage = Prisma.ChatMessageModel
 export type ChatMessagePicture = Prisma.ChatMessagePictureModel
 /**
  * Model ChatMessageAttachment
- * Bounded document bytes kept apart from message polling and model inputs.
- * Ownership comes only from ChatMessage.thread.userId. Attachment data is
- * deleted with that message, not shared or copied to another thread.
+ * A PDF, text or Markdown file sent along with a text (utils/chatFile.ts). The
+ * file is in the private kindrobots folder at storageKey and is deleted with
+ * its text (server/utils/chatFiles.ts). Ownership comes only from
+ * ChatMessage.thread.userId. bytes is unused.
  */
 export type ChatMessageAttachment = Prisma.ChatMessageAttachmentModel
 /**

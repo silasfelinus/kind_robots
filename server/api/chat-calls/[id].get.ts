@@ -64,7 +64,7 @@ export default defineEventHandler(async (event) => {
           voice: await threadCallVoice(thread),
           protectArt: protect.protected,
         }),
-        messages: messages.map(publicChatMessage),
+        messages: messages.map((row) => publicChatMessage(row)),
         thinking: call.status === 'CONNECTED' && (await callThinking(call)),
         problem: call.status === 'CONNECTED' ? await callProblem(call) : null,
       },

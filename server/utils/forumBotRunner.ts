@@ -42,6 +42,7 @@ import {
   threadsTaken,
   type ForumBotPlace,
 } from './forumBotTurns'
+import { talkForArtists, withPicturesToCome } from './forumBotDrawn'
 import { enqueueForumBotPicture } from './forumBotArt'
 import {
   openFilmIdeas,
@@ -107,6 +108,7 @@ import {
 import {
   forumBotLength,
   forumBotOwnTopic,
+  forumChance,
   nextForumBotMoment,
   pickForumBotCallers,
 } from '~/utils/forumBotRhythm'
@@ -121,6 +123,7 @@ import {
   readForumBotIdeas,
   readForumBotPictures,
   readForumBotPost,
+  withoutOpenIdeas,
   type BotDraftForm,
   type OpenIdea,
   type BotPicture,
@@ -315,11 +318,22 @@ function staleIn(...asked: Parameters<typeof wornIn>) {
   return (thread: readonly RoomPost[]) => isForumEcho(threadText(thread), worn)
 }
 
-/** Tells whether a public forum just saw a picture. In a private one its owner
- * may want the same thing again and again. */
-function seenIn(room: ForumRoomInfo, posts: readonly RoomPost[], now: Date) {
-  return (prompt: string) =>
-    !room.isPrivate && isPictureAgain(prompt, posts, now)
+type Shown = { title: string; prompt: string }
+
+/** Tells whether a public forum just saw a picture, or is about to. In a
+ * private one its owner may want the same thing again and again. */
+function seenIn(room: ForumRoomInfo, drawn: readonly RoomPost[], now: Date) {
+  return (picture: Shown) =>
+    !room.isPrivate && isPictureAgain(picture, drawn, now)
+}
+
+/** The same, with the pictures that are on their way counted in. */
+async function drawnIn(
+  room: ForumRoomInfo,
+  posts: readonly RoomPost[],
+  now: Date,
+) {
+  return seenIn(room, await withPicturesToCome(room, posts, now), now)
 }
 
 /** What this bot did in a forum, newest first. */
@@ -472,6 +486,9 @@ type Turn = {
   parentId: number | null
 }
 
+/** How many of the newest threads the artists are dealt from. */
+const THREADS_DEALT = 8
+
 async function planTurn(input: {
   bot: BotRow
   community?: string | null
@@ -538,17 +555,45 @@ async function planTurn(input: {
   const ownNote = forumBotOwnNote(action, schedule.brief)
   const drawing = form === 'PICTURE' || form === 'IDEAS'
   // Everybody sees the talk without what the forum has heard too often. In
-  // public an artist sees neither its own threads nor what other pictures
-  // show, or it paints the same one again. A note that asks for the talk
-  // itself gets all the rest of it.
+  // public an artist sees no pictures in it at all, or it paints them again.
+  // In a private forum a note that asks for the talk itself gets all of it.
   const drawn = drawing && ownNote !== null
-  const others = drawn || (drawing && !room.isPrivate)
-  const talk = roomThreads(drawn ? forumTalkToDraw(posts) : posts)
-    .filter(
-      (thread) => !isStale(thread) && !(others && thread[0]!.botId === bot.id),
-    )
-    .flat()
-    .map((post) => (others ? { ...post, picture: null } : post))
+  const inPublic = drawing && !room.isPrivate
+  const pictures = inPublic
+    ? await withPicturesToCome(room, posts, now, action === 'IDEAS')
+    : posts
+  const talk = inPublic
+    ? await talkForArtists({
+        room,
+        posts,
+        drawn: pictures,
+        botId: bot.id,
+        now,
+        isStale: (place, said) =>
+          staleIn(place, said, now, place === room ? schedule.brief : ''),
+      })
+    : roomThreads(drawn ? forumTalkToDraw(posts) : posts)
+        .filter(
+          (thread) =>
+            !isStale(thread) && !(drawn && thread[0]!.botId === bot.id),
+        )
+        .flat()
+        .map((post) => (drawn ? { ...post, picture: null } : post))
+  // Shown many threads, a small model stirs them all into one picture, and two
+  // artists shown the same one draw the same. So each is dealt its own.
+  const toDraw =
+    inPublic && ownNote !== null
+      ? roomThreads(talk)
+          .toSorted((a, b) => b.at(-1)!.at.getTime() - a.at(-1)!.at.getTime())
+          .slice(0, THREADS_DEALT)
+          .toSorted(
+            (a, b) =>
+              forumChance('draw', bot.id, now.getTime(), a[0]!.id) -
+              forumChance('draw', bot.id, now.getTime(), b[0]!.id),
+          )
+          .slice(0, Math.max(1, schedule.count))
+          .flat()
+      : talk
   const hello = room.slug === INTRODUCTIONS_ROOM
   const ownTopic =
     form !== 'REPLY' &&
@@ -579,7 +624,7 @@ async function planTurn(input: {
     // Shown its old lines to avoid them, the home model writes them again. So
     // a turn with something else to go on comes without them.
     before:
-      form === 'REPLY' || ownTopic
+      form === 'REPLY' || ownTopic || inPublic
         ? []
         : done
             .flatMap((run) => run.title || run.body?.slice(0, 120) || [])
@@ -641,7 +686,7 @@ async function planTurn(input: {
   const ideas =
     action === 'IDEAS'
       ? (await openIdeas(room.slug, bot.id, now))
-          .filter(isFreshIdea(posts, worn, seenIn(room, posts, now)))
+          .filter(isFreshIdea(posts, worn, await drawnIn(room, posts, now)))
           .slice(0, OPEN_IDEAS_SHOWN)
       : []
   const news = form === 'THREAD' ? place.news : null
@@ -659,7 +704,7 @@ async function planTurn(input: {
   // Told to leave the talk alone, the home model still writes about it. So a
   // turn with its own subject does not get to see it.
   const reading = packRoomReading({
-    posts: ownTopic || pitch || news ? [] : talk,
+    posts: ownTopic || pitch || news ? [] : toDraw,
     // Shown many threads, a small model stirs them all into one post.
     ...(form === 'THREAD' && !room.isPrivate ? { most: 1 } : {}),
     botId: bot.id,
@@ -711,12 +756,12 @@ async function openIdeas(
 function isFreshIdea(
   posts: readonly RoomPost[],
   worn: ReadonlySet<string>,
-  isSeen: (prompt: string) => boolean,
+  isSeen: (picture: Shown) => boolean,
 ) {
   const { isWorn } = forumDrawnLately(posts)
   return (idea: { title: string; prompt: string }) => {
     const text = `${idea.title} ${idea.prompt}`
-    return !isWorn(text) && !isForumEcho(text, worn) && !isSeen(idea.prompt)
+    return !isWorn(text) && !isForumEcho(text, worn) && !isSeen(idea)
   }
 }
 
@@ -1245,7 +1290,7 @@ async function askAgain(
         message.role === 'user'
           ? {
               ...message,
-              content: `Your first try repeated what this forum has already heard. Say something else entirely this time.\n\n${message.content}`,
+              content: `Your first try repeated what this forum has already heard. Say something else entirely this time.\n\n${withoutOpenIdeas(message.content)}`,
             }
           : message,
       ),
@@ -1259,6 +1304,7 @@ async function askAgain(
 
 async function takeAnswer(run: RunRow, job: DoneJob) {
   const raw = answerText(job.result)
+  const secondTry = job.idempotencyKey?.endsWith(SECOND_TRY) ?? false
   const userPrompt = askedPrompt(job.request)
   const row = await prisma.forumBot.findUnique({ where: { id: run.botId } })
   const bot = row && (await atWork(row, run.action))
@@ -1285,8 +1331,6 @@ async function takeAnswer(run: RunRow, job: DoneJob) {
       )?.brief
     : ''
   const worn = wornIn(room, posts, new Date(), brief)
-  const isSeen = seenIn(room, posts, new Date())
-
   if (run.action === 'IDEAS') {
     const asked = JSON.parse(run.sources || '{}') as {
       threads?: RoomReading['sources']
@@ -1298,16 +1342,28 @@ async function takeAnswer(run: RunRow, job: DoneJob) {
       room,
       voice: bot,
       count: asked.n ?? 1,
-      open: asked.ideas ?? [],
+      open: secondTry ? [] : (asked.ideas ?? []),
     })
     if (!verdict.ok) return void (await reject(verdict.reason))
     const { votes } = verdict.draft
-    const ideas = verdict.draft.ideas.filter(
-      (idea) =>
-        !isForumEcho(`${idea.title} ${idea.prompt}`, worn) &&
-        !isSeen(idea.prompt),
+    const now = new Date()
+    const isSeen = seenIn(
+      room,
+      await withPicturesToCome(room, posts, now, true),
+      now,
     )
-    if (!ideas.length && !votes.length) return void (await again(ECHOES))
+    const unseen = verdict.draft.ideas.filter((idea) => !isSeen(idea))
+    const ideas = unseen.filter(
+      (idea) => !isForumEcho(`${idea.title} ${idea.prompt}`, worn),
+    )
+    if (!ideas.length && verdict.draft.ideas.length) {
+      // Its votes count already. The second try is about its own ideas alone.
+      await prisma.forumArtIdeaVote.createMany({
+        data: votes.map((ideaId) => ({ ideaId, botId: bot.id })),
+        skipDuplicates: true,
+      })
+      return void (await again(unseen.length ? ECHOES : SEEN))
+    }
     if (!(await settle(run, { outcome: 'PUBLISHING' }))) return
     await prisma.$transaction([
       prisma.forumArtIdea.createMany({
@@ -1347,7 +1403,7 @@ async function takeAnswer(run: RunRow, job: DoneJob) {
       room,
       raw,
       worn,
-      isSeen,
+      isSeen: await drawnIn(room, posts, new Date()),
       reject,
       again,
     }))
@@ -1454,7 +1510,7 @@ async function takePictures(
     room: ForumRoomInfo
     raw: string
     worn: ReadonlySet<string>
-    isSeen: (prompt: string) => boolean
+    isSeen: (picture: Shown) => boolean
     reject: (detail: string) => Promise<boolean>
     again: (detail: string) => Promise<boolean>
   },
@@ -1471,7 +1527,7 @@ async function takePictures(
     count: asked.n,
   })
   if (!verdict.ok) return void (await input.reject(verdict.reason))
-  const unseen = verdict.draft.filter(({ prompt }) => !input.isSeen(prompt))
+  const unseen = verdict.draft.filter((picture) => !input.isSeen(picture))
   if (!unseen.length) return void (await input.again(SEEN))
   const fresh = unseen.filter(
     ({ title, prompt, caption }) =>
@@ -1760,7 +1816,11 @@ async function drawBestIdea(
   const posts = await roomPosts(room, now)
   let left = ideas
     .filter(
-      isFreshIdea(posts, wornIn(room, posts, now), seenIn(room, posts, now)),
+      isFreshIdea(
+        posts,
+        wornIn(room, posts, now),
+        await drawnIn(room, posts, now),
+      ),
     )
     .map((idea) => ({ ...idea, votes: count.get(idea.id) ?? 0 }))
   for (let tries = 0; tries < 3; tries += 1) {

@@ -641,7 +641,7 @@
           :disabled="!detail.enabled || chat.sending || picturePreparing"
           @click="pictureInput?.click()"
         >
-          <icon name="kind-icon:upload" class="size-4" />
+          <icon name="kind-icon:file-plus" class="size-6" />
           <span class="hidden @sm:inline">{{
             picturePreparing ? 'Preparing…' : 'Attach'
           }}</span>

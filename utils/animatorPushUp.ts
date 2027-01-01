@@ -64,8 +64,9 @@ function rigBone(model: Object3D, name: string) {
 }
 
 export function createPushUpLesson(model: Object3D) {
-  const hips = rigBone(model, 'Hips')
-  if (!hips) return null
+  const hipsBone = rigBone(model, 'Hips')
+  if (!hipsBone) return null
+  const hips = hipsBone
   const supports: Support[] = []
   for (const [side, sign] of [
     ['Left', 1],

@@ -1,7 +1,22 @@
 <template>
   <BogWitchSheet title="Settings" @close="emit('close')">
     <div class="flex flex-col gap-4 text-sm">
-      <label v-for="row in VOLUMES" :key="row.key" class="flex flex-col gap-1">
+      <label class="flex items-center justify-between gap-3">
+        <span class="font-semibold">Mute everything</span>
+        <input
+          type="checkbox"
+          class="toggle toggle-primary"
+          data-testid="lab-mute"
+          :checked="store.settings.muted"
+          @change="store.setSettings({ muted: !store.settings.muted })"
+        />
+      </label>
+      <label
+        v-for="row in VOLUMES"
+        :key="row.key"
+        class="flex flex-col gap-1"
+        :class="{ 'opacity-60': store.settings.muted }"
+      >
         <span class="font-semibold">{{ row.label }}</span>
         <input
           type="range"
@@ -133,7 +148,7 @@ const waiting = ref(store.guestFinds())
 
 function setVolume(key: 'music' | 'effects', event: Event) {
   const value = Number((event.target as HTMLInputElement).value)
-  store.setSettings({ [key]: value })
+  store.setSettings({ [key]: value, muted: false })
 }
 function bring() {
   store.bringGuestFinds()

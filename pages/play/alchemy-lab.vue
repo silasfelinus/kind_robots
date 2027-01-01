@@ -18,6 +18,22 @@
           <button
             type="button"
             class="btn btn-xs shrink-0"
+            data-testid="lab-quiet"
+            :aria-pressed="store.settings.muted"
+            :aria-label="store.settings.muted ? 'Sound is off' : 'Sound is on'"
+            @click="store.setSettings({ muted: !store.settings.muted })"
+          >
+            <Icon
+              :name="
+                store.settings.muted
+                  ? 'kind-icon:volume-off'
+                  : 'kind-icon:volume'
+              "
+            />
+          </button>
+          <button
+            type="button"
+            class="btn btn-xs shrink-0"
             data-testid="lab-settings"
             @click="room?.open('settings')"
           >

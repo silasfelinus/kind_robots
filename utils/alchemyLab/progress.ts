@@ -30,6 +30,8 @@ export interface Counters {
 export interface LabSettings {
   music: number
   effects: number
+  /** Silence, without losing where the two volumes were. */
+  muted: boolean
   textSize: 'normal' | 'large' | 'huge'
   motion: 'system' | 'reduced' | 'full'
   contrast: boolean
@@ -62,6 +64,7 @@ const MAX_SECRETS = 60
 export const DEFAULT_SETTINGS: Readonly<LabSettings> = {
   music: 0.5,
   effects: 0.7,
+  muted: false,
   textSize: 'normal',
   motion: 'system',
   contrast: false,
@@ -169,6 +172,7 @@ function readSettings(value: unknown): LabSettings {
   return {
     music: level(raw.music, DEFAULT_SETTINGS.music),
     effects: level(raw.effects, DEFAULT_SETTINGS.effects),
+    muted: raw.muted === true,
     textSize:
       raw.textSize === 'large' || raw.textSize === 'huge'
         ? raw.textSize

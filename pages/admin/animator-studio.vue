@@ -88,6 +88,7 @@
           :clip="store.clip"
           :speed="store.speed"
           :face="store.face"
+          :practice-pose="practiceMode && canPractice ? practicePose : null"
           @loaded="handoff.active ? handoff.loaded() : store.loaded($event)"
           @failed="handoff.active ? handoff.failed() : (store.error = $event)"
         />
@@ -335,7 +336,29 @@
             </select>
           </label>
         </template>
+        <pose-practice
+          v-else-if="
+            pane === 'animate' && practiceMode && canPractice && accountId
+          "
+          :key="accountId"
+          :account-id="accountId"
+          @pose="practicePose = $event"
+          @close="practiceMode = false"
+        />
+
         <template v-else-if="pane === 'animate'">
+          <button
+            v-if="canPractice"
+            type="button"
+            class="btn btn-primary btn-sm"
+            @click="practiceMode = true"
+          >
+            Pose practice
+          </button>
+          <p v-else class="text-sm">
+            Pose practice uses the built-in Serendipity rig with mature content
+            off.
+          </p>
           <div class="grid grid-cols-3 gap-2" aria-label="Animation clips">
             <button
               v-for="item in availableClips"
@@ -589,6 +612,7 @@ import { useUserStore } from '@/stores/userStore'
 import { useStudioUnrealHandoffStore } from '@/stores/studioUnrealHandoffStore'
 import { studioUnrealSource } from '@/utils/studioUnrealHandoff'
 import { STUDIO_CLIPS } from '@/utils/animatorClips'
+import { PRACTICE_RIG, type PracticePose } from '@/utils/animatorPosePractice'
 import { MESH_RIG_CREDITS } from '@/utils/meshRig'
 import {
   ADULT_GEAR,
@@ -642,6 +666,28 @@ watch(
 )
 const exporting = ref(false)
 const stage = ref<InstanceType<typeof AnimatorStage> | null>(null)
+
+const accountId = computed(() => userStore.user?.id)
+const practiceMode = ref(false)
+const practicePose = ref<PracticePose | null>(null)
+const canPractice = computed(
+  () =>
+    Boolean(accountId.value) &&
+    userStore.isAdmin &&
+    !userStore.showMature &&
+    !store.previewOnly &&
+    !handoff.active &&
+    store.character.src === PRACTICE_RIG &&
+    store.clips.includes('idle'),
+)
+watch(
+  [accountId, canPractice, pane],
+  () => {
+    practiceMode.value = false
+    practicePose.value = null
+  },
+  { flush: 'sync' },
+)
 
 const availableClips = computed(() =>
   STUDIO_CLIPS.filter((item) => store.clips.includes(item.name)),

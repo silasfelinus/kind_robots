@@ -160,7 +160,22 @@ uniform vec4 uLights[8];
 uniform vec3 uLightColors[8];
 uniform float uLife;
 uniform vec4 uWindow;
+uniform vec4 uShelf;
 uniform float uTime;
+uniform float uGold;
+uniform float uSnow;
+uniform float uDisco;
+uniform float uFull;
+${NOISE}
+vec3 flecks(vec2 p, float t) {
+  vec2 q = p / 92.0 + vec2(t * 0.16, sin(t * 0.11) * 0.7);
+  vec2 id = floor(q);
+  vec2 off = fract(q) - 0.5 - 0.25 * (vec2(hash(id), hash(id + 5.0)) - 0.5);
+  float spot = smoothstep(0.2, 0.12, max(abs(off.x), abs(off.y) * 1.3));
+  float pick = hash(id + 9.0);
+  vec3 tone = 0.5 + 0.5 * cos(6.2832 * (pick + vec3(0.0, 0.33, 0.67)));
+  return tone * spot * step(0.3, hash(id + 2.0));
+}
 void main() {
   vec3 base = texture(uRoom, vec2(vPixel.x, uSize.y - vPixel.y) / uSize).rgb;
   vec3 light = vec3(0.5, 0.45, 0.54) + uLife * vec3(0.26, 0.22, 0.24);
@@ -179,6 +194,28 @@ void main() {
   vec3 lit = base * light;
   float dull = dot(lit, vec3(0.3, 0.5, 0.2));
   lit = mix(vec3(dull), lit, 0.86 + uLife * 0.4);
+  float inside = max(max(uShelf.x - vPixel.x, vPixel.x - uShelf.z), max(uShelf.y - vPixel.y, vPixel.y - uShelf.w));
+  float wave = 0.5 + 0.5 * sin((vPixel.x + vPixel.y * 0.8) * 0.018 - uTime);
+  lit += uFull * base * vec3(1.0, 0.72, 0.36) * (0.35 + 0.75 * wave * wave) * smoothstep(12.0, -6.0, inside);
+  lit += uFull * vec3(1.0, 0.72, 0.34) * (0.16 + 0.2 * wave) * smoothstep(9.0, 2.0, abs(inside - 5.0));
+  if (uGold > 0.0) {
+    float value = dot(lit, vec3(0.35, 0.5, 0.15));
+    vec3 gilt = mix(vec3(0.16, 0.07, 0.01), vec3(1.0, 0.72, 0.24), smoothstep(0.02, 0.42, value));
+    gilt += vec3(1.0, 0.92, 0.6) * smoothstep(0.34, 0.75, value);
+    float glint = noise(vPixel * 0.3 + 3.0) * noise(vPixel * 0.05 + uTime * 0.5);
+    gilt += vec3(1.0, 0.9, 0.55) * smoothstep(0.58, 0.8, glint) * 0.7;
+    lit = mix(lit, gilt * 0.92, uGold);
+  }
+  if (uSnow > 0.0) {
+    // It lies on the floor and along whatever sticks out, not on the walls.
+    float drift = smoothstep(0.84, 0.95, vPixel.y / uSize.y + 0.1 * fbm(vPixel * 0.02));
+    drift = max(drift, 0.8 * smoothstep(0.24, 0.4, dot(base, vec3(0.4, 0.4, 0.2))) * (1.0 - step(uWindow.x - 12.0, vPixel.x) * step(vPixel.x, uWindow.z + 12.0)));
+    lit = mix(lit, lit * vec3(0.8, 0.94, 1.2) + vec3(0.42, 0.48, 0.56) * drift, uSnow * 0.8);
+  }
+  if (uDisco > 0.0) {
+    lit *= 1.0 - 0.32 * uDisco;
+    lit += uDisco * 0.42 * flecks(vPixel, uTime);
+  }
   vec2 edge = vPixel / uSize - 0.5;
   lit *= 1.0 - dot(edge, edge) * 0.75;
   color = vec4(lit, 1.0);
@@ -455,6 +492,7 @@ uniform float uTime;
 uniform vec3 uBrewA;
 uniform vec3 uBrewB;
 uniform float uBoil;
+uniform float uGold;
 ${NOISE}
 void main() {
   vec2 p = (vPixel - uPot.xy) / uPot.z;
@@ -524,6 +562,8 @@ void main() {
       vec2 f = p - vec2(float(i) * 0.66, -1.32 + abs(float(i)) * 0.1);
       foot = max(foot, smoothstep(0.12, 0.1, length(f * vec2(1.0, 0.62))));
     }
+    float gilt = dot(iron, vec3(0.4, 0.4, 0.2));
+    iron = mix(iron, vec3(0.3, 0.16, 0.03) + vec3(1.0, 0.74, 0.28) * gilt * 2.1, uGold);
     vec3 c = mix(vec3(0.09, 0.08, 0.09) + vec3(0.5, 0.2, 0.06) * 0.35, iron, cover);
     float all_ = max(cover, foot * step(p.y, -0.9));
     result = vec4(c * all_, all_);

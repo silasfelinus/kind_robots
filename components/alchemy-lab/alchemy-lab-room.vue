@@ -4,7 +4,11 @@
     class="lab-room relative h-full w-full select-none overflow-hidden"
     :class="[
       `lab-${settings.textSize}`,
-      { 'lab-plain': plain, 'lab-contrast': settings.contrast },
+      {
+        'lab-plain': plain,
+        'lab-contrast': settings.contrast,
+        'lab-gilt': plain && gilt,
+      },
     ]"
     aria-label="The laboratory"
     @pointermove="onMove"
@@ -35,13 +39,18 @@
         <button
           type="button"
           class="lab-sign"
-          :class="{ 'lab-arrived': arrived }"
+          :class="{ 'lab-arrived': arrived, 'lab-full': shelfFound === 30 }"
           :aria-label="`${shelfName}, ${shelfFound} of 30 found. Open the lectern`"
           data-testid="lab-lectern"
           @click="open('lectern')"
         >
           <span class="truncate">{{ shelfName }}</span>
           <span class="lab-count">{{ shelfFound }}/30</span>
+          <Icon
+            v-if="shelfFound === 30"
+            name="kind-icon:star"
+            class="lab-star"
+          />
         </button>
         <button
           type="button"
@@ -93,6 +102,19 @@
           }}</span>
         </button>
       </div>
+
+      <AlchemyLabCompany
+        v-show="!looking"
+        ref="company"
+        :portrait="layout.portrait"
+        :places="layout.company"
+        :hearth="layout.hearth"
+        :calm="still"
+        @say="(line, more) => (said = { line, more })"
+        @sound="sounds.play($event)"
+        @secret="reveal"
+        @behind="openChamber"
+      />
 
       <button
         type="button"
@@ -167,6 +189,7 @@
         @use="useLooked"
         @smash="smashLooked"
         @hint="sounds.play('hint')"
+        @shake="shakeLooked"
       />
       <div
         v-if="looking"
@@ -193,12 +216,13 @@
 
       <p v-if="toast" class="lab-toast" :style="toastStyle" role="status">
         <img
-          :src="labArt(`badge-${toast.id}`)"
+          :src="labArt(toast.art)"
           alt=""
-          class="h-12 w-12 shrink-0 rounded-full object-cover"
+          class="h-12 shrink-0 object-cover"
+          :class="toast.wide ? 'w-20 rounded-lg' : 'w-12 rounded-full'"
         />
         <span
-          >You earned <b>{{ toast.name }}</b></span
+          >{{ toast.lead }} <b>{{ toast.name }}</b></span
         >
       </p>
     </template>
@@ -215,6 +239,22 @@
       @close="sheet = null"
       @go="goFromLectern"
     />
+    <BogWitchSheet
+      v-if="sheet === 'chamber'"
+      title="Behind the portrait"
+      wide
+      @close="sheet = null"
+    >
+      <div class="flex flex-col gap-5">
+        <img
+          :src="labArt('chamber')"
+          alt="A tiny hidden room: an armchair, a lamp, a coat on a hook, and bare shelves with four globes on them."
+          class="w-full rounded-xl object-cover"
+          data-testid="lab-chamber"
+        />
+        <AlchemyLabNotes />
+      </div>
+    </BogWitchSheet>
     <AlchemyLabSettings v-if="sheet === 'settings'" @close="onSettingsClosed" />
     <BogWitchSheet
       v-if="sheet === 'ending'"
@@ -243,17 +283,30 @@ import {
   elementOf,
   ELEMENTS,
   labArt,
-  type LabAchievement,
+  FIGURES,
+  fullAlcoves,
   type MixResult,
   pairKey,
   paintingOf,
+  secretOf,
+  secretsDue,
+  SPELL_WORDS,
+  SPELLS,
 } from '~/utils/alchemyLab'
 import { lookOf } from '~/utils/alchemyLab/looks'
 import { type LabLayout, layoutLab } from '~/utils/alchemyLabStage/layout'
-import { LabSounds } from '~/utils/alchemyLabStage/sound'
+import { type LabSound, LabSounds } from '~/utils/alchemyLabStage/sound'
 import { type Box, LabStage, type Spot } from '~/utils/alchemyLabStage/stage'
 
-type Sheet = 'grimoire' | 'search' | 'lectern' | 'settings' | 'ending'
+type Sheet =
+  'grimoire' | 'search' | 'lectern' | 'settings' | 'ending' | 'chamber'
+
+interface Toast {
+  lead: string
+  name: string
+  art: string
+  wide?: boolean
+}
 
 const TINTS = [
   '#8a4b1f',
@@ -274,6 +327,8 @@ const ENDING = [
 ]
 const THROW_SPEED = 900
 const HOLD_MS = 480
+/** How far a globe is shaken about before it minds. */
+const SHAKE_PX = 1100
 
 const store = useAlchemyLabStore()
 const sounds = new LabSounds()
@@ -298,7 +353,11 @@ const first = ref<string | null>(null)
 const second = ref<string | null>(null)
 const looking = ref<string | null>(null)
 const sheet = ref<Sheet | null>(null)
-const toast = shallowRef<LabAchievement | null>(null)
+const toast = shallowRef<Toast | null>(null)
+const company = ref<{ turnAway: () => void } | null>(null)
+/** Less movement, by their own setting or by their device's. */
+const still = ref(false)
+const gilt = ref(false)
 const arrived = ref(false)
 const tried = ref<ReadonlySet<string>>(new Set())
 /** Found, but still on its way to the shelf. */
@@ -506,6 +565,12 @@ function fillShelf() {
     new Set(shelf.value.filter((entry) => entry.tried).map(({ id }) => id)),
   )
   stage.life = store.found.size / ELEMENTS.length
+  stage.full = shelf.value.every(({ found }) => found)
+  stage.setSky(
+    FIGURES.flatMap((figure, index) =>
+      isFound(figure.id) ? [{ figure, spot: plan.sky[index]! }] : [],
+    ),
+  )
   for (const { id } of shelf.value) stage.highlight(id, 0)
   if (lesson.value === 1) stage.highlight('fire', 1)
   if (lesson.value === 2 && !second.value) stage.highlight('water', 1)
@@ -513,16 +578,21 @@ function fillShelf() {
 
 function calm() {
   const { motion } = settings.value
-  const still = motion === 'reduced' || (motion === 'system' && quiet?.matches)
-  if (stage) stage.calm = still === true
+  still.value =
+    motion === 'reduced' || (motion === 'system' && quiet?.matches === true)
+  if (stage) stage.calm = still.value
 }
 
 function onVisible() {
   if (document.hidden) {
     stage?.stop()
     sounds.hush()
+    company.value?.turnAway()
     void store.save()
-  } else if (!plain.value) stage?.start()
+  } else {
+    sounds.wake()
+    if (!plain.value) stage?.start()
+  }
 }
 
 const wake = () => sounds.wake()
@@ -542,7 +612,7 @@ onMounted(() => {
   stage?.start()
   watcher = new ResizeObserver(measure)
   watcher.observe(room.value!)
-  sounds.level(settings.value.music, settings.value.effects)
+  setVolumes()
   const left = store.guestFinds()
   if (left)
     said.value = {
@@ -571,18 +641,18 @@ onBeforeUnmount(() => {
 
 watch(shelf, fillShelf)
 watch(alcove, furnish)
-watch(settings, ({ music, effects }) => {
-  sounds.level(music, effects)
+function setVolumes() {
+  const { music, effects, muted } = settings.value
+  sounds.level(muted ? 0 : music, muted ? 0 : effects)
+}
+watch(settings, () => {
+  setVolumes()
   calm()
 })
+watch([alcove, sheet], () => company.value?.turnAway())
 watch(
-  () =>
-    COLLECTIONS.filter(({ elementIds }) =>
-      elementIds.every((id) => store.found.has(id)),
-    ).length,
-  (full) => {
-    sounds.layers = full
-  },
+  () => store.found,
+  (found) => sounds.hear(found),
   { immediate: true },
 )
 
@@ -760,20 +830,93 @@ async function sendNewHome() {
   await goHome('new', id)
   if (gone) return
   if (pending.value === id) pending.value = null
+  void admire(id)
   if (elsewhere) {
     arrived.value = true
     later(() => (arrived.value = false), 700)
   }
 }
 
+/** Shows one thing after another, never two at once. */
+const waitingToasts: { toast: Toast; sound: LabSound }[] = []
+function announce(next: Toast, sound: LabSound) {
+  waitingToasts.push({ toast: next, sound })
+  if (!toast.value) nextToast()
+}
+function nextToast() {
+  const next = waitingToasts.shift()
+  toast.value = next?.toast ?? null
+  if (!next) return
+  sounds.play(next.sound)
+  later(nextToast, 5200)
+}
+
 function celebrate() {
-  const [badge] = store.takeAchievements()
-  if (!badge) return
-  toast.value = badge
-  sounds.play('badge')
-  later(() => {
-    if (toast.value === badge) toast.value = null
-  }, 5200)
+  for (const { id, name } of store.takeAchievements())
+    announce({ lead: 'You earned', name, art: `badge-${id}` }, 'badge')
+}
+
+/** Shelves whose party has been held, or that were full on arrival. */
+const admired = new Set(fullAlcoves(store.found))
+
+/** What the shelves make of a globe that has just arrived. */
+function admire(id: string) {
+  for (const due of secretsDue(store.found)) reveal(due)
+  const home = elementOf(id)!.alcove
+  if (admired.has(home) || !fullAlcoves(store.found).includes(home)) return
+  admired.add(home)
+  const { id: collectionId, name } = COLLECTIONS[home]!
+  if (alcove.value !== home) turnTo(home)
+  later(() => stage?.celebrate(lookOf(id).bright), 260)
+  announce(
+    { lead: 'All thirty:', name, art: `plate-${collectionId}`, wide: true },
+    'shelf',
+  )
+}
+
+function reveal(id: string) {
+  const secret = secretOf(id)
+  if (!secret || !store.findSecret(id)) return
+  announce(
+    {
+      lead: "A page of the owner's notes:",
+      name: secret.name,
+      art: 'chamber',
+      wide: true,
+    },
+    'secret',
+  )
+}
+
+function openChamber() {
+  open('chamber')
+  reveal('chamber')
+}
+
+/** Some globes do more than sit there, if they are treated badly enough. */
+let castUntil = 0
+function cast(id: string) {
+  const entry = SPELLS[id]
+  if (!entry || performance.now() < castUntil) return
+  const { spell, seconds } = entry
+  castUntil = performance.now() + seconds * 1000
+  stage?.cast(spell)
+  sounds.play(spell)
+  if (spell === 'disco') sounds.dance(seconds)
+  if (spell === 'gold') {
+    gilt.value = true
+    later(() => (gilt.value = false), seconds * 1000)
+  }
+  said.value = SPELL_WORDS[spell]
+  reveal(spell)
+}
+let roughness = 0
+function treatRoughly(id: string, distance: number) {
+  if (SPELLS[id]?.by !== 'shake' || !isFound(id)) return
+  roughness += distance
+  if (roughness < SHAKE_PX) return
+  roughness = 0
+  cast(id)
 }
 
 function stir() {
@@ -786,7 +929,7 @@ function stir() {
     line: 'The cauldron burps.',
     more: 'It would like you to know it is sorry.',
   }
-  store.findSecret('burp')
+  reveal('burp')
 }
 
 // ---- Looking closer --------------------------------------------------------
@@ -807,6 +950,7 @@ function look(id: string) {
   if (first.value) putBack()
   void sendNewHome()
   looking.value = id
+  roughness = 0
   if (!isFound(id)) store.findSecret('first-riddle')
   sounds.play('page')
   showLooked(id, true)
@@ -847,7 +991,17 @@ function shatter(id: string, push: [number, number] = [0, 0]) {
     line: `${nameOf(id)}, all over the floor.`,
     more: 'A new one is already on the shelf.',
   }
+  if (SPELLS[id]?.by === 'smash') cast(id)
   celebrate()
+}
+
+/** For whoever would rather press a button than wave a globe about. */
+function shakeLooked() {
+  const id = looking.value
+  if (!id) return
+  sounds.play('lift')
+  stage?.shake(`shelf:${id}`, 90, 60)
+  treatRoughly(id, SHAKE_PX / 3)
 }
 
 let spinning: { pointer: number; x: number; y: number } | null = null
@@ -875,6 +1029,7 @@ let skipClick = false
 function onGrab(id: string, event: PointerEvent) {
   if (event.button !== 0 || grab) return
   skipClick = false
+  roughness = 0
   ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
   grab = {
     id,
@@ -905,6 +1060,7 @@ function onMove(event: PointerEvent) {
     const key = `shelf:${looking.value}`
     stage?.shake(key, dx, dy)
     stage?.spin(key, dx / (lookSpot.value.r * 1.4))
+    treatRoughly(looking.value, Math.hypot(dx, dy))
     return
   }
   if (!grab || grab.pointer !== event.pointerId) return
@@ -927,6 +1083,8 @@ function onMove(event: PointerEvent) {
   const box = room.value!.getBoundingClientRect()
   const x = event.clientX - box.left
   const y = event.clientY - box.top
+  const last = grab.trail.at(-1)
+  if (last) treatRoughly(grab.id, Math.hypot(x - last.x, y - last.y))
   grab.trail.push({ x, y, at: event.timeStamp })
   if (grab.trail.length > 6) grab.trail.shift()
   if (!isFound(grab.id)) return
@@ -1070,6 +1228,8 @@ function onKey(event: KeyboardEvent) {
   else if (event.key === 'PageDown') turnTo(alcove.value + 1)
   else if (event.key === 'PageUp') turnTo(alcove.value - 1)
   else if (event.key === '/') open('search')
+  else if (event.key === 'm')
+    store.setSettings({ muted: !settings.value.muted })
   else if (onShelf && event.key === 'i') look(shelf.value[cursor.value]!.id)
   else if (event.key === 'Escape' && (looking.value || first.value)) {
     if (looking.value) closeLook()
@@ -1135,6 +1295,20 @@ defineExpose({ open })
   flex: none;
   font-size: 0.8em;
   opacity: 0.85;
+}
+.lab-full {
+  border-color: #ffd070;
+  background: linear-gradient(#5a3a12, #2a1a0ae0);
+  box-shadow: 0 0 0.9rem #ffb64755;
+}
+.lab-star {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: #ffd070;
+}
+.lab-gilt {
+  filter: sepia(1) saturate(3.2) hue-rotate(-8deg) brightness(1.15);
 }
 .lab-arrived {
   animation: lab-arrive 0.7s ease-out;

@@ -74,6 +74,8 @@
           </li>
         </ul>
       </section>
+
+      <AlchemyLabNotes />
     </div>
   </BogWitchSheet>
 </template>

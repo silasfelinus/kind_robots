@@ -31,6 +31,7 @@ import {
   recipeSet,
   recordMix,
   recordSmash,
+  secretsFound,
   splitPair,
 } from '~/utils/alchemyLab'
 import {
@@ -65,6 +66,7 @@ export const useAlchemyLabStore = defineStore('alchemyLab', () => {
   const recipes = computed(() => recipeSet(progress.value))
   const settings = computed(() => progress.value.settings.value)
   const earned = computed(() => earnedAchievements(progress.value))
+  const pages = computed(() => secretsFound(progress.value))
   const complete = computed(() => found.value.size === ELEMENTS.length)
   const signedIn = computed(() => owner.value !== 'guest')
 
@@ -252,12 +254,14 @@ export const useAlchemyLabStore = defineStore('alchemyLab', () => {
     })
   }
 
-  function findSecret(id: string) {
-    if (id in progress.value.secrets) return
+  /** True the first time. */
+  function findSecret(id: string): boolean {
+    if (id in progress.value.secrets) return false
     change({
       ...progress.value,
       secrets: { ...progress.value.secrets, [id]: Date.now() },
     })
+    return true
   }
 
   function setSettings(patch: Partial<LabSettings>) {
@@ -306,6 +310,7 @@ export const useAlchemyLabStore = defineStore('alchemyLab', () => {
     recipes,
     settings,
     earned,
+    pages,
     complete,
     newest,
     recent,

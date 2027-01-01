@@ -42,6 +42,14 @@
         <button
           type="button"
           class="btn btn-neutral btn-sm"
+          data-testid="lab-shake"
+          @click="emit('shake')"
+        >
+          Shake it
+        </button>
+        <button
+          type="button"
+          class="btn btn-neutral btn-sm"
           @click="emit('smash')"
         >
           Smash it
@@ -84,7 +92,13 @@ import { elementOf, pairKey } from '~/utils/alchemyLab'
 const HINTS = ['Give me a hint', 'Name one ingredient', 'Tell me the recipe']
 
 const props = defineProps<{ id: string }>()
-const emit = defineEmits<{ close: []; use: []; smash: []; hint: [] }>()
+const emit = defineEmits<{
+  close: []
+  use: []
+  smash: []
+  hint: []
+  shake: []
+}>()
 const store = useAlchemyLabStore()
 
 const element = computed(() => elementOf(props.id)!)

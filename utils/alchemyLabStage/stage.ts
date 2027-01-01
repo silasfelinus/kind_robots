@@ -2,6 +2,7 @@
 // whatever is in the air. The page owns the buttons, the words and the rules;
 // it says where things are, and this makes them glow.
 import { type Look, lookOf, MOTIONS } from '../alchemyLab/looks'
+import { type Figure, type Spell, spellStrength } from '../alchemyLab/secrets'
 import {
   GLOBE_FRAGMENT,
   GLOBE_VERTEX,
@@ -173,6 +174,10 @@ export class LabStage {
   private running = false
   private highlighted = new Map<string, number>()
   private dimmed: ReadonlySet<string> = new Set()
+  private sky: Sprite[] = []
+  private spells = new Map<Spell, number>()
+  /** Thirty out of thirty: the alcove in view has its lights on. */
+  full = false
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -344,6 +349,72 @@ export class LabStage {
   highlight(id: string, strength: number) {
     if (strength > 0) this.highlighted.set(id, strength)
     else this.highlighted.delete(id)
+  }
+
+  /** Draws the figures that have been found over the cauldron. */
+  setSky(figures: readonly { figure: Figure; spot: Spot }[]) {
+    const gold: Rgb = [1, 0.86, 0.55]
+    const blue: Rgb = [0.36, 0.44, 0.7]
+    const dot = (x: number, y: number, size: number, color: Rgb): Sprite => ({
+      kind: 'spark',
+      x,
+      y,
+      vx: 0,
+      vy: 0,
+      size,
+      grow: 0,
+      spin: 0,
+      lean: 0,
+      age: 0,
+      life: 1,
+      color,
+      weight: 0,
+      seed: Math.abs(Math.sin(x * 12.9 + y * 78.2)),
+    })
+    this.sky = figures.flatMap(({ figure, spot }) => {
+      const at = figure.stars.map(
+        ([x, y]) => [spot.x + x * spot.r, spot.y - y * spot.r] as const,
+      )
+      const big = Math.max(3.5, spot.r * 0.2)
+      return [
+        ...figure.lines.flatMap(([from, to]) => {
+          const [ax, ay] = at[from]!
+          const [bx, by] = at[to]!
+          const count = Math.max(
+            2,
+            Math.round(Math.hypot(bx - ax, by - ay) / 5),
+          )
+          return Array.from({ length: count - 1 }, (_, n) => {
+            const t = (n + 1) / count
+            return dot(ax + (bx - ax) * t, ay + (by - ay) * t, big * 0.5, blue)
+          })
+        }),
+        ...at.map(([x, y]) => dot(x, y, big, gold)),
+      ]
+    })
+  }
+
+  /** Something the whole room feels for a while. */
+  cast(spell: Spell) {
+    this.spells.set(spell, this.clock)
+  }
+
+  private under(spell: Spell): number {
+    const since = this.spells.get(spell)
+    return since === undefined ? 0 : spellStrength(spell, this.clock - since)
+  }
+
+  /** A shelf that has just been filled. */
+  celebrate(hex: string) {
+    this.pulse(hex, 1)
+    for (const globe of this.shelf) {
+      this.add('ring', globe, rgb(lookOf(globe.id).bright), {
+        size: globe.r * 0.8,
+        grow: globe.r * 1.6,
+        life: 0.9,
+      })
+      this.spray(globe, '#ffdf8a', 5, globe.r * 3)
+    }
   }
 
   start() {
@@ -755,6 +826,19 @@ export class LabStage {
     brew.a = mixed(brew.a, brew.toA)
     brew.b = mixed(brew.b, brew.toB)
     this.flash *= Math.exp(-passed * 3.4)
+    const snow = this.under('snow')
+    if (!this.calm && Math.random() < passed * 34 * snow)
+      this.add(
+        'spark',
+        { x: Math.random() * this.width, y: -6 },
+        [0.85, 0.92, 1],
+        {
+          vx: (Math.random() - 0.5) * 26,
+          vy: 46 + Math.random() * 46,
+          size: 4 + Math.random() * 6,
+          life: 5 + Math.random() * 5,
+        },
+      )
     // The fuller the shelves, the more there is in the air.
     if (!this.calm && Math.random() < passed * (0.8 + this.life * 7))
       this.add(
@@ -798,6 +882,7 @@ export class LabStage {
     this.lightRoom(plan, time)
     gl.enable(gl.BLEND)
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+    if (this.sky.length) this.drawSky(time)
     this.drawSprites(this.candleSprites(plan, time), time)
     this.drawGlobes(this.shelfGlobes(), time)
     if (plan.pot) this.drawPot(plan.pot, 0, time)
@@ -814,6 +899,19 @@ export class LabStage {
       this.sprites.filter(({ kind }) => kind !== 'smoke'),
       time,
     )
+  }
+
+  private drawSky(time: number) {
+    const lit = this.sky.map((star) => {
+      const wink =
+        0.72 + 0.28 * Math.sin(time * (0.7 + star.seed) + star.seed * 40)
+      return {
+        ...star,
+        color: star.color.map((part) => part * wink) as Rgb,
+      }
+    })
+    for (let n = 0; n < lit.length; n += MAX_SPRITES)
+      this.drawSprites(lit.slice(n, n + MAX_SPRITES), time)
   }
 
   private quad(program: WebGLProgram, box: Box) {
@@ -939,6 +1037,11 @@ export class LabStage {
     gl.uniform3fv(this.at(program, 'uLightColors'), tones)
     gl.uniform1f(this.at(program, 'uLife'), this.life)
     gl.uniform1f(this.at(program, 'uTime'), time)
+    gl.uniform1f(this.at(program, 'uGold'), this.under('gold'))
+    gl.uniform1f(this.at(program, 'uSnow'), this.under('snow'))
+    gl.uniform1f(this.at(program, 'uDisco'), this.under('disco'))
+    gl.uniform1f(this.at(program, 'uFull'), this.full ? 1 : 0)
+    this.setBox(program, 'uShelf', plan.shelf)
     this.setBox(program, 'uWindow', plan.window)
     this.quad(program, {
       left: 0,
@@ -964,10 +1067,18 @@ export class LabStage {
         tilt: [0, 0],
         stir: 0,
         alpha: globe.found ? (this.dimmed.has(globe.id) ? 0.3 : 1) : -1,
-        glow: this.highlighted.get(globe.id) ?? 0,
+        glow: this.highlighted.get(globe.id) ?? this.garland(globe),
         floats: false,
         hidden: false,
       }))
+  }
+
+  /** A finished shelf has a slow light going round it. */
+  private garland({ x, y }: Spot): number {
+    if (!this.full) return 0
+    if (this.calm) return 0.45
+    const along = (x + y * 0.8) / Math.max(160, this.width * 0.3)
+    return 0.3 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(along - this.clock), 4)
   }
 
   private airGlobes(movers: Mover[]): Mover[] {
@@ -1034,6 +1145,7 @@ export class LabStage {
     gl.uniform3fv(this.at(program, 'uBrewA'), brew.a)
     gl.uniform3fv(this.at(program, 'uBrewB'), brew.b)
     gl.uniform1f(this.at(program, 'uBoil'), brew.boil)
+    gl.uniform1f(this.at(program, 'uGold'), this.under('gold'))
     this.quad(program, {
       left: pot.x - pot.r * 1.25,
       top: pot.y - pot.r * 0.35,

@@ -4,32 +4,15 @@
     class="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl bg-neutral"
     data-testid="rainbow-guided-3d"
     :data-phase="hud.phase"
-    data-camera="first-person"
-    tabindex="0"
   >
     <canvas
       ref="canvas"
       class="absolute inset-0 size-full touch-none"
-      aria-label="First-person view through the Pinkwake cockpit viewport"
+      aria-label="Pinkwake guided flight"
       @pointerdown="onPointer"
       @pointermove="onPointer"
       @pointerup="releasePointer"
-      @pointercancel="releasePointer"
     />
-    <div
-      aria-hidden="true"
-      class="cockpit-frame pointer-events-none absolute inset-0"
-    ></div>
-    <div
-      aria-hidden="true"
-      class="cockpit-console pointer-events-none absolute inset-x-0 bottom-0"
-    ></div>
-    <div
-      ref="reticle"
-      v-show="started"
-      aria-hidden="true"
-      class="cockpit-reticle pointer-events-none absolute"
-    ></div>
     <div
       class="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-2 text-white"
     >
@@ -51,39 +34,6 @@
         </p>
         <p>{{ hud.rescuedPod ? 'Pearl pod free' : 'Pearl pod held' }}</p>
         <p>{{ hud.collarBroken ? 'Seahorse freed' : 'Boss collar intact' }}</p>
-      </div>
-    </div>
-    <p
-      v-if="started"
-      class="pointer-events-none absolute inset-x-0 top-16 mx-auto w-fit max-w-[70%] rounded-md bg-black/80 px-3 py-1 text-center text-xs font-bold text-white"
-      data-testid="pinkwake-objective"
-    >
-      {{ objective }}
-    </p>
-    <div
-      v-if="!started"
-      class="absolute inset-0 z-20 grid place-items-center bg-black/55 p-3"
-    >
-      <div
-        class="w-full max-w-md space-y-3 rounded-2xl border border-cyan-200/60 bg-[#111d39] p-5 text-white"
-      >
-        <p class="text-xs font-bold uppercase tracking-widest text-cyan-200">
-          Administrator playtest · flat browser
-        </p>
-        <h2 class="text-2xl font-black">Pinkwake cockpit</h2>
-        <p class="text-sm">
-          The ship flies the route. Aim with touch, mouse, arrows or a
-          controller. Tap, click or press Space to fire. Shoot the locks to free
-          the captives, and intercept incoming shots.
-        </p>
-        <button
-          type="button"
-          class="btn btn-primary"
-          data-testid="pinkwake-start"
-          @click="start"
-        >
-          Start flight
-        </button>
       </div>
     </div>
     <div
@@ -160,8 +110,6 @@ const route = useRoute()
 const store = useRainbowGuided3dStore()
 const stage = ref<HTMLElement | null>(null)
 const canvas = ref<HTMLCanvasElement | null>(null)
-const reticle = ref<HTMLElement | null>(null)
-const started = ref(false)
 const comfort = reactive<Guided3dComfort>({ ...store.comfort })
 const hud = reactive({
   phase: 'flight',
@@ -173,16 +121,6 @@ const hud = reactive({
   rescuedPod: false,
   collarBroken: false,
 })
-
-const objective = computed(() =>
-  !hud.rescuedStation
-    ? 'Shoot the station collar'
-    : !hud.rescuedPod
-      ? 'Free the pearl pod'
-      : !hud.collarBroken
-        ? 'Break the seahorse collar'
-        : 'Keep the seahorse clear of incoming fire',
-)
 
 const toggles: { key: keyof Guided3dComfort; label: string }[] = [
   { key: 'speedLimit', label: 'Speed limit' },
@@ -239,17 +177,7 @@ function returnToHolodeck() {
   window.location.assign(HOLODECK_GAME_RETURN)
 }
 
-function start() {
-  started.value = true
-  last = 0
-  stage.value?.focus()
-}
 function onPointer(event: PointerEvent) {
-  if (!started.value) return
-  if (event.type === 'pointerdown') {
-    stage.value?.focus()
-    canvas.value?.setPointerCapture?.(event.pointerId)
-  }
   const box = canvas.value?.getBoundingClientRect()
   if (!box) return
   pointer.x = ((event.clientX - box.left) / box.width) * 2 - 1
@@ -306,16 +234,8 @@ function readInput(): Guided3dInput {
   pointer.y = Math.max(-1, Math.min(1, aimY))
   return {
     ...EMPTY_INPUT,
-    // The Three camera faces world +Z, so screen-right is negative rail-right.
-    aimX:
-      -pointer.x *
-      Math.min(
-        1,
-        0.6 *
-          ((stage.value?.clientWidth ?? 1) /
-            Math.max(1, stage.value?.clientHeight ?? 1)),
-      ),
-    aimY: pointer.y * 0.6,
+    aimX: pointer.x,
+    aimY: pointer.y,
     fire: firing || keys.has(' ') || Boolean(pad.fire),
     charge: keys.has('Shift') || Boolean(pad.charge),
     dodge: keys.has('q') || Boolean(pad.dodge),
@@ -330,7 +250,6 @@ function loop(now: number) {
   acc += Math.min(100, now - last)
   last = now
   const step = 1000 / 60
-  if (!started.value) acc = 0
   while (acc >= step) {
     const before = state.checkpoint.id
     stepGuided3d(state, readInput())
@@ -338,11 +257,7 @@ function loop(now: number) {
     if (state.phase === 'rescued' || state.phase === 'downed') persist()
     acc -= step
   }
-  const target = view?.render(state)
-  if (target && reticle.value) {
-    reticle.value.style.left = target.x + '%'
-    reticle.value.style.top = target.y + '%'
-  }
+  view?.render(state)
   syncHud()
 }
 
@@ -353,7 +268,6 @@ function resize() {
 
 function onKey(event: KeyboardEvent, down: boolean) {
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key
-  if (down && !started.value) return
   if (down) keys.add(key)
   else keys.delete(key)
   if (
@@ -363,9 +277,6 @@ function onKey(event: KeyboardEvent, down: boolean) {
   }
 }
 
-const keyDown = (event: KeyboardEvent) => onKey(event, true)
-const keyUp = (event: KeyboardEvent) => onKey(event, false)
-
 onMounted(() => {
   store.load()
   Object.assign(comfort, store.comfort)
@@ -374,49 +285,14 @@ onMounted(() => {
   if (canvas.value) view = createGuided3dView(canvas.value)
   resize()
   window.addEventListener('resize', resize)
-  window.addEventListener('keydown', keyDown)
-  window.addEventListener('keyup', keyUp)
+  window.addEventListener('keydown', (event) => onKey(event, true))
+  window.addEventListener('keyup', (event) => onKey(event, false))
   frame = requestAnimationFrame(loop)
 })
 
 onBeforeUnmount(() => {
   cancelAnimationFrame(frame)
   window.removeEventListener('resize', resize)
-  window.removeEventListener('keydown', keyDown)
-  window.removeEventListener('keyup', keyUp)
   view?.dispose()
 })
 </script>
-
-<style scoped>
-.cockpit-frame {
-  border: clamp(9px, 2.2vw, 32px) solid #111a35;
-  border-top-color: #283459;
-  border-radius: 12% 12% 8% 8% / 15% 15% 10% 10%;
-  box-shadow:
-    inset 0 0 0 2px #9cf4fb99,
-    inset 0 0 28px #040712;
-}
-.cockpit-console {
-  height: 13%;
-  border-radius: 42% 42% 0 0 / 38% 38% 0 0;
-  background: linear-gradient(180deg, #354364, #0d162d 46%);
-  border-top: 2px solid #7696c1;
-}
-.cockpit-reticle {
-  width: 22px;
-  height: 22px;
-  transform: translate(-50%, -50%);
-  border: 2px solid #fffad0;
-  outline: 1px solid #292137;
-  border-radius: 50%;
-  box-shadow: 0 0 0 3px #23324a77;
-}
-.cockpit-reticle::after {
-  position: absolute;
-  content: '';
-  inset: 7px;
-  background: #fffad0;
-  border-radius: 50%;
-}
-</style>

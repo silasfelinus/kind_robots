@@ -21,7 +21,7 @@
             to="/admin/rainbow-bullet-hell-space-princess"
             class="btn btn-sm btn-outline shrink-0"
           >
-            Admin cockpit
+            Admin review
           </NuxtLink>
           <button
             type="button"

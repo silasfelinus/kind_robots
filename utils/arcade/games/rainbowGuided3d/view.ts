@@ -1,10 +1,13 @@
 import * as THREE from 'three'
 import { guided3dBossTelegraph } from './sim'
-import { guided3dCockpitPose, guided3dPoint } from './path'
+import { guided3dPoint } from './path'
 import type { Guided3dState } from './types'
 
 const ART = {
   sky: '/rainbow-princess-art/stages/s01-sky.webp',
+  far: '/rainbow-princess-art/stages/s01-far.webp',
+  mid: '/rainbow-princess-art/stages/s01-mid.webp',
+  ship: '/rainbow-princess-art/ships/petal-wing.webp',
   picket: '/rainbow-princess-art/enemies/picket.webp',
   station: '/rainbow-princess-art/enemies/guardian-pearl-warden.webp',
   boss1: '/rainbow-princess-art/bosses/b01-phase1.webp',
@@ -13,7 +16,7 @@ const ART = {
 }
 
 export type Guided3dView = {
-  render: (state: Guided3dState) => { x: number; y: number }
+  render: (state: Guided3dState) => void
   resize: (width: number, height: number) => void
   dispose: () => void
 }
@@ -51,6 +54,9 @@ export function createGuided3dView(canvas: HTMLCanvasElement): Guided3dView {
   const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 240)
   const textures = {
     sky: loadTexture(ART.sky),
+    far: loadTexture(ART.far),
+    mid: loadTexture(ART.mid),
+    ship: loadTexture(ART.ship),
     picket: loadTexture(ART.picket),
     station: loadTexture(ART.station),
     boss1: loadTexture(ART.boss1),
@@ -58,9 +64,13 @@ export function createGuided3dView(canvas: HTMLCanvasElement): Guided3dView {
     boss3: loadTexture(ART.boss3),
   }
 
-  // The painted sky fills the glass, rather than reading as stacked rectangles.
-  scene.background = textures.sky
-  const aim = new THREE.Vector3()
+  const sky = sprite(textures.sky, 90, 50)
+  const far = sprite(textures.far, 70, 28)
+  const mid = sprite(textures.mid, 54, 18)
+  scene.add(sky, far, mid)
+
+  const ship = sprite(textures.ship, 3.2, 1.8)
+  scene.add(ship)
 
   const actors = new Map<string, THREE.Sprite>()
   const shots = new Map<number, THREE.Mesh>()
@@ -103,17 +113,24 @@ export function createGuided3dView(canvas: HTMLCanvasElement): Guided3dView {
   }
 
   function render(state: Guided3dState) {
-    const pose = guided3dCockpitPose(
-      state.ship,
-      state.pathTick,
-      state.comfort.seated,
+    const look = guided3dPoint(state.pathTick + 18)
+    camera.position.set(
+      state.ship.x,
+      state.ship.y + (state.comfort.seated ? 1.1 : 1.8),
+      state.ship.z - 6.5,
     )
-    camera.position.set(pose.eye.x, pose.eye.y, pose.eye.z)
     camera.up.set(0, 1, 0)
-    camera.lookAt(pose.ahead.x, pose.ahead.y, pose.ahead.z)
+    camera.lookAt(look.x, look.y + 0.6, look.z)
     if (!state.comfort.horizonStabilize) {
       camera.rotation.z = Math.sin(state.tick / 40) * 0.08
     }
+
+    sky.position.set(look.x, look.y + 8, look.z + 40)
+    far.position.set(look.x, look.y + 2, look.z + 28)
+    mid.position.set(look.x, look.y - 4, look.z + 18)
+
+    ship.position.set(state.ship.x, state.ship.y, state.ship.z)
+    ship.material.rotation = -state.heading
 
     const seen = new Set<string>()
     for (const target of state.targets) {
@@ -167,17 +184,6 @@ export function createGuided3dView(canvas: HTMLCanvasElement): Guided3dView {
       renderer.setClearColor('#1b1230')
     }
     renderer.render(scene, camera)
-    // Show where the shots actually go, including any guidance/assist and roll.
-    aim.set(
-      state.ship.x + state.aim.x * 20,
-      state.ship.y + state.aim.y * 20,
-      state.ship.z + state.aim.z * 20,
-    )
-    aim.project(camera)
-    return {
-      x: Math.max(5, Math.min(95, 50 + 50 * aim.x)),
-      y: Math.max(6, Math.min(88, 50 - 50 * aim.y)),
-    }
   }
 
   function resize(width: number, height: number) {

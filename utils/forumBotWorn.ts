@@ -102,24 +102,40 @@ export function isForumEcho(
 /** How much of a picture has to be in an earlier one to be the same again. */
 const SAME_SHARE = 0.6
 const SAME_WORDS = 6
+/** A description opens with what the picture is of. So much of the opening in
+ * common is the same subject, whatever else lies around it. */
+const OPENING = 8
+const SAME_OPENING = 4
 
-/** Whether a forum has just seen this picture, under whatever title. The
- * shorter description counts, since a stored one also holds the art style. */
+const plainTitle = (title: string) =>
+  title
+    .toLowerCase()
+    .replace(/^(the|an?) /, '')
+    .replace(/[^\p{L}\p{N}]/gu, '')
+
+/** Whether a forum has just seen this picture, under this title or another.
+ * The shorter description counts, since a stored one also holds the art
+ * style. */
 export function isPictureAgain(
-  prompt: string,
+  picture: { title: string; prompt: string },
   posts: readonly RoomPost[],
   now: Date,
 ): boolean {
-  const shows = tellingWords(prompt)
+  const title = plainTitle(picture.title)
+  const shows = [...tellingWords(picture.prompt)]
+  const both = (a: readonly string[], b: readonly string[]) =>
+    a.filter((word) => b.includes(word)).length
   return posts.some((post) => {
     if (!post.picture || now.getTime() - post.at.getTime() > WORN_MS) {
       return false
     }
-    const shown = tellingWords(post.picture)
-    const same = [...shows].filter((word) => shown.has(word)).length
+    if (title && title === plainTitle(post.title)) return true
+    const shown = [...tellingWords(post.picture)]
+    const same = both(shows, shown)
     return (
-      same >= SAME_WORDS &&
-      same >= SAME_SHARE * Math.min(shows.size, shown.size)
+      both(shows.slice(0, OPENING), shown.slice(0, OPENING)) >= SAME_OPENING ||
+      (same >= SAME_WORDS &&
+        same >= SAME_SHARE * Math.min(shows.length, shown.length))
     )
   })
 }

@@ -7,8 +7,21 @@
       </button>
     </div>
     <p class="text-sm">Serendipity · Browser draft, not synced or exported</p>
+    <button
+      v-if="pushUpAvailable"
+      type="button"
+      class="btn btn-outline btn-sm"
+      :aria-pressed="lesson"
+      @click="toggleLesson"
+    >
+      {{ lesson ? 'Back to my pose' : 'Push-up lesson' }}
+    </button>
+    <p v-if="lesson" class="text-sm">
+      Compare frame 1 with frame 5. Hips and shoulders come down together while
+      the wrist and toe supports stay put. Your draft is unchanged.
+    </p>
 
-    <label class="grid gap-1 text-sm">
+    <label v-if="!lesson" class="grid gap-1 text-sm">
       Joint
       <select v-model="joint" class="select w-full" :disabled="playing">
         <option v-for="(name, key) in POSE_JOINTS" :key="key" :value="key">
@@ -16,18 +29,26 @@
         </option>
       </select>
     </label>
-    <label v-for="(axis, index) in axes" :key="axis" class="grid gap-1 text-sm">
-      Local {{ axis }} rotation: {{ angles[index] }}°
-      <input
-        class="range range-primary w-full"
-        type="range"
-        min="-90"
-        max="90"
-        :value="angles[index]"
-        :disabled="playing"
-        @input="turn(index, Number(($event.target as HTMLInputElement).value))"
-      />
-    </label>
+    <template v-if="!lesson">
+      <label
+        v-for="(axis, index) in axes"
+        :key="axis"
+        class="grid gap-1 text-sm"
+      >
+        Local {{ axis }} rotation: {{ angles[index] }}°
+        <input
+          class="range range-primary w-full"
+          type="range"
+          min="-90"
+          max="90"
+          :value="angles[index]"
+          :disabled="playing"
+          @input="
+            turn(index, Number(($event.target as HTMLInputElement).value))
+          "
+        />
+      </label>
+    </template>
 
     <div class="grid grid-cols-4 gap-1" aria-label="Keyframe slots">
       <button
@@ -37,15 +58,19 @@
         class="btn btn-sm"
         :class="frame === slot - 1 ? 'btn-primary' : 'btn-outline'"
         :aria-pressed="frame === slot - 1"
-        :aria-label="`Frame ${slot}${keys.some((key) => key.frame === slot - 1) ? ', captured' : ''}`"
+        :aria-label="`Frame ${slot}${!lesson && keys.some((key) => key.frame === slot - 1) ? ', captured' : ''}`"
         :disabled="playing"
         @click="selectFrame(slot - 1)"
       >
-        {{ slot }}{{ keys.some((key) => key.frame === slot - 1) ? ' ◆' : '' }}
+        {{ slot
+        }}{{
+          !lesson && keys.some((key) => key.frame === slot - 1) ? ' ◆' : ''
+        }}
       </button>
     </div>
     <div class="grid grid-cols-2 gap-2">
       <button
+        v-if="!lesson"
         type="button"
         class="btn btn-primary btn-sm"
         :disabled="playing"
@@ -56,12 +81,13 @@
       <button
         type="button"
         class="btn btn-outline btn-sm"
-        :disabled="keys.length < 2"
+        :disabled="!lesson && keys.length < 2"
         @click="togglePlayback"
       >
         {{ playing ? 'Stop loop' : 'Preview loop' }}
       </button>
       <button
+        v-if="!lesson"
         type="button"
         class="btn btn-outline btn-sm"
         :disabled="playing || !keys.length"
@@ -70,6 +96,7 @@
         Save draft
       </button>
       <button
+        v-if="!lesson"
         type="button"
         class="btn btn-outline btn-sm"
         :disabled="playing"
@@ -78,6 +105,7 @@
         Reopen draft
       </button>
       <button
+        v-if="!lesson"
         type="button"
         class="btn btn-ghost btn-sm"
         :disabled="playing"
@@ -86,7 +114,7 @@
         Rest pose
       </button>
     </div>
-    <p role="status" class="text-sm">{{ notice }}</p>
+    <p v-if="!lesson" role="status" class="text-sm">{{ notice }}</p>
     <details class="text-sm">
       <summary class="cursor-pointer">Try it in Blender</summary>
       <p class="pt-2">
@@ -113,14 +141,20 @@ import {
   type PracticePose,
 } from '@/utils/animatorPosePractice'
 
-const props = defineProps<{ accountId: number }>()
-const emit = defineEmits<{ pose: [PracticePose | null]; close: [] }>()
+const props = defineProps<{ accountId: number; pushUpAvailable?: boolean }>()
+const emit = defineEmits<{
+  pose: [PracticePose | null]
+  lesson: [number | null]
+  close: []
+}>()
 const axes = ['X', 'Y', 'Z'] as const
 const joint = ref<PoseJoint>('RightForeArm')
 const keys = ref<PoseKey[]>([])
 const frame = ref(0)
 const pose = ref<PracticePose>({})
 const playing = ref(false)
+const lesson = ref(false)
+let draftFrame = 0
 const notice = ref('Capture two different frames to preview a loop.')
 const angles = computed<PoseRotation>(
   () => pose.value[joint.value] ?? [0, 0, 0],
@@ -142,7 +176,22 @@ function capture() {
 
 function selectFrame(slot: number) {
   frame.value = slot
-  pose.value = samplePoseLoop(keys.value, slot)
+  if (lesson.value) emit('lesson', slot / POSE_FRAMES)
+  else pose.value = samplePoseLoop(keys.value, slot)
+}
+
+function toggleLesson() {
+  cancelAnimationFrame(token)
+  playing.value = false
+  if (lesson.value) {
+    lesson.value = false
+    frame.value = draftFrame
+    emit('lesson', null)
+  } else {
+    draftFrame = frame.value
+    lesson.value = true
+    selectFrame(0)
+  }
 }
 
 function togglePlayback() {
@@ -155,7 +204,9 @@ function togglePlayback() {
   playing.value = true
   const start = performance.now()
   function animate(now: number) {
-    pose.value = samplePoseLoop(keys.value, frame.value + (now - start) / 400)
+    const playhead = frame.value + (now - start) / 400
+    if (lesson.value) emit('lesson', (playhead % POSE_FRAMES) / POSE_FRAMES)
+    else pose.value = samplePoseLoop(keys.value, playhead)
     token = requestAnimationFrame(animate)
   }
   token = requestAnimationFrame(animate)
@@ -192,6 +243,7 @@ function reopen() {
 
 onBeforeUnmount(() => {
   cancelAnimationFrame(token)
+  emit('lesson', null)
   emit('pose', null)
 })
 </script>

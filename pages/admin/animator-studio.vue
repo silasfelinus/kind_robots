@@ -92,6 +92,8 @@
           :inspect-only="
             pane === 'animate' && rigPickerOpen && store.previewOnly
           "
+          :push-up-phase="practiceMode && canPractice ? pushUpPhase : null"
+          @lesson-supported="pushUpAvailable = $event"
           @inspected="inspection = $event"
           @loaded="handoff.active ? handoff.loaded() : store.loaded($event)"
           @failed="handoff.active ? handoff.failed() : (store.error = $event)"
@@ -346,6 +348,8 @@
           "
           :key="accountId"
           :account-id="accountId"
+          :push-up-available="pushUpAvailable"
+          @lesson="pushUpPhase = $event"
           @pose="practicePose = $event"
           @close="practiceMode = false"
         />
@@ -754,6 +758,8 @@ const stage = ref<InstanceType<typeof AnimatorStage> | null>(null)
 
 const accountId = computed(() => userStore.user?.id)
 const practiceMode = ref(false)
+const pushUpAvailable = ref(false)
+const pushUpPhase = ref<number | null>(null)
 const rigPickerOpen = ref(false)
 const inspection = ref<RigInspection | null>(null)
 const canPickRig = computed(
@@ -823,6 +829,7 @@ watch(
   () => {
     practiceMode.value = false
     practicePose.value = null
+    pushUpPhase.value = null
   },
   { flush: 'sync' },
 )

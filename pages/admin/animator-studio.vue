@@ -89,6 +89,10 @@
           :speed="store.speed"
           :face="store.face"
           :practice-pose="practiceMode && canPractice ? practicePose : null"
+          :inspect-only="
+            pane === 'animate' && rigPickerOpen && store.previewOnly
+          "
+          @inspected="inspection = $event"
           @loaded="handoff.active ? handoff.loaded() : store.loaded($event)"
           @failed="handoff.active ? handoff.failed() : (store.error = $event)"
         />
@@ -348,70 +352,150 @@
 
         <template v-else-if="pane === 'animate'">
           <button
-            v-if="canPractice"
+            v-if="canPickRig"
             type="button"
-            class="btn btn-primary btn-sm"
-            @click="practiceMode = true"
+            class="btn btn-outline btn-sm"
+            :aria-expanded="rigPickerOpen"
+            @click="toggleRigPicker"
           >
-            Pose practice
+            {{
+              rigPickerOpen ? 'Close model picker' : 'Choose animation model'
+            }}
           </button>
-          <p v-else class="text-sm">
-            Pose practice uses the built-in Serendipity rig with mature content
-            off.
-          </p>
-          <div class="grid grid-cols-3 gap-2" aria-label="Animation clips">
+          <section
+            v-if="rigPickerOpen && canPickRig"
+            aria-label="Animation model picker"
+            class="grid gap-2 rounded-box border border-base-content/15 p-2"
+          >
             <button
-              v-for="item in availableClips"
-              :key="item.name"
               type="button"
-              class="btn"
-              :class="store.clip === item.name ? 'btn-primary' : 'btn-outline'"
-              :aria-pressed="store.clip === item.name"
-              @click="store.clip = item.name"
+              class="btn btn-ghost btn-sm"
+              @click="selectPracticeRig"
             >
-              {{ item.label }}
+              Serendipity · Built-in rig
             </button>
-          </div>
-          <div v-if="store.shapes.length" class="flex flex-col gap-1">
-            <p class="text-sm font-semibold">Face</p>
-            <div class="grid grid-cols-3 gap-2">
+            <p class="text-sm font-semibold">Registered Unreal imports</p>
+            <p v-if="store.shelfLoading" role="status" class="text-sm">
+              Loading your imports…
+            </p>
+            <p
+              v-else-if="!store.unrealModels.length && !store.error"
+              class="text-sm"
+            >
+              No registered Unreal imports on this page.
+            </p>
+            <button
+              v-for="asset in store.unrealModels"
+              :key="asset.id"
+              type="button"
+              class="btn btn-outline btn-sm"
+              :disabled="store.previewLoading"
+              @click="inspectOwnedRig(asset.id)"
+            >
+              {{ asset.title }}
+            </button>
+            <button
+              v-if="store.shelfCursor"
+              type="button"
+              class="btn btn-ghost btn-sm"
+              :disabled="store.shelfLoading"
+              @click="store.loadOwnedShelf(true)"
+            >
+              More registered imports
+            </button>
+            <p v-if="store.error" role="alert" class="text-sm text-error">
+              {{ store.error }}
+            </p>
+            <div
+              v-if="inspection && !store.previewLoading"
+              role="status"
+              class="text-sm"
+            >
+              <p class="font-semibold">{{ inspectionStatus }}</p>
+              <p>
+                {{ inspection.skinnedPrimitives }} skinned primitives ·
+                {{ inspection.boundJoints }} bound joints ·
+                {{ inspection.nativeClips }} embedded clips
+              </p>
+              <p v-if="inspectionStatus === 'Needs mapping'">
+                Private inspection only. A skeleton does not establish rig
+                compatibility.
+              </p>
+            </div>
+          </section>
+          <p v-if="store.previewOnly" class="text-sm">
+            This private import is not available for posing, playback or export
+            here.
+          </p>
+          <template v-else>
+            <button
+              v-if="canPractice"
+              type="button"
+              class="btn btn-primary btn-sm"
+              @click="practiceMode = true"
+            >
+              Pose practice
+            </button>
+            <p v-else class="text-sm">
+              Pose practice uses the built-in Serendipity rig with mature
+              content off.
+            </p>
+            <div class="grid grid-cols-3 gap-2" aria-label="Animation clips">
               <button
-                v-for="(_, name) in FACE_PRESETS"
-                :key="name"
+                v-for="item in availableClips"
+                :key="item.name"
                 type="button"
                 class="btn"
                 :class="
-                  store.faceName === name ? 'btn-secondary' : 'btn-outline'
+                  store.clip === item.name ? 'btn-primary' : 'btn-outline'
                 "
-                :aria-pressed="store.faceName === name"
-                @click="store.faceName = name"
+                :aria-pressed="store.clip === item.name"
+                @click="store.clip = item.name"
               >
-                {{ name }}
+                {{ item.label }}
               </button>
             </div>
-          </div>
-          <p v-else-if="store.clips.length" class="text-sm">
-            This model has no face shapes, so only its body moves.
-          </p>
-          <label class="flex flex-col gap-1 text-sm">
-            <span class="font-semibold">Speed {{ store.speed }}×</span>
-            <input
-              v-model.number="store.speed"
-              type="range"
-              min="0"
-              max="2"
-              step="0.25"
-              class="range range-primary w-full"
-            />
-          </label>
-          <button
-            type="button"
-            class="btn btn-outline"
-            :disabled="exporting || store.previewOnly || !store.clips.length"
-            @click="download"
-          >
-            {{ exporting ? 'Preparing…' : 'Download GLB with clips' }}
-          </button>
+            <div v-if="store.shapes.length" class="flex flex-col gap-1">
+              <p class="text-sm font-semibold">Face</p>
+              <div class="grid grid-cols-3 gap-2">
+                <button
+                  v-for="(_, name) in FACE_PRESETS"
+                  :key="name"
+                  type="button"
+                  class="btn"
+                  :class="
+                    store.faceName === name ? 'btn-secondary' : 'btn-outline'
+                  "
+                  :aria-pressed="store.faceName === name"
+                  @click="store.faceName = name"
+                >
+                  {{ name }}
+                </button>
+              </div>
+            </div>
+            <p v-else-if="store.clips.length" class="text-sm">
+              This model has no face shapes, so only its body moves.
+            </p>
+            <label class="flex flex-col gap-1 text-sm">
+              <span class="font-semibold">Speed {{ store.speed }}×</span>
+              <input
+                v-model.number="store.speed"
+                type="range"
+                min="0"
+                max="2"
+                step="0.25"
+                class="range range-primary w-full"
+              />
+            </label>
+            <button
+              type="button"
+              class="btn btn-outline"
+              :disabled="exporting || store.previewOnly || !store.clips.length"
+              @click="download"
+            >
+              {{ exporting ? 'Preparing…' : 'Download GLB with clips' }}
+            </button>
+          </template>
         </template>
 
         <template v-else-if="pane === 'references'">
@@ -613,6 +697,7 @@ import { useStudioUnrealHandoffStore } from '@/stores/studioUnrealHandoffStore'
 import { studioUnrealSource } from '@/utils/studioUnrealHandoff'
 import { STUDIO_CLIPS } from '@/utils/animatorClips'
 import { PRACTICE_RIG, type PracticePose } from '@/utils/animatorPosePractice'
+import { rigReadiness, type RigInspection } from '@/utils/animatorRigInspection'
 import { MESH_RIG_CREDITS } from '@/utils/meshRig'
 import {
   ADULT_GEAR,
@@ -669,6 +754,59 @@ const stage = ref<InstanceType<typeof AnimatorStage> | null>(null)
 
 const accountId = computed(() => userStore.user?.id)
 const practiceMode = ref(false)
+const rigPickerOpen = ref(false)
+const inspection = ref<RigInspection | null>(null)
+const canPickRig = computed(
+  () =>
+    Boolean(accountId.value) &&
+    userStore.isAdmin &&
+    !userStore.showMature &&
+    !handoff.active,
+)
+const inspectionStatus = computed(() =>
+  inspection.value
+    ? rigReadiness(
+        inspection.value,
+        !store.previewOnly && store.character.src === PRACTICE_RIG,
+      )
+    : 'Preview only',
+)
+watch(
+  () => store.character.src,
+  () => {
+    inspection.value = null
+  },
+  { flush: 'sync' },
+)
+watch(
+  [accountId, canPickRig, pane],
+  () => {
+    rigPickerOpen.value = false
+  },
+  { flush: 'sync' },
+)
+
+function toggleRigPicker() {
+  if (rigPickerOpen.value) {
+    rigPickerOpen.value = false
+    store.clearOwnedPreview()
+    return
+  }
+  if (!canPickRig.value) return
+  rigPickerOpen.value = true
+  store.chooseShelf('unreal')
+}
+
+function selectPracticeRig() {
+  if (!canPickRig.value) return
+  store.showSerendipity()
+}
+
+function inspectOwnedRig(id: number) {
+  if (!canPickRig.value || !rigPickerOpen.value) return
+  inspection.value = null
+  void store.previewOwnedModel(id)
+}
 const practicePose = ref<PracticePose | null>(null)
 const canPractice = computed(
   () =>
@@ -724,7 +862,11 @@ function loadSource() {
 
 function openPane(next: Pane) {
   if (handoff.active) handoff.clear()
-  if (pane.value === 'owned' && next !== 'owned') store.clearOwnedPreview()
+  if (
+    (pane.value === 'owned' || pane.value === 'animate') &&
+    next !== pane.value
+  )
+    store.clearOwnedPreview()
   pane.value = next
   loadSource()
 }

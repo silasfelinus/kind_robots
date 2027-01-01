@@ -107,6 +107,45 @@ try {
   const open = page.getByRole('button', { name: 'Pose practice', exact: true })
   await open.click()
   const section = page.getByRole('region', { name: 'Pose practice' })
+  const lesson = section.getByRole('button', {
+    name: 'Push-up lesson',
+    exact: true,
+  })
+  await lesson.click()
+  await section.getByText(/wrists? and toe supports stay put/i).waitFor()
+  const reel = page.locator('[data-testid=animator-stage] canvas')
+  const clip = await reel.boundingBox()
+  assert.ok(clip)
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+  )
+  const high = await page.screenshot({ clip })
+  await section.getByRole('button', { name: 'Frame 5', exact: true }).click()
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+  )
+  const low = await page.screenshot({ clip })
+  if (high.equals(low))
+    throw new Error('Grounded lesson did not render different phase samples')
+  await section
+    .getByRole('button', { name: 'Preview loop', exact: true })
+    .click()
+  await section.getByRole('button', { name: 'Stop loop', exact: true }).click()
+  assert.equal(
+    await section
+      .getByRole('button', { name: 'Save draft', exact: true })
+      .count(),
+    0,
+  )
+  await section
+    .getByRole('button', { name: 'Back to my pose', exact: true })
+    .click()
   const x = section.getByRole('slider').first()
   const canvas = page.locator('[data-testid=animator-stage] canvas')
   const before = await canvas.screenshot()
@@ -157,7 +196,7 @@ try {
   await page.getByRole('button', { name: 'Wave', exact: true }).waitFor()
   assert.deepEqual(errors, [])
   console.log(
-    'Actual Animator Studio route + Three: changed visible Serendipity pose, captured keyframes, looped, saved/reopened, isolated account, restored clips.',
+    'Actual Animator Studio route + Three: grounded lesson, changed visible Serendipity pose, captured keyframes, looped, saved/reopened, isolated account, restored clips.',
   )
 } finally {
   await browser.close()

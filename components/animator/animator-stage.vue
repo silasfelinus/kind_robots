@@ -28,6 +28,7 @@ import {
   type AdultLook,
 } from '@/utils/adultStudio'
 import { buildInsertable } from '@/utils/adultStudioInsertables'
+import { createPushUpLesson } from '@/utils/animatorPushUp'
 import {
   inspectAnimationRig,
   type RigInspection,
@@ -52,11 +53,13 @@ const props = defineProps<{
   face: Record<string, number>
   practicePose?: PracticePose | null
   inspectOnly?: boolean
+  pushUpPhase?: number | null
 }>()
 const emit = defineEmits<{
   loaded: [{ clips: string[]; shapes: string[] }]
   failed: [string]
   inspected: [RigInspection]
+  lessonSupported: [boolean]
 }>()
 
 const CURLS = { scale: 1.6, lift: 0.5, forward: -0.3, color: 0x17131c }
@@ -76,6 +79,10 @@ let clips: THREE.AnimationClip[] = []
 let frame = 0
 let version = 0
 let practicing = false
+let pushUp: ReturnType<typeof createPushUpLesson> = null
+const lessonFloor = new THREE.GridHelper(2.2, 14, 0xa293c6, 0x5d5274)
+let savedView: { camera: THREE.Vector3; target?: THREE.Vector3 } | null = null
+lessonFloor.visible = false
 const restJoints = new Map<
   PoseJoint,
   { bone: THREE.Bone; rest: THREE.Quaternion }
@@ -102,6 +109,9 @@ function clearModel() {
   mixer = null
   action = null
   clips = []
+  exitLesson()
+  pushUp = null
+  emit('lessonSupported', false)
   restJoints.clear()
   practicing = false
   if (model) {
@@ -222,6 +232,16 @@ function play(name: string) {
   action = next
 }
 
+function exitLesson() {
+  if (!savedView) return
+  pushUp?.reset()
+  lessonFloor.visible = false
+  camera.position.copy(savedView.camera)
+  if (savedView.target) controls?.target.copy(savedView.target)
+  controls?.update()
+  savedView = null
+}
+
 function applyPracticePose() {
   const pose =
     props.src === PRACTICE_RIG && !props.previewOnly && !props.insertable
@@ -233,6 +253,21 @@ function applyPracticePose() {
       action = null
       practicing = true
     }
+    if (pushUp && typeof props.pushUpPhase === 'number') {
+      if (!savedView) {
+        savedView = {
+          camera: camera.position.clone(),
+          target: controls?.target.clone(),
+        }
+        camera.position.set(2.52, 1.07, 1.47)
+        controls?.target.set(0, 0.26, -0.04)
+        controls?.update()
+        lessonFloor.visible = true
+      }
+      pushUp.sample(props.pushUpPhase)
+      return
+    }
+    exitLesson()
     for (const [name, { bone, rest }] of restJoints) {
       const [x, y, z] = pose[name] ?? [0, 0, 0]
       offset.setFromEuler(
@@ -245,6 +280,7 @@ function applyPracticePose() {
       bone.quaternion.copy(rest).multiply(offset)
     }
   } else if (practicing) {
+    exitLesson()
     for (const { bone, rest } of restJoints.values()) bone.quaternion.copy(rest)
     practicing = false
     play(props.clip)
@@ -306,6 +342,8 @@ async function load() {
     scene.add(model)
     mixer = new THREE.AnimationMixer(model)
     if (props.src === PRACTICE_RIG && !props.previewOnly) {
+      pushUp = createPushUpLesson(model)
+      emit('lessonSupported', Boolean(pushUp))
       for (const name of Object.keys(POSE_JOINTS) as PoseJoint[]) {
         const bone = model.getObjectByName(name)
         if (bone instanceof THREE.Bone)
@@ -373,7 +411,7 @@ onMounted(() => {
   scene.add(new THREE.HemisphereLight(0xffffff, 0x4a3a66, 2))
   const key = new THREE.DirectionalLight(0xffffff, 2)
   key.position.set(2, 4, 4)
-  scene.add(key)
+  scene.add(key, lessonFloor)
   controls = new OrbitControls(camera, renderer.domElement)
   controls.enableDamping = true
   controls.enablePan = false
@@ -388,7 +426,7 @@ onMounted(() => {
 
 watch(() => props.src, load)
 watch(() => props.clip, play)
-watch(() => props.practicePose, applyPracticePose)
+watch(() => [props.practicePose, props.pushUpPhase], applyPracticePose)
 watch(
   () => props.inspectOnly,
   (inspectOnly) => {
@@ -418,6 +456,8 @@ onBeforeUnmount(() => {
   observer?.disconnect()
   controls?.dispose()
   clearModel()
+  lessonFloor.geometry.dispose()
+  for (const material of [lessonFloor.material].flat()) material.dispose()
   renderer?.dispose()
   renderer?.domElement.remove()
   renderer = null

@@ -853,6 +853,7 @@ export const ChatMessageAttachmentScalarFieldEnum = {
   fileName: 'fileName',
   sizeBytes: 'sizeBytes',
   isMature: 'isMature',
+  storageKey: 'storageKey',
   bytes: 'bytes'
 } as const
 
@@ -5267,7 +5268,8 @@ export type ChatMessageOrderByRelevanceFieldEnum = (typeof ChatMessageOrderByRel
 
 
 export const ChatMessageAttachmentOrderByRelevanceFieldEnum = {
-  fileName: 'fileName'
+  fileName: 'fileName',
+  storageKey: 'storageKey'
 } as const
 
 export type ChatMessageAttachmentOrderByRelevanceFieldEnum = (typeof ChatMessageAttachmentOrderByRelevanceFieldEnum)[keyof typeof ChatMessageAttachmentOrderByRelevanceFieldEnum]

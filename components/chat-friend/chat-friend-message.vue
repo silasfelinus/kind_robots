@@ -10,6 +10,12 @@
       :message-id="message.id"
       :drawn="message.picture.drawn"
     />
+    <chat-friend-file
+      v-if="message.file"
+      :file="message.file"
+      :thread-id="threadId"
+      :message-id="message.id"
+    />
     <div
       class="flex w-full items-center gap-0.5"
       :class="[mine ? 'flex-row-reverse' : '', badge ? 'mb-3' : '']"
@@ -156,8 +162,9 @@
         aria-label="Delete this text"
       >
         <span class="w-full">
-          Delete this text for good? What {{ partnerName }} already remembers
-          stays under Conversation memory.
+          Delete this text{{ message.file ? ' and its file' : '' }} for good?
+          What {{ partnerName }} already remembers stays under Conversation
+          memory.
         </span>
         <button
           type="button"

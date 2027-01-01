@@ -7,7 +7,7 @@ const MAX_SOURCE_BYTES = 12 * 1024 * 1024
 export async function prepareChatPicture(file: File) {
   if (!ACCEPTED.includes(file.type))
     throw new Error(
-      'Choose a JPG, PNG or WebP picture. Other files are not supported yet.',
+      'Choose a JPG, PNG or WebP picture, or a PDF, TXT or MD file.',
     )
   if (!file.size || file.size > MAX_SOURCE_BYTES)
     throw new Error('Choose a picture smaller than 12 MB.')

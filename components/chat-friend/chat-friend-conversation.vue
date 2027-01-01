@@ -547,6 +547,7 @@
         :disabled="
           !detail.enabled ||
           !!pendingPicture ||
+          !!pendingFile ||
           picturePreparing ||
           !draft.trim() ||
           chat.sending ||
@@ -563,22 +564,33 @@
     </div>
     <slot v-if="!onCall" name="composer-status" />
     <div
-      v-if="canAttachPicture && !onCall && pendingPicture"
+      v-if="canAttachPicture && !onCall && (pendingPicture || pendingFile)"
       class="flex shrink-0 items-center gap-2 rounded-xl bg-base-300/50 p-2"
       data-testid="chat-friend-attachment-draft"
     >
+      <icon
+        v-if="pendingFile"
+        name="kind-icon:document"
+        class="size-8 shrink-0"
+      />
       <img
+        v-else-if="pendingPicture"
         :src="pendingPicture.preview"
         alt="Picture selected to attach"
         class="size-12 shrink-0 rounded-lg object-cover"
       />
       <span class="min-w-0 flex-1 truncate text-sm">{{
-        pendingPicture.name
+        pendingFile?.name ?? pendingPicture?.name
+      }}</span>
+      <span v-if="pendingFile" class="shrink-0 text-xs">{{
+        chatFileSize(pendingFile.size)
       }}</span>
       <button
         type="button"
         class="btn btn-ghost min-h-11 min-w-11"
-        aria-label="Remove attached picture"
+        :aria-label="
+          pendingFile ? 'Remove attached file' : 'Remove attached picture'
+        "
         :disabled="chat.sending"
         @click="clearPicture"
       >
@@ -617,15 +629,15 @@
           ref="pictureInput"
           type="file"
           class="hidden"
-          :accept="CHAT_PICTURE_FILE_ACCEPT"
-          aria-label="Choose picture"
+          :accept="CHAT_PICTURE_FILE_ACCEPT + ',' + CHAT_FILE_ACCEPT"
+          aria-label="Choose a picture or file"
           @change="choosePicture"
         />
         <button
           type="button"
           class="btn btn-ghost min-h-11 min-w-11 shrink-0"
-          aria-label="Attach picture"
-          title="Attach a JPG, PNG or WebP picture"
+          aria-label="Attach a picture or file"
+          title="Attach a picture, PDF or text file"
           :disabled="!detail.enabled || chat.sending || picturePreparing"
           @click="pictureInput?.click()"
         >
@@ -642,7 +654,7 @@
         aria-label="Send"
         :disabled="
           !detail.enabled ||
-          (!draft.trim() && !pendingPicture) ||
+          (!draft.trim() && !pendingPicture && !pendingFile) ||
           chat.sending ||
           picturePreparing
         "
@@ -660,7 +672,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  watch,
+} from 'vue'
 import { useChatFriendStore } from '@/stores/chatFriendStore'
 import { useUserStore } from '@/stores/userStore'
 import { useSerendipityNotebookStore } from '@/stores/serendipityNotebookStore'
@@ -679,6 +699,12 @@ import {
   CHAT_PICTURE_FILE_ACCEPT,
   prepareChatPicture,
 } from '@/utils/browserChatPicture'
+import {
+  CHAT_FILE_ACCEPT,
+  chatFileKind,
+  chatFileProblem,
+  chatFileSize,
+} from '@/utils/chatFile'
 
 const props = withDefaults(
   defineProps<{
@@ -724,12 +750,14 @@ const pendingPicture = ref<{
   jpeg: string
   name: string
 } | null>(null)
+const pendingFile = shallowRef<File | null>(null)
 const pictureError = ref('')
 const picturePreparing = ref(false)
 let pictureVersion = 0
 function clearPicture() {
   pictureVersion++
   pendingPicture.value = null
+  pendingFile.value = null
   pictureError.value = ''
   picturePreparing.value = false
   if (pictureInput.value) pictureInput.value.value = ''
@@ -741,11 +769,20 @@ async function choosePicture(event: Event) {
   if (!file || !canAttachPicture.value || chat.sending) return
   const version = ++pictureVersion
   pictureError.value = ''
+  if (chatFileKind(file.name)) {
+    pictureError.value = chatFileProblem(file) ?? ''
+    if (pictureError.value) return
+    pendingPicture.value = null
+    pendingFile.value = file
+    return
+  }
   picturePreparing.value = true
   try {
     const prepared = await prepareChatPicture(file)
-    if (version === pictureVersion && canAttachPicture.value)
+    if (version === pictureVersion && canAttachPicture.value) {
+      pendingFile.value = null
       pendingPicture.value = { ...prepared, name: file.name }
+    }
   } catch (error) {
     if (version === pictureVersion)
       pictureError.value =
@@ -1050,16 +1087,23 @@ const activityLine = computed(() => {
 async function submit() {
   const text = draft.value
   const picture = canAttachPicture.value ? pendingPicture.value : null
-  if ((!text.trim() && !picture) || picturePreparing.value || chat.sending)
+  const file = canAttachPicture.value ? pendingFile.value : null
+  if (
+    (!text.trim() && !picture && !file) ||
+    picturePreparing.value ||
+    chat.sending
+  )
     return
   const visit = draftVisit
   draft.value = ''
   const ok = await chat.send(
     text,
     picture ? { jpeg: picture.jpeg, isMature: user.showMature } : undefined,
+    file ? { file, isMature: user.showMature } : undefined,
   )
   if (visit !== draftVisit) return
-  if (ok && pendingPicture.value === picture) clearPicture()
+  if (ok && pendingPicture.value === picture && pendingFile.value === file)
+    clearPicture()
   if (!ok && !draft.value) draft.value = text
 }
 

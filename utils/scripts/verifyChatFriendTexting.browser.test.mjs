@@ -18,7 +18,7 @@ const fixtures = {
       String(replyLengthOnly || pictureOnly || meshOnly),
     ),
   '@/stores/utils':
-    "export const performFetch = async (url, options) => (await fetch(url, { ...options, headers: { 'content-type': 'application/json' } })).json()",
+    "export const performFetch = async (url, options) => (await fetch(url, { ...options, headers: options?.body instanceof FormData ? {} : { 'content-type': 'application/json' } })).json()",
   '@/stores/chatFriendCallStore':
     "export const useChatFriendCallStore = () => ({ live: false, phase: 'idle', dismiss() {} })",
   '@/stores/chatFriendMemoryStore':
@@ -33,6 +33,7 @@ const fixtures = {
     "import Conversation from '/components/chat-friend/chat-friend-conversation.vue'",
     "import Message from '/components/chat-friend/chat-friend-message.vue'",
     "import Picture from '/components/chat-friend/chat-friend-picture.vue'",
+    "import FileCard from '/components/chat-friend/chat-friend-file.vue'",
     "import ArtSettings from '/components/chat-friend/chat-friend-art-settings.vue'",
     "import VideoWorkbench from '/components/serendipity/serendipity-video-workbench.vue'",
     "import { useChatFriendStore } from '@/stores/chatFriendStore'",
@@ -47,6 +48,7 @@ const fixtures = {
     'app.use(createPinia())',
     'app.component("chat-friend-message", Message)',
     'app.component("chat-friend-picture", Picture)',
+    'app.component("chat-friend-file", FileCard)',
     'app.component("chat-friend-art-settings", ArtSettings)',
     'app.component("icon", { render: () => h("i") })',
     'app.mount("#app")',
@@ -155,6 +157,18 @@ function row(id, sender, status, content, sendReceipt) {
     expression: null,
   }
 }
+async function readForm(request) {
+  const form = await new Response(request.postDataBuffer(), {
+    headers: { 'content-type': await request.headerValue('content-type') },
+  }).formData()
+  const file = form.get('file')
+  return {
+    content: form.get('content'),
+    requestId: form.get('requestId'),
+    isMature: form.get('isMature'),
+    file: { name: file.name, text: await file.text() },
+  }
+}
 function snapshot(id, activity, messages, previewText) {
   const name = id === 1 ? 'Serendipity' : 'Sabrina'
   return {
@@ -208,6 +222,8 @@ async function exercise(viewport) {
   const requests = { get: null, post: null }
   const sends = []
   const pictures = new Map()
+  const downloads = []
+  let refuseDownload = false
   const retries = []
   const holds = []
   function hold(method) {
@@ -378,6 +394,18 @@ async function exercise(viewport) {
       route.request().url(),
     ).pathname.split('/')
     const id = Number(thread)
+    if (operation === 'files') {
+      downloads.push(await route.request().headerValue('authorization'))
+      await route.fulfill(
+        refuseDownload
+          ? {
+              status: 503,
+              json: { success: false, message: 'The folder is away.' },
+            }
+          : { contentType: 'application/octet-stream', body: 'pdf bytes' },
+      )
+      return
+    }
     if (operation === 'pictures') {
       const messageId = Number(
         new URL(route.request().url()).pathname.split('/').at(-1),
@@ -405,7 +433,12 @@ async function exercise(viewport) {
       return
     }
     if (route.request().method() === 'POST' && operation === 'messages') {
-      const sent = route.request().postDataJSON()
+      const form = (
+        (await route.request().headerValue('content-type')) ?? ''
+      ).startsWith('multipart/form-data')
+      const sent = form
+        ? await readForm(route.request())
+        : route.request().postDataJSON()
       sends.push({ id, sent })
       const held = requests.post
       requests.post = null
@@ -428,6 +461,13 @@ async function exercise(viewport) {
         message.picture = { isMature: sent.picture.isMature }
         pictures.set(id + ':' + message.id, sent.picture.jpeg)
       }
+      if (sent.file)
+        message.file = {
+          kind: 'PDF',
+          name: sent.file.name,
+          sizeBytes: sent.file.text.length,
+          hidden: false,
+        }
       states.set(
         id,
         snapshot(id, 'delivered', [...states.get(id).messages, message]),
@@ -485,8 +525,10 @@ async function exercise(viewport) {
     })
     await compose.waitFor()
     if (pictureOnly) {
-      const attach = page.getByRole('button', { name: 'Attach picture' })
-      const input = page.locator('input[aria-label="Choose picture"]')
+      const attach = page.getByRole('button', {
+        name: 'Attach a picture or file',
+      })
+      const input = page.locator('input[aria-label="Choose a picture or file"]')
       const send = page.getByRole('button', { name: 'Send' })
       const prepared = page.getByTestId('chat-friend-attachment-draft')
       const dataUrl = await page.evaluate(() =>
@@ -504,7 +546,9 @@ async function exercise(viewport) {
       })
       await page
         .getByRole('alert')
-        .getByText('Choose a JPG, PNG or WebP picture.', { exact: false })
+        .getByText('Choose a JPG, PNG or WebP picture, or a PDF', {
+          exact: false,
+        })
         .waitFor()
       await input.setInputFiles({
         ...image,
@@ -556,9 +600,60 @@ async function exercise(viewport) {
           .count(),
         0,
       )
+      const paper = {
+        name: 'plan & notes.pdf',
+        mimeType: 'application/pdf',
+        buffer: Buffer.from('%PDF-1.7 made up %%EOF'),
+      }
+      await input.setInputFiles({
+        ...paper,
+        buffer: Buffer.alloc(25 * 1024 * 1024 + 1),
+      })
+      await page.getByText('Choose a file of 25.0 MB or less.').waitFor()
+      await input.setInputFiles(paper)
+      await prepared.getByText(paper.name).waitFor()
+      await prepared
+        .getByRole('button', { name: 'Remove attached file' })
+        .click()
+      await prepared.waitFor({ state: 'hidden' })
+      await input.setInputFiles(image)
+      await prepared.getByText('test.png').waitFor()
+      await input.setInputFiles(paper)
+      await prepared.getByText(paper.name).waitFor()
+      const before = sends.length
+      await send.click()
+      await prepared.waitFor({ state: 'hidden' })
+      const { sent } = sends.at(-1)
+      assert.equal(sends.length, before + 1)
+      assert.equal(sent.content, 'Please keep this file for me.')
+      assert.deepEqual(sent.file, {
+        name: paper.name,
+        text: paper.buffer.toString(),
+      })
+      assert.equal(sent.isMature, 'false')
+      const card = page.getByTestId('chat-friend-file')
+      await card.getByText('saved but not read', { exact: false }).waitFor()
+      const saving = page.waitForEvent('download')
+      await card.getByRole('button', { name: /^Download/ }).click()
+      assert.equal((await saving).suggestedFilename(), 'plan & notes.pdf')
+      refuseDownload = true
+      await card.getByRole('button', { name: /^Download/ }).click()
+      await card.getByText('The folder is away.').waitFor()
+      assert.equal(downloads.length, 2)
+      assert.ok(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth <=
+            document.documentElement.clientWidth,
+        ),
+      )
+      if (process.env.SHOT)
+        await page.screenshot({
+          path: `${process.env.SHOT}-${viewport.width}.png`,
+        })
       assert.deepEqual(pageErrors, [])
       console.log(
-        'Private picture attach, remove, image-only and caption send, reload and account switch passed at',
+        'Private picture and file attach, remove, image-only and caption send, reload and account switch passed at',
         viewport.width,
       )
       return

@@ -55,16 +55,13 @@ function assetValid(value: unknown): value is SceneAssetId {
   return typeof value === 'string' && Object.hasOwn(SCENE_ASSETS, value)
 }
 
-function vector(
-  value: unknown,
-  min: number,
-  max: number,
-): SceneVector | null {
+function vector(value: unknown, min: number, max: number): SceneVector | null {
   if (
     !Array.isArray(value) ||
     value.length !== 3 ||
     ![...value].every(
-      (n) => typeof n === 'number' && Number.isFinite(n) && n >= min && n <= max,
+      (n) =>
+        typeof n === 'number' && Number.isFinite(n) && n >= min && n <= max,
     )
   )
     return null
@@ -113,10 +110,7 @@ export function readAnimatorScene(raw: string): AnimatorScene | null {
       instances.push(instance)
     }
     const selectedId = value.selectedId
-    if (
-      selectedId !== null &&
-      (!idValid(selectedId) || !ids.has(selectedId))
-    )
+    if (selectedId !== null && (!idValid(selectedId) || !ids.has(selectedId)))
       return null
     return { version: 1, instances, selectedId }
   } catch {

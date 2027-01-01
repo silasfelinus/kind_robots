@@ -5,7 +5,7 @@ import { createApp, eventHandler, toNodeListener } from 'h3'
 import { readChatMessageBody } from '@/server/utils/chatMessageBody'
 import { CHAT_FILE_MAX_BYTES } from '@/utils/chatFile'
 
-test('chat message body bounds normal, declared oversized, and chunked oversized requests', async () => {
+async function served(run: (base: string) => Promise<void>) {
   const app = createApp({ debug: false })
   app.use(
     eventHandler((event) =>
@@ -19,7 +19,17 @@ test('chat message body bounds normal, declared oversized, and chunked oversized
   try {
     const address = server.address()
     assert(address && typeof address === 'object')
-    const base = 'http://127.0.0.1:' + address.port
+    await run('http://127.0.0.1:' + address.port)
+  } finally {
+    server.closeAllConnections()
+    await new Promise<void>((resolve, reject) =>
+      server.close((error) => (error ? reject(error) : resolve())),
+    )
+  }
+}
+
+test('chat message body bounds normal, declared oversized, and chunked oversized requests', async () => {
+  await served(async (base) => {
     const send = (body: string) =>
       fetch(base, {
         method: 'POST',
@@ -44,7 +54,11 @@ test('chat message body bounds normal, declared oversized, and chunked oversized
       duplex: 'half',
     } as unknown as RequestInit)
     assert.equal(chunked.status, 413)
+  })
+})
 
+test('a text with a file is a form, bounded and only for who may attach', async () => {
+  await served(async (base) => {
     const attach = (bytes: BlobPart, allowed = 'yes') => {
       const body = new FormData()
       body.set('content', 'keep this')
@@ -67,9 +81,5 @@ test('chat message body bounds normal, declared oversized, and chunked oversized
       (await attach(Buffer.alloc(CHAT_FILE_MAX_BYTES + 65_536))).status,
       413,
     )
-  } finally {
-    await new Promise<void>((resolve, reject) =>
-      server.close((error) => (error ? reject(error) : resolve())),
-    )
-  }
+  })
 })

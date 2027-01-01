@@ -17,7 +17,10 @@ async function readBytes(event: H3Event, most: number, what: string) {
   })
   const request = event.node.req
   const declared = request.headers['content-length']
-  if (declared && Number(declared) > most) throw tooLarge
+  if (declared && Number(declared) > most) {
+    request.resume()
+    throw tooLarge
+  }
   const chunks: Buffer[] = []
   let length = 0
   for await (const chunk of request.iterator({ destroyOnReturn: false })) {

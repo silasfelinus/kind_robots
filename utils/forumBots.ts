@@ -843,7 +843,10 @@ const squeezed = (text: string) =>
 
 /** What the latest pictures of a forum show: the threads they were made from,
  * and the words that more than one of their titles share. */
-export function forumDrawnLately(posts: readonly RoomPost[]): {
+export function forumDrawnLately(
+  posts: readonly RoomPost[],
+  sourcesBack = PICTURES_BACK,
+): {
   threads: ReadonlySet<string>
   isWorn: (text: string) => boolean
 } {
@@ -852,10 +855,10 @@ export function forumDrawnLately(posts: readonly RoomPost[]): {
   const pictures = posts
     .filter((post) => post.picture !== null && post.id === post.threadId)
     .toSorted((a, b) => b.id - a.id)
-    .slice(0, PICTURES_BACK)
-  for (const { title, content } of pictures) {
+  for (const [index, { title, content }] of pictures.entries()) {
     const source = /Inspired by “([^”]+)”/.exec(content)?.[1] ?? ''
-    if (squeezed(source)) threads.add(squeezed(source))
+    if (index < sourcesBack && squeezed(source)) threads.add(squeezed(source))
+    if (index >= PICTURES_BACK) continue
     for (const word of subjectWords(`${title} ${source}`)) {
       seen.set(word, (seen.get(word) ?? 0) + 1)
     }
@@ -869,9 +872,15 @@ export function forumDrawnLately(posts: readonly RoomPost[]): {
 }
 
 /** The talk an artist can still make something of: without the threads and
- * subjects that were just drawn, and without pictures nobody answered. */
-export function forumTalkToDraw(posts: readonly RoomPost[]): RoomPost[] {
-  const drawn = forumDrawnLately(posts)
+ * subjects that were just drawn, and without pictures nobody answered. With
+ * `shown`, no thread that any of those pictures came from is drawn twice. */
+export function forumTalkToDraw(
+  posts: readonly RoomPost[],
+  shown?: readonly RoomPost[],
+): RoomPost[] {
+  const drawn = shown
+    ? forumDrawnLately(shown, shown.length)
+    : forumDrawnLately(posts)
   return roomThreads(posts)
     .filter((thread) => {
       const root = thread[0]!

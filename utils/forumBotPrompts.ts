@@ -357,6 +357,22 @@ const PLAINLY =
 const OWN_SCENE =
   'Pick a subject that only you would think of: a place, a creature or somebody busy with something, with one surprising detail.'
 
+const OPEN_IDEAS = 'Open ideas by the other artists:'
+const UNLIKE = ' and unlike the open ideas'
+const VOTE = ' Then vote for the open ideas you like best.'
+
+/** An artist's prompt without the other artists' ideas, for a second try. A
+ * small model shown an idea hands in the same one, told not to or not. */
+export function withoutOpenIdeas(prompt: string): string {
+  const lines = prompt.split('\n')
+  const from = lines.indexOf(OPEN_IDEAS)
+  if (from < 0) return prompt
+  let to = from + 1
+  while (/^\d+\. /.test(lines[to] ?? '')) to += 1
+  lines.splice(from, to - from)
+  return lines.join('\n').replace(UNLIKE, '').replace(VOTE, '')
+}
+
 export function forumBotUserPrompt(input: {
   form: BotDraftForm
   reading: string
@@ -444,7 +460,7 @@ export function forumBotUserPrompt(input: {
   } else {
     if (input.ideas?.length) {
       lines.push(
-        'Open ideas by the other artists:',
+        OPEN_IDEAS,
         ...input.ideas.map(
           (idea, index) =>
             `${index + 1}. ${clipToTokens(quoted(idea.title), 16)}: ${clipToTokens(quoted(idea.prompt), 34)}`,
@@ -452,7 +468,7 @@ export function forumBotUserPrompt(input: {
       )
     }
     lines.push(
-      `Suggest exactly ${input.count ?? 1} new pictures, each a different scene, ${input.ownTopic ? `from your own imagination${input.ideas?.length ? ' and unlike the open ideas' : ''}. ${ownScene}` : 'inspired by what was said above, the newest most.'} Your art style is added for you, so describe scenes and not styles.${input.ideas?.length ? ' Then vote for the open ideas you like best.' : ''}`,
+      `Suggest exactly ${input.count ?? 1} new pictures, each a different scene, ${input.ownTopic ? `from your own imagination${input.ideas?.length ? UNLIKE : ''}. ${ownScene}` : 'inspired by what was said above, the newest most.'} Your art style is added for you, so describe scenes and not styles.${input.ideas?.length ? VOTE : ''}`,
     )
   }
   if (input.thought && !input.news) {

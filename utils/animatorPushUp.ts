@@ -103,14 +103,16 @@ export function createPushUpLesson(model: Object3D) {
       .multiply(wrist.getWorldQuaternion(new Quaternion()))
     supports.push({
       limb: [arm, elbow, wrist],
-      pin: new Vector3(sign * 0.245, 0.061, 0.395),
+      pin: new Vector3(sign * 0.245, 0.044, 0.395),
       bend: new Vector3(sign * 0.5, 0, -1),
-      rotation: handRotation,
+      rotation: new Quaternion()
+        .setFromAxisAngle(new Vector3(0, 0, 1), (-sign * Math.PI) / 2)
+        .multiply(handRotation),
     })
     supports.push({
       limb: [thigh, knee, foot],
-      pin: new Vector3(sign * 0.16, 0.098, -0.645),
-      bend: new Vector3(sign * 0.12, 1, 0),
+      pin: new Vector3(sign * 0.16, 0.086, -0.645),
+      bend: new Vector3(sign * 0.12, -1, 0),
       rotation: new Quaternion()
         .setFromAxisAngle(xAxis, -Math.PI / 9)
         .multiply(foot.getWorldQuaternion(new Quaternion())),
@@ -145,7 +147,7 @@ export function createPushUpLesson(model: Object3D) {
       up.clone().applyAxisAngle(xAxis, (tilt * Math.PI) / 180),
     )
     hips.position.copy(
-      hips.parent!.worldToLocal(new Vector3(0, 0.352 - 0.126 * depth, -0.015)),
+      hips.parent!.worldToLocal(new Vector3(0, 0.376 - 0.15 * depth, -0.015)),
     )
     setWorldRotation(hips, delta.multiply(hipsWorld))
     for (const { limb, pin, bend, rotation, toe } of supports) {

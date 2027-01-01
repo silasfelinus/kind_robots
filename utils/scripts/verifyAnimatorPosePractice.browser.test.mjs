@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { createHash } from 'node:crypto'
+
 import { parse, compileScript } from '@vue/compiler-sfc'
 import { build } from 'esbuild'
 import { chromium } from 'playwright'

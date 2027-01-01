@@ -44,7 +44,7 @@
     "trim:dry": "node utils/scripts/trim.mjs --dry-run",
     "trim": "node utils/scripts/trim.mjs",
     "test:vue-templates": "node utils/scripts/verifyVueTemplatesCompile.test.mjs",
-    "test": "nuxi prepare && node utils/scripts/fix-nuxt-tsconfig.mjs && node --max-old-space-size=12288 ./node_modules/vue-tsc/bin/vue-tsc.js --noEmit -p tsconfig.json",
+    "test": "nuxi prepare && node utils/scripts/fix-nuxt-tsconfig.mjs && node --max-old-space-size=14000 ./node_modules/vue-tsc/bin/vue-tsc.js --noEmit -p tsconfig.json",
     "report:plumber-clear-times": "tsx utils/scripts/reportSavePlumberClearTimes.ts",
     "tune:pinball": "tsx utils/scripts/pinballTuning.ts",
     "audit:ecotone-viewports": "node utils/scripts/auditEcotoneViewports.browser.mjs",

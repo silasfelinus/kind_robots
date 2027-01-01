@@ -6,7 +6,7 @@ import {
   readPoseKeys,
   samplePoseLoop,
   type PoseKey,
-} from '../utils/animatorPosePractice.ts'
+} from '../utils/animatorPosePractice'
 
 test('capture replaces a slot and samples continuously across the loop seam', () => {
   let keys: PoseKey[] = []

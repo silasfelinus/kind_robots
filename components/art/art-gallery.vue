@@ -365,7 +365,20 @@
             {{ filteredActiveImages.length }}
           </span>
           <button
+            v-if="syncCollectionRoute && activeGroup.collection.slug"
             class="btn btn-ghost btn-xs ml-auto rounded-lg"
+            type="button"
+            aria-label="Copy collection link"
+            @click="copyCollectionLink"
+          >
+            <Icon name="kind-icon:link" class="kr-icon-3-5" />
+            <span class="hidden sm:inline">Copy link</span>
+          </button>
+          <button
+            class="btn btn-ghost btn-xs rounded-lg"
+            :class="{
+              'ml-auto': !syncCollectionRoute || !activeGroup.collection.slug,
+            }"
             type="button"
             @click="clearActiveGroup"
           >
@@ -676,7 +689,7 @@
         </span>
         collections
       </span>
-      <span>
+      <span v-if="browseStore.unsortedSummaryLoaded">
         <span class="kr-text-bold-content">{{ totalImageCount }}</span>
         images
       </span>
@@ -695,6 +708,8 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from '#app'
+import { querySelectionSlug } from '@/utils/routeSelection'
 import type { ArtImage } from '~/prisma/generated/prisma/client'
 import type { ArtCollection } from '@/stores/helpers/collectionHelper'
 import type { GalleryItem } from '@/components/gallery/kr-gallery.vue'
@@ -742,10 +757,12 @@ const props = withDefaults(
   defineProps<{
     dropdownMode?: boolean
     showHeader?: boolean
+    syncCollectionRoute?: boolean
   }>(),
   {
     dropdownMode: false,
     showHeader: true,
+    syncCollectionRoute: false,
   },
 )
 
@@ -759,6 +776,11 @@ const MATURITY_FILTER_OPTIONS: readonly {
   { value: 'safe', label: 'Not mature' },
 ]
 
+const route = useRoute()
+const router = useRouter()
+const routeCollection = computed(() =>
+  props.syncCollectionRoute ? querySelectionSlug(route.query.collection) : null,
+)
 const artStore = useArtStore()
 const browseStore = useArtCollectionBrowseStore()
 const collectionStore = useCollectionStore()
@@ -802,6 +824,7 @@ const selectedImageForOverlay = ref<ArtImage | null>(null)
 const deletingImageId = ref<number | null>(null)
 const viewSize = ref<ViewSize>('md')
 const galleryReady = ref(false)
+let groupRequest = 0
 
 const selectedImageIdSet = computed(() => new Set(selectedImageIds.value))
 const selectedCollectionIdSet = computed(
@@ -1109,9 +1132,7 @@ watch(
   async ([, nextScope], [, previousScope]) => {
     if (!galleryReady.value) return
     if (nextScope !== previousScope) {
-      activeGroupKey.value = null
-      searchQuery.value = ''
-      selectedImageForOverlay.value = null
+      clearActiveGroup()
       selectedImageIds.value = []
     }
     await reloadGalleryForVisibility()
@@ -1591,7 +1612,7 @@ function getPreviewImage(group: GalleryGroup): ArtImage | null {
   return image ? hydratedImages.value[image.id] || image : null
 }
 
-async function selectGroup(key: string) {
+async function selectGroup(key: string, updateRoute = true) {
   const group = collectionGroups.value.find((entry) => entry.key === key)
   if (!group) return
 
@@ -1602,10 +1623,12 @@ async function selectGroup(key: string) {
     return
   }
 
+  const request = ++groupRequest
   isLoading.value = true
   errorMessage.value = ''
   try {
     await loadGroupData(key)
+    if (request !== groupRequest) return
     activeGroupKey.value = key
     searchQuery.value = ''
     if (group.id > 0) {
@@ -1615,18 +1638,84 @@ async function selectGroup(key: string) {
       collectionStore.setCurrentCollection(null)
       collectionStore.setSelectedCollectionIds([])
     }
+    if (updateRoute) {
+      await setCollectionRoute(group.isVirtual ? null : group.collection.slug)
+    }
   } catch (error) {
-    errorMessage.value = getErrorMessage(error, 'Failed to open collection.')
+    if (request === groupRequest) {
+      errorMessage.value = getErrorMessage(error, 'Failed to open collection.')
+    }
   } finally {
-    isLoading.value = false
+    if (request === groupRequest) isLoading.value = false
   }
 }
 
-function clearActiveGroup() {
+async function setCollectionRoute(slug: string | null | undefined) {
+  if (!props.syncCollectionRoute || props.dropdownMode) return
+  if ((slug || null) === routeCollection.value) return
+  const query = { ...route.query }
+  if (slug) query.collection = slug
+  else delete query.collection
+  if (slug) {
+    delete query.art
+    delete query.artId
+  }
+  await router.push({ query })
+}
+
+function resetActiveGroup() {
+  groupRequest += 1
+  isLoading.value = false
   activeGroupKey.value = null
   selectedImageForOverlay.value = null
   searchQuery.value = ''
 }
+
+function clearActiveGroup() {
+  resetActiveGroup()
+  void setCollectionRoute(null)
+}
+
+async function copyCollectionLink() {
+  const group = activeGroup.value
+  if (!group || group.isVirtual || !group.collection.slug) return
+  const href = router.resolve({
+    path: route.path,
+    query: { collection: group.collection.slug },
+  }).href
+  try {
+    await navigator.clipboard.writeText(
+      new URL(href, window.location.origin).href,
+    )
+    successMessage.value = 'Collection link copied.'
+  } catch {
+    errorMessage.value =
+      'Could not copy the link. Use your browser’s share menu.'
+  }
+}
+
+watch([galleryReady, routeCollection], ([ready, slug], [, previousSlug]) => {
+  if (!ready || !props.syncCollectionRoute || props.dropdownMode) return
+  if (!slug) {
+    if (previousSlug) resetActiveGroup()
+    return
+  }
+  if (activeGroup.value?.collection.slug === slug) return
+  const group = collectionGroups.value.find(
+    (entry) =>
+      !entry.isVirtual &&
+      entry.collection.slug === slug &&
+      matchesPrivacyScope(entry) &&
+      matchesMaturityFilter(entry),
+  )
+  if (!group) {
+    resetActiveGroup()
+    errorMessage.value =
+      'This collection is unavailable with the current filters.'
+    return
+  }
+  void selectGroup(group.key, false)
+})
 
 async function selectImage(image: ArtImage) {
   errorMessage.value = ''

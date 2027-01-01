@@ -98,7 +98,7 @@ test('the band grows with the shelves, and musical finds bring players', () => {
 
 /** Just enough of a browser to count what would be heard. */
 function pretendBrowser() {
-  const log = { starts: 0, live: 0, made: 0 }
+  const log = { starts: 0, live: 0, made: 0, echoes: 0 }
   const param = () => ({
     value: 0,
     setValueAtTime() {},
@@ -137,15 +137,24 @@ function pretendBrowser() {
     createOscillator = node
     createBiquadFilter = node
     createBufferSource = node
-    createConvolver = node
+    createConvolver = () => {
+      const own = this.sampleRate
+      return Object.defineProperty(node(), 'buffer', {
+        // As browsers have it: an echo at any other rate is refused.
+        set({ sampleRate }: { sampleRate: number }) {
+          if (sampleRate !== own) throw new Error('NotSupportedError')
+          log.echoes++
+        },
+      })
+    }
     createStereoPanner = node
     createDynamicsCompressor = node
-    createBuffer = (channels: number, length: number) => {
+    createBuffer = (channels: number, length: number, sampleRate: number) => {
       const data = Array.from(
         { length: channels },
         () => new Float32Array(length),
       )
-      return { getChannelData: (n: number) => data[n] }
+      return { sampleRate, getChannelData: (n: number) => data[n] }
     }
     resume = async () => void (this.state = 'running')
     suspend = async () => void (this.state = 'suspended')
@@ -180,6 +189,7 @@ test('silent until a tap, then music, then silent when hidden or muted', async (
   await pass(20_000)
   const heard = log.starts - opened
   assert.ok(heard > 40, `${heard} notes in twenty seconds`)
+  assert.equal(log.echoes, 1)
   sounds.play('discovery')
   assert.ok(log.starts > opened + heard)
 

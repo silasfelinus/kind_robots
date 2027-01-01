@@ -76,6 +76,18 @@ interface Voice {
   attack?: number
 }
 
+/** The same echo with a different number of samples a second, as loud as before. */
+function stretched(data: Float32Array, step: number): Float32Array {
+  const out = new Float32Array(Math.ceil(data.length / step))
+  for (let n = 0; n < out.length; n++) {
+    const at = n * step
+    const low = Math.floor(at)
+    const next = data[low + 1] ?? 0
+    out[n] = ((data[low] ?? 0) + (next - (data[low] ?? 0)) * (at - low)) * step
+  }
+  return out
+}
+
 export class LabSounds {
   private context: AudioContext | null = null
   private effects: GainNode | null = null
@@ -159,18 +171,23 @@ export class LabSounds {
 
   /** Works the instruments out, one after another. */
   private *make(context: AudioContext): Generator<void, void> {
-    const keep = (channels: Float32Array[]) => {
+    const keep = (channels: Float32Array[], rate = RATE) => {
       const buffer = context.createBuffer(
         channels.length,
         channels[0]!.length,
-        RATE,
+        rate,
       )
       for (const [n, data] of channels.entries())
         buffer.getChannelData(n).set(data)
       return buffer
     }
     const room = yield* echo()
-    if (this.hall) this.hall.buffer = keep(room)
+    // An echo has to be at the sound card's own rate, which the tapes do not.
+    if (this.hall)
+      this.hall.buffer = keep(
+        room.map((channel) => stretched(channel, RATE / context.sampleRate)),
+        context.sampleRate,
+      )
     for (const recording of RECORDINGS)
       this.tapes.set(recording, keep([yield* record(recording)]))
   }

@@ -7,7 +7,7 @@
     <p class="text-sm">
       Somebody hid these around the laboratory. None of them needs a recipe.
     </p>
-    <ol class="mt-3 grid gap-2 sm:grid-cols-2">
+    <ol class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
       <li
         v-for="({ id, name, clue, note, found }, index) in rows"
         :key="id"

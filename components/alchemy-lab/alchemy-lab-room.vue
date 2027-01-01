@@ -1001,7 +1001,7 @@ function shakeLooked() {
   if (!id) return
   sounds.play('lift')
   stage?.shake(`shelf:${id}`, 90, 60)
-  treatRoughly(id, SHAKE_PX / 3)
+  treatRoughly(id, SHAKE_PX)
 }
 
 let spinning: { pointer: number; x: number; y: number } | null = null

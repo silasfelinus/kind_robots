@@ -10,7 +10,7 @@
           {{ count.mixes }} brews, {{ count.failures }} disappointments,
           {{ count.smashes }} smashed.
         </p>
-        <ul class="mt-3 grid gap-2 sm:grid-cols-2">
+        <ul class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
           <li v-for="row in rows" :key="row.id">
             <button
               type="button"
@@ -47,7 +47,7 @@
         <h3 id="lab-badges" class="font-serif text-2xl font-bold">
           {{ store.earned.length }} of {{ LAB_ACHIEVEMENTS.length }} honors
         </h3>
-        <ul class="mt-3 grid gap-2 sm:grid-cols-2">
+        <ul class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
           <li
             v-for="badge in badges"
             :key="badge.id"

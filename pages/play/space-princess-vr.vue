@@ -25,7 +25,7 @@
           <a
             class="btn btn-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
             href="#style-studies"
-            >See the style studies</a
+            >Compare checkpoint styles</a
           >
           <a
             class="btn btn-outline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
@@ -33,6 +33,13 @@
             data-testid="space-princess-original"
             >Play the original browser game</a
           >
+          <NuxtLink
+            v-if="user.isAdmin"
+            to="/admin/rainbow-bullet-hell-space-princess"
+            class="btn btn-outline"
+          >
+            Admin review
+          </NuxtLink>
         </nav>
       </div>
       <figure>
@@ -94,6 +101,8 @@
 </template>
 
 <script setup lang="ts">
+const user = useUserStore()
+
 const concepts = [
   [
     'stickerbomb-supernova',

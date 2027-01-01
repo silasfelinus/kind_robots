@@ -10,6 +10,19 @@
           label="Rainbow Space Princess"
           id-prefix="princess"
         >
+          <NuxtLink
+            to="/play/space-princess-vr#style-studies"
+            class="btn btn-sm btn-outline shrink-0"
+          >
+            VR styles
+          </NuxtLink>
+          <NuxtLink
+            v-if="lookUser.isAdmin"
+            to="/admin/rainbow-bullet-hell-space-princess"
+            class="btn btn-sm btn-outline shrink-0"
+          >
+            Admin review
+          </NuxtLink>
           <button
             type="button"
             class="btn btn-sm shrink-0 gap-1.5 rounded-full border-2 font-black"

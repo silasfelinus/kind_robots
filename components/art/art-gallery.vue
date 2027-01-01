@@ -1654,7 +1654,8 @@ async function setCollectionRoute(slug: string | null | undefined) {
   if (!props.syncCollectionRoute || props.dropdownMode) return
   if ((slug || null) === routeCollection.value) return
   const query = { ...route.query }
-  query.collection = slug || undefined
+  if (slug) query.collection = slug
+  else delete query.collection
   if (slug) {
     delete query.art
     delete query.artId

@@ -1,6 +1,8 @@
 // /server/api/server/health/[id].get.ts
+import { Buffer } from 'node:buffer'
 import { createError, defineEventHandler, getRouterParam } from 'h3'
 import { errorHandler } from './../../../utils/error'
+import { safeFetch } from './../../../utils/safeFetch'
 import {
   buildServerAuthHeaders,
   buildServerHealthUrl,
@@ -10,6 +12,8 @@ import {
   readServerById,
   recordServerHealthCheck,
 } from './../../../utils/serverApi'
+
+const MAX_HEALTH_BODY_BYTES = 64 * 1024
 
 type HealthReport = {
   ok: boolean
@@ -24,11 +28,46 @@ async function readHealthBody(response: Response): Promise<unknown> {
   const contentType = response.headers.get('content-type') || ''
 
   try {
-    if (contentType.includes('application/json')) {
-      return await response.json()
+    let text = ''
+    if (response.body) {
+      const reader = response.body.getReader()
+      const chunks: Uint8Array[] = []
+      let total = 0
+      try {
+        while (true) {
+          const { done, value } = await reader.read()
+          if (done) break
+          const remaining = MAX_HEALTH_BODY_BYTES - total
+          if (remaining <= 0) {
+            await reader.cancel().catch(() => {})
+            break
+          }
+          const slice =
+            value.byteLength > remaining ? value.subarray(0, remaining) : value
+          chunks.push(slice)
+          total += slice.byteLength
+          if (total >= MAX_HEALTH_BODY_BYTES) {
+            await reader.cancel().catch(() => {})
+            break
+          }
+        }
+      } finally {
+        reader.releaseLock()
+      }
+      text = Buffer.concat(chunks).toString('utf8')
+    } else {
+      text = (await response.text()).slice(0, MAX_HEALTH_BODY_BYTES)
     }
 
-    return await response.text()
+    if (contentType.includes('application/json')) {
+      try {
+        return JSON.parse(text)
+      } catch {
+        return text
+      }
+    }
+
+    return text
   } catch {
     return null
   }
@@ -101,10 +140,14 @@ export default defineEventHandler(async (event) => {
 
     const startedAt = Date.now()
 
-    const response = await fetch(healthUrl, {
-      method: 'GET',
-      headers: buildServerAuthHeaders(server),
-    })
+    const response = await safeFetch(
+      healthUrl,
+      {
+        method: 'GET',
+        headers: buildServerAuthHeaders(server),
+      },
+      { connectTimeoutMs: 15_000 },
+    )
 
     const responseBody = await readHealthBody(response)
 

@@ -12,6 +12,8 @@
 import { createError } from 'h3'
 import type { Server } from '~/prisma/generated/prisma/client'
 import { fluxDualClipLoaderNode } from './fluxTextEncoders'
+import { safeFetch } from './safeFetch'
+import { canSendSiteProxyToken } from './siteProviderKeyPolicy'
 import {
   createComfyClient,
   getComfyBaseUrl,
@@ -59,12 +61,17 @@ const DEFAULT_TIMEOUT_MS = 180_000
 export async function fetchComfyInfo(
   baseUrl: string,
   target: 'system' | 'queue',
+  sendProxyToken = false,
 ): Promise<unknown> {
   const path = target === 'system' ? 'system_stats' : 'queue'
-  const response = await fetch(`${baseUrl}/${path}`, {
-    method: 'GET',
-    headers: getComfyHeaders(false),
-  })
+  const response = await safeFetch(
+    `${baseUrl}/${path}`,
+    {
+      method: 'GET',
+      headers: getComfyHeaders(false, true, sendProxyToken),
+    },
+    { connectTimeoutMs: 30_000 },
+  )
 
   if (!response.ok) {
     const details = await readResponseDetails(response)
@@ -99,6 +106,7 @@ export async function runComfySmokeGeneration(input: {
   timeoutMs?: number
 }): Promise<ComfySmokeResult> {
   const baseUrl = getComfyBaseUrl(input.server)
+  const sendProxyToken = canSendSiteProxyToken(input.server)
   const workflow = buildSchnellSmokeWorkflow({
     prompt: input.prompt,
     negativePrompt: input.negativePrompt ?? '',
@@ -113,7 +121,11 @@ export async function runComfySmokeGeneration(input: {
     denoise: input.denoise ?? 1,
   })
 
-  const promptResponse = await postComfyPrompt(baseUrl, workflow)
+  const promptResponse = await postComfyPrompt(
+    baseUrl,
+    workflow,
+    sendProxyToken,
+  )
 
   if (!promptResponse.prompt_id) {
     throw createError({
@@ -130,6 +142,7 @@ export async function runComfySmokeGeneration(input: {
     baseUrl,
     promptId: promptResponse.prompt_id,
     timeoutMs: input.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+    sendProxyToken,
   })
 
   const imageOutput = getFirstComfyImage(historyEntry)
@@ -141,7 +154,11 @@ export async function runComfySmokeGeneration(input: {
     })
   }
 
-  const imageData = await fetchComfyImageAsDataUrl(baseUrl, imageOutput)
+  const imageData = await fetchComfyImageAsDataUrl(
+    baseUrl,
+    imageOutput,
+    sendProxyToken,
+  )
 
   return {
     promptId: promptResponse.prompt_id,

@@ -3,6 +3,7 @@ import { createError, defineEventHandler, readBody } from 'h3'
 import { errorHandler } from '../../utils/error'
 import { resolveServer } from '../../utils/serverResolver'
 import { authAndGate } from '../../utils/comfyGate'
+import { canSendSiteProxyToken } from '../../utils/siteProviderKeyPolicy'
 import {
   assertComfyServer,
   createComfyClient,
@@ -109,11 +110,13 @@ export default defineEventHandler(async (event) => {
     // both reach arbitrary hosts and exfiltrate that token. Always use the
     // access-checked server resolved from serverId/serverName.
     const baseUrl = getComfyBaseUrl(server)
+    const sendProxyToken = canSendSiteProxyToken(server)
 
     const uploadedImage = await uploadImageToComfy({
       baseUrl,
       imageData: body.imageData,
       prefix: 'kindrobots_hunyuan3d_input',
+      sendProxyToken,
     })
 
     const workflow = buildHunyuan3dWorkflow({
@@ -133,7 +136,11 @@ export default defineEventHandler(async (event) => {
       filenamePrefix: body.filenamePrefix ?? 'mesh/kindrobots_hunyuan3d',
     })
 
-    const promptResponse = await postComfyPrompt(baseUrl, workflow)
+    const promptResponse = await postComfyPrompt(
+      baseUrl,
+      workflow,
+      sendProxyToken,
+    )
 
     if (!promptResponse.prompt_id) {
       throw createError({
@@ -150,6 +157,7 @@ export default defineEventHandler(async (event) => {
       baseUrl,
       promptId: promptResponse.prompt_id,
       timeoutMs: body.timeoutMs ?? defaultTimeoutMs,
+      sendProxyToken,
     })
 
     const modelOutput = getFirstModelFile(historyEntry)
@@ -167,6 +175,7 @@ export default defineEventHandler(async (event) => {
       modelOutput,
       'model',
       getModelMimeType(modelOutput.filename || ''),
+      sendProxyToken,
     )
     const { balance } = await gate.commit(`hunyuan:${promptResponse.prompt_id}`)
 

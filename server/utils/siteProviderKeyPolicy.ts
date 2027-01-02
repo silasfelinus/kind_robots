@@ -52,3 +52,23 @@ export function siteKeyAllowedForFreeReason(
   // said it brings its own provider; hold it to that.
   return false
 }
+
+/** May the site's ART_SERVER_PROXY_TOKEN / KINDROBOTS_SERVER_TOKEN be sent to
+ * this Server? Only admin-marked official servers may receive operator proxy
+ * tokens; user-created Servers (isOfficial=false) have attacker-settable
+ * baseUrls and must never receive site proxy credentials. */
+export function canSendSiteProxyToken(
+  server: { isOfficial?: boolean | null } | null | undefined,
+): boolean {
+  return server?.isOfficial === true
+}
+
+/** May the site's cloud AI keys (OPENAI_API_KEY / ANTHROPIC_API_KEY) be sent
+ * to this target? Allowed only for the hardcoded official cloud defaults
+ * (`server == null`) or admin-marked official servers (`server.isOfficial ===
+ * true`), never for a user-created custom Server.baseUrl. */
+export function canSendSiteCloudApiKey(
+  server: { isOfficial?: boolean | null } | null | undefined,
+): boolean {
+  return !server || server.isOfficial === true
+}

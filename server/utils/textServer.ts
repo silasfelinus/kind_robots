@@ -1,6 +1,7 @@
 // /server/api/utils/textServer.ts
 import { createError } from 'h3'
 import type { Server } from '~/prisma/generated/prisma/client'
+import { safeFetch } from './safeFetch'
 import { getServerEndpoint } from './serverResolver'
 import { buildServerAuthHeaders } from './serverApi'
 
@@ -38,17 +39,21 @@ export async function createTextCompletion({
     }) as Record<string, string>),
   }
 
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({
-      model,
-      messages,
-      temperature,
-      max_tokens,
-      stream,
-    }),
-  })
+  const response = await safeFetch(
+    endpoint,
+    {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        model,
+        messages,
+        temperature,
+        max_tokens,
+        stream,
+      }),
+    },
+    { connectTimeoutMs: 60_000 },
+  )
 
   if (!response.ok) {
     let details = ''

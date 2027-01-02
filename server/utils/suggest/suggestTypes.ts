@@ -64,6 +64,7 @@ export type SuggestProviderOptions = {
   apiKey?: string
   baseUrl?: string
   endpointPath?: string
+  allowLoopback?: boolean
   /** Completion budget; providers fall back to 512 when unset. */
   maxTokens?: number
 }

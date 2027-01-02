@@ -16,6 +16,7 @@ import { manaGate } from '../../utils/manaGate'
 import { requireApiUser } from '../../utils/authGuard'
 import { estimateTextCostUsd } from '../../utils/manaCost'
 import { safeFetch } from '../../utils/safeFetch'
+import { canSendSiteCloudApiKey } from '../../utils/siteProviderKeyPolicy'
 import {
   assertProviderApiKey,
   buildChatRefId,
@@ -297,6 +298,7 @@ async function buildUpstreamAuth(input: {
 
   const apiKey = resolveGatedProviderKey({
     siteKeyAllowed,
+    targetAllowsSiteKey: canSendSiteCloudApiKey(server),
     userApiKey,
     serverApiKey: server?.apiKey,
     runtimeApiKey:

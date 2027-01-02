@@ -23,6 +23,8 @@ import {
   validateAndLoadUserId,
 } from '.'
 import { getServerEndpoint, resolveServer } from '../../utils/serverResolver'
+import { safeFetch } from '../../utils/safeFetch'
+import { canSendSiteProxyToken } from '../../utils/siteProviderKeyPolicy'
 import {
   resolveCheckpointResource,
   type CheckpointResourceRequestData,
@@ -425,6 +427,7 @@ export async function generateImage({
   }
 
   const headers = getBackendServerHeaders(server)
+  const useSiteProxyToken = canSendSiteProxyToken(server)
 
   console.log('[Art Generate] Calling A1111 upstream image server', {
     serverId: server.id,
@@ -433,15 +436,21 @@ export async function generateImage({
     endpoint,
     authType: server.authType,
     apiKeyName: server.apiKeyName,
-    proxyTokenPresent: Boolean(process.env.ART_SERVER_PROXY_TOKEN),
+    proxyTokenPresent: Boolean(
+      useSiteProxyToken && process.env.ART_SERVER_PROXY_TOKEN,
+    ),
   })
 
   try {
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify(requestBody),
-    })
+    const response = await safeFetch(
+      endpoint,
+      {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(requestBody),
+      },
+      { connectTimeoutMs: 120_000 },
+    )
 
     if (!response.ok) {
       const details = await parseUpstreamErrorResponse(response)
@@ -455,7 +464,7 @@ export async function generateImage({
           `serverType=${server.serverType}`,
           `authType=${server.authType}`,
           `apiKeyName=${server.apiKeyName || 'none'}`,
-          process.env.ART_SERVER_PROXY_TOKEN
+          useSiteProxyToken && process.env.ART_SERVER_PROXY_TOKEN
             ? 'proxyToken=present'
             : 'proxyToken=missing',
           details ? `details=${details}` : '',
@@ -523,7 +532,9 @@ function getBackendServerHeaders(server: Server): HeadersInit {
     'Content-Type': 'application/json',
   }
 
-  const envToken = process.env.ART_SERVER_PROXY_TOKEN || ''
+  const envToken = canSendSiteProxyToken(server)
+    ? process.env.ART_SERVER_PROXY_TOKEN || ''
+    : ''
   const serverToken = server.apiKey || ''
   const token = envToken || serverToken
 

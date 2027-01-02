@@ -1,10 +1,17 @@
 // /server/api/botcafe/index.post.ts
 import { createError, defineEventHandler, readBody } from 'h3'
+import { requireApiUser } from '../../utils/authGuard'
 import { errorHandler } from '../../utils/error'
 import { manaGate } from '../../utils/manaGate'
 import { estimateTextCostUsd } from '../../utils/manaCost'
-import { getOpenAiCompatibleApiKey, getOpenAiCompatibleEndpoint } from '~/server/utils/openAiCompatible'
-import { resolveOptionalTextServer } from '~/server/utils/textProviderService'
+import { safeFetch } from '../../utils/safeFetch'
+import { canSendSiteCloudApiKey } from '../../utils/siteProviderKeyPolicy'
+import { getOpenAiCompatibleEndpoint } from '~/server/utils/openAiCompatible'
+import {
+  readJsonWithSizeCap,
+  resolveGatedProviderKey,
+  resolveOptionalTextServer,
+} from '~/server/utils/textProviderService'
 
 type ChatRole = 'system' | 'user' | 'assistant'
 
@@ -41,6 +48,7 @@ type OpenAIChatResponse = {
 
 export default defineEventHandler(async (event) => {
   try {
+    const auth = await requireApiUser(event)
     const body = await readBody<BotCafeProxyBody>(event)
     const model = body.model || process.env.OPENAI_TEXT_MODEL || 'gpt-4o-mini'
     // Clamp caller-controlled cost drivers so a request can't run up unbilled
@@ -57,6 +65,12 @@ export default defineEventHandler(async (event) => {
       })
     }
 
+    const server = await resolveOptionalTextServer({
+      userId: auth.user.id,
+      serverId: body.serverId ?? null,
+      serverName: body.serverName ?? null,
+    })
+
     const gate = await manaGate(event, {
       kind: 'text',
       estCostUsd: estimateTextCostUsd({
@@ -64,23 +78,21 @@ export default defineEventHandler(async (event) => {
         maxTokens,
         n,
       }),
-      serverId: body.serverId ?? null,
-    })
-
-    const server = await resolveOptionalTextServer({
-      userId: gate.user.id,
-      serverId: body.serverId ?? null,
-      serverName: body.serverName ?? null,
+      serverId: server?.id ?? body.serverId ?? null,
+      useOwnResource: Boolean(body.userApiKey),
     })
 
     const endpoint = server
       ? getOpenAiCompatibleEndpoint(server)
       : 'https://api.openai.com/v1/chat/completions'
 
-    const apiKey = getOpenAiCompatibleApiKey({
+    const apiKey = resolveGatedProviderKey({
+      siteKeyAllowed: gate.siteKeyAllowed,
+      targetAllowsSiteKey: canSendSiteCloudApiKey(server),
       userApiKey: body.userApiKey,
       serverApiKey: server?.apiKey,
       runtimeApiKey: process.env.OPENAI_API_KEY,
+      providerLabel: 'OpenAI',
     })
 
     if (!apiKey) {
@@ -90,24 +102,28 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: apiKey.startsWith('Bearer ')
-          ? apiKey
-          : `Bearer ${apiKey}`,
+    const response = await safeFetch(
+      endpoint,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: apiKey.startsWith('Bearer ')
+            ? apiKey
+            : `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model,
+          messages,
+          temperature: body.temperature ?? 0.7,
+          n,
+          max_tokens: maxTokens,
+        }),
       },
-      body: JSON.stringify({
-        model,
-        messages,
-        temperature: body.temperature ?? 0.7,
-        n,
-        max_tokens: maxTokens,
-      }),
-    })
+      { connectTimeoutMs: 60_000 },
+    )
 
-    const data = (await response.json()) as OpenAIChatResponse
+    const data = (await readJsonWithSizeCap(response)) as OpenAIChatResponse
 
     if (!response.ok) {
       throw createError({
@@ -173,4 +189,3 @@ function normalizeMessages(body: BotCafeProxyBody): ChatMessage[] {
     ...(body.prompt ? [{ role: 'user' as const, content: body.prompt }] : []),
   ]
 }
-

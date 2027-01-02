@@ -2,10 +2,13 @@
 import { createError } from 'h3'
 import prisma from '../../../utils/prisma'
 import { getServerEndpoint } from '../../../utils/serverResolver'
+import { canReadServer } from '../../../utils/serverApi'
+import type { AuthUser } from '../../../utils/authUser'
 import type { Server } from '~/prisma/generated/prisma/client'
 
 type ResolveComfyUrlInput = {
   serverId?: number | null
+  user?: AuthUser | null
 }
 
 export async function resolveComfyUrl(
@@ -30,6 +33,13 @@ export async function resolveComfyUrl(
     throw createError({
       statusCode: 404,
       message: `Server ${input.serverId} was not found or is not available.`,
+    })
+  }
+
+  if (!canReadServer(server, input.user ?? null)) {
+    throw createError({
+      statusCode: 403,
+      message: 'You do not have permission to access this server.',
     })
   }
 

@@ -10,7 +10,11 @@
 //   - resolveGatedProviderKey (server/utils/textProviderService.ts), the
 //     precedence resolver the routes call instead of resolveApiKeyPrecedence
 import assert from 'node:assert/strict'
-import { siteKeyAllowedForFreeReason } from '../../server/utils/siteProviderKeyPolicy'
+import {
+  canSendSiteCloudApiKey,
+  canSendSiteProxyToken,
+  siteKeyAllowedForFreeReason,
+} from '../../server/utils/siteProviderKeyPolicy'
 import { resolveGatedProviderKey } from '../../server/utils/textProviderService'
 
 let failures = 0
@@ -136,6 +140,56 @@ check('no key anywhere resolves to "" for the route\'s own assertProviderApiKey'
       providerLabel: 'Anthropic',
     }),
     '',
+  )
+})
+
+check('canSendSiteProxyToken only trusts admin-marked official servers', () => {
+  assert.equal(canSendSiteProxyToken(null), false)
+  assert.equal(canSendSiteProxyToken(undefined), false)
+  assert.equal(canSendSiteProxyToken({ isOfficial: false }), false)
+  assert.equal(canSendSiteProxyToken({ isOfficial: null }), false)
+  assert.equal(canSendSiteProxyToken({ isOfficial: true }), true)
+})
+
+check('canSendSiteCloudApiKey allows default cloud or official servers only', () => {
+  assert.equal(canSendSiteCloudApiKey(null), true)
+  assert.equal(canSendSiteCloudApiKey(undefined), true)
+  assert.equal(canSendSiteCloudApiKey({ isOfficial: true }), true)
+  assert.equal(canSendSiteCloudApiKey({ isOfficial: false }), false)
+  assert.equal(canSendSiteCloudApiKey({ isOfficial: null }), false)
+})
+
+check('non-official custom server cannot receive the site key even when siteKeyAllowed is true', () => {
+  assert.equal(
+    statusOf(() =>
+      resolveGatedProviderKey({
+        siteKeyAllowed: true,
+        targetAllowsSiteKey: false,
+        runtimeApiKey: 'sk-site',
+        providerLabel: 'OpenAI',
+      }),
+    ),
+    403,
+  )
+  assert.equal(
+    resolveGatedProviderKey({
+      siteKeyAllowed: true,
+      targetAllowsSiteKey: false,
+      serverApiKey: 'sk-custom-server',
+      runtimeApiKey: 'sk-site',
+      providerLabel: 'OpenAI',
+    }),
+    'sk-custom-server',
+  )
+  assert.equal(
+    resolveGatedProviderKey({
+      siteKeyAllowed: true,
+      targetAllowsSiteKey: false,
+      userApiKey: 'sk-user-key',
+      runtimeApiKey: 'sk-site',
+      providerLabel: 'Anthropic',
+    }),
+    'sk-user-key',
   )
 })
 

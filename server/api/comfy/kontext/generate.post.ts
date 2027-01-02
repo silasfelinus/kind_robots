@@ -8,6 +8,7 @@ import { createError, defineEventHandler, readBody } from 'h3'
 import { errorHandler } from '../../../utils/error'
 import { resolveServer } from '../../../utils/serverResolver'
 import { authAndGate } from '../../../utils/comfyGate'
+import { canSendSiteProxyToken } from '../../../utils/siteProviderKeyPolicy'
 import { kontextDualClipLoaderNode } from '../../../utils/fluxTextEncoders'
 import {
   assertComfyServer,
@@ -109,12 +110,14 @@ export default defineEventHandler(async (event) => {
     // both reach arbitrary hosts and exfiltrate that token. Always use the
     // access-checked server resolved from serverId/serverName.
     const baseUrl = getComfyBaseUrl(server)
+    const sendProxyToken = canSendSiteProxyToken(server)
 
     const prompt = body.prompt?.trim() || defaultPrompt
     const uploadedImage = await uploadImageToComfy({
       baseUrl,
       imageData: body.imageData,
       prefix: 'kindrobots_kontext',
+      sendProxyToken,
     })
 
     const workflow = buildKontextWorkflow({
@@ -143,7 +146,11 @@ export default defineEventHandler(async (event) => {
       filenamePrefix: body.filenamePrefix || 'kindrobots_kontext',
     })
 
-    const promptResponse = await postComfyPrompt(baseUrl, workflow)
+    const promptResponse = await postComfyPrompt(
+      baseUrl,
+      workflow,
+      sendProxyToken,
+    )
 
     if (!promptResponse.prompt_id) {
       throw createError({
@@ -160,6 +167,7 @@ export default defineEventHandler(async (event) => {
       baseUrl,
       promptId: promptResponse.prompt_id,
       timeoutMs: body.timeoutMs ?? defaultTimeoutMs,
+      sendProxyToken,
     })
 
     const imageOutput = getFirstComfyImage(historyEntry)
@@ -171,7 +179,11 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    const imageData = await fetchComfyImageAsDataUrl(baseUrl, imageOutput)
+    const imageData = await fetchComfyImageAsDataUrl(
+      baseUrl,
+      imageOutput,
+      sendProxyToken,
+    )
     const { balance } = await gate.commit(`kontext:${promptResponse.prompt_id}`)
 
     return {

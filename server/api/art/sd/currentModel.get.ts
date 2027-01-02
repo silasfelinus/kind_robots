@@ -1,8 +1,13 @@
 // /server/api/art/sd/currentModel.get.ts
 import { createError, defineEventHandler, getQuery } from 'h3'
 import prisma from '@/server/utils/prisma'
+import { requireApiUser } from '@/server/utils/authGuard'
 import { errorHandler } from '@/server/utils/error'
+import { safeFetch } from '@/server/utils/safeFetch'
+import { canReadServer } from '@/server/utils/serverApi'
 import { getServerEndpoint } from '@/server/utils/serverResolver'
+import { canSendSiteProxyToken } from '@/server/utils/siteProviderKeyPolicy'
+import { readJsonWithSizeCap } from '@/server/utils/textProviderService'
 import type { Server } from '~/prisma/generated/prisma/client'
 
 type SDOptionsResponse = {
@@ -21,10 +26,11 @@ function buildServerHeaders(server: Server): HeadersInit {
     Accept: 'application/json',
   }
 
-  const proxyToken =
-    process.env.ART_SERVER_PROXY_TOKEN ||
-    process.env.KINDROBOTS_SERVER_TOKEN ||
-    ''
+  const proxyToken = canSendSiteProxyToken(server)
+    ? process.env.ART_SERVER_PROXY_TOKEN ||
+      process.env.KINDROBOTS_SERVER_TOKEN ||
+      ''
+    : ''
 
   if (proxyToken) {
     headers['X-Kindrobots-Server-Token'] = proxyToken
@@ -103,6 +109,7 @@ function getA1111OptionsUrl(server: Server): string {
 
 export default defineEventHandler(async (event) => {
   try {
+    const auth = await requireApiUser(event)
     const query = getQuery(event)
     const serverId = Number(query.serverId)
 
@@ -130,15 +137,37 @@ export default defineEventHandler(async (event) => {
       }
     }
 
+    if (!canReadServer(server, auth.user)) {
+      throw createError({
+        statusCode: 403,
+        message: 'You do not have permission to access this server.',
+      })
+    }
+
     assertA1111Server(server)
 
     const url = getA1111OptionsUrl(server)
 
-    const res = await $fetch<SDOptionsResponse, string>(url, {
-      method: 'GET',
-      headers: buildServerHeaders(server),
-      timeout: 20_000,
-    })
+    const response = await safeFetch(
+      url,
+      {
+        method: 'GET',
+        headers: buildServerHeaders(server),
+      },
+      { connectTimeoutMs: 20_000 },
+    )
+
+    if (!response.ok) {
+      throw createError({
+        statusCode: 502,
+        message: `Upstream A1111 options request failed (${response.status}).`,
+      })
+    }
+
+    const res = (await readJsonWithSizeCap(
+      response,
+      1024 * 1024,
+    )) as SDOptionsResponse
 
     const modelName = res.sd_model_checkpoint?.trim()
 

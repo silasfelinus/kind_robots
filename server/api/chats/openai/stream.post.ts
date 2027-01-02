@@ -5,6 +5,7 @@ import { manaGate } from '../../../utils/manaGate'
 import { requireApiUser } from '../../../utils/authGuard'
 import { estimateTextCostUsd } from '../../../utils/manaCost'
 import { safeFetch } from '../../../utils/safeFetch'
+import { canSendSiteCloudApiKey } from '../../../utils/siteProviderKeyPolicy'
 import {
   assertProviderApiKey,
   buildChatRefId,
@@ -70,6 +71,7 @@ export default defineEventHandler(async (event) => {
     const endpoint = getOpenAiCompatibleEndpoint(server)
     const apiKey = resolveGatedProviderKey({
       siteKeyAllowed: gate.siteKeyAllowed,
+      targetAllowsSiteKey: canSendSiteCloudApiKey(server),
       userApiKey: body.userApiKey,
       serverApiKey: server?.apiKey,
       runtimeApiKey: getRuntimeOpenAiKey(config),

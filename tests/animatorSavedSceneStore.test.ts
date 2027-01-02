@@ -59,7 +59,14 @@ async function openStudio() {
   }
 }
 
-const head = { id: 'a1', name: 'Duet', revision: 0, hasPrevious: false }
+const head = {
+  id: 'a1',
+  name: 'Duet',
+  revision: 0,
+  hasPrevious: false,
+  blockers: [],
+  share: null,
+}
 
 test('saving, editing and copying track what is stored', async () => {
   const { stage, saved, calls } = await openStudio()
@@ -71,6 +78,8 @@ test('saving, editing and copying track what is stored', async () => {
   calls[0]!.reply({ success: true, data: head })
   await new Promise(setImmediate)
   calls[1]!.reply({ success: true, data: [] })
+  await new Promise(setImmediate)
+  calls[2]!.reply({ success: true, data: [] })
   assert.equal(await first, true)
   assert.equal(saved.dirty, false)
   stage.select(null)
@@ -78,14 +87,14 @@ test('saving, editing and copying track what is stored', async () => {
   stage.add('top-hat')
   assert.equal(saved.dirty, true)
   const second = saved.save('Duet')
-  assert.equal(calls[2]!.method, 'PUT')
-  assert.equal(calls[2]!.body!.expectedRevision, 0)
-  calls[2]!.reply({ success: false, message: 'Changed somewhere else.' })
+  assert.equal(calls[3]!.method, 'PUT')
+  assert.equal(calls[3]!.body!.expectedRevision, 0)
+  calls[3]!.reply({ success: false, message: 'Changed somewhere else.' })
   assert.equal(await second, false)
   assert.equal(saved.error, 'Changed somewhere else.')
   assert.equal(saved.dirty, true)
   void saved.save('Copy', true)
-  assert.equal(calls[3]!.method, 'POST')
+  assert.equal(calls[4]!.method, 'POST')
 })
 
 test('a scene with withheld models can only be saved as a copy', async () => {

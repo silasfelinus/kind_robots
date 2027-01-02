@@ -6,6 +6,7 @@ import {
   MAX_SAVED_SCENES,
   readSceneBody,
   savedScenePayload,
+  sceneHead,
   SCENE_SLUG_PREFIX,
   sceneRoute,
   sceneSlug,
@@ -26,12 +27,13 @@ export default sceneRoute(async (event, owner) => {
       message: `You have ${MAX_SAVED_SCENES} saved scenes. Delete one first.`,
     })
   const id = randomBytes(8).toString('hex')
+  const saved = { ...version, previous: null }
   await prisma.arcadeCabinetSave.create({
     data: {
       userId: owner.userId,
       gameSlug: sceneSlug(id),
-      payload: savedScenePayload({ ...version, previous: null }),
+      payload: savedScenePayload(saved),
     },
   })
-  return { id, name: version.name, revision: 0, hasPrevious: false }
+  return sceneHead(owner, id, 0, saved)
 })

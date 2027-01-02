@@ -16,6 +16,13 @@ type SavedSceneHead = {
   name: string
   revision: number
   hasPrevious: boolean
+  blockers: { ref: string; reason: 'private' | 'mature' | 'unavailable' }[]
+  share: {
+    id: number
+    visibility: 'SHARED' | 'PUBLIC'
+    outdated: boolean
+    live: boolean
+  } | null
 }
 type OpenedScene = SavedSceneHead & {
   scene: AnimatorScene
@@ -37,6 +44,7 @@ export const useAnimatorSavedSceneStore = defineStore(
       userStore.isAdmin ? (userStore.user?.id ?? null) : null,
     )
     const scenes = ref<SavedSceneCard[]>([])
+    const sharedWithMe = ref<{ id: number; name: string }[]>([])
     const current = ref<SavedSceneHead | null>(null)
     const withheld = ref(0)
     const savedContents = ref('')
@@ -63,6 +71,7 @@ export const useAnimatorSavedSceneStore = defineStore(
     function clear() {
       session++
       scenes.value = []
+      sharedWithMe.value = []
       busy.value = false
       notice.value = ''
       error.value = ''
@@ -106,7 +115,12 @@ export const useAnimatorSavedSceneStore = defineStore(
 
     async function load() {
       const found = await request<SavedSceneCard[]>(API)
-      if (found) scenes.value = found
+      if (!found) return
+      scenes.value = found
+      const shared = await request<{ id: number; name: string }[]>(
+        `${API}/shared`,
+      )
+      if (shared) sharedWithMe.value = shared
     }
 
     async function save(name: string, asCopy = false) {
@@ -126,8 +140,7 @@ export const useAnimatorSavedSceneStore = defineStore(
       withheld.value = 0
       savedContents.value = sent
       await load()
-      if (!error.value)
-        notice.value = `Saved “${saved.name}”. Only you can open it.`
+      if (!error.value) notice.value = `Saved “${saved.name}”.`
       return true
     }
 
@@ -146,6 +159,36 @@ export const useAnimatorSavedSceneStore = defineStore(
       )
       if (!opened || !show(opened)) return false
       notice.value = 'The earlier version is back.'
+      return true
+    }
+
+    async function openShared(id: number) {
+      const shared = await request<{ name: string; scene: AnimatorScene }>(
+        `${API}/shared/${id}`,
+      )
+      if (!shared) return false
+      if (!sceneStore.restore(JSON.stringify(shared.scene))) {
+        error.value = 'This scene could not be opened in the studio.'
+        return false
+      }
+      detach()
+      notice.value = `Opened “${shared.name}”. Save it to keep your own copy.`
+      return true
+    }
+
+    async function setVisibility(visibility: 'PRIVATE' | 'SHARED') {
+      const target = current.value
+      if (!target) return false
+      const url = `${API}/${target.id}/share`
+      const head =
+        visibility === 'PRIVATE'
+          ? await request<SavedSceneHead>(url, { method: 'DELETE' })
+          : await send<SavedSceneHead>(url, 'PUT', {
+              visibility,
+              expectedRevision: target.revision,
+            })
+      if (!head) return false
+      current.value = head
       return true
     }
 
@@ -169,6 +212,7 @@ export const useAnimatorSavedSceneStore = defineStore(
     return {
       owner,
       scenes,
+      sharedWithMe,
       current,
       withheld,
       busy,
@@ -180,6 +224,8 @@ export const useAnimatorSavedSceneStore = defineStore(
       save,
       open,
       restorePrevious,
+      setVisibility,
+      openShared,
       remove,
       startNew,
     }

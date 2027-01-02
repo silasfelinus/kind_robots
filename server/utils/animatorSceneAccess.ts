@@ -11,14 +11,22 @@ import { isBundledAsset, ownedSceneAsset } from '~/utils/animatorScene'
 
 export type SceneViewer = { userId: number; showMature: boolean }
 export type SceneBlock = { ref: string; reason: 'mature' | 'unavailable' }
+export type ShareBlock = {
+  ref: string
+  reason: 'private' | 'mature' | 'unavailable'
+}
 
-async function meshBlock(ref: string, id: number, viewer: SceneViewer) {
+async function findMesh(id: number) {
   const row = await prisma.artJob.findFirst({
     where: { ...MESH_NOT_DELETED, id, projectSlug: 'holodeck' },
     select: { ...MESH_SHOWCASE_SELECT, userId: true },
   })
-  const item = row && meshShowcaseItem(row)
-  if (!item || (row.userId !== viewer.userId && !isPublicMesh(item)))
+  return { row, item: row && meshShowcaseItem(row) }
+}
+
+async function meshBlock(ref: string, id: number, viewer: SceneViewer) {
+  const { row, item } = await findMesh(id)
+  if (!row || !item || (row.userId !== viewer.userId && !isPublicMesh(item)))
     return { ref, reason: 'unavailable' } as const
   return item.isMature && !viewer.showMature
     ? ({ ref, reason: 'mature' } as const)
@@ -62,6 +70,36 @@ export async function blockedSceneRefs(
       return owned.source === 'mesh'
         ? meshBlock(ref, owned.id, viewer)
         : importBlock(ref, owned.id, viewer)
+    }),
+  )
+  return blocks.filter((block) => block !== null)
+}
+
+/**
+ * The assets in `refs` that stop a scene from being shown to anyone else. A
+ * generated model passes only while its owner keeps it public, and the picture
+ * it was made from still exists and is not mature. An import is never shareable:
+ * its licence covers private use. Nothing here changes an asset's own setting.
+ */
+export async function unshareableSceneRefs(
+  refs: string[],
+): Promise<ShareBlock[]> {
+  const blocks = await Promise.all(
+    refs.map(async (ref): Promise<ShareBlock | null> => {
+      if (isBundledAsset(ref)) return null
+      const owned = ownedSceneAsset(ref)
+      if (!owned) return { ref, reason: 'unavailable' }
+      if (owned.source === 'import') return { ref, reason: 'private' }
+      const { item } = await findMesh(owned.id)
+      if (!item) return { ref, reason: 'unavailable' }
+      if (item.isMature) return { ref, reason: 'mature' }
+      if (!isPublicMesh(item)) return { ref, reason: 'private' }
+      const picture = await prisma.artImage.findUnique({
+        where: { id: item.referenceArtImageId },
+        select: { isMature: true },
+      })
+      if (!picture) return { ref, reason: 'unavailable' }
+      return picture.isMature ? { ref, reason: 'mature' } : null
     }),
   )
   return blocks.filter((block) => block !== null)

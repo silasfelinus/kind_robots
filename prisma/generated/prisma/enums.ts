@@ -9,6 +9,14 @@
 * 🟢 You can import this file directly.
 */
 
+export const AnimatorSceneVisibility = {
+  SHARED: 'SHARED',
+  PUBLIC: 'PUBLIC'
+} as const
+
+export type AnimatorSceneVisibility = (typeof AnimatorSceneVisibility)[keyof typeof AnimatorSceneVisibility]
+
+
 export const ArchiveEntryProcessState = {
   PENDING: 'PENDING',
   IMPORTED: 'IMPORTED',
@@ -854,7 +862,8 @@ export type PrintJobStatus = (typeof PrintJobStatus)[keyof typeof PrintJobStatus
 export const GrantSubject = {
   PROJECT: 'PROJECT',
   RESOURCE: 'RESOURCE',
-  PACK: 'PACK'
+  PACK: 'PACK',
+  ANIMATOR_SCENE: 'ANIMATOR_SCENE'
 } as const
 
 export type GrantSubject = (typeof GrantSubject)[keyof typeof GrantSubject]

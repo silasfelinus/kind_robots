@@ -62,6 +62,7 @@ export const ModelName = {
   AgentNote: 'AgentNote',
   AgentSocialAccount: 'AgentSocialAccount',
   AtprotoOAuthStore: 'AtprotoOAuthStore',
+  AnimatorSceneShare: 'AnimatorSceneShare',
   ArcadeScore: 'ArcadeScore',
   ArcadeReview: 'ArcadeReview',
   ArcadeGuestRating: 'ArcadeGuestRating',
@@ -509,6 +510,21 @@ export const AtprotoOAuthStoreScalarFieldEnum = {
 } as const
 
 export type AtprotoOAuthStoreScalarFieldEnum = (typeof AtprotoOAuthStoreScalarFieldEnum)[keyof typeof AtprotoOAuthStoreScalarFieldEnum]
+
+
+export const AnimatorSceneShareScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  ownerUserId: 'ownerUserId',
+  sceneId: 'sceneId',
+  sceneRevision: 'sceneRevision',
+  visibility: 'visibility',
+  name: 'name',
+  payload: 'payload'
+} as const
+
+export type AnimatorSceneShareScalarFieldEnum = (typeof AnimatorSceneShareScalarFieldEnum)[keyof typeof AnimatorSceneShareScalarFieldEnum]
 
 
 export const ArcadeScoreScalarFieldEnum = {
@@ -5080,6 +5096,15 @@ export const AtprotoOAuthStoreOrderByRelevanceFieldEnum = {
 } as const
 
 export type AtprotoOAuthStoreOrderByRelevanceFieldEnum = (typeof AtprotoOAuthStoreOrderByRelevanceFieldEnum)[keyof typeof AtprotoOAuthStoreOrderByRelevanceFieldEnum]
+
+
+export const AnimatorSceneShareOrderByRelevanceFieldEnum = {
+  sceneId: 'sceneId',
+  name: 'name',
+  payload: 'payload'
+} as const
+
+export type AnimatorSceneShareOrderByRelevanceFieldEnum = (typeof AnimatorSceneShareOrderByRelevanceFieldEnum)[keyof typeof AnimatorSceneShareOrderByRelevanceFieldEnum]
 
 
 export const ArcadeScoreOrderByRelevanceFieldEnum = {

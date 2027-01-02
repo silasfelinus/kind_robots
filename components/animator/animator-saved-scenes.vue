@@ -82,6 +82,8 @@
       </div>
     </div>
 
+    <animator-scene-sharing />
+
     <p v-if="!saved.scenes.length && !saved.busy" class="text-sm">
       No saved scenes yet.
     </p>
@@ -95,7 +97,7 @@
         <div class="min-w-0 flex-1">
           <p class="truncate font-semibold">{{ scene.name }}</p>
           <p class="text-xs">
-            Private · {{ scene.objects }}
+            {{ scene.objects }}
             {{ scene.objects === 1 ? 'object' : 'objects' }}
           </p>
         </div>
@@ -119,6 +121,28 @@
         </button>
       </li>
     </ul>
+
+    <template v-if="saved.sharedWithMe.length">
+      <h3 class="text-sm font-semibold">Shared with you</h3>
+      <ul class="flex flex-col gap-2">
+        <li
+          v-for="scene in saved.sharedWithMe"
+          :key="scene.id"
+          class="flex items-center gap-2 rounded-xl border border-base-content/15 p-2"
+        >
+          <p class="min-w-0 flex-1 truncate font-semibold">{{ scene.name }}</p>
+          <button
+            type="button"
+            class="btn btn-outline btn-sm"
+            :aria-label="`Open shared scene ${scene.name}`"
+            :disabled="saved.busy"
+            @click="ask('shared', String(scene.id))"
+          >
+            Open
+          </button>
+        </li>
+      </ul>
+    </template>
   </section>
 </template>
 
@@ -126,10 +150,11 @@
 import { onMounted, ref, watch } from 'vue'
 import { useAnimatorSavedSceneStore } from '@/stores/animatorSavedSceneStore'
 
-type Action = 'open' | 'delete' | 'new' | 'restore'
+type Action = 'open' | 'delete' | 'new' | 'restore' | 'shared'
 
 const QUESTIONS: Record<Action, string> = {
   open: 'Your unsaved changes will be lost. Open the other scene?',
+  shared: 'Your unsaved changes will be lost. Open the shared scene?',
   delete: 'Delete this saved scene for good?',
   new: 'Your unsaved changes will be lost. Start a new scene?',
   restore: 'Your unsaved changes will be lost. Bring back the earlier version?',
@@ -152,6 +177,7 @@ function run(kind: Action, id: string) {
   pending.value = null
   if (kind === 'open') return saved.open(id)
   if (kind === 'delete') return saved.remove(id)
+  if (kind === 'shared') return saved.openShared(Number(id))
   if (kind === 'restore') return saved.restorePrevious()
   return saved.startNew()
 }

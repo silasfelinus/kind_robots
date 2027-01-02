@@ -1,7 +1,6 @@
 // /stores/helpers/chatHelper.ts
 import type { Chat, ChatType } from '~/prisma/generated/prisma/client'
 import { performFetch, handleError } from '@/stores/utils'
-import { ErrorType } from '@/stores/errorStore'
 
 export interface AddChatInput {
   content: string
@@ -292,56 +291,11 @@ export async function fetchHumanChatsForUser(userId: number): Promise<Chat[]> {
   return await fetchInboxChatsForUser(userId)
 }
 
-export async function markChatAsRead(chatId: number): Promise<void> {
+export async function markChatAsRead(chatId: number): Promise<Chat | null> {
   try {
-    await performFetch(`/api/chats/${chatId}/read`, { method: 'PUT' })
+    return await patchChat(chatId, { isRead: true })
   } catch (error) {
-    handleError(
-      ErrorType.NETWORK_ERROR,
-      `Failed to mark chat ${chatId} as read: ${String(error)}`,
-    )
-  }
-}
-
-export async function streamChatResponse(
-  chatId: number,
-  appendFn: (chunk: string) => void,
-): Promise<void> {
-  try {
-    const response = await fetch(`/api/chats/${chatId}/stream`)
-
-    if (!response.ok || !response.body) {
-      throw new Error('Streaming response not supported')
-    }
-
-    const reader = response.body.getReader()
-    const decoder = new TextDecoder()
-    let buffer = ''
-
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) break
-
-      buffer += decoder.decode(value, { stream: true })
-
-      let boundary = -1
-
-      while ((boundary = buffer.indexOf('\n\n')) >= 0) {
-        const chunk = buffer.slice(0, boundary).trim()
-        buffer = buffer.slice(boundary + 2)
-
-        if (!chunk || chunk === '[DONE]') continue
-
-        try {
-          const parsed = JSON.parse(chunk)
-          const content = parsed.choices?.[0]?.delta?.content
-          if (content) appendFn(content)
-        } catch (error) {
-          console.error('Error parsing stream chunk:', error)
-        }
-      }
-    }
-  } catch (error) {
-    handleError(ErrorType.NETWORK_ERROR, `Streaming failed: ${String(error)}`)
+    handleError(error, `marking chat ${chatId} as read`)
+    return null
   }
 }

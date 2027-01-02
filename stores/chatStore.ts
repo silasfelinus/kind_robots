@@ -1495,9 +1495,35 @@ export const useChatStore = defineStore('chatStore', () => {
       isUnreadForRecipient(chat, currentRecipientId),
     )
 
+    if (!unread.length) return
+
+    const canPersist = Boolean(userStore.authenticatedUserId || userStore.token)
+
     unread.forEach((chat) => {
       chat.isRead = true
-      void markChatAsRead(chat.id)
+
+      if (!canPersist || !Number.isInteger(chat.id) || chat.id <= 0) return
+
+      void markChatAsRead(chat.id).then((updated) => {
+        const index = chats.value.findIndex((entry) => entry.id === chat.id)
+        if (index === -1) return
+
+        const nextChat =
+          updated ??
+          ({
+            ...chats.value[index],
+            isRead: false,
+          } as Chat)
+
+        chats.value[index] = nextChat
+
+        if (selectedChat.value?.id === chat.id) {
+          selectedChat.value = nextChat
+        }
+
+        refreshUnreadMessages()
+        saveToLocalStorage()
+      })
     })
 
     refreshUnreadMessages()

@@ -4,7 +4,7 @@ import { ref, computed, watch } from 'vue'
 import { useChatStore } from './chatStore'
 import { useCharacterStore } from './characterStore'
 import { useUserStore } from './userStore'
-import { performFetch, handleError } from './utils'
+import { handleError } from './utils'
 import type { Chat } from '~/prisma/generated/prisma/client'
 import { scenarios } from '@/utils/sceneChoices'
 import {
@@ -35,8 +35,6 @@ export const useWeirdStore = defineStore('weirdStore', () => {
   const characterStore = useCharacterStore()
   const chatStore = useChatStore()
   const userStore = useUserStore()
-
-  const actionLock = ref<Promise<any> | null>(null)
 
   const activeCharacter = computed(() =>
     activeCharacterId.value
@@ -127,51 +125,6 @@ export const useWeirdStore = defineStore('weirdStore', () => {
     }
   }
 
-  async function processAction(action: string) {
-    if (!action.trim()) return
-
-    if (actionLock.value) return actionLock.value
-
-    actionLock.value = (async () => {
-      try {
-        loading.value = true
-
-        const response = await performFetch<Chat>(
-          `/api/chats/${activeChatId.value}/process`,
-          {
-            method: 'POST',
-            body: JSON.stringify({ action }),
-            headers: { 'Content-Type': 'application/json' },
-          },
-        )
-
-        if (!response.success || !response.data) {
-          throw new Error(response.message)
-        }
-
-        const newChat = response.data
-
-        if (!chatStore.chats.find((c) => c.id === newChat.id)) {
-          chatStore.chats.push(newChat)
-        }
-
-        if (!history.value.find((c) => c.id === newChat.id)) {
-          history.value.push(newChat)
-        }
-      } catch (error) {
-        handleError(
-          new Error('Error processing action'),
-          (error as Error).message,
-        )
-      } finally {
-        loading.value = false
-        actionLock.value = null
-      }
-    })()
-
-    return actionLock.value
-  }
-
   function setSetting(newSetting: string) {
     if (!newSetting.trim()) return
     setting.value = newSetting.trim()
@@ -239,7 +192,6 @@ export const useWeirdStore = defineStore('weirdStore', () => {
     activeChat,
     initialize,
     startAdventure,
-    processAction,
     setSetting,
     populateInitialChoices,
     populateCurrentOptions,

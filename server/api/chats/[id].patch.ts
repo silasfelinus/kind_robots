@@ -5,6 +5,12 @@ import prisma from '../../utils/prisma'
 import { errorHandler } from '../../utils/error'
 import { validateApiKey } from '../../utils/validateKey'
 import { userIsAdmin } from '../../utils/authUser'
+import { viewerShowsMature } from '../../utils/contentAccess'
+import {
+  assertChatPatchFieldsAllowed,
+  resolveChatPatchPermission,
+  resolveChatReadAt,
+} from '../../utils/chatPatchPolicy'
 import {
   assertChatRelationsAccessible,
   assertJsonObject,
@@ -77,6 +83,9 @@ export default defineEventHandler(async (event) => {
       select: {
         id: true,
         userId: true,
+        recipientId: true,
+        isActive: true,
+        isMature: true,
       },
     })
 
@@ -88,24 +97,25 @@ export default defineEventHandler(async (event) => {
     }
 
     const canManageAny = userIsAdmin(user) || kind === 'server'
-
-    if (chat.userId !== user.id && !canManageAny) {
-      throw createError({
-        statusCode: 403,
-        message: 'You do not have permission to update this chat.',
-      })
-    }
+    const permission = resolveChatPatchPermission(chat, {
+      userId: user.id,
+      canManageAny,
+      viewerCanSeeMature: viewerShowsMature(user),
+    })
 
     const rawBody = await readBody<unknown>(event)
     assertJsonObject(rawBody, 'A JSON Chat update body is required.')
     assertOnlyFields(rawBody, CHAT_PATCH_FIELDS)
 
-    if (!Object.keys(rawBody).length) {
+    const bodyKeys = Object.keys(rawBody)
+    if (!bodyKeys.length) {
       throw createError({
         statusCode: 400,
         message: 'No data provided for update.',
       })
     }
+
+    assertChatPatchFieldsAllowed(permission, bodyKeys)
 
     const botId = optionalPositiveId(rawBody.botId, 'botId', true)
     const characterId = optionalPositiveId(
@@ -141,6 +151,8 @@ export default defineEventHandler(async (event) => {
       canManageAny,
     })
 
+    const isRead = optionalBoolean(rawBody.isRead, 'isRead')
+
     const updateData: Prisma.ChatUpdateInput = {
       type: optionalChatType(rawBody.type),
       sender: optionalString(rawBody.sender, 'sender', 255),
@@ -153,7 +165,8 @@ export default defineEventHandler(async (event) => {
       serverName: nullableString(rawBody.serverName, 'serverName', 256),
       isPublic: optionalBoolean(rawBody.isPublic, 'isPublic'),
       isFavorite: optionalBoolean(rawBody.isFavorite, 'isFavorite'),
-      isRead: optionalBoolean(rawBody.isRead, 'isRead'),
+      isRead,
+      readAt: resolveChatReadAt(isRead),
       isMature: optionalBoolean(rawBody.isMature, 'isMature'),
       isActive: optionalBoolean(rawBody.isActive, 'isActive'),
       previousEntryId: optionalPositiveId(

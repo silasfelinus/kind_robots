@@ -15,10 +15,14 @@ recreate the container so the new env takes effect), and keep
 For local or reference Docker Compose deployments, `docker-compose.yml` gives
 both the `migrate` and `kind-robots` services
 `env_file: ${KIND_ROBOTS_ENV_FILE:-.env}`, so runtime secrets come from `.env`
-beside `docker-compose.yml` (deployed via
-`docker compose pull && docker compose up -d`). `.env*` is gitignored; nothing
-in it ever reaches the repo. A committed template with placeholder values lives
-at [`.env.example`](../../.env.example).
+beside `docker-compose.yml`. Because `docker-compose.yml` also interpolates
+`${MIGRATION_DATABASE_URL:?...}` for the one-shot `migrate` service (even on
+`docker compose pull`), export `MIGRATION_DATABASE_URL` in your shell — never
+add it to `.env` (see
+[migration-credential-boundary.md](./migration-credential-boundary.md)) — before
+running `docker compose pull && docker compose up -d`. `.env*` is gitignored;
+nothing in it ever reaches the repo. A committed template with placeholder
+values lives at [`.env.example`](../../.env.example).
 
 ## An inconsistency worth knowing about
 

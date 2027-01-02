@@ -17,8 +17,9 @@ npx prisma migrate diff \
 # 2) Apply it to the DB (uses prisma.config.ts + MIGRATION_DATABASE_URL)
 npx prisma db execute --file migration.sql
 
-# 3) Record it as a proper migration folder
-TS=$(date +%Y%m%d%H%M%S); MIGR="${TS}_<name>"
+# 3) Record it as a proper migration folder (replace describe_change with a short snake_case name)
+NAME="describe_change"
+TS=$(date +%Y%m%d%H%M%S); MIGR="${TS}_${NAME}"
 mkdir -p prisma/migrations/"$MIGR"
 mv migration.sql prisma/migrations/"$MIGR"/migration.sql
 npx prisma migrate resolve --applied "$MIGR"

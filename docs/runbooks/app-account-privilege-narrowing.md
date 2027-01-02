@@ -125,23 +125,32 @@ process. The dedicated `kindrobot_migrate` identity is the schema-changing lane.
 
 ## 5. Verify immediately
 
-Confirm the effective grants directly in MariaDB (redacting any
-`IDENTIFIED BY PASSWORD` hash before saving or sharing output):
+Confirm the effective grants directly in MariaDB using `information_schema`
+privilege tables (unlike `SHOW GRANTS`, these tables do not contain password
+hashes or authentication strings, so the query cannot print a secret):
 
 ```sql
-SHOW GRANTS FOR 'kindrobot'@'%';
+SELECT GRANTEE, PRIVILEGE_TYPE, IS_GRANTABLE
+FROM information_schema.USER_PRIVILEGES
+WHERE GRANTEE = '''kindrobot''@''%''';
+
+SELECT GRANTEE, TABLE_SCHEMA, PRIVILEGE_TYPE, IS_GRANTABLE
+FROM information_schema.SCHEMA_PRIVILEGES
+WHERE GRANTEE = '''kindrobot''@''%'''
+ORDER BY TABLE_SCHEMA, PRIVILEGE_TYPE;
+
+SELECT GRANTEE, TABLE_SCHEMA, TABLE_NAME, PRIVILEGE_TYPE
+FROM information_schema.TABLE_PRIVILEGES
+WHERE GRANTEE = '''kindrobot''@''%''';
 ```
 
-Verify that the result contains **only**:
+Verify that the results contain **only**:
 
-```text
-GRANT USAGE ON *.* TO `kindrobot`@`%` IDENTIFIED BY PASSWORD '<redacted>'
-GRANT SELECT, INSERT, UPDATE, DELETE ON `kindblank_fresh`.* TO `kindrobot`@`%`
-```
-
-Confirm there are no remaining `ALL PRIVILEGES`, `GRANT OPTION`, server-wide
-privileges, grants on `kindrobots` / `kindblank` / `kindblank_shadow`, or
-bespoke table-level grants.
+- `USER_PRIVILEGES`: one row — `USAGE` with `IS_GRANTABLE = 'NO'`
+- `SCHEMA_PRIVILEGES`: four rows on `kindblank_fresh` — `DELETE`, `INSERT`,
+  `SELECT`, `UPDATE`, all with `IS_GRANTABLE = 'NO'` (and zero rows on
+  `kindrobots`, `kindblank`, or `kindblank_shadow`)
+- `TABLE_PRIVILEGES`: zero rows (no bespoke table-level grants)
 
 Then exercise the production app through normal application paths, including at
 least one read and one write. The art queue is a useful smoke path because it
@@ -157,8 +166,8 @@ state as a troubleshooting shortcut.
 
 The long-term failure mode is configuration drift: a wide grant gets handed out
 during an incident and survives after the incident is over. Re-run the
-redacted `SHOW GRANTS FOR 'kindrobot'@'%';` check whenever database credentials
-or ProxySQL/MariaDB routing are changed.
+`information_schema` privilege queries above whenever database credentials or
+ProxySQL/MariaDB routing are changed.
 
 Two adjacent hardening items remain separate from this grant cleanup:
 

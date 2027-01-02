@@ -38,7 +38,7 @@ MIGRATION_DATABASE_URL="mysql://user:password@localhost:3306/kindrobots" npx pri
 npx prisma generate
 
 # Create a new migration after a schema change
-MIGRATION_DATABASE_URL="mysql://user:password@localhost:3306/kindrobots" npx prisma migrate dev --name <name>
+MIGRATION_DATABASE_URL="mysql://user:password@localhost:3306/kindrobots" npx prisma migrate dev --name add_example_field
 npx prisma generate
 ```
 
@@ -59,8 +59,9 @@ npx prisma migrate diff \
 # 2) Apply it to the DB (uses prisma.config.ts + MIGRATION_DATABASE_URL)
 npx prisma db execute --file migration.sql
 
-# 3) Record it as a proper migration folder
-TS=$(date +%Y%m%d%H%M%S); MIGR="${TS}_<name>"
+# 3) Record it as a proper migration folder (replace describe_change with a short snake_case name)
+NAME="describe_change"
+TS=$(date +%Y%m%d%H%M%S); MIGR="${TS}_${NAME}"
 mkdir -p prisma/migrations/"$MIGR"
 mv migration.sql prisma/migrations/"$MIGR"/migration.sql
 npx prisma migrate resolve --applied "$MIGR"
@@ -98,17 +99,19 @@ node ./utils/scripts/convertImagesToWebp.mjs <source-dir> <source-dir>/webp
 If `git status` shows tracked files diverged from `origin/main` by whitespace-only churn:
 
 ```bash
-# Confirm the edits are actually whitespace-only before discarding anything
+# Inspect status, staged changes, and unstaged changes separately before discarding anything
+git status --short
+git diff --cached --stat
 git diff --summary
 git diff --check
 git diff --ignore-space-at-eol --stat
 
-# Discard tracked working-tree noise without touching untracked local files
-git restore .
-git status
+# Discard unstaged tracked working-tree noise without touching staged or untracked files
+git restore --worktree .
+git status --short
 
-# If the branch itself needs to match origin/main (only when you have no unpushed commits)
+# Only when the index and working tree are clean and you have no unpushed commits:
 git fetch origin
 git reset --hard origin/main
-git status
+git status --short
 ```

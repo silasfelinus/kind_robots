@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: alchemy-lab-art
+parentTabKey: retired
 label: Alchemy Lab review
 title: Alchemy Lab Review
 subtitle: Owner notes on every globe

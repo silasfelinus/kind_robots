@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: resonance-studio
+parentTabKey: retired
 label: Resonance Studio
 title: Resonance Studio
 subtitle: Tune Holodeck's music-responsive worlds live

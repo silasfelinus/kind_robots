@@ -5,8 +5,10 @@
 // nothing runs while the home machine is off. Each pass moves every open film
 // one step:
 //   WRITING  the director's shot list, one local TextJob
-//   STILLS   one picture per shot (Krea 2 or the director's checkpoint)
-//   CLIPS    one LTX clip per still, and one ACE-Step instrumental
+//   STILLS   how the shot opens (Krea 2 or the director's checkpoint), then how
+//            it ends, painted over that by Kontext so the place stays the same
+//   CLIPS    one LTX clip from the first picture to the last, and one ACE-Step
+//            instrumental
 //   CUTTING  ffmpeg in this container joins them behind the opening card
 // A film of a private film board goes the same way, but its jobs are sealed and
 // its files stay in that forum (forumRoomFilms.ts).
@@ -47,7 +49,6 @@ import { clipFrameSize } from '~/utils/musicVideoMotion'
 import {
   MUSIC_VIDEO_KREA_CFG,
   MUSIC_VIDEO_KREA_STEPS,
-  kreaFrameSize,
 } from '~/utils/musicVideoScenes'
 import { getVideoPreset } from '~/utils/videoPresets'
 import {
@@ -58,12 +59,14 @@ import {
   FILM_OPEN_STATUSES,
   FILM_SCRIPT_TOKENS,
   FILM_SETTINGS_DEFAULTS,
+  FILM_STILL_SIZE,
   applyFilmScript,
   filmBoardOf,
   filmClipPrompt,
   filmClipSeconds,
   filmDirectorPrompt,
   filmDirectorSystem,
+  filmEndPrompt,
   filmFileName,
   filmHasRoom,
   filmJobIds,
@@ -92,6 +95,8 @@ const FILM_PRIORITY = 110
 const SCRIPT_PRIORITY = TEXT_JOB_INTERACTIVE_PRIORITY
 const MAX_FILM_BYTES = 24 * 1024 * 1024
 const CLIP_PRESET = 'ltx-12gb-balanced'
+const END_STEPS = 24
+const END_GUIDANCE = 2.5
 /** Every step can be repeated safely, so a passing fault gets more chances. */
 const MAX_FAULTS = 3
 const faults = new Map<number, number>()
@@ -333,6 +338,13 @@ function promptProblem(doc: FilmDoc, script: FilmScript): string | null {
       engine: 'ltx',
     })
     if (stuck) return `A shot can't be filmed. ${stuck.detail}`
+    const [odd] = shot.ending
+      ? checkArtPromptContract({
+          prompt: filmEndPrompt(shot),
+          engine: 'kontext',
+        })
+      : []
+    if (odd) return `The ending can't be painted. ${odd.detail}`
   }
   return null
 }
@@ -536,10 +548,29 @@ async function askStill(
           cfg: MUSIC_VIDEO_KREA_CFG,
         }),
     promptString: filmStillPrompt(doc, shot),
-    ...kreaFrameSize('9:16'),
+    ...FILM_STILL_SIZE,
     loras,
   })
   return { ...shot, stillJobId: jobId, stillTries: tries }
+}
+
+/** How the shot ends, painted over how it opens. */
+async function askEnd(
+  film: FilmRow,
+  doc: FilmDoc,
+  shot: FilmShot,
+  index: number,
+): Promise<FilmShot> {
+  const tries = (shot.endTries ?? 0) + 1
+  const jobId = await askRender(film, doc, `end-${index + 1}:${tries}`, {
+    engine: 'kontext',
+    promptString: filmEndPrompt(shot),
+    sourceImageBase64: await filmPicture(film, shot.stillArtImageId),
+    ...FILM_STILL_SIZE,
+    steps: END_STEPS,
+    guidance: END_GUIDANCE,
+  })
+  return { ...shot, endJobId: jobId, endTries: tries }
 }
 
 async function stepStills(film: FilmRow, doc: FilmDoc): Promise<void> {
@@ -547,12 +578,32 @@ async function stepStills(film: FilmRow, doc: FilmDoc): Promise<void> {
   const shots: FilmShot[] = []
   let waiting = false
   for (const [index, shot] of doc.shots.entries()) {
-    if (shot.stillArtImageId || shot.dropped) {
+    if (shot.dropped) {
       shots.push(shot)
+      continue
+    }
+    if (shot.stillArtImageId) {
+      if (!shot.ending || shot.endArtImageId || shot.endLost) {
+        shots.push(shot)
+        continue
+      }
+      const end = renderOutcome(shot.endJobId ?? null, shot.endTries ?? 0, jobs)
+      if (end.kind === 'done') {
+        shots.push({ ...shot, endArtImageId: end.artImageId })
+      } else if (end.kind === 'lost') {
+        shots.push({ ...shot, endLost: true })
+      } else {
+        waiting = true
+        shots.push(
+          end.kind === 'ask' ? await askEnd(film, doc, shot, index) : shot,
+        )
+      }
       continue
     }
     const outcome = renderOutcome(shot.stillJobId, shot.stillTries, jobs)
     if (outcome.kind === 'done') {
+      // Its ending is asked for on the next pass.
+      if (shot.ending && !shot.endLost) waiting = true
       shots.push({ ...shot, stillArtImageId: outcome.artImageId })
     } else if (outcome.kind === 'lost') {
       shots.push({ ...shot, dropped: true })
@@ -568,12 +619,23 @@ async function stepStills(film: FilmRow, doc: FilmDoc): Promise<void> {
     await saveStep(film, next)
     return
   }
-  if (shots.filter((shot) => !shot.dropped).length < 2) {
+  if (
+    shots.filter((shot) => !shot.dropped).length < Math.min(2, shots.length)
+  ) {
     throw new Error(
       `Too few pictures could be made for a film. ${await lastRenderError(shots.map((shot) => shot.stillJobId))}`,
     )
   }
   await saveStep(film, next, { status: 'CLIPS' })
+}
+
+async function filmPicture(
+  film: FilmRow,
+  id: number | null | undefined,
+): Promise<string> {
+  const picture = await filmFile(film, id)
+  if (!picture) throw new Error('A finished picture has no file.')
+  return `data:image/${picture.fileType};base64,${picture.base64}`
 }
 
 async function askClip(
@@ -584,8 +646,6 @@ async function askClip(
   smooth: boolean,
 ): Promise<FilmShot> {
   const preset = getVideoPreset(CLIP_PRESET)!
-  const still = await filmFile(film, shot.stillArtImageId)
-  if (!still) throw new Error('A finished picture has no file.')
   const kept = doc.shots.filter((entry) => !entry.dropped).length
   const tries = shot.clipTries + 1
   const jobId = await askRender(film, doc, `clip-${index + 1}:${tries}`, {
@@ -593,7 +653,10 @@ async function askClip(
     presetId: preset.id,
     promptString: filmClipPrompt(doc, shot),
     negativePrompt: doc.board === 'mature' ? FORUM_ADULT_NEGATIVE : '',
-    firstImageBase64: `data:image/${still.fileType};base64,${still.base64}`,
+    firstImageBase64: await filmPicture(film, shot.stillArtImageId),
+    ...(shot.endArtImageId
+      ? { secondImageBase64: await filmPicture(film, shot.endArtImageId) }
+      : {}),
     imageFit: 'crop',
     ...clipFrameSize(preset, '9:16'),
     durationSeconds: filmClipSeconds(kept),
@@ -761,6 +824,7 @@ export async function cutFilm(
     const shots = doc.shots.filter((shot) => !shot.dropped)
     const used = shots.flatMap((shot) => [
       shot.stillArtImageId,
+      shot.endArtImageId ?? null,
       shot.clipArtImageId,
     ])
     // A mature LoRA marks its renders mature whoever picked it. Such a film

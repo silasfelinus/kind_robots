@@ -54,7 +54,11 @@ export async function viewableFilm(event: H3Event): Promise<FilmRow> {
 function shots(doc: FilmDoc) {
   return doc.shots
     .filter((shot) => !shot.dropped)
-    .map(({ picture, motion }) => ({ picture, motion }))
+    .map(({ picture, motion, ending }) => ({
+      picture,
+      motion,
+      ending: ending ?? '',
+    }))
 }
 
 export function publicFilmDto(film: FilmRow) {
@@ -80,14 +84,18 @@ export type FilmProgress = { label: string; done: number; total: number }
 
 export function filmProgress(film: FilmRow, doc: FilmDoc): FilmProgress {
   const kept = doc.shots.filter((shot) => !shot.dropped)
+  const pictures = kept.flatMap((shot) => [
+    shot.stillArtImageId,
+    ...(shot.ending && !shot.endLost ? [shot.endArtImageId] : []),
+  ])
   switch (film.status) {
     case 'WRITING':
-      return { label: 'Writing the shots', done: 0, total: 1 }
+      return { label: 'Writing the script', done: 0, total: 1 }
     case 'STILLS':
       return {
-        label: 'Painting the shots',
-        done: kept.filter((shot) => shot.stillArtImageId).length,
-        total: doc.shots.length,
+        label: 'Painting the first and last moment',
+        done: pictures.filter(Boolean).length,
+        total: pictures.length,
       }
     case 'CLIPS':
       return {

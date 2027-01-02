@@ -1,7 +1,7 @@
 // /utils/filmJoin.ts
 //
 // How "We Gave AI 5 Seconds" joins a film: the opening card, then exactly
-// five seconds of shots, one music track, and a corner label saying AI made
+// five seconds of film (one shot, or two in films from before 2027-01-02), one music track, and a corner label saying AI made
 // it. Pure: this only works out ffmpeg's arguments (server/utils/filmJoin.ts
 // runs them). A shot whose clip never arrived is shown as its still with a slow
 // push-in, so one failed render does not lose the film.

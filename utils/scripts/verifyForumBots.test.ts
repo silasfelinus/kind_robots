@@ -129,7 +129,7 @@ const evelyn = {
 const directing = parseForumBotInput(evelyn)
 assert.ok(directing.ok)
 assert.deepEqual(directing.value.film, {
-  shots: 2,
+  shots: 1,
   music: 'celesta',
   videoLoras: [{ id: 3, strength: 1.5 }],
 })

@@ -8,12 +8,15 @@ import {
   FIFTEEN_SECONDS_LINE,
   FILM_HOUSE_LOOK,
   FILM_MUSIC_SECONDS,
+  FILM_STILL_SIZE,
   applyFilmScript,
   filmClipPrompt,
   filmClipSeconds,
   filmDirectorPrompt,
+  filmEndPrompt,
   filmFileName,
   filmHasRoom,
+  filmJobIds,
   filmShotCount,
   filmTextProblem,
   newFilmDoc,
@@ -36,15 +39,16 @@ import { checkArtPromptContract } from '../../server/utils/artPromptContract'
 
 const picture =
   'A round copper robot with a paper crown waters a glowing sunflower on a rooftop at dusk'
+const ending =
+  'The sunflower has opened into a giant golden lion, licking the delighted robot'
 const script = (over: Record<string, unknown> = {}) =>
   JSON.stringify({
     title: 'The Sunflower Keeper',
     logline: 'A small robot stays up all night so one flower can see the sun.',
     music: 'warm music box',
-    shots: Array.from({ length: 2 }, () => ({
-      picture,
-      motion: 'the camera drifts closer',
-    })),
+    picture,
+    motion: 'The flower shakes, bursts open and a lion leans out',
+    ending,
     ...over,
   })
 const read = (raw: string) => readFilmScript(raw, FILM_HOUSE_LOOK)
@@ -59,33 +63,48 @@ assert.equal(FILM_TOTAL_SECONDS, FILM_SECONDS + FILM_CARD_SECONDS)
 // A local model wraps its answer in thinking and code fences.
 const wrapped = read(`<think>hmm {no}</think>\n\`\`\`json\n${script()}\n\`\`\``)
 assert.ok(wrapped.ok)
-assert.equal(wrapped.ok && wrapped.script.shots.length, 2)
+assert.equal(wrapped.ok && wrapped.script.shots.length, 1)
+assert.equal(wrapped.ok && wrapped.script.shots[0]!.ending, ending)
 
-// Each picture is painted on its own, so all of them carry the star's looks.
+// The opening carries the star's looks and the place; the ending is painted
+// over it and only says what changed.
 const starred = read(
   script({ star: 'A copper robot, round as a kettle.', place: 'A rooftop.' }),
 )
-assert.ok(
-  starred.ok &&
-    starred.script.shots.every((shot) =>
-      shot.picture.endsWith(
-        `${picture}. A copper robot, round as a kettle. A rooftop`,
-      ),
-    ),
+assert.deepEqual(
+  starred.ok && [
+    starred.script.shots[0]!.picture,
+    starred.script.shots[0]!.ending,
+  ],
+  [`${picture}. A copper robot, round as a kettle. A rooftop`, ending],
 )
 
-// The last try keeps what can be filmed instead of losing the whole film.
-const short = script({
-  title: '',
-  shots: [{ picture }, { picture }],
+// A script that forgets how the shot ends is written again. The last try is
+// filmed by its motion alone instead of losing the whole film.
+const short = script({ title: '', ending: '' })
+assert.deepEqual(read(script({ ending: '' })), {
+  ok: false,
+  reason: 'The script does not say how the shot ends.',
 })
 const kept = readFilmScript(short, FILM_HOUSE_LOOK, 'public', '', {
   titles: ['The Last Banana Stand'],
   lastTry: true,
 })
-assert.ok(kept.ok && kept.script.shots.length === 2)
+assert.ok(kept.ok && kept.script.shots.length === 1)
 assert.equal(kept.ok && kept.script.title, 'The Last Banana Stand')
-assert.equal(read(short).ok, false)
+
+// A model that still tells it as two shots means the opening and the ending.
+const twoShots = read(
+  script({
+    picture: undefined,
+    motion: undefined,
+    ending: undefined,
+    shots: [{ picture, motion: 'The flower shakes' }, { picture: ending }],
+  }),
+)
+assert.deepEqual(twoShots.ok && twoShots.script.shots, [
+  { picture, motion: 'The flower shakes', ending },
+])
 
 // A script without a title is called what its idea was, on any try.
 const titles = ['The Last Banana Stand', 'A Very Small Moon']
@@ -108,12 +127,13 @@ const wrappedFilm = read(
     idea: 'A',
     Film: {
       Title: 'The Sunflower Keeper',
-      Scenes: Array.from({ length: 2 }, () => ({ image: picture })),
+      Scenes: [{ image: picture, Action: 'It grows', End: ending }],
     },
   }),
 )
-assert.ok(wrappedFilm.ok && wrappedFilm.script.shots.length === 2)
+assert.ok(wrappedFilm.ok && wrappedFilm.script.shots[0]!.ending === ending)
 assert.equal(wrappedFilm.ok && wrappedFilm.script.title, 'The Sunflower Keeper')
+assert.ok(read(JSON.stringify({ film: JSON.parse(script()) })).ok)
 assert.equal(read('{}').ok, false)
 
 // Directors write with the stronger home model where a worker has it.
@@ -146,7 +166,8 @@ for (const [error, shown] of [
 
 // Anything short of a whole film, or outside ETHICS.md, is written again.
 assert.equal(read('here is your film!').ok, false)
-assert.equal(read(script({ shots: [{ picture }] })).ok, false)
+assert.equal(read(script({ picture: 'A robot' })).ok, false)
+assert.equal(read(script({ ending: `${ending} beside a gun` })).ok, false)
 assert.equal(read(script({ title: 'Donate now' })).ok, false)
 assert.equal(read(script({ logline: 'A starving child waits.' })).ok, false)
 assert.equal(read(script({ title: 'Elon Musk dances' })).ok, false)
@@ -165,15 +186,23 @@ const doc = newFilmDoc(
 assert.equal(filmDirectorPrompt(doc).split('=== IDEA END ===').length, 2)
 assert.ok(wrapped.ok)
 const planned = applyFilmScript(doc, wrapped.script)
-assert.equal(planned.shots.length, 2)
+assert.equal(planned.shots.length, 1)
+assert.equal(planned.shots[0]!.endLost, false)
+// Stopping a film also stops its ending from being painted.
+assert.deepEqual(
+  filmJobIds({
+    ...planned,
+    shots: [{ ...planned.shots[0]!, stillJobId: 5, endJobId: 6 }],
+  }),
+  [5, 6],
+)
 // The queue refuses a prompt with a doubled full stop, and directors write
 // their pictures and motions as sentences.
 const sentences = read(
   script({
-    shots: Array.from({ length: 2 }, () => ({
-      picture: `${picture}.`,
-      motion: 'The robot tips the can. The flower sneezes glitter!',
-    })),
+    picture: `${picture}.`,
+    motion: 'The robot tips the can. The flower sneezes glitter!',
+    ending: `${ending}.`,
   }),
 )
 assert.ok(sentences.ok)
@@ -181,6 +210,12 @@ for (const shot of applyFilmScript(doc, sentences.script).shots) {
   const prompt = filmClipPrompt(doc, shot)
   assert.match(prompt, /^The robot tips the can\. The flower sneezes glitter/)
   assert.deepEqual(checkArtPromptContract({ prompt, engine: 'ltx' }), [])
+  const end = filmEndPrompt(shot)
+  assert.ok(end.includes(ending) && /Keep the same place/.test(end))
+  assert.deepEqual(
+    checkArtPromptContract({ prompt: end, engine: 'kontext' }),
+    [],
+  )
 }
 const dotted = filmClipPrompt(doc, {
   picture: 'A round copper robot.. watering a sunflower',
@@ -207,14 +242,19 @@ assert.deepEqual(
   ],
   [2, 3, 4, 9],
 )
-// The setup is over quickly, and every clip is long enough for its shot.
+// One clip lasts the whole film. Two-shot films that were already being made
+// are still joined as before.
+assert.deepEqual(filmShotSeconds(1), [FILM_SECONDS])
+assert.equal(filmClipSeconds(1), FILM_SECONDS)
 const lengths = filmShotSeconds(2)
 assert.ok(lengths[0]! < lengths[1]!)
 assert.ok(Math.abs(lengths[0]! + lengths[1]! - FILM_SECONDS) < 1e-9)
-assert.ok(filmClipSeconds(2) >= lengths[1]!)
+// Kontext edits at its own sizes; this is its tall one, so nothing is resized
+// between the first and the last moment.
+assert.deepEqual(FILM_STILL_SIZE, { width: 752, height: 1392 })
 assert.ok(FILM_MUSIC_SECONDS > FILM_TOTAL_SECONDS + 5)
 // Directors made for longer films have stored more shots.
-assert.equal(filmShotCount(5), 2)
+assert.equal(filmShotCount(5), 1)
 
 // Every pitch starts from ordinary things and a surprise of its own, so a
 // small model does not pitch the same film again and again.

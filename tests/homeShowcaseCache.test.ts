@@ -103,15 +103,22 @@ test('concurrent and repeated requests within 60s share a single DB fan-out', as
   for (const res of [first.res, second.res, third.res]) {
     assert.equal(res.statusCode, 200)
     assert.equal(res.getHeader('cache-control'), HOME_SHOWCASE_CACHE_CONTROL)
+    assert.equal(res.getHeader('age'), '0')
   }
 
-  clock += HOME_SHOWCASE_CACHE_TTL_MS - 1
+  clock += 35_000
+  const midWarm = createShowcaseEvent('/api/showcase/home?ref=mid')
+  await handler(midWarm.event)
+  assert.equal(midWarm.res.getHeader('age'), '35')
+
+  clock += HOME_SHOWCASE_CACHE_TTL_MS - 35_001
   const warm = createShowcaseEvent('/api/showcase/home?ref=repeat')
   const warmResponse = await handler(warm.event)
 
   assert.equal(loadCount, 1)
   assert.equal(warm.res.statusCode, 200)
   assert.equal(warm.res.getHeader('cache-control'), HOME_SHOWCASE_CACHE_CONTROL)
+  assert.equal(warm.res.getHeader('age'), '59')
   assert.deepEqual(warmResponse, {
     success: true,
     message: 'Home showcase loaded successfully.',
@@ -161,6 +168,8 @@ test('requests after 60s expiry coalesce onto one fresh snapshot load', async ()
   assert.deepEqual(bodyB.data, refreshedSnapshot)
   assert.equal(a.res.getHeader('cache-control'), HOME_SHOWCASE_CACHE_CONTROL)
   assert.equal(b.res.getHeader('cache-control'), HOME_SHOWCASE_CACHE_CONTROL)
+  assert.equal(a.res.getHeader('age'), '0')
+  assert.equal(b.res.getHeader('age'), '0')
 })
 
 test('failed loads return the fixed public error message and are never cached', async () => {
@@ -207,6 +216,7 @@ test('failed loads return the fixed public error message and are never cached', 
   for (const res of [first.res, second.res]) {
     assert.equal(res.statusCode, 503)
     assert.equal(res.getHeader('cache-control'), undefined)
+    assert.equal(res.getHeader('age'), undefined)
   }
 
   clock += 10
@@ -219,6 +229,7 @@ test('failed loads return the fixed public error message and are never cached', 
     retry.res.getHeader('cache-control'),
     HOME_SHOWCASE_CACHE_CONTROL,
   )
+  assert.equal(retry.res.getHeader('age'), '0')
   assert.deepEqual(retryBody, {
     success: true,
     message: 'Home showcase loaded successfully.',

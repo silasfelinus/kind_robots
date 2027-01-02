@@ -11,8 +11,15 @@ export type SingleFlightTtlCacheOptions = {
   now?: () => number
 }
 
+export type CachedEntry<T> = {
+  value: T
+  cachedAt: number
+  expiresAt: number
+}
+
 export type SingleFlightTtlCache<T> = {
   get: () => Promise<T>
+  getEntry: () => Promise<CachedEntry<T>>
   clear: () => void
 }
 
@@ -21,13 +28,13 @@ export function createSingleFlightTtlCache<T>(
   options: SingleFlightTtlCacheOptions,
 ): SingleFlightTtlCache<T> {
   const { ttlMs, now = Date.now } = options
-  let cached: { value: T; expiresAt: number } | null = null
-  let inFlight: Promise<T> | null = null
+  let cached: CachedEntry<T> | null = null
+  let inFlight: Promise<CachedEntry<T>> | null = null
 
-  function get(): Promise<T> {
+  function getEntry(): Promise<CachedEntry<T>> {
     if (cached) {
       if (now() < cached.expiresAt) {
-        return Promise.resolve(cached.value)
+        return Promise.resolve(cached)
       }
       cached = null
     }
@@ -45,13 +52,19 @@ export function createSingleFlightTtlCache<T>(
 
     const request = pending.then(
       (value) => {
+        const cachedAt = now()
+        const entry: CachedEntry<T> = {
+          value,
+          cachedAt,
+          expiresAt: cachedAt + ttlMs,
+        }
         if (inFlight === request) {
           if (ttlMs > 0) {
-            cached = { value, expiresAt: now() + ttlMs }
+            cached = entry
           }
           inFlight = null
         }
-        return value
+        return entry
       },
       (error) => {
         if (inFlight === request) {
@@ -65,12 +78,16 @@ export function createSingleFlightTtlCache<T>(
     return request
   }
 
+  function get(): Promise<T> {
+    return getEntry().then((entry) => entry.value)
+  }
+
   function clear(): void {
     cached = null
     inFlight = null
   }
 
-  return { get, clear }
+  return { get, getEntry, clear }
 }
 
 export type HomeShowcaseResponse =
@@ -95,21 +112,27 @@ export function createHomeShowcaseHandler(
   loadShowcase: () => Promise<HomeShowcase>,
   options: HomeShowcaseHandlerOptions,
 ) {
+  const now = options.now ?? Date.now
   const cache = createSingleFlightTtlCache(loadShowcase, {
     ttlMs: options.ttlMs ?? HOME_SHOWCASE_CACHE_TTL_MS,
-    now: options.now,
+    now,
   })
 
   return defineEventHandler(async (event): Promise<HomeShowcaseResponse> => {
     try {
-      const data = await cache.get()
+      const entry = await cache.getEntry()
+      const ageSeconds = Math.max(
+        0,
+        Math.floor((now() - entry.cachedAt) / 1000),
+      )
       setHeader(event, 'cache-control', HOME_SHOWCASE_CACHE_CONTROL)
+      setHeader(event, 'age', String(ageSeconds))
       event.node.res.statusCode = 200
 
       return {
         success: true,
         message: 'Home showcase loaded successfully.',
-        data,
+        data: entry.value,
       }
     } catch (error: unknown) {
       const handled = options.onError(error)

@@ -11,7 +11,12 @@ export type ValidateResult = {
   // the primary/display role. Callers must ask through userIsAdmin/userHasRole
   // (server/utils/authUser.ts) rather than comparing `Role` directly -- an
   // admin whose primary role is CHILD or FAMILY only appears in `roles`.
-  user?: { id: number; Role: string; roles: string[] }
+  user?: {
+    id: number
+    Role: string
+    roles: string[]
+    showMature?: boolean
+  }
   kind?: 'jwt' | 'user-api-key' | 'beta-admin-token' | 'server'
 }
 
@@ -61,6 +66,7 @@ const ROLE_SELECT = {
   id: true,
   Role: true,
   isActive: true,
+  showMature: true,
   UserRoles: { select: { role: true } },
 } as const
 
@@ -97,7 +103,12 @@ async function validateJwtString(
 
     return {
       isValid: true,
-      user: { id: user.id, Role: user.Role, roles: flattenRoles(user) },
+      user: {
+        id: user.id,
+        Role: user.Role,
+        roles: flattenRoles(user),
+        showMature: user.showMature === true,
+      },
       kind: 'jwt',
     }
   } catch {
@@ -119,7 +130,12 @@ async function validateUserApiKeyString(
 
   return {
     isValid: true,
-    user: { id: user.id, Role: user.Role, roles: flattenRoles(user) },
+    user: {
+      id: user.id,
+      Role: user.Role,
+      roles: flattenRoles(user),
+      showMature: user.showMature === true,
+    },
     kind: 'user-api-key',
   }
 }
@@ -137,7 +153,12 @@ async function validateBetaAdminString(
 
   return {
     isValid: true,
-    user: { id: user.id, Role: user.Role, roles: flattenRoles(user) },
+    user: {
+      id: user.id,
+      Role: user.Role,
+      roles: flattenRoles(user),
+      showMature: user.showMature === true,
+    },
     kind: 'beta-admin-token',
   }
 }

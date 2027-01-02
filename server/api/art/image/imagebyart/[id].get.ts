@@ -1,11 +1,14 @@
 // /server/api/art/image/imagebyart/[id].get.ts
-import { defineEventHandler, createError } from 'h3'
+import { createError, defineEventHandler, getQuery } from 'h3'
 import prisma from '~/server/utils/prisma'
 import { errorHandler } from '~/server/utils/error'
 import {
+  buildArtImageSelect,
   buildArtImageWhere,
   getArtImageAccessContext,
+  type QueryValue,
 } from '~/server/utils/artImageAccess'
+import { attachGalleryArchiveMediaPaths } from '~/server/utils/artGalleryArchiveMedia'
 
 export default defineEventHandler(async (event) => {
   const artImageId = Number(event.context.params?.id)
@@ -25,12 +28,14 @@ export default defineEventHandler(async (event) => {
      * may not see simply isn't found. Withholding the bytes while confirming
      * the row exists is not privacy.
      */
+    const query = getQuery(event) as Record<string, QueryValue>
     const access = await getArtImageAccessContext(event)
 
     const data = await prisma.artImage.findFirst({
       where: {
         AND: [{ id: artImageId }, buildArtImageWhere(access)],
       },
+      select: buildArtImageSelect(query),
     })
 
     if (!data) {
@@ -39,6 +44,8 @@ export default defineEventHandler(async (event) => {
         message: `ArtImage with ID ${artImageId} not found.`,
       })
     }
+
+    attachGalleryArchiveMediaPaths([data])
 
     return {
       success: true,

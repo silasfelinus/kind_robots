@@ -37,7 +37,7 @@ export type ThumbnailSourceRow = {
   imagePath: string | null
   path: string | null
   fileName: string | null
-  imageData: string | null
+  imageData?: string | null
 }
 
 export type ResolvedThumbnail =
@@ -156,10 +156,21 @@ async function publicImageFile(relativePath: string): Promise<string | null> {
 export async function resolveArtImageThumbnail(
   row: ThumbnailSourceRow,
   dimensions?: readonly [number, number],
+  loadImageData?: () => Promise<string | null>,
 ): Promise<ResolvedThumbnail> {
   const version = row.updatedAt ? row.updatedAt.getTime() : 0
   const suffix = dimensions ? '-' + dimensions.join('x') : ''
   const cacheKey = `${row.id}-${version}${suffix}`
+  const cachePath = path.join(thumbnailCacheRoot(), `${cacheKey}.webp`)
+
+  try {
+    return { kind: 'bytes', buffer: await readFile(cachePath) }
+  } catch {
+    // Not generated yet.
+  }
+
+  const pending = inFlight.get(cachePath)
+  if (pending) return { kind: 'bytes', buffer: await pending }
 
   for (const candidate of [row.imagePath, row.path, row.fileName]) {
     const relativePath = publicImageRelativePath(candidate)
@@ -174,7 +185,9 @@ export async function resolveArtImageThumbnail(
     return { kind: 'bytes', buffer }
   }
 
-  const inline = decodeInlineImage(row.imageData)
+  const rawImageData =
+    row.imageData ?? (loadImageData ? await loadImageData() : null)
+  const inline = decodeInlineImage(rawImageData)
   if (inline) {
     const buffer = await cachedDerivative(
       cacheKey,

@@ -1,12 +1,15 @@
 // /server/api/art/image/by-ids.post.ts
-import { createError, defineEventHandler, readBody } from 'h3'
+import { createError, defineEventHandler, getQuery, readBody } from 'h3'
 import prisma from '~/server/utils/prisma'
 import { errorHandler } from '~/server/utils/error'
 import { requireApiUser } from '~/server/utils/authGuard'
 import {
+  buildArtImageSelect,
   buildArtImageWhere,
   getArtImageAccessContext,
+  type QueryValue,
 } from '~/server/utils/artImageAccess'
+import { attachGalleryArchiveMediaPaths } from '~/server/utils/artGalleryArchiveMedia'
 
 type ArtImageIdsBody = {
   ids?: unknown
@@ -58,6 +61,7 @@ export default defineEventHandler(async (event) => {
       })
     }
 
+    const query = getQuery(event) as Record<string, QueryValue>
     const access = await getArtImageAccessContext(event)
     const artImages = await prisma.artImage.findMany({
       where: {
@@ -69,10 +73,13 @@ export default defineEventHandler(async (event) => {
             : { OR: [{ isPublic: true }, { userId: auth.user.id }] },
         ],
       },
+      select: buildArtImageSelect(query),
       orderBy: {
         id: 'asc',
       },
     })
+
+    attachGalleryArchiveMediaPaths(artImages)
 
     event.node.res.statusCode = 200
 

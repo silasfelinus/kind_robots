@@ -6,11 +6,16 @@ import {
   getRouterParam,
   sendRedirect,
   setHeader,
+  setResponseStatus,
 } from 'h3'
 import sharp from 'sharp'
 import prisma from '~/server/utils/prisma'
 import { errorHandler } from '~/server/utils/error'
-import { matureHiddenFrom } from '~/server/utils/artImageAccess'
+import {
+  loadArtImageData,
+  matchesIfNoneMatch,
+  matureHiddenFrom,
+} from '~/server/utils/artImageAccess'
 import { isMaturityRestricted } from '~/server/utils/contentAccess'
 import { isPublishedSpaceCouchArt } from '~/server/utils/spaceCouchPublishedArt'
 import { isPublishedSuperfamousArt } from '~/server/utils/superfamousPublishedArt'
@@ -37,6 +42,108 @@ const TRANSCODABLE_TYPES = new Set(['png', 'jpeg', 'jpg'])
 // card size; q90 only reached 6.3x for a much larger file.
 const WEBP_QUALITY = 82
 
+const MAX_TRANSCODE_CACHE_BYTES = 32 * 1024 * 1024
+const MAX_TRANSCODE_CACHE_ENTRIES = 256
+const MAX_TRANSCODE_ENTRY_BYTES = 4 * 1024 * 1024
+
+type EncodedArtFile = {
+  body: Buffer
+  contentType: string
+}
+
+const transcodeCache = new Map<string, EncodedArtFile>()
+const inFlightTranscodes = new Map<string, Promise<EncodedArtFile>>()
+let transcodeCacheBytes = 0
+
+function readCachedArtFile(cacheKey: string): EncodedArtFile | null {
+  const hit = transcodeCache.get(cacheKey)
+  if (!hit) return null
+  transcodeCache.delete(cacheKey)
+  transcodeCache.set(cacheKey, hit)
+  return hit
+}
+
+function writeCachedArtFile(cacheKey: string, entry: EncodedArtFile): void {
+  if (entry.body.length > MAX_TRANSCODE_ENTRY_BYTES) return
+  const existing = transcodeCache.get(cacheKey)
+  if (existing) {
+    transcodeCacheBytes -= existing.body.length
+    transcodeCache.delete(cacheKey)
+  }
+  while (
+    transcodeCache.size >= MAX_TRANSCODE_CACHE_ENTRIES ||
+    transcodeCacheBytes + entry.body.length > MAX_TRANSCODE_CACHE_BYTES
+  ) {
+    const oldestKey = transcodeCache.keys().next().value
+    if (oldestKey === undefined) break
+    const oldest = transcodeCache.get(oldestKey)
+    transcodeCache.delete(oldestKey)
+    if (oldest) transcodeCacheBytes -= oldest.body.length
+  }
+  transcodeCache.set(cacheKey, entry)
+  transcodeCacheBytes += entry.body.length
+}
+
+async function encodeInlineArtFile(
+  id: number,
+  fileType: string,
+): Promise<EncodedArtFile> {
+  const imageData = await loadArtImageData(id)
+
+  if (!imageData) {
+    throw createError({
+      statusCode: 404,
+      message: 'Image bytes are unavailable.',
+    })
+  }
+
+  const original = Buffer.from(imageData, 'base64')
+  const canTranscode = TRANSCODABLE_TYPES.has(fileType)
+
+  if (canTranscode) {
+    try {
+      const webp = await sharp(original)
+        .webp({ quality: WEBP_QUALITY })
+        .toBuffer()
+
+      if (webp.length < original.length) {
+        return { body: webp, contentType: 'image/webp' }
+      }
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error)
+      console.error(`❌ webp transcode failed for ArtImage ${id}: ${message}`)
+    }
+  }
+
+  return {
+    body: original,
+    contentType: CONTENT_TYPES[fileType] || 'application/octet-stream',
+  }
+}
+
+async function loadEncodedInlineArtFile(
+  id: number,
+  fileType: string,
+  cacheKey: string,
+): Promise<EncodedArtFile> {
+  const cached = readCachedArtFile(cacheKey)
+  if (cached) return cached
+
+  const pending = inFlightTranscodes.get(cacheKey)
+  if (pending) return pending
+
+  const work = encodeInlineArtFile(id, fileType)
+    .then((entry) => {
+      writeCachedArtFile(cacheKey, entry)
+      return entry
+    })
+    .finally(() => {
+      inFlightTranscodes.delete(cacheKey)
+    })
+  inFlightTranscodes.set(cacheKey, work)
+  return work
+}
+
 export default defineEventHandler(async (event) => {
   try {
     const id = Number(getRouterParam(event, 'id'))
@@ -49,7 +156,6 @@ export default defineEventHandler(async (event) => {
       select: {
         id: true,
         userId: true,
-        imageData: true,
         imagePath: true,
         fileType: true,
         isPublic: true,
@@ -103,24 +209,22 @@ export default defineEventHandler(async (event) => {
       return sendRedirect(event, versionedImagePath(image), 302)
     }
 
-    if (!image.imageData) {
-      throw createError({
-        statusCode: 404,
-        message: 'Image bytes are unavailable.',
-      })
-    }
-
     const fileType = String(image.fileType || '').toLowerCase()
-    const original = Buffer.from(image.imageData, 'base64')
+    const versionStamp = image.updatedAt
+      ? new Date(image.updatedAt).getTime()
+      : 0
+    const etag = `"art-file-${image.id}-${versionStamp}-${fileType}"`
+    const cacheControl = image.isPublic
+      ? 'public, max-age=31536000, immutable'
+      : 'private, max-age=3600'
 
-    setHeader(
-      event,
-      'Cache-Control',
-      image.isPublic
-        ? 'public, max-age=31536000, immutable'
-        : 'private, max-age=3600',
-    )
-    setHeader(event, 'X-Content-Type-Options', 'nosniff')
+    if (matchesIfNoneMatch(getHeader(event, 'if-none-match'), etag)) {
+      setHeader(event, 'Cache-Control', cacheControl)
+      setHeader(event, 'ETag', etag)
+      setHeader(event, 'X-Content-Type-Options', 'nosniff')
+      setResponseStatus(event, 304)
+      return ''
+    }
 
     /*
      * Entity art is stored as base64 PNG in the ArtImage row and served from
@@ -162,37 +266,14 @@ export default defineEventHandler(async (event) => {
      * a client that somehow cannot read WebP is a far smaller risk than the
      * cache behaviour this replaces.
      */
-    const canTranscode = TRANSCODABLE_TYPES.has(fileType)
+    const cacheKey = `${image.id}:${versionStamp}:${fileType}`
+    const encoded = await loadEncodedInlineArtFile(id, fileType, cacheKey)
 
-    if (canTranscode) {
-      /*
-       * Deliberate degradation, not error handling: any sharp failure (a
-       * corrupt row, an unavailable native binding) must fall through to the
-       * original bytes rather than 500. Serving a large image is always
-       * better than serving none.
-       */
-      try {
-        const webp = await sharp(original)
-          .webp({ quality: WEBP_QUALITY })
-          .toBuffer()
-
-        // A transcode that grew the file helps nobody — keep the original.
-        if (webp.length < original.length) {
-          setHeader(event, 'Content-Type', 'image/webp')
-          return webp
-        }
-      } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : String(error)
-        console.error(`❌ webp transcode failed for ArtImage ${id}: ${message}`)
-      }
-    }
-
-    setHeader(
-      event,
-      'Content-Type',
-      CONTENT_TYPES[fileType] || 'application/octet-stream',
-    )
-    return original
+    setHeader(event, 'Cache-Control', cacheControl)
+    setHeader(event, 'ETag', etag)
+    setHeader(event, 'X-Content-Type-Options', 'nosniff')
+    setHeader(event, 'Content-Type', encoded.contentType)
+    return encoded.body
   } catch (error: unknown) {
     const handled = errorHandler(error)
     event.node.res.statusCode = handled.statusCode || 500

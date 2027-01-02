@@ -111,11 +111,16 @@ export async function getMediaViewerAccessContext(
      * 2026-09-18: mature-but-public is for "a logged in user that has chosen
      * mature true". Restriction (CHILD) still wins inside viewerShowsMature.
      */
-    const preference = await prisma.user.findUnique({
-      where: { id: Number(user.id) },
-      select: { showMature: true },
-    })
-    const viewer = { ...user, showMature: preference?.showMature === true }
+    const showMaturePreference =
+      typeof user.showMature === 'boolean'
+        ? user.showMature
+        : (
+            await prisma.user.findUnique({
+              where: { id: Number(user.id) },
+              select: { showMature: true },
+            })
+          )?.showMature === true
+    const viewer = { ...user, showMature: showMaturePreference }
 
     return {
       userId: Number(user.id),
@@ -172,14 +177,18 @@ export async function getArtImageAccessContext(
     const raw = query.showMature ?? query.includeMature ?? query.mature
     const requestedMature =
       raw === undefined || raw === null ? undefined : readBoolean(raw, true)
-    const preference = isAuthenticated
-      ? await prisma.user.findUnique({
-          where: { id: Number(user?.id) },
-          select: { showMature: true },
-        })
-      : null
+    const showMaturePreference = isAuthenticated
+      ? typeof user?.showMature === 'boolean'
+        ? user.showMature
+        : (
+            await prisma.user.findUnique({
+              where: { id: Number(user?.id) },
+              select: { showMature: true },
+            })
+          )?.showMature === true
+      : false
     const viewer = isAuthenticated
-      ? { ...user, showMature: preference?.showMature === true }
+      ? { ...user, showMature: showMaturePreference }
       : user
     const showMature =
       isAuthenticated && viewerShowsMature(viewer, requestedMature)
@@ -291,7 +300,12 @@ export function buildArtImageSelect(query: Record<string, QueryValue> = {}) {
     fileType: true,
     imagePath: true,
     path: true,
+    thumbnailPath: true,
+    cardPath: true,
+    heroPath: true,
+    iconPath: true,
     promptString: true,
+    artPrompt: true,
     negativePrompt: true,
     checkpoint: true,
     checkpointResourceId: true,
@@ -302,6 +316,7 @@ export function buildArtImageSelect(query: Record<string, QueryValue> = {}) {
     cfgHalf: true,
     designer: true,
     genres: true,
+    isActive: true,
     isPublic: true,
     isMature: true,
     serverId: true,
@@ -310,6 +325,54 @@ export function buildArtImageSelect(query: Record<string, QueryValue> = {}) {
     imageData: includeImageData,
     thumbnailData: includeThumbnailData,
   } satisfies Prisma.ArtImageSelect
+}
+
+export async function loadArtImageData(id: number): Promise<string | null> {
+  const row = await prisma.artImage.findUnique({
+    where: { id },
+    select: { imageData: true },
+  })
+  return row?.imageData ?? null
+}
+
+export function readArtImagePageWindow(
+  query: Record<string, QueryValue> = {},
+  options: { defaultTake?: number; maxTake?: number; maxSkip?: number } = {},
+): { take: number; skip: number } {
+  const defaultTake = options.defaultTake ?? 200
+  const maxTake = options.maxTake ?? 500
+  const maxSkip = options.maxSkip ?? 50_000
+  const rawTake = Array.isArray(query.take)
+    ? query.take[0]
+    : (query.take ?? query.limit)
+  const rawSkip = Array.isArray(query.skip)
+    ? query.skip[0]
+    : (query.skip ?? query.offset)
+  const parsedTake = Number(rawTake)
+  const parsedSkip = Number(rawSkip)
+  const take =
+    Number.isInteger(parsedTake) && parsedTake > 0
+      ? Math.min(parsedTake, maxTake)
+      : defaultTake
+  const skip =
+    Number.isInteger(parsedSkip) && parsedSkip >= 0
+      ? Math.min(parsedSkip, maxSkip)
+      : 0
+  return { take, skip }
+}
+
+export function matchesIfNoneMatch(
+  headerValue: string | undefined,
+  etag: string,
+): boolean {
+  if (!headerValue) return false
+  const trimmed = headerValue.trim()
+  if (!trimmed) return false
+  if (trimmed === '*') return true
+  const normalizedTarget = etag.replace(/^W\//, '')
+  return trimmed
+    .split(',')
+    .some((part) => part.trim().replace(/^W\//, '') === normalizedTarget)
 }
 
 export type GalleryMaturityFilter = 'all' | 'mature' | 'safe'

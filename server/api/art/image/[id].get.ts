@@ -88,14 +88,18 @@ async function getAccessContext(event: H3Event): Promise<AccessContext> {
     const raw = query.showMature ?? query.includeMature ?? query.mature
     const requestedMature =
       raw === undefined || raw === null ? undefined : readBoolean(raw, true)
-    const preference = isAuthenticated
-      ? await prisma.user.findUnique({
-          where: { id: Number(user?.id) },
-          select: { showMature: true },
-        })
-      : null
+    const showMaturePreference = isAuthenticated
+      ? typeof user?.showMature === 'boolean'
+        ? user.showMature
+        : (
+            await prisma.user.findUnique({
+              where: { id: Number(user?.id) },
+              select: { showMature: true },
+            })
+          )?.showMature === true
+      : false
     const viewer = isAuthenticated
-      ? { ...user, showMature: preference?.showMature === true }
+      ? { ...user, showMature: showMaturePreference }
       : user
     const showMature =
       isAuthenticated && viewerShowsMature(viewer, requestedMature)

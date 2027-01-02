@@ -1,14 +1,17 @@
 // /server/api/art/user/[id]/collected.get.ts
-import { defineEventHandler, createError } from 'h3'
-import type { ArtImage } from '~/prisma/generated/prisma/client'
+import { createError, defineEventHandler, getQuery } from 'h3'
 import { errorHandler } from '../../../../utils/error'
 import prisma from '../../../../utils/prisma'
 import {
   buildArtCollectionWhere,
+  buildArtImageSelect,
   buildArtImageWhere,
   getArtImageAccessContext,
+  readArtImagePageWindow,
   type ArtImageAccessContext,
+  type QueryValue,
 } from '~/server/utils/artImageAccess'
+import { attachGalleryArchiveMediaPaths } from '~/server/utils/artGalleryArchiveMedia'
 
 export default defineEventHandler(async (event) => {
   const userId = Number(event.context.params?.id)
@@ -27,8 +30,9 @@ export default defineEventHandler(async (event) => {
      * mature images. The viewer -- not the subject -- decides what comes back
      * now, on both the ArtCollection rows and the ArtImages inside them.
      */
+    const query = getQuery(event) as Record<string, QueryValue>
     const access = await getArtImageAccessContext(event)
-    const collectedArt = await fetchUserCollectedArt(userId, access)
+    const collectedArt = await fetchUserCollectedArt(userId, access, query)
 
     return {
       success: true,
@@ -56,7 +60,10 @@ export default defineEventHandler(async (event) => {
 async function fetchUserCollectedArt(
   ownerId: number,
   access: ArtImageAccessContext,
-): Promise<ArtImage[]> {
+  query: Record<string, QueryValue>,
+) {
+  const { take, skip } = readArtImagePageWindow(query, { maxSkip: 2000 })
+  const imageSelect = buildArtImageSelect(query)
   const collections = await prisma.artCollection.findMany({
     where: {
       AND: [
@@ -67,23 +74,33 @@ async function fetchUserCollectedArt(
     orderBy: {
       createdAt: 'desc',
     },
-    include: {
+    select: {
+      id: true,
       ArtImages: {
         where: buildArtImageWhere(access),
+        select: imageSelect,
         orderBy: {
           createdAt: 'desc',
         },
+        take: take + skip,
       },
     },
   })
 
-  const imageMap = new Map<number, ArtImage>()
+  type CollectedImage = (typeof collections)[number]['ArtImages'][number]
+  const imageMap = new Map<number, CollectedImage>()
 
   for (const collection of collections) {
     for (const image of collection.ArtImages) {
-      imageMap.set(image.id, image)
+      if (!imageMap.has(image.id)) {
+        imageMap.set(image.id, image)
+      }
+      if (imageMap.size >= take + skip) break
     }
+    if (imageMap.size >= take + skip) break
   }
 
-  return Array.from(imageMap.values())
+  const rows = Array.from(imageMap.values()).slice(skip, skip + take)
+  attachGalleryArchiveMediaPaths(rows)
+  return rows
 }

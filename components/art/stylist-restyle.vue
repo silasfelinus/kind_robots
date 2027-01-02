@@ -706,9 +706,9 @@ function historyImageSrc(image: ArtImage): string {
     thumbnailData?: string | null
     imagePath?: string | null
     path?: string | null
+    thumbnailUrl?: string | null
   }
-  // Path-first: stored path, then inline base64.
-  const path = img.imagePath || img.path || ''
+  const path = img.imagePath || img.path || img.thumbnailUrl || ''
   if (path) return path
   if (img.thumbnailData) {
     return `data:image/${img.fileType || 'png'};base64,${img.thumbnailData}`

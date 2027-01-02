@@ -1,0 +1,186 @@
+<template>
+  <section
+    class="flex min-h-0 flex-1 flex-col gap-3 p-3"
+    aria-label="Studio catalog"
+  >
+    <div class="flex shrink-0 flex-wrap items-baseline gap-x-2">
+      <h2 class="text-xl font-bold">3D model catalog</h2>
+      <a
+        class="link link-primary"
+        href="https://polyhaven.com/models"
+        target="_blank"
+        rel="noopener noreferrer"
+        >Poly Haven</a
+      >
+      <a
+        class="link text-sm"
+        href="https://polyhaven.com/license"
+        target="_blank"
+        rel="noopener noreferrer"
+        >CC0</a
+      >
+      <span class="badge badge-outline">Free</span>
+    </div>
+    <p class="text-sm">
+      Browse and open a model at the source. One-click import, Eidoverse Worlds
+      and animation clips aren't connected here yet.
+    </p>
+    <div class="flex shrink-0 flex-wrap gap-2">
+      <input
+        v-model="query"
+        type="search"
+        class="input input-bordered min-w-0 grow"
+        aria-label="Search 3D models"
+        placeholder="Search models…"
+        maxlength="120"
+      />
+      <select
+        v-model="category"
+        aria-label="Model category"
+        class="select select-bordered"
+      >
+        <option value="">All categories</option>
+        <option v-for="option in categories" :key="option">{{ option }}</option>
+      </select>
+    </div>
+    <p v-if="catalog.loading" role="status" class="py-3">
+      Loading Poly Haven models…
+    </p>
+    <div v-else-if="catalog.error" class="flex flex-wrap items-center gap-2">
+      <p role="alert">{{ catalog.error }}</p>
+      <button
+        type="button"
+        class="btn btn-outline btn-sm"
+        @click="catalog.load()"
+      >
+        Retry
+      </button>
+    </div>
+    <template v-else>
+      <p role="status" class="text-sm">
+        {{ total }} {{ total === 1 ? 'model' : 'models' }}
+      </p>
+      <div
+        ref="results"
+        class="kr-scroll min-h-0 flex-1 overflow-y-auto rounded-2xl border border-base-content/15 bg-base-200 p-3"
+        aria-label="Model results"
+      >
+        <p v-if="!total">No models match these filters.</p>
+        <ul
+          v-else
+          class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6"
+        >
+          <li v-for="item in visible" :key="item.id">
+            <a
+              :href="item.sourceUrl"
+              :aria-label="'Open ' + item.title + ' on Poly Haven (new tab)'"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="block h-full overflow-hidden rounded-xl border border-base-content/20 bg-base-100 hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            >
+              <div
+                class="relative grid aspect-square place-items-center bg-base-300"
+              >
+                <span class="px-2 text-center text-sm"
+                  >No preview available</span
+                >
+                <img
+                  v-if="item.thumbnail && !failedImages.has(item.id)"
+                  :src="item.thumbnail"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                  class="absolute inset-0 h-full w-full object-cover"
+                  @error="failedImages.add(item.id)"
+                />
+              </div>
+              <div class="p-2">
+                <h3 class="break-words text-sm font-semibold">
+                  {{ item.title }}
+                </h3>
+                <span class="text-xs underline">Open source asset</span>
+              </div>
+            </a>
+          </li>
+        </ul>
+      </div>
+      <nav
+        v-if="pages > 1"
+        aria-label="Catalog pages"
+        class="flex shrink-0 items-center justify-center gap-2"
+      >
+        <button
+          type="button"
+          class="btn btn-sm"
+          :disabled="page === 1"
+          @click="gotoPage(page - 1)"
+        >
+          Previous
+        </button>
+        <span class="text-sm" aria-live="polite">{{ page }} / {{ pages }}</span>
+        <button
+          type="button"
+          class="btn btn-sm"
+          :disabled="page === pages"
+          @click="gotoPage(page + 1)"
+        >
+          Next
+        </button>
+      </nav>
+    </template>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { useStudioModelCatalogStore } from '@/stores/studioModelCatalogStore'
+import { useUserStore } from '@/stores/userStore'
+import {
+  filterStudioCatalog,
+  STUDIO_CATALOG_PAGE_SIZE,
+} from '@/utils/studioModelCatalog'
+
+const catalog = useStudioModelCatalogStore()
+const user = useUserStore()
+const query = ref('')
+const category = ref('')
+const page = ref(1)
+const results = ref<HTMLElement>()
+const failedImages = reactive(new Set<string>())
+const categories = computed(() =>
+  [...new Set(catalog.models.flatMap((model) => model.categories))].sort(),
+)
+const filtered = computed(() =>
+  filterStudioCatalog(catalog.models, query.value, category.value),
+)
+const total = computed(() => filtered.value.length)
+const pages = computed(() =>
+  Math.max(1, Math.ceil(total.value / STUDIO_CATALOG_PAGE_SIZE)),
+)
+const visible = computed(() => {
+  const start = (page.value - 1) * STUDIO_CATALOG_PAGE_SIZE
+  return filtered.value.slice(start, start + STUDIO_CATALOG_PAGE_SIZE)
+})
+
+function gotoPage(next: number) {
+  page.value = next
+  if (results.value) results.value.scrollTop = 0
+}
+
+watch([query, category], () => gotoPage(1))
+watch(
+  [() => user.user?.id, () => user.isAdmin],
+  () => {
+    catalog.reset()
+    failedImages.clear()
+    gotoPage(1)
+    if (user.isAdmin) void catalog.load()
+  },
+  { flush: 'sync' },
+)
+onMounted(() => {
+  if (user.isAdmin) void catalog.load()
+})
+onUnmounted(() => catalog.reset())
+</script>

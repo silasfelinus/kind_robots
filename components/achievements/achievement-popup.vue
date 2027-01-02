@@ -2,10 +2,13 @@
 <template>
   <div
     v-if="achievement && !userStore.isGuest"
+    ref="dialogRef"
     class="pointer-events-auto fixed inset-0 z-70 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
     aria-labelledby="achievement-popup"
     role="dialog"
     aria-modal="true"
+    tabindex="-1"
+    @keydown="onDialogKeydown"
   >
     <div
       class="pointer-events-auto kr-container max-w-md overflow-hidden rounded-2xl border border-accent/40 bg-base-100 shadow-2xl shadow-accent/20"
@@ -88,10 +91,22 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, watch } from 'vue'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from 'vue'
 import confetti from 'canvas-confetti'
 import { useUserStore } from '@/stores/userStore'
 import { useAchievementStore } from '@/stores/achievementStore'
+import {
+  focusFirstElement,
+  restoreFocus,
+  trapFocusKeydown,
+} from '@/utils/focusTrap'
 
 type AchievementLike = {
   id: number
@@ -105,18 +120,66 @@ type AchievementLike = {
 const userStore = useUserStore()
 const achievementStore = useAchievementStore()
 
+const dialogRef = ref<HTMLElement | null>(null)
+let previousFocusedElement: HTMLElement | null = null
+let isDialogActive = false
+
 const achievement = computed<AchievementLike | null>(() => {
   const m = achievementStore.unconfirmedAchievements?.[0]
   return (m ?? null) as AchievementLike | null
 })
 
-watch(achievement, async (newAchievement, oldAchievement) => {
-  if (newAchievement && !oldAchievement && !userStore.isGuest) {
-    await nextTick()
-    confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } })
-    console.log(
-      `[achievement-popup] Confetti triggered for ${newAchievement.label}`,
-    )
+const isOpen = computed(() => Boolean(achievement.value && !userStore.isGuest))
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true
+  )
+}
+
+function triggerConfetti(label: string): void {
+  if (prefersReducedMotion()) return
+  confetti({
+    particleCount: 150,
+    spread: 90,
+    origin: { y: 0.6 },
+    disableForReducedMotion: true,
+  })
+  console.log(`[achievement-popup] Confetti triggered for ${label}`)
+}
+
+async function handleDialogOpen(label: string): Promise<void> {
+  if (isDialogActive) return
+  isDialogActive = true
+
+  if (typeof document !== 'undefined') {
+    const active = document.activeElement as HTMLElement | null
+    previousFocusedElement =
+      active && !dialogRef.value?.contains(active) ? active : null
+  }
+
+  await nextTick()
+  if (!isOpen.value || !isDialogActive || !dialogRef.value) return
+  focusFirstElement(dialogRef.value)
+  triggerConfetti(label)
+}
+
+async function handleDialogClose(): Promise<void> {
+  isDialogActive = false
+  const returnTarget = previousFocusedElement
+  previousFocusedElement = null
+  await nextTick()
+  if (!isOpen.value) {
+    restoreFocus(returnTarget)
+  }
+}
+
+watch(isOpen, async (open, wasOpen) => {
+  if (open && !wasOpen && achievement.value) {
+    await handleDialogOpen(achievement.value.label)
+  } else if (!open && wasOpen) {
+    await handleDialogClose()
   }
 })
 
@@ -133,4 +196,53 @@ const acknowledgeAchievement = async (): Promise<void> => {
   )
   await achievementStore.confirmAchievement(current.id)
 }
+
+function handleEscapeKeydown(event: KeyboardEvent): boolean {
+  if (event.key !== 'Escape') return false
+  event.preventDefault()
+  event.stopPropagation()
+  if (!event.repeat) {
+    void acknowledgeAchievement()
+  }
+  return true
+}
+
+function onDialogKeydown(event: KeyboardEvent): void {
+  if (handleEscapeKeydown(event)) return
+  trapFocusKeydown(event, dialogRef.value)
+}
+
+function onWindowKeydown(event: KeyboardEvent): void {
+  if (!isOpen.value) return
+  if (handleEscapeKeydown(event)) return
+
+  if (event.key === 'Tab' && dialogRef.value) {
+    const targetInsideDialog =
+      typeof Node !== 'undefined' &&
+      event.target instanceof Node &&
+      dialogRef.value.contains(event.target)
+    if (!targetInsideDialog) {
+      trapFocusKeydown(event, dialogRef.value)
+    }
+  }
+}
+
+onMounted(() => {
+  if (typeof window !== 'undefined') {
+    window.addEventListener('keydown', onWindowKeydown)
+  }
+  if (isOpen.value && achievement.value) {
+    void handleDialogOpen(achievement.value.label)
+  }
+})
+
+onBeforeUnmount(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('keydown', onWindowKeydown)
+  }
+  isDialogActive = false
+  const returnTarget = previousFocusedElement
+  previousFocusedElement = null
+  restoreFocus(returnTarget)
+})
 </script>

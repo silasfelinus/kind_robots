@@ -68,7 +68,9 @@ export default defineEventHandler(async (event) => {
       1,
       8192,
     )
-    const n = clampInt(body.n ?? undefined, 1, 1, 8)
+    // Only choices[0] is returned to the caller, so always request and bill a
+    // single completion regardless of caller-supplied n.
+    const n = 1
 
     const gate = await manaGate(event, {
       kind: 'text',

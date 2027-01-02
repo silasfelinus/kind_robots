@@ -26,9 +26,15 @@ import {
   viewerShowsMature,
 } from '~/server/utils/contentAccess'
 import { isFetchablePreviewUrl } from '~/utils/previewSource'
+import {
+  readResponseBytesWithSizeCap,
+  safeFetch,
+} from '~/server/utils/safeFetch'
 
 /** Refuse anything larger; these are model sample images, not video masters. */
 const MAX_BYTES = 12 * 1024 * 1024
+const FETCH_CONNECT_TIMEOUT_MS = 15_000
+const FETCH_BODY_TIMEOUT_MS = 30_000
 
 export default defineEventHandler(async (event) => {
   const previewId = Number(getRouterParam(event, 'id'))
@@ -108,39 +114,50 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    const upstream = await fetch(preview.url, {
-      headers: { accept: 'image/*' },
-      redirect: 'follow',
-    })
+    const bodyController = new AbortController()
+    const upstream = await safeFetch(
+      preview.url,
+      {
+        headers: { accept: 'image/*' },
+      },
+      {
+        connectTimeoutMs: FETCH_CONNECT_TIMEOUT_MS,
+        httpsOnly: true,
+        blockPrivateRanges: true,
+        signal: bodyController.signal,
+      },
+    )
 
     if (!upstream.ok) {
+      bodyController.abort()
+      await upstream.body?.cancel().catch(() => {})
       throw createError({
         statusCode: 502,
         message: `The upstream preview could not be fetched (${upstream.status}).`,
       })
     }
 
-    const contentType = (upstream.headers.get('content-type') || '').split(
-      ';',
-    )[0]
+    const contentType = (upstream.headers.get('content-type') || '')
+      .split(';')[0]
+      ?.trim()
+      .toLowerCase()
 
     if (!contentType?.startsWith('image/')) {
+      bodyController.abort()
+      await upstream.body?.cancel().catch(() => {})
       throw createError({
         statusCode: 502,
         message: 'The upstream preview is not an image.',
       })
     }
 
-    const bytes = Buffer.from(await upstream.arrayBuffer())
-
-    // Checked after reading rather than trusting Content-Length, which the
-    // upstream is free to omit or lie about.
-    if (bytes.byteLength > MAX_BYTES) {
-      throw createError({
-        statusCode: 413,
-        message: 'That preview is too large to use as a generation source.',
-      })
-    }
+    const bytes = await readResponseBytesWithSizeCap(upstream, MAX_BYTES, {
+      tooLargeStatusCode: 413,
+      tooLargeMessage:
+        'That preview is too large to use as a generation source.',
+      abortController: bodyController,
+      timeoutMs: FETCH_BODY_TIMEOUT_MS,
+    })
 
     event.node.res.statusCode = 200
 

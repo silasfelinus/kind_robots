@@ -48,9 +48,15 @@ export type SafetyCheckOptions = {
    * flag -- those have no legitimate use as any kind of configured
    * destination. */
   allowLoopback?: boolean
+  /** Restrict allowed URL schemes to `https:` only (rejecting `http:`). */
+  httpsOnly?: boolean
+  /** Also block RFC1918 private, CGNAT/Tailscale, and IPv6 ULA ranges.
+   * Use for public-only upstream fetches that should never pivot onto LAN. */
+  blockPrivateRanges?: boolean
 }
 
 export const ALLOWED_URL_SCHEMES = new Set(['http:', 'https:'])
+const HTTPS_ONLY_SCHEMES = new Set(['https:'])
 
 export const DEFAULT_OUTBOUND_CONNECT_TIMEOUT_MS = 15_000
 export const DEFAULT_IDLE_TIMEOUT_MS = 30_000
@@ -111,6 +117,13 @@ export function isPrivateOrReservedIpv4(
   if (a === 0) return true // "this network" / unspecified, 0.0.0.0/8
   if (a === 169 && b === 254) return true // link-local incl. cloud metadata, 169.254.0.0/16
   if (a === 127) return !options.allowLoopback // loopback, 127.0.0.0/8
+
+  if (options.blockPrivateRanges) {
+    if (a === 10) return true // RFC1918, 10.0.0.0/8
+    if (a === 172 && b >= 16 && b <= 31) return true // RFC1918, 172.16.0.0/12
+    if (a === 192 && b === 168) return true // RFC1918, 192.168.0.0/16
+    if (a === 100 && b >= 64 && b <= 127) return true // CGNAT / Tailscale, 100.64.0.0/10
+  }
 
   return false
 }
@@ -206,6 +219,7 @@ export function isPrivateOrReservedIpv6(
 
   if ((g0 & 0xffc0) === 0xfe80) return true // fe80::/10 link-local
   if ((g0 & 0xff00) === 0xff00) return true // ff00::/8 multicast
+  if (options.blockPrivateRanges && (g0 & 0xfe00) === 0xfc00) return true // fc00::/7 ULA
 
   // ::ffff:0:0/96 IPv4-mapped -- validate the embedded IPv4 address instead.
   const isV4Mapped =
@@ -261,10 +275,16 @@ export function validateUrlSyntax(
     return { ok: false, reason: `"${rawUrl}" is not a valid URL.` }
   }
 
-  if (!ALLOWED_URL_SCHEMES.has(url.protocol)) {
+  const allowedSchemes = options.httpsOnly
+    ? HTTPS_ONLY_SCHEMES
+    : ALLOWED_URL_SCHEMES
+
+  if (!allowedSchemes.has(url.protocol)) {
     return {
       ok: false,
-      reason: `URL scheme "${url.protocol}" is not allowed (only http/https).`,
+      reason: options.httpsOnly
+        ? `URL scheme "${url.protocol}" is not allowed (only https).`
+        : `URL scheme "${url.protocol}" is not allowed (only http/https).`,
     }
   }
 

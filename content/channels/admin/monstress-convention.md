@@ -3,7 +3,7 @@ contentType: tab
 channelKey: admin
 tabKey: monstress-convention
 parentTabKey: retired
-navigation: true
+navigation: false
 label: Monstrique Studio
 title: Monstrique · Studio
 subtitle: A dead agent, a rented vampire and one very clean blogger.

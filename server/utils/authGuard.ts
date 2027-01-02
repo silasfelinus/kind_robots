@@ -8,6 +8,7 @@ import {
   type AgentCredentialScope,
 } from './agentCredentials'
 import { validateFirstPartyDelegation } from './firstPartyDelegation'
+import { constantTimeTokenEqual } from './constantTimeToken'
 
 export type AuthGuardResult = {
   user: AuthUser
@@ -128,8 +129,7 @@ async function validateBetaAdminAuth(
 ): Promise<AuthGuardResult | null> {
   const configuredToken = getConfiguredBetaAdminToken()
   const suppliedToken = readBetaAdminToken(event)
-  if (!configuredToken || !suppliedToken || suppliedToken !== configuredToken)
-    return null
+  if (!constantTimeTokenEqual(suppliedToken, configuredToken)) return null
 
   const user = await getUserById(getBetaAdminUserId())
   if (!user || !user.isActive || !user.isAdmin) return null

@@ -3,6 +3,7 @@ import { getHeader, type H3Event } from 'h3'
 import prisma from './prisma'
 import { verifyJwtToken } from '@/server/api/auth'
 import { userIsAdmin } from './authUser'
+import { constantTimeTokenEqual } from './constantTimeToken'
 
 export type ValidateResult = {
   isValid: boolean
@@ -128,7 +129,7 @@ async function validateBetaAdminString(
 ): Promise<ValidateResult | null> {
   const configuredToken = getConfiguredBetaAdminToken()
 
-  if (!configuredToken || !token || token !== configuredToken) return null
+  if (!constantTimeTokenEqual(token, configuredToken)) return null
 
   const user = await getAuthUser(getBetaAdminUserId())
 

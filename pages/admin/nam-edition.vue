@@ -167,8 +167,6 @@ import type { Speaker } from '~/utils/kindBand/hero/nam/line'
 import { CAST_SHEETS } from '~/utils/kindBand/nam/cast'
 
 const voices = useNamVoiceStore()
-definePageMeta({ middleware: 'nam-voices-admin' })
-
 const userStore = useUserStore()
 const list = ref<HTMLElement | null>(null)
 const copied = ref(false)

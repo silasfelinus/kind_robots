@@ -331,6 +331,9 @@ const websiteConfig = defineNuxtConfig({
     brevoSenderEmail: process.env.BREVO_SENDER_EMAIL || 'hello@kindrobots.org',
     brevoSenderName: process.env.BREVO_SENDER_NAME || 'Kind Robots',
     brevoNewsletterListId: process.env.BREVO_NEWSLETTER_LIST_ID || '',
+    // Optional comma-separated internal copy recipients for stylist receipts.
+    stylistReceiptCopyRecipients:
+      process.env.STYLIST_RECEIPT_COPY_RECIPIENTS || '',
     public: {
       appBaseUrl: process.env.APP_BASE_URL || 'https://kindrobots.org',
       // Holodeck's private media service, read with the viewer's own sign-in

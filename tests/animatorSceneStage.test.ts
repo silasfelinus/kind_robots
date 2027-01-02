@@ -13,7 +13,7 @@ import {
   poseJoints,
   readJointAngles,
 } from '../utils/animatorSceneRig'
-import { groundModel } from '../utils/animatorSceneStage'
+import { groundModel } from '../utils/animatorSceneGrip'
 import { loadRig } from './helpers/loadRig'
 
 const at = (model: Object3D, joint: PoseJoint) => {

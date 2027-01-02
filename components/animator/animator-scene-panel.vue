@@ -59,6 +59,22 @@
         </button>
       </li>
     </ul>
+    <div v-if="store.scene.instances.length" class="grid gap-1 text-sm">
+      <button
+        type="button"
+        class="btn btn-outline btn-sm"
+        :disabled="!store.canExport || store.exporting"
+        @click="emit('download')"
+      >
+        {{ store.exporting ? 'Preparing…' : 'Download animated scene' }}
+      </button>
+      <p v-if="!store.canExport">
+        Your own models stay private, so this scene can't be downloaded.
+      </p>
+      <p v-if="store.exportError" role="alert" class="text-error">
+        {{ store.exportError }}
+      </p>
+    </div>
     <p v-if="store.loading" role="status" class="text-sm">Loading models…</p>
     <div v-if="store.failed.length" role="alert" class="text-sm text-error">
       <p>Could not load {{ failedNames }}.</p>
@@ -308,6 +324,24 @@
       >
         Set on the floor
       </button>
+      <div class="grid grid-cols-2 gap-1" role="group" aria-label="Motion">
+        <button
+          type="button"
+          class="btn btn-outline btn-sm"
+          :disabled="!store.selected.keys.length"
+          @click="store.copyMotion()"
+        >
+          Copy motion
+        </button>
+        <button
+          type="button"
+          class="btn btn-outline btn-sm"
+          :disabled="!store.copiedMotion"
+          @click="store.pasteMotion(store.selected.id)"
+        >
+          Paste motion
+        </button>
+      </div>
       <button
         type="button"
         class="btn btn-ghost btn-sm"
@@ -345,6 +379,7 @@ const emit = defineEmits<{
   retry: []
   ground: []
   hold: [HoldRequest]
+  download: []
 }>()
 const store = useAnimatorSceneStore()
 

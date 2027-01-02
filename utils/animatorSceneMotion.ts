@@ -1,6 +1,8 @@
 import { Euler, MathUtils, Quaternion } from 'three'
 import type { PoseJoint, PoseRotation } from './animatorPosePractice'
 import {
+  jointed,
+  retimedKeys,
   SCENE_FPS,
   updateSceneInstance,
   type AnimatorScene,
@@ -9,6 +11,7 @@ import {
   type ScenePose,
   type SceneState,
   type SceneTimeline,
+  type SceneTransform,
   type SceneVector,
 } from './animatorScene'
 
@@ -108,6 +111,14 @@ function mix(a: SceneVector, b: SceneVector, t: number): SceneVector {
     a[1] + (b[1] - a[1]) * t,
     a[2] + (b[2] - a[2]) * t,
   ]
+}
+
+function add(a: SceneVector, b: SceneVector): SceneVector {
+  return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
+}
+
+function subtract(a: SceneVector, b: SceneVector): SceneVector {
+  return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 }
 
 function mixPose(a: ScenePose, b: ScenePose, t: number): ScenePose {
@@ -222,6 +233,47 @@ export function clearSceneKeys(
   return updateSceneInstance(scene, id, {
     keys: [],
     ...sampleSceneInstance(instance, scene.timeline, frame),
+  })
+}
+
+export type SceneMotion = { frames: number; keys: SceneKey[] }
+
+/**
+ * Gives one character another one's keys. The path starts where the character
+ * stands now and turns with the way they face.
+ */
+export function pasteSceneMotion(
+  scene: AnimatorScene,
+  id: string,
+  { frames, keys }: SceneMotion,
+  frame: number,
+): AnimatorScene {
+  const instance = scene.instances.find((item) => item.id === id)
+  const first = keys[0]?.transform
+  if (!instance || !first) return scene
+  const now = sampleSceneInstance(instance, scene.timeline, frame).transform
+  const facing = MathUtils.degToRad(now.rotation[1] - first.rotation[1])
+  const path = (transform: SceneTransform): SceneTransform => {
+    const [x, y, z] = subtract(transform.position, first.position)
+    return {
+      position: add(now.position, [
+        x * Math.cos(facing) + z * Math.sin(facing),
+        y,
+        z * Math.cos(facing) - x * Math.sin(facing),
+      ]),
+      rotation: add(
+        now.rotation.map((angle) => angle % 360) as SceneVector,
+        subtract(transform.rotation, first.rotation),
+      ),
+      scale: now.scale,
+    }
+  }
+  return updateSceneInstance(scene, id, {
+    keys: retimedKeys(keys, frames, scene.timeline.frames).map((key) => ({
+      ...key,
+      transform: path(key.transform),
+      pose: jointed(instance.assetId) ? key.pose : {},
+    })),
   })
 }
 

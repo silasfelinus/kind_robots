@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { Group, Quaternion, Vector3 } from 'three'
+import { Quaternion, Vector3 } from 'three'
 import {
   addSceneInstance,
   duplicateSceneInstance,
@@ -22,15 +22,14 @@ import {
 import {
   contactFrame,
   contactGoal,
+  groundModel,
   limbPlace,
-  limbTips,
   poseScene,
+  sceneBody,
   touchPoint,
   type SceneBody,
 } from '../utils/animatorSceneGrip'
 import { setSceneKey } from '../utils/animatorSceneMotion'
-import { poseJoints } from '../utils/animatorSceneRig'
-import { groundModel } from '../utils/animatorSceneStage'
 import { loadRig } from './helpers/loadRig'
 
 const LAST = 71
@@ -46,11 +45,8 @@ const hold = (change: Partial<SceneContact>): SceneContact => ({
 
 async function body(asset: keyof typeof SCENE_ASSETS): Promise<SceneBody> {
   const model = await loadRig(SCENE_ASSETS[asset].src)
-  const holder = new Group()
-  holder.add(model)
   groundModel(model)
-  const joints = poseJoints(model)
-  return { holder, joints, tips: limbTips(model, joints) }
+  return sceneBody(model)
 }
 
 function build(...cast: [string, SceneAssetId, SceneVector][]): AnimatorScene {

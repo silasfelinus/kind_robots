@@ -30,7 +30,10 @@ tutorial:
     something: another character, a prop, their own hip or a spot on the stage.
     Bring together reaches for it, Keep the gap stays where it is now, and the
     times set when the hold starts and lets go. A hat can ride on a head and a
-    flyer on a base, and both follow along as the other moves.
+    flyer on a base, and both follow along as the other moves. Copy motion and
+    Paste motion give one character's keys to another, starting from where they
+    stand. Download animated scene saves everyone and the movement in one GLB
+    file; scenes with your own models stay in the studio.
     Saved scenes keeps named scenes in your account,
     where only you can open them until you share a copy with people you pick.
     A scene with a private model cannot be shared. In My models, Add to scene

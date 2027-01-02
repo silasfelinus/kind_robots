@@ -13,9 +13,10 @@ import {
 } from '../server/utils/forumBotBatch'
 
 test('uniquePositiveIds deduplicates positive numeric ids in order', () => {
-  assert.deepEqual(uniquePositiveIds([null, 0, -3, 7, 2, 7, undefined, 2, 9]), [
-    7, 2, 9,
-  ])
+  assert.deepEqual(
+    uniquePositiveIds([null, 0, -3, 7, 2, 7, undefined, 2, 9]),
+    [7, 2, 9],
+  )
   assert.deepEqual(uniquePositiveIds([null, undefined, 0]), [])
 })
 

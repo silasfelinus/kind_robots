@@ -38,9 +38,7 @@ export type RunFilmSummary = {
 
 export type StartTurnBatchDb<TBot> = {
   forumBot: {
-    findMany: (args: {
-      where: { id: { in: number[] } }
-    }) => PromiseLike<TBot[]>
+    findMany: (args: { where: { id: { in: number[] } } }) => PromiseLike<TBot[]>
   }
   forumBotRun: {
     findMany: (args: {

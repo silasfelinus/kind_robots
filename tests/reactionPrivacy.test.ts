@@ -9,9 +9,7 @@ import {
   isMatureTargetHiddenFromViewer,
   type ChatReactionTargetRow,
 } from '../server/utils/reactionPrivacy'
-import {
-  assertReactionContentTargetAccessible,
-} from '../server/api/reactions/access'
+import { assertReactionContentTargetAccessible } from '../server/api/reactions/access'
 
 test('REACTION_USER_SELECT exposes only minimal public reactor fields', () => {
   assert.deepEqual(Object.keys(REACTION_USER_SELECT).sort(), [
@@ -40,9 +38,7 @@ test('REACTION_USER_SELECT exposes only minimal public reactor fields', () => {
   }
 })
 
-test(
-  'MATURE_FLAGGED_TARGETS covers all 12 mature-flaggable reaction models',
-  () => {
+test('MATURE_FLAGGED_TARGETS covers all 12 mature-flaggable reaction models', () => {
   const expectedTargets = [
     'artImage',
     'artCollection',
@@ -69,9 +65,7 @@ test(
   }
 })
 
-test(
-  'isMatureTargetHiddenFromViewer enforces child barrier and adult opt-out with own-row carve-out',
-  () => {
+test('isMatureTargetHiddenFromViewer enforces child barrier and adult opt-out with own-row carve-out', () => {
   const matureRow = { isMature: true, userId: 7, recipientId: 9 }
   const safeRow = { isMature: false, userId: 7, recipientId: 9 }
 
@@ -164,9 +158,7 @@ test(
   )
 })
 
-test(
-  'canViewChatRowReactions enforces private participant, active, and maturity boundaries',
-  () => {
+test('canViewChatRowReactions enforces private participant, active, and maturity boundaries', () => {
   const privateChat: ChatReactionTargetRow = {
     id: 1,
     userId: 10,
@@ -256,9 +248,7 @@ test(
   assert.equal(canViewChatRowReactions(maturePublicChat, optedInOutsider), true)
 })
 
-test(
-  'buildMatureReactionExclusionWhere covers all 12 mature relations and nullable owners',
-  () => {
+test('buildMatureReactionExclusionWhere covers all 12 mature relations and nullable owners', () => {
   assert.equal(buildMatureReactionExclusionWhere(5, false, true), null)
 
   const childFilter = buildMatureReactionExclusionWhere(5, true, false)
@@ -287,9 +277,7 @@ test(
   })
 })
 
-test(
-  'assertReactionContentTargetAccessible enforces mature and private target rules',
-  async () => {
+test('assertReactionContentTargetAccessible enforces mature and private target rules', async () => {
   await assert.rejects(
     () =>
       assertReactionContentTargetAccessible({

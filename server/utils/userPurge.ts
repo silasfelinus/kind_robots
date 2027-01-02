@@ -1,5 +1,6 @@
 // /server/utils/userPurge.ts
 import prisma from './prisma'
+import { deleteBrevoContact, type BrevoContactTarget } from './brevoContacts'
 import { removeAccountChatFiles } from './chatFileFolder'
 import { eraseForumRooms } from './forumRoomStore'
 import type { OnlineMatch } from './onlineMatchService'
@@ -12,12 +13,28 @@ import {
 
 export type UserPurgeCounts = Record<string, number>
 
+export type UserPurgeDeps = {
+  db: typeof prisma
+  deleteBrevoContact: (
+    contact: BrevoContactTarget,
+  ) => Promise<{ deleted: boolean }>
+  removeAccountChatFiles: typeof removeAccountChatFiles
+  eraseForumRooms: typeof eraseForumRooms
+}
+
 // Delete the account and the content it owns instead of relying on SET NULL,
 // which turns disposable Cypress fixtures into permanent orphan records.
 export async function deleteUserWithOwnedData(
   userId: number,
+  deps?: Partial<UserPurgeDeps>,
 ): Promise<UserPurgeCounts> {
-  const purged = await prisma.$transaction(
+  const db = deps?.db ?? prisma
+  const cleanupBrevoContact = deps?.deleteBrevoContact ?? deleteBrevoContact
+  const cleanupChatFiles =
+    deps?.removeAccountChatFiles ?? removeAccountChatFiles
+  const cleanupForumRooms = deps?.eraseForumRooms ?? eraseForumRooms
+
+  const { counts: purged, brevoTarget } = await db.$transaction(
     async (tx) => {
       const counts: UserPurgeCounts = {}
       const track = (label: string, result: { count: number }) => {
@@ -28,6 +45,10 @@ export async function deleteUserWithOwnedData(
       // before reading its member index so a concurrent invitation cannot
       // leave a new payload referencing the deleted account.
       await tx.$queryRaw`SELECT id FROM User WHERE id = ${userId} FOR UPDATE`
+      const brevoContactTarget = await tx.user.findUnique({
+        where: { id: userId },
+        select: { email: true, brevoContactId: true },
+      })
       const matches = await tx.asyncGameMatch.findMany({
         where: { Members: { some: { userId } } },
         select: { id: true, game: true, revision: true, payload: true },
@@ -125,7 +146,7 @@ export async function deleteUserWithOwnedData(
         select: { id: true, slug: true },
       })
       if (forumRooms.length > 0) {
-        await eraseForumRooms(tx, forumRooms)
+        await cleanupForumRooms(tx, forumRooms)
         counts.forumRooms = forumRooms.length
       }
       const forumBots = await tx.forumBot.findMany({
@@ -150,8 +171,118 @@ export async function deleteUserWithOwnedData(
         await tx.fifteenSecondsFilm.deleteMany({ where: { userId } }),
       )
 
+      const dailyDreamRequests = await tx.dailyDreamRequest.findMany({
+        where: { userId },
+        select: { id: true },
+      })
+      const dailyDreamRequestIds = dailyDreamRequests.map(
+        (request) => request.id,
+      )
+      const dailyDreamPitchIds =
+        dailyDreamRequestIds.length > 0
+          ? (
+              await tx.dailyDreamPitch.findMany({
+                where: { requestId: { in: dailyDreamRequestIds } },
+                select: { id: true },
+              })
+            ).map((pitch) => pitch.id)
+          : []
+
+      const pitchReactionWhere =
+        dailyDreamPitchIds.length > 0
+          ? { OR: [{ userId }, { pitchId: { in: dailyDreamPitchIds } }] }
+          : { userId }
+      const requestOrUserWhere =
+        dailyDreamRequestIds.length > 0
+          ? { OR: [{ userId }, { requestId: { in: dailyDreamRequestIds } }] }
+          : { userId }
+
+      track(
+        'dailyDreamPitchReactions',
+        await tx.dailyDreamPitchReaction.deleteMany({
+          where: pitchReactionWhere,
+        }),
+      )
+      track(
+        'dailyDreamFeedback',
+        await tx.dailyDreamFeedback.deleteMany({ where: requestOrUserWhere }),
+      )
+      track(
+        'dailyDreamComments',
+        await tx.dailyDreamComment.deleteMany({ where: requestOrUserWhere }),
+      )
+      if (dailyDreamRequestIds.length > 0) {
+        track(
+          'dailyDreamPitches',
+          await tx.dailyDreamPitch.deleteMany({
+            where: { requestId: { in: dailyDreamRequestIds } },
+          }),
+        )
+        track(
+          'dailyDreamOutputs',
+          await tx.dailyDreamOutput.deleteMany({
+            where: { requestId: { in: dailyDreamRequestIds } },
+          }),
+        )
+        track(
+          'dailyDreamClaims',
+          await tx.dailyDreamClaim.deleteMany({
+            where: { requestId: { in: dailyDreamRequestIds } },
+          }),
+        )
+        track(
+          'dailyDreamRequests',
+          await tx.dailyDreamRequest.deleteMany({ where: { userId } }),
+        )
+      }
+
+      const presetBatchLines = await tx.dailyDreamPresetBatchLine.findMany({
+        where: { userId },
+        select: { id: true },
+      })
+      if (presetBatchLines.length > 0) {
+        await tx.dailyDreamRequest.updateMany({
+          where: {
+            presetBatchLineId: {
+              in: presetBatchLines.map((line) => line.id),
+            },
+          },
+          data: { presetBatchLineId: null },
+        })
+        track(
+          'dailyDreamPresetBatchLines',
+          await tx.dailyDreamPresetBatchLine.deleteMany({ where: { userId } }),
+        )
+      }
+      track(
+        'dailyDreamPresets',
+        await tx.dailyDreamPreset.deleteMany({ where: { userId } }),
+      )
+      track(
+        'dailyDreamArtSets',
+        await tx.dailyDreamArtSet.deleteMany({ where: { userId } }),
+      )
+      track(
+        'dailyDreamRecipeRuns',
+        await tx.dailyDreamRecipeRun.deleteMany({ where: { userId } }),
+      )
+      track(
+        'serendipityCommands',
+        await tx.serendipityCommand.deleteMany({ where: { userId } }),
+      )
+      track(
+        'characterVoiceSettings',
+        await tx.characterVoiceSetting.deleteMany({ where: { userId } }),
+      )
+
       // Delete dependent conversational rows before their bots.
-      track('chats', await tx.chat.deleteMany({ where: { userId } }))
+      track(
+        'chats',
+        await tx.chat.deleteMany({
+          where: { OR: [{ userId }, { recipientId: userId }] },
+        }),
+      )
+      track('logs', await tx.log.deleteMany({ where: { userId } }))
       track('bots', await tx.bot.deleteMany({ where: { userId } }))
       track('rewards', await tx.reward.deleteMany({ where: { userId } }))
 
@@ -184,11 +315,19 @@ export async function deleteUserWithOwnedData(
       )
 
       await tx.user.delete({ where: { id: userId } })
-      return counts
+      return { counts, brevoTarget: brevoContactTarget }
     },
     { timeout: 30000 },
   )
-  await removeAccountChatFiles(userId).catch((error) => {
+  if (brevoTarget && (brevoTarget.brevoContactId || brevoTarget.email)) {
+    await cleanupBrevoContact(brevoTarget).catch((error) => {
+      console.warn(
+        `[user-purge] Brevo contact cleanup failed for user ${userId}`,
+        error,
+      )
+    })
+  }
+  await cleanupChatFiles(userId).catch((error) => {
     console.warn(`[user-purge] chat files of ${userId} are still there`, error)
   })
   return purged

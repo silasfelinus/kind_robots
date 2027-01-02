@@ -35,6 +35,7 @@ type OwnImport = {
   title: string
   bytes: number
   triangles: number
+  producer?: 'owner-staged-glb'
 }
 type ShelfKind = 'generated' | 'unreal'
 
@@ -82,6 +83,7 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
   const shelfKind = ref<ShelfKind>('generated')
   const ownedModels = ref<OwnedModel[]>([])
   const unrealModels = ref<OwnImport[]>([])
+  const canStagePrivate = ref(false)
   const shelfCursor = ref<number | null>(null)
   const shelfLoading = ref(false)
   const previewOnly = ref(false)
@@ -124,6 +126,7 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
     shelfVersion++
     ownedModels.value = []
     unrealModels.value = []
+    canStagePrivate.value = false
     shelfCursor.value = null
     shelfLoading.value = false
   }
@@ -183,6 +186,7 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
       } else {
         const result = await performFetch<{
           items: OwnImport[]
+          canStagePrivate?: boolean
           nextCursor: number | null
         }>(`/api/art/meshes/studio-imports${query}`, { cache: 'no-store' })
         if (current !== shelfVersion) return
@@ -190,6 +194,7 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
           error.value = result.message || 'Unreal imports could not be loaded.'
           return
         }
+        canStagePrivate.value = result.data.canStagePrivate === true
         unrealModels.value = append
           ? [...unrealModels.value, ...result.data.items]
           : result.data.items
@@ -660,6 +665,7 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
     shelfKind,
     ownedModels,
     unrealModels,
+    canStagePrivate,
     shelfCursor,
     shelfLoading,
     previewLoading,

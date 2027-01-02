@@ -47,8 +47,7 @@ export const WORKSHOP_LIBRARY = [
     items: [
       { label: 'Serendipity', src: `${SISTER_STUDIO_SET}/serendipity.glb` },
       { label: 'Sabrina', src: `${SISTER_STUDIO_SET}/sabrina.glb` },
-      { label: ADULT_BASES.female.label, src: ADULT_BASES.female.src },
-      { label: ADULT_BASES.male.label, src: ADULT_BASES.male.src },
+      ...Object.values(ADULT_BASES).map(({ label, src }) => ({ label, src })),
     ],
   },
   {

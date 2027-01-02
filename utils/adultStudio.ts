@@ -5,12 +5,26 @@ export const ADULT_BASES = {
   female: {
     id: 'female',
     label: 'Adult female base',
+    shortLabel: 'Female base',
     src: `${ADULT_STUDIO_SET}/female-base.glb`,
   },
   male: {
     id: 'male',
     label: 'Adult male base',
+    shortLabel: 'Male base',
     src: `${ADULT_STUDIO_SET}/male-base.glb`,
+  },
+  'female-front': {
+    id: 'female-front',
+    label: 'Adult female base, face forward',
+    shortLabel: 'Female, face forward',
+    src: `${ADULT_STUDIO_SET}/female-base-front.glb`,
+  },
+  'male-front': {
+    id: 'male-front',
+    label: 'Adult male base, face forward',
+    shortLabel: 'Male, face forward',
+    src: `${ADULT_STUDIO_SET}/male-base-front.glb`,
   },
 } as const
 export type AdultBaseId = keyof typeof ADULT_BASES
@@ -126,8 +140,8 @@ export function parseAdultLook(value: unknown, showMature: boolean): AdultLook {
       ? (value as Record<string, unknown>)
       : {}
   const base =
-    row.base === 'female' || row.base === 'male' || row.base === 'serendipity'
-      ? row.base
+    typeof row.base === 'string' && Object.hasOwn(ADULT_BASES, row.base)
+      ? (row.base as AdultBaseId)
       : DEFAULT_ADULT_LOOK.base
   const hair = ADULT_HAIR.find((item) => item === row.hair) ?? 'none'
   const gear: AdultLook['gear'] = {}

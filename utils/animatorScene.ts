@@ -38,6 +38,16 @@ export const SCENE_ASSETS = {
     kind: 'character',
     src: `${BASES}/female-base.glb`,
   },
+  'male-base-front': {
+    label: 'Male base, face forward',
+    kind: 'character',
+    src: `${BASES}/male-base-front.glb`,
+  },
+  'female-base-front': {
+    label: 'Female base, face forward',
+    kind: 'character',
+    src: `${BASES}/female-base-front.glb`,
+  },
   'top-hat': {
     label: 'Top hat',
     kind: 'prop',

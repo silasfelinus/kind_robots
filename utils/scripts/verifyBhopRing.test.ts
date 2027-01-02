@@ -134,7 +134,7 @@ first.begin()
 for (let tick = 0; tick < 90 / TICK && first.phase === 'running'; tick++)
   first.step(bot(first, tick))
 assert.equal(first.phase, 'draft')
-assert.ok(first.result!.seconds < 50)
+assert.ok(first.result!.seconds < 20)
 const outsider = ENEMY_KINDS.find((kind) => !first.offers.includes(kind))!
 assert.equal(first.pick(outsider), false, 'only offered enemies can be drafted')
 const drafted = first.save()!
@@ -354,7 +354,8 @@ for (const kind of ASSIST_KINDS) {
     flakes: events.includes('freeze') && world.freeze > 2,
     doors:
       events.includes('warp') &&
-      Math.hypot(body.x - run.stop.x, body.z - run.stop.z) < 55,
+      Math.hypot(body.x, body.z) < run.arena * 0.36 &&
+      Math.hypot(body.x, body.z) > run.arena * 0.3,
     shields: events.includes('shield') && world.shields === 1,
     wings: events.includes('glide') && world.glide > 7,
     rings:

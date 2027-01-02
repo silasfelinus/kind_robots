@@ -3,7 +3,6 @@
  * pick stays for the rest of the run. Everything that helps is green.
  */
 import { setOffBlast, spreadOut, type EnemyWorld } from './enemies'
-import { nextStop } from './keys'
 import { TICK, speedOf, type Body } from './movement'
 import type { Random } from './random'
 
@@ -84,7 +83,7 @@ export const ASSISTS: Record<AssistKind, AssistSpec> = {
   doors: {
     kind: 'doors',
     name: 'Warp Doors',
-    does: 'Go in one and come out right in front of the next key.',
+    does: 'Go in one and come out much closer to the middle.',
     tip: 'You keep all your speed.',
     glyph: '🚪',
     pack: 9,
@@ -200,15 +199,20 @@ const REST: Record<AssistKind, number> = {
   bells: 12,
 }
 
+/** How far from the middle a door lets you out, as a share of the ring. */
+const WARP_TO = 0.35
+/** Doors stand further out than that, so going in one always helps. */
+const DOORS_NEAREST = 0.45
+
 /** Lays the help out over the whole ring. */
 export function placeHelpers(
   world: EnemyWorld,
   assists: readonly AssistKind[],
   random: Random,
 ) {
-  const spot = (share = random()) => {
+  const spot = (share = random(), nearest = 0.08) => {
     const angle = (share + random() * 0.06) * Math.PI * 2
-    const out = world.arena * spreadOut(0.08, 0.96, random)
+    const out = world.arena * spreadOut(nearest, 0.96, random)
     return { x: Math.sin(angle) * out, z: Math.cos(angle) * out }
   }
   const add = (kind: AssistKind, at: { x: number; z: number }, y = 0) =>
@@ -247,20 +251,18 @@ export function placeHelpers(
     for (let n = 0; n < pack; n++)
       add(
         kind,
-        spot(turned + n / pack),
+        spot(turned + n / pack, kind === 'doors' ? DOORS_NEAREST : undefined),
         kind === 'rings' ? height(n, RING_HEIGHTS) : 0,
       )
   }
 }
 
-const WARP_RUN_UP = 50
-
-/** Puts the player in front of the next stop, still going the same way. */
+/** Puts the player nearer the middle and heading for it, at the same speed. */
 function warp(world: EnemyWorld, player: Body) {
-  const stop = nextStop()
   const speed = speedOf(player) || 1
-  player.x = stop.x - (player.vx / speed) * WARP_RUN_UP
-  player.z = stop.z - (player.vz / speed) * WARP_RUN_UP
+  const out = world.arena * WARP_TO
+  player.x = (-player.vx / speed) * out
+  player.z = (-player.vz / speed) * out
   world.safe = 1.2
 }
 

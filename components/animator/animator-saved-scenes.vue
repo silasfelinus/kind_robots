@@ -145,6 +145,7 @@ watch(
     name.value = scene?.name ?? ''
     pending.value = null
   },
+  { immediate: true },
 )
 
 function run(kind: Action, id: string) {
@@ -168,5 +169,9 @@ function save(asCopy: boolean) {
   void saved.save(name.value, asCopy)
 }
 
+watch(
+  () => saved.owner,
+  () => void saved.load(),
+)
 onMounted(() => saved.load())
 </script>

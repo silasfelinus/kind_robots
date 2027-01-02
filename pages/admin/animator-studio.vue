@@ -484,8 +484,7 @@
               @change="
                 store.setInsertable(
                   ($event.target as HTMLSelectElement).value as
-                    | AdultInsertableId
-                    | '',
+                    AdultInsertableId | '',
                 )
               "
             >

@@ -105,8 +105,15 @@ export function buildDatabaseUrl(url: string): string {
   return parsed.toString()
 }
 
+export function stripMatchedQuotes(value: string): string {
+  return value.trim().replace(/^(["'])([\s\S]*)\1$/, '$2')
+}
+
 export function readDatabaseSslCa(): string | undefined {
-  const encoded = process.env.DATABASE_SSL_CA_BASE64?.trim()
+  const encodedRaw = process.env.DATABASE_SSL_CA_BASE64
+  const encoded = encodedRaw
+    ? stripMatchedQuotes(encodedRaw).replace(/\s+/g, '')
+    : undefined
 
   if (encoded) {
     const decoded = Buffer.from(encoded, 'base64').toString('utf8').trim()
@@ -118,7 +125,10 @@ export function readDatabaseSslCa(): string | undefined {
     return decoded
   }
 
-  const plain = process.env.DATABASE_SSL_CA?.replace(/\\n/g, '\n').trim()
+  const plainRaw = process.env.DATABASE_SSL_CA
+  const plain = plainRaw
+    ? stripMatchedQuotes(plainRaw).replace(/\\n/g, '\n').trim()
+    : undefined
 
   if (!plain) return undefined
 

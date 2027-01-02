@@ -44,9 +44,11 @@ import {
 import {
   ownedSceneAsset,
   sceneAsset,
+  type AnimatorScene,
   type SceneAssetId,
 } from '@/utils/animatorScene'
 import type { HoldRequest } from '@/utils/animatorSceneContacts'
+import { exportScene } from '@/utils/animatorSceneExport'
 import { createSceneStage } from '@/utils/animatorSceneStage'
 import { useAnimatorSceneStore } from '@/stores/animatorSceneStore'
 
@@ -517,6 +519,10 @@ async function exportGlb(): Promise<Blob> {
 
 defineExpose({
   exportGlb,
+  exportScene: async (cast: AnimatorScene) =>
+    new Blob([await exportScene(cast, { load: loadSceneAsset, dispose })], {
+      type: 'model/gltf-binary',
+    }),
   frameScene: () => sceneStage?.frameAll(),
   groundSelected: () => sceneStage?.groundSelected(),
   placeHold: (request: HoldRequest) => sceneStage?.placeHold(request),

@@ -1,7 +1,6 @@
 import * as THREE from 'three'
 import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js'
-import { clone as cloneRig } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import {
   POSE_JOINTS,
   type PoseJoint,
@@ -22,10 +21,12 @@ import {
 } from './animatorSceneContacts'
 import {
   anglesIn,
+  bodyBounds,
   contactFrame,
   contactGoal,
+  groundModel,
   limbPlace,
-  limbTips,
+  sceneBody,
   offsetIn,
   reachFor,
   poseScene,
@@ -33,7 +34,7 @@ import {
   type SceneBody,
 } from './animatorSceneGrip'
 import { sampleSceneInstance } from './animatorSceneMotion'
-import { poseJoints, readJointAngles } from './animatorSceneRig'
+import { readJointAngles } from './animatorSceneRig'
 
 export type SceneTool = 'move' | 'turn' | 'pose' | 'hold'
 export type SceneView = {
@@ -48,7 +49,7 @@ export type SceneView = {
 type Actor = SceneBody & {
   assetId: SceneAssetId
   holder: THREE.Group
-  model: THREE.Object3D | null
+  filled: boolean
   radius: number
 }
 type Options = {
@@ -72,24 +73,6 @@ const HANDLE = 0x8ecae6
 const HANDLE_ACTIVE = 0xffb703
 
 const point = new THREE.Vector3()
-
-function bounds(object: THREE.Object3D, precise = false) {
-  object.updateWorldMatrix(true, false)
-  object.updateMatrixWorld(true)
-  object.traverse((node) => {
-    if (node instanceof THREE.SkinnedMesh) node.computeBoundingBox()
-  })
-  return new THREE.Box3().setFromObject(object, precise)
-}
-
-export function groundModel(model: THREE.Object3D): number {
-  const box = bounds(model, true)
-  const center = box.getCenter(new THREE.Vector3())
-  const size = box.getSize(new THREE.Vector3())
-  model.position.sub(new THREE.Vector3(center.x, box.min.y, center.z))
-  model.updateMatrixWorld(true)
-  return Math.min(0.5, Math.max(0.15, Math.max(size.x, size.z) * 0.5))
-}
 
 function degrees(value: number, previous: number) {
   const angle = THREE.MathUtils.radToDeg(value)
@@ -155,7 +138,7 @@ export function createSceneStage(options: Options) {
   const selected = () => {
     const id = view?.scene.selectedId
     const actor = id ? actors.get(id) : null
-    return id && actor?.model ? { id, actor } : null
+    return id && actor?.filled ? { id, actor } : null
   }
 
   function report() {
@@ -172,11 +155,9 @@ export function createSceneStage(options: Options) {
     let pending = templates.get(id)
     if (!pending) {
       pending = options.load(id).then((model) => {
-        const grounded = new THREE.Group()
-        grounded.add(model)
-        grounded.userData.radius = groundModel(model)
+        model.userData.radius = groundModel(model)
         model.traverse((node) => (node.frustumCulled = false))
-        return grounded
+        return model
       })
       templates.set(id, pending)
       failed.delete(id)
@@ -210,7 +191,7 @@ export function createSceneStage(options: Options) {
     const actor: Actor = {
       assetId,
       holder: new THREE.Group(),
-      model: null,
+      filled: false,
       joints: new Map(),
       tips: new Map(),
       radius: 0.3,
@@ -228,13 +209,10 @@ export function createSceneStage(options: Options) {
     } catch {
       return
     }
-    if (closed || actors.get(id) !== actor || actor.model) return
-    const model = cloneRig(source)
-    actor.model = model
+    if (closed || actors.get(id) !== actor || actor.filled) return
     actor.radius = source.userData.radius
-    actor.joints = poseJoints(model)
-    actor.holder.add(model)
-    actor.tips = limbTips(model, actor.joints)
+    Object.assign(actor, sceneBody(source, actor.holder))
+    actor.filled = true
     report()
     apply()
     frameAll()
@@ -266,7 +244,7 @@ export function createSceneStage(options: Options) {
   }
 
   function bodies() {
-    return new Map([...actors].filter(([, actor]) => actor.model))
+    return new Map([...actors].filter(([, actor]) => actor.filled))
   }
 
   function held(id: string, limb: SceneLimb) {
@@ -421,8 +399,8 @@ export function createSceneStage(options: Options) {
   function frameAll() {
     if (!active) return
     const box = new THREE.Box3()
-    for (const { holder, model } of actors.values())
-      if (model) box.union(bounds(holder))
+    for (const { holder, filled } of actors.values())
+      if (filled) box.union(bodyBounds(holder))
     if (box.isEmpty())
       box.set(new THREE.Vector3(-1, 0, -1), point.set(1, 1.8, 1))
     const center = box.getCenter(new THREE.Vector3())
@@ -449,7 +427,7 @@ export function createSceneStage(options: Options) {
       view.frame,
     )
     const [x, y, z] = transform.position
-    const lowest = bounds(current.actor.holder, true).min.y
+    const lowest = bodyBounds(current.actor.holder, true).min.y
     options.onMove(current.id, {
       ...transform,
       position: [x, tidy(y - lowest), z],
@@ -518,7 +496,8 @@ export function createSceneStage(options: Options) {
     },
     retry() {
       for (const [id, actor] of actors)
-        if (!actor.model && failed.has(actor.assetId)) void fillActor(id, actor)
+        if (!actor.filled && failed.has(actor.assetId))
+          void fillActor(id, actor)
     },
     update() {
       const current = active ? selected() : null

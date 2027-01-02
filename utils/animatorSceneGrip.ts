@@ -2,6 +2,7 @@ import {
   type Object3D,
   Box3,
   Euler,
+  Group,
   MathUtils,
   Quaternion,
   Raycaster,
@@ -10,6 +11,7 @@ import {
   Vector4,
   type Intersection,
 } from 'three'
+import { clone as cloneRig } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { placeLimb, setWorldRotation, type Limb } from './animatorLimbs'
 import type { PoseJoint } from './animatorPosePractice'
 import type { AnimatorScene, SceneTimeline } from './animatorScene'
@@ -23,7 +25,7 @@ import {
 } from './animatorSceneContacts'
 import { sampleSceneInstance } from './animatorSceneMotion'
 import type { SceneVector } from './animatorSceneRead'
-import { applyScenePose, type RigJoints } from './animatorSceneRig'
+import { applyScenePose, poseJoints, type RigJoints } from './animatorSceneRig'
 
 type Ending = Exclude<SceneLimb, 'Root'>
 export type SceneBody = {
@@ -55,6 +57,24 @@ const DROP = 0.6
 const at = (node: Object3D) => node.getWorldPosition(new Vector3())
 const turned = (node: Object3D) => node.getWorldQuaternion(new Quaternion())
 
+export function bodyBounds(object: Object3D, precise = false) {
+  object.updateWorldMatrix(true, false)
+  object.updateMatrixWorld(true)
+  object.traverse((node) => {
+    if (node instanceof SkinnedMesh) node.computeBoundingBox()
+  })
+  return new Box3().setFromObject(object, precise)
+}
+
+export function groundModel(model: Object3D): number {
+  const box = bodyBounds(model, true)
+  const center = box.getCenter(new Vector3())
+  const size = box.getSize(new Vector3())
+  model.position.sub(new Vector3(center.x, box.min.y, center.z))
+  model.updateMatrixWorld(true)
+  return Math.min(0.5, Math.max(0.15, Math.max(size.x, size.z) * 0.5))
+}
+
 function eachVertex(
   model: Object3D,
   run: (owner: Object3D, read: () => Vector3) => void,
@@ -84,10 +104,7 @@ function eachVertex(
 }
 
 /** The palm and sole points of a rig at rest, kept in wrist and ankle space. */
-export function limbTips(
-  model: Object3D,
-  joints: RigJoints,
-): Map<Ending, Vector3> {
+function limbTips(model: Object3D, joints: RigJoints): Map<Ending, Vector3> {
   const tips = new Map<Ending, Vector3>()
   if (!joints.size) return tips
   const ends = new Map<Object3D, { ending: Ending; box: Box3 }>()
@@ -109,6 +126,18 @@ export function limbTips(
     tips.set(ending, bone.worldToLocal(tip))
   }
   return tips
+}
+
+/** A separate copy of a resting model, ready to be posed. */
+export function sceneBody(
+  source: Object3D,
+  holder: Object3D = new Group(),
+): SceneBody {
+  const model = cloneRig(source)
+  const joints = poseJoints(model)
+  const tips = limbTips(model, joints)
+  holder.add(model)
+  return { holder, joints, tips }
 }
 
 function jointFrame(body: SceneBody, joint: PoseJoint | null): Frame {

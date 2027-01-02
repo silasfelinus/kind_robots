@@ -164,6 +164,7 @@
             @retry="stage?.retryScene()"
             @ground="stage?.groundSelected()"
             @hold="stage?.placeHold($event)"
+            @download="downloadScene"
           />
         </template>
         <template v-else-if="pane === 'owned'">
@@ -985,17 +986,31 @@ function pickMesh(event: Event) {
   void store.chooseMesh(Number((event.target as HTMLSelectElement).value))
 }
 
+function saveFile(file: Blob, name: string) {
+  const url = URL.createObjectURL(file)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = name
+  link.click()
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}
+
+async function downloadScene() {
+  const current = stage.value
+  if (!current) return
+  const file = await sceneStore.exportFile(current.exportScene)
+  if (file) saveFile(file, 'scene-animated.glb')
+}
+
 async function download() {
   if (!stage.value || exporting.value) return
   exporting.value = true
   store.error = ''
   try {
-    const url = URL.createObjectURL(await stage.value.exportGlb())
-    const link = document.createElement('a')
-    link.href = url
-    link.download = `${store.character.label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-animated.glb`
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+    saveFile(
+      await stage.value.exportGlb(),
+      `${store.character.label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-animated.glb`,
+    )
   } catch {
     store.error = 'The animated model could not be exported.'
   } finally {

@@ -208,7 +208,7 @@ function readPose(value: unknown): ScenePose | null {
   return pose
 }
 
-function jointed(assetId: SceneAssetId) {
+export function jointed(assetId: SceneAssetId) {
   return (
     sceneAsset(assetId).kind === 'character' ||
     ownedSceneAsset(assetId) !== null
@@ -559,7 +559,11 @@ export function removeSceneInstance(
   }
 }
 
-function retimed(keys: SceneKey[], from: number, to: number): SceneKey[] {
+export function retimedKeys(
+  keys: SceneKey[],
+  from: number,
+  to: number,
+): SceneKey[] {
   const moved = new Map<number, SceneKey>()
   for (const key of keys) {
     const frame = Math.min(to - 1, Math.round((key.frame * to) / from))
@@ -583,12 +587,20 @@ export function setSceneTimeline(
         ? scene.instances
         : scene.instances.map((item) => ({
             ...item,
-            keys: retimed(item.keys, from, timeline.frames),
+            keys: retimedKeys(item.keys, from, timeline.frames),
             contacts: item.contacts.map((contact) =>
               retimedContact(contact, from, timeline.frames),
             ),
           })),
   }
+}
+
+/** Private models stay in the studio, so only built-in casts can leave it. */
+export function exportable(scene: AnimatorScene): boolean {
+  return (
+    scene.instances.length > 0 &&
+    scene.instances.every(({ assetId }) => !ownedSceneAsset(assetId))
+  )
 }
 
 /** Every asset a scene points at. Anything that saves or shares reads this. */

@@ -6,6 +6,7 @@ import {
   defaultSceneTransform,
   duplicateSceneInstance,
   emptyAnimatorScene,
+  exportable,
   MAX_SCENE_INSTANCES,
   MAX_SCENE_KEYS,
   ownedSceneAsset,
@@ -33,11 +34,13 @@ import {
 import {
   clearSceneKeys,
   editSceneState,
+  pasteSceneMotion,
   removeSceneKey,
   sampleSceneInstance,
   setSceneKey,
   timelineFrame,
   timelineSeconds,
+  type SceneMotion,
 } from '@/utils/animatorSceneMotion'
 import type { PoseJoint, PoseRotation } from '@/utils/animatorPosePractice'
 import type { SceneTool } from '@/utils/animatorSceneStage'
@@ -65,6 +68,9 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
   const chosenLimb = ref<SceneLimb>('RightHand')
   const short = ref<string[]>([])
   const copiedPose = shallowRef<ScenePose | null>(null)
+  const copiedMotion = shallowRef<SceneMotion | null>(null)
+  const exporting = ref(false)
+  const exportError = ref('')
   let lastEdit = { tag: '', at: 0 }
   let token = 0
 
@@ -98,6 +104,7 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
   const canAdd = computed(
     () => scene.value.instances.length < MAX_SCENE_INSTANCES,
   )
+  const canExport = computed(() => exportable(scene.value))
   const canKey = computed(() => sceneKeyCount(scene.value) < MAX_SCENE_KEYS)
 
   function pause() {
@@ -124,6 +131,8 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
   function clear() {
     open(emptyAnimatorScene())
     copiedPose.value = null
+    copiedMotion.value = null
+    exportError.value = ''
   }
 
   watch(owner, clear, { flush: 'sync' })
@@ -330,6 +339,37 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
     if (selectedState.value) copiedPose.value = { ...selectedState.value.pose }
   }
 
+  function copyMotion() {
+    if (selected.value?.keys.length)
+      copiedMotion.value = {
+        frames: scene.value.timeline.frames,
+        keys: selected.value.keys,
+      }
+  }
+
+  function pasteMotion(id: string) {
+    if (!copiedMotion.value) return
+    pause()
+    commit(pasteSceneMotion(scene.value, id, copiedMotion.value, frame.value))
+  }
+
+  async function exportFile(build: (scene: AnimatorScene) => Promise<Blob>) {
+    const account = owner.value
+    if (account === null || exporting.value || !canExport.value) return null
+    exporting.value = true
+    exportError.value = ''
+    try {
+      const file = await build(scene.value)
+      return owner.value === account ? file : null
+    } catch {
+      if (owner.value === account)
+        exportError.value = 'The scene could not be downloaded. Try again.'
+      return null
+    } finally {
+      exporting.value = false
+    }
+  }
+
   function addKey(id: string) {
     pause()
     commit(setSceneKey(scene.value, id, frame.value))
@@ -416,12 +456,16 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
     held,
     short,
     copiedPose,
+    copiedMotion,
+    exporting,
+    exportError,
     selected,
     selectedState,
     canUndo,
     canRedo,
     canAdd,
     canKey,
+    canExport,
     add,
     ownedModel,
     duplicate,
@@ -438,6 +482,9 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
     setPose,
     turnJoint,
     copyPose,
+    copyMotion,
+    pasteMotion,
+    exportFile,
     addKey,
     addKeys,
     removeKey,

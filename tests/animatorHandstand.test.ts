@@ -4,7 +4,7 @@ import type { Object3D } from 'three'
 import { Mesh, SkinnedMesh, Vector3 } from 'three'
 import { createHandstandLesson } from '../utils/animatorHandstand'
 import { PRACTICE_RIG } from '../utils/animatorPosePractice'
-import { groundModel } from '../utils/animatorSceneStage'
+import { groundModel } from '../utils/animatorSceneGrip'
 import { loadRig } from './helpers/loadRig'
 
 test('the handstand keeps both palms planted while the legs close and open', async () => {

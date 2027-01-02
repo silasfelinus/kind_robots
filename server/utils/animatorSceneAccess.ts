@@ -6,6 +6,7 @@ import {
   MESH_SHOWCASE_SELECT,
   meshShowcaseItem,
 } from './meshShowcase'
+import { privateStudioStage } from './studioPrivateStage'
 import { inspectStudioImport, STUDIO_IMPORT_SELECT } from './studioMeshImport'
 import { isBundledAsset, ownedSceneAsset } from '~/utils/animatorScene'
 
@@ -35,6 +36,7 @@ async function meshBlock(ref: string, id: number, viewer: SceneViewer) {
 
 async function importBlock(ref: string, id: number, viewer: SceneViewer) {
   const storage = importedMeshStorage()
+  const readPrivate = privateStudioStage()
   const row = await prisma.artJob.findFirst({
     where: {
       ...MESH_NOT_DELETED,
@@ -49,7 +51,9 @@ async function importBlock(ref: string, id: number, viewer: SceneViewer) {
     select: STUDIO_IMPORT_SELECT,
   })
   const current =
-    storage && row && (await inspectStudioImport(row, viewer.userId, storage))
+    row &&
+    (storage || readPrivate) &&
+    (await inspectStudioImport(row, viewer.userId, storage, { readPrivate }))
   return current ? null : ({ ref, reason: 'unavailable' } as const)
 }
 

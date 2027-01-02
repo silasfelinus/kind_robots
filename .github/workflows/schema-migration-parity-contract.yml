@@ -34,4 +34,23 @@ jobs:
           node-version: '24'
 
       - name: Schema/migration parity
-        run: node utils/scripts/verifySchemaMigrationParity.ts
+        run: |
+          node --input-type=module -e "
+            import { registerHooks } from 'node:module'
+            registerHooks({
+              resolve(specifier, context, nextResolve) {
+                try {
+                  return nextResolve(specifier, context)
+                } catch (error) {
+                  if (
+                    (specifier.startsWith('./') || specifier.startsWith('../')) &&
+                    error?.code === 'ERR_MODULE_NOT_FOUND'
+                  ) {
+                    return nextResolve(specifier + '.ts', context)
+                  }
+                  throw error
+                }
+              },
+            })
+            await import('./utils/scripts/verifySchemaMigrationParity.ts')
+          "

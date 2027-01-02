@@ -31,6 +31,7 @@ import {
   timelineSeconds,
 } from '@/utils/animatorSceneMotion'
 import type { PoseJoint, PoseRotation } from '@/utils/animatorPosePractice'
+import type { SceneTool } from '@/utils/animatorSceneStage'
 
 const HISTORY = 60
 const MERGE_MS = 700
@@ -48,6 +49,9 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
   const frame = ref(0)
   const playing = ref(false)
   const joint = ref<PoseJoint | null>(null)
+  const tool = ref<SceneTool>('move')
+  const loading = ref(0)
+  const failed = ref<SceneAssetId[]>([])
   const copiedPose = shallowRef<ScenePose | null>(null)
   let lastEdit = { tag: '', at: 0 }
   let token = 0
@@ -137,7 +141,7 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
           .position,
     )
     const spots = [0, 1, 2].flatMap((row) =>
-      SLOTS.map((slot) => [slot * SPACING, 0, row * -SPACING] as const),
+      SLOTS.map((slot) => [slot * SPACING, 0, 0 - row * SPACING] as const),
     )
     const spot = spots.find(([x, , z]) =>
       taken.every((at) => Math.hypot(at[0] - x, at[2] - z) > SPACING * 0.6),
@@ -181,6 +185,12 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
     if (owner.value === null) return
     scene.value = selectSceneInstance(scene.value, id)
     joint.value = id ? part : null
+    if (part) tool.value = 'pose'
+  }
+
+  function reportStage(pending: number, missing: SceneAssetId[]) {
+    loading.value = pending
+    failed.value = missing
   }
 
   function rename(id: string, name: string) {
@@ -306,6 +316,9 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
     frame,
     playing,
     joint,
+    tool,
+    loading,
+    failed,
     copiedPose,
     selected,
     selectedState,
@@ -316,6 +329,7 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
     add,
     duplicate,
     select,
+    reportStage,
     rename,
     transform,
     reset,

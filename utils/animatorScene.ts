@@ -6,6 +6,8 @@ type SceneAsset = {
   src: string
   hair?: string
   makeup?: string
+  tints?: Record<string, number>
+  skip?: string
 }
 
 const SISTERS = '/holodeck/sets/sister-studio'
@@ -23,7 +25,7 @@ export const SCENE_ASSETS = {
     label: 'Sabrina',
     kind: 'character',
     src: `${SISTERS}/sabrina.glb`,
-    hair: `${SISTERS}/hair-bob.glb`,
+    hair: `${SISTERS}/hair-wave.glb`,
     makeup: `${SISTERS}/sabrina-makeup-signature.webp`,
   },
   'male-base': {
@@ -45,11 +47,19 @@ export const SCENE_ASSETS = {
     label: 'Theater seat',
     kind: 'prop',
     src: '/kind-band/nam/set/hall-seat.glb',
+    tints: { velvet: 0x8c1c2e, gilt: 0xd99a35, dark: 0x3a2418 },
+    skip: 'far',
   },
   kettledrum: {
     label: 'Kettledrum',
     kind: 'prop',
     src: '/kind-band/nam/set/hall-timpani.glb',
+    tints: {
+      copper: 0xb8643a,
+      brass: 0xd0a24a,
+      skin: 0xf0e6d2,
+      steel: 0x8d949c,
+    },
   },
 } as const satisfies Record<string, SceneAsset>
 

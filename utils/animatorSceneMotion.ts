@@ -12,6 +12,39 @@ import {
   type SceneVector,
 } from './animatorScene'
 
+export const SCENE_POSES: Record<string, ScenePose> = {
+  'Rest pose': {},
+  Standing: {
+    LeftArm: [0, 0, -28],
+    RightArm: [0, 0, 28],
+    LeftForeArm: [-12, 0, 0],
+    RightForeArm: [-12, 0, 0],
+  },
+  'Arms up': {
+    LeftArm: [0, 0, 105],
+    RightArm: [0, 0, -105],
+    Head: [-10, 0, 0],
+  },
+  Bow: {
+    Hips: [20, 0, 0],
+    Spine: [28, 0, 0],
+    Head: [12, 0, 0],
+    LeftArm: [20, 0, -28],
+    RightArm: [-45, 0, 10],
+    RightForeArm: [0, 70, 0],
+    LeftUpLeg: [-20, 0, 0],
+    RightUpLeg: [-20, 0, 0],
+  },
+  Sit: {
+    LeftUpLeg: [-88, 0, 0],
+    RightUpLeg: [-88, 0, 0],
+    LeftLeg: [88, 0, 0],
+    RightLeg: [88, 0, 0],
+    LeftArm: [-25, 0, -28],
+    RightArm: [-25, 0, 28],
+  },
+}
+
 const from = new Quaternion()
 const to = new Quaternion()
 const euler = new Euler()

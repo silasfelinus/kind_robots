@@ -39,6 +39,9 @@ import {
   type PoseJoint,
   type PracticePose,
 } from '@/utils/animatorPosePractice'
+import { sceneAsset, type SceneAssetId } from '@/utils/animatorScene'
+import { createSceneStage } from '@/utils/animatorSceneStage'
+import { useAnimatorSceneStore } from '@/stores/animatorSceneStore'
 
 const props = defineProps<{
   src: string
@@ -54,6 +57,7 @@ const props = defineProps<{
   practicePose?: PracticePose | null
   inspectOnly?: boolean
   pushUpPhase?: number | null
+  sceneMode?: boolean
 }>()
 const emit = defineEmits<{
   loaded: [{ clips: string[]; shapes: string[] }]
@@ -64,6 +68,11 @@ const emit = defineEmits<{
 
 const CURLS = { scale: 1.6, lift: 0.5, forward: -0.3, color: 0x17131c }
 const EYELID = 0x8a63a8
+const SINGLE_VIEW = {
+  position: new THREE.Vector3(0.9, 1.25, 3.9),
+  target: new THREE.Vector3(0, 0.88, 0),
+}
+const sceneStore = useAnimatorSceneStore()
 const host = ref<HTMLDivElement | null>(null)
 const ready = ref(false)
 const scene = new THREE.Scene()
@@ -79,6 +88,8 @@ let clips: THREE.AnimationClip[] = []
 let frame = 0
 let version = 0
 let practicing = false
+let sceneStage: ReturnType<typeof createSceneStage> | null = null
+let singleView = { ...SINGLE_VIEW }
 let pushUp: ReturnType<typeof createPushUpLesson> = null
 const lessonFloor = new THREE.GridHelper(2.2, 14, 0xa293c6, 0x5d5274)
 let savedView: { camera: THREE.Vector3; target?: THREE.Vector3 } | null = null
@@ -132,9 +143,65 @@ function frameModel(object: THREE.Object3D) {
   object.position.sub(
     new THREE.Vector3(center.x, box.min.y, center.z).multiplyScalar(scale),
   )
-  camera.position.set(0.9, 1.25, 3.9)
-  controls?.target.set(0, 0.88, 0)
+  singleView = { ...SINGLE_VIEW }
+  if (!props.sceneMode) showSingleView()
+}
+
+function showSingleView() {
+  camera.position.copy(singleView.position)
+  controls?.target.copy(singleView.target)
   controls?.update()
+}
+
+async function loadSceneAsset(id: SceneAssetId) {
+  const asset = sceneAsset(id)
+  const { scene: root } = await new GLTFLoader().loadAsync(asset.src)
+  try {
+    if (asset.kind === 'character' && missingBones(root).length)
+      throw new Error('This character has no matching body skeleton.')
+    if (asset.makeup) await addMakeup(root, asset.makeup)
+    if (asset.hair) await addHair(root, asset.hair)
+    const spare = asset.skip && root.getObjectByName(asset.skip)
+    if (spare) {
+      spare.removeFromParent()
+      dispose(spare)
+    }
+    root.traverse((node) => {
+      const material = (node as THREE.Mesh).material
+      if (material instanceof THREE.MeshStandardMaterial)
+        material.color.set(
+          asset.tints?.[material.name] ?? material.color.getHex(),
+        )
+    })
+    return root
+  } catch (reason) {
+    dispose(root)
+    throw reason
+  }
+}
+
+function showScene() {
+  sceneStage?.show({
+    scene: sceneStore.scene,
+    frame: sceneStore.frame,
+    joint: sceneStore.joint,
+    tool: sceneStore.tool,
+    playing: sceneStore.playing,
+  })
+}
+
+function setSceneMode(on: boolean) {
+  if (!controls || !sceneStage) return
+  if (on)
+    singleView = {
+      position: camera.position.clone(),
+      target: controls.target.clone(),
+    }
+  controls.enablePan = on
+  controls.maxDistance = on ? 30 : 7
+  if (model) model.visible = !on
+  sceneStage.setActive(on)
+  if (!on) showSingleView()
 }
 
 async function addHair(root: THREE.Object3D, src: string) {
@@ -339,6 +406,7 @@ async function load() {
     model = gltf.scene
     frameModel(model)
     model.traverse((node) => (node.frustumCulled = false))
+    model.visible = !props.sceneMode
     scene.add(model)
     mixer = new THREE.AnimationMixer(model)
     if (props.src === PRACTICE_RIG && !props.previewOnly) {
@@ -376,7 +444,8 @@ function resize() {
 function animate(time?: number) {
   frame = requestAnimationFrame(animate)
   timer.update(time)
-  updatePose(Math.min(timer.getDelta(), 0.1) * props.speed)
+  if (props.sceneMode) sceneStage?.update()
+  else updatePose(Math.min(timer.getDelta(), 0.1) * props.speed)
   controls?.update()
   renderer?.render(scene, camera)
 }
@@ -399,7 +468,12 @@ async function exportGlb(): Promise<Blob> {
   }
 }
 
-defineExpose({ exportGlb })
+defineExpose({
+  exportGlb,
+  frameScene: () => sceneStage?.frameAll(),
+  groundSelected: () => sceneStage?.groundSelected(),
+  retryScene: () => sceneStage?.retry(),
+})
 
 onMounted(() => {
   const element = host.value
@@ -417,9 +491,25 @@ onMounted(() => {
   controls.enablePan = false
   controls.minDistance = 1
   controls.maxDistance = 7
+  sceneStage = createSceneStage({
+    camera,
+    element: renderer.domElement,
+    orbit: controls,
+    load: loadSceneAsset,
+    dispose,
+    onPick: sceneStore.select,
+    onMove: sceneStore.transform,
+    onTurn: sceneStore.turnJoint,
+    onStatus: sceneStore.reportStage,
+  })
+  scene.add(sceneStage.root)
   observer = new ResizeObserver(resize)
   observer.observe(element)
   resize()
+  if (props.sceneMode) {
+    setSceneMode(true)
+    showScene()
+  }
   animate()
   void load()
 })
@@ -427,6 +517,23 @@ onMounted(() => {
 watch(() => props.src, load)
 watch(() => props.clip, play)
 watch(() => [props.practicePose, props.pushUpPhase], applyPracticePose)
+watch(
+  () => props.sceneMode,
+  (on) => {
+    setSceneMode(Boolean(on))
+    if (on) showScene()
+  },
+)
+watch(
+  () => [
+    sceneStore.scene,
+    sceneStore.frame,
+    sceneStore.joint,
+    sceneStore.tool,
+    sceneStore.playing,
+  ],
+  showScene,
+)
 watch(
   () => props.inspectOnly,
   (inspectOnly) => {
@@ -454,6 +561,8 @@ onBeforeUnmount(() => {
   version++
   cancelAnimationFrame(frame)
   observer?.disconnect()
+  sceneStore.pause()
+  sceneStage?.dispose()
   controls?.dispose()
   clearModel()
   lessonFloor.geometry.dispose()

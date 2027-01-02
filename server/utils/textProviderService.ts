@@ -71,9 +71,7 @@ export function normalizeBotCafeMessages(input: {
     ...(input.system
       ? [{ role: 'system' as const, content: input.system }]
       : []),
-    ...(input.prompt
-      ? [{ role: 'user' as const, content: input.prompt }]
-      : []),
+    ...(input.prompt ? [{ role: 'user' as const, content: input.prompt }] : []),
   ]
 }
 

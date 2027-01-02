@@ -11,7 +11,7 @@ const PATH = '/api/art/meshes/import-candidates'
 type Deps = Parameters<typeof createStudioMeshApprovalHandler>[0]
 type Adapter = NonNullable<Deps['privateApproval']>
 type FixtureTransaction = Parameters<
-  Parameters<Adapter['withFingerprint']>[1]
+  Parameters<Adapter['withFingerprint']>[2]
 >[0]
 const minimalGlb = () => {
   const doc = Buffer.from(
@@ -144,7 +144,8 @@ test('signed-in owner HTTP approval rechecks rights within the canonical transac
   const { send } = await setup(t, {
     privateApproval: {
       read,
-      withFingerprint(fingerprint, approve) {
+      withFingerprint(owner, fingerprint, approve) {
+        assert.equal(owner, 1)
         const result = tail.then(async () => {
           beforeLock?.()
           return approve({

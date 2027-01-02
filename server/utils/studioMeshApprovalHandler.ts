@@ -45,6 +45,7 @@ type PrivateApproval = {
   // The adapter must keep this identity exclusive until commit or rollback,
   // not release a connection lock just before the transaction commits.
   withFingerprint<T>(
+    owner: number,
     fingerprint: string,
     approve: (tx: PrivateTransaction) => Promise<T>,
   ): Promise<T>
@@ -133,6 +134,7 @@ export function createStudioMeshApprovalHandler(deps: {
       const pending = await read()
       if (!pending) throw unavailable()
       const approved = await privateApproval.withFingerprint(
+        owner,
         pending.attemptFingerprint,
         async (tx) => {
           const current = await read()

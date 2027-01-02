@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
-  buildRewardInclude,
   REWARD_DETAIL_CHARACTER_LIMIT,
   REWARD_DETAIL_DREAM_LIMIT,
   REWARD_DETAIL_REACTION_LIMIT,
   rewardInclude,
 } from '../server/api/rewards/selects'
 import { withholdMature } from '../server/utils/matureBarrier'
+import { loadModule } from './helpers/animatorSceneServer'
 
 const FORBIDDEN_ART_IMAGE_BLOBS = [
   'imageData',
@@ -16,6 +16,127 @@ const FORBIDDEN_ART_IMAGE_BLOBS = [
   'heroData',
   'iconData',
 ] as const
+
+type CapturedRewardQuery = {
+  where: { id: number }
+  include: {
+    ArtImage: { select: Record<string, unknown> }
+    Characters: {
+      where: Record<string, unknown>
+      select: Record<string, unknown>
+      take: number
+    }
+    Dreams: {
+      where: Record<string, unknown>
+      select: Record<string, unknown>
+      take: number
+    }
+    Reactions: {
+      select: Record<string, unknown>
+      take: number
+    }
+    _count: {
+      select: {
+        Characters: { where: Record<string, unknown> }
+        Dreams: { where: Record<string, unknown> }
+        Reactions: boolean
+      }
+    }
+  }
+}
+
+type MockAuth = {
+  user: {
+    id: number
+    Role: string
+    roles?: string[]
+    showMature: boolean
+  }
+  isAdmin: boolean
+} | null
+
+type RewardFixtureState = {
+  auth: MockAuth
+  captured: CapturedRewardQuery | null
+}
+
+async function loadRewardGetHandler() {
+  const fixture: RewardFixtureState = {
+    auth: null,
+    captured: null,
+  }
+
+  Object.assign(globalThis, { rewardIncludeTestFixture: fixture })
+
+  const mod = await loadModule<{
+    default: (event: unknown) => Promise<{
+      success: boolean
+      statusCode: number
+      data?: Record<string, unknown>
+    }>
+  }>('server/api/rewards/[id].get.ts', {
+    client: [
+      'export const Prisma = {',
+      '  PrismaClientKnownRequestError: class extends Error {},',
+      '  PrismaClientValidationError: class extends Error {},',
+      '}',
+      "export const GrantLevel = { VIEW: 'VIEW', ADMIN: 'ADMIN' }",
+      "export const Rarity = { COMMON: 'COMMON', UNCOMMON: 'UNCOMMON', RARE: 'RARE', EPIC: 'EPIC', LEGENDARY: 'LEGENDARY', MYTHIC: 'MYTHIC' }",
+      "export const RewardType = { SKILL: 'SKILL', ITEM: 'ITEM', POWER: 'POWER', PET: 'PET', MAGIC: 'MAGIC', FAVOR: 'FAVOR' }",
+    ].join('\n'),
+    authGuard: [
+      'export async function getOptionalApiUser() {',
+      '  return globalThis.rewardIncludeTestFixture.auth',
+      '}',
+    ].join('\n'),
+    prisma: [
+      'export default {',
+      '  reward: {',
+      '    async findUnique(args) {',
+      '      globalThis.rewardIncludeTestFixture.captured = args',
+      '      return {',
+      '        id: args.where.id,',
+      "        name: 'Crystal Key',",
+      '        userId: 7,',
+      '        packId: null,',
+      '        isPublic: true,',
+      '        isMature: false,',
+      '        isActive: true,',
+      "        imagePath: '/images/rewards/item/crystal-key.webp',",
+      '        artImageId: 100,',
+      '        ArtImage: {',
+      '          id: 100,',
+      "          imagePath: '/images/rewards/item/crystal-key.webp',",
+      '          isMature: false,',
+      '        },',
+      '        Characters: [],',
+      '        Dreams: [],',
+      '        Reactions: [],',
+      "        User: { id: 7, username: 'tester' },",
+      '        _count: { Characters: 0, Dreams: 0, Reactions: 0 },',
+      '      }',
+      '    },',
+      '  },',
+      '  grant: {',
+      '    async findFirst() { return null },',
+      '    async findMany() { return [] },',
+      '  },',
+      '  artImage: {',
+      '    async findMany() { return [] },',
+      '  },',
+      '}',
+    ].join('\n'),
+  })
+
+  return { handler: mod.default, fixture }
+}
+
+function makeEvent(id: number) {
+  return {
+    context: { params: { id: String(id) } },
+    node: { res: { statusCode: 200 } },
+  }
+}
 
 test('rewardInclude.ArtImage excludes blob columns and keeps paths', () => {
   assert.equal(typeof rewardInclude.ArtImage, 'object')
@@ -59,10 +180,6 @@ test('rewardInclude bounds relations and exposes _count totals', () => {
   assert.equal(rewardInclude.Reactions.take, REWARD_DETAIL_REACTION_LIMIT)
   assert.ok(rewardInclude.Reactions.take > 0)
 
-  assert.deepEqual(rewardInclude._count.select.Reactions, true)
-  assert.deepEqual(rewardInclude._count.select.Characters, { where: {} })
-  assert.deepEqual(rewardInclude._count.select.Dreams, { where: {} })
-
   const characterSelect = rewardInclude.Characters.select as Record<
     string,
     unknown
@@ -91,43 +208,80 @@ test('rewardInclude bounds relations and exposes _count totals', () => {
   assert.equal(reactionSelect.comment, true)
 })
 
-test('buildRewardInclude filters before take and mirrors _count', () => {
-  const filter = { AND: [{ isPublic: true }, { isMature: false }] }
-  const include = buildRewardInclude({
-    characterWhere: filter,
-    dreamWhere: filter,
-  })
+test('GET /api/rewards/:id filters relations and _count', async () => {
+  const { handler, fixture } = await loadRewardGetHandler()
 
-  assert.deepEqual(include.Characters.where, filter)
-  assert.deepEqual(include.Dreams.where, filter)
-  assert.deepEqual(include._count.select.Characters, { where: filter })
-  assert.deepEqual(include._count.select.Dreams, { where: filter })
+  fixture.auth = null
+  fixture.captured = null
+  const anonRes = await handler(makeEvent(42))
+  assert.equal(anonRes.success, true)
+  assert.ok(fixture.captured)
 
-  const matureCharacters = Array.from(
-    { length: REWARD_DETAIL_CHARACTER_LIMIT + 5 },
-    (_, index) => ({
-      id: index + 1,
-      name: `A-Mature-${index}`,
-      isPublic: true,
-      isMature: true,
-    }),
+  for (const blobField of FORBIDDEN_ART_IMAGE_BLOBS) {
+    assert.equal(fixture.captured.include.ArtImage.select[blobField], undefined)
+  }
+
+  const expectedAnonWhere = { AND: [{ isPublic: true }, { isMature: false }] }
+  assert.deepEqual(fixture.captured.include.Characters.where, expectedAnonWhere)
+  assert.equal(
+    fixture.captured.include.Characters.take,
+    REWARD_DETAIL_CHARACTER_LIMIT,
   )
-  const visibleCharacters = Array.from({ length: 3 }, (_, index) => ({
-    id: 1000 + index,
-    name: `Z-Visible-${index}`,
-    isPublic: true,
-    isMature: false,
-  }))
-  const allCharacters = [...matureCharacters, ...visibleCharacters]
-  const filteredBeforeTake = allCharacters
-    .filter((row) => row.isPublic && !row.isMature)
-    .slice(0, include.Characters.take)
-
-  assert.equal(filteredBeforeTake.length, 3)
   assert.deepEqual(
-    filteredBeforeTake.map((row) => row.id),
-    [1000, 1001, 1002],
+    fixture.captured.include._count.select.Characters.where,
+    expectedAnonWhere,
   )
+  assert.deepEqual(fixture.captured.include.Dreams.where, expectedAnonWhere)
+  assert.equal(fixture.captured.include.Dreams.take, REWARD_DETAIL_DREAM_LIMIT)
+  assert.deepEqual(
+    fixture.captured.include._count.select.Dreams.where,
+    expectedAnonWhere,
+  )
+  assert.equal(
+    fixture.captured.include.Reactions.take,
+    REWARD_DETAIL_REACTION_LIMIT,
+  )
+  assert.equal(fixture.captured.include._count.select.Reactions, true)
+
+  fixture.auth = {
+    user: { id: 7, Role: 'USER', showMature: true },
+    isAdmin: false,
+  }
+  fixture.captured = null
+  const adultRes = await handler(makeEvent(42))
+  assert.equal(adultRes.success, true)
+  assert.ok(fixture.captured)
+
+  const expectedAdultWhere = { OR: [{ isPublic: true }, { userId: 7 }] }
+  assert.deepEqual(
+    fixture.captured.include.Characters.where,
+    expectedAdultWhere,
+  )
+  assert.deepEqual(
+    fixture.captured.include._count.select.Characters.where,
+    expectedAdultWhere,
+  )
+
+  fixture.auth = {
+    user: {
+      id: 8,
+      Role: 'CHILD',
+      roles: ['CHILD', 'ADMIN'],
+      showMature: true,
+    },
+    isAdmin: true,
+  }
+  fixture.captured = null
+  const childAdminRes = await handler(makeEvent(42))
+  assert.equal(childAdminRes.success, true)
+  assert.ok(fixture.captured)
+
+  assert.deepEqual(fixture.captured.include.Characters.where, {
+    isMature: false,
+  })
+  assert.deepEqual(fixture.captured.include._count.select.Characters.where, {
+    isMature: false,
+  })
 })
 
 test('withholdMature scrubs mature relations and keeps _count intact', () => {

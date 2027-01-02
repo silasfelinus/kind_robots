@@ -4,7 +4,10 @@ import {
   isPlaceholderVariantId,
   isPodVendorConfigured,
 } from './podVendorClient'
-import { cartItems } from '../../stores/seeds/cartItems'
+import {
+  POD_FULFILLMENT_PIPELINE_READY,
+  cartItems,
+} from '../../stores/seeds/cartItems'
 
 export const POD_UNAVAILABLE_MESSAGE =
   'Physical print orders are not open for checkout yet because the print fulfillment partner is not connected.'
@@ -13,6 +16,7 @@ export const PHYSICAL_BOOK_UNAVAILABLE_MESSAGE =
   'Signed physical book orders are not open for checkout yet. The digital PDF edition is available on the Mermaids of Venice page.'
 
 export function isPodCatalogItemFulfillable(itemId: string): boolean {
+  if (!POD_FULFILLMENT_PIPELINE_READY) return false
   const podEntry = POD_CATALOG[itemId]
   if (!podEntry) return false
   return (

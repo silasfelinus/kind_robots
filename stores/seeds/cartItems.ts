@@ -36,6 +36,10 @@ export interface CartItem {
 
 export const DEFAULT_CART_ITEM_IMAGE = '/icon-512x512.png'
 
+// Shipping-address collection in Stripe Checkout and Printful order submission
+// (submitPodOrder in server/utils/podVendorClient.ts) are not wired yet.
+export const POD_FULFILLMENT_PIPELINE_READY = false
+
 const UNAVAILABLE_PHYSICAL_CART_TYPES = new Set<string>([
   'print',
   'shirt',
@@ -45,7 +49,9 @@ const UNAVAILABLE_PHYSICAL_CART_TYPES = new Set<string>([
 ])
 
 export function isPhysicalCartItemUnavailable(type: string): boolean {
-  return UNAVAILABLE_PHYSICAL_CART_TYPES.has(type)
+  if (!UNAVAILABLE_PHYSICAL_CART_TYPES.has(type)) return false
+  if (type === 'book') return true
+  return !POD_FULFILLMENT_PIPELINE_READY
 }
 
 export const cartItems: CartItem[] = [

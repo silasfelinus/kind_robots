@@ -11,6 +11,7 @@ import {
 } from '../../server/utils/giftshopCheckout'
 import {
   DEFAULT_CART_ITEM_IMAGE,
+  POD_FULFILLMENT_PIPELINE_READY,
   cartItems,
   isPhysicalCartItemUnavailable,
 } from '../../stores/seeds/cartItems'
@@ -122,6 +123,7 @@ for (const item of cartItems) {
   )
 }
 
+assert.equal(POD_FULFILLMENT_PIPELINE_READY, false)
 assert.equal(isPhysicalCartItemUnavailable('tokens'), false)
 assert.equal(isPhysicalCartItemUnavailable('donation'), false)
 for (const physical of ['print', 'shirt', 'sticker', 'mug', 'book']) {

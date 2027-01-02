@@ -75,20 +75,36 @@
             </div>
             <div
               v-if="billingNotice"
-              class="rounded-xl border p-3 text-center text-sm font-medium"
+              class="flex flex-wrap items-center justify-center gap-3 rounded-xl border p-3 text-center text-sm font-medium"
               :class="
                 billingNotice === 'refreshed'
                   ? 'kr-note-success'
                   : 'kr-note-warning'
               "
             >
-              {{
-                billingNotice === 'refreshed'
-                  ? 'Returned from Stripe Billing — your subscription details are refreshed below.'
-                  : billingNotice === 'expired'
-                    ? 'Returned from Stripe Billing, but your session needs sign-in again to refresh subscription details.'
-                    : 'Returned from Stripe Billing, but we could not refresh your subscription details right now. Try Refresh in a moment.'
-              }}
+              <span>
+                {{
+                  billingNotice === 'refreshed'
+                    ? 'Returned from Stripe Billing — your subscription details are refreshed below.'
+                    : billingNotice === 'expired'
+                      ? 'Returned from Stripe Billing, but your session needs sign-in again to refresh subscription details.'
+                      : 'Returned from Stripe Billing, but we could not refresh your subscription details right now.'
+                }}
+              </span>
+              <button
+                v-if="billingNotice === 'unavailable'"
+                type="button"
+                class="btn btn-xs btn-outline rounded-xl"
+                :disabled="retryingBilling"
+                @click="refreshBillingState"
+              >
+                <Icon
+                  name="kind-icon:refresh"
+                  class="kr-icon-3"
+                  :class="retryingBilling ? 'animate-spin' : ''"
+                />
+                {{ retryingBilling ? 'Retrying...' : 'Retry' }}
+              </button>
             </div>
             <mana-wallet />
             <credit-purchase />
@@ -143,6 +159,7 @@ const managerError = ref<string | null>(null)
 const manaTopupNotice = ref<'success' | 'cancelled' | null>(null)
 const subscriptionNotice = ref<'success' | 'cancelled' | null>(null)
 const billingNotice = ref<'refreshed' | 'expired' | 'unavailable' | null>(null)
+const retryingBilling = ref(false)
 
 const dashboardKey = computed(() => {
   return navStore.dashboardShell.dashboardKey || defaultDashboardKey
@@ -194,13 +211,7 @@ onMounted(async () => {
 
   if (route.query.billing === 'returned') {
     setTab('mana')
-    const validation = await userStore.validateAndFetchUserData()
-    billingNotice.value =
-      validation === 'valid'
-        ? 'refreshed'
-        : validation === 'invalid'
-          ? 'expired'
-          : 'unavailable'
+    await refreshBillingState()
     const { billing: _drop, ...restQuery } = route.query
     router.replace({ query: restQuery })
     return
@@ -222,6 +233,21 @@ function setTab(tab: string): void {
     : dashboardConfig.defaultTab
 
   navStore.setDashboardTab?.(dashboardKey.value, nextTab)
+}
+
+async function refreshBillingState(): Promise<void> {
+  retryingBilling.value = true
+  try {
+    const validation = await userStore.validateAndFetchUserData()
+    billingNotice.value =
+      validation === 'valid'
+        ? 'refreshed'
+        : validation === 'invalid'
+          ? 'expired'
+          : 'unavailable'
+  } finally {
+    retryingBilling.value = false
+  }
 }
 
 async function refreshManagerData(): Promise<void> {

@@ -21,9 +21,10 @@ import { createError, defineEventHandler } from 'h3'
 import { errorHandler } from '../../../utils/error'
 import prisma from '../../../utils/prisma'
 import { getOptionalApiUser } from '../../../utils/authGuard'
-import { isMaturityRestricted } from '../../../utils/contentAccess'
 import { KARMA_REF_TARGET_COLUMNS, isKarmaRefType } from '~/utils/karmaRefTypes'
 import {
+  REACTION_USER_SELECT,
+  buildReactionViewer,
   canViewReactionsOn,
   isOwnedReactionTarget,
 } from '../../../utils/reactionVisibility'
@@ -55,11 +56,7 @@ export default defineEventHandler(async (event) => {
     }
 
     const auth = await getOptionalApiUser(event)
-    const viewer = {
-      userId: auth?.user.id ?? null,
-      isAdmin: auth?.isAdmin ?? false,
-      maturityRestricted: isMaturityRestricted(auth?.user),
-    }
+    const viewer = buildReactionViewer(auth)
 
     // Comments inherit their target's audience -- a public object's reactions
     // are readable by anyone, signed in or not. Shared with [id].get.ts so the
@@ -74,8 +71,10 @@ export default defineEventHandler(async (event) => {
     const reactions = await prisma.reaction.findMany({
       where: { [KARMA_REF_TARGET_COLUMNS[target]]: targetId },
       include: {
-        User: { select: { id: true, username: true, avatarImage: true } },
-        AuthorBot: { select: { id: true, name: true, avatarImage: true, BotType: true } },
+        User: { select: REACTION_USER_SELECT },
+        AuthorBot: {
+          select: { id: true, name: true, avatarImage: true, BotType: true },
+        },
         AuthorCharacter: {
           select: { id: true, name: true, imagePath: true, role: true },
         },

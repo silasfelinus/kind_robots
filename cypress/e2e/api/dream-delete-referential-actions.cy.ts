@@ -45,6 +45,7 @@ describe('Dream delete referential actions', () => {
   let chatId = 0
   let todoId = 0
   let pitchSheetId = 0
+  let reactionId = 0
 
   const stamp = Date.now()
   const headers = () => bearerHeaders(user!.token)
@@ -163,6 +164,7 @@ describe('Dream delete referential actions', () => {
     ).then((reactionResponse) => {
       expect(reactionResponse.status).to.eq(201)
       expect(reactionResponse.body.data.dreamId).to.eq(dreamId)
+      reactionId = reactionResponse.body.data.id
     })
 
     cy.then(() =>
@@ -219,11 +221,22 @@ describe('Dream delete referential actions', () => {
   it('cascades Dream-owned reactions and PitchSheet', () => {
     cy.request({
       method: 'GET',
+      url: `${apiBase}/reactions/${reactionId}`,
+      headers: headers(),
+      failOnStatusCode: false,
+    }).then((reactionByIdResponse) => {
+      expect(reactionByIdResponse.status).to.eq(404)
+      expect(reactionByIdResponse.body.success).to.eq(false)
+    })
+
+    cy.request({
+      method: 'GET',
       url: `${apiBase}/reactions/dream/${deletedDreamId}`,
       headers: headers(),
+      failOnStatusCode: false,
     }).then((reactionResponse) => {
-      expect(reactionResponse.status).to.eq(200)
-      expect(reactionResponse.body.count).to.eq(0)
+      expect(reactionResponse.status).to.eq(404)
+      expect(reactionResponse.body.success).to.eq(false)
       expect(reactionResponse.body.data.reactions).to.deep.eq([])
     })
 

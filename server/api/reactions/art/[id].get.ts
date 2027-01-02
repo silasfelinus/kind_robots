@@ -3,8 +3,11 @@ import { defineEventHandler, createError } from 'h3'
 import { errorHandler } from '../../../utils/error'
 import prisma from '../../../utils/prisma'
 import { getOptionalApiUser } from '../../../utils/authGuard'
-import { isMaturityRestricted } from '../../../utils/contentAccess'
-import { canViewReactionsOn } from '../../../utils/reactionVisibility'
+import {
+  REACTION_USER_SELECT,
+  buildReactionViewer,
+  canViewReactionsOn,
+} from '../../../utils/reactionVisibility'
 
 export default defineEventHandler(async (event) => {
   const artImageId = Number(event.context.params?.id)
@@ -18,11 +21,7 @@ export default defineEventHandler(async (event) => {
     }
 
     const auth = await getOptionalApiUser(event)
-    const viewer = {
-      userId: auth?.user.id ?? null,
-      isAdmin: auth?.isAdmin ?? false,
-      maturityRestricted: isMaturityRestricted(auth?.user),
-    }
+    const viewer = buildReactionViewer(auth)
     if (!(await canViewReactionsOn('artImage', artImageId, viewer))) {
       throw createError({
         statusCode: 404,
@@ -35,7 +34,9 @@ export default defineEventHandler(async (event) => {
         artImageId,
       },
       include: {
-        User: true,
+        User: {
+          select: REACTION_USER_SELECT,
+        },
       },
       orderBy: {
         createdAt: 'desc',

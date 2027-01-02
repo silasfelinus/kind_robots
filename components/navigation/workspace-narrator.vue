@@ -73,40 +73,60 @@
               </header>
 
               <div class="flex min-h-0 flex-1 flex-col bg-base-200/35 p-3">
-                <button
-                  type="button"
-                  class="group relative flex min-h-0 flex-1 items-stretch justify-stretch overflow-hidden rounded-4xl border border-primary/20 bg-base-100/70 shadow-inner"
-                  :aria-label="`Shift ${narratorName} expression`"
-                  @click="playReactionOnClick"
-                >
-                  <div
-                    class="absolute inset-0 bg-linear-to-br from-primary/10 via-transparent to-secondary/10 opacity-80"
-                  />
-
-                  <FlipCard
-                    class="relative z-10 h-full w-full"
-                    :trigger-key="expressionFlipToken"
-                    radius="1.75rem"
-                    @halfway="commitExpressionImage"
+                <div class="relative flex min-h-0 flex-1 flex-col">
+                  <button
+                    type="button"
+                    class="group relative flex min-h-0 flex-1 items-stretch justify-stretch overflow-hidden rounded-4xl border border-primary/20 bg-base-100/70 shadow-inner"
+                    :aria-label="`Shift ${narratorName} expression`"
+                    @click="playReactionOnClick"
                   >
-                    <template #front>
-                      <img
-                        :src="displayedNarratorImage"
-                        :alt="narratorName"
-                        class="kr-img-cover"
-                        loading="lazy"
-                      />
-                    </template>
+                    <div
+                      class="absolute inset-0 bg-linear-to-br from-primary/10 via-transparent to-secondary/10 opacity-80"
+                    />
 
-                    <template #back>
-                      <img
-                        :src="narratorCardBackSrc"
-                        alt=""
-                        class="kr-img-cover"
-                        loading="lazy"
-                      />
-                    </template>
-                  </FlipCard>
+                    <FlipCard
+                      class="relative z-10 h-full w-full"
+                      :trigger-key="expressionFlipToken"
+                      radius="1.75rem"
+                      @halfway="commitExpressionImage"
+                    >
+                      <template #front>
+                        <img
+                          :src="displayedNarratorImage"
+                          :alt="narratorName"
+                          class="kr-img-cover"
+                          loading="lazy"
+                        />
+                      </template>
+
+                      <template #back>
+                        <img
+                          :src="narratorCardBackSrc"
+                          alt=""
+                          class="kr-img-cover"
+                          loading="lazy"
+                        />
+                      </template>
+                    </FlipCard>
+
+                    <div
+                      class="pointer-events-none absolute inset-0 z-30"
+                      aria-hidden="true"
+                    >
+                      <span
+                        v-for="burst in emojiBursts"
+                        :key="burst.id"
+                        class="emoji-burst"
+                        :style="{
+                          left: `${burst.x}%`,
+                          top: `${burst.y}%`,
+                          animationDelay: `${burst.delay}ms`,
+                        }"
+                      >
+                        {{ burst.emoji }}
+                      </span>
+                    </div>
+                  </button>
 
                   <Transition name="narrator-toast">
                     <article
@@ -140,22 +160,7 @@
                       </div>
                     </article>
                   </Transition>
-
-                  <div class="pointer-events-none absolute inset-0 z-30">
-                    <span
-                      v-for="burst in emojiBursts"
-                      :key="burst.id"
-                      class="emoji-burst"
-                      :style="{
-                        left: `${burst.x}%`,
-                        top: `${burst.y}%`,
-                        animationDelay: `${burst.delay}ms`,
-                      }"
-                    >
-                      {{ burst.emoji }}
-                    </span>
-                  </div>
-                </button>
+                </div>
 
                 <button
                   type="button"

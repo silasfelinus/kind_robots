@@ -171,7 +171,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import type {
   ResolvedChannel,
   ResolvedTab,
@@ -211,6 +211,7 @@ const emit = defineEmits<{
 }>()
 
 const expandedParentKey = ref('')
+const instanceId = useId()
 const groups = computed(() => channelTabGroups(props.channel))
 const effectiveColumns = computed<1 | 2>(() => {
   return props.columns === 2 && groups.value.length > 1 ? 2 : 1
@@ -230,7 +231,7 @@ function hasSubtabs(tab: ResolvedTab): boolean {
 function subtabsDomId(tab: ResolvedTab): string {
   const safeChannel = props.channel.channelKey.replace(/[^\w-]+/g, '-')
   const safeTab = tab.tabKey.replace(/[^\w-]+/g, '-')
-  return `channel-subtabs-${safeChannel}-${safeTab}`
+  return `${instanceId}-channel-subtabs-${safeChannel}-${safeTab}`
 }
 
 function isActiveTab(tab: ResolvedTab): boolean {

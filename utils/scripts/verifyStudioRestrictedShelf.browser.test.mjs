@@ -121,7 +121,9 @@ try {
     const open = page.getByRole('button', {
       name: 'Open private mature models',
     })
-    const marketplace = page.getByRole('link', { name: 'Open Renderosity (new tab)' })
+    const marketplace = page.getByRole('link', {
+      name: 'Open Renderosity (new tab)',
+    })
     await open.waitFor()
     assert.equal(requests.length, 0)
     assert.equal(await marketplace.count(), 0)
@@ -131,12 +133,24 @@ try {
       .click()
     await page.getByTestId('restricted-stage').waitFor()
     await marketplace.waitFor()
-    assert.equal(await marketplace.getAttribute('href'), 'https://www.renderosity.com/marketplace')
+    assert.equal(
+      await marketplace.getAttribute('href'),
+      'https://www.renderosity.com/marketplace',
+    )
     assert.equal(await marketplace.getAttribute('target'), '_blank')
     assert.equal(await marketplace.getAttribute('rel'), 'noopener noreferrer')
-    assert.equal(await marketplace.getAttribute('referrerpolicy'), 'no-referrer')
-    assert.equal(await page.getByRole('heading', { name: 'My mature models' }).count(), 1)
-    assert.equal(await page.getByRole('region', { name: 'External marketplaces' }).count(), 1)
+    assert.equal(
+      await marketplace.getAttribute('referrerpolicy'),
+      'no-referrer',
+    )
+    assert.equal(
+      await page.getByRole('heading', { name: 'My mature models' }).count(),
+      1,
+    )
+    assert.equal(
+      await page.getByRole('region', { name: 'External marketplaces' }).count(),
+      1,
+    )
     assert.equal(
       await page
         .getByRole('button', { name: /add to scene|publish|buy/i })

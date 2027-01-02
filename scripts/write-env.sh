@@ -121,11 +121,11 @@ fi
 
 umask 077
 {
-  printf 'DATABASE_URL="%s"\n' "$DB_URL"
+  printf 'DATABASE_URL=%s\n' "$DB_URL"
   if [ -n "$CA_B64" ]; then
     printf 'DATABASE_SSL_CA_BASE64=%s\n' "$CA_B64"
   elif [ -n "$CA_PLAIN" ]; then
-    printf 'DATABASE_SSL_CA="%s"\n' "$CA_PLAIN"
+    printf 'DATABASE_SSL_CA=%s\n' "$CA_PLAIN"
   else
     printf '%s\n' '# TLS certificate verification stays enabled by default.'
     printf '%s\n' '# Set DATABASE_SSL_CA_BASE64 to the base64-encoded ProxySQL CA PEM when'

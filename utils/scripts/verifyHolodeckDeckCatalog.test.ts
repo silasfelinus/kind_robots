@@ -5,7 +5,7 @@ import {
   deckCatalogFilter,
   deckCatalogPage,
   parseDeckCatalogQuery,
-} from '../../server/utils/holodeckDeckCatalog.ts'
+} from '../../server/utils/holodeckDeckCatalog'
 
 test('the source and cursor are bounded and a viewer cannot be selected by query', () => {
   assert.deepEqual(parseDeckCatalogQuery({ source: 'bots' }), {

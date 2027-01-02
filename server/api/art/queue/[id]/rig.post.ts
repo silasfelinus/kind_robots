@@ -1,4 +1,10 @@
-import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
+import {
+  createError,
+  defineEventHandler,
+  getRouterParam,
+  readBody,
+  setHeader,
+} from 'h3'
 import prisma from '~/server/utils/prisma'
 import { requireAdminApiUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
@@ -7,7 +13,7 @@ import {
   serializeArtJobPayload,
 } from '~/server/utils/artJobPayload'
 import {
-  findMeshShowcaseItem,
+  findAdminMeshShowcaseItem,
   readShowcaseMeshBytes,
 } from '~/server/utils/meshShowcase'
 import {
@@ -43,12 +49,29 @@ export default defineEventHandler(async (event) => {
         statusCode: 400,
         message: `Rigging costs ${MESH_RIG_CREDITS} Meshy credits; confirm the price first.`,
       })
-    const { job, item } = await findMeshShowcaseItem(
+    setHeader(event, 'Cache-Control', 'private, no-store')
+    const { job, item } = await findAdminMeshShowcaseItem(
+      auth,
       Number(getRouterParam(event, 'id')),
     )
     assertRiggableMesh(item, effectiveShowMature(auth.user))
     assertMeshyKey()
 
+    const checkMatureReview = async () => {
+      if (!item.isMature) return
+      const latest = await findAdminMeshShowcaseItem(
+        await requireAdminApiUser(event),
+        item.jobId,
+      )
+      if (
+        latest.item.sha256 !== item.sha256 ||
+        latest.item.deliveryReceiptSha256 !== item.deliveryReceiptSha256
+      )
+        throw createError({
+          statusCode: 404,
+          message: 'No delivered mesh for this job.',
+        })
+    }
     const before = String(job.payload)
     const existing = meshRigEntry(
       (parseArtJobPayload(before) as Record<string, unknown>).meshRig,
@@ -56,6 +79,7 @@ export default defineEventHandler(async (event) => {
     )
     if (existing?.taskId) {
       const { status, progress, message } = await readMeshyRig(existing.taskId)
+      await checkMatureReview()
       if (!['FAILED', 'CANCELED', 'EXPIRED'].includes(status))
         return {
           success: true,
@@ -73,6 +97,7 @@ export default defineEventHandler(async (event) => {
       })
 
     const bytes = await readShowcaseMeshBytes(item)
+    await checkMatureReview()
     const entry: MeshRigEntry = {
       schemaVersion: 1,
       sha256: item.sha256,

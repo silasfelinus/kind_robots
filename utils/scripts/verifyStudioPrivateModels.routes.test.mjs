@@ -39,7 +39,7 @@ const fixtures = {
     'export const MESH_SHOWCASE_SELECT={}',
     'export const meshShowcaseItem=(r)=>r.deleted ? null : make(r)',
     'export async function findOwnedMeshShowcaseItem(_,id){s.readCount++; if(id!==42||s.auth?.user.id!==7||!s.auth?.isAdmin||(s.revoking && s.readCount>1))throw createError({statusCode:404});return {item:make({id})}}',
-    "export async function findMeshShowcaseItem(){throw new Error('Unexpected non-owner route')}",
+    "export async function findAdminMeshShowcaseItem(){throw new Error('Unexpected non-owner route')}",
     "export async function readShowcaseMeshBytes(item){s.blobs.push(['original',item.jobId]);return Buffer.from('original')}",
   ].join('\n'),
   '~/server/utils/meshRuntime': [

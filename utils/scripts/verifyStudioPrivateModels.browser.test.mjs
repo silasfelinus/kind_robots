@@ -92,7 +92,8 @@ try {
       if (u.pathname === '/api/art/queue/studio-models') {
         const other = await page.evaluate(() => window.account.user.id === 8)
         if (other) return send({ items: [], nextCursor: null })
-        if (u.searchParams.get('before') === '42')
+        const showMature = await page.evaluate(() => window.account.showMature)
+        if (!showMature || u.searchParams.get('before') === '42')
           return send({
             items: [
               {
@@ -111,7 +112,7 @@ try {
               jobId: 42,
               title: 'My private model',
               profile: 'mv-turbo',
-              isMature: false,
+              isMature: true,
               isPublic: false,
             },
           ],
@@ -270,7 +271,7 @@ try {
     await approve.waitFor({ state: 'visible' })
     assert.equal(await approve.isEnabled(), false)
     assert.equal(approved, 0)
-    await stage.click()
+    await stage.dispatchEvent('click')
     await approve.click()
     await page.getByText('Available in My models → Unreal imports.').waitFor()
     assert.equal(approved, 1)
@@ -299,6 +300,29 @@ try {
       )
       .waitFor({ state: 'attached' })
     await page.evaluate(() => {
+      window.account.showMature = false
+    })
+    await page.waitForFunction(
+      () =>
+        !document
+          .querySelector('[data-testid="stage"]')
+          ?.dataset.src?.startsWith('blob:'),
+    )
+    assert.equal(
+      await page.getByText('My private model', { exact: true }).count(),
+      0,
+    )
+    await page.evaluate(() => {
+      window.account.showMature = true
+    })
+    await shelf.click()
+    await page
+      .getByRole('button', { name: 'Preview original: My private model' })
+      .click()
+    await stage
+      .locator('xpath=self::*[starts-with(@data-src,"blob:")]')
+      .waitFor({ state: 'attached' })
+    await page.evaluate(() => {
       window.account.user = { id: 8 }
     })
     await page
@@ -312,7 +336,7 @@ try {
     await page.close()
     console.log(
       width +
-        'px: own model paging, original/optimized/Unreal preview, account revocation, no rig',
+        'px: own model paging, original/optimized/Unreal preview, maturity and account revocation, no rig',
     )
   }
 } finally {

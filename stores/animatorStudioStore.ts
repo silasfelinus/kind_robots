@@ -139,8 +139,16 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
       () => userStore.isMaturityRestricted,
     ],
     () => {
+      stop()
       clearShelf()
       clearOwnedPreview()
+      release()
+      meshes.value = []
+      meshId.value = null
+      rig.value = null
+      clips.value = []
+      shapes.value = []
+      character.value = { ...SERENDIPITY }
       setMatureLook(false)
     },
     { flush: 'sync' },
@@ -482,11 +490,12 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
   }
 
   async function loadMeshes() {
+    const current = version
     const result = await performFetch<StudioMesh[]>(
       '/api/art/queue/mesh-showcase',
       { cache: 'no-store' },
     )
-    if (result.success)
+    if (current === version && result.success)
       meshes.value = (result.data ?? []).filter(
         (mesh) => !mesh.isMature || userStore.showMature,
       )

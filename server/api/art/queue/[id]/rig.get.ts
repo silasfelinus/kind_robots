@@ -8,7 +8,7 @@ import {
 import { requireAdminApiUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
 import { parseArtJobPayload } from '~/server/utils/artJobPayload'
-import { findMeshShowcaseItem } from '~/server/utils/meshShowcase'
+import { findAdminMeshShowcaseItem } from '~/server/utils/meshShowcase'
 import {
   assertRiggableMesh,
   meshRigEntry,
@@ -21,7 +21,8 @@ export default defineEventHandler(async (event) => {
   setHeader(event, 'Cache-Control', 'private, no-store')
   try {
     const auth = await requireAdminApiUser(event)
-    const { job, item } = await findMeshShowcaseItem(
+    const { job, item } = await findAdminMeshShowcaseItem(
+      auth,
       Number(getRouterParam(event, 'id')),
     )
     assertRiggableMesh(item, effectiveShowMature(auth.user))
@@ -37,6 +38,28 @@ export default defineEventHandler(async (event) => {
         statusCode: 200,
       }
     const { url, ...view } = await readMeshyRig(rig.taskId)
+    const recheck = async () => {
+      if (!item.isMature) return
+      const latest = await findAdminMeshShowcaseItem(
+        await requireAdminApiUser(event),
+        item.jobId,
+      )
+      const current = meshRigEntry(
+        (parseArtJobPayload(latest.job.payload) as Record<string, unknown>)
+          .meshRig,
+        latest.item.sha256,
+      )
+      if (
+        latest.item.sha256 !== item.sha256 ||
+        latest.item.deliveryReceiptSha256 !== item.deliveryReceiptSha256 ||
+        current?.taskId !== rig.taskId
+      )
+        throw createError({
+          statusCode: 404,
+          message: 'No delivered mesh for this job.',
+        })
+    }
+    await recheck()
     if (getQuery(event).file !== '1')
       return { success: true, data: view, statusCode: 200 }
 
@@ -58,6 +81,7 @@ export default defineEventHandler(async (event) => {
         statusCode: 502,
         message: 'The rigged model is not a GLB.',
       })
+    await recheck()
     setHeader(event, 'Content-Type', 'model/gltf-binary')
     setHeader(event, 'X-Content-Type-Options', 'nosniff')
     return bytes

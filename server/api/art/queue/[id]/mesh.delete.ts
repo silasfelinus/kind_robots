@@ -6,14 +6,15 @@ import {
   parseArtJobPayload,
   serializeArtJobPayload,
 } from '~/server/utils/artJobPayload'
-import { findMeshShowcaseItem } from '~/server/utils/meshShowcase'
+import { findAdminMeshShowcaseItem } from '~/server/utils/meshShowcase'
 
 // Admin action: take a delivered model out of the review list, the 3D catalog
 // and every room. The job and the private file stay, so it can be brought back.
 export default defineEventHandler(async (event) => {
   try {
     const auth = await requireAdminApiUser(event)
-    const { job } = await findMeshShowcaseItem(
+    const { job } = await findAdminMeshShowcaseItem(
+      auth,
       Number(getRouterParam(event, 'id')),
     )
     const updated = await prisma.artJob.updateMany({

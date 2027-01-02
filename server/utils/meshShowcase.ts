@@ -1,4 +1,5 @@
 import { createError, type H3Event } from 'h3'
+import type { AuthGuardResult } from './authGuard'
 import { requireChatMeshAdmin } from './chatMeshAvailability'
 import { effectiveShowMature } from './contentAccess'
 import prisma from '~/server/utils/prisma'
@@ -53,6 +54,7 @@ export type MeshShowcaseItem = {
 
 export const MESH_SHOWCASE_SELECT = {
   id: true,
+  userId: true,
   status: true,
   attempts: true,
   artImageId: true,
@@ -161,6 +163,34 @@ export function meshLedgerKey(requestKey: string | null): string | null {
 
 export function isPublicMesh(item: MeshShowcaseItem) {
   return Boolean(item.catalog?.isPublic) && !item.isMature
+}
+
+export function mayReviewMesh(
+  auth: AuthGuardResult,
+  ownerId: number | null,
+  isMature: boolean,
+) {
+  return (
+    auth.isAdmin &&
+    (!isMature ||
+      (auth.kind === 'jwt' &&
+        auth.user.isActive === true &&
+        auth.user.id === ownerId &&
+        effectiveShowMature(auth.user)))
+  )
+}
+
+export async function findAdminMeshShowcaseItem(
+  auth: AuthGuardResult,
+  id: number,
+) {
+  const review = await findMeshShowcaseItem(id)
+  if (!mayReviewMesh(auth, review.job.userId, review.item.isMature))
+    throw createError({
+      statusCode: 404,
+      message: 'No delivered mesh for this job.',
+    })
+  return review
 }
 
 export async function findOwnedMeshShowcaseItem(event: H3Event, id: number) {

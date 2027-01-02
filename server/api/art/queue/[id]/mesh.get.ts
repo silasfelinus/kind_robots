@@ -9,22 +9,25 @@ import { requireAdminApiUser } from '~/server/utils/authGuard'
 import { readMeshRuntimeCandidate } from '~/server/utils/meshRuntime'
 import { errorHandler } from '~/server/utils/error'
 import {
-  findMeshShowcaseItem,
+  findAdminMeshShowcaseItem,
   findOwnedMeshShowcaseItem,
   readShowcaseMeshBytes,
 } from '~/server/utils/meshShowcase'
 
 export default defineEventHandler(async (event) => {
+  setHeader(event, 'Cache-Control', 'private, no-store')
   try {
     const id = Number(getRouterParam(event, 'id'))
     const query = getQuery(event)
     const ownedReview = query.review === 'owned'
     const optimized = ownedReview && query.variant === 'optimized'
-    if (ownedReview) setHeader(event, 'Cache-Control', 'private, no-store')
-    else await requireAdminApiUser(event)
-    const { item } = ownedReview
-      ? await findOwnedMeshShowcaseItem(event, id)
-      : await findMeshShowcaseItem(id)
+    const review = () =>
+      ownedReview
+        ? findOwnedMeshShowcaseItem(event, id)
+        : requireAdminApiUser(event).then((auth) =>
+            findAdminMeshShowcaseItem(auth, id),
+          )
+    const { item } = await review()
     const runtime = optimized
       ? await readMeshRuntimeCandidate({
           jobId: item.jobId,
@@ -33,8 +36,8 @@ export default defineEventHandler(async (event) => {
         })
       : null
     const bytes = runtime?.data ?? (await readShowcaseMeshBytes(item))
-    if (ownedReview) {
-      const latest = (await findOwnedMeshShowcaseItem(event, id)).item
+    if (ownedReview || item.isMature) {
+      const latest = (await review()).item
       if (
         latest.sha256 !== item.sha256 ||
         latest.deliveryReceiptSha256 !== item.deliveryReceiptSha256
@@ -45,7 +48,6 @@ export default defineEventHandler(async (event) => {
         })
     }
     setHeader(event, 'Content-Type', 'model/gltf-binary')
-    if (!ownedReview) setHeader(event, 'Cache-Control', 'private, max-age=3600')
     setHeader(event, 'ETag', `"${runtime?.sha256 ?? item.sha256}"`)
     setHeader(event, 'X-Content-Type-Options', 'nosniff')
     return bytes

@@ -10,9 +10,11 @@ import {
   MAX_SCENE_KEYS,
   ownedSceneAsset,
   readAnimatorScene,
+  removeSceneContact,
   removeSceneInstance,
   sceneKeyCount,
   selectSceneInstance,
+  setSceneContact,
   setSceneTimeline,
   updateSceneInstance,
   type AnimatorScene,
@@ -22,6 +24,12 @@ import {
   type SceneTimeline,
   type SceneTransform,
 } from '@/utils/animatorScene'
+import {
+  contactWeight,
+  limbOf,
+  type SceneContact,
+  type SceneLimb,
+} from '@/utils/animatorSceneContacts'
 import {
   clearSceneKeys,
   editSceneState,
@@ -54,6 +62,8 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
   const loading = ref(0)
   const failed = ref<SceneAssetId[]>([])
   const rigged = ref<string[]>([])
+  const chosenLimb = ref<SceneLimb>('RightHand')
+  const short = ref<string[]>([])
   const copiedPose = shallowRef<ScenePose | null>(null)
   let lastEdit = { tag: '', at: 0 }
   let token = 0
@@ -68,6 +78,20 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
     selected.value
       ? sampleSceneInstance(selected.value, scene.value.timeline, frame.value)
       : null,
+  )
+  const limb = computed<SceneLimb>(() =>
+    selected.value && rigged.value.includes(selected.value.id)
+      ? chosenLimb.value
+      : 'Root',
+  )
+  const contact = computed(
+    () =>
+      selected.value?.contacts.find((item) => item.limb === limb.value) ?? null,
+  )
+  const held = computed<SceneLimb[]>(() =>
+    (selected.value?.contacts ?? [])
+      .filter((item) => contactWeight(item, scene.value.timeline, frame.value))
+      .map((item) => item.limb),
   )
   const canUndo = computed(() => past.value.length > 0)
   const canRedo = computed(() => future.value.length > 0)
@@ -209,8 +233,12 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
   function select(id: string | null, part: PoseJoint | null = null) {
     if (owner.value === null) return
     scene.value = selectSceneInstance(scene.value, id)
-    joint.value = id ? part : null
-    if (part) tool.value = 'pose'
+    if (part && tool.value === 'hold')
+      chosenLimb.value = limbOf(part) ?? chosenLimb.value
+    else {
+      joint.value = id ? part : null
+      if (part) tool.value = 'pose'
+    }
   }
 
   function reportStage(
@@ -221,6 +249,37 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
     loading.value = pending
     failed.value = missing
     rigged.value = posable
+  }
+
+  function reportReach(missed: string[]) {
+    short.value = missed
+  }
+
+  function setContact(id: string, next: SceneContact) {
+    pause()
+    commit(
+      setSceneContact(scene.value, id, next),
+      `${id}:${next.limb}:${next.to?.id}:${next.to?.joint}`,
+    )
+  }
+
+  function letGo(id: string, part: SceneLimb) {
+    pause()
+    commit(removeSceneContact(scene.value, id, part))
+  }
+
+  function startOver(id: string) {
+    const state = selectedState.value
+    if (!state) return
+    pause()
+    commit(
+      updateSceneInstance(scene.value, id, {
+        transform: state.transform,
+        pose: {},
+        keys: [],
+        contacts: [],
+      }),
+    )
   }
 
   function rename(id: string, name: string) {
@@ -351,6 +410,11 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
     loading,
     failed,
     rigged,
+    limb,
+    chosenLimb,
+    contact,
+    held,
+    short,
     copiedPose,
     selected,
     selectedState,
@@ -363,6 +427,10 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
     duplicate,
     select,
     reportStage,
+    reportReach,
+    setContact,
+    letGo,
+    startOver,
     rename,
     transform,
     reset,

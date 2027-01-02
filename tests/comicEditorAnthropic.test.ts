@@ -215,10 +215,7 @@ test('maps exhausted 529 overloaded responses to 503', async () => {
   let calls = 0
   const fetchImpl = (async () => {
     calls += 1
-    return jsonResponse(
-      { error: { message: 'Overloaded' } },
-      { status: 529 },
-    )
+    return jsonResponse({ error: { message: 'Overloaded' } }, { status: 529 })
   }) as unknown as typeof fetch
 
   await assert.rejects(

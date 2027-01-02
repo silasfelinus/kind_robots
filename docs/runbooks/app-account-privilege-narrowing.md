@@ -125,9 +125,21 @@ process. The dedicated `kindrobot_migrate` identity is the schema-changing lane.
 
 ## 5. Verify immediately
 
-Confirm the effective grants directly in MariaDB using `information_schema`
-privilege tables (unlike `SHOW GRANTS`, these tables do not contain password
-hashes or authentication strings, so the query cannot print a secret):
+First, connect through the application lane (using the same `DATABASE_URL`
+account the running app uses) and confirm the matched account identity and
+selected database:
+
+```sql
+SELECT CURRENT_USER() AS effective_account, DATABASE() AS active_db;
+```
+
+Confirm `effective_account` is `'kindrobot'@'%'` (not a narrower host-specific
+account) and `active_db` is `kindblank_fresh`.
+
+Next, from the admin MariaDB session, verify all direct and role-inherited
+privileges for that exact user and host using metadata tables that do not store
+password hashes or authentication strings (so the queries cannot print a
+secret):
 
 ```sql
 SELECT GRANTEE, PRIVILEGE_TYPE, IS_GRANTABLE
@@ -142,6 +154,18 @@ ORDER BY TABLE_SCHEMA, PRIVILEGE_TYPE;
 SELECT GRANTEE, TABLE_SCHEMA, TABLE_NAME, PRIVILEGE_TYPE
 FROM information_schema.TABLE_PRIVILEGES
 WHERE GRANTEE = '''kindrobot''@''%''';
+
+SELECT GRANTEE, TABLE_SCHEMA, TABLE_NAME, COLUMN_NAME, PRIVILEGE_TYPE
+FROM information_schema.COLUMN_PRIVILEGES
+WHERE GRANTEE = '''kindrobot''@''%''';
+
+SELECT Host, User, Role, Admin_option
+FROM mysql.roles_mapping
+WHERE User = 'kindrobot' AND Host = '%';
+
+SELECT Host, Db, User, Routine_name, Routine_type, Proc_priv
+FROM mysql.procs_priv
+WHERE User = 'kindrobot' AND Host = '%';
 ```
 
 Verify that the results contain **only**:
@@ -150,7 +174,9 @@ Verify that the results contain **only**:
 - `SCHEMA_PRIVILEGES`: four rows on `kindblank_fresh` — `DELETE`, `INSERT`,
   `SELECT`, `UPDATE`, all with `IS_GRANTABLE = 'NO'` (and zero rows on
   `kindrobots`, `kindblank`, or `kindblank_shadow`)
-- `TABLE_PRIVILEGES`: zero rows (no bespoke table-level grants)
+- `TABLE_PRIVILEGES`, `COLUMN_PRIVILEGES`, `mysql.roles_mapping`, and
+  `mysql.procs_priv`: zero rows (no bespoke table, column, role, or routine
+  grants)
 
 Then exercise the production app through normal application paths, including at
 least one read and one write. The art queue is a useful smoke path because it
@@ -166,7 +192,7 @@ state as a troubleshooting shortcut.
 
 The long-term failure mode is configuration drift: a wide grant gets handed out
 during an incident and survives after the incident is over. Re-run the
-`information_schema` privilege queries above whenever database credentials or
+identity check and privilege queries above whenever database credentials or
 ProxySQL/MariaDB routing are changed.
 
 Two adjacent hardening items remain separate from this grant cleanup:

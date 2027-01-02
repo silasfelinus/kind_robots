@@ -45,30 +45,42 @@ npx prisma generate
 ### Manual migration-diff fix (when the shadow DB path doesn't apply cleanly)
 
 `prisma.config.ts` configures the multi-file schema directory (`schema: 'prisma'`) and
-requires `MIGRATION_DATABASE_URL` for all migration/execute commands:
+requires `MIGRATION_DATABASE_URL` for all migration/execute commands. Export
+`MIGRATION_DATABASE_URL` in your shell first (never commit it or add it to `.env`), and
+run each phase separately so a failed diff or partial apply is never recorded as applied:
+
+1. Generate and inspect the SQL (refusing an empty diff):
 
 ```bash
-# Set MIGRATION_DATABASE_URL in your shell first (never commit it or put it in .env)
-# 1) Create SQL from live DB vs multi-file schema (no shadow)
 npx prisma migrate diff \
   --from-config-datasource \
   --to-schema prisma \
-  --script > migration.sql
+  --script > migration.sql \
+  && test -s migration.sql \
+  && cat migration.sql
+```
 
-# Inspect migration.sql before applying it!
-# 2) Apply it to the DB (uses prisma.config.ts + MIGRATION_DATABASE_URL)
+2. Only after reviewing `migration.sql`, apply it and confirm it exited cleanly:
+
+```bash
 npx prisma db execute --file migration.sql
+```
 
-# 3) Record it as a proper migration folder (replace describe_change with a short snake_case name)
-NAME="describe_change"
-TS=$(date +%Y%m%d%H%M%S); MIGR="${TS}_${NAME}"
-mkdir -p prisma/migrations/"$MIGR"
-mv migration.sql prisma/migrations/"$MIGR"/migration.sql
-npx prisma migrate resolve --applied "$MIGR"
+3. Only after step 2 succeeds without error, record the migration folder, resolve it,
+   and verify status (replace `describe_change` with a short snake_case name):
 
-# 4) Regenerate + sanity check
-npx prisma generate
-npx prisma migrate status
+```bash
+(
+  set -euo pipefail
+  NAME="describe_change"
+  TS=$(date +%Y%m%d%H%M%S)
+  MIGR="${TS}_${NAME}"
+  mkdir -p "prisma/migrations/${MIGR}"
+  mv migration.sql "prisma/migrations/${MIGR}/migration.sql"
+  npx prisma migrate resolve --applied "$MIGR"
+  npx prisma generate
+  npx prisma migrate status
+)
 ```
 
 ## Tests
@@ -96,22 +108,37 @@ node ./utils/scripts/convertImagesToWebp.mjs <source-dir> <source-dir>/webp
 
 ## Recovering from a whitespace-only git desync
 
-If `git status` shows tracked files diverged from `origin/main` by whitespace-only churn:
+If `git status` shows tracked files with suspected whitespace-only churn, inspect first
+without modifying anything:
 
 ```bash
-# Inspect status, staged changes, and unstaged changes separately before discarding anything
 git status --short
 git diff --cached --stat
 git diff --summary
-git diff --check
-git diff --ignore-space-at-eol --stat
+git diff -w --stat
+```
 
-# Discard unstaged tracked working-tree noise without touching staged or untracked files
-git restore --worktree .
-git status --short
+If `git diff -w --stat` confirms specific unstaged files have zero non-whitespace
+changes, restore only those explicitly reviewed paths (leaving staged and untracked
+files untouched):
 
-# Only when the index and working tree are clean and you have no unpushed commits:
-git fetch origin
-git reset --hard origin/main
+```bash
+git restore --worktree -- path/to/file1 path/to/file2
 git status --short
+```
+
+If you also want to fast-forward `main` to `origin/main`, confirm you are on `main`,
+the index and working tree are clean, and there are no local commits before syncing:
+
+```bash
+git branch --show-current
+git status --short
+git fetch origin && git log --oneline origin/main..HEAD
+```
+
+Only when `git branch --show-current` prints `main` and both `git status --short` and
+`git log --oneline origin/main..HEAD` are empty:
+
+```bash
+git merge --ff-only origin/main
 ```

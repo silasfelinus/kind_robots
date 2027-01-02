@@ -95,8 +95,26 @@ test('private staging is owner-scoped and revocation removes approved catalog an
     bytes,
   )
   assert.equal(await inspectStudioImport(row, 8, null, { readPrivate }), null)
-  await symlink(join(root, '7'), join(root, '8'))
-  assert.equal(await stage(8, digest), null)
+  await symlink(join(root, '7'), join(root, '9'))
+  assert.equal(await stage(9, digest), null)
+  const secondPath = join(root, '8', digest)
+  await mkdir(secondPath, { recursive: true })
+  await writeFile(join(secondPath, 'model.glb'), bytes)
+  await writeFile(
+    join(secondPath, 'grant.json'),
+    JSON.stringify({ ...grant, ownerId: 8, rightsId: 'second-owner-grant' }),
+  )
+  const secondMaterial = await stage(8, digest)
+  assert.ok(secondMaterial)
+  const secondApproval = authorizePrivateStudioImport(
+    8,
+    digest,
+    'Other private prop',
+    secondMaterial,
+  )
+  assert.ok(secondApproval)
+  assert.notEqual(secondApproval.attemptFingerprint, row.attemptFingerprint)
+  assert.equal(await inspectStudioImport(row, 8, null, { readPrivate }), null)
   for (const override of [
     { ownerId: 8 },
     { status: 'revoked' },
@@ -116,4 +134,5 @@ test('private staging is owner-scoped and revocation removes approved catalog an
   await save()
   await writeFile(join(ownerPath, 'model.glb'), Buffer.from('wrong bytes'))
   assert.equal(await stage(7, digest), null)
+  assert.deepEqual((await stage(8, digest))?.bytes, bytes)
 })

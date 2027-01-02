@@ -291,7 +291,7 @@
                   class="btn btn-outline btn-sm mt-auto rounded-2xl"
                 >
                   <Icon name="kind-icon:image" class="kr-icon-4" />
-                  Choose art
+                  Browse art
                 </NuxtLink>
               </div>
             </article>
@@ -334,7 +334,7 @@
         <section v-if="featuredArt.length" class="space-y-3">
           <div class="flex flex-wrap items-end justify-between gap-2">
             <div>
-              <p class="kr-text-eyebrow text-primary">Featured prints</p>
+              <p class="kr-text-eyebrow text-primary">Featured preview art</p>
               <h3 class="kr-text-black-xl text-base-content">
                 Curated storefront art
               </h3>
@@ -351,24 +351,30 @@
             >
               <img
                 :src="resolveArtImageThumbSrc(art)"
-                :alt="art.promptString || 'Featured print'"
+                :alt="art.promptString || 'Featured preview artwork'"
                 class="h-44 w-full object-cover"
                 loading="lazy"
               />
 
               <div class="flex min-h-36 flex-col gap-2 p-4">
                 <p class="kr-text-dim-sm-70 line-clamp-2">
-                  {{ art.promptString || 'Featured print' }}
+                  {{ art.promptString || 'Featured storefront art' }}
                 </p>
 
                 <button
-                  v-if="printCatalogEntry"
                   type="button"
-                  class="btn btn-sm btn-outline mt-auto rounded-2xl"
-                  @click="addFeaturedPrint(art)"
+                  class="btn btn-sm mt-auto rounded-2xl"
+                  :class="
+                    previewArt?.id === art.id ? 'btn-primary' : 'btn-outline'
+                  "
+                  @click="selectedPreviewArt = art"
                 >
-                  <Icon name="kind-icon:plus" class="kr-icon-4" />
-                  Add print · ${{ printCatalogEntry.price.toFixed(2) }}
+                  <Icon name="kind-icon:image" class="kr-icon-4" />
+                  {{
+                    previewArt?.id === art.id
+                      ? 'Previewing on mockups'
+                      : 'Preview on mockups'
+                  }}
                 </button>
               </div>
             </article>
@@ -440,10 +446,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCartStore } from '@/stores/cartStore'
 import { performFetch } from '@/stores/utils'
-import {
-  resolveArtImageSrc,
-  resolveArtImageThumbSrc,
-} from '@/utils/artImageSrc'
+import { resolveArtImageThumbSrc } from '@/utils/artImageSrc'
 import { cartItems, type CartItem } from '@/stores/seeds/cartItems'
 import type { ArtImage } from '~/prisma/generated/prisma/client'
 
@@ -459,7 +462,6 @@ const selectedPreviewArt = ref<FeaturedArtImage | null>(null)
 
 const tokensCatalogEntry = cartItems.find((item) => item.id === 'tokens')
 const donationCatalogEntry = cartItems.find((item) => item.id === 'donation')
-const printCatalogEntry = cartItems.find((item) => item.id === 'print')
 
 const physicalCatalog = cartItems.filter(
   (item) =>
@@ -517,19 +519,6 @@ function addCatalogItem(item: CartItem) {
     quantity: 1,
     price: item.price,
     notes: item.label,
-  })
-}
-
-function addFeaturedPrint(art: FeaturedArtImage) {
-  if (!printCatalogEntry) return
-
-  cartStore.addItem({
-    type: printCatalogEntry.type,
-    artImageId: art.id,
-    imageUrl: resolveArtImageSrc(art),
-    quantity: 1,
-    price: printCatalogEntry.price,
-    notes: art.promptString || printCatalogEntry.label,
   })
 }
 

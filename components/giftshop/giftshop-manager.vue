@@ -73,29 +73,45 @@
                   : 'Subscription checkout cancelled. No charge was made.'
               }}
             </div>
+            <div
+              v-if="billingNotice"
+              class="flex flex-wrap items-center justify-center gap-3 rounded-xl border p-3 text-center text-sm font-medium"
+              :class="
+                billingNotice === 'refreshed'
+                  ? 'kr-note-success'
+                  : 'kr-note-warning'
+              "
+            >
+              <span>
+                {{
+                  billingNotice === 'refreshed'
+                    ? 'Returned from Stripe Billing — your subscription details are refreshed below.'
+                    : billingNotice === 'expired'
+                      ? 'Returned from Stripe Billing, but your session needs sign-in again to refresh subscription details.'
+                      : 'Returned from Stripe Billing, but we could not refresh your subscription details right now.'
+                }}
+              </span>
+              <button
+                v-if="billingNotice === 'unavailable'"
+                type="button"
+                class="btn btn-xs btn-outline rounded-xl"
+                :disabled="retryingBilling"
+                @click="refreshBillingState"
+              >
+                <Icon
+                  name="kind-icon:refresh"
+                  class="kr-icon-3"
+                  :class="retryingBilling ? 'animate-spin' : ''"
+                />
+                {{ retryingBilling ? 'Retrying...' : 'Retry' }}
+              </button>
+            </div>
             <mana-wallet />
             <credit-purchase />
             <subscription-manager />
           </div>
 
-          <div
-            v-else
-            class="flex min-h-full flex-col items-center justify-center gap-3 text-center"
-          >
-            <Icon name="kind-icon:forum" class="kr-icon-primary-12" />
-
-            <div class="max-w-xl space-y-2">
-              <h2 class="kr-text-black-2xl text-base-content">
-                Giftshop Forum
-              </h2>
-
-              <p class="kr-text-dim-sm-70 leading-relaxed">
-                The butterflies are drafting community guidelines in glitter
-                ink. This tab is wired to the dashboard canon and ready for the
-                real forum component when it lands.
-              </p>
-            </div>
-          </div>
+          <forum-thread v-else />
         </div>
       </section>
 
@@ -142,6 +158,8 @@ const isLoadingManager = ref(false)
 const managerError = ref<string | null>(null)
 const manaTopupNotice = ref<'success' | 'cancelled' | null>(null)
 const subscriptionNotice = ref<'success' | 'cancelled' | null>(null)
+const billingNotice = ref<'refreshed' | 'expired' | 'unavailable' | null>(null)
+const retryingBilling = ref(false)
 
 const dashboardKey = computed(() => {
   return navStore.dashboardShell.dashboardKey || defaultDashboardKey
@@ -167,35 +185,8 @@ const managerSummary = computed(() => {
   return `The butterflies run the sanctuary, shop, forum, billing, sponsorship, cart review, wallet audits, about page, and allegedly the website. Current cart: ${cartText}.`
 })
 
-const swarmMemo = computed(() => {
-  const messages: Record<GiftshopTabKey, string> = {
-    community:
-      'Sanctuary first. Commerce second. Tiny winged governance always.',
-    giftshop:
-      'Every artifact is inspected for whimsy, structural integrity, and whether AMI thinks it has main character energy.',
-    forum:
-      'Forum open. The butterflies are moderating discourse with tiny clipboards and unreasonable confidence.',
-    mana: 'Wallet open. The butterflies audit every mana transaction with tiny green visors and zero chill.',
-    mermaids:
-      'Lagoon open. The butterflies are rowing Silas’s novel out to the tide, guarding the one paragraph of AI like it owes them money.',
-  }
-
-  return messages[activeTab.value]
-})
-
 onMounted(async () => {
   await refreshManagerData()
-
-  // The 'mermaids' tab routes to its own page (/mermaids) rather than
-  // rendering in-place here, but navStore's persisted dashboard tab can still
-  // land on 'mermaids' (e.g. a stale selection from a prior visit) when this
-  // component mounts on /sanctuary directly. Without this, activeTab falls
-  // through the template's catch-all "misplaced tab" warning instead of
-  // reaching the real content. Send the visitor where the tab itself points.
-  if (storedTab.value === 'mermaids') {
-    await router.replace('/mermaids')
-    return
-  }
 
   const topupQuery = route.query.manaTopup
   if (topupQuery === 'success' || topupQuery === 'cancelled') {
@@ -218,6 +209,19 @@ onMounted(async () => {
     return
   }
 
+  if (route.query.billing === 'returned') {
+    setTab('mana')
+    await refreshBillingState()
+    const { billing: _drop, ...restQuery } = route.query
+    router.replace({ query: restQuery })
+    return
+  }
+
+  if (storedTab.value === 'mermaids') {
+    await router.replace('/mermaids')
+    return
+  }
+
   if (!isDashboardTabKey(defaultDashboardKey, storedTab.value)) {
     setTab(dashboardConfig.defaultTab)
   }
@@ -229,6 +233,21 @@ function setTab(tab: string): void {
     : dashboardConfig.defaultTab
 
   navStore.setDashboardTab?.(dashboardKey.value, nextTab)
+}
+
+async function refreshBillingState(): Promise<void> {
+  retryingBilling.value = true
+  try {
+    const validation = await userStore.validateAndFetchUserData()
+    billingNotice.value =
+      validation === 'valid'
+        ? 'refreshed'
+        : validation === 'invalid'
+          ? 'expired'
+          : 'unavailable'
+  } finally {
+    retryingBilling.value = false
+  }
 }
 
 async function refreshManagerData(): Promise<void> {

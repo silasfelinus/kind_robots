@@ -34,13 +34,33 @@ export interface CartItem {
   needsArt: boolean
 }
 
+export const DEFAULT_CART_ITEM_IMAGE = '/icon-512x512.png'
+
+// Shipping-address collection in Stripe Checkout and Printful order submission
+// (submitPodOrder in server/utils/podVendorClient.ts) are not wired yet.
+export const POD_FULFILLMENT_PIPELINE_READY = false
+
+const UNAVAILABLE_PHYSICAL_CART_TYPES = new Set<string>([
+  'print',
+  'shirt',
+  'sticker',
+  'mug',
+  'book',
+])
+
+export function isPhysicalCartItemUnavailable(type: string): boolean {
+  if (!UNAVAILABLE_PHYSICAL_CART_TYPES.has(type)) return false
+  if (type === 'book') return true
+  return !POD_FULFILLMENT_PIPELINE_READY
+}
+
 export const cartItems: CartItem[] = [
   {
     id: 'print',
     label: 'Art Print',
     type: 'print',
     price: 12.99,
-    image: '/img/products/print.png',
+    image: DEFAULT_CART_ITEM_IMAGE,
     description: 'High-quality matte paper print for your wall.',
     needsArt: true,
   },
@@ -49,7 +69,7 @@ export const cartItems: CartItem[] = [
     label: 'T-Shirt',
     type: 'shirt',
     price: 24.99,
-    image: '/img/products/shirt.png',
+    image: DEFAULT_CART_ITEM_IMAGE,
     description: 'Comfy cotton tee with your art printed front and center.',
     needsArt: true,
   },
@@ -58,7 +78,7 @@ export const cartItems: CartItem[] = [
     label: 'Sticker',
     type: 'sticker',
     price: 4.99,
-    image: '/img/products/sticker.png',
+    image: DEFAULT_CART_ITEM_IMAGE,
     description: 'Durable vinyl sticker with vibrant color.',
     needsArt: true,
   },
@@ -67,7 +87,7 @@ export const cartItems: CartItem[] = [
     label: 'Mug',
     type: 'mug',
     price: 16.49,
-    image: '/img/products/mug.png',
+    image: DEFAULT_CART_ITEM_IMAGE,
     description: '11oz ceramic mug, microwave & dishwasher safe.',
     needsArt: true,
   },
@@ -76,7 +96,7 @@ export const cartItems: CartItem[] = [
     label: '$1 AMF-Designated Donation',
     type: 'donation',
     price: 1.0,
-    image: '/img/products/donation.png',
+    image: DEFAULT_CART_ITEM_IMAGE,
     description:
       'Collected by Kind Robots through Stripe and recorded separately for Against Malaria Foundation remittance.',
     needsArt: false,
@@ -86,7 +106,7 @@ export const cartItems: CartItem[] = [
     label: '100 Boost Tokens',
     type: 'tokens',
     price: 5.0,
-    image: '/img/products/tokens.png',
+    image: DEFAULT_CART_ITEM_IMAGE,
     description: 'Get 100 boost tokens for art, bots, or bonus features.',
     needsArt: false,
   },
@@ -95,7 +115,7 @@ export const cartItems: CartItem[] = [
     label: 'Mermaids of Venice (Signed)',
     type: 'book',
     price: 20.0,
-    image: '/img/products/book.png',
+    image: DEFAULT_CART_ITEM_IMAGE,
     description: 'Silas Knight’s stunning debut. Signed. Ships globally.',
     needsArt: false,
   },

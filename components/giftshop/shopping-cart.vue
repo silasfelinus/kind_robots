@@ -68,6 +68,13 @@
               >
                 Artwork #{{ item.artImageId }}
               </p>
+              <p
+                v-if="isPhysicalCartItemUnavailable(item.type)"
+                class="mt-1 text-xs font-semibold text-warning"
+              >
+                Physical fulfillment is not open for checkout yet. Remove this
+                item to continue.
+              </p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2 text-sm">
@@ -121,7 +128,7 @@
           <button
             type="button"
             class="btn btn-primary btn-lg rounded-2xl"
-            :disabled="cartStore.loading"
+            :disabled="cartStore.loading || hasUnavailablePhysicalItems"
             @click="checkout"
           >
             <Icon
@@ -136,6 +143,15 @@
     </template>
 
     <div
+      v-if="hasUnavailablePhysicalItems"
+      class="kr-note kr-note-warning"
+      role="alert"
+    >
+      Physical print and book fulfillment is not connected yet. Remove physical
+      items from your cart to check out Boost Tokens or donations.
+    </div>
+
+    <div
       v-if="checkoutMessage || cartStore.lastError"
       class="kr-text-error-sm rounded-2xl border border-error/30 bg-error/10 p-4"
       role="alert"
@@ -146,9 +162,10 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useCartStore } from '@/stores/cartStore'
+import { isPhysicalCartItemUnavailable } from '@/stores/seeds/cartItems'
 import { useUserStore } from '@/stores/userStore'
 
 const cartStore = useCartStore()
@@ -156,6 +173,9 @@ const userStore = useUserStore()
 const router = useRouter()
 const quantities = reactive<Record<string, number>>({})
 const checkoutMessage = ref('')
+const hasUnavailablePhysicalItems = computed(() =>
+  cartStore.items.some((item) => isPhysicalCartItemUnavailable(item.type)),
+)
 
 watch(
   () => cartStore.items.map((item) => ({ id: item.id, quantity: item.quantity })),

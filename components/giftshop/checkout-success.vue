@@ -56,6 +56,7 @@ import { performFetch } from '@/stores/utils'
 
 type CheckoutStatusData = {
   sessionId: string
+  kind?: 'giftshop_checkout' | 'pod_checkout'
   status: string | null
   paymentStatus: string
   paid: boolean
@@ -80,6 +81,9 @@ const heading = computed(() => {
 
 const message = computed(() => {
   if (state.value === 'paid') {
+    if (checkoutStatus.value?.kind === 'pod_checkout') {
+      return 'Stripe confirmed the charge, and print fulfillment is being recorded by the secure webhook.'
+    }
     return 'Stripe confirmed the charge. Your cart has been cleared, and fulfillment is being recorded by the secure webhook.'
   }
 
@@ -153,7 +157,9 @@ onMounted(async () => {
     return
   }
 
-  cartStore.clearCart()
+  if (result.data.kind !== 'pod_checkout') {
+    cartStore.clearCart()
+  }
   state.value = 'paid'
 })
 </script>

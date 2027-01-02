@@ -63,6 +63,7 @@ const navStore = useNavStore()
 const isLoadingManager = ref(false)
 const managerError = ref<string | null>(null)
 let routeSyncReady = false
+let pendingRouteSync = false
 let isUnmounted = false
 
 const managerSummary = computed(() => {
@@ -118,7 +119,11 @@ async function refreshManagerData() {
 watch(
   () => [route.query.characterId, route.query.character],
   () => {
-    if (!routeSyncReady || isUnmounted) return
+    if (isUnmounted) return
+    if (!routeSyncReady) {
+      pendingRouteSync = true
+      return
+    }
     void syncCharacterFromRoute()
   },
 )
@@ -130,8 +135,13 @@ onBeforeUnmount(() => {
 onMounted(async () => {
   await loadManagerData()
   if (isUnmounted) return
+  pendingRouteSync = false
   await syncCharacterFromRoute()
   if (isUnmounted) return
   routeSyncReady = true
+  if (pendingRouteSync) {
+    pendingRouteSync = false
+    await syncCharacterFromRoute()
+  }
 })
 </script>

@@ -72,6 +72,7 @@ const serverStore = useServerStore()
 const isLoadingManager = ref(false)
 const managerError = ref<string | null>(null)
 let routeSyncReady = false
+let pendingRouteSync = false
 let isUnmounted = false
 
 /** Blank form for a fresh scenario. */
@@ -201,7 +202,11 @@ async function syncScenarioFromRoute(): Promise<void> {
 watch(
   () => [route.query.scenarioId, route.query.scenario],
   () => {
-    if (!routeSyncReady || isUnmounted) return
+    if (isUnmounted) return
+    if (!routeSyncReady) {
+      pendingRouteSync = true
+      return
+    }
     void syncScenarioFromRoute()
   },
 )
@@ -224,14 +229,24 @@ onMounted(async () => {
   if (route.query.scenario === 'new') {
     navStore.setDashboardTab(dashboardKey, 'add')
     const { scenario: _drop, ...restQuery } = route.query
+    pendingRouteSync = false
     await router.replace({ query: restQuery })
     if (isUnmounted) return
     routeSyncReady = true
+    if (pendingRouteSync) {
+      pendingRouteSync = false
+      await syncScenarioFromRoute()
+    }
     return
   }
 
+  pendingRouteSync = false
   await syncScenarioFromRoute()
   if (isUnmounted) return
   routeSyncReady = true
+  if (pendingRouteSync) {
+    pendingRouteSync = false
+    await syncScenarioFromRoute()
+  }
 })
 </script>

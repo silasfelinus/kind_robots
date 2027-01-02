@@ -48,6 +48,7 @@ const navStore = useNavStore()
 const isLoadingManager = ref(false)
 const managerError = ref<string | null>(null)
 let routeSyncReady = false
+let pendingRouteSync = false
 let isUnmounted = false
 
 const botFormMode = computed<'add' | 'edit'>(() => {
@@ -105,7 +106,11 @@ async function handleBotSaved() {
 watch(
   () => [route.query.botId, route.query.bot],
   () => {
-    if (!routeSyncReady || isUnmounted) return
+    if (isUnmounted) return
+    if (!routeSyncReady) {
+      pendingRouteSync = true
+      return
+    }
     void syncBotFromRoute()
   },
 )
@@ -117,8 +122,13 @@ onBeforeUnmount(() => {
 onMounted(async () => {
   await loadManagerData()
   if (isUnmounted) return
+  pendingRouteSync = false
   await syncBotFromRoute()
   if (isUnmounted) return
   routeSyncReady = true
+  if (pendingRouteSync) {
+    pendingRouteSync = false
+    await syncBotFromRoute()
+  }
 })
 </script>

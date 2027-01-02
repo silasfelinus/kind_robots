@@ -78,6 +78,7 @@ const dashboardKey = 'dream'
 const isLoadingManager = ref(false)
 const managerError = ref<string | null>(null)
 let routeSyncReady = false
+let pendingRouteSync = false
 let isUnmounted = false
 
 const managerSummary = computed(() => {
@@ -233,7 +234,11 @@ async function syncDreamFromRoute(): Promise<void> {
 watch(
   () => [route.query.dreamId, route.query.dream],
   () => {
-    if (!routeSyncReady || isUnmounted) return
+    if (isUnmounted) return
+    if (!routeSyncReady) {
+      pendingRouteSync = true
+      return
+    }
     void syncDreamFromRoute()
   },
 )
@@ -245,9 +250,14 @@ onBeforeUnmount(() => {
 onMounted(async () => {
   await loadManagerData()
   if (isUnmounted) return
+  pendingRouteSync = false
   await syncDreamFromRoute()
   if (isUnmounted) return
   routeSyncReady = true
+  if (pendingRouteSync) {
+    pendingRouteSync = false
+    await syncDreamFromRoute()
+  }
 })
 
 onUnmounted(() => {

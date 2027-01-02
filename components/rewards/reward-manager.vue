@@ -60,6 +60,7 @@ const isLoadingManager = ref(false)
 const managerError = ref<string | null>(null)
 const rewardFacetIds = ref<number[]>([])
 let routeSyncReady = false
+let pendingRouteSync = false
 let isUnmounted = false
 
 async function loadManagerData(force = false) {
@@ -144,7 +145,11 @@ async function syncRewardFromRoute(): Promise<void> {
 watch(
   () => [route.query.rewardId, route.query.reward],
   () => {
-    if (!routeSyncReady || isUnmounted) return
+    if (isUnmounted) return
+    if (!routeSyncReady) {
+      pendingRouteSync = true
+      return
+    }
     void syncRewardFromRoute()
   },
 )
@@ -156,8 +161,13 @@ onBeforeUnmount(() => {
 onMounted(async () => {
   await loadManagerData()
   if (isUnmounted) return
+  pendingRouteSync = false
   await syncRewardFromRoute()
   if (isUnmounted) return
   routeSyncReady = true
+  if (pendingRouteSync) {
+    pendingRouteSync = false
+    await syncRewardFromRoute()
+  }
 })
 </script>

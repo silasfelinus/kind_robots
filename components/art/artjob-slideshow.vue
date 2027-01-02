@@ -450,6 +450,7 @@ import {
 } from '@/utils/artJobFields'
 import {
   focusFirstElement,
+  getFocusableElements,
   restoreFocus,
   trapFocusKeydown,
 } from '@/utils/focusTrap'
@@ -733,9 +734,19 @@ function close(): void {
 function handleTabKeydown(event: KeyboardEvent): void {
   if (!chromeVisible.value) {
     event.preventDefault()
+    const reverse = event.shiftKey
     wakeChrome()
     void nextTick(() => {
-      if (!unmounted) focusFirstElement(rootElement.value)
+      if (unmounted) return
+      if (reverse) {
+        const focusable = getFocusableElements(rootElement.value)
+        const last = focusable[focusable.length - 1]
+        if (last) {
+          last.focus()
+          return
+        }
+      }
+      focusFirstElement(rootElement.value)
     })
     return
   }

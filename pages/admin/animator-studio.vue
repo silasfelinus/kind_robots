@@ -121,7 +121,7 @@
       </div>
 
       <aside
-        class="kr-scroll flex shrink-0 flex-col gap-3 overflow-y-auto rounded-2xl border border-base-content/10 bg-base-100 p-3 lg:max-h-none lg:w-96"
+        class="kr-scroll flex shrink-0 flex-col gap-3 overflow-y-auto rounded-2xl border border-base-content/10 bg-base-100 p-3 lg:max-h-none lg:w-96 lg:flex-none"
         :class="pane === 'scene' ? 'max-h-[32%] sm:max-h-[40%]' : 'max-h-[48%]'"
       >
         <template v-if="pane === 'owned' && handoff.active">

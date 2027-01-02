@@ -2,7 +2,7 @@
   <main class="kr-surface" data-testid="rainbow-guided-admin">
     <header-page-bar compact>
       <span class="text-sm font-bold"
-        >Rainbow Space Princess VR � Admin review</span
+        >Rainbow Space Princess VR · Admin review</span
       >
     </header-page-bar>
     <div
@@ -50,7 +50,7 @@
             class="max-h-[68vh] w-full bg-[#17152a] object-contain"
           />
           <figcaption class="space-y-2 p-5">
-            <p class="badge badge-info">Concept art � not playable</p>
+            <p class="badge badge-info">Concept art · not playable</p>
             <h1 class="text-2xl font-black">Pinkwake Estuary</h1>
             <p>
               This is a look at the world, not the cockpit. The VR design puts

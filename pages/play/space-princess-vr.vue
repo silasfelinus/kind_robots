@@ -61,7 +61,7 @@
               class="aspect-[3/2] w-full rounded-2xl border border-base-300 object-cover object-center"
             />
             <figcaption class="mt-2 text-sm">
-              Pinkwake Estuary flight study � Stickerbomb Supernova
+              Pinkwake Estuary flight study · Stickerbomb Supernova
             </figcaption>
           </figure>
         </header>

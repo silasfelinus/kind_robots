@@ -43,7 +43,7 @@ export const PROJECT_PLACEMENTS: Record<string, ProjectPlacement> = {
     route: '/admin/daily-dream-studio',
   },
   holodeck: {
-    channelKey: 'arcade',
+    channelKey: 'projects',
     tabKey: 'holodeck',
     route: '/play/holodeck',
   },

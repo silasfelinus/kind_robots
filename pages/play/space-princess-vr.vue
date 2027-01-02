@@ -1,102 +1,114 @@
 <template>
-  <main
-    class="mx-auto w-full max-w-7xl space-y-12 px-4 pt-4 pb-12 sm:px-8"
-    data-testid="space-princess-vr-preview"
-  >
-    <header
-      class="grid gap-6 overflow-hidden rounded-2xl border border-base-300 bg-base-200 p-5 sm:p-8 lg:grid-cols-2 lg:items-center"
+  <main class="kr-surface" data-testid="space-princess-vr-preview">
+    <div
+      class="kr-scroll focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
+      role="region"
+      aria-label="Space Princess VR preview and Pinkwake studies"
+      tabindex="0"
     >
-      <div>
-        <span class="badge badge-info badge-sm font-bold">In development</span>
-        <h1 class="mt-3 text-4xl font-black tracking-tight sm:text-6xl">
-          Space Princess VR
-        </h1>
-        <p class="my-4 max-w-xl text-base leading-relaxed">
-          Take the captain’s chair. A giant curved viewport opens onto outer
-          space ahead. Look over your shoulder and the bridge opens up behind
-          you, with the crew at their stations and the ship in view.
-        </p>
-        <p class="mb-5 max-w-xl text-sm leading-relaxed">
-          A seated, on-rails shooter for Holodeck, with controller aiming and
-          giant creature encounters. The artwork below explores the look; the VR
-          game is not playable yet.
-        </p>
-        <nav class="flex flex-wrap gap-3" aria-label="Space Princess preview">
-          <a
-            class="btn btn-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
-            href="#style-studies"
-            >Compare checkpoint styles</a
-          >
-          <a
-            class="btn btn-outline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
-            href="/play/rainbow-bullet-hell-space-princess"
-            data-testid="space-princess-original"
-            >Play the original browser game</a
-          >
-          <NuxtLink
-            v-if="user.isAdmin"
-            to="/admin/rainbow-bullet-hell-space-princess"
-            class="btn btn-outline"
-          >
-            Admin review
-          </NuxtLink>
-        </nav>
-      </div>
-      <figure>
-        <img
-          :src="artPath(concepts[0][0])"
-          :alt="concepts[0][3]"
-          width="760"
-          height="760"
-          fetchpriority="high"
-          class="aspect-[3/2] w-full rounded-2xl border border-base-300 object-cover object-center"
-        />
-        <figcaption class="mt-2 text-sm">
-          Pinkwake Estuary flight study · Stickerbomb Supernova
-        </figcaption>
-      </figure>
-    </header>
-    <section
-      id="style-studies"
-      class="scroll-mt-24"
-      aria-labelledby="style-studies-heading"
-    >
-      <h2 id="style-studies-heading" class="text-3xl font-bold">
-        One flight path, twelve looks
-      </h2>
-      <p class="mt-2 mb-5 max-w-2xl text-sm leading-relaxed">
-        Compare the original Pinkwake Estuary renders. Every card names its
-        style and model checkpoint. Open an image to see the full study. These
-        are concept tests, not final game screenshots.
-      </p>
-      <ul
-        class="grid list-none gap-4 sm:grid-cols-2 lg:grid-cols-3"
-        role="list"
-      >
-        <li v-for="[slug, title, checkpoint, alt] in concepts" :key="slug">
-          <a
-            :href="artPath(slug)"
-            class="block overflow-hidden rounded-2xl border border-base-300 bg-base-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
-            :aria-label="`Open full ${title} concept, ${checkpoint}`"
-            data-testid="space-princess-concept"
-          >
+      <div class="mx-auto w-full max-w-7xl space-y-12 px-4 pt-4 pb-12 sm:px-8">
+        <header
+          class="grid gap-6 overflow-hidden rounded-2xl border border-base-300 bg-base-200 p-5 sm:p-8 lg:grid-cols-2 lg:items-center"
+        >
+          <div>
+            <span class="badge badge-info badge-sm font-bold"
+              >In development</span
+            >
+            <h1 class="mt-3 text-4xl font-black tracking-tight sm:text-6xl">
+              Space Princess VR
+            </h1>
+            <p class="my-4 max-w-xl text-base leading-relaxed">
+              Take the captain's chair. A giant curved viewport opens onto outer
+              space ahead. Look over your shoulder and the bridge opens up
+              behind you, with the crew at their stations and the ship in view.
+            </p>
+            <p class="mb-5 max-w-xl text-sm leading-relaxed">
+              A seated, on-rails shooter for Holodeck, with controller aiming
+              and giant creature encounters. The artwork below explores the
+              look; the VR game is not playable yet.
+            </p>
+            <nav
+              class="flex flex-wrap gap-3"
+              aria-label="Space Princess preview"
+            >
+              <a
+                class="btn btn-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+                href="#style-studies"
+                >Browse Pinkwake styles</a
+              >
+              <a
+                class="btn btn-outline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+                href="/play/rainbow-bullet-hell-space-princess"
+                data-testid="space-princess-original"
+                >Play the original browser game</a
+              >
+              <NuxtLink
+                v-if="user.isAdmin"
+                to="/admin/rainbow-bullet-hell-space-princess"
+                class="btn btn-outline"
+              >
+                Admin checkpoint review
+              </NuxtLink>
+            </nav>
+          </div>
+          <figure>
             <img
-              :src="artPath(slug)"
-              :alt="alt"
+              :src="artPath(concepts[0][0])"
+              :alt="concepts[0][3]"
               width="760"
               height="760"
-              loading="lazy"
-              decoding="async"
-              class="aspect-square w-full object-cover"
+              fetchpriority="high"
+              class="aspect-[3/2] w-full rounded-2xl border border-base-300 object-cover object-center"
             />
-            <div class="space-y-1 p-4">
-              <h3 class="text-lg font-bold">{{ title }}</h3>
-              <p class="text-sm">{{ checkpoint }}</p>
-            </div>
-          </a>
-        </li>
-      </ul>
-    </section>
+            <figcaption class="mt-2 text-sm">
+              Pinkwake Estuary flight study � Stickerbomb Supernova
+            </figcaption>
+          </figure>
+        </header>
+        <section
+          id="style-studies"
+          class="scroll-mt-4"
+          aria-labelledby="style-studies-heading"
+        >
+          <h2 id="style-studies-heading" class="text-3xl font-bold">
+            Pinkwake Estuary: {{ concepts.length }} style studies
+          </h2>
+          <p class="mt-2 mb-5 max-w-2xl text-sm leading-relaxed">
+            This public sample contains one subject: the Pinkwake flight path.
+            Scroll to see all {{ concepts.length }} treatments. Open an image to
+            see the full study. These are concept tests, not final game
+            screenshots.
+          </p>
+          <ul
+            class="grid list-none gap-4 sm:grid-cols-2 lg:grid-cols-3"
+            role="list"
+          >
+            <li v-for="[slug, title, checkpoint, alt] in concepts" :key="slug">
+              <a
+                :href="artPath(slug)"
+                class="block overflow-hidden rounded-2xl border border-base-300 bg-base-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+                :aria-label="`Open full ${title} concept, ${checkpoint}`"
+                data-testid="space-princess-concept"
+              >
+                <img
+                  :src="artPath(slug)"
+                  :alt="alt"
+                  width="760"
+                  height="760"
+                  loading="lazy"
+                  decoding="async"
+                  class="aspect-square w-full object-cover"
+                />
+                <div class="space-y-1 p-4">
+                  <h3 class="text-lg font-bold">{{ title }}</h3>
+                  <p class="text-sm">{{ checkpoint }}</p>
+                </div>
+              </a>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </div>
   </main>
 </template>
 

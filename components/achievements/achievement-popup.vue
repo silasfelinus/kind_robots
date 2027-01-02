@@ -216,12 +216,14 @@ function onWindowKeydown(event: KeyboardEvent): void {
   if (!isOpen.value) return
   if (handleEscapeKeydown(event)) return
 
-  if (
-    event.key === 'Tab' &&
-    dialogRef.value &&
-    !dialogRef.value.contains(event.target as Node | null)
-  ) {
-    trapFocusKeydown(event, dialogRef.value)
+  if (event.key === 'Tab' && dialogRef.value) {
+    const targetInsideDialog =
+      typeof Node !== 'undefined' &&
+      event.target instanceof Node &&
+      dialogRef.value.contains(event.target)
+    if (!targetInsideDialog) {
+      trapFocusKeydown(event, dialogRef.value)
+    }
   }
 }
 

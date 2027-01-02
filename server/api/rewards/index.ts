@@ -9,8 +9,10 @@ import {
 } from '~/prisma/generated/prisma/client'
 import prisma from '../../utils/prisma'
 import {
+  buildRewardInclude,
   rewardInclude,
   rewardMutationSelect,
+  type RewardIncludeOptions,
   type RewardMutationResult,
   type RewardWithRelations,
 } from './selects'
@@ -57,8 +59,8 @@ export type RewardBatchError = {
   message: string
 }
 
-export { rewardInclude }
-export type { RewardWithRelations }
+export { buildRewardInclude, rewardInclude }
+export type { RewardIncludeOptions, RewardWithRelations }
 
 const validRarities = Object.values(Rarity)
 const validRewardTypes = Object.values(RewardType)
@@ -443,10 +445,11 @@ export async function createRewardsBatch(
 
 export async function fetchRewardById(
   id: number,
+  options?: RewardIncludeOptions,
 ): Promise<RewardWithRelations | null> {
   return await prisma.reward.findUnique({
     where: { id },
-    include: rewardInclude,
+    include: options ? buildRewardInclude(options) : rewardInclude,
   })
 }
 

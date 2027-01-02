@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import {
+  buildRewardInclude,
   REWARD_DETAIL_CHARACTER_LIMIT,
   REWARD_DETAIL_DREAM_LIMIT,
   REWARD_DETAIL_REACTION_LIMIT,
@@ -50,13 +51,17 @@ test('rewardInclude.ArtImage excludes blob columns and keeps paths', () => {
   }
 })
 
-test('rewardInclude bounds Characters, Dreams, and Reactions', () => {
+test('rewardInclude bounds relations and exposes _count totals', () => {
   assert.equal(rewardInclude.Characters.take, REWARD_DETAIL_CHARACTER_LIMIT)
   assert.ok(rewardInclude.Characters.take > 0)
   assert.equal(rewardInclude.Dreams.take, REWARD_DETAIL_DREAM_LIMIT)
   assert.ok(rewardInclude.Dreams.take > 0)
   assert.equal(rewardInclude.Reactions.take, REWARD_DETAIL_REACTION_LIMIT)
   assert.ok(rewardInclude.Reactions.take > 0)
+
+  assert.deepEqual(rewardInclude._count.select.Reactions, true)
+  assert.deepEqual(rewardInclude._count.select.Characters, { where: {} })
+  assert.deepEqual(rewardInclude._count.select.Dreams, { where: {} })
 
   const characterSelect = rewardInclude.Characters.select as Record<
     string,
@@ -86,7 +91,46 @@ test('rewardInclude bounds Characters, Dreams, and Reactions', () => {
   assert.equal(reactionSelect.comment, true)
 })
 
-test('withholdMature scrubs mature relations from rewardInclude shapes', () => {
+test('buildRewardInclude filters before take and mirrors _count', () => {
+  const filter = { AND: [{ isPublic: true }, { isMature: false }] }
+  const include = buildRewardInclude({
+    characterWhere: filter,
+    dreamWhere: filter,
+  })
+
+  assert.deepEqual(include.Characters.where, filter)
+  assert.deepEqual(include.Dreams.where, filter)
+  assert.deepEqual(include._count.select.Characters, { where: filter })
+  assert.deepEqual(include._count.select.Dreams, { where: filter })
+
+  const matureCharacters = Array.from(
+    { length: REWARD_DETAIL_CHARACTER_LIMIT + 5 },
+    (_, index) => ({
+      id: index + 1,
+      name: `A-Mature-${index}`,
+      isPublic: true,
+      isMature: true,
+    }),
+  )
+  const visibleCharacters = Array.from({ length: 3 }, (_, index) => ({
+    id: 1000 + index,
+    name: `Z-Visible-${index}`,
+    isPublic: true,
+    isMature: false,
+  }))
+  const allCharacters = [...matureCharacters, ...visibleCharacters]
+  const filteredBeforeTake = allCharacters
+    .filter((row) => row.isPublic && !row.isMature)
+    .slice(0, include.Characters.take)
+
+  assert.equal(filteredBeforeTake.length, 3)
+  assert.deepEqual(
+    filteredBeforeTake.map((row) => row.id),
+    [1000, 1001, 1002],
+  )
+})
+
+test('withholdMature scrubs mature relations and keeps _count intact', () => {
   const payload = {
     id: 42,
     name: 'Crystal Key',
@@ -108,6 +152,11 @@ test('withholdMature scrubs mature relations from rewardInclude shapes', () => {
     ],
     Reactions: [{ id: 5, reactionType: 'LOVE', rating: 5, comment: 'Neat' }],
     User: { id: 7, username: 'tester' },
+    _count: {
+      Characters: 1,
+      Dreams: 1,
+      Reactions: 1,
+    },
   }
 
   const scrubbed = withholdMature(payload, true)
@@ -122,4 +171,9 @@ test('withholdMature scrubs mature relations from rewardInclude shapes', () => {
     [3],
   )
   assert.equal(scrubbed.Reactions.length, 1)
+  assert.deepEqual(scrubbed._count, {
+    Characters: 1,
+    Dreams: 1,
+    Reactions: 1,
+  })
 })

@@ -115,29 +115,51 @@ const _rewardSelectsAreValid: [never, never, never, never, never] =
   ]
 void _rewardSelectsAreValid
 
-export const rewardInclude = {
-  ArtImage: {
-    select: rewardArtImageSelect,
-  },
-  Characters: {
-    select: rewardCharacterSelect,
-    take: REWARD_DETAIL_CHARACTER_LIMIT,
-    orderBy: [{ name: 'asc' }, { id: 'asc' }],
-  },
-  Dreams: {
-    select: rewardDreamSelect,
-    take: REWARD_DETAIL_DREAM_LIMIT,
-    orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
-  },
-  Reactions: {
-    select: rewardReactionSelect,
-    take: REWARD_DETAIL_REACTION_LIMIT,
-    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-  },
-  User: {
-    select: rewardUserSelect,
-  },
-} satisfies Prisma.RewardInclude
+export type RewardIncludeOptions = {
+  characterWhere?: Prisma.CharacterWhereInput
+  dreamWhere?: Prisma.DreamWhereInput
+}
+
+export function buildRewardInclude(options: RewardIncludeOptions = {}) {
+  const characterWhere: Prisma.CharacterWhereInput =
+    options.characterWhere ?? {}
+  const dreamWhere: Prisma.DreamWhereInput = options.dreamWhere ?? {}
+
+  return {
+    ArtImage: {
+      select: rewardArtImageSelect,
+    },
+    Characters: {
+      where: characterWhere,
+      select: rewardCharacterSelect,
+      take: REWARD_DETAIL_CHARACTER_LIMIT,
+      orderBy: [{ name: 'asc' as const }, { id: 'asc' as const }],
+    },
+    Dreams: {
+      where: dreamWhere,
+      select: rewardDreamSelect,
+      take: REWARD_DETAIL_DREAM_LIMIT,
+      orderBy: [{ updatedAt: 'desc' as const }, { id: 'desc' as const }],
+    },
+    Reactions: {
+      select: rewardReactionSelect,
+      take: REWARD_DETAIL_REACTION_LIMIT,
+      orderBy: [{ createdAt: 'desc' as const }, { id: 'desc' as const }],
+    },
+    User: {
+      select: rewardUserSelect,
+    },
+    _count: {
+      select: {
+        Characters: { where: characterWhere },
+        Dreams: { where: dreamWhere },
+        Reactions: true,
+      },
+    },
+  } satisfies Prisma.RewardInclude
+}
+
+export const rewardInclude = buildRewardInclude()
 
 export type RewardWithRelations = Prisma.RewardGetPayload<{
   include: typeof rewardInclude

@@ -1,9 +1,14 @@
 // /server/api/rewards/[id].get.ts
 import { defineEventHandler, createError } from 'h3'
+import type { Prisma } from '~/prisma/generated/prisma/client'
 import { fetchRewardById } from './index'
 import { errorHandler } from '../../utils/error'
 import { getOptionalApiUser } from '../../utils/authGuard'
-import { canView, viewerShowsMature } from '../../utils/contentAccess'
+import {
+  canView,
+  viewerShowsMature,
+  visibilityWhere,
+} from '../../utils/contentAccess'
 import { withholdMatureEntities } from '../../utils/matureArtRefs'
 
 export default defineEventHandler(async (event) => {
@@ -17,10 +22,23 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    const [data, auth] = await Promise.all([
-      fetchRewardById(id),
-      getOptionalApiUser(event),
-    ])
+    const auth = await getOptionalApiUser(event)
+    const hideMature = !viewerShowsMature(auth?.user)
+    const privacyWhere = await visibilityWhere(
+      auth?.user,
+      { isPublic: true, isMature: false, packGated: true },
+      auth?.isAdmin ?? false,
+    )
+    const relationWhere = hideMature
+      ? Object.keys(privacyWhere).length
+        ? { AND: [privacyWhere, { isMature: false }] }
+        : { isMature: false }
+      : privacyWhere
+
+    const data = await fetchRewardById(id, {
+      characterWhere: relationWhere as Prisma.CharacterWhereInput,
+      dreamWhere: relationWhere as Prisma.DreamWhereInput,
+    })
 
     if (!data) {
       throw createError({
@@ -40,10 +58,7 @@ export default defineEventHandler(async (event) => {
 
     event.node.res.statusCode = 200
 
-    const shown = await withholdMatureEntities(
-      data,
-      !viewerShowsMature(auth?.user),
-    )
+    const shown = await withholdMatureEntities(data, hideMature)
 
     return {
       success: true,

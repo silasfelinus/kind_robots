@@ -165,6 +165,15 @@ const avatarWithId = buildSelfServiceUserPatch({
 assert.equal('avatarImage' in avatarWithId, false)
 assert.equal(avatarWithId.artImageId, 5)
 
+const prototypeKeys = buildSelfServiceUserPatch({
+  constructor: 'Object',
+  toString: 'fn',
+  bio: 'safe',
+})
+assert.equal(Object.hasOwn(prototypeKeys, 'constructor'), false)
+assert.equal(Object.hasOwn(prototypeKeys, 'toString'), false)
+assert.equal(prototypeKeys.bio, 'safe')
+
 const patchRoute = read('server/api/users/[id].patch.ts')
 const cypressSpec = read('cypress/e2e/api/users.cy.ts')
 

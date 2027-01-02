@@ -32,9 +32,9 @@ assert.equal(payload.clientId, client.id)
 assert.equal('id' in payload, false)
 
 const parts = token.split('.')
-const lastChar = parts[2]!.slice(-1)
-const flipped = lastChar === 'A' ? 'B' : 'A'
-const tampered = `${parts[0]}.${parts[1]}.${parts[2]!.slice(0, -1)}${flipped}`
+const firstChar = parts[2]![0]
+const flipped = firstChar === 'A' ? 'B' : 'A'
+const tampered = `${parts[0]}.${parts[1]}.${flipped}${parts[2]!.slice(1)}`
 assert.equal(await validateFirstPartyDelegation(tampered), null)
 
 const wrongSecretKey = crypto.createSecretKey(

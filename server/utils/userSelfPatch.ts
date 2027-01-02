@@ -155,9 +155,9 @@ export function buildSelfServiceUserPatch(
       continue
     }
 
-    const enumValues = USER_SELF_PATCH_ENUM_FIELDS[key]
-    if (enumValues) {
-      if (typeof value === 'string' && enumValues.has(value)) {
+    if (Object.hasOwn(USER_SELF_PATCH_ENUM_FIELDS, key)) {
+      const enumValues = USER_SELF_PATCH_ENUM_FIELDS[key]
+      if (enumValues && typeof value === 'string' && enumValues.has(value)) {
         updateData[key] = value
       }
       continue

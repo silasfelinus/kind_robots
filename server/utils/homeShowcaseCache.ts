@@ -108,25 +108,40 @@ export type HomeShowcaseHandlerOptions = {
   now?: () => number
 }
 
+function ttlSecondsOf(ttlMs: number): number {
+  return Number.isFinite(ttlMs) ? Math.floor(ttlMs / 1000) : 0
+}
+
+export function cacheControlForTtl(ttlMs: number): string {
+  const ttlSeconds = ttlSecondsOf(ttlMs)
+  if (ttlSeconds <= 0) {
+    return 'no-store'
+  }
+  return `public, max-age=${ttlSeconds}, s-maxage=${ttlSeconds}`
+}
+
 export function createHomeShowcaseHandler(
   loadShowcase: () => Promise<HomeShowcase>,
   options: HomeShowcaseHandlerOptions,
 ) {
+  const rawTtlMs = options.ttlMs ?? HOME_SHOWCASE_CACHE_TTL_MS
+  const cachingEnabled = ttlSecondsOf(rawTtlMs) > 0
+  const ttlMs = cachingEnabled ? rawTtlMs : 0
   const now = options.now ?? Date.now
-  const cache = createSingleFlightTtlCache(loadShowcase, {
-    ttlMs: options.ttlMs ?? HOME_SHOWCASE_CACHE_TTL_MS,
-    now,
-  })
+  const cacheControl = cacheControlForTtl(ttlMs)
+  const cache = createSingleFlightTtlCache(loadShowcase, { ttlMs, now })
 
   return defineEventHandler(async (event): Promise<HomeShowcaseResponse> => {
     try {
       const entry = await cache.getEntry()
-      const ageSeconds = Math.max(
-        0,
-        Math.floor((now() - entry.cachedAt) / 1000),
-      )
-      setHeader(event, 'cache-control', HOME_SHOWCASE_CACHE_CONTROL)
-      setHeader(event, 'age', String(ageSeconds))
+      setHeader(event, 'cache-control', cacheControl)
+      if (cachingEnabled) {
+        const ageSeconds = Math.max(
+          0,
+          Math.floor((now() - entry.cachedAt) / 1000),
+        )
+        setHeader(event, 'age', String(ageSeconds))
+      }
       event.node.res.statusCode = 200
 
       return {
@@ -136,6 +151,7 @@ export function createHomeShowcaseHandler(
       }
     } catch (error: unknown) {
       const handled = options.onError(error)
+      setHeader(event, 'cache-control', 'no-store')
       event.node.res.statusCode = handled.statusCode || 500
 
       return {

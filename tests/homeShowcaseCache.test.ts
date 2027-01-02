@@ -215,7 +215,7 @@ test('failed loads return the fixed public error message and are never cached', 
   }
   for (const res of [first.res, second.res]) {
     assert.equal(res.statusCode, 503)
-    assert.equal(res.getHeader('cache-control'), undefined)
+    assert.equal(res.getHeader('cache-control'), 'no-store')
     assert.equal(res.getHeader('age'), undefined)
   }
 
@@ -235,6 +235,99 @@ test('failed loads return the fixed public error message and are never cached', 
     message: 'Home showcase loaded successfully.',
     data: recoveredSnapshot,
   })
+})
+
+test('heuristically cacheable error statuses still send Cache-Control: no-store', async () => {
+  let loadCount = 0
+  const handler = createHomeShowcaseHandler(
+    () => {
+      loadCount += 1
+      return Promise.reject(new Error('not found'))
+    },
+    {
+      onError: () => ({ statusCode: 404 }),
+    },
+  )
+
+  const first = createShowcaseEvent()
+  const firstBody = await handler(first.event)
+  assert.equal(first.res.statusCode, 404)
+  assert.equal(first.res.getHeader('cache-control'), 'no-store')
+  assert.equal(first.res.getHeader('age'), undefined)
+  assert.deepEqual(firstBody, {
+    success: false,
+    message: HOME_SHOWCASE_ERROR_MESSAGE,
+    data: null,
+  })
+
+  const second = createShowcaseEvent()
+  await handler(second.event)
+  assert.equal(loadCount, 2)
+  assert.equal(second.res.getHeader('cache-control'), 'no-store')
+})
+
+test('non-default and disabled TTLs derive matching Cache-Control headers', async () => {
+  let clock = 5_000_000
+  let shortLoads = 0
+  const snapshot = makeSnapshot('2027-01-02T00:05:00.000Z')
+
+  const shortHandler = createHomeShowcaseHandler(
+    () => {
+      shortLoads += 1
+      return Promise.resolve(snapshot)
+    },
+    {
+      onError: () => ({ statusCode: 500 }),
+      ttlMs: 15_000,
+      now: () => clock,
+    },
+  )
+
+  const first = createShowcaseEvent()
+  await shortHandler(first.event)
+  assert.equal(
+    first.res.getHeader('cache-control'),
+    'public, max-age=15, s-maxage=15',
+  )
+  assert.equal(first.res.getHeader('age'), '0')
+
+  clock += 10_000
+  const warm = createShowcaseEvent()
+  await shortHandler(warm.event)
+  assert.equal(shortLoads, 1)
+  assert.equal(
+    warm.res.getHeader('cache-control'),
+    'public, max-age=15, s-maxage=15',
+  )
+  assert.equal(warm.res.getHeader('age'), '10')
+
+  clock += 5_000
+  const refreshed = createShowcaseEvent()
+  await shortHandler(refreshed.event)
+  assert.equal(shortLoads, 2)
+  assert.equal(refreshed.res.getHeader('age'), '0')
+
+  let uncachedLoads = 0
+  const uncachedHandler = createHomeShowcaseHandler(
+    () => {
+      uncachedLoads += 1
+      return Promise.resolve(snapshot)
+    },
+    {
+      onError: () => ({ statusCode: 500 }),
+      ttlMs: 0,
+      now: () => clock,
+    },
+  )
+
+  const reqA = createShowcaseEvent()
+  const reqB = createShowcaseEvent()
+  await uncachedHandler(reqA.event)
+  await uncachedHandler(reqB.event)
+  assert.equal(uncachedLoads, 2)
+  assert.equal(reqA.res.getHeader('cache-control'), 'no-store')
+  assert.equal(reqA.res.getHeader('age'), undefined)
+  assert.equal(reqB.res.getHeader('cache-control'), 'no-store')
 })
 
 test('clear invalidates cached values and ignores stale in-flight completions', async () => {

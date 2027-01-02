@@ -425,9 +425,20 @@ info "Migration user ${MIGRATE_DB_USER} is isolated to hostgroup ${MIGRATE_HOSTG
 info "Schema-change privileges verified on ${DATABASE_NAME}; no server-wide privileges."
 info 'ProxySQL authentication verified.'
 info ''
-info 'Next, from the repository on this host:'
+deploy_env_prefix=''
+if [[ "$OUTPUT_FILE" != "$REPO_ROOT/.secrets/kindrobots-db-migrate.env" ]]; then
+  deploy_env_prefix+="KIND_ROBOTS_MIGRATION_ENV=${OUTPUT_FILE} "
+fi
+if [[ "$PUBLIC_PROXYSQL_HOST" != 'acrocatranch.com' ]]; then
+  deploy_env_prefix+="KIND_ROBOTS_MIGRATION_HOST_MAPPING=${PUBLIC_PROXYSQL_HOST}:host-gateway "
+fi
+info 'Next, run the guarded deployer from the repository on this host:'
+info "  ${deploy_env_prefix}bash scripts/deploy-unraid.sh"
+info 'Do not use the Unraid Force Update button as the normal deploy step'
+info '(see docs/runbooks/unraid-auto-deploy.md).'
+info ''
+info 'For a manual migration-only run (targeted repair):'
 info "  set -a; . ${OUTPUT_FILE}; set +a"
 info '  docker pull ghcr.io/silasfelinus/kind_robots:latest'
-info '  docker run --rm --network cafepurr --env-file .env -e MIGRATION_DATABASE_URL \'
+info "  docker run --rm --no-healthcheck --network cafepurr --add-host ${PUBLIC_PROXYSQL_HOST}:host-gateway --env-file .env -e MIGRATION_DATABASE_URL \\"
 info '    ghcr.io/silasfelinus/kind_robots:latest node scripts/prisma-migrate-deploy.mjs'
-info 'Then Force Update the container so the code and the schema match.'

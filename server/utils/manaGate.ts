@@ -8,7 +8,7 @@ import type { ManaReason, ManaResource } from './mana'
 import { resolveManaGateTarget } from './manaGateTarget'
 import { resolveSpendResource } from './manaSpendResolution'
 import { resolveManaAttribution } from './manaAttribution'
-import type { ManaSource } from './manaAttribution'
+import type { ManaAttribution, ManaSource } from './manaAttribution'
 import {
   siteKeyAllowedForFreeReason,
   type FreeGenerationReason,
@@ -19,6 +19,10 @@ import {
   tokensToGrossCents,
   usdToCents,
 } from './revenueSplit'
+
+type TransactionClient = Parameters<
+  Parameters<typeof prisma.$transaction>[0]
+>[0]
 
 type ManaGateKind = 'text' | 'art' | 'video' | 'model' | 'free'
 
@@ -76,6 +80,55 @@ type ManaGateResult = {
     refId: string,
     providerCostUsd?: number,
   ) => Promise<{ balance: number; resource: ManaResource | null }>
+  commitWithWork: <T>(
+    work: (tx: TransactionClient) => Promise<{
+      refId: string
+      providerCostUsd?: number
+      value: T
+    }>,
+  ) => Promise<{ value: T; balance: number; resource: ManaResource | null }>
+}
+
+async function recordRevenueSplit(params: {
+  txnId: number
+  userId: number
+  cost: number
+  resolvedCostUsd?: number
+  attribution: ManaAttribution
+}) {
+  try {
+    const grossCents = tokensToGrossCents(params.cost)
+    const paymentProcessingFeeCents =
+      computePaymentProcessingFeeCents(grossCents)
+    const providerCostCents = usdToCents(params.resolvedCostUsd)
+    const split = computeRevenueSplit({
+      grossCents,
+      paymentProcessingFeeCents,
+      providerCostCents,
+    })
+
+    await prisma.revenueSplit.create({
+      data: {
+        manaTransactionId: params.txnId,
+        userId: params.userId,
+        creatorUserId: params.attribution.creatorUserId,
+        isSelfAttribution: params.attribution.isSelfAttribution,
+        grossCents,
+        paymentProcessingFeeCents,
+        providerCostCents,
+        platformShareCents: split.platformShareCents,
+        missionShareCents: split.missionShareCents,
+        creatorShareCents: split.creatorShareCents,
+        roundingRemainderCents: split.roundingRemainderCents,
+      },
+    })
+  } catch (error) {
+    console.error(
+      '[manaGate] failed to write RevenueSplit row for TOKENS-funded ManaTransaction',
+      params.txnId,
+      error,
+    )
+  }
 }
 
 const MANA_PER_USD = 1000
@@ -226,44 +279,77 @@ export async function manaGate(
       // exactly the kind of drift a future reconciliation job should scan
       // for (a TOKENS ManaTransaction with no RevenueSplit row).
       if (fundedBy === 'TOKENS') {
-        try {
-          const grossCents = tokensToGrossCents(cost)
-          const paymentProcessingFeeCents =
-            computePaymentProcessingFeeCents(grossCents)
-          const providerCostCents = usdToCents(resolvedCostUsd)
-          const split = computeRevenueSplit({
-            grossCents,
-            paymentProcessingFeeCents,
-            providerCostCents,
-          })
-
-          await prisma.revenueSplit.create({
-            data: {
-              manaTransactionId: result.txnId,
-              userId: user.id,
-              creatorUserId: attribution.creatorUserId,
-              isSelfAttribution: attribution.isSelfAttribution,
-              grossCents,
-              paymentProcessingFeeCents,
-              providerCostCents,
-              platformShareCents: split.platformShareCents,
-              missionShareCents: split.missionShareCents,
-              creatorShareCents: split.creatorShareCents,
-              roundingRemainderCents: split.roundingRemainderCents,
-            },
-          })
-        } catch (error) {
-          console.error(
-            '[manaGate] failed to write RevenueSplit row for TOKENS-funded ManaTransaction',
-            result.txnId,
-            error,
-          )
-        }
+        await recordRevenueSplit({
+          txnId: result.txnId,
+          userId: user.id,
+          cost,
+          resolvedCostUsd,
+          attribution,
+        })
       }
 
       return {
         balance: result.balance,
         resource: result.resource,
+      }
+    },
+    commitWithWork: async <T>(
+      work: (tx: TransactionClient) => Promise<{
+        refId: string
+        providerCostUsd?: number
+        value: T
+      }>,
+    ) => {
+      const outcome = await prisma.$transaction(async (tx) => {
+        const workResult = await work(tx)
+        if (cost <= 0 || !fundedBy) {
+          return {
+            value: workResult.value,
+            balance: manaBalance,
+            resource: null as ManaResource | null,
+            txnId: null as number | null,
+            resolvedCostUsd: workResult.providerCostUsd ?? input.estCostUsd,
+          }
+        }
+
+        const resolvedCostUsd = workResult.providerCostUsd ?? input.estCostUsd
+        const result = await applyMana({
+          userId: user.id,
+          amount: -cost,
+          reason:
+            input.kind === 'free' ? 'ADJUSTMENT' : REASON_BY_KIND[input.kind],
+          resource: fundedBy,
+          refId: workResult.refId,
+          costUsd: resolvedCostUsd,
+          sourceType: attribution.source?.type ?? null,
+          sourceId: attribution.source?.id ?? null,
+          creatorUserId: attribution.creatorUserId,
+          isSelfAttribution: attribution.isSelfAttribution,
+          tx,
+        })
+        return {
+          value: workResult.value,
+          balance: result.balance,
+          resource: result.resource,
+          txnId: result.txnId,
+          resolvedCostUsd,
+        }
+      })
+
+      if (fundedBy === 'TOKENS' && outcome.txnId != null) {
+        await recordRevenueSplit({
+          txnId: outcome.txnId,
+          userId: user.id,
+          cost,
+          resolvedCostUsd: outcome.resolvedCostUsd,
+          attribution,
+        })
+      }
+
+      return {
+        value: outcome.value,
+        balance: outcome.balance,
+        resource: outcome.resource,
       }
     },
   }

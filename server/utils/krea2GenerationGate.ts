@@ -132,9 +132,9 @@ export async function krea2GenerationGate(
       quotaMode: 'ADMIN_REFUNDED',
       quota: null,
       enqueueArtJob: async (data, refPrefix) => {
-        const job = await prisma.artJob.create({ data })
-        const refId = `${refPrefix}:${job.id}`
-        const balance = await prisma.$transaction(async (tx) => {
+        const { job, balance } = await prisma.$transaction(async (tx) => {
+          const created = await tx.artJob.create({ data })
+          const refId = `${refPrefix}:${created.id}`
           await applyMana({
             userId: auth.user.id,
             amount: -cost,
@@ -143,8 +143,6 @@ export async function krea2GenerationGate(
             refId,
             provider: 'admin',
             note: 'admin art, refunded in the same step',
-            // The refund lands in this same transaction, so a low balance
-            // never blocks an admin image.
             allowNegative: true,
             tx,
           })
@@ -157,7 +155,7 @@ export async function krea2GenerationGate(
             note: `auto-refund for ${refId}`,
             tx,
           })
-          return refund.balance
+          return { job: created, balance: refund.balance }
         })
         return {
           job,
@@ -224,10 +222,14 @@ export async function krea2GenerationGate(
       quota,
       enqueueArtJob: async (data, refPrefix) => {
         const priority = Math.max(Number(data.priority ?? 100), 200)
-        const job = await prisma.artJob.create({ data: { ...data, priority } })
-        const committed = await paid.commit(`${refPrefix}:${job.id}`)
+        const committed = await paid.commitWithWork(async (tx) => {
+          const created = await tx.artJob.create({
+            data: { ...data, priority },
+          })
+          return { refId: `${refPrefix}:${created.id}`, value: created }
+        })
         return {
-          job,
+          job: committed.value,
           balance: committed.balance,
           charged: paid.cost,
           refunded: 0,
@@ -260,15 +262,16 @@ export async function krea2GenerationGate(
       }
 
       if (freeResult.mode === 'USER_LIMIT') {
-        // Another tab/agent may have claimed the human's final daily slot after
-        // the preflight above. Fall back to the same explicit paid-token rule;
-        // never silently consume legacy free mana.
         const paid = await requirePaidTokenGate(event, input)
         const priority = Math.max(Number(data.priority ?? 100), 200)
-        const job = await prisma.artJob.create({ data: { ...data, priority } })
-        const committed = await paid.commit(`${refPrefix}:${job.id}`)
+        const committed = await paid.commitWithWork(async (tx) => {
+          const created = await tx.artJob.create({
+            data: { ...data, priority },
+          })
+          return { refId: `${refPrefix}:${created.id}`, value: created }
+        })
         return {
-          job,
+          job: committed.value,
           balance: committed.balance,
           charged: paid.cost,
           refunded: 0,

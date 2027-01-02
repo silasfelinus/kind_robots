@@ -35,6 +35,7 @@ export default defineEventHandler(async (event) => {
       dream,
       userId: user.id,
       userRole: user.Role,
+      isAdmin: auth.isAdmin,
       action: 'mutate',
     })
 

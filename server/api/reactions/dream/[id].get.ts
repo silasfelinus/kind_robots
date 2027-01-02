@@ -2,6 +2,12 @@
 import { defineEventHandler, createError } from 'h3'
 import { errorHandler } from '../../../utils/error'
 import prisma from '../../../utils/prisma'
+import { getOptionalApiUser } from '../../../utils/authGuard'
+import {
+  REACTION_USER_SELECT,
+  buildReactionViewer,
+  canViewReactionsOn,
+} from '../../../utils/reactionVisibility'
 
 export default defineEventHandler(async (event) => {
   let dreamId = 0
@@ -16,15 +22,20 @@ export default defineEventHandler(async (event) => {
       })
     }
 
+    const auth = await getOptionalApiUser(event)
+    const viewer = buildReactionViewer(auth)
+    if (!(await canViewReactionsOn('dream', dreamId, viewer))) {
+      throw createError({
+        statusCode: 404,
+        message: `No reactions found for dream #${dreamId}.`,
+      })
+    }
+
     const reactions = await prisma.reaction.findMany({
       where: { dreamId },
       include: {
         User: {
-          select: {
-            id: true,
-            username: true,
-            avatarImage: true,
-          },
+          select: REACTION_USER_SELECT,
         },
       },
       orderBy: {

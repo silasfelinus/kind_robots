@@ -893,6 +893,55 @@ export const usePromptStore = defineStore('promptStore', () => {
     }
   }
 
+  async function generatePromptArt(
+    promptId: number,
+    serverId?: number | null,
+  ): Promise<{
+    success: boolean
+    data?: { artImageId: number; promptId: number }
+    message: string
+  }> {
+    try {
+      clearError()
+
+      const response = await performFetch<{
+        artImageId: number
+        promptId: number
+      }>('/api/prompts/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          promptId,
+          ...(serverId != null ? { serverId } : {}),
+        }),
+      })
+
+      if (!response.success || !response.data) {
+        const failureMessage =
+          response.message ||
+          (response as { error?: string }).error ||
+          'Failed to generate prompt art'
+        throw new Error(failureMessage)
+      }
+
+      return {
+        success: true,
+        data: response.data,
+        message: response.message || 'Prompt art generated',
+      }
+    } catch (error) {
+      handleError(error, 'generating prompt art')
+      setLastError(error, 'Failed to generate prompt art')
+
+      return {
+        success: false,
+        message:
+          error instanceof Error
+            ? error.message
+            : 'Failed to generate prompt art',
+      }
+    }
+  }
   async function streamPromptCompletion(inputPrompt: string): Promise<string> {
     const cleanPrompt = inputPrompt.trim()
 
@@ -1038,6 +1087,7 @@ export const usePromptStore = defineStore('promptStore', () => {
 
     promoteToDream,
     generateVariation,
+    generatePromptArt,
 
     validatePromptString,
     extractPitch,

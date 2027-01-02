@@ -23,7 +23,8 @@ import { dreamMutationSelect } from './selects'
 
 export default defineEventHandler(async (event) => {
   try {
-    const { user } = await requireApiUser(event)
+    const auth = await requireApiUser(event)
+    const { user } = auth
     const rawBody = await readBody<unknown>(event)
 
     assertDreamMutationInput(rawBody, {
@@ -44,7 +45,7 @@ export default defineEventHandler(async (event) => {
 
     // Same permission gate as Dream PATCH: a non-admin may only connect public or
     // self-owned relation targets. Previously create performed no check at all.
-    await assertDreamRelationsAttachable(body, user.id, user.Role)
+    await assertDreamRelationsAttachable(body, user.id, user.Role, auth.isAdmin)
 
     const sender = user.username || `User ${user.id}`
     const slug = body.slug?.trim()

@@ -7,6 +7,7 @@ import { applyMana, usdToMana } from '~/server/utils/mana'
 import { sendPatronTokensGrantedEmail } from '~/server/utils/email'
 import {
   PATRON_MONTHLY_TOKENS,
+  checkoutHasPaidPayment,
   checkoutHasPaidSubscription,
   patronPeriodEnd,
   paidPatronInvoiceSubscriptionId,
@@ -43,6 +44,8 @@ function getStripeClient() {
 // still say "mana"/"manaAmount" because that's the existing Stripe session
 // metadata contract set by topup.post.ts; renaming it is out of scope here.
 async function handleManaTopup(session: Stripe.Checkout.Session) {
+  if (!checkoutHasPaidPayment(session)) return
+
   const userId = Number(session.metadata?.userId)
   const manaAmount = Number(session.metadata?.manaAmount)
 
@@ -58,27 +61,39 @@ async function handleManaTopup(session: Stripe.Checkout.Session) {
     return
   }
 
-  // Idempotency: Stripe can redeliver the same event id on retry. Guard against
-  // double-crediting by checking whether this session was already fulfilled.
-  const existing = await prisma.manaTransaction.findFirst({
-    where: { refId: session.id, reason: 'PURCHASE' },
+  const credited = await prisma.$transaction(async (tx) => {
+    const locked = await tx.$queryRaw<Array<{ id: number }>>`
+      SELECT id FROM \`User\` WHERE id = ${userId} FOR UPDATE
+    `
+    if (locked.length !== 1) {
+      throw new Error(`Mana top-up user ${userId} not found`)
+    }
+
+    const existing = await tx.manaTransaction.findFirst({
+      where: { userId, refId: session.id, reason: 'PURCHASE' },
+      select: { id: true },
+    })
+    if (existing) return false
+
+    await applyMana({
+      userId,
+      amount: manaAmount,
+      reason: 'PURCHASE',
+      refId: session.id,
+      provider: 'stripe',
+      costUsd: (session.amount_total ?? 0) / 100,
+      note: 'Token top-up via Stripe checkout',
+      tx,
+    })
+    return true
   })
-  if (existing) {
+
+  if (!credited) {
     console.log(
       `💤 Stripe webhook: session ${session.id} already credited, skipping`,
     )
     return
   }
-
-  await applyMana({
-    userId,
-    amount: manaAmount,
-    reason: 'PURCHASE',
-    refId: session.id,
-    provider: 'stripe',
-    costUsd: (session.amount_total ?? 0) / 100,
-    note: 'Token top-up via Stripe checkout',
-  })
 
   console.log(
     `💰 Credited ${manaAmount} tokens to user ${userId} (session ${session.id})`,
@@ -364,7 +379,17 @@ async function createPrintJobIfEligible(
 // the idempotency key (unique constraint from t-011's migration) — a
 // redelivered webhook event finds the existing Order and returns without
 // double-fulfilling.
+async function isOrderAlreadyRecorded(sessionId: string): Promise<boolean> {
+  const existing = await prisma.order.findUnique({
+    where: { stripeSessionId: sessionId },
+    select: { id: true },
+  })
+  return Boolean(existing)
+}
+
 async function handleProductPurchase(session: Stripe.Checkout.Session) {
+  if (!checkoutHasPaidPayment(session)) return
+
   const slug = session.metadata?.productSlug
   const userId = Number(session.metadata?.userId)
 
@@ -375,10 +400,7 @@ async function handleProductPurchase(session: Stripe.Checkout.Session) {
     return
   }
 
-  const existingOrder = await prisma.order.findUnique({
-    where: { stripeSessionId: session.id },
-  })
-  if (existingOrder) {
+  if (await isOrderAlreadyRecorded(session.id)) {
     console.log(
       `💤 Stripe webhook: session ${session.id} already fulfilled, skipping`,
     )
@@ -386,11 +408,16 @@ async function handleProductPurchase(session: Stripe.Checkout.Session) {
   }
 
   const product = await prisma.product.findUnique({ where: { slug } })
-  if (!product || !product.active) {
+  if (!product) {
     console.error(
-      `⚠️ Stripe webhook: session ${session.id} references unknown/inactive product "${slug}"`,
+      `⚠️ Stripe webhook: session ${session.id} references unknown product "${slug}"`,
     )
     return
+  }
+  if (!product.active) {
+    console.warn(
+      `⚠️ Stripe webhook: fulfilling paid session ${session.id} for retired product "${slug}"`,
+    )
   }
 
   const customerId =
@@ -398,135 +425,125 @@ async function handleProductPurchase(session: Stripe.Checkout.Session) {
       ? session.customer
       : session.customer?.id
 
-  // Read the real purchased quantity from the session's line items instead of
-  // hardcoding 1 — required for POD orders (digital-storefront/t-030), where
-  // a caller can print more than one copy of the same image.
   let quantity = 1
-  try {
+  if (product.type === 'POD') {
     const lineItems = await getStripeClient().checkout.sessions.listLineItems(
       session.id,
       { limit: 1 },
     )
     const firstQuantity = lineItems.data[0]?.quantity
-    if (Number.isInteger(firstQuantity) && (firstQuantity ?? 0) > 0) {
-      quantity = firstQuantity as number
+    if (!Number.isInteger(firstQuantity) || (firstQuantity ?? 0) <= 0) {
+      throw new Error(
+        `POD session ${session.id} is missing a valid purchased quantity`,
+      )
     }
-  } catch (error) {
-    console.error(
-      `⚠️ Stripe webhook: failed to read line items for session ${session.id}, defaulting to quantity 1`,
-      error,
-    )
+    quantity = firstQuantity as number
   }
 
-  await prisma.$transaction(async (tx) => {
-    const order = await tx.order.create({
-      data: {
-        userId,
-        stripeSessionId: session.id,
-        stripeCustomerId: customerId ?? null,
-        status: 'PAID',
-        totalCents: session.amount_total ?? product.priceCents * quantity,
-      },
-    })
-
-    const item = await tx.orderItem.create({
-      data: {
-        orderId: order.id,
-        productId: product.id,
-        quantity,
-        priceCents: product.priceCents,
-      },
-    })
-
-    if (product.type === 'POD') {
-      // Physical fulfillment goes through PrintJob, not Entitlement — a print
-      // order isn't "owned" the way a digital good is, it ships. Stays
-      // PENDING until the Printful vendor integration itself is built
-      // (needs-human, no account/API key yet) actually submits the order.
-      let podMetadata: { artImageId?: unknown; printfulVariantId?: unknown } =
-        {}
-      try {
-        podMetadata = product.metadata ? JSON.parse(product.metadata) : {}
-      } catch (error) {
-        console.error(
-          `⚠️ Stripe webhook: unparseable metadata on POD product "${slug}"`,
-          error,
-        )
-      }
-
-      const artImageId = Number(podMetadata.artImageId)
-      const printfulVariantId =
-        typeof podMetadata.printfulVariantId === 'string'
-          ? podMetadata.printfulVariantId
-          : null
-
-      if (!Number.isInteger(artImageId) || !printfulVariantId) {
-        console.error(
-          `⚠️ Stripe webhook: POD product "${slug}" missing artImageId/printfulVariantId metadata, skipping PrintJob creation`,
-        )
-        return
-      }
-
-      // Re-check print eligibility against the ArtImage's *current* state —
-      // pod-checkout.post.ts only checked this at session-creation time, and
-      // an image can be taken down (isActive/isMature flipped) during the
-      // window between "added to cart" and "payment completed" (t-029's gate,
-      // gallery-to-swag-pipeline.md §4). Don't trust anything cached on the
-      // Product/session from checkout-creation time.
-      await createPrintJobIfEligible(
-        tx,
-        { orderItemId: item.id, artImageId, printfulVariantId, userId },
-        `POD product "${slug}"`,
-      )
-    } else {
-      const entitlement = await tx.entitlement.create({
+  try {
+    await prisma.$transaction(async (tx) => {
+      const order = await tx.order.create({
         data: {
           userId,
-          productId: product.id,
-          orderItemId: item.id,
+          stripeSessionId: session.id,
+          stripeCustomerId: customerId ?? null,
+          status: 'PAID',
+          totalCents: session.amount_total ?? product.priceCents * quantity,
         },
       })
 
-      if (product.type === 'DLC') {
-        // DLC products carry the Pack they unlock in metadata (same
-        // JSON-in-metadata convention as the POD branch's artImageId/
-        // printfulVariantId). Grant.level uses VIEW, not the "UNLOCK" level
-        // digital-storefront/t-026's original note named — GrantLevel only
-        // defines VIEW/ADMIN (kind-robots/t-037's "flat first cut" schema)
-        // and server/utils/contentAccess.ts already gates Pack-owned content
-        // on an active PACK Grant at GrantLevel.VIEW, so VIEW is the level
-        // that actually unlocks the pack's content for this user.
-        let dlcMetadata: { packId?: unknown } = {}
+      const item = await tx.orderItem.create({
+        data: {
+          orderId: order.id,
+          productId: product.id,
+          quantity,
+          priceCents: product.priceCents,
+        },
+      })
+
+      if (product.type === 'POD') {
+        let podMetadata: { artImageId?: unknown; printfulVariantId?: unknown } =
+          {}
         try {
-          dlcMetadata = product.metadata ? JSON.parse(product.metadata) : {}
+          podMetadata = product.metadata ? JSON.parse(product.metadata) : {}
         } catch (error) {
           console.error(
-            `⚠️ Stripe webhook: unparseable metadata on DLC product "${slug}"`,
+            `⚠️ Stripe webhook: unparseable metadata on POD product "${slug}"`,
             error,
           )
         }
 
-        const packId = Number(dlcMetadata.packId)
-        if (Number.isInteger(packId) && packId > 0) {
-          await tx.grant.create({
-            data: {
-              granteeId: userId,
-              subjectType: 'PACK',
-              subjectId: packId,
-              level: 'VIEW',
-              source: 'PURCHASE',
-              refId: entitlement.id,
-              status: 'ACTIVE',
-            },
-          })
-        } else {
+        const artImageId = Number(podMetadata.artImageId)
+        const printfulVariantId =
+          typeof podMetadata.printfulVariantId === 'string'
+            ? podMetadata.printfulVariantId
+            : null
+
+        if (!Number.isInteger(artImageId) || !printfulVariantId) {
           console.error(
-            `⚠️ Stripe webhook: DLC product "${slug}" missing/invalid packId metadata, skipping Grant creation`,
+            `⚠️ Stripe webhook: POD product "${slug}" missing artImageId/printfulVariantId metadata, skipping PrintJob creation`,
           )
+          return
+        }
+
+        await createPrintJobIfEligible(
+          tx,
+          { orderItemId: item.id, artImageId, printfulVariantId, userId },
+          `POD product "${slug}"`,
+        )
+      } else {
+        const entitlement = await tx.entitlement.create({
+          data: {
+            userId,
+            productId: product.id,
+            orderItemId: item.id,
+          },
+        })
+
+        if (product.type === 'DLC') {
+          let dlcMetadata: { packId?: unknown } = {}
+          try {
+            dlcMetadata = product.metadata ? JSON.parse(product.metadata) : {}
+          } catch (error) {
+            console.error(
+              `⚠️ Stripe webhook: unparseable metadata on DLC product "${slug}"`,
+              error,
+            )
+          }
+
+          const packId = Number(dlcMetadata.packId)
+          if (Number.isInteger(packId) && packId > 0) {
+            await tx.grant.create({
+              data: {
+                granteeId: userId,
+                subjectType: 'PACK',
+                subjectId: packId,
+                level: 'VIEW',
+                source: 'PURCHASE',
+                refId: entitlement.id,
+                status: 'ACTIVE',
+              },
+            })
+          } else {
+            console.error(
+              `⚠️ Stripe webhook: DLC product "${slug}" missing/invalid packId metadata, skipping Grant creation`,
+            )
+          }
         }
       }
+    })
+  } catch (error: unknown) {
+    if (
+      (error as { code?: string } | null)?.code === 'P2002' &&
+      (await isOrderAlreadyRecorded(session.id))
+    ) {
+      console.log(
+        `💤 Stripe webhook: session ${session.id} already fulfilled concurrently, skipping`,
+      )
+      return
     }
-  })
+    throw error
+  }
 
   console.log(
     product.type === 'POD'
@@ -606,6 +623,8 @@ async function fulfillGiftshopPrintJob(
 }
 
 async function handleGiftshopCartPurchase(session: Stripe.Checkout.Session) {
+  if (!checkoutHasPaidPayment(session)) return
+
   const userId = Number(session.metadata?.userId)
 
   if (!Number.isInteger(userId) || userId <= 0) {
@@ -615,10 +634,7 @@ async function handleGiftshopCartPurchase(session: Stripe.Checkout.Session) {
     return
   }
 
-  const existingOrder = await prisma.order.findUnique({
-    where: { stripeSessionId: session.id },
-  })
-  if (existingOrder) {
+  if (await isOrderAlreadyRecorded(session.id)) {
     console.log(
       `💤 Stripe webhook: session ${session.id} already fulfilled, skipping`,
     )
@@ -638,89 +654,95 @@ async function handleGiftshopCartPurchase(session: Stripe.Checkout.Session) {
   let fulfilledCount = 0
   let skippedCount = 0
 
-  await prisma.$transaction(async (tx) => {
-    const order = await tx.order.create({
-      data: {
-        userId,
-        stripeSessionId: session.id,
-        stripeCustomerId: customerId ?? null,
-        status: 'PAID',
-        totalCents: session.amount_total ?? 0,
-      },
-    })
-
-    for (const line of lineItems.data) {
-      const cartType = line.metadata?.giftshopType
-      const catalogEntry = cartItems.find((entry) => entry.id === cartType)
-      const productType = catalogEntry
-        ? GIFTSHOP_TYPE_TO_PRODUCT_TYPE[catalogEntry.type]
-        : undefined
-
-      if (!catalogEntry || !productType) {
-        console.error(
-          `⚠️ Stripe webhook: giftshop cart session ${session.id} has a line item with unknown giftshopType "${cartType}", skipping`,
-        )
-        skippedCount += 1
-        continue
-      }
-
-      const quantity = line.quantity ?? 1
-      const priceCents = Math.round(catalogEntry.price * 100)
-      const slug = `giftshop-${catalogEntry.id}`
-
-      const product = await tx.product.upsert({
-        where: { slug },
-        create: {
-          slug,
-          type: productType,
-          title: catalogEntry.label,
-          priceCents,
-        },
-        update: {},
-      })
-
-      const item = await tx.orderItem.create({
+  try {
+    await prisma.$transaction(async (tx) => {
+      const order = await tx.order.create({
         data: {
-          orderId: order.id,
-          productId: product.id,
-          quantity,
-          priceCents,
+          userId,
+          stripeSessionId: session.id,
+          stripeCustomerId: customerId ?? null,
+          status: 'PAID',
+          totalCents: session.amount_total ?? 0,
         },
       })
 
-      if (catalogEntry.type === 'tokens') {
-        // Real fulfillment, not just an audit record -- unlike donation/POD,
-        // "100 Boost Tokens" has nothing else that represents ownership, so
-        // if tokens aren't credited here the user paid real money for
-        // nothing. kind-economy/t-006: reason 'PURCHASE' defaults to
-        // resource: 'TOKENS' (real money -> paid pool, never free mana).
-        // Passed the same `tx` so this commits atomically with the Order/
-        // OrderItem above rather than opening its own transaction.
-        const manaAmount = usdToMana(catalogEntry.price) * quantity
+      for (const line of lineItems.data) {
+        const cartType = line.metadata?.giftshopType
+        const catalogEntry = cartItems.find((entry) => entry.id === cartType)
+        const productType = catalogEntry
+          ? GIFTSHOP_TYPE_TO_PRODUCT_TYPE[catalogEntry.type]
+          : undefined
 
-        await applyMana({
-          userId,
-          amount: manaAmount,
-          reason: 'PURCHASE',
-          refId: `${session.id}:${item.id}`,
-          provider: 'stripe',
-          costUsd: catalogEntry.price * quantity,
-          note: `Giftshop cart purchase: ${catalogEntry.label}`,
-          tx,
+        if (!catalogEntry || !productType) {
+          console.error(
+            `⚠️ Stripe webhook: giftshop cart session ${session.id} has a line item with unknown giftshopType "${cartType}", skipping`,
+          )
+          skippedCount += 1
+          continue
+        }
+
+        const quantity = line.quantity ?? 1
+        const priceCents = Math.round(catalogEntry.price * 100)
+        const slug = `giftshop-${catalogEntry.id}`
+
+        const product = await tx.product.upsert({
+          where: { slug },
+          create: {
+            slug,
+            type: productType,
+            title: catalogEntry.label,
+            priceCents,
+          },
+          update: {},
         })
-      } else if (catalogEntry.needsArt) {
-        await fulfillGiftshopPrintJob(
-          tx,
-          item.id,
-          catalogEntry,
-          line.metadata?.artImageId,
-          userId,
-        )
-      }
 
-      fulfilledCount += 1
+        const item = await tx.orderItem.create({
+          data: {
+            orderId: order.id,
+            productId: product.id,
+            quantity,
+            priceCents,
+          },
+        })
+
+        if (catalogEntry.type === 'tokens') {
+          const manaAmount = usdToMana(catalogEntry.price) * quantity
+
+          await applyMana({
+            userId,
+            amount: manaAmount,
+            reason: 'PURCHASE',
+            refId: `${session.id}:${item.id}`,
+            provider: 'stripe',
+            costUsd: catalogEntry.price * quantity,
+            note: `Giftshop cart purchase: ${catalogEntry.label}`,
+            tx,
+          })
+        } else if (catalogEntry.needsArt) {
+          await fulfillGiftshopPrintJob(
+            tx,
+            item.id,
+            catalogEntry,
+            line.metadata?.artImageId,
+            userId,
+          )
+        }
+
+        fulfilledCount += 1
+      }
+    })
+  } catch (error: unknown) {
+    if (
+      (error as { code?: string } | null)?.code === 'P2002' &&
+      (await isOrderAlreadyRecorded(session.id))
+    ) {
+      console.log(
+        `💤 Stripe webhook: session ${session.id} already fulfilled concurrently, skipping`,
+      )
+      return
     }
-  })
+    throw error
+  }
 
   console.log(
     `🛍️ Fulfilled giftshop cart session ${session.id} for user ${userId} (${fulfilledCount} line item(s), ${skippedCount} skipped)`,
@@ -835,7 +857,10 @@ export default defineEventHandler(async (event) => {
       webhookSecret,
     )
 
-    if (stripeEvent.type === 'checkout.session.completed') {
+    if (
+      stripeEvent.type === 'checkout.session.completed' ||
+      stripeEvent.type === 'checkout.session.async_payment_succeeded'
+    ) {
       const session = stripeEvent.data.object as Stripe.Checkout.Session
       switch (resolveCheckoutSessionRoute(session)) {
         case 'mana_topup':

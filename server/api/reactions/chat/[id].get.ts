@@ -2,6 +2,12 @@
 import { createError, defineEventHandler, getRouterParam } from 'h3'
 import { errorHandler } from '../../../utils/error'
 import prisma from '../../../utils/prisma'
+import { getOptionalApiUser } from '../../../utils/authGuard'
+import {
+  REACTION_USER_SELECT,
+  buildReactionViewer,
+  canViewChatReactions,
+} from '../../../utils/reactionVisibility'
 
 export default defineEventHandler(async (event) => {
   const chatId = Number(getRouterParam(event, 'id'))
@@ -14,19 +20,21 @@ export default defineEventHandler(async (event) => {
       })
     }
 
+    const auth = await getOptionalApiUser(event)
+    const viewer = buildReactionViewer(auth)
+    if (!(await canViewChatReactions(chatId, viewer))) {
+      throw createError({
+        statusCode: 404,
+        message: `No reactions found for chat exchange with ID ${chatId}.`,
+      })
+    }
+
     const data = await prisma.reaction.findMany({
       where: { chatId },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       include: {
         User: {
-          select: {
-            id: true,
-            username: true,
-            name: true,
-            avatarImage: true,
-            Role: true,
-            isPublic: true,
-          },
+          select: REACTION_USER_SELECT,
         },
       },
     })

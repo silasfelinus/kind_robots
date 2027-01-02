@@ -17,6 +17,7 @@ export const dreamMutationSelect = {
   imagePath: true,
   highlightImage: true,
   icon: true,
+  theme: true,
   designer: true,
   allowReviews: true,
   userId: true,

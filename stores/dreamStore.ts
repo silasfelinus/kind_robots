@@ -54,6 +54,7 @@ import {
 
 export interface DreamForm extends Partial<Dream> {
   scenarioId?: number | null
+  scenarioIds?: number[]
   tagIds?: number[]
   characterIds?: number[]
   rewardIds?: number[]
@@ -715,6 +716,16 @@ export const useDreamStore = defineStore('dreamStore', () => {
   }
 
   function toDreamForm(dream: DreamWithRelations): DreamForm {
+    const scenarioIds = Array.isArray(dream.Scenarios)
+      ? dream.Scenarios.map((scenario) => scenario.id)
+      : undefined
+    const characterIds = Array.isArray(dream.Characters)
+      ? dream.Characters.map((character) => character.id)
+      : undefined
+    const rewardIds = Array.isArray(dream.Rewards)
+      ? dream.Rewards.map((reward) => reward.id)
+      : undefined
+
     return normalizeDreamForm({
       id: dream.id,
       title: dream.title,
@@ -733,11 +744,13 @@ export const useDreamStore = defineStore('dreamStore', () => {
       userId: dream.userId,
       artImageId: dream.artImageId ?? null,
       artCollectionId: dream.artCollectionId ?? null,
+      allowReviews: dream.allowReviews ?? true,
       isPublic: dream.isPublic,
       isMature: dream.isMature,
       isActive: dream.isActive,
-      characterIds: dream.Characters?.map((character) => character.id) ?? [],
-      rewardIds: dream.Rewards?.map((reward) => reward.id) ?? [],
+      ...(characterIds !== undefined ? { characterIds } : {}),
+      ...(rewardIds !== undefined ? { rewardIds } : {}),
+      ...(scenarioIds !== undefined ? { scenarioIds } : {}),
       scenarioId: dream.Scenarios?.[0]?.id ?? dream.Scenario?.id ?? null,
     })
   }
@@ -870,12 +883,10 @@ export const useDreamStore = defineStore('dreamStore', () => {
       includeInactive: options.showInactive ? 'true' : undefined,
       includeMature: options.includeMature ? 'true' : undefined,
       artCollectionId: options.artCollectionId,
-      galleryId: options.galleryId,
       scenarioId: options.scenarioId,
       dreamType: options.dreamType
         ? parseDreamType(options.dreamType)
         : undefined,
-      tagId: options.tagId,
       characterId: options.characterId,
       rewardId: options.rewardId,
       search: options.search,
@@ -987,24 +998,49 @@ export const useDreamStore = defineStore('dreamStore', () => {
     }
   }
 
+  function collectDreamArtImages(dream: DreamWithRelations): ArtImage[] {
+    const byId = new Map<number, ArtImage>()
+    const addImage = (image: Partial<ArtImage> | null | undefined) => {
+      if (
+        image &&
+        typeof image.id === 'number' &&
+        Number.isInteger(image.id) &&
+        image.id > 0 &&
+        !byId.has(image.id)
+      ) {
+        byId.set(image.id, image as ArtImage)
+      }
+    }
+
+    addImage(dream.ArtImage)
+    for (const image of dream.ArtImages ?? []) addImage(image)
+    for (const image of dream.ArtCollection?.ArtImages ?? []) addImage(image)
+    for (const collection of dream.ArtCollections ?? []) {
+      for (const image of collection.ArtImages ?? []) addImage(image)
+    }
+
+    return Array.from(byId.values())
+  }
+
   async function fetchArtForDream(dreamId: number): Promise<ArtImage[]> {
     const id = normalizeId(dreamId)
     if (!id) return []
-    if (galleryArt.value[id]) return galleryArt.value[id]
     if (fetchArtForDreamPromises.value[id])
       return fetchArtForDreamPromises.value[id]
 
     fetchArtForDreamPromises.value[id] = (async () => {
       try {
         clearError()
-        const res = await performFetch<ArtImage[]>(`/api/dreams/art/${id}`)
+        const loaded =
+          selectedDream.value?.id === id
+            ? selectedDream.value
+            : (dreams.value.find((dream) => dream.id === id) ??
+              (await fetchDreamById(id)))
 
-        if (!res.success)
-          throw new Error(res.message || 'Failed to fetch art for dream.')
-
-        galleryArt.value[id] = res.data || []
+        const art = loaded ? collectDreamArtImages(loaded) : []
+        galleryArt.value[id] = art
         saveStateToLocalStorage()
-        return galleryArt.value[id]
+        return art
       } catch (artError) {
         reportError(
           artError,
@@ -1025,8 +1061,9 @@ export const useDreamStore = defineStore('dreamStore', () => {
     payload: DreamForm,
     existingDream: DreamWithRelations | null = null,
   ): DreamForm {
+    const base = existingDream ? toDreamForm(existingDream) : {}
     const source = normalizeDreamForm({
-      ...(existingDream ? toDreamForm(existingDream) : {}),
+      ...base,
       ...payload,
     })
 
@@ -1036,17 +1073,74 @@ export const useDreamStore = defineStore('dreamStore', () => {
       designer: source.designer || userStore.username || 'Kind Designer',
     }) as DreamForm
 
-    const mutation = normalizeDreamForm({
+    const mutation: DreamForm = normalizeDreamForm({
       ...source,
       ...built,
       title: built.title || source.title || fallbackDreamTitle(built.pitch),
       pitch: built.pitch || source.pitch || source.description || built.title,
       artImageId: source.artImageId ?? null,
       artCollectionId: source.artCollectionId ?? null,
-      tagIds: normalizeIds(source.tagIds),
-      characterIds: normalizeIds(source.characterIds),
-      rewardIds: normalizeIds(source.rewardIds),
     })
+
+    if (payload.theme !== undefined) {
+      mutation.theme = payload.theme
+    } else {
+      delete mutation.theme
+    }
+
+    if (payload.scenarioIds !== undefined) {
+      mutation.scenarioIds = normalizeIds(payload.scenarioIds)
+      delete mutation.scenarioId
+    } else if (payload.scenarioId !== undefined) {
+      mutation.scenarioId = payload.scenarioId
+      delete mutation.scenarioIds
+    } else if (Array.isArray(existingDream?.Scenarios)) {
+      mutation.scenarioIds = existingDream.Scenarios.map(
+        (scenario) => scenario.id,
+      )
+      delete mutation.scenarioId
+    } else if (existingDream) {
+      delete mutation.scenarioId
+      delete mutation.scenarioIds
+    }
+
+    if (payload.characterIds !== undefined) {
+      mutation.characterIds = normalizeIds(payload.characterIds)
+    } else if (Array.isArray(existingDream?.Characters)) {
+      mutation.characterIds = existingDream.Characters.map(
+        (character) => character.id,
+      )
+    } else if (existingDream) {
+      delete mutation.characterIds
+    } else if (source.characterIds !== undefined) {
+      mutation.characterIds = normalizeIds(source.characterIds)
+    }
+
+    if (payload.rewardIds !== undefined) {
+      mutation.rewardIds = normalizeIds(payload.rewardIds)
+    } else if (Array.isArray(existingDream?.Rewards)) {
+      mutation.rewardIds = existingDream.Rewards.map((reward) => reward.id)
+    } else if (existingDream) {
+      delete mutation.rewardIds
+    } else if (source.rewardIds !== undefined) {
+      mutation.rewardIds = normalizeIds(source.rewardIds)
+    }
+
+    if (payload.tagIds !== undefined) {
+      mutation.tagIds = normalizeIds(payload.tagIds)
+    } else {
+      delete mutation.tagIds
+    }
+
+    if (payload.promptIds !== undefined) {
+      mutation.promptIds = normalizeIds(payload.promptIds)
+    } else {
+      delete mutation.promptIds
+    }
+
+    if (!existingDream) {
+      delete mutation.id
+    }
 
     delete mutation.userId
     return mutation
@@ -1198,7 +1292,6 @@ export const useDreamStore = defineStore('dreamStore', () => {
 
   async function deleteDream(
     id: number,
-    hardDelete = false,
   ): Promise<DreamResult<DreamWithRelations | undefined>> {
     const dreamId = normalizeId(id)
 
@@ -1212,9 +1305,8 @@ export const useDreamStore = defineStore('dreamStore', () => {
     clearError()
 
     try {
-      const query = hardDelete ? '?hard=true' : ''
       const res = await performFetch<DreamWithRelations>(
-        `/api/dreams/${dreamId}${query}`,
+        `/api/dreams/${dreamId}`,
         {
           method: 'DELETE',
         },
@@ -1223,20 +1315,12 @@ export const useDreamStore = defineStore('dreamStore', () => {
       if (!res.success)
         throw new Error(res.message || `Failed to delete dream ${dreamId}.`)
 
-      // The dreams DELETE endpoint always HARD-deletes the row (see
-      // server/api/dreams/[id].delete.ts) regardless of the `hard` flag, so the
-      // deleted dream is gone from the DB and every fresh list. Always prune it
-      // from state — the old `else upsertDream(res.data)` branch re-inserted the
-      // just-deleted row (still isActive) and persisted it to localStorage, which
-      // is why deleted dreams reappeared in the gallery even after a cache clear.
       removeDreamFromState(dreamId)
 
       return {
         success: true,
         data: res.data,
-        message: hardDelete
-          ? `Dream #${dreamId} deleted.`
-          : `Dream #${dreamId} archived.`,
+        message: `Dream #${dreamId} deleted.`,
       }
     } catch (deleteError) {
       const message = reportError(
@@ -1906,37 +1990,10 @@ export const useDreamStore = defineStore('dreamStore', () => {
     }
   }
 
-  async function generateFields(fieldsToUpgrade: string[]) {
-    isGeneratingFields.value = true
-
-    try {
-      clearError()
-      const res = await performFetch<Partial<Dream>>('/api/dreams/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          dream: dreamForm.value,
-          fieldsToUpgrade,
-        }),
-      })
-
-      if (!res.success || !res.data)
-        throw new Error(res.message || 'Failed to generate dream fields')
-
-      setDreamForm(res.data as Partial<DreamForm>)
-
-      return { success: true, message: 'Dream fields generated' }
-    } catch (generateError) {
-      const message = reportError(
-        generateError,
-        'generating dream fields',
-        'Failed to generate dream fields.',
-        ErrorType.INTERACTION_ERROR,
-      )
-      return { success: false, message }
-    } finally {
-      isGeneratingFields.value = false
-    }
+  async function generateFields(_fieldsToUpgrade: string[]) {
+    const message = 'Dream field generation is not available.'
+    setError(message)
+    return { success: false, message }
   }
 
   async function promotePromptToDream(promptId: number) {

@@ -1,20 +1,17 @@
 // /server/api/users/usernames.get.ts
 import { defineEventHandler } from 'h3'
 import { errorHandler } from '../../utils/error'
-import { fetchUsers } from '.'
+import prisma from '../../utils/prisma'
+import { queryUsernameList } from '../../utils/publicUserVisibility'
 
 export default defineEventHandler(async (event) => {
   try {
-    const response = await fetchUsers()
-
-    // Default to an empty array if `users` is missing or not an array
-    const users = Array.isArray(response.users) ? response.users : []
-    const data = users.map((user) => user.username).filter(Boolean) // Filter out undefined or null usernames
+    const data = await queryUsernameList((args) => prisma.user.findMany(args))
 
     return {
       success: true,
       message: 'Usernames fetched successfully.',
-      data, // Returns usernames as an array
+      data,
     }
   } catch (error: unknown) {
     const handledError = errorHandler(error)
@@ -25,7 +22,7 @@ export default defineEventHandler(async (event) => {
       success: false,
       message: `Failed to fetch usernames. Reason: ${handledError.message}`,
       statusCode: handledError.statusCode || 500,
-      data: [], // Ensure data is always returned as an array, even on failure
+      data: [],
     }
   }
 })

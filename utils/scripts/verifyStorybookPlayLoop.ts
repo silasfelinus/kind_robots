@@ -393,6 +393,10 @@ async function main() {
     )
     check(turnOne.turnIndex === 2, 'the story advances one turn')
     check(
+      turnOne.narrated === true && turnOne.replayed === false,
+      'a freshly advanced turn reports narrated=true and replayed=false',
+    )
+    check(
       turnOne.pendingTurn?.choices.every(
         (choice) => Object.keys(choice.effects).length === 0,
       ) === true,
@@ -509,8 +513,9 @@ async function main() {
     check(
       postFinalRetry.pendingTurn === null &&
         postFinalRetry.isFinalTurn === true &&
-        postFinalRetry.readyToResolve === true,
-      "'Ask for it again' after the final move stays terminal (storybook/t-057)",
+        postFinalRetry.readyToResolve === true &&
+        postFinalRetry.narrated === false,
+      "'Ask for it again' after the final move stays terminal without narrating (storybook/t-057)",
     )
     check(
       lastRequestSummary === requestsBeforeRetry,
@@ -579,6 +584,16 @@ async function main() {
       check(
         raceA.value.turn?.id === raceB.value.turn?.id,
         'both callers are told about the same committed turn',
+      )
+      const winners = [raceA.value, raceB.value].filter(
+        (entry) => entry.narrated && !entry.replayed,
+      )
+      const replays = [raceA.value, raceB.value].filter(
+        (entry) => !entry.narrated && entry.replayed,
+      )
+      check(
+        winners.length === 1 && replays.length === 1,
+        'exactly one concurrent caller is marked narrated and the other replayed',
       )
     }
 

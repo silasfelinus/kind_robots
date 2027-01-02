@@ -40,6 +40,7 @@ export default defineEventHandler(async (event) => {
         dream,
         userId: auth?.user.id,
         userRole: auth?.user.Role,
+        isAdmin: auth?.isAdmin,
         action: 'view',
       })
     } catch (accessError) {
@@ -62,11 +63,21 @@ export default defineEventHandler(async (event) => {
       select: { facetId: true },
     })
 
+    event.node.res.statusCode = 200
     return {
       success: true,
       data: await loadFacetSummaries(links.map((link) => link.facetId)),
+      statusCode: 200,
     }
   } catch (error) {
-    return errorHandler(error)
+    const handled = errorHandler(error)
+    const statusCode = handled.statusCode || 500
+    event.node.res.statusCode = statusCode
+    return {
+      success: false,
+      message: handled.message,
+      data: null,
+      statusCode,
+    }
   }
 })

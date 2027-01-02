@@ -1,6 +1,7 @@
 import type { Prisma, User } from '../../../prisma/generated/prisma/client'
 import prisma from '../../utils/prisma'
 import { errorHandler } from '../../utils/error'
+import { queryPublicUserList } from '../../utils/publicUserVisibility'
 import { validatePassword, hashPassword } from '../auth'
 
 export async function createUser(data: {
@@ -68,42 +69,23 @@ export async function fetchUsers(): Promise<{
   success: boolean
   users: Partial<User>[]
   message?: string
+  statusCode?: number
 }> {
   try {
-    const users =
-      (await prisma.user.findMany({
-        select: {
-          id: true,
-          createdAt: true,
-          updatedAt: true,
-          Role: true,
-          username: true,
-          emailVerified: true,
-          questPoints: true,
-          name: true,
-          bio: true,
-          birthday: true,
-          city: true,
-          state: true,
-          country: true,
-          timezone: true,
-          avatarImage: true,
-          showMature: true,
-          karma: true,
-          mana: true,
-          tokens: true,
-          earnedTokens: true,
-          clickRecord: true,
-          matchRecord: true,
-          artImageId: true,
-        },
-      })) || []
+    const users = await queryPublicUserList((args) =>
+      prisma.user.findMany(args),
+    )
 
     return { success: true, users }
   } catch (error) {
     const handledError = errorHandler(error)
     console.error(`Failed to fetch users: ${handledError.message}`)
-    return { success: false, users: [], message: handledError.message }
+    return {
+      success: false,
+      users: [],
+      message: handledError.message,
+      statusCode: handledError.statusCode,
+    }
   }
 }
 

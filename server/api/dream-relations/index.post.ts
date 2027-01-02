@@ -32,7 +32,14 @@ function requiredDreamId(value: unknown, field: string): number {
 export default defineEventHandler(async (event) => {
   try {
     const auth = await requireApiUser(event)
-    const body = await readBody<DreamRelationCreateBody>(event)
+    const rawBody = await readBody<unknown>(event)
+    if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
+      throw createError({
+        statusCode: 400,
+        message: 'Dream relation request body must be a JSON object.',
+      })
+    }
+    const body = rawBody as DreamRelationCreateBody
 
     const fromDreamId = requiredDreamId(body.fromDreamId, 'fromDreamId')
     const toDreamId = requiredDreamId(body.toDreamId, 'toDreamId')
@@ -50,6 +57,17 @@ export default defineEventHandler(async (event) => {
       throw createError({
         statusCode: 400,
         message: `"relationType" must be one of: ${dreamRelationTypes.join(', ')}.`,
+      })
+    }
+
+    if (
+      body.note !== undefined &&
+      body.note !== null &&
+      typeof body.note !== 'string'
+    ) {
+      throw createError({
+        statusCode: 400,
+        message: '"note" must be a string or null.',
       })
     }
 
@@ -79,6 +97,7 @@ export default defineEventHandler(async (event) => {
       dream: fromDream,
       userId: auth.user.id,
       userRole: auth.user.Role,
+      isAdmin: auth.isAdmin,
       action: 'mutate',
     })
 
@@ -89,6 +108,7 @@ export default defineEventHandler(async (event) => {
       dream: toDream,
       userId: auth.user.id,
       userRole: auth.user.Role,
+      isAdmin: auth.isAdmin,
       action: 'view',
     })
 

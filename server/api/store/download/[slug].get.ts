@@ -27,10 +27,10 @@ export default defineEventHandler(async (event) => {
 
     const product = await prisma.product.findUnique({ where: { slug } })
 
-    if (!product || !product.active) {
+    if (!product) {
       throw createError({
         statusCode: 404,
-        message: `Unknown or inactive product: ${slug}.`,
+        message: `Unknown product: ${slug}.`,
       })
     }
 

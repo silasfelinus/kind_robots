@@ -39,6 +39,13 @@ assert.match(authIndex, /user: toSessionUser\(user\)/)
 const registerRoute = readFileSync('server/api/users/register.post.ts', 'utf8')
 assert.match(registerRoute, /withoutUserSecrets\(result\.user\)/)
 
+const userPatchRoute = readFileSync('server/api/users/[id].patch.ts', 'utf8')
+assert.match(
+  userPatchRoute,
+  /include:\s*\{\s*UserRoles:\s*\{\s*select:\s*\{\s*role:\s*true\s*\}\s*\}\s*\}/,
+)
+assert.match(userPatchRoute, /const data = toSessionUser\(row\)/)
+
 const userById = readFileSync('server/api/users/[id].get.ts', 'utf8')
 assert.doesNotMatch(userById, /apiKey/)
 

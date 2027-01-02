@@ -64,6 +64,13 @@ export function checkoutHasPaidSubscription(session: {
   return session.mode === 'subscription' && session.payment_status === 'paid'
 }
 
+export function checkoutHasPaidPayment(session: {
+  mode?: string | null
+  payment_status?: string | null
+}): boolean {
+  return session.mode === 'payment' && session.payment_status === 'paid'
+}
+
 export function isNineDollarMonthlyPatronPrice(price: {
   active?: boolean
   currency?: string

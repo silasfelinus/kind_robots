@@ -155,6 +155,31 @@ describe('User Management API Tests', () => {
         expect(response.body)
           .to.have.nested.property('data')
           .that.is.an('array').that.is.not.empty
+
+        const privateFields = [
+          'birthday',
+          'city',
+          'state',
+          'country',
+          'timezone',
+          'name',
+          'email',
+          'emailVerified',
+          'showMature',
+          'mana',
+          'tokens',
+          'earnedTokens',
+          'password',
+          'apiKey',
+          'token',
+        ]
+        for (const entry of response.body.data) {
+          expect(entry).to.have.property('id')
+          expect(entry).to.have.property('username')
+          for (const field of privateFields) {
+            expect(entry).to.not.have.property(field)
+          }
+        }
       })
     })
 
@@ -287,6 +312,13 @@ describe('User Management API Tests', () => {
         expect(response.body.data.karma).to.not.eq(999999)
         expect(response.body.data.mana).to.not.eq(999999)
         expect(response.body.data.isMember).to.eq(false)
+        expect(response.body.data).to.not.have.property('password')
+        expect(response.body.data).to.not.have.property('apiKey')
+        expect(response.body.data).to.not.have.property('token')
+        expect(response.body.data).to.not.have.property('UserRoles')
+        expect(response.body.data.roles)
+          .to.be.an('array')
+          .and.to.include(response.body.data.Role)
       })
     })
   })

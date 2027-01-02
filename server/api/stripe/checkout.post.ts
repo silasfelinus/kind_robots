@@ -4,6 +4,7 @@ import Stripe from 'stripe'
 import prisma from '../../utils/prisma'
 import { errorHandler } from '~/server/utils/error'
 import { requireApiUser } from '~/server/utils/authGuard'
+import { ensureStripeCustomerId } from '~/server/utils/stripeCustomer'
 import { cartItems } from '@/stores/seeds/cartItems'
 import { checkPrintEligibility } from '../art/utils/printEligibility'
 
@@ -164,7 +165,6 @@ export default defineEventHandler(async (event) => {
     const { user, isAdmin } = await requireApiUser(event)
     const cart = parseCart(await readBody<unknown>(event))
     const stripeClient = getStripeClient()
-    const email = user.email || `user-${user.id}@kindrobots.org`
 
     // Re-check print eligibility server-side for every art-requiring line
     // before creating the Stripe session — never trust the client's
@@ -211,16 +211,7 @@ export default defineEventHandler(async (event) => {
       }
     }
 
-    const customerId =
-      user.stripeCustomerId ??
-      (await stripeClient.customers.create({ email })).id
-
-    if (!user.stripeCustomerId) {
-      await prisma.user.update({
-        where: { id: user.id },
-        data: { stripeCustomerId: customerId },
-      })
-    }
+    const customerId = await ensureStripeCustomerId(stripeClient, user)
 
     const lineItems = cart.map(({ id, quantity, artImageId }) => {
       const item = cartItems.find((candidate) => candidate.id === id)

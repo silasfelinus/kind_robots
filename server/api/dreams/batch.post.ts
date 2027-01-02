@@ -1,8 +1,9 @@
 // /server/api/dreams/batch.post.ts
 import { createError, defineEventHandler, readBody } from 'h3'
+import { coerceCardTheme } from '@/utils/entityTheme'
 import prisma from '@/server/utils/prisma'
 import { errorHandler } from '@/server/utils/error'
-import { validateApiKey } from '@/server/utils/validateKey'
+import { requireApiUser } from '@/server/utils/authGuard'
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import {
   normalizeCreationSource,
@@ -12,6 +13,7 @@ import {
 } from './index'
 import {
   assertDreamMutationInput,
+  assertDreamRelationsAttachable,
   dreamBatchCreateFields,
   normalizeBoundedDreamIdArray,
   normalizeBoundedDreamNullableId,
@@ -116,6 +118,7 @@ async function createDreamFromInput(
     imagePath: normalizeOptionalText(body.imagePath) ?? null,
     highlightImage: normalizeOptionalText(body.highlightImage) ?? null,
     icon: normalizeOptionalText(body.icon) ?? 'kind-icon:dream',
+    theme: coerceCardTheme(body.theme),
     designer,
     // Schema default is true; see the note in index.post.ts. Batch creation is
     // where the daily dream arrives, so this one opted out the Dreams most
@@ -186,14 +189,8 @@ async function createDreamFromInput(
 
 export default defineEventHandler(async (event) => {
   try {
-    const { isValid, user } = await validateApiKey(event)
-
-    if (!isValid || !user) {
-      throw createError({
-        statusCode: 401,
-        message: 'Invalid or expired token.',
-      })
-    }
+    const auth = await requireApiUser(event)
+    const { user } = auth
 
     const body = await readBody<DreamBatchBody>(event)
     const dreamsData = getDreamsFromBody(body)
@@ -217,12 +214,14 @@ export default defineEventHandler(async (event) => {
         allowedFields: dreamBatchCreateFields,
         context: `Dream batch item ${index}`,
       })
+      await assertDreamRelationsAttachable(
+        dreamData,
+        user.id,
+        user.Role,
+        auth.isAdmin,
+      )
     }
 
-    const userRecord = await prisma.user.findUnique({
-      where: { id: user.id },
-      select: { username: true },
-    })
     const dreams: DreamMutationResult[] = []
     const errors: DreamBatchError[] = []
 
@@ -231,7 +230,7 @@ export default defineEventHandler(async (event) => {
         const dream = await createDreamFromInput(
           dreamData,
           user.id,
-          userRecord?.username,
+          user.username,
         )
 
         dreams.push(dream)

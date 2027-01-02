@@ -16,8 +16,10 @@
 import { createError, defineEventHandler } from 'h3'
 import { errorHandler } from '../../utils/error'
 import { getOptionalApiUser } from '../../utils/authGuard'
-import { isMaturityRestricted } from '../../utils/contentAccess'
-import { canViewReaction } from '../../utils/reactionVisibility'
+import {
+  buildReactionViewer,
+  canViewReaction,
+} from '../../utils/reactionVisibility'
 import { fetchReactionById } from '.'
 
 export default defineEventHandler(async (event) => {
@@ -32,11 +34,7 @@ export default defineEventHandler(async (event) => {
     }
 
     const auth = await getOptionalApiUser(event)
-    const viewer = {
-      userId: auth?.user.id ?? null,
-      isAdmin: auth?.isAdmin ?? false,
-      maturityRestricted: isMaturityRestricted(auth?.user),
-    }
+    const viewer = buildReactionViewer(auth)
 
     const data = await fetchReactionById(id)
 

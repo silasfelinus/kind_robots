@@ -7,28 +7,47 @@ import prisma from './prisma'
 import type { NewsletterFrequency } from '~/prisma/generated/prisma/client'
 
 const BREVO_CONTACTS = 'https://api.brevo.com/v3/contacts'
+const BREVO_TIMEOUT_MS = 10_000
+
+export type BrevoContactTarget = {
+  email?: string | null
+  brevoContactId?: string | null
+}
+
+export type BrevoRequestOptions = {
+  apiKey?: string
+  fetchFn?: typeof fetch
+}
 
 function cfg() {
-  const config = useRuntimeConfig()
+  const config =
+    typeof useRuntimeConfig === 'function' ? useRuntimeConfig() : null
   return {
-    apiKey: String(config.brevoApiKey || ''),
-    listId: Number(config.brevoNewsletterListId || 0) || undefined,
+    apiKey: String(config?.brevoApiKey || ''),
+    listId: Number(config?.brevoNewsletterListId || 0) || undefined,
   }
 }
 
-async function brevo(path: string, method: string, body?: unknown) {
-  const { apiKey } = cfg()
+async function brevo(
+  path: string,
+  method: string,
+  body?: unknown,
+  options?: BrevoRequestOptions,
+) {
+  const apiKey = options?.apiKey !== undefined ? options.apiKey : cfg().apiKey
   if (!apiKey) return { ok: false, skipped: true, status: 0 }
+  const fetchImpl = options?.fetchFn ?? fetch
 
   try {
-    const res = await fetch(`${BREVO_CONTACTS}${path}`, {
+    const res = await fetchImpl(`${BREVO_CONTACTS}${path}`, {
       method,
       headers: {
         'api-key': apiKey,
-        'content-type': 'application/json',
         accept: 'application/json',
+        ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
       },
-      body: body ? JSON.stringify(body) : undefined,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(BREVO_TIMEOUT_MS),
     })
     return { ok: res.ok, status: res.status, res }
   } catch (err) {
@@ -95,6 +114,40 @@ export async function syncBrevoContact(
   }
 
   return { synced: result.ok }
+}
+
+export async function deleteBrevoContact(
+  contact: BrevoContactTarget,
+  options?: BrevoRequestOptions,
+): Promise<{ deleted: boolean }> {
+  const contactId = contact.brevoContactId?.trim() || ''
+  const email = contact.email?.trim() || ''
+  const identifiers: string[] = []
+  if (contactId) identifiers.push(contactId)
+  if (email && email !== contactId) identifiers.push(email)
+
+  if (identifiers.length === 0) return { deleted: false }
+
+  for (const identifier of identifiers) {
+    const result = await brevo(
+      `/${encodeURIComponent(identifier)}`,
+      'DELETE',
+      undefined,
+      options,
+    )
+    if (result.skipped) return { deleted: false }
+    if (result.ok) return { deleted: true }
+    if (result.status !== 404) {
+      if (result.status > 0) {
+        console.warn(
+          `[brevoContacts] delete failed with status ${result.status}`,
+        )
+      }
+      return { deleted: false }
+    }
+  }
+
+  return { deleted: false }
 }
 
 const FREQUENCY_LABELS: Record<NewsletterFrequency, string> = {

@@ -14,6 +14,7 @@ import { errorHandler } from '../../../utils/error'
 import { requireApiUser } from '../../../utils/authGuard'
 import { manaGate } from '../../../utils/manaGate'
 import { estimateTextCostUsd } from '../../../utils/manaCost'
+import { storybookOpenManaRef } from '../../../utils/storybookMana'
 import {
   createStoryRun,
   publicPendingTurn,
@@ -36,7 +37,7 @@ export default defineEventHandler(async (event) => {
     // Narration is a model call, so it is metered like every other one. The
     // pre-deck /api/davinci/runs/:id/narrate route was never gated; that gap
     // is closed here rather than retrofitted onto a live endpoint.
-    await manaGate(event, {
+    const gate = await manaGate(event, {
       kind: 'text',
       estCostUsd: estimateTextCostUsd({
         model: NARRATION_MODEL,
@@ -45,6 +46,10 @@ export default defineEventHandler(async (event) => {
     })
 
     const created = await createStoryRun(user.id, body)
+    const manaRef = storybookOpenManaRef(created)
+    if (manaRef) {
+      await gate.commit(manaRef)
+    }
 
     response = {
       success: true,

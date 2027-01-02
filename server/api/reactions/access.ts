@@ -1,5 +1,6 @@
 // /server/api/reactions/access.ts
 import { createError } from 'h3'
+import { isMatureTargetHiddenFromViewer } from '../../utils/reactionPrivacy'
 
 type OwnableRow = {
   userId: number | null
@@ -18,12 +19,29 @@ export async function assertReactionContentTargetAccessible(options: {
   userId: number
   isAdmin: boolean
   maturityRestricted?: boolean
+  showMature?: boolean
 }): Promise<void> {
-  const { find, label, targetId, userId, isAdmin, maturityRestricted } = options
+  const {
+    find,
+    label,
+    targetId,
+    userId,
+    isAdmin,
+    maturityRestricted,
+    showMature,
+  } = options
 
   const row = await find()
 
-  if (!row || (maturityRestricted === true && row.isMature === true)) {
+  if (
+    !row ||
+    isMatureTargetHiddenFromViewer(row, {
+      userId,
+      isAdmin,
+      maturityRestricted: maturityRestricted === true,
+      showMature,
+    })
+  ) {
     throw createError({
       statusCode: 404,
       message: `${label} #${targetId} not found.`,

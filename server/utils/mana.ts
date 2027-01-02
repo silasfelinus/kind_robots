@@ -1,4 +1,5 @@
 // /server/utils/mana.ts
+import { createError } from 'h3'
 import { prisma } from './prisma'
 import type {
   ManaAttributionSource,
@@ -108,15 +109,40 @@ export async function applyMana(opts: {
   creatorUserId?: number | null
   isSelfAttribution?: boolean
 }) {
+  if (!Number.isInteger(opts.amount)) {
+    throw createError({
+      statusCode: 400,
+      statusMessage: 'INVALID_MANA_AMOUNT',
+      message: 'Mana amount must be an integer.',
+    })
+  }
+
   const resource = resolveManaResource(opts.reason, opts.resource)
   const field = FIELD_BY_RESOURCE[resource]
 
   const run = async (tx: TransactionClient) => {
-    const user = await tx.user.findUniqueOrThrow({
-      where: { id: opts.userId },
-      select: { mana: true, tokens: true, earnedTokens: true },
-    })
-    const current = user[field]
+    const locked = await tx.$queryRaw<
+      Array<{
+        id: number
+        mana: number | bigint
+        tokens: number | bigint
+        earnedTokens: number | bigint
+      }>
+    >`
+      SELECT id, mana, tokens, earnedTokens
+      FROM \`User\`
+      WHERE id = ${opts.userId}
+      FOR UPDATE
+    `
+    const user = locked[0]
+    if (!user) {
+      throw createError({
+        statusCode: 404,
+        statusMessage: 'USER_NOT_FOUND',
+        message: 'User not found.',
+      })
+    }
+    const current = Number(user[field])
     const next = current + opts.amount
     if (next < 0 && !opts.allowNegative) {
       throw createError({

@@ -1,10 +1,10 @@
 // /server/api/stripe/topup.post.ts
 import { createError, defineEventHandler, readBody } from 'h3'
 import Stripe from 'stripe'
-import prisma from '../../utils/prisma'
 import { errorHandler } from '~/server/utils/error'
 import { requireApiUser } from '~/server/utils/authGuard'
 import { usdToMana } from '~/server/utils/mana'
+import { ensureStripeCustomerId } from '~/server/utils/stripeCustomer'
 
 let stripe: Stripe | null = null
 
@@ -45,17 +45,7 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 400, message: 'Invalid top-up tier' })
 
     const stripe = getStripeClient()
-    const email = user.email || `user-${user.id}@kindrobots.org`
-
-    const customerId =
-      user.stripeCustomerId ?? (await stripe.customers.create({ email })).id
-
-    if (!user.stripeCustomerId) {
-      await prisma.user.update({
-        where: { id: user.id },
-        data: { stripeCustomerId: customerId },
-      })
-    }
+    const customerId = await ensureStripeCustomerId(stripe, user)
 
     const manaAmount = usdToMana(tier.priceUsd)
 

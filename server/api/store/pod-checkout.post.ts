@@ -25,6 +25,7 @@ import Stripe from 'stripe'
 import prisma from '../../utils/prisma'
 import { errorHandler } from '~/server/utils/error'
 import { requireApiUser } from '~/server/utils/authGuard'
+import { ensureStripeCustomerId } from '~/server/utils/stripeCustomer'
 import { checkPrintEligibility } from '../art/utils/printEligibility'
 import { POD_CATALOG } from './podCatalog'
 
@@ -123,18 +124,7 @@ export default defineEventHandler(async (event) => {
     }
 
     const stripeClient = getStripeClient()
-    const email = user.email || `user-${user.id}@kindrobots.org`
-
-    const customerId =
-      user.stripeCustomerId ??
-      (await stripeClient.customers.create({ email })).id
-
-    if (!user.stripeCustomerId) {
-      await prisma.user.update({
-        where: { id: user.id },
-        data: { stripeCustomerId: customerId },
-      })
-    }
+    const customerId = await ensureStripeCustomerId(stripeClient, user)
 
     // One Product row per (printType, artImageId) pair, reused across repeat
     // orders of the same print instead of growing the catalog unbounded.

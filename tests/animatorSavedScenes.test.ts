@@ -8,6 +8,7 @@ import {
   type AnimatorScene,
 } from '../utils/animatorScene'
 import { defaultCharacter, randomCharacter } from '../utils/characterRecipe'
+import { buildGlb } from '../utils/meshGlb'
 import { loadModule, serveRoutes } from './helpers/animatorSceneServer'
 
 type Save = {
@@ -49,9 +50,18 @@ type GrantRow = {
 const OWNER = 7
 const OTHER = 8
 const accounts: Record<string, unknown> = {
-  owner: { kind: 'jwt', isAdmin: true, user: { id: OWNER, showMature: true } },
-  other: { kind: 'jwt', isAdmin: true, user: { id: OTHER } },
-  member: { kind: 'jwt', isAdmin: false, user: { id: OWNER } },
+  owner: {
+    kind: 'jwt',
+    isAdmin: true,
+    user: { id: OWNER, showMature: true, isActive: true },
+  },
+  other: { kind: 'jwt', isAdmin: true, user: { id: OTHER, isActive: true } },
+  family: {
+    kind: 'jwt',
+    isAdmin: false,
+    user: { id: 9, Role: 'FAMILY', isActive: true },
+  },
+  member: { kind: 'jwt', isAdmin: false, user: { id: OWNER, isActive: true } },
   key: { kind: 'user-api-key', isAdmin: true, user: { id: OWNER } },
 }
 
@@ -156,8 +166,27 @@ const prisma = {
       for (const row of rows) {
         row.payload = data.payload
         row.revision++
+        row.updatedAt = new Date()
       }
       return { count: rows.length }
+    },
+    upsert: async ({
+      where,
+      create,
+      update,
+    }: {
+      where: Where
+      create: Save
+      update: { payload: string }
+    }) => {
+      const row = state.saves.find((save) => matches(save, where))
+      if (row)
+        Object.assign(row, {
+          payload: update.payload,
+          revision: row.revision + 1,
+          updatedAt: new Date(),
+        })
+      else state.saves.push({ ...create, revision: 0, updatedAt: new Date() })
     },
     deleteMany: async ({ where }: { where: Where }) => {
       const kept = state.saves.filter((row) => !matches(row, where))
@@ -223,6 +252,9 @@ before(async () => {
       ['get', '/cast/:id', `${CAST}/[id].get.ts`],
       ['put', '/cast/:id', `${CAST}/[id].put.ts`],
       ['delete', '/cast/:id', `${CAST}/[id].delete.ts`],
+      ['put', '/cast/:id/holodeck', `${CAST}/[id]/holodeck.put.ts`],
+      ['delete', '/cast/:id/holodeck', `${CAST}/[id]/holodeck.delete.ts`],
+      ['get', '/room/:ref', 'server/api/holodeck/characters/[ref].get.ts'],
     ],
     stubs,
   )
@@ -581,7 +613,7 @@ test('a built character opens, changes and goes only for its owner', async () =>
   assert.equal((await call('owner', 'PUT', path, change)).data.revision, 1)
   assert.equal((await call('owner', 'PUT', path, change)).status, 409)
   assert.deepEqual((await call('owner', 'GET', '/cast')).data, [
-    { id: made.data.id, name: 'Moss two', readable: true },
+    { id: made.data.id, name: 'Moss two', readable: true, holodeck: 'out' },
   ])
   assert.deepEqual((await call('owner', 'GET', '/')).data, [])
   assert.equal((await call('owner', 'DELETE', path)).status, 200)
@@ -633,4 +665,76 @@ test('a scene casts its owner’s characters and is never shared with them', asy
   assert.deepEqual(opened.data.withheld, [
     { ref: `built:${id}`, reason: 'unavailable' },
   ])
+})
+
+function lightFigure(change: object = {}) {
+  const doc = {
+    asset: { version: '2.0' },
+    buffers: [{ byteLength: 4 }],
+    accessors: [{ count: 3 }],
+    meshes: [{ primitives: [{ indices: 0 }] }],
+    skins: [{}],
+    animations: ['idle', 'walk', 'wave', 'dance'].map((name) => ({ name })),
+    ...change,
+  }
+  return buildGlb(doc as never, new Uint8Array(4))
+}
+
+test('a character reaches Holodeck only when its owner sends it, and leaves with it', async () => {
+  const { id } = (
+    await call('owner', 'POST', '/cast', {
+      name: 'Dot',
+      recipe: defaultCharacter(),
+    })
+  ).data
+  const put = (who: string, body: Uint8Array, revision = 0) =>
+    fetch(`${server.base}/cast/${id}/holodeck?revision=${revision}`, {
+      method: 'PUT',
+      headers: { 'x-who': who, 'content-type': 'model/gltf-binary' },
+      body: body as Uint8Array<ArrayBuffer>,
+    }).then(({ status }) => status)
+  const see = (who: string, ref = `${OWNER}-${id}`) =>
+    fetch(`${server.base}/room/${ref}`, { headers: { 'x-who': who } })
+  const standing = async () =>
+    (await call('owner', 'GET', '/cast')).data[0].holodeck
+
+  assert.equal((await see('owner')).status, 404)
+  assert.ok((await put('other', lightFigure())) >= 401)
+  assert.equal(await put('owner', lightFigure(), 3), 409)
+  for (const odd of [
+    lightFigure({ skins: [] }),
+    lightFigure({ animations: [] }),
+    lightFigure({ accessors: [{ count: 90_000 }] }),
+    lightFigure({ extensionsUsed: ['KHR_lights_punctual'] }),
+    new Uint8Array(40),
+  ])
+    assert.equal(await put('owner', odd), 400)
+  assert.equal(await standing(), 'out')
+
+  const figure = lightFigure()
+  assert.equal(await put('owner', figure), 200)
+  assert.equal(await standing(), 'in')
+  for (const who of ['owner', 'family']) {
+    const seen = await see(who)
+    assert.equal(seen.status, 200)
+    assert.match(seen.headers.get('etag')!, /^"[a-f0-9]{64}"$/)
+    assert.deepEqual(new Uint8Array(await seen.arrayBuffer()), figure)
+  }
+  for (const who of ['member', 'key', 'nobody'])
+    assert.ok((await see(who)).status >= 401)
+  assert.equal((await see('owner', `8-${id}`)).status, 404)
+
+  await new Promise((later) => setTimeout(later, 5))
+  await call('owner', 'PUT', `/cast/${id}`, {
+    name: 'Dot',
+    recipe: randomCharacter(2, 'robot'),
+    expectedRevision: 0,
+  })
+  assert.equal(await standing(), 'behind')
+  assert.equal(await put('owner', figure, 1), 200)
+  assert.equal(await standing(), 'in')
+
+  await call('owner', 'DELETE', `/cast/${id}`)
+  assert.equal((await see('owner')).status, 404)
+  assert.equal(state.saves.length, 0)
 })

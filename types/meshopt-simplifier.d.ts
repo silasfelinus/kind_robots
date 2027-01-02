@@ -12,7 +12,7 @@ declare module 'three/examples/jsm/libs/meshopt_simplifier.module.js' {
       locked: Uint8Array | null,
       targetIndexCount: number,
       targetError: number,
-      flags?: ('LockBorder' | 'ErrorAbsolute' | 'Regularize')[],
+      flags?: ('LockBorder' | 'ErrorAbsolute' | 'Regularize' | 'Permissive')[],
     ) => [Uint32Array, number]
   }
 }

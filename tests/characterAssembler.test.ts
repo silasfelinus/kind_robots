@@ -7,6 +7,7 @@ import { buildStudioClips, missingBones } from '../utils/animatorClips'
 import { poseJoints } from '../utils/animatorSceneRig'
 import { POSE_JOINTS } from '../utils/animatorPosePractice'
 import { assembleCharacter } from '../utils/characterAssembler'
+import { lightCharacter } from '../utils/characterLight'
 import { CHARACTER_EXPRESSIONS } from '../utils/characterParts'
 import {
   defaultCharacter,
@@ -154,4 +155,43 @@ test('long hair lies outside the clothes it falls on', async () => {
     if (depth > 0.008) sunk++
   }
   assert.ok(sunk < 12, `${sunk} points under the cloth`)
+})
+
+test('the headset copy is a fraction of the weight and keeps the same figure', async () => {
+  const triangles = (root: Object3D) =>
+    meshes(root).reduce((sum, { geometry }) => sum + geometry.index!.count, 0) /
+    3
+  for (const recipe of [
+    defaultCharacter(),
+    randomCharacter(2, 'human'),
+    randomCharacter(6, 'animal'),
+    randomCharacter(5, 'robot'),
+  ]) {
+    const full = await build(recipe)
+    const light = await lightCharacter(recipe, load)
+    const skins = meshes(light)
+    assert.ok(skins.length <= 4, `${skins.length} draw calls`)
+    assert.ok(triangles(light) <= 12_500, `${triangles(light)} triangles`)
+    assert.ok(triangles(light) < triangles(full) / 2)
+    const [was, is] = [full, light].map((root) =>
+      new Box3().setFromObject(root, true),
+    )
+    assert.ok(was!.min.distanceTo(is!.min) < 0.02)
+    assert.ok(was!.max.distanceTo(is!.max) < 0.02)
+    assert.deepEqual(missingBones(light), [])
+    assert.equal(buildStudioClips(light, []).length, 5)
+    for (const { geometry, skeleton } of skins) {
+      const { skinIndex, skinWeight } = geometry.attributes
+      for (let i = 0; i < skinIndex!.count; i++) {
+        const four = [0, 1, 2, 3]
+        const held = four.map((k) => skinWeight!.getComponent(i, k))
+        assert.ok(Math.abs(held.reduce((a, b) => a + b) - 1) < 1e-6)
+        for (const k of four)
+          assert.ok(skinIndex!.getComponent(i, k) < skeleton.bones.length)
+      }
+    }
+    const { morphTargetDictionary } = mesh(light, 'face')
+    for (const name of ['blinkLeft', 'blinkRight', 'smile'])
+      assert.ok(name in morphTargetDictionary!, name)
+  }
 })

@@ -433,6 +433,14 @@
             >
               Serendipity · Built-in rig
             </button>
+            <button
+              type="button"
+              class="btn btn-ghost btn-sm"
+              :aria-pressed="debbieSelected"
+              @click="selectDebbieRig"
+            >
+              Debbie Danger · Break a Leg rig
+            </button>
             <p class="text-sm font-semibold">Registered imports</p>
             <p v-if="store.shelfLoading" role="status" class="text-sm">
               Loading your imports…
@@ -476,7 +484,11 @@
                 {{ inspection.boundJoints }} bound joints ·
                 {{ inspection.nativeClips }} embedded clips
               </p>
-              <p v-if="inspectionStatus === 'Needs mapping'">
+              <p v-if="debbieSelected">
+                Play Debbie’s original stunt clips. Studio pose mapping is not
+                available for this rig.
+              </p>
+              <p v-else-if="inspectionStatus === 'Needs mapping'">
                 Private inspection only. A skeleton does not establish rig
                 compatibility.
               </p>
@@ -499,6 +511,10 @@
             >
               Pose practice
             </button>
+            <p v-else-if="debbieSelected" class="text-sm">
+              Original Break a Leg animations. Pose practice, wardrobe, and
+              scene editing are not mapped to this rig.
+            </p>
             <p v-else class="text-sm">
               Pose practice uses the built-in Serendipity rig with mature
               content off.
@@ -553,6 +569,7 @@
             <button
               type="button"
               class="btn btn-outline"
+              v-if="!debbieSelected"
               :disabled="exporting || store.previewOnly || !store.clips.length"
               @click="download"
             >
@@ -762,6 +779,7 @@ import { useUserStore } from '@/stores/userStore'
 import type { SceneAssetId } from '@/utils/animatorScene'
 import { useStudioUnrealHandoffStore } from '@/stores/studioUnrealHandoffStore'
 import { studioUnrealSource } from '@/utils/studioUnrealHandoff'
+import { DEBBIE_NATIVE_RIG, debbieNativeClips } from '@/utils/animatorNativeRig'
 import { STUDIO_CLIPS } from '@/utils/animatorClips'
 import {
   PRACTICE_RIG,
@@ -859,14 +877,21 @@ const canPickRig = computed(
     !userStore.showMature &&
     !handoff.active,
 )
-const inspectionStatus = computed(() =>
-  inspection.value
+const debbieSelected = computed(
+  () => store.character.src === DEBBIE_NATIVE_RIG.src,
+)
+const inspectionStatus = computed(() => {
+  if (debbieSelected.value)
+    return inspection.value?.nativeClips
+      ? 'Native clip playback'
+      : 'Loading rig'
+  return inspection.value
     ? rigReadiness(
         inspection.value,
         !store.previewOnly && store.character.src === PRACTICE_RIG,
       )
-    : 'Preview only',
-)
+    : 'Preview only'
+})
 watch(
   () => store.character.src,
   () => {
@@ -885,7 +910,7 @@ watch(
 function toggleRigPicker() {
   if (rigPickerOpen.value) {
     rigPickerOpen.value = false
-    store.clearOwnedPreview()
+    if (store.previewOnly) store.clearOwnedPreview()
     return
   }
   if (!canPickRig.value) return
@@ -896,6 +921,11 @@ function toggleRigPicker() {
 function selectPracticeRig() {
   if (!canPickRig.value) return
   store.showSerendipity()
+}
+
+function selectDebbieRig() {
+  if (!canPickRig.value || !rigPickerOpen.value) return
+  store.showDebbieRig()
 }
 
 function inspectOwnedRig(id: number) {
@@ -925,7 +955,9 @@ watch(
 )
 
 const availableClips = computed(() =>
-  STUDIO_CLIPS.filter((item) => store.clips.includes(item.name)),
+  debbieSelected.value
+    ? debbieNativeClips(store.clips)
+    : STUDIO_CLIPS.filter((item) => store.clips.includes(item.name)),
 )
 
 watch(
@@ -1033,7 +1065,7 @@ async function downloadScene() {
 }
 
 async function download() {
-  if (!stage.value || exporting.value) return
+  if (!stage.value || exporting.value || debbieSelected.value) return
   exporting.value = true
   store.error = ''
   try {

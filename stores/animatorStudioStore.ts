@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { performFetch } from '@/stores/utils'
 import { useUserStore } from '@/stores/userStore'
+import { DEBBIE_NATIVE_RIG } from '@/utils/animatorNativeRig'
 import { MESH3D_REVISION } from '@/utils/mesh3dArtJob'
 import { MESH_RIG_CREDITS, type MeshRigView } from '@/utils/meshRig'
 import {
@@ -137,7 +138,8 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
     previewRequest?.abort()
     previewRequest = null
     previewLoading.value = false
-    if (!previewOnly.value) return
+    if (!previewOnly.value && character.value.src !== DEBBIE_NATIVE_RIG.src)
+      return
     previewOnly.value = false
     release()
     clips.value = []
@@ -314,7 +316,11 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
   function loaded(details: { clips: string[]; shapes: string[] }) {
     clips.value = details.clips
     shapes.value = details.shapes
-    if (!details.clips.includes(clip.value)) clip.value = 'idle'
+    if (!details.clips.includes(clip.value))
+      clip.value =
+        character.value.src === DEBBIE_NATIVE_RIG.src
+          ? (details.clips[0] ?? 'Idle')
+          : 'idle'
   }
 
   function applyLook() {
@@ -333,6 +339,19 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
     error.value = ''
     look.value = { ...DEFAULT_ADULT_LOOK, base, gear: { ...look.value.gear } }
     applyLook()
+  }
+
+  function showDebbieRig() {
+    if (!userStore.user?.id || !userStore.isAdmin || userStore.showMature)
+      return
+    clearOwnedPreview()
+    release()
+    error.value = ''
+    clips.value = []
+    shapes.value = []
+    look.value = { ...DEFAULT_ADULT_LOOK, gear: {} }
+    character.value = { ...DEBBIE_NATIVE_RIG, hair: '', makeup: '' }
+    clip.value = 'Idle'
   }
 
   function showAdultBase(base: AdultBaseId) {
@@ -679,6 +698,7 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
     meshTitle,
     loaded,
     showSerendipity,
+    showDebbieRig,
     showAdultBase,
     setHair,
     setGear,

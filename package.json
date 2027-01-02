@@ -72,7 +72,6 @@
     "studio": "prisma studio",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate deploy",
-    "migration": "./scripts/migration.sh",
     "prisma:migrate:dev": "prisma migrate dev",
     "postinstall": "nuxi prepare",
     "snapshot:fallback": "tsx utils/scripts/snapshotFallback.ts",

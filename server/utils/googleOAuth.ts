@@ -205,8 +205,7 @@ export function validateGoogleUserInfo(
     typeof userInfo?.email === 'string'
       ? userInfo.email.trim().toLowerCase()
       : ''
-  const googleId =
-    typeof userInfo?.sub === 'string' ? userInfo.sub.trim() : ''
+  const googleId = typeof userInfo?.sub === 'string' ? userInfo.sub.trim() : ''
 
   if (!email || !googleId || userInfo?.email_verified !== true) {
     throw createError({

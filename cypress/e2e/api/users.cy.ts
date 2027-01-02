@@ -155,6 +155,31 @@ describe('User Management API Tests', () => {
         expect(response.body)
           .to.have.nested.property('data')
           .that.is.an('array').that.is.not.empty
+
+        const privateFields = [
+          'birthday',
+          'city',
+          'state',
+          'country',
+          'timezone',
+          'name',
+          'email',
+          'emailVerified',
+          'showMature',
+          'mana',
+          'tokens',
+          'earnedTokens',
+          'password',
+          'apiKey',
+          'token',
+        ]
+        for (const entry of response.body.data) {
+          expect(entry).to.have.property('id')
+          expect(entry).to.have.property('username')
+          for (const field of privateFields) {
+            expect(entry).to.not.have.property(field)
+          }
+        }
       })
     })
 

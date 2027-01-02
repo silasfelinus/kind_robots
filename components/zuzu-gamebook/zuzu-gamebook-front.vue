@@ -87,6 +87,15 @@
           <button
             type="button"
             class="btn btn-ghost w-full justify-start"
+            data-testid="zuzu-gamebook-how-to-play"
+            @click="experience.openGuide(ZUZU_GAMEBOOK_EXPERIENCE.key)"
+          >
+            <icon name="kind-icon:question" class="size-5" />
+            How to play
+          </button>
+          <button
+            type="button"
+            class="btn btn-ghost w-full justify-start"
             @click="pane = 'settings'"
           >
             Reading settings
@@ -190,11 +199,13 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import { useGameExperienceStore } from '~/stores/gameExperienceStore'
 import { useUserStore } from '~/stores/userStore'
 import { useQuestStore } from '~/stores/questStore'
 import { useZuzuGamebookStore } from '~/stores/zuzuGamebookStore'
 import { usePlaybookKitStore } from '~/stores/playbookKitStore'
 import { ENDING_IDS, scene } from '~/utils/zuzuGamebook/adventure'
+import { ZUZU_GAMEBOOK_EXPERIENCE } from '~/utils/gameExperience/games/zuzuGamebook'
 import {
   KIT_SETTING_LABELS,
   KIT_SETTING_OPTIONS,
@@ -210,6 +221,7 @@ const emit = defineEmits<{
 
 const store = useZuzuGamebookStore()
 const kit = usePlaybookKitStore()
+const experience = useGameExperienceStore()
 const pane = ref<'home' | 'settings' | 'quests'>('home')
 const quests = useQuestStore()
 const user = useUserStore()

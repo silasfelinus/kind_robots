@@ -66,6 +66,15 @@
       </button>
       <div class="title-tiles" aria-label="More">
         <button
+          type="button"
+          class="tile"
+          data-testid="abode-how-to-play"
+          @click="experience.openGuide(BESPOKE_ABODE_EXPERIENCE.key)"
+        >
+          <img :src="itemSrc('home-stack-books')" alt="" />
+          <span>How to play</span>
+        </button>
+        <button
           v-for="tile in tiles"
           :key="tile.label"
           type="button"
@@ -100,6 +109,7 @@ import {
   useBespokeAbodeStore,
   type AbodeSheet,
 } from '@/stores/bespokeAbodeStore'
+import { useGameExperienceStore } from '@/stores/gameExperienceStore'
 import {
   ABODE_ITEM_MAP,
   ABODE_THEMES,
@@ -107,8 +117,10 @@ import {
   type AbodeThemeKey,
 } from '~/utils/bespokeAbode/catalog'
 import { showcaseRoom } from '~/utils/bespokeAbode/save'
+import { BESPOKE_ABODE_EXPERIENCE } from '~/utils/gameExperience/games/bespokeAbode'
 
 const abode = useBespokeAbodeStore()
+const experience = useGameExperienceStore()
 const showcaseKey = ref<AbodeThemeKey>(abode.showcaseTheme)
 let timer: ReturnType<typeof setInterval> | null = null
 

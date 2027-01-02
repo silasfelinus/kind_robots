@@ -171,11 +171,7 @@ export function publicScopedChatVisibility(
   viewer: ChatListViewer,
 ): Prisma.ChatWhereInput[] {
   return viewer.id
-    ? [
-        { isPublic: true },
-        { userId: viewer.id },
-        { recipientId: viewer.id },
-      ]
+    ? [{ isPublic: true }, { userId: viewer.id }, { recipientId: viewer.id }]
     : [{ isPublic: true }]
 }
 

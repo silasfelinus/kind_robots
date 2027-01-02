@@ -4,11 +4,7 @@ export const BOUNTY_MANA_FULFILLER = 50
 export const BOUNTY_MANA_POSTER = 25
 
 export type PromptBountyStatus =
-  | 'OPEN'
-  | 'CLAIMED'
-  | 'FULFILLED'
-  | 'EXPIRED'
-  | 'CANCELLED'
+  'OPEN' | 'CLAIMED' | 'FULFILLED' | 'EXPIRED' | 'CANCELLED'
 
 export type PromptBountyRecord = {
   id: number

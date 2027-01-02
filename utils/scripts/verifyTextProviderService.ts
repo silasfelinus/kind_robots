@@ -14,6 +14,7 @@ import assert from 'node:assert/strict'
 import { Buffer } from 'node:buffer'
 import { EventEmitter } from 'node:events'
 import type { H3Event } from 'h3'
+import { clampInt } from '../../server/utils/requestValues'
 import {
   assertProviderApiKey,
   attachPrematureCloseAbort,
@@ -364,6 +365,14 @@ function createFakeStreamEvent() {
   }
 }
 
+// -- clampInt (rounded and truncated callers) ---------------------------------
+
+check('clampInt preserves rounding when callers round before clamping', () => {
+  assert.equal(clampInt(Math.round(Number(2.9)), 10, 1, 10), 3)
+  assert.equal(clampInt(Math.round(Number(undefined)), 10, 1, 10), 10)
+  assert.equal(clampInt(Math.round(Number(999.6)), 1200, 300, 4000), 1000)
+})
+
 // -- normalizeChatMessages / normalizeBotCafeMessages -------------------------
 
 check('normalizeChatMessages keeps only valid role/string messages', () => {
@@ -386,21 +395,22 @@ check('normalizeChatMessages keeps only valid role/string messages', () => {
 check(
   'normalizeBotCafeMessages falls back to system/prompt when messages absent',
   () => {
-  assert.deepEqual(
-    normalizeBotCafeMessages({ system: 'sys', prompt: 'hi' }),
-    [
-      { role: 'system', content: 'sys' },
-      { role: 'user', content: 'hi' },
-    ],
-  )
-  assert.deepEqual(
-    normalizeBotCafeMessages({
-      messages: [{ role: 'invalid', content: 'x' }],
-      prompt: 'ignored-when-messages-non-empty',
-    }),
-    [],
-  )
-})
+    assert.deepEqual(
+      normalizeBotCafeMessages({ system: 'sys', prompt: 'hi' }),
+      [
+        { role: 'system', content: 'sys' },
+        { role: 'user', content: 'hi' },
+      ],
+    )
+    assert.deepEqual(
+      normalizeBotCafeMessages({
+        messages: [{ role: 'invalid', content: 'x' }],
+        prompt: 'ignored-when-messages-non-empty',
+      }),
+      [],
+    )
+  },
+)
 
 // -- attachPrematureCloseAbort / isPrematureDisconnect ------------------------
 

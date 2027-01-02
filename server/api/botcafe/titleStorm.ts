@@ -68,7 +68,7 @@ export default defineEventHandler(async (event) => {
       1,
       8192,
     )
-    const n = clampInt(body.n ?? undefined, 5, 1, 8)
+    const n = clampInt(body.n ?? undefined, 1, 1, 8)
 
     const gate = await manaGate(event, {
       kind: 'text',

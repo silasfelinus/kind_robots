@@ -162,13 +162,15 @@ export default defineEventHandler(async (event) => {
       body.instructions || body.description || '',
     ).trim()
 
-    const n = clampInt(body.n ?? undefined, 10, 1, 10)
+    const n = clampInt(Math.round(Number(body.n)), 10, 1, 10)
     const temperature = Number.isFinite(Number(body.temperature))
       ? Number(body.temperature)
       : 0.8
 
     const maxOutputTokens = clampInt(
-      body.maxOutputTokens ?? body.max_tokens ?? body.maxTokens ?? undefined,
+      Math.round(
+        Number(body.maxOutputTokens ?? body.max_tokens ?? body.maxTokens),
+      ),
       1200,
       300,
       4000,

@@ -51,6 +51,11 @@ export default defineEventHandler(async (event) => {
       },
     }
   } catch (error) {
-    return errorHandler(error)
+    const handled = errorHandler(error)
+    event.node.res.statusCode = handled.statusCode || 500
+    return {
+      ...handled,
+      statusCode: event.node.res.statusCode,
+    }
   }
 })

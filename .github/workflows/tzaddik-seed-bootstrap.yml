@@ -1,9 +1,16 @@
 name: Bootstrap Tzaddik Gallery Seeds
 
 on:
-  workflow_run:
-    workflows: ['Publish Production Container']
-    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - 'config/tzaddik-*'
+      - 'scripts/*tzaddik*'
+      - 'server/api/tzaddik/**'
+      - 'server/utils/tzaddik*'
+      - 'utils/tzaddik*'
+      - '!**/*.test.*'
+      - '!**/*.spec.*'
   workflow_dispatch:
 
 permissions:
@@ -16,10 +23,6 @@ concurrency:
 jobs:
   seed:
     name: Seed accepted Tzaddik gallery
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
     # Hundreds of seeds each need a live source refresh and biography
     # synthesis; the import is idempotent, so a cancelled run resumes next time.
@@ -29,7 +32,6 @@ jobs:
       - name: Checkout deployed source
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 200
 
       - name: Set up Node
@@ -40,8 +42,8 @@ jobs:
       - name: Wait for Alexandria deployment
         env:
           BASE_URL: https://kindrobots.org
-          TARGET_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
-          MAX_WAIT: '1200'
+          TARGET_SHA: ${{ github.sha }}
+          MAX_WAIT: '2400'
         run: |
           set -euo pipefail
           echo "Waiting up to ${MAX_WAIT}s for production to serve ${TARGET_SHA} or a superseding commit..."
@@ -64,6 +66,11 @@ jobs:
 
               if bash scripts/check-deploy-ancestry.sh "$TARGET_SHA" "$live" 2>/dev/null; then
                 echo "Production is serving superseding commit ${live}."
+                exit 0
+              fi
+
+              if node scripts/check-deploy-noop.mjs "$live" "$TARGET_SHA" 2>/dev/null; then
+                echo "Production is serving ${live}; changes since then are deploy-inert."
                 exit 0
               fi
             fi

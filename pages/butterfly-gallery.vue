@@ -755,6 +755,7 @@ const ROBOT_LOOP_CLIP_ALT =
 const userStore = useUserStore()
 const gallery = useButterflyGalleryStore()
 const ready = ref(false)
+let unmounted = false
 const pageRootRef = ref<HTMLElement | null>(null)
 const runwaySlotRef = ref<HTMLElement | null>(null)
 const runwayClipIndex = ref(0)
@@ -860,7 +861,7 @@ const dropProxyAlt = ref('')
 watch(frameBoxRef, (element) => {
   frameResizeObserver?.disconnect()
   frameResizeObserver = null
-  if (!element || typeof ResizeObserver === 'undefined') return
+  if (unmounted || !element || typeof ResizeObserver === 'undefined') return
   frameResizeObserver = new ResizeObserver(([entry]) => {
     const { width, height } = entry!.contentRect
     if (width > 0 && height > 0) frameAspect.value = width / height
@@ -937,10 +938,12 @@ const trashViewModel = computed({
 
 onMounted(async () => {
   await userStore.initialize()
+  if (unmounted) return
   ready.value = true
   if (!userStore.isAdmin) return
 
   await gallery.loadPile()
+  if (unmounted) return
 
   if (gallery.status === 'intro') {
     if (prefersReducedMotion()) {
@@ -1012,6 +1015,8 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  unmounted = true
+  dropRunToken += 1
   window.removeEventListener('resize', invalidateFunnelDrop)
   document.removeEventListener('visibilitychange', invalidateFunnelDrop)
   document.removeEventListener('visibilitychange', evaluateRunwayCycle)
@@ -1022,10 +1027,17 @@ onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', evaluateRobotLoop)
   pageRootRef.value?.removeEventListener('keydown', handleSortingKeydown)
   reducedMotionMql?.removeEventListener('change', handleReducedMotionChange)
+  reducedMotionMql = null
   setIntroKeydownListener(false)
   clearIntroTimers()
-  if (acceptedBinTimer) clearTimeout(acceptedBinTimer)
-  if (activeDropAnimation) activeDropAnimation.cancel()
+  if (acceptedBinTimer) {
+    clearTimeout(acceptedBinTimer)
+    acceptedBinTimer = null
+  }
+  if (activeDropAnimation) {
+    activeDropAnimation.cancel()
+    activeDropAnimation = null
+  }
   frameResizeObserver?.disconnect()
   frameResizeObserver = null
   runwayVisibilityObserver?.disconnect()
@@ -1059,6 +1071,7 @@ watch(
  * (MOTION-STORYBOARD.md's hard 3.2s handoff timeout). Idempotent against
  * being called while status is already 'intro'. */
 function startIntro(): void {
+  if (unmounted) return
   clearIntroTimers()
   introTrapdoorOpen.value = false
   introTumbleFrames.value = computeButterflyIntroTumblePlan()
@@ -1132,7 +1145,10 @@ function stopRunwayCycle(): void {
  * rather than assumed to stay true once started. */
 function evaluateRunwayCycle(): void {
   const shouldRun =
-    runwayIntersecting.value && !prefersReducedMotion() && !document.hidden
+    !unmounted &&
+    runwayIntersecting.value &&
+    !prefersReducedMotion() &&
+    !document.hidden
   if (!shouldRun) {
     stopRunwayCycle()
     return
@@ -1209,6 +1225,7 @@ function invalidateFunnelDrop(): void {
  * brief opacity/scale fade on the real image under reduced motion or when
  * the funnel/frame geometry isn't usable. */
 async function runFunnelDrop(src: string, alt: string): Promise<void> {
+  if (unmounted) return
   const runToken = ++dropRunToken
   if (activeDropAnimation) {
     activeDropAnimation.cancel()
@@ -1234,7 +1251,7 @@ async function runFunnelDrop(src: string, alt: string): Promise<void> {
     dropProxyActive.value = false
     fadeReveal.value = false
     await nextTick()
-    if (runToken !== dropRunToken) return
+    if (unmounted || runToken !== dropRunToken) return
     fadeReveal.value = true
     return
   }
@@ -1243,7 +1260,7 @@ async function runFunnelDrop(src: string, alt: string): Promise<void> {
   dropProxyAlt.value = alt
   dropProxyActive.value = true
   await nextTick()
-  if (runToken !== dropRunToken) return
+  if (unmounted || runToken !== dropRunToken) return
 
   const proxyEl = dropProxyRef.value
   if (!proxyEl) {
@@ -1278,12 +1295,13 @@ async function runFunnelDrop(src: string, alt: string): Promise<void> {
     return
   }
 
-  if (runToken !== dropRunToken) return
+  if (unmounted || runToken !== dropRunToken) return
   activeDropAnimation = null
   dropProxyActive.value = false
 }
 
 function flashBinAccepted(binId: string): void {
+  if (unmounted) return
   if (acceptedBinTimer) clearTimeout(acceptedBinTimer)
   justAcceptedBinId.value = binId
   acceptedBinTimer = setTimeout(() => {

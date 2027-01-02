@@ -1,5 +1,6 @@
 // /server/utils/suggest/suggestProviders.ts
 import { createError } from 'h3'
+import { safeFetch } from '../safeFetch'
 import type {
   SuggestProvider,
   SuggestProviderOptions,
@@ -107,31 +108,45 @@ async function callOpenAI(
     })
   }
 
-  const baseUrl = (options.baseUrl || 'https://api.openai.com').replace(
-    /\/$/,
-    '',
-  )
-  const endpointPath = options.endpointPath || '/v1/chat/completions'
+  let endpoint: string
+  if (options.provider === 'openai') {
+    endpoint = 'https://api.openai.com/v1/chat/completions'
+  } else {
+    const baseUrl = (options.baseUrl || '').trim().replace(/\/$/, '')
+    if (!baseUrl) {
+      throw createError({
+        statusCode: 400,
+        statusMessage: 'OpenAI-compatible server requires a baseUrl.',
+      })
+    }
+    const rawPath = (options.endpointPath || '/v1/chat/completions').trim()
+    const endpointPath = rawPath.startsWith('/') ? rawPath : `/${rawPath}`
+    endpoint = `${baseUrl}${endpointPath}`
+  }
 
-  const response = await fetch(`${baseUrl}${endpointPath}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options.apiKey
-        ? { Authorization: `Bearer ${options.apiKey}` }
-        : {}),
+  const response = await safeFetch(
+    endpoint,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(options.apiKey
+          ? { Authorization: `Bearer ${options.apiKey}` }
+          : {}),
+      },
+      body: JSON.stringify({
+        model: options.model,
+        max_tokens: options.maxTokens ?? 512,
+        stream: false,
+        temperature: 0.7,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt },
+        ],
+      }),
     },
-    body: JSON.stringify({
-      model: options.model,
-      max_tokens: options.maxTokens ?? 512,
-      stream: false,
-      temperature: 0.7,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt },
-      ],
-    }),
-  })
+    { allowLoopback: false, connectTimeoutMs: 60_000 },
+  )
 
   if (!response.ok) {
     throw createError({
@@ -156,19 +171,26 @@ async function callOllama(
     '',
   )
 
-  const response = await fetch(`${baseUrl}/api/chat`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: options.model,
-      stream: false,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt },
-      ],
-      options: { num_predict: options.maxTokens ?? 512 },
-    }),
-  })
+  const response = await safeFetch(
+    `${baseUrl}/api/chat`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: options.model,
+        stream: false,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt },
+        ],
+        options: { num_predict: options.maxTokens ?? 512 },
+      }),
+    },
+    {
+      allowLoopback: Boolean(options.allowLoopback),
+      connectTimeoutMs: 60_000,
+    },
+  )
 
   if (!response.ok) {
     throw createError({

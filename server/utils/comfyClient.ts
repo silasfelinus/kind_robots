@@ -5,6 +5,7 @@
 // POST /prompt, poll /history, GET /view and POST /upload/image.
 import { createError } from 'h3'
 import type { Server } from '~/prisma/generated/prisma/client'
+import { safeFetch } from './safeFetch'
 import { getServerEndpoint } from './serverResolver'
 
 export type ComfyPromptResponse = {
@@ -201,6 +202,7 @@ export function createComfyClient(options: ComfyClientOptions = {}) {
   function getComfyHeaders(
     includeJson = true,
     includeAccept = true,
+    sendProxyToken = false,
   ): HeadersInit {
     const headers: Record<string, string> = {}
 
@@ -208,7 +210,9 @@ export function createComfyClient(options: ComfyClientOptions = {}) {
       headers.Accept = `application/json, ${accept}, */*`
     }
 
-    const token = process.env.ART_SERVER_PROXY_TOKEN || ''
+    const token = sendProxyToken
+      ? process.env.ART_SERVER_PROXY_TOKEN || ''
+      : ''
 
     if (token) {
       headers['X-Kindrobots-Server-Token'] = token
@@ -224,17 +228,22 @@ export function createComfyClient(options: ComfyClientOptions = {}) {
   async function postComfyPrompt(
     baseUrl: string,
     workflow: Record<string, unknown>,
+    sendProxyToken = false,
   ): Promise<ComfyPromptResponse> {
     const clientId = crypto.randomUUID()
 
-    const response = await fetch(`${baseUrl}/prompt`, {
-      method: 'POST',
-      headers: getComfyHeaders(true),
-      body: JSON.stringify({
-        prompt: workflow,
-        client_id: clientId,
-      }),
-    })
+    const response = await safeFetch(
+      `${baseUrl}/prompt`,
+      {
+        method: 'POST',
+        headers: getComfyHeaders(true, true, sendProxyToken),
+        body: JSON.stringify({
+          prompt: workflow,
+          client_id: clientId,
+        }),
+      },
+      { connectTimeoutMs: 30_000 },
+    )
 
     if (!response.ok) {
       throw failed('prompt', response, await readResponseDetails(response))
@@ -247,16 +256,20 @@ export function createComfyClient(options: ComfyClientOptions = {}) {
     baseUrl: string
     promptId: string
     timeoutMs: number
+    sendProxyToken?: boolean
   }): Promise<ComfyHistoryEntry> {
     const startedAt = Date.now()
+    const sendProxyToken = input.sendProxyToken === true
+    const encodedPromptId = encodeURIComponent(input.promptId)
 
     while (Date.now() - startedAt < input.timeoutMs) {
-      const response = await fetch(
-        `${input.baseUrl}/history/${input.promptId}`,
+      const response = await safeFetch(
+        `${input.baseUrl}/history/${encodedPromptId}`,
         {
           method: 'GET',
-          headers: getComfyHeaders(),
+          headers: getComfyHeaders(true, true, sendProxyToken),
         },
+        { connectTimeoutMs: 30_000 },
       )
 
       if (!response.ok) {
@@ -293,6 +306,7 @@ export function createComfyClient(options: ComfyClientOptions = {}) {
     baseUrl: string,
     file: ComfyFileOutput,
     what: string,
+    sendProxyToken = false,
   ): Promise<{ contentType: string | null; base64: string }> {
     const params = new URLSearchParams({
       filename: file.filename || '',
@@ -300,10 +314,14 @@ export function createComfyClient(options: ComfyClientOptions = {}) {
       type: file.type || 'output',
     })
 
-    const response = await fetch(`${baseUrl}/view?${params.toString()}`, {
-      method: 'GET',
-      headers: getComfyHeaders(false),
-    })
+    const response = await safeFetch(
+      `${baseUrl}/view?${params.toString()}`,
+      {
+        method: 'GET',
+        headers: getComfyHeaders(false, true, sendProxyToken),
+      },
+      { connectTimeoutMs: 60_000 },
+    )
 
     if (!response.ok) {
       throw failed(
@@ -322,11 +340,13 @@ export function createComfyClient(options: ComfyClientOptions = {}) {
   async function fetchComfyImageAsDataUrl(
     baseUrl: string,
     image: ComfyFileOutput,
+    sendProxyToken = false,
   ): Promise<string> {
     const { contentType, base64 } = await fetchComfyFile(
       baseUrl,
       image,
       'image',
+      sendProxyToken,
     )
 
     return `data:${contentType || 'image/png'};base64,${base64}`
@@ -338,8 +358,14 @@ export function createComfyClient(options: ComfyClientOptions = {}) {
     file: ComfyFileOutput,
     what: string,
     mimeType: string,
+    sendProxyToken = false,
   ): Promise<string> {
-    const { base64 } = await fetchComfyFile(baseUrl, file, what)
+    const { base64 } = await fetchComfyFile(
+      baseUrl,
+      file,
+      what,
+      sendProxyToken,
+    )
 
     return `data:${mimeType};base64,${base64}`
   }
@@ -349,6 +375,7 @@ export function createComfyClient(options: ComfyClientOptions = {}) {
     imageData: string
     /** Filename stem, e.g. `kindrobots_kontext`. */
     prefix: string
+    sendProxyToken?: boolean
   }): Promise<UploadedComfyImage> {
     const decoded = decodeImageData(input.imageData)
     const filename = `${input.prefix}_${Date.now()}_${crypto.randomUUID()}.${decoded.extension}`
@@ -366,11 +393,15 @@ export function createComfyClient(options: ComfyClientOptions = {}) {
     formData.append('type', 'input')
     formData.append('overwrite', 'true')
 
-    const response = await fetch(`${input.baseUrl}/upload/image`, {
-      method: 'POST',
-      headers: getComfyHeaders(false, false),
-      body: formData,
-    })
+    const response = await safeFetch(
+      `${input.baseUrl}/upload/image`,
+      {
+        method: 'POST',
+        headers: getComfyHeaders(false, false, input.sendProxyToken === true),
+        body: formData,
+      },
+      { connectTimeoutMs: 60_000 },
+    )
 
     if (!response.ok) {
       throw failed(

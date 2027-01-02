@@ -1,16 +1,18 @@
 // /server/api/botcafe/stream.ts
-import {
-  createError,
-  defineEventHandler,
-  readBody,
-  setHeader,
-  type H3Event,
-} from 'h3'
+import { createError, defineEventHandler, readBody } from 'h3'
+import { requireApiUser } from '../../utils/authGuard'
 import { errorHandler } from '../../utils/error'
 import { manaGate } from '../../utils/manaGate'
 import { estimateTextCostUsd } from '../../utils/manaCost'
-import { getOpenAiCompatibleApiKey, getOpenAiCompatibleEndpoint } from '~/server/utils/openAiCompatible'
-import { resolveOptionalTextServer } from '~/server/utils/textProviderService'
+import { safeFetch } from '../../utils/safeFetch'
+import { canSendSiteCloudApiKey } from '../../utils/siteProviderKeyPolicy'
+import { getOpenAiCompatibleEndpoint } from '~/server/utils/openAiCompatible'
+import {
+  resolveGatedProviderKey,
+  resolveOptionalTextServer,
+  sendMeteredStream,
+  setStreamHeaders,
+} from '~/server/utils/textProviderService'
 
 type ChatRole = 'system' | 'user' | 'assistant'
 
@@ -34,17 +36,16 @@ type BotCafeStreamBody = {
   userApiKey?: string | null
 }
 
-type StreamManaResult = {
-  balance: number
-  charged: number
-  free: boolean
-}
-
 export default defineEventHandler(async (event) => {
+  const abortController = new AbortController()
+  event.node.req.on('close', () => abortController.abort())
+
   try {
+    const auth = await requireApiUser(event)
     const body = await readBody<BotCafeStreamBody>(event)
     const model = body.model || process.env.OPENAI_TEXT_MODEL || 'gpt-4o-mini'
-    const maxTokens = body.max_tokens ?? body.maxTokens ?? 500
+    const maxTokens = clampInt(body.max_tokens ?? body.maxTokens, 500, 1, 8192)
+    const n = clampInt(body.n, 1, 1, 8)
     const messages = normalizeMessages(body)
 
     if (!messages.length) {
@@ -54,29 +55,34 @@ export default defineEventHandler(async (event) => {
       })
     }
 
+    const server = await resolveOptionalTextServer({
+      userId: auth.user.id,
+      serverId: body.serverId ?? null,
+      serverName: body.serverName ?? null,
+    })
+
     const gate = await manaGate(event, {
       kind: 'text',
       estCostUsd: estimateTextCostUsd({
         model,
         maxTokens,
+        n,
       }),
-      serverId: body.serverId ?? null,
-    })
-
-    const server = await resolveOptionalTextServer({
-      userId: gate.user.id,
-      serverId: body.serverId ?? null,
-      serverName: body.serverName ?? null,
+      serverId: server?.id ?? body.serverId ?? null,
+      useOwnResource: Boolean(body.userApiKey),
     })
 
     const endpoint = server
       ? getOpenAiCompatibleEndpoint(server)
       : 'https://api.openai.com/v1/chat/completions'
 
-    const apiKey = getOpenAiCompatibleApiKey({
+    const apiKey = resolveGatedProviderKey({
+      siteKeyAllowed: gate.siteKeyAllowed,
+      targetAllowsSiteKey: canSendSiteCloudApiKey(server),
       userApiKey: body.userApiKey,
       serverApiKey: server?.apiKey,
       runtimeApiKey: process.env.OPENAI_API_KEY,
+      providerLabel: 'OpenAI',
     })
 
     if (!apiKey) {
@@ -86,23 +92,27 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    const upstream = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: apiKey.startsWith('Bearer ')
-          ? apiKey
-          : `Bearer ${apiKey}`,
+    const upstream = await safeFetch(
+      endpoint,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: apiKey.startsWith('Bearer ')
+            ? apiKey
+            : `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model,
+          messages,
+          temperature: body.temperature ?? 0.7,
+          max_tokens: maxTokens,
+          n,
+          stream: true,
+        }),
       },
-      body: JSON.stringify({
-        model,
-        messages,
-        temperature: body.temperature ?? 0.7,
-        max_tokens: maxTokens,
-        n: body.n ?? 1,
-        stream: true,
-      }),
-    })
+      { signal: abortController.signal, connectTimeoutMs: 60_000 },
+    )
 
     if (!upstream.ok || !upstream.body) {
       const details = await upstream.text().catch(() => '')
@@ -113,22 +123,25 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    setHeader(event, 'Content-Type', 'text/event-stream')
-    setHeader(event, 'Cache-Control', 'no-cache, no-transform')
-    setHeader(event, 'Connection', 'keep-alive')
-    setHeader(event, 'X-Accel-Buffering', 'no')
+    setStreamHeaders(event, 'text/event-stream')
 
-    return sendMeteredStream(event, upstream.body, async () => {
-      const { balance } = await gate.commit(
-        body.chatId ? `chat:${body.chatId}` : `botcafe-stream:${Date.now()}`,
-      )
+    return sendMeteredStream(
+      event,
+      upstream.body,
+      'botcafe',
+      async () => {
+        const { balance } = await gate.commit(
+          body.chatId ? `chat:${body.chatId}` : `botcafe-stream:${Date.now()}`,
+        )
 
-      return {
-        balance,
-        charged: gate.cost,
-        free: gate.free,
-      }
-    })
+        return {
+          balance,
+          charged: gate.cost,
+          free: gate.free,
+        }
+      },
+      { abortController },
+    )
   } catch (error) {
     const handled = errorHandler(error)
     event.node.res.statusCode = handled.statusCode || 500
@@ -139,6 +152,17 @@ export default defineEventHandler(async (event) => {
     }
   }
 })
+
+function clampInt(
+  value: unknown,
+  fallback: number,
+  min: number,
+  max: number,
+): number {
+  const parsed = Math.floor(Number(value))
+  if (!Number.isFinite(parsed)) return fallback
+  return Math.min(max, Math.max(min, parsed))
+}
 
 function normalizeMessages(body: BotCafeStreamBody): ChatMessage[] {
   if (Array.isArray(body.messages) && body.messages.length) {
@@ -157,48 +181,4 @@ function normalizeMessages(body: BotCafeStreamBody): ChatMessage[] {
       : []),
     ...(body.prompt ? [{ role: 'user' as const, content: body.prompt }] : []),
   ]
-}
-
-function sendMeteredStream(
-  event: H3Event,
-  body: ReadableStream<Uint8Array>,
-  onComplete: () => Promise<StreamManaResult>,
-) {
-  const reader = body.getReader()
-  const res = event.node.res
-
-  const pump = async () => {
-    try {
-      while (true) {
-        const { done, value } = await reader.read()
-
-        if (done) break
-
-        res.write(value)
-      }
-
-      const mana = await onComplete()
-
-      res.write(
-        `event: mana\ndata: ${JSON.stringify({
-          mana,
-        })}\n\n`,
-      )
-    } catch (err) {
-      console.error('[botcafe stream pump] error:', err)
-
-      res.write(
-        `event: error\ndata: ${JSON.stringify({
-          message:
-            err instanceof Error ? err.message : 'Streaming response failed.',
-        })}\n\n`,
-      )
-    } finally {
-      res.end()
-    }
-  }
-
-  pump()
-
-  return new Promise(() => {})
 }

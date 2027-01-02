@@ -1,18 +1,22 @@
 // /server/api/botcafe/chat.ts
 import { createError, defineEventHandler, readBody } from 'h3'
 import type { Server } from '~/prisma/generated/prisma/client'
+import { requireApiUser } from '@/server/utils/authGuard'
 import { errorHandler } from '@/server/utils/error'
 import { manaGate } from '@/server/utils/manaGate'
 import { estimateTextCostUsd } from '@/server/utils/manaCost'
+import { canSendSiteCloudApiKey } from '@/server/utils/siteProviderKeyPolicy'
 import { createTextCompletion } from '@/server/utils/textServer'
-import { resolveGatedProviderKey } from '@/server/utils/textProviderService'
+import {
+  resolveGatedProviderKey,
+  resolveOptionalTextServer,
+} from '@/server/utils/textProviderService'
 import {
   ServerAccessMode,
   ServerAuthType,
   ServerStatus,
   ServerType,
 } from '~/prisma/generated/prisma/client'
-import { resolveOptionalTextServer } from '~/server/utils/textProviderService'
 
 type ChatRole = 'system' | 'user' | 'assistant'
 
@@ -63,6 +67,7 @@ function getProviderApiKey(options: {
 }): string {
   const ownKey = resolveGatedProviderKey({
     siteKeyAllowed: options.siteKeyAllowed,
+    targetAllowsSiteKey: canSendSiteCloudApiKey(options.server),
     userApiKey: options.userApiKey,
     serverApiKey: options.server.apiKey,
     // Only the true OpenAI cloud server may fall through to the site key.
@@ -168,21 +173,9 @@ function normalizeMessages(messages: unknown): ChatMessage[] {
     }))
 }
 
-function getRuntimeApiKey(options: {
-  userApiKey?: string | null
-  serverApiKey?: string | null
-  runtimeApiKey?: string | null
-}): string {
-  return (
-    options.userApiKey?.trim() ||
-    options.serverApiKey?.trim() ||
-    options.runtimeApiKey?.trim() ||
-    ''
-  )
-}
-
 export default defineEventHandler(async (event) => {
   try {
+    const auth = await requireApiUser(event)
     const body = await readBody<BotCafeBody>(event)
     const messages = normalizeMessages(body.messages)
 
@@ -197,20 +190,20 @@ export default defineEventHandler(async (event) => {
     const maxTokens = body.max_tokens ?? body.maxTokens ?? 2048
     const usesOwnResource = Boolean(body.useOwnResource || body.userApiKey)
 
+    const selectedServer = await resolveOptionalTextServer({
+      userId: auth.user.id,
+      serverId: body.serverId ?? null,
+      serverName: body.serverName ?? null,
+    })
+
     const gate = await manaGate(event, {
       kind: 'text',
       estCostUsd: estimateTextCostUsd({
         model,
         maxTokens,
       }),
-      serverId: body.serverId ?? null,
+      serverId: selectedServer?.id ?? body.serverId ?? null,
       useOwnResource: usesOwnResource,
-    })
-
-    const selectedServer = await resolveOptionalTextServer({
-      userId: gate.user.id,
-      serverId: body.serverId ?? null,
-      serverName: body.serverName ?? null,
     })
 
     const server = selectedServer ?? buildDefaultOpenAiServer()

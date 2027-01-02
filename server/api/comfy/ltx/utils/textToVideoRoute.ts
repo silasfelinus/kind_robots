@@ -6,6 +6,7 @@ import { createError, defineEventHandler, readBody } from 'h3'
 import { errorHandler } from '../../../../utils/error'
 import { resolveServer } from '../../../../utils/serverResolver'
 import { authAndGate } from '../../../../utils/comfyGate'
+import { canSendSiteProxyToken } from '../../../../utils/siteProviderKeyPolicy'
 import {
   assertComfyServer,
   createComfyClient,
@@ -125,6 +126,7 @@ export function createLtxTextToVideoHandler(
       // both reach arbitrary hosts and exfiltrate that token. Always use the
       // access-checked server resolved from serverId/serverName.
       const baseUrl = getComfyBaseUrl(server)
+      const sendProxyToken = canSendSiteProxyToken(server)
 
       const workflow = buildLtxTextToVideoWorkflow({
         prompt: body.prompt?.trim() || defaultPrompt,
@@ -151,7 +153,11 @@ export function createLtxTextToVideoHandler(
         encoderTitle: options.encoderTitle,
       })
 
-      const promptResponse = await postComfyPrompt(baseUrl, workflow)
+      const promptResponse = await postComfyPrompt(
+        baseUrl,
+        workflow,
+        sendProxyToken,
+      )
 
       if (!promptResponse.prompt_id) {
         throw createError({
@@ -168,6 +174,7 @@ export function createLtxTextToVideoHandler(
         baseUrl,
         promptId: promptResponse.prompt_id,
         timeoutMs: body.timeoutMs ?? defaultTimeoutMs,
+        sendProxyToken,
       })
 
       const videoOutput = getFirstVideoFile(historyEntry)
@@ -185,6 +192,7 @@ export function createLtxTextToVideoHandler(
         videoOutput,
         'video',
         getVideoMimeType(videoOutput.filename || ''),
+        sendProxyToken,
       )
       const { balance } = await gate.commit(`ltx:${promptResponse.prompt_id}`)
 

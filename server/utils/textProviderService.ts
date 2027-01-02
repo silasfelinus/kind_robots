@@ -106,6 +106,7 @@ export function resolveApiKeyPrecedence(options: {
  * `assertProviderApiKey`) only when no key exists at any level. */
 export function resolveGatedProviderKey(options: {
   siteKeyAllowed: boolean
+  targetAllowsSiteKey?: boolean
   userApiKey?: string | null
   serverApiKey?: string | null
   runtimeApiKey?: string | null
@@ -118,6 +119,16 @@ export function resolveGatedProviderKey(options: {
   if (ownKey) return ownKey
 
   const runtimeKey = cleanProviderKey(options.runtimeApiKey)
+
+  if (runtimeKey && options.targetAllowsSiteKey === false) {
+    throw createError({
+      statusCode: 403,
+      message:
+        `The site's ${options.providerLabel} key cannot be sent to a ` +
+        `non-official custom server. Supply a userApiKey or store an apiKey ` +
+        `on the server.`,
+    })
+  }
 
   if (runtimeKey && !options.siteKeyAllowed) {
     throw createError({

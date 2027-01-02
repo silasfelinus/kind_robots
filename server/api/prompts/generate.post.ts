@@ -12,6 +12,7 @@ import prisma from '../../utils/prisma'
 import { errorHandler } from '../../utils/error'
 import { validateApiKey } from '../../utils/validateKey'
 import { resolveServer, getServerEndpoint } from '../../utils/serverResolver'
+import { safeFetch } from '../../utils/safeFetch'
 import { awardKarma } from '../../utils/karma'
 import { userIsAdmin } from '../../utils/authUser'
 import { attachCompletedArtImageToCollections } from '../../utils/generatedArtCollections'
@@ -68,19 +69,22 @@ export default defineEventHandler(async (event) => {
         data: { artStatus: 'GENERATING' },
       })
 
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          prompt: artText,
-          steps: 20,
-          width: 1280,
-          height: 720,
-          cfg_scale: 7,
-          sampler_name: 'Euler',
-        }),
-        signal: AbortSignal.timeout(120_000),
-      })
+      const response = await safeFetch(
+        endpoint,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            prompt: artText,
+            steps: 20,
+            width: 1280,
+            height: 720,
+            cfg_scale: 7,
+            sampler_name: 'Euler',
+          }),
+        },
+        { connectTimeoutMs: 120_000 },
+      )
 
       if (!response.ok) {
         throw new Error(`Server responded ${response.status}`)

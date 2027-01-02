@@ -138,12 +138,13 @@ export default defineEventHandler(async (event) => {
               str(config.ollamaBaseUrl, 'http://localhost:11434'),
             )
           : provider === 'openai_compatible'
-            ? str(server?.baseUrl, 'http://localhost:1234')
+            ? str(server?.baseUrl) || undefined
             : undefined,
       endpointPath:
         provider === 'openai_compatible'
           ? str(server?.endpointPath, '/v1/chat/completions')
           : undefined,
+      allowLoopback: provider === 'ollama' && !str(server?.baseUrl),
     })
 
     if (!value) {

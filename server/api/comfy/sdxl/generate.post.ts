@@ -19,6 +19,8 @@ import {
   validateAndLoadArtCollectionId,
 } from '../../art'
 import { getServerEndpoint, resolveServer } from '../../../utils/serverResolver'
+import { safeFetch } from '../../../utils/safeFetch'
+import { canSendSiteProxyToken } from '../../../utils/siteProviderKeyPolicy'
 import {
   resolveCheckpointResource,
   type CheckpointResourceRequestData,
@@ -343,8 +345,14 @@ export async function generateComfyImage({
   })
 
   const clientId = crypto.randomUUID()
+  const sendProxyToken = canSendSiteProxyToken(server)
 
-  const promptResponse = await postComfyPrompt(baseUrl, comfyWorkflow, clientId)
+  const promptResponse = await postComfyPrompt(
+    baseUrl,
+    comfyWorkflow,
+    clientId,
+    sendProxyToken,
+  )
 
   if (!promptResponse.prompt_id) {
     throw new Error(
@@ -359,6 +367,7 @@ export async function generateComfyImage({
   const historyEntry = await waitForComfyHistory(
     baseUrl,
     promptResponse.prompt_id,
+    sendProxyToken,
   )
 
   const imageOutput = getFirstComfyImage(historyEntry)
@@ -367,7 +376,11 @@ export async function generateComfyImage({
     throw new Error('Comfy completed but returned no image output.')
   }
 
-  const imageBase64 = await fetchComfyImageAsBase64(baseUrl, imageOutput)
+  const imageBase64 = await fetchComfyImageAsBase64(
+    baseUrl,
+    imageOutput,
+    sendProxyToken,
+  )
 
   return {
     images: [imageBase64],
@@ -379,15 +392,20 @@ async function postComfyPrompt(
   baseUrl: string,
   workflow: ComfyWorkflow,
   clientId: string,
+  sendProxyToken: boolean,
 ): Promise<ComfyPromptResponse> {
-  const response = await fetch(`${baseUrl}/prompt`, {
-    method: 'POST',
-    headers: getComfyHeaders(),
-    body: JSON.stringify({
-      prompt: workflow,
-      client_id: clientId,
-    }),
-  })
+  const response = await safeFetch(
+    `${baseUrl}/prompt`,
+    {
+      method: 'POST',
+      headers: getComfyHeaders(true, sendProxyToken),
+      body: JSON.stringify({
+        prompt: workflow,
+        client_id: clientId,
+      }),
+    },
+    { connectTimeoutMs: 30_000 },
+  )
 
   if (!response.ok) {
     const details = await readResponseDetails(response)
@@ -404,14 +422,20 @@ async function postComfyPrompt(
 async function waitForComfyHistory(
   baseUrl: string,
   promptId: string,
+  sendProxyToken: boolean,
 ): Promise<ComfyHistoryEntry> {
   const startedAt = Date.now()
+  const encodedPromptId = encodeURIComponent(promptId)
 
   while (Date.now() - startedAt < comfyTimeoutMs) {
-    const response = await fetch(`${baseUrl}/history/${promptId}`, {
-      method: 'GET',
-      headers: getComfyHeaders(),
-    })
+    const response = await safeFetch(
+      `${baseUrl}/history/${encodedPromptId}`,
+      {
+        method: 'GET',
+        headers: getComfyHeaders(true, sendProxyToken),
+      },
+      { connectTimeoutMs: 30_000 },
+    )
 
     if (!response.ok) {
       const details = await readResponseDetails(response)
@@ -442,6 +466,7 @@ async function waitForComfyHistory(
 async function fetchComfyImageAsBase64(
   baseUrl: string,
   image: ComfyImageOutput,
+  sendProxyToken: boolean,
 ): Promise<string> {
   const params = new URLSearchParams({
     filename: image.filename || '',
@@ -449,10 +474,14 @@ async function fetchComfyImageAsBase64(
     type: image.type || 'output',
   })
 
-  const response = await fetch(`${baseUrl}/view?${params.toString()}`, {
-    method: 'GET',
-    headers: getComfyHeaders(false),
-  })
+  const response = await safeFetch(
+    `${baseUrl}/view?${params.toString()}`,
+    {
+      method: 'GET',
+      headers: getComfyHeaders(false, sendProxyToken),
+    },
+    { connectTimeoutMs: 60_000 },
+  )
 
   if (!response.ok) {
     const details = await readResponseDetails(response)
@@ -467,10 +496,16 @@ async function fetchComfyImageAsBase64(
   return Buffer.from(arrayBuffer).toString('base64')
 }
 
-function getComfyHeaders(includeJson = true): HeadersInit {
+function getComfyHeaders(
+  includeJson = true,
+  sendProxyToken = false,
+): HeadersInit {
   const headers: Record<string, string> = {
     Accept: 'application/json, image/*, */*',
-    'X-Kindrobots-Server-Token': process.env.ART_SERVER_PROXY_TOKEN ?? '',
+  }
+
+  if (sendProxyToken && process.env.ART_SERVER_PROXY_TOKEN) {
+    headers['X-Kindrobots-Server-Token'] = process.env.ART_SERVER_PROXY_TOKEN
   }
 
   if (includeJson) {

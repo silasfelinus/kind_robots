@@ -10,6 +10,7 @@ import { requireMachineUser } from '../../../utils/authGuard'
 import { resolveServer } from '../../../utils/serverResolver'
 import { assertComfyServer, getComfyBaseUrl } from '../../../utils/comfyClient'
 import { fetchComfyInfo } from '../../../utils/comfyTestClient'
+import { canSendSiteProxyToken } from '../../../utils/siteProviderKeyPolicy'
 
 type ComfyInfoTarget = 'system' | 'queue'
 
@@ -36,7 +37,11 @@ export default defineEventHandler(async (event) => {
     assertComfyServer(server)
 
     const baseUrl = getComfyBaseUrl(server)
-    const data = await fetchComfyInfo(baseUrl, target)
+    const data = await fetchComfyInfo(
+      baseUrl,
+      target,
+      canSendSiteProxyToken(server),
+    )
 
     return {
       success: true,

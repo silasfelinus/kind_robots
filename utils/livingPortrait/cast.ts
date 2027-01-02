@@ -257,22 +257,23 @@ const SPECS: CharacterSpec[] = [
           },
           {
             key: 'page',
-            motion: 'She licks her thumb, flips one page and leans in to read',
+            motion:
+              'She flips one page with her gloved thumb and leans in to read',
           },
         ],
       },
       {
         key: 'nails',
-        label: 'Admires her nails',
-        pose: 'holding one hand out at arm’s length with the fingers fanned, admiring her painted nails',
+        label: 'Admires her nails, gloves and all',
+        pose: 'holding one gloved hand out at arm’s length with the fingers fanned, admiring her own fingertips',
         enter:
-          'She stretches one hand out in front of her, fans the fingers and admires her painted nails',
+          'She stretches one gloved hand out in front of her, fans the fingers and admires her fingertips',
         exit: 'She wiggles her fingers, satisfied, and lowers her hand',
         holds: [
           {
             key: 'nails',
             motion:
-              'She tilts her fanned fingers so the polish shines, then blows lightly across the tips',
+              'She tilts her fanned gloved fingers in the light, then blows lightly across the tips as if the polish were wet',
           },
         ],
       },
@@ -592,7 +593,7 @@ function build(spec: CharacterSpec): PortraitCharacter {
       HUB_POSE,
       HUB_POSE,
       0,
-      'facing the viewer at a slight angle, shown from the hips up, shoulders relaxed, both hands resting low and empty, lips closed in a calm friendly expression',
+      'facing the viewer at a slight angle, shown from the hips up, shoulders relaxed, both hands lowered, relaxed and holding nothing, lips closed in a calm friendly expression',
     ),
     slot(
       'loop',

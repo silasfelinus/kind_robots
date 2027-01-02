@@ -22,8 +22,9 @@
 //     vote and an expiry (or, for the inbox, over an expiry alone). It is accepted only while it is listed AND still
 //     calls its verifier, so it cannot quietly lose the check.
 import { readdirSync, readFileSync } from 'node:fs'
-import { basename, dirname, join, relative, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { stripComments } from './lib/sourceText'
 
 const scriptDirectory = dirname(fileURLToPath(import.meta.url))
 const repositoryRoot = resolve(scriptDirectory, '../..')
@@ -36,7 +37,6 @@ const AUTH_GUARD_CALL_PATTERN =
 const MANUAL_KEY_CHECK_PATTERN = /\bvalidateApiKey\s*\(/
 const MANUAL_ADMIN_CHECK_PATTERN = /\buserIsAdmin\s*\(/
 
-// File name -> the verifier call that must appear in it.
 export const SIGNED_LINK_ENDPOINTS: Record<string, RegExp> = {
   'pitch-decision.post.ts': /\bverifyPitchDecision\s*\(/,
   'pitch-inbox.post.ts': /\bverifyPitchInbox\s*\(/,
@@ -50,26 +50,34 @@ export function listConductorWriteEndpoints(directory: string): string[] {
     return []
   }
 
-  return entries
-    .filter(
-      (entry) =>
-        entry.isFile() &&
-        WRITE_METHOD_SUFFIXES.some((suffix) => entry.name.endsWith(suffix)),
-    )
-    .map((entry) => join(directory, entry.name))
-    .sort()
+  const results: string[] = []
+  for (const entry of entries) {
+    const fullPath = join(directory, entry.name)
+    if (entry.isDirectory()) {
+      results.push(...listConductorWriteEndpoints(fullPath))
+    } else if (
+      entry.isFile() &&
+      WRITE_METHOD_SUFFIXES.some((suffix) => entry.name.endsWith(suffix))
+    ) {
+      results.push(fullPath)
+    }
+  }
+
+  return results.sort()
 }
 
 export function fileHasRecognizedAuthGuard(
   content: string,
   fileName?: string,
 ): boolean {
-  if (AUTH_GUARD_CALL_PATTERN.test(content)) return true
-  const signedLinkVerifier = fileName && SIGNED_LINK_ENDPOINTS[fileName]
-  if (signedLinkVerifier && signedLinkVerifier.test(content)) return true
+  const code = stripComments(content)
+  if (AUTH_GUARD_CALL_PATTERN.test(code)) return true
+  const normalizedName = fileName?.replace(/\\/g, '/')
+  const signedLinkVerifier =
+    normalizedName && SIGNED_LINK_ENDPOINTS[normalizedName]
+  if (signedLinkVerifier && signedLinkVerifier.test(code)) return true
   return (
-    MANUAL_KEY_CHECK_PATTERN.test(content) &&
-    MANUAL_ADMIN_CHECK_PATTERN.test(content)
+    MANUAL_KEY_CHECK_PATTERN.test(code) && MANUAL_ADMIN_CHECK_PATTERN.test(code)
   )
 }
 
@@ -81,7 +89,8 @@ export function findUnguardedConductorWriteEndpoints(
 
   for (const file of files) {
     const content = readFileSync(file, 'utf8')
-    if (!fileHasRecognizedAuthGuard(content, basename(file))) {
+    const relativeToDir = relative(directory, file).replace(/\\/g, '/')
+    if (!fileHasRecognizedAuthGuard(content, relativeToDir)) {
       unguarded.push(relative(repositoryRoot, file))
     }
   }

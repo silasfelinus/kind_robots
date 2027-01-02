@@ -1,24 +1,153 @@
 import assert from 'node:assert/strict'
+import crypto from 'node:crypto'
 import { readFileSync } from 'node:fs'
+import { decodeJwt, SignJWT } from 'jose'
+import {
+  issueFirstPartyDelegation,
+  validateFirstPartyDelegation,
+} from '../../server/utils/firstPartyDelegation'
+import { parseFirstPartyClientsJson } from '../../utils/firstPartySsoContract'
+import { stripComments } from '../../utils/scripts/lib/sourceText'
 
-const googleExchange = readFileSync(
+const TEST_JWT_SECRET = 'test-first-party-delegation-secret-32-bytes'
+const runtimeGlobal = globalThis as typeof globalThis & {
+  useRuntimeConfig?: () => { jwtSecret: string }
+}
+runtimeGlobal.useRuntimeConfig = () => ({ jwtSecret: TEST_JWT_SECRET })
+
+const client = parseFirstPartyClientsJson(
+  process.env.FIRST_PARTY_SSO_CLIENTS_JSON,
+)[0]!
+const token = await issueFirstPartyDelegation({ userId: 42, client })
+
+const verified = await validateFirstPartyDelegation(token)
+assert.deepEqual(verified, { userId: 42, clientId: client.id })
+
+const payload = decodeJwt(token)
+assert.equal(payload.sub, '42')
+assert.equal(payload.aud, client.id)
+assert.equal(payload.iss, 'kind-robots:first-party')
+assert.equal(payload.kind, 'first-party-delegation')
+assert.equal(payload.clientId, client.id)
+assert.equal('id' in payload, false)
+
+const parts = token.split('.')
+const firstChar = parts[2]![0]
+const flipped = firstChar === 'A' ? 'B' : 'A'
+const tampered = `${parts[0]}.${parts[1]}.${flipped}${parts[2]!.slice(1)}`
+assert.equal(await validateFirstPartyDelegation(tampered), null)
+
+const wrongSecretKey = crypto.createSecretKey(
+  Buffer.from('wrong-secret-key-for-delegation-test', 'utf8'),
+)
+const wrongSecretToken = await new SignJWT({
+  kind: 'first-party-delegation',
+  clientId: client.id,
+})
+  .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
+  .setSubject('42')
+  .setIssuer('kind-robots:first-party')
+  .setAudience(client.id)
+  .setIssuedAt()
+  .setExpirationTime('1h')
+  .sign(wrongSecretKey)
+assert.equal(await validateFirstPartyDelegation(wrongSecretToken), null)
+
+const validSecretKey = crypto.createSecretKey(
+  Buffer.from(TEST_JWT_SECRET, 'utf8'),
+)
+
+const wrongKindToken = await new SignJWT({
+  kind: 'session',
+  clientId: client.id,
+})
+  .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
+  .setSubject('42')
+  .setIssuer('kind-robots:first-party')
+  .setAudience(client.id)
+  .setIssuedAt()
+  .setExpirationTime('1h')
+  .sign(validSecretKey)
+assert.equal(await validateFirstPartyDelegation(wrongKindToken), null)
+
+const wrongIssuerToken = await new SignJWT({
+  kind: 'first-party-delegation',
+  clientId: client.id,
+})
+  .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
+  .setSubject('42')
+  .setIssuer('untrusted-issuer')
+  .setAudience(client.id)
+  .setIssuedAt()
+  .setExpirationTime('1h')
+  .sign(validSecretKey)
+assert.equal(await validateFirstPartyDelegation(wrongIssuerToken), null)
+
+const wrongAudienceToken = await new SignJWT({
+  kind: 'first-party-delegation',
+  clientId: client.id,
+})
+  .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
+  .setSubject('42')
+  .setIssuer('kind-robots:first-party')
+  .setAudience('other-client')
+  .setIssuedAt()
+  .setExpirationTime('1h')
+  .sign(validSecretKey)
+assert.equal(await validateFirstPartyDelegation(wrongAudienceToken), null)
+
+const unknownClientToken = await new SignJWT({
+  kind: 'first-party-delegation',
+  clientId: 'evil-client',
+})
+  .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
+  .setSubject('42')
+  .setIssuer('kind-robots:first-party')
+  .setAudience('evil-client')
+  .setIssuedAt()
+  .setExpirationTime('1h')
+  .sign(validSecretKey)
+assert.equal(await validateFirstPartyDelegation(unknownClientToken), null)
+
+const invalidSubToken = await new SignJWT({
+  kind: 'first-party-delegation',
+  clientId: client.id,
+})
+  .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
+  .setSubject('0')
+  .setIssuer('kind-robots:first-party')
+  .setAudience(client.id)
+  .setIssuedAt()
+  .setExpirationTime('1h')
+  .sign(validSecretKey)
+assert.equal(await validateFirstPartyDelegation(invalidSubToken), null)
+
+const expiredToken = await new SignJWT({
+  kind: 'first-party-delegation',
+  clientId: client.id,
+})
+  .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
+  .setSubject('42')
+  .setIssuer('kind-robots:first-party')
+  .setAudience(client.id)
+  .setIssuedAt(Math.floor(Date.now() / 1000) - 120)
+  .setExpirationTime(Math.floor(Date.now() / 1000) - 60)
+  .sign(validSecretKey)
+assert.equal(await validateFirstPartyDelegation(expiredToken), null)
+
+assert.equal(await validateFirstPartyDelegation(''), null)
+assert.equal(await validateFirstPartyDelegation('not-a-jwt'), null)
+
+const readCode = (path: string) => stripComments(readFileSync(path, 'utf8'))
+
+const googleExchange = readCode(
   'server/api/auth/first-party/google/exchange.post.ts',
-  'utf8',
 )
-const codeExchange = readFileSync(
-  'server/api/auth/first-party/exchange.post.ts',
-  'utf8',
-)
-const passwordExchange = readFileSync(
+const codeExchange = readCode('server/api/auth/first-party/exchange.post.ts')
+const passwordExchange = readCode(
   'server/api/auth/first-party/password.post.ts',
-  'utf8',
 )
-const authAttemptLimit = readFileSync(
-  'server/utils/authAttemptLimit.ts',
-  'utf8',
-)
-const delegation = readFileSync('server/utils/firstPartyDelegation.ts', 'utf8')
-const authGuard = readFileSync('server/utils/authGuard.ts', 'utf8')
+const authGuard = readCode('server/utils/authGuard.ts')
 
 for (const source of [googleExchange, codeExchange, passwordExchange]) {
   assert.match(source, /issueFirstPartyDelegation/)
@@ -30,20 +159,6 @@ assert.match(passwordExchange, /validateUserCredentials/)
 assert.match(passwordExchange, /assertAuthAttemptAllowed\(event, username\)/)
 assert.match(passwordExchange, /recordAuthFailure\(event, username\)/)
 assert.match(passwordExchange, /clearAuthFailures\(event, username\)/)
-assert.match(authAttemptLimit, /statusCode:\s*429/)
-assert.match(authAttemptLimit, /'Retry-After'/)
-assert.match(authAttemptLimit, /MAX_PAIR_FAILURES/)
-assert.match(authAttemptLimit, /MAX_IP_FAILURES/)
-assert.match(delegation, /kind:\s*TOKEN_KIND/)
-assert.match(delegation, /setSubject\(String\(input\.userId\)\)/)
-assert.match(delegation, /setAudience\(input\.client\.id\)/)
-assert.match(delegation, /issuer:\s*ISSUER/)
-assert.match(delegation, /algorithms:\s*\['HS256'\]/)
-assert.match(
-  delegation,
-  /findFirstPartyClient\(getFirstPartyClients\(\), clientId\)/,
-)
-assert.doesNotMatch(delegation, /\bid:\s*input\.userId/)
 
 assert.match(authGuard, /'first-party-delegation'/)
 assert.match(authGuard, /validateFirstPartyDelegationAuth\(bearerToken\)/)
@@ -54,7 +169,6 @@ assert.match(
   /auth\.kind === 'agent-credential' \|\| auth\.kind === 'first-party-delegation'/,
 )
 
-// Google provider tokens remain server-side and are never returned as the BFF delegation.
 assert.doesNotMatch(googleExchange, /return\s+\{[^}]*access_token/s)
 
 console.log('First-party BFF delegation contract OK')

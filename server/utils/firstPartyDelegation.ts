@@ -2,9 +2,9 @@ import crypto from 'node:crypto'
 import { jwtVerify, SignJWT } from 'jose'
 import {
   findFirstPartyClient,
+  parseFirstPartyClientsJson,
   type FirstPartyClient,
 } from '~/utils/firstPartySsoContract'
-import { getFirstPartyClients } from './firstPartySso'
 
 const ISSUER = 'kind-robots:first-party'
 const TOKEN_KIND = 'first-party-delegation'
@@ -52,8 +52,12 @@ export async function validateFirstPartyDelegation(
     })
 
     if (payload.kind !== TOKEN_KIND) return null
-    const clientId = typeof payload.clientId === 'string' ? payload.clientId : ''
-    const client = findFirstPartyClient(getFirstPartyClients(), clientId)
+    const clientId =
+      typeof payload.clientId === 'string' ? payload.clientId : ''
+    const clients = parseFirstPartyClientsJson(
+      process.env.FIRST_PARTY_SSO_CLIENTS_JSON,
+    )
+    const client = findFirstPartyClient(clients, clientId)
     if (!client) return null
 
     const audience = Array.isArray(payload.aud) ? payload.aud : [payload.aud]

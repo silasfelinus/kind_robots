@@ -1,7 +1,91 @@
+import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import type { AuthUser } from '../../server/utils/authUser'
 import { forbidText, requireText } from './lib/sourceText'
+
+process.env.DATABASE_URL ??= 'mysql://user:pass@127.0.0.1:3306/kindrobots'
+const runtimeGlobal = globalThis as typeof globalThis & {
+  useRuntimeConfig?: () => Record<string, unknown>
+}
+runtimeGlobal.useRuntimeConfig ??= () => ({})
+
+const {
+  assertServerCreateOwnership,
+  assertServerOwnershipUnchanged,
+  buildServerCreateData,
+} = await import('../../server/utils/serverApi')
+
+assertServerCreateOwnership({}, 5)
+assertServerCreateOwnership({ userId: 5 }, 5)
+for (const spoofed of [{ userId: 9 }, { userId: null }, { userId: '9' }]) {
+  assert.throws(
+    () => assertServerCreateOwnership(spoofed, 5),
+    (error: unknown) =>
+      error instanceof Error &&
+      (error as { statusCode?: number }).statusCode === 400,
+    'assertServerCreateOwnership must reject foreign or invalid userId',
+  )
+}
+
+assertServerOwnershipUnchanged({}, 5)
+assertServerOwnershipUnchanged({}, null)
+assertServerOwnershipUnchanged({ userId: 5 }, 5)
+for (const [body, existingUserId] of [
+  [{ userId: 9 }, 5],
+  [{ userId: 5 }, null],
+  [{ userId: null }, 5],
+] as const) {
+  assert.throws(
+    () => assertServerOwnershipUnchanged(body, existingUserId),
+    (error: unknown) =>
+      error instanceof Error &&
+      (error as { statusCode?: number }).statusCode === 400,
+    'assertServerOwnershipUnchanged must reject ownership reassignment',
+  )
+}
+
+const adminUser = {
+  id: 1,
+  username: 'admin',
+  designerName: null,
+  isAdmin: true,
+  roles: [],
+} as unknown as AuthUser
+
+assert.throws(
+  () =>
+    buildServerCreateData(
+      { title: 'Relay', baseUrl: 'https://relay.example', userId: 99 },
+      adminUser,
+    ),
+  (error: unknown) =>
+    error instanceof Error &&
+    (error as { statusCode?: number }).statusCode === 400,
+  'buildServerCreateData must reject spoofed userId even for admins',
+)
+
+const regularUser = {
+  id: 7,
+  username: 'member',
+  designerName: null,
+  isAdmin: false,
+  roles: [],
+} as unknown as AuthUser
+
+const created = buildServerCreateData(
+  {
+    title: 'My Node',
+    baseUrl: 'https://node.example',
+    isOfficial: true,
+    isDefault: true,
+  },
+  regularUser,
+)
+assert.equal(created.userId, 7)
+assert.equal(created.isOfficial, false)
+assert.equal(created.isDefault, false)
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
@@ -14,7 +98,9 @@ const createRoute = read('server/api/server/index.post.ts')
 const batchRoute = read('server/api/server/batch.post.ts')
 const patchRoute = read('server/api/server/[id].patch.ts')
 const cypressSpec = read('cypress/e2e/api/server-ownership.cy.ts')
-const createBoundarySpec = read('cypress/e2e/api/server-create-boundaries.cy.ts')
+const createBoundarySpec = read(
+  'cypress/e2e/api/server-create-boundaries.cy.ts',
+)
 
 requireText(
   serverApi,
@@ -36,11 +122,7 @@ forbidText(
   'user.isAdmin && cleanInt(input.userId)',
   'Server elevated create ownership selection',
 )
-forbidText(
-  serverApi,
-  'data.userId =',
-  'Server ownership reassignment write',
-)
+forbidText(serverApi, 'data.userId =', 'Server ownership reassignment write')
 
 requireText(
   createRoute,
@@ -79,7 +161,6 @@ requireText(
   'Server elevated credential coverage',
 )
 
-// Create-path input boundary (audit F-4): unknown fields are rejected.
 requireText(
   createRoute,
   'const serverCreateFields = new Set<string>([',

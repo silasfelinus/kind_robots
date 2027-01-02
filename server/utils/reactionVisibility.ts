@@ -21,9 +21,12 @@ import {
 } from './contentAccess'
 import {
   MATURE_FLAGGED_TARGETS,
+  OWNED_REACTION_TARGETS,
+  PRIVATE_REACTION_TARGETS,
   REACTION_USER_SELECT,
   canViewChatRowReactions,
   isMatureTargetHiddenFromViewer,
+  type OwnedReactionTarget,
   type ReactionPrivacyViewer,
 } from './reactionPrivacy'
 import {
@@ -119,25 +122,9 @@ export async function canViewChatReactions(
  * every reaction target except one. `chat` has participant rules rather than a
  * public flag, so it is not readable by inheritance and stays author-or-admin.
  */
-const OWNED_TARGETS = [
-  'artImage',
-  'artCollection',
-  'bot',
-  'character',
-  'dream',
-  'facet',
-  'project',
-  'plumberLevel',
-  'prompt',
-  'resource',
-  'reward',
-  'scenario',
-  'theme',
-] as const
+export type { OwnedReactionTarget }
 
-export type OwnedReactionTarget = (typeof OWNED_TARGETS)[number]
-
-const OWNED = new Set<string>(OWNED_TARGETS)
+const OWNED = new Set<string>(OWNED_REACTION_TARGETS)
 
 export function isOwnedReactionTarget(
   value: KarmaRefType | string,
@@ -145,16 +132,7 @@ export function isOwnedReactionTarget(
   return OWNED.has(value)
 }
 
-// There used to be a PUBLIC_TARGETS set here, holding `component` alone: a
-// source file has no userId and no isPublic, so its reactions were readable by
-// everyone unconditionally. Component was retired in
-// 20260812040500_retire_component_schema and is no longer a KarmaRefType, which
-// made that branch unreachable -- dead code that still read as live policy.
-// Nothing is world-readable without an owner check any more; if something ever
-// is again, the branch comes back with it.
-
-/** Readable only by the reaction's author or an admin. */
-export const PRIVATE_TARGETS = new Set<string>(['chat'])
+export const PRIVATE_TARGETS = PRIVATE_REACTION_TARGETS
 
 /**
  * Just enough of a Reaction to find its target. Deliberately loose: the real

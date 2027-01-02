@@ -38,7 +38,9 @@ type BotCafeStreamBody = {
 
 export default defineEventHandler(async (event) => {
   const abortController = new AbortController()
-  event.node.req.on('close', () => abortController.abort())
+  event.node.res.on('close', () => {
+    if (!event.node.res.writableEnded) abortController.abort()
+  })
 
   try {
     const auth = await requireApiUser(event)

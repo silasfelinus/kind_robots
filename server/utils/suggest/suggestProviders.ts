@@ -107,7 +107,8 @@ async function callAnthropic(
   )
 
   if (!response.ok) {
-    await response.body?.cancel().catch(() => {})
+    abortController.abort()
+    void response.body?.cancel().catch(() => {})
     throw createError({
       statusCode: response.status,
       statusMessage: `Anthropic: ${response.statusText}`,
@@ -185,7 +186,8 @@ async function callOpenAI(
   )
 
   if (!response.ok) {
-    await response.body?.cancel().catch(() => {})
+    abortController.abort()
+    void response.body?.cancel().catch(() => {})
     throw createError({
       statusCode: response.status,
       statusMessage: `OpenAI: ${response.statusText}`,
@@ -236,7 +238,8 @@ async function callOllama(
   )
 
   if (!response.ok) {
-    await response.body?.cancel().catch(() => {})
+    abortController.abort()
+    void response.body?.cancel().catch(() => {})
     throw createError({
       statusCode: response.status,
       statusMessage: `Ollama: ${response.statusText}`,

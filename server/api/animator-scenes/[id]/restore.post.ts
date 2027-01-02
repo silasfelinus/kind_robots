@@ -8,6 +8,7 @@ import {
   openableScene,
   routeSceneId,
   savedScenePayload,
+  sceneHead,
   sceneRoute,
   sceneSlug,
 } from '~/server/utils/animatorSavedScenes'
@@ -23,20 +24,18 @@ export default sceneRoute(async (event, owner) => {
       message: 'This scene has no earlier version.',
     })
   const { previous, ...current } = saved
+  const restored = { ...previous, previous: current }
   const opened = await openableScene(previous.scene, owner)
   const written = await writeAccountSave(
     prisma.arcadeCabinetSave,
     owner.userId,
     sceneSlug(id),
-    savedScenePayload({ ...previous, previous: current }),
+    savedScenePayload(restored),
     revision,
   )
   if (!written.ok) throw conflict()
   return {
-    id,
-    name: previous.name,
-    revision: written.revision,
-    hasPrevious: true,
+    ...(await sceneHead(owner, id, written.revision, restored)),
     ...opened,
   }
 })

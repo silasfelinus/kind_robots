@@ -892,6 +892,7 @@ export type UserWhereInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingListRelationFilter
   HolodeckPlayerAvatar?: Prisma.XOR<Prisma.HolodeckPlayerAvatarNullableScalarRelationFilter, Prisma.HolodeckPlayerAvatarWhereInput> | null
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverListRelationFilter
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -1045,6 +1046,7 @@ export type UserOrderByWithRelationInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingOrderByRelationAggregateInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarOrderByWithRelationInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverOrderByRelationAggregateInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareOrderByRelationAggregateInput
   _relevance?: Prisma.UserOrderByRelevanceInput
 }
 
@@ -1202,6 +1204,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingListRelationFilter
   HolodeckPlayerAvatar?: Prisma.XOR<Prisma.HolodeckPlayerAvatarNullableScalarRelationFilter, Prisma.HolodeckPlayerAvatarWhereInput> | null
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverListRelationFilter
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareListRelationFilter
 }, "id" | "username" | "email" | "referralCode">
 
 export type UserOrderByWithAggregationInput = {
@@ -1515,6 +1518,7 @@ export type UserCreateInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -1667,6 +1671,7 @@ export type UserUncheckedCreateInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUpdateInput = {
@@ -1818,6 +1823,7 @@ export type UserUpdateInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -1970,6 +1976,7 @@ export type UserUncheckedUpdateInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -2488,6 +2495,20 @@ export type UserSumOrderByAggregateInput = {
   preferredTextServerId?: Prisma.SortOrder
   manaCap?: Prisma.SortOrder
   restrictedById?: Prisma.SortOrder
+}
+
+export type UserCreateNestedOneWithoutAnimatorSceneSharesInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAnimatorSceneSharesInput, Prisma.UserUncheckedCreateWithoutAnimatorSceneSharesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAnimatorSceneSharesInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAnimatorSceneSharesNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAnimatorSceneSharesInput, Prisma.UserUncheckedCreateWithoutAnimatorSceneSharesInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAnimatorSceneSharesInput
+  upsert?: Prisma.UserUpsertWithoutAnimatorSceneSharesInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAnimatorSceneSharesInput, Prisma.UserUpdateWithoutAnimatorSceneSharesInput>, Prisma.UserUncheckedUpdateWithoutAnimatorSceneSharesInput>
 }
 
 export type UserCreateNestedOneWithoutPlumberCourseTimesInput = {
@@ -3640,6 +3661,628 @@ export type UserUpdateOneRequiredWithoutTimelineReportsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutTimelineReportsInput, Prisma.UserUpdateWithoutTimelineReportsInput>, Prisma.UserUncheckedUpdateWithoutTimelineReportsInput>
 }
 
+export type UserCreateWithoutAnimatorSceneSharesInput = {
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  username: string
+  email?: string | null
+  questPoints?: number
+  emailVerified?: Date | string | null
+  name?: string | null
+  address1?: string | null
+  address2?: string | null
+  avatarImage?: string | null
+  bio?: string | null
+  birthday?: Date | string | null
+  city?: string | null
+  country?: string | null
+  discordUrl?: string | null
+  facebookUrl?: string | null
+  instagramUrl?: string | null
+  kindrobotsUrl?: string | null
+  languages?: string | null
+  phone?: string | null
+  state?: string | null
+  timezone?: string | null
+  twitterUrl?: string | null
+  apiKey?: string | null
+  password?: string | null
+  karma?: number
+  mana?: number
+  tokens?: number
+  earnedTokens?: number
+  clickRecord?: number | null
+  matchRecord?: number | null
+  showMature?: boolean
+  Role?: $Enums.Role
+  token?: string | null
+  designerName?: string | null
+  googleEmail?: string | null
+  googleId?: string | null
+  blockList?: string | null
+  isPublic?: boolean
+  smartBar?: string | null
+  customIcons?: boolean
+  isMember?: boolean
+  preferredArtServerId?: number | null
+  preferredTextServerId?: number | null
+  memberUntil?: Date | string | null
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  artModels?: string | null
+  lastReward?: string | null
+  textModels?: string | null
+  vibes?: string | null
+  hiddenServerIds?: string | null
+  isActive?: boolean
+  artPrompt?: string | null
+  isGuest?: boolean
+  lastManaRefill?: Date | string | null
+  manaCap?: number
+  signupBonusGiven?: boolean
+  referralCode?: string | null
+  allowFriendRequests?: boolean
+  brevoContactId?: string | null
+  isRestricted?: boolean
+  listInDirectory?: boolean
+  messagePolicy?: $Enums.MessagePolicy
+  newsletterConfirmedAt?: Date | string | null
+  newsletterFrequency?: $Enums.NewsletterFrequency
+  restrictedAt?: Date | string | null
+  restrictedById?: number | null
+  restrictedReason?: string | null
+  introDismissedAt?: Date | string | null
+  commandCenterLayout?: string | null
+  showChatButton?: boolean
+  Achievements?: Prisma.AchievementRecordCreateNestedManyWithoutUserInput
+  AgentCredentials?: Prisma.AgentCredentialCreateNestedManyWithoutUserInput
+  AppRepos?: Prisma.AppRepoCreateNestedManyWithoutUserInput
+  Aquariums?: Prisma.AquariumCreateNestedManyWithoutUserInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryCreateNestedManyWithoutUserInput
+  ArtCollections?: Prisma.ArtCollectionCreateNestedManyWithoutUserInput
+  ArtImages?: Prisma.ArtImageCreateNestedManyWithoutUserInput
+  ArtJobs?: Prisma.ArtJobCreateNestedManyWithoutUserInput
+  AuthTokens?: Prisma.AuthTokenCreateNestedManyWithoutUserInput
+  Bots?: Prisma.BotCreateNestedManyWithoutUserInput
+  Challenges?: Prisma.ChallengeCreateNestedManyWithoutUserInput
+  characters?: Prisma.CharacterCreateNestedManyWithoutUserInput
+  Chats?: Prisma.ChatCreateNestedManyWithoutUserInput
+  Monsters?: Prisma.MonsterCreateNestedManyWithoutUserInput
+  ConversationsIn?: Prisma.ConversationParticipantCreateNestedManyWithoutUserInput
+  SentMessages?: Prisma.DirectMessageCreateNestedManyWithoutSenderInput
+  Dreams?: Prisma.DreamCreateNestedManyWithoutUserInput
+  Entitlements?: Prisma.EntitlementCreateNestedManyWithoutUserInput
+  Facets?: Prisma.FacetCreateNestedManyWithoutUserInput
+  GithubInstallations?: Prisma.GithubInstallationCreateNestedManyWithoutUserInput
+  KarmaTransactions?: Prisma.KarmaTransactionCreateNestedManyWithoutUserInput
+  Orders?: Prisma.OrderCreateNestedManyWithoutUserInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockCreateNestedManyWithoutUserInput
+  LifeRuns?: Prisma.LifeRunCreateNestedManyWithoutUserInput
+  Logs?: Prisma.LogCreateNestedManyWithoutUserInput
+  ManaTransactions?: Prisma.ManaTransactionCreateNestedManyWithoutUserInput
+  MissionRemittances?: Prisma.MissionRemittanceCreateNestedManyWithoutRemittedByInput
+  ActedNotifications?: Prisma.NotificationCreateNestedManyWithoutActorInput
+  Notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+  PitchSheets?: Prisma.PitchSheetCreateNestedManyWithoutUserInput
+  Projects?: Prisma.ProjectCreateNestedManyWithoutUserInput
+  ClaimedPrompts?: Prisma.PromptCreateNestedManyWithoutClaimerInput
+  Prompts?: Prisma.PromptCreateNestedManyWithoutUserInput
+  Reactions?: Prisma.ReactionCreateNestedManyWithoutUserInput
+  PlumberLevels?: Prisma.PlumberLevelCreateNestedManyWithoutUserInput
+  ReferredBy?: Prisma.ReferralCreateNestedOneWithoutReferredInput
+  ReferralsMade?: Prisma.ReferralCreateNestedManyWithoutReferrerInput
+  Resources?: Prisma.ResourceCreateNestedManyWithoutUserInput
+  Rewards?: Prisma.RewardCreateNestedManyWithoutUserInput
+  Scenarios?: Prisma.ScenarioCreateNestedManyWithoutUserInput
+  Servers?: Prisma.ServerCreateNestedManyWithoutUserInput
+  SmartIcons?: Prisma.SmartIconCreateNestedManyWithoutUserInput
+  StylistAppointments?: Prisma.StylistAppointmentCreateNestedManyWithoutUserInput
+  StylistClients?: Prisma.StylistClientCreateNestedManyWithoutUserInput
+  Themes?: Prisma.ThemeCreateNestedManyWithoutUserInput
+  ArtImage?: Prisma.ArtImageCreateNestedOneWithoutUserProfilesInput
+  RelationsReceived?: Prisma.UserRelationCreateNestedManyWithoutRelatedUserInput
+  RelationsOwned?: Prisma.UserRelationCreateNestedManyWithoutUserInput
+  UserRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  GrantsGiven?: Prisma.GrantCreateNestedManyWithoutGranterInput
+  GrantsReceived?: Prisma.GrantCreateNestedManyWithoutGranteeInput
+  PacksOwned?: Prisma.PackCreateNestedManyWithoutOwnerInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountCreateNestedOneWithoutUserInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveCreateNestedOneWithoutUserInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveCreateNestedManyWithoutUserInput
+  PlumberCourseTimes?: Prisma.PlumberCourseTimeCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportCreateNestedManyWithoutUserInput
+  TimelineReports?: Prisma.TimelineReportCreateNestedManyWithoutUserInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideCreateNestedOneWithoutUserInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveCreateNestedOneWithoutUserInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchCreateNestedManyWithoutUserInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberCreateNestedManyWithoutUserInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineCreateNestedManyWithoutUserInput
+  DailyDreamRecipeRuns?: Prisma.DailyDreamRecipeRunCreateNestedManyWithoutUserInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackCreateNestedManyWithoutUserInput
+  DailyDreamComments?: Prisma.DailyDreamCommentCreateNestedManyWithoutUserInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionCreateNestedManyWithoutUserInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetCreateNestedManyWithoutUserInput
+  SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
+  HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutAnimatorSceneSharesInput = {
+  id?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string | null
+  username: string
+  email?: string | null
+  questPoints?: number
+  emailVerified?: Date | string | null
+  name?: string | null
+  address1?: string | null
+  address2?: string | null
+  avatarImage?: string | null
+  bio?: string | null
+  birthday?: Date | string | null
+  city?: string | null
+  country?: string | null
+  discordUrl?: string | null
+  facebookUrl?: string | null
+  instagramUrl?: string | null
+  kindrobotsUrl?: string | null
+  languages?: string | null
+  phone?: string | null
+  state?: string | null
+  timezone?: string | null
+  twitterUrl?: string | null
+  apiKey?: string | null
+  password?: string | null
+  karma?: number
+  mana?: number
+  tokens?: number
+  earnedTokens?: number
+  clickRecord?: number | null
+  matchRecord?: number | null
+  showMature?: boolean
+  Role?: $Enums.Role
+  artImageId?: number | null
+  token?: string | null
+  designerName?: string | null
+  googleEmail?: string | null
+  googleId?: string | null
+  blockList?: string | null
+  isPublic?: boolean
+  smartBar?: string | null
+  customIcons?: boolean
+  isMember?: boolean
+  preferredArtServerId?: number | null
+  preferredTextServerId?: number | null
+  memberUntil?: Date | string | null
+  stripeCustomerId?: string | null
+  stripeSubscriptionId?: string | null
+  artModels?: string | null
+  lastReward?: string | null
+  textModels?: string | null
+  vibes?: string | null
+  hiddenServerIds?: string | null
+  isActive?: boolean
+  artPrompt?: string | null
+  isGuest?: boolean
+  lastManaRefill?: Date | string | null
+  manaCap?: number
+  signupBonusGiven?: boolean
+  referralCode?: string | null
+  allowFriendRequests?: boolean
+  brevoContactId?: string | null
+  isRestricted?: boolean
+  listInDirectory?: boolean
+  messagePolicy?: $Enums.MessagePolicy
+  newsletterConfirmedAt?: Date | string | null
+  newsletterFrequency?: $Enums.NewsletterFrequency
+  restrictedAt?: Date | string | null
+  restrictedById?: number | null
+  restrictedReason?: string | null
+  introDismissedAt?: Date | string | null
+  commandCenterLayout?: string | null
+  showChatButton?: boolean
+  Achievements?: Prisma.AchievementRecordUncheckedCreateNestedManyWithoutUserInput
+  AgentCredentials?: Prisma.AgentCredentialUncheckedCreateNestedManyWithoutUserInput
+  AppRepos?: Prisma.AppRepoUncheckedCreateNestedManyWithoutUserInput
+  Aquariums?: Prisma.AquariumUncheckedCreateNestedManyWithoutUserInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryUncheckedCreateNestedManyWithoutUserInput
+  ArtCollections?: Prisma.ArtCollectionUncheckedCreateNestedManyWithoutUserInput
+  ArtImages?: Prisma.ArtImageUncheckedCreateNestedManyWithoutUserInput
+  ArtJobs?: Prisma.ArtJobUncheckedCreateNestedManyWithoutUserInput
+  AuthTokens?: Prisma.AuthTokenUncheckedCreateNestedManyWithoutUserInput
+  Bots?: Prisma.BotUncheckedCreateNestedManyWithoutUserInput
+  Challenges?: Prisma.ChallengeUncheckedCreateNestedManyWithoutUserInput
+  characters?: Prisma.CharacterUncheckedCreateNestedManyWithoutUserInput
+  Chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
+  Monsters?: Prisma.MonsterUncheckedCreateNestedManyWithoutUserInput
+  ConversationsIn?: Prisma.ConversationParticipantUncheckedCreateNestedManyWithoutUserInput
+  SentMessages?: Prisma.DirectMessageUncheckedCreateNestedManyWithoutSenderInput
+  Dreams?: Prisma.DreamUncheckedCreateNestedManyWithoutUserInput
+  Entitlements?: Prisma.EntitlementUncheckedCreateNestedManyWithoutUserInput
+  Facets?: Prisma.FacetUncheckedCreateNestedManyWithoutUserInput
+  GithubInstallations?: Prisma.GithubInstallationUncheckedCreateNestedManyWithoutUserInput
+  KarmaTransactions?: Prisma.KarmaTransactionUncheckedCreateNestedManyWithoutUserInput
+  Orders?: Prisma.OrderUncheckedCreateNestedManyWithoutUserInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockUncheckedCreateNestedManyWithoutUserInput
+  LifeRuns?: Prisma.LifeRunUncheckedCreateNestedManyWithoutUserInput
+  Logs?: Prisma.LogUncheckedCreateNestedManyWithoutUserInput
+  ManaTransactions?: Prisma.ManaTransactionUncheckedCreateNestedManyWithoutUserInput
+  MissionRemittances?: Prisma.MissionRemittanceUncheckedCreateNestedManyWithoutRemittedByInput
+  ActedNotifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutActorInput
+  Notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+  PitchSheets?: Prisma.PitchSheetUncheckedCreateNestedManyWithoutUserInput
+  Projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutUserInput
+  ClaimedPrompts?: Prisma.PromptUncheckedCreateNestedManyWithoutClaimerInput
+  Prompts?: Prisma.PromptUncheckedCreateNestedManyWithoutUserInput
+  Reactions?: Prisma.ReactionUncheckedCreateNestedManyWithoutUserInput
+  PlumberLevels?: Prisma.PlumberLevelUncheckedCreateNestedManyWithoutUserInput
+  ReferredBy?: Prisma.ReferralUncheckedCreateNestedOneWithoutReferredInput
+  ReferralsMade?: Prisma.ReferralUncheckedCreateNestedManyWithoutReferrerInput
+  Resources?: Prisma.ResourceUncheckedCreateNestedManyWithoutUserInput
+  Rewards?: Prisma.RewardUncheckedCreateNestedManyWithoutUserInput
+  Scenarios?: Prisma.ScenarioUncheckedCreateNestedManyWithoutUserInput
+  Servers?: Prisma.ServerUncheckedCreateNestedManyWithoutUserInput
+  SmartIcons?: Prisma.SmartIconUncheckedCreateNestedManyWithoutUserInput
+  StylistAppointments?: Prisma.StylistAppointmentUncheckedCreateNestedManyWithoutUserInput
+  StylistClients?: Prisma.StylistClientUncheckedCreateNestedManyWithoutUserInput
+  Themes?: Prisma.ThemeUncheckedCreateNestedManyWithoutUserInput
+  RelationsReceived?: Prisma.UserRelationUncheckedCreateNestedManyWithoutRelatedUserInput
+  RelationsOwned?: Prisma.UserRelationUncheckedCreateNestedManyWithoutUserInput
+  UserRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  GrantsGiven?: Prisma.GrantUncheckedCreateNestedManyWithoutGranterInput
+  GrantsReceived?: Prisma.GrantUncheckedCreateNestedManyWithoutGranteeInput
+  PacksOwned?: Prisma.PackUncheckedCreateNestedManyWithoutOwnerInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountUncheckedCreateNestedOneWithoutUserInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedCreateNestedOneWithoutUserInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedCreateNestedManyWithoutUserInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedCreateNestedManyWithoutUserInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedCreateNestedManyWithoutUserInput
+  TimelineReports?: Prisma.TimelineReportUncheckedCreateNestedManyWithoutUserInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedCreateNestedOneWithoutUserInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedCreateNestedOneWithoutUserInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedCreateNestedManyWithoutUserInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamRecipeRuns?: Prisma.DailyDreamRecipeRunUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamComments?: Prisma.DailyDreamCommentUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedCreateNestedManyWithoutUserInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedCreateNestedManyWithoutUserInput
+  SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
+  HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutAnimatorSceneSharesInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAnimatorSceneSharesInput, Prisma.UserUncheckedCreateWithoutAnimatorSceneSharesInput>
+}
+
+export type UserUpsertWithoutAnimatorSceneSharesInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAnimatorSceneSharesInput, Prisma.UserUncheckedUpdateWithoutAnimatorSceneSharesInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAnimatorSceneSharesInput, Prisma.UserUncheckedCreateWithoutAnimatorSceneSharesInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAnimatorSceneSharesInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAnimatorSceneSharesInput, Prisma.UserUncheckedUpdateWithoutAnimatorSceneSharesInput>
+}
+
+export type UserUpdateWithoutAnimatorSceneSharesInput = {
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questPoints?: Prisma.IntFieldUpdateOperationsInput | number
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthday?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kindrobotsUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languages?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twitterUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karma?: Prisma.IntFieldUpdateOperationsInput | number
+  mana?: Prisma.IntFieldUpdateOperationsInput | number
+  tokens?: Prisma.IntFieldUpdateOperationsInput | number
+  earnedTokens?: Prisma.IntFieldUpdateOperationsInput | number
+  clickRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  matchRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  showMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  designerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blockList?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  smartBar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcons?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredArtServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  preferredTextServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  memberUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  artModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReward?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  textModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vibes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenServerIds?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastManaRefill?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manaCap?: Prisma.IntFieldUpdateOperationsInput | number
+  signupBonusGiven?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowFriendRequests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  brevoContactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRestricted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  listInDirectory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  messagePolicy?: Prisma.EnumMessagePolicyFieldUpdateOperationsInput | $Enums.MessagePolicy
+  newsletterConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  newsletterFrequency?: Prisma.EnumNewsletterFrequencyFieldUpdateOperationsInput | $Enums.NewsletterFrequency
+  restrictedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  restrictedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Achievements?: Prisma.AchievementRecordUpdateManyWithoutUserNestedInput
+  AgentCredentials?: Prisma.AgentCredentialUpdateManyWithoutUserNestedInput
+  AppRepos?: Prisma.AppRepoUpdateManyWithoutUserNestedInput
+  Aquariums?: Prisma.AquariumUpdateManyWithoutUserNestedInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryUpdateManyWithoutUserNestedInput
+  ArtCollections?: Prisma.ArtCollectionUpdateManyWithoutUserNestedInput
+  ArtImages?: Prisma.ArtImageUpdateManyWithoutUserNestedInput
+  ArtJobs?: Prisma.ArtJobUpdateManyWithoutUserNestedInput
+  AuthTokens?: Prisma.AuthTokenUpdateManyWithoutUserNestedInput
+  Bots?: Prisma.BotUpdateManyWithoutUserNestedInput
+  Challenges?: Prisma.ChallengeUpdateManyWithoutUserNestedInput
+  characters?: Prisma.CharacterUpdateManyWithoutUserNestedInput
+  Chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
+  Monsters?: Prisma.MonsterUpdateManyWithoutUserNestedInput
+  ConversationsIn?: Prisma.ConversationParticipantUpdateManyWithoutUserNestedInput
+  SentMessages?: Prisma.DirectMessageUpdateManyWithoutSenderNestedInput
+  Dreams?: Prisma.DreamUpdateManyWithoutUserNestedInput
+  Entitlements?: Prisma.EntitlementUpdateManyWithoutUserNestedInput
+  Facets?: Prisma.FacetUpdateManyWithoutUserNestedInput
+  GithubInstallations?: Prisma.GithubInstallationUpdateManyWithoutUserNestedInput
+  KarmaTransactions?: Prisma.KarmaTransactionUpdateManyWithoutUserNestedInput
+  Orders?: Prisma.OrderUpdateManyWithoutUserNestedInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockUpdateManyWithoutUserNestedInput
+  LifeRuns?: Prisma.LifeRunUpdateManyWithoutUserNestedInput
+  Logs?: Prisma.LogUpdateManyWithoutUserNestedInput
+  ManaTransactions?: Prisma.ManaTransactionUpdateManyWithoutUserNestedInput
+  MissionRemittances?: Prisma.MissionRemittanceUpdateManyWithoutRemittedByNestedInput
+  ActedNotifications?: Prisma.NotificationUpdateManyWithoutActorNestedInput
+  Notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+  PitchSheets?: Prisma.PitchSheetUpdateManyWithoutUserNestedInput
+  Projects?: Prisma.ProjectUpdateManyWithoutUserNestedInput
+  ClaimedPrompts?: Prisma.PromptUpdateManyWithoutClaimerNestedInput
+  Prompts?: Prisma.PromptUpdateManyWithoutUserNestedInput
+  Reactions?: Prisma.ReactionUpdateManyWithoutUserNestedInput
+  PlumberLevels?: Prisma.PlumberLevelUpdateManyWithoutUserNestedInput
+  ReferredBy?: Prisma.ReferralUpdateOneWithoutReferredNestedInput
+  ReferralsMade?: Prisma.ReferralUpdateManyWithoutReferrerNestedInput
+  Resources?: Prisma.ResourceUpdateManyWithoutUserNestedInput
+  Rewards?: Prisma.RewardUpdateManyWithoutUserNestedInput
+  Scenarios?: Prisma.ScenarioUpdateManyWithoutUserNestedInput
+  Servers?: Prisma.ServerUpdateManyWithoutUserNestedInput
+  SmartIcons?: Prisma.SmartIconUpdateManyWithoutUserNestedInput
+  StylistAppointments?: Prisma.StylistAppointmentUpdateManyWithoutUserNestedInput
+  StylistClients?: Prisma.StylistClientUpdateManyWithoutUserNestedInput
+  Themes?: Prisma.ThemeUpdateManyWithoutUserNestedInput
+  ArtImage?: Prisma.ArtImageUpdateOneWithoutUserProfilesNestedInput
+  RelationsReceived?: Prisma.UserRelationUpdateManyWithoutRelatedUserNestedInput
+  RelationsOwned?: Prisma.UserRelationUpdateManyWithoutUserNestedInput
+  UserRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  GrantsGiven?: Prisma.GrantUpdateManyWithoutGranterNestedInput
+  GrantsReceived?: Prisma.GrantUpdateManyWithoutGranteeNestedInput
+  PacksOwned?: Prisma.PackUpdateManyWithoutOwnerNestedInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountUpdateOneWithoutUserNestedInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUpdateOneWithoutUserNestedInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUpdateManyWithoutUserNestedInput
+  PlumberCourseTimes?: Prisma.PlumberCourseTimeUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUpdateManyWithoutUserNestedInput
+  TimelineReports?: Prisma.TimelineReportUpdateManyWithoutUserNestedInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUpdateOneWithoutUserNestedInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUpdateOneWithoutUserNestedInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchUpdateManyWithoutUserNestedInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUpdateManyWithoutUserNestedInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUpdateManyWithoutUserNestedInput
+  DailyDreamRecipeRuns?: Prisma.DailyDreamRecipeRunUpdateManyWithoutUserNestedInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackUpdateManyWithoutUserNestedInput
+  DailyDreamComments?: Prisma.DailyDreamCommentUpdateManyWithoutUserNestedInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUpdateManyWithoutUserNestedInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetUpdateManyWithoutUserNestedInput
+  SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
+  HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAnimatorSceneSharesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  questPoints?: Prisma.IntFieldUpdateOperationsInput | number
+  emailVerified?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address1?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address2?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  avatarImage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  birthday?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  country?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  facebookUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instagramUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kindrobotsUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  languages?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  state?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  timezone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  twitterUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  apiKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  karma?: Prisma.IntFieldUpdateOperationsInput | number
+  mana?: Prisma.IntFieldUpdateOperationsInput | number
+  tokens?: Prisma.IntFieldUpdateOperationsInput | number
+  earnedTokens?: Prisma.IntFieldUpdateOperationsInput | number
+  clickRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  matchRecord?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  showMature?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  artImageId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  token?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  designerName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  googleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  blockList?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isPublic?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  smartBar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customIcons?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isMember?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  preferredArtServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  preferredTextServerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  memberUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stripeCustomerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  stripeSubscriptionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  artModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastReward?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  textModels?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  vibes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  hiddenServerIds?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  artPrompt?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isGuest?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastManaRefill?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  manaCap?: Prisma.IntFieldUpdateOperationsInput | number
+  signupBonusGiven?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  allowFriendRequests?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  brevoContactId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isRestricted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  listInDirectory?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  messagePolicy?: Prisma.EnumMessagePolicyFieldUpdateOperationsInput | $Enums.MessagePolicy
+  newsletterConfirmedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  newsletterFrequency?: Prisma.EnumNewsletterFrequencyFieldUpdateOperationsInput | $Enums.NewsletterFrequency
+  restrictedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  restrictedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  restrictedReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  introDismissedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  commandCenterLayout?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  showChatButton?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  Achievements?: Prisma.AchievementRecordUncheckedUpdateManyWithoutUserNestedInput
+  AgentCredentials?: Prisma.AgentCredentialUncheckedUpdateManyWithoutUserNestedInput
+  AppRepos?: Prisma.AppRepoUncheckedUpdateManyWithoutUserNestedInput
+  Aquariums?: Prisma.AquariumUncheckedUpdateManyWithoutUserNestedInput
+  AquariumCodexEntries?: Prisma.AquariumCodexEntryUncheckedUpdateManyWithoutUserNestedInput
+  ArtCollections?: Prisma.ArtCollectionUncheckedUpdateManyWithoutUserNestedInput
+  ArtImages?: Prisma.ArtImageUncheckedUpdateManyWithoutUserNestedInput
+  ArtJobs?: Prisma.ArtJobUncheckedUpdateManyWithoutUserNestedInput
+  AuthTokens?: Prisma.AuthTokenUncheckedUpdateManyWithoutUserNestedInput
+  Bots?: Prisma.BotUncheckedUpdateManyWithoutUserNestedInput
+  Challenges?: Prisma.ChallengeUncheckedUpdateManyWithoutUserNestedInput
+  characters?: Prisma.CharacterUncheckedUpdateManyWithoutUserNestedInput
+  Chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
+  Monsters?: Prisma.MonsterUncheckedUpdateManyWithoutUserNestedInput
+  ConversationsIn?: Prisma.ConversationParticipantUncheckedUpdateManyWithoutUserNestedInput
+  SentMessages?: Prisma.DirectMessageUncheckedUpdateManyWithoutSenderNestedInput
+  Dreams?: Prisma.DreamUncheckedUpdateManyWithoutUserNestedInput
+  Entitlements?: Prisma.EntitlementUncheckedUpdateManyWithoutUserNestedInput
+  Facets?: Prisma.FacetUncheckedUpdateManyWithoutUserNestedInput
+  GithubInstallations?: Prisma.GithubInstallationUncheckedUpdateManyWithoutUserNestedInput
+  KarmaTransactions?: Prisma.KarmaTransactionUncheckedUpdateManyWithoutUserNestedInput
+  Orders?: Prisma.OrderUncheckedUpdateManyWithoutUserNestedInput
+  LifeAchievementUnlocks?: Prisma.LifeAchievementUnlockUncheckedUpdateManyWithoutUserNestedInput
+  LifeRuns?: Prisma.LifeRunUncheckedUpdateManyWithoutUserNestedInput
+  Logs?: Prisma.LogUncheckedUpdateManyWithoutUserNestedInput
+  ManaTransactions?: Prisma.ManaTransactionUncheckedUpdateManyWithoutUserNestedInput
+  MissionRemittances?: Prisma.MissionRemittanceUncheckedUpdateManyWithoutRemittedByNestedInput
+  ActedNotifications?: Prisma.NotificationUncheckedUpdateManyWithoutActorNestedInput
+  Notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+  PitchSheets?: Prisma.PitchSheetUncheckedUpdateManyWithoutUserNestedInput
+  Projects?: Prisma.ProjectUncheckedUpdateManyWithoutUserNestedInput
+  ClaimedPrompts?: Prisma.PromptUncheckedUpdateManyWithoutClaimerNestedInput
+  Prompts?: Prisma.PromptUncheckedUpdateManyWithoutUserNestedInput
+  Reactions?: Prisma.ReactionUncheckedUpdateManyWithoutUserNestedInput
+  PlumberLevels?: Prisma.PlumberLevelUncheckedUpdateManyWithoutUserNestedInput
+  ReferredBy?: Prisma.ReferralUncheckedUpdateOneWithoutReferredNestedInput
+  ReferralsMade?: Prisma.ReferralUncheckedUpdateManyWithoutReferrerNestedInput
+  Resources?: Prisma.ResourceUncheckedUpdateManyWithoutUserNestedInput
+  Rewards?: Prisma.RewardUncheckedUpdateManyWithoutUserNestedInput
+  Scenarios?: Prisma.ScenarioUncheckedUpdateManyWithoutUserNestedInput
+  Servers?: Prisma.ServerUncheckedUpdateManyWithoutUserNestedInput
+  SmartIcons?: Prisma.SmartIconUncheckedUpdateManyWithoutUserNestedInput
+  StylistAppointments?: Prisma.StylistAppointmentUncheckedUpdateManyWithoutUserNestedInput
+  StylistClients?: Prisma.StylistClientUncheckedUpdateManyWithoutUserNestedInput
+  Themes?: Prisma.ThemeUncheckedUpdateManyWithoutUserNestedInput
+  RelationsReceived?: Prisma.UserRelationUncheckedUpdateManyWithoutRelatedUserNestedInput
+  RelationsOwned?: Prisma.UserRelationUncheckedUpdateManyWithoutUserNestedInput
+  UserRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  GrantsGiven?: Prisma.GrantUncheckedUpdateManyWithoutGranterNestedInput
+  GrantsReceived?: Prisma.GrantUncheckedUpdateManyWithoutGranteeNestedInput
+  PacksOwned?: Prisma.PackUncheckedUpdateManyWithoutOwnerNestedInput
+  SlimeCityAccount?: Prisma.SlimeCityAccountUncheckedUpdateOneWithoutUserNestedInput
+  ZuzuGamebookSave?: Prisma.ZuzuGamebookSaveUncheckedUpdateOneWithoutUserNestedInput
+  ArcadeCabinetSaves?: Prisma.ArcadeCabinetSaveUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseTimes?: Prisma.PlumberCourseTimeUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourses?: Prisma.PlumberCourseUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCoursePlays?: Prisma.PlumberCoursePlayUncheckedUpdateManyWithoutUserNestedInput
+  PlumberCourseReports?: Prisma.PlumberCourseReportUncheckedUpdateManyWithoutUserNestedInput
+  TimelineReports?: Prisma.TimelineReportUncheckedUpdateManyWithoutUserNestedInput
+  SpaceCouchAlienGuide?: Prisma.SpaceCouchAlienGuideUncheckedUpdateOneWithoutUserNestedInput
+  SpaceCouchVoyageSave?: Prisma.SpaceCouchVoyageSaveUncheckedUpdateOneWithoutUserNestedInput
+  SlimeCityMatches?: Prisma.SlimeCityMatchUncheckedUpdateManyWithoutUserNestedInput
+  AsyncGameMatchMembers?: Prisma.AsyncGameMatchMemberUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamRequests?: Prisma.DailyDreamRequestUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresets?: Prisma.DailyDreamPresetUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPresetBatchLines?: Prisma.DailyDreamPresetBatchLineUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamRecipeRuns?: Prisma.DailyDreamRecipeRunUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamFeedback?: Prisma.DailyDreamFeedbackUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamComments?: Prisma.DailyDreamCommentUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamPitchReactions?: Prisma.DailyDreamPitchReactionUncheckedUpdateManyWithoutUserNestedInput
+  DailyDreamArtSets?: Prisma.DailyDreamArtSetUncheckedUpdateManyWithoutUserNestedInput
+  SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
+  CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
+  HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
+  HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+}
+
 export type UserCreateWithoutPlumberCourseTimesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string | null
@@ -3788,6 +4431,7 @@ export type UserCreateWithoutPlumberCourseTimesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutPlumberCourseTimesInput = {
@@ -3939,6 +4583,7 @@ export type UserUncheckedCreateWithoutPlumberCourseTimesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutPlumberCourseTimesInput = {
@@ -4105,6 +4750,7 @@ export type UserUpdateWithoutPlumberCourseTimesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPlumberCourseTimesInput = {
@@ -4256,6 +4902,7 @@ export type UserUncheckedUpdateWithoutPlumberCourseTimesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutDailyDreamPresetsInput = {
@@ -4406,6 +5053,7 @@ export type UserCreateWithoutDailyDreamPresetsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutDailyDreamPresetsInput = {
@@ -4557,6 +5205,7 @@ export type UserUncheckedCreateWithoutDailyDreamPresetsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutDailyDreamPresetsInput = {
@@ -4723,6 +5372,7 @@ export type UserUpdateWithoutDailyDreamPresetsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDailyDreamPresetsInput = {
@@ -4874,6 +5524,7 @@ export type UserUncheckedUpdateWithoutDailyDreamPresetsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutDailyDreamPresetBatchLinesInput = {
@@ -5024,6 +5675,7 @@ export type UserCreateWithoutDailyDreamPresetBatchLinesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutDailyDreamPresetBatchLinesInput = {
@@ -5175,6 +5827,7 @@ export type UserUncheckedCreateWithoutDailyDreamPresetBatchLinesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutDailyDreamPresetBatchLinesInput = {
@@ -5341,6 +5994,7 @@ export type UserUpdateWithoutDailyDreamPresetBatchLinesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDailyDreamPresetBatchLinesInput = {
@@ -5492,6 +6146,7 @@ export type UserUncheckedUpdateWithoutDailyDreamPresetBatchLinesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutArtImagesInput = {
@@ -5642,6 +6297,7 @@ export type UserCreateWithoutArtImagesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutArtImagesInput = {
@@ -5793,6 +6449,7 @@ export type UserUncheckedCreateWithoutArtImagesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutArtImagesInput = {
@@ -5948,6 +6605,7 @@ export type UserCreateWithoutArtImageInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutArtImageInput = {
@@ -6099,6 +6757,7 @@ export type UserUncheckedCreateWithoutArtImageInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutArtImageInput = {
@@ -6270,6 +6929,7 @@ export type UserUpdateWithoutArtImagesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutArtImagesInput = {
@@ -6421,6 +7081,7 @@ export type UserUncheckedUpdateWithoutArtImagesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUpsertWithWhereUniqueWithoutArtImageInput = {
@@ -6667,6 +7328,7 @@ export type UserCreateWithoutArtCollectionsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutArtCollectionsInput = {
@@ -6818,6 +7480,7 @@ export type UserUncheckedCreateWithoutArtCollectionsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutArtCollectionsInput = {
@@ -6984,6 +7647,7 @@ export type UserUpdateWithoutArtCollectionsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutArtCollectionsInput = {
@@ -7135,6 +7799,7 @@ export type UserUncheckedUpdateWithoutArtCollectionsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutBotsInput = {
@@ -7285,6 +7950,7 @@ export type UserCreateWithoutBotsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutBotsInput = {
@@ -7436,6 +8102,7 @@ export type UserUncheckedCreateWithoutBotsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutBotsInput = {
@@ -7602,6 +8269,7 @@ export type UserUpdateWithoutBotsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBotsInput = {
@@ -7753,6 +8421,7 @@ export type UserUncheckedUpdateWithoutBotsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutCharactersInput = {
@@ -7903,6 +8572,7 @@ export type UserCreateWithoutCharactersInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutCharactersInput = {
@@ -8054,6 +8724,7 @@ export type UserUncheckedCreateWithoutCharactersInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutCharactersInput = {
@@ -8220,6 +8891,7 @@ export type UserUpdateWithoutCharactersInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCharactersInput = {
@@ -8371,6 +9043,7 @@ export type UserUncheckedUpdateWithoutCharactersInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutChatsInput = {
@@ -8521,6 +9194,7 @@ export type UserCreateWithoutChatsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutChatsInput = {
@@ -8672,6 +9346,7 @@ export type UserUncheckedCreateWithoutChatsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutChatsInput = {
@@ -8838,6 +9513,7 @@ export type UserUpdateWithoutChatsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutChatsInput = {
@@ -8989,6 +9665,7 @@ export type UserUncheckedUpdateWithoutChatsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutDreamsInput = {
@@ -9139,6 +9816,7 @@ export type UserCreateWithoutDreamsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutDreamsInput = {
@@ -9290,6 +9968,7 @@ export type UserUncheckedCreateWithoutDreamsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutDreamsInput = {
@@ -9456,6 +10135,7 @@ export type UserUpdateWithoutDreamsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDreamsInput = {
@@ -9607,6 +10287,7 @@ export type UserUncheckedUpdateWithoutDreamsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutProjectsInput = {
@@ -9757,6 +10438,7 @@ export type UserCreateWithoutProjectsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutProjectsInput = {
@@ -9908,6 +10590,7 @@ export type UserUncheckedCreateWithoutProjectsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutProjectsInput = {
@@ -10074,6 +10757,7 @@ export type UserUpdateWithoutProjectsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutProjectsInput = {
@@ -10225,6 +10909,7 @@ export type UserUncheckedUpdateWithoutProjectsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutFacetsInput = {
@@ -10375,6 +11060,7 @@ export type UserCreateWithoutFacetsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutFacetsInput = {
@@ -10526,6 +11212,7 @@ export type UserUncheckedCreateWithoutFacetsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutFacetsInput = {
@@ -10692,6 +11379,7 @@ export type UserUpdateWithoutFacetsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutFacetsInput = {
@@ -10843,6 +11531,7 @@ export type UserUncheckedUpdateWithoutFacetsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutLogsInput = {
@@ -10993,6 +11682,7 @@ export type UserCreateWithoutLogsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutLogsInput = {
@@ -11144,6 +11834,7 @@ export type UserUncheckedCreateWithoutLogsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutLogsInput = {
@@ -11310,6 +12001,7 @@ export type UserUpdateWithoutLogsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLogsInput = {
@@ -11461,6 +12153,7 @@ export type UserUncheckedUpdateWithoutLogsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutManaTransactionsInput = {
@@ -11611,6 +12304,7 @@ export type UserCreateWithoutManaTransactionsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutManaTransactionsInput = {
@@ -11762,6 +12456,7 @@ export type UserUncheckedCreateWithoutManaTransactionsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutManaTransactionsInput = {
@@ -11928,6 +12623,7 @@ export type UserUpdateWithoutManaTransactionsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutManaTransactionsInput = {
@@ -12079,6 +12775,7 @@ export type UserUncheckedUpdateWithoutManaTransactionsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutMissionRemittancesInput = {
@@ -12229,6 +12926,7 @@ export type UserCreateWithoutMissionRemittancesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutMissionRemittancesInput = {
@@ -12380,6 +13078,7 @@ export type UserUncheckedCreateWithoutMissionRemittancesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutMissionRemittancesInput = {
@@ -12546,6 +13245,7 @@ export type UserUpdateWithoutMissionRemittancesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMissionRemittancesInput = {
@@ -12697,6 +13397,7 @@ export type UserUncheckedUpdateWithoutMissionRemittancesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutOrdersInput = {
@@ -12847,6 +13548,7 @@ export type UserCreateWithoutOrdersInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutOrdersInput = {
@@ -12998,6 +13700,7 @@ export type UserUncheckedCreateWithoutOrdersInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutOrdersInput = {
@@ -13164,6 +13867,7 @@ export type UserUpdateWithoutOrdersInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOrdersInput = {
@@ -13315,6 +14019,7 @@ export type UserUncheckedUpdateWithoutOrdersInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutEntitlementsInput = {
@@ -13465,6 +14170,7 @@ export type UserCreateWithoutEntitlementsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutEntitlementsInput = {
@@ -13616,6 +14322,7 @@ export type UserUncheckedCreateWithoutEntitlementsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutEntitlementsInput = {
@@ -13782,6 +14489,7 @@ export type UserUpdateWithoutEntitlementsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEntitlementsInput = {
@@ -13933,6 +14641,7 @@ export type UserUncheckedUpdateWithoutEntitlementsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutGrantsGivenInput = {
@@ -14083,6 +14792,7 @@ export type UserCreateWithoutGrantsGivenInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutGrantsGivenInput = {
@@ -14234,6 +14944,7 @@ export type UserUncheckedCreateWithoutGrantsGivenInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutGrantsGivenInput = {
@@ -14389,6 +15100,7 @@ export type UserCreateWithoutGrantsReceivedInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutGrantsReceivedInput = {
@@ -14540,6 +15252,7 @@ export type UserUncheckedCreateWithoutGrantsReceivedInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutGrantsReceivedInput = {
@@ -14706,6 +15419,7 @@ export type UserUpdateWithoutGrantsGivenInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGrantsGivenInput = {
@@ -14857,6 +15571,7 @@ export type UserUncheckedUpdateWithoutGrantsGivenInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUpsertWithoutGrantsReceivedInput = {
@@ -15018,6 +15733,7 @@ export type UserUpdateWithoutGrantsReceivedInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGrantsReceivedInput = {
@@ -15169,6 +15885,7 @@ export type UserUncheckedUpdateWithoutGrantsReceivedInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutPacksOwnedInput = {
@@ -15319,6 +16036,7 @@ export type UserCreateWithoutPacksOwnedInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutPacksOwnedInput = {
@@ -15470,6 +16188,7 @@ export type UserUncheckedCreateWithoutPacksOwnedInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutPacksOwnedInput = {
@@ -15636,6 +16355,7 @@ export type UserUpdateWithoutPacksOwnedInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPacksOwnedInput = {
@@ -15787,6 +16507,7 @@ export type UserUncheckedUpdateWithoutPacksOwnedInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutAchievementsInput = {
@@ -15937,6 +16658,7 @@ export type UserCreateWithoutAchievementsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutAchievementsInput = {
@@ -16088,6 +16810,7 @@ export type UserUncheckedCreateWithoutAchievementsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutAchievementsInput = {
@@ -16254,6 +16977,7 @@ export type UserUpdateWithoutAchievementsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAchievementsInput = {
@@ -16405,6 +17129,7 @@ export type UserUncheckedUpdateWithoutAchievementsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutPitchSheetsInput = {
@@ -16555,6 +17280,7 @@ export type UserCreateWithoutPitchSheetsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutPitchSheetsInput = {
@@ -16706,6 +17432,7 @@ export type UserUncheckedCreateWithoutPitchSheetsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutPitchSheetsInput = {
@@ -16872,6 +17599,7 @@ export type UserUpdateWithoutPitchSheetsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPitchSheetsInput = {
@@ -17023,6 +17751,7 @@ export type UserUncheckedUpdateWithoutPitchSheetsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutClaimedPromptsInput = {
@@ -17173,6 +17902,7 @@ export type UserCreateWithoutClaimedPromptsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutClaimedPromptsInput = {
@@ -17324,6 +18054,7 @@ export type UserUncheckedCreateWithoutClaimedPromptsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutClaimedPromptsInput = {
@@ -17479,6 +18210,7 @@ export type UserCreateWithoutPromptsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutPromptsInput = {
@@ -17630,6 +18362,7 @@ export type UserUncheckedCreateWithoutPromptsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutPromptsInput = {
@@ -17796,6 +18529,7 @@ export type UserUpdateWithoutClaimedPromptsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutClaimedPromptsInput = {
@@ -17947,6 +18681,7 @@ export type UserUncheckedUpdateWithoutClaimedPromptsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUpsertWithoutPromptsInput = {
@@ -18108,6 +18843,7 @@ export type UserUpdateWithoutPromptsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPromptsInput = {
@@ -18259,6 +18995,7 @@ export type UserUncheckedUpdateWithoutPromptsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutPlumberLevelsInput = {
@@ -18409,6 +19146,7 @@ export type UserCreateWithoutPlumberLevelsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutPlumberLevelsInput = {
@@ -18560,6 +19298,7 @@ export type UserUncheckedCreateWithoutPlumberLevelsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutPlumberLevelsInput = {
@@ -18726,6 +19465,7 @@ export type UserUpdateWithoutPlumberLevelsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPlumberLevelsInput = {
@@ -18877,6 +19617,7 @@ export type UserUncheckedUpdateWithoutPlumberLevelsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutPlumberCoursesInput = {
@@ -19027,6 +19768,7 @@ export type UserCreateWithoutPlumberCoursesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutPlumberCoursesInput = {
@@ -19178,6 +19920,7 @@ export type UserUncheckedCreateWithoutPlumberCoursesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutPlumberCoursesInput = {
@@ -19344,6 +20087,7 @@ export type UserUpdateWithoutPlumberCoursesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPlumberCoursesInput = {
@@ -19495,6 +20239,7 @@ export type UserUncheckedUpdateWithoutPlumberCoursesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutPlumberCoursePlaysInput = {
@@ -19645,6 +20390,7 @@ export type UserCreateWithoutPlumberCoursePlaysInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutPlumberCoursePlaysInput = {
@@ -19796,6 +20542,7 @@ export type UserUncheckedCreateWithoutPlumberCoursePlaysInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutPlumberCoursePlaysInput = {
@@ -19962,6 +20709,7 @@ export type UserUpdateWithoutPlumberCoursePlaysInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPlumberCoursePlaysInput = {
@@ -20113,6 +20861,7 @@ export type UserUncheckedUpdateWithoutPlumberCoursePlaysInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutPlumberCourseReportsInput = {
@@ -20263,6 +21012,7 @@ export type UserCreateWithoutPlumberCourseReportsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutPlumberCourseReportsInput = {
@@ -20414,6 +21164,7 @@ export type UserUncheckedCreateWithoutPlumberCourseReportsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutPlumberCourseReportsInput = {
@@ -20580,6 +21331,7 @@ export type UserUpdateWithoutPlumberCourseReportsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPlumberCourseReportsInput = {
@@ -20731,6 +21483,7 @@ export type UserUncheckedUpdateWithoutPlumberCourseReportsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutReactionsInput = {
@@ -20881,6 +21634,7 @@ export type UserCreateWithoutReactionsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutReactionsInput = {
@@ -21032,6 +21786,7 @@ export type UserUncheckedCreateWithoutReactionsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutReactionsInput = {
@@ -21198,6 +21953,7 @@ export type UserUpdateWithoutReactionsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReactionsInput = {
@@ -21349,6 +22105,7 @@ export type UserUncheckedUpdateWithoutReactionsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutResourcesInput = {
@@ -21499,6 +22256,7 @@ export type UserCreateWithoutResourcesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutResourcesInput = {
@@ -21650,6 +22408,7 @@ export type UserUncheckedCreateWithoutResourcesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutResourcesInput = {
@@ -21816,6 +22575,7 @@ export type UserUpdateWithoutResourcesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutResourcesInput = {
@@ -21967,6 +22727,7 @@ export type UserUncheckedUpdateWithoutResourcesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutRewardsInput = {
@@ -22117,6 +22878,7 @@ export type UserCreateWithoutRewardsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutRewardsInput = {
@@ -22268,6 +23030,7 @@ export type UserUncheckedCreateWithoutRewardsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutRewardsInput = {
@@ -22434,6 +23197,7 @@ export type UserUpdateWithoutRewardsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRewardsInput = {
@@ -22585,6 +23349,7 @@ export type UserUncheckedUpdateWithoutRewardsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutScenariosInput = {
@@ -22735,6 +23500,7 @@ export type UserCreateWithoutScenariosInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutScenariosInput = {
@@ -22886,6 +23652,7 @@ export type UserUncheckedCreateWithoutScenariosInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutScenariosInput = {
@@ -23052,6 +23819,7 @@ export type UserUpdateWithoutScenariosInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutScenariosInput = {
@@ -23203,6 +23971,7 @@ export type UserUncheckedUpdateWithoutScenariosInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutServersInput = {
@@ -23353,6 +24122,7 @@ export type UserCreateWithoutServersInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutServersInput = {
@@ -23504,6 +24274,7 @@ export type UserUncheckedCreateWithoutServersInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutServersInput = {
@@ -23670,6 +24441,7 @@ export type UserUpdateWithoutServersInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutServersInput = {
@@ -23821,6 +24593,7 @@ export type UserUncheckedUpdateWithoutServersInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutSmartIconsInput = {
@@ -23971,6 +24744,7 @@ export type UserCreateWithoutSmartIconsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutSmartIconsInput = {
@@ -24122,6 +24896,7 @@ export type UserUncheckedCreateWithoutSmartIconsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutSmartIconsInput = {
@@ -24288,6 +25063,7 @@ export type UserUpdateWithoutSmartIconsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSmartIconsInput = {
@@ -24439,6 +25215,7 @@ export type UserUncheckedUpdateWithoutSmartIconsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutThemesInput = {
@@ -24589,6 +25366,7 @@ export type UserCreateWithoutThemesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutThemesInput = {
@@ -24740,6 +25518,7 @@ export type UserUncheckedCreateWithoutThemesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutThemesInput = {
@@ -24906,6 +25685,7 @@ export type UserUpdateWithoutThemesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutThemesInput = {
@@ -25057,6 +25837,7 @@ export type UserUncheckedUpdateWithoutThemesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutStylistClientsInput = {
@@ -25207,6 +25988,7 @@ export type UserCreateWithoutStylistClientsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutStylistClientsInput = {
@@ -25358,6 +26140,7 @@ export type UserUncheckedCreateWithoutStylistClientsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutStylistClientsInput = {
@@ -25524,6 +26307,7 @@ export type UserUpdateWithoutStylistClientsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStylistClientsInput = {
@@ -25675,6 +26459,7 @@ export type UserUncheckedUpdateWithoutStylistClientsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutStylistAppointmentsInput = {
@@ -25825,6 +26610,7 @@ export type UserCreateWithoutStylistAppointmentsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutStylistAppointmentsInput = {
@@ -25976,6 +26762,7 @@ export type UserUncheckedCreateWithoutStylistAppointmentsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutStylistAppointmentsInput = {
@@ -26142,6 +26929,7 @@ export type UserUpdateWithoutStylistAppointmentsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStylistAppointmentsInput = {
@@ -26293,6 +27081,7 @@ export type UserUncheckedUpdateWithoutStylistAppointmentsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutArtJobsInput = {
@@ -26443,6 +27232,7 @@ export type UserCreateWithoutArtJobsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutArtJobsInput = {
@@ -26594,6 +27384,7 @@ export type UserUncheckedCreateWithoutArtJobsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutArtJobsInput = {
@@ -26760,6 +27551,7 @@ export type UserUpdateWithoutArtJobsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutArtJobsInput = {
@@ -26911,6 +27703,7 @@ export type UserUncheckedUpdateWithoutArtJobsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutKarmaTransactionsInput = {
@@ -27061,6 +27854,7 @@ export type UserCreateWithoutKarmaTransactionsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutKarmaTransactionsInput = {
@@ -27212,6 +28006,7 @@ export type UserUncheckedCreateWithoutKarmaTransactionsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutKarmaTransactionsInput = {
@@ -27378,6 +28173,7 @@ export type UserUpdateWithoutKarmaTransactionsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutKarmaTransactionsInput = {
@@ -27529,6 +28325,7 @@ export type UserUncheckedUpdateWithoutKarmaTransactionsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutReferredByInput = {
@@ -27679,6 +28476,7 @@ export type UserCreateWithoutReferredByInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutReferredByInput = {
@@ -27830,6 +28628,7 @@ export type UserUncheckedCreateWithoutReferredByInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutReferredByInput = {
@@ -27985,6 +28784,7 @@ export type UserCreateWithoutReferralsMadeInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutReferralsMadeInput = {
@@ -28136,6 +28936,7 @@ export type UserUncheckedCreateWithoutReferralsMadeInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutReferralsMadeInput = {
@@ -28302,6 +29103,7 @@ export type UserUpdateWithoutReferredByInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReferredByInput = {
@@ -28453,6 +29255,7 @@ export type UserUncheckedUpdateWithoutReferredByInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUpsertWithoutReferralsMadeInput = {
@@ -28614,6 +29417,7 @@ export type UserUpdateWithoutReferralsMadeInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReferralsMadeInput = {
@@ -28765,6 +29569,7 @@ export type UserUncheckedUpdateWithoutReferralsMadeInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutRelationsReceivedInput = {
@@ -28915,6 +29720,7 @@ export type UserCreateWithoutRelationsReceivedInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutRelationsReceivedInput = {
@@ -29066,6 +29872,7 @@ export type UserUncheckedCreateWithoutRelationsReceivedInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutRelationsReceivedInput = {
@@ -29221,6 +30028,7 @@ export type UserCreateWithoutRelationsOwnedInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutRelationsOwnedInput = {
@@ -29372,6 +30180,7 @@ export type UserUncheckedCreateWithoutRelationsOwnedInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutRelationsOwnedInput = {
@@ -29538,6 +30347,7 @@ export type UserUpdateWithoutRelationsReceivedInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRelationsReceivedInput = {
@@ -29689,6 +30499,7 @@ export type UserUncheckedUpdateWithoutRelationsReceivedInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUpsertWithoutRelationsOwnedInput = {
@@ -29850,6 +30661,7 @@ export type UserUpdateWithoutRelationsOwnedInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRelationsOwnedInput = {
@@ -30001,6 +30813,7 @@ export type UserUncheckedUpdateWithoutRelationsOwnedInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutUserRolesInput = {
@@ -30151,6 +30964,7 @@ export type UserCreateWithoutUserRolesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutUserRolesInput = {
@@ -30302,6 +31116,7 @@ export type UserUncheckedCreateWithoutUserRolesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutUserRolesInput = {
@@ -30468,6 +31283,7 @@ export type UserUpdateWithoutUserRolesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUserRolesInput = {
@@ -30619,6 +31435,7 @@ export type UserUncheckedUpdateWithoutUserRolesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutChallengesInput = {
@@ -30769,6 +31586,7 @@ export type UserCreateWithoutChallengesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutChallengesInput = {
@@ -30920,6 +31738,7 @@ export type UserUncheckedCreateWithoutChallengesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutChallengesInput = {
@@ -31086,6 +31905,7 @@ export type UserUpdateWithoutChallengesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutChallengesInput = {
@@ -31237,6 +32057,7 @@ export type UserUncheckedUpdateWithoutChallengesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutLifeRunsInput = {
@@ -31387,6 +32208,7 @@ export type UserCreateWithoutLifeRunsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutLifeRunsInput = {
@@ -31538,6 +32360,7 @@ export type UserUncheckedCreateWithoutLifeRunsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutLifeRunsInput = {
@@ -31704,6 +32527,7 @@ export type UserUpdateWithoutLifeRunsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLifeRunsInput = {
@@ -31855,6 +32679,7 @@ export type UserUncheckedUpdateWithoutLifeRunsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutLifeAchievementUnlocksInput = {
@@ -32005,6 +32830,7 @@ export type UserCreateWithoutLifeAchievementUnlocksInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutLifeAchievementUnlocksInput = {
@@ -32156,6 +32982,7 @@ export type UserUncheckedCreateWithoutLifeAchievementUnlocksInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutLifeAchievementUnlocksInput = {
@@ -32322,6 +33149,7 @@ export type UserUpdateWithoutLifeAchievementUnlocksInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutLifeAchievementUnlocksInput = {
@@ -32473,6 +33301,7 @@ export type UserUncheckedUpdateWithoutLifeAchievementUnlocksInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutAquariumsInput = {
@@ -32623,6 +33452,7 @@ export type UserCreateWithoutAquariumsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutAquariumsInput = {
@@ -32774,6 +33604,7 @@ export type UserUncheckedCreateWithoutAquariumsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutAquariumsInput = {
@@ -32940,6 +33771,7 @@ export type UserUpdateWithoutAquariumsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAquariumsInput = {
@@ -33091,6 +33923,7 @@ export type UserUncheckedUpdateWithoutAquariumsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutAquariumCodexEntriesInput = {
@@ -33241,6 +34074,7 @@ export type UserCreateWithoutAquariumCodexEntriesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutAquariumCodexEntriesInput = {
@@ -33392,6 +34226,7 @@ export type UserUncheckedCreateWithoutAquariumCodexEntriesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutAquariumCodexEntriesInput = {
@@ -33558,6 +34393,7 @@ export type UserUpdateWithoutAquariumCodexEntriesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAquariumCodexEntriesInput = {
@@ -33709,6 +34545,7 @@ export type UserUncheckedUpdateWithoutAquariumCodexEntriesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutMonstersInput = {
@@ -33859,6 +34696,7 @@ export type UserCreateWithoutMonstersInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutMonstersInput = {
@@ -34010,6 +34848,7 @@ export type UserUncheckedCreateWithoutMonstersInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutMonstersInput = {
@@ -34176,6 +35015,7 @@ export type UserUpdateWithoutMonstersInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMonstersInput = {
@@ -34327,6 +35167,7 @@ export type UserUncheckedUpdateWithoutMonstersInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutAuthTokensInput = {
@@ -34477,6 +35318,7 @@ export type UserCreateWithoutAuthTokensInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutAuthTokensInput = {
@@ -34628,6 +35470,7 @@ export type UserUncheckedCreateWithoutAuthTokensInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutAuthTokensInput = {
@@ -34794,6 +35637,7 @@ export type UserUpdateWithoutAuthTokensInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuthTokensInput = {
@@ -34945,6 +35789,7 @@ export type UserUncheckedUpdateWithoutAuthTokensInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutAgentCredentialsInput = {
@@ -35095,6 +35940,7 @@ export type UserCreateWithoutAgentCredentialsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutAgentCredentialsInput = {
@@ -35246,6 +36092,7 @@ export type UserUncheckedCreateWithoutAgentCredentialsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutAgentCredentialsInput = {
@@ -35412,6 +36259,7 @@ export type UserUpdateWithoutAgentCredentialsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAgentCredentialsInput = {
@@ -35563,6 +36411,7 @@ export type UserUncheckedUpdateWithoutAgentCredentialsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutConversationsInInput = {
@@ -35713,6 +36562,7 @@ export type UserCreateWithoutConversationsInInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutConversationsInInput = {
@@ -35864,6 +36714,7 @@ export type UserUncheckedCreateWithoutConversationsInInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutConversationsInInput = {
@@ -36030,6 +36881,7 @@ export type UserUpdateWithoutConversationsInInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConversationsInInput = {
@@ -36181,6 +37033,7 @@ export type UserUncheckedUpdateWithoutConversationsInInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutSentMessagesInput = {
@@ -36331,6 +37184,7 @@ export type UserCreateWithoutSentMessagesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutSentMessagesInput = {
@@ -36482,6 +37336,7 @@ export type UserUncheckedCreateWithoutSentMessagesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutSentMessagesInput = {
@@ -36648,6 +37503,7 @@ export type UserUpdateWithoutSentMessagesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSentMessagesInput = {
@@ -36799,6 +37655,7 @@ export type UserUncheckedUpdateWithoutSentMessagesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutActedNotificationsInput = {
@@ -36949,6 +37806,7 @@ export type UserCreateWithoutActedNotificationsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutActedNotificationsInput = {
@@ -37100,6 +37958,7 @@ export type UserUncheckedCreateWithoutActedNotificationsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutActedNotificationsInput = {
@@ -37255,6 +38114,7 @@ export type UserCreateWithoutNotificationsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -37406,6 +38266,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -37572,6 +38433,7 @@ export type UserUpdateWithoutActedNotificationsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutActedNotificationsInput = {
@@ -37723,6 +38585,7 @@ export type UserUncheckedUpdateWithoutActedNotificationsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUpsertWithoutNotificationsInput = {
@@ -37884,6 +38747,7 @@ export type UserUpdateWithoutNotificationsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -38035,6 +38899,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutGithubInstallationsInput = {
@@ -38185,6 +39050,7 @@ export type UserCreateWithoutGithubInstallationsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutGithubInstallationsInput = {
@@ -38336,6 +39202,7 @@ export type UserUncheckedCreateWithoutGithubInstallationsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutGithubInstallationsInput = {
@@ -38502,6 +39369,7 @@ export type UserUpdateWithoutGithubInstallationsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutGithubInstallationsInput = {
@@ -38653,6 +39521,7 @@ export type UserUncheckedUpdateWithoutGithubInstallationsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutAppReposInput = {
@@ -38803,6 +39672,7 @@ export type UserCreateWithoutAppReposInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutAppReposInput = {
@@ -38954,6 +39824,7 @@ export type UserUncheckedCreateWithoutAppReposInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutAppReposInput = {
@@ -39120,6 +39991,7 @@ export type UserUpdateWithoutAppReposInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAppReposInput = {
@@ -39271,6 +40143,7 @@ export type UserUncheckedUpdateWithoutAppReposInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutSpaceCouchAlienGuideInput = {
@@ -39421,6 +40294,7 @@ export type UserCreateWithoutSpaceCouchAlienGuideInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutSpaceCouchAlienGuideInput = {
@@ -39572,6 +40446,7 @@ export type UserUncheckedCreateWithoutSpaceCouchAlienGuideInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutSpaceCouchAlienGuideInput = {
@@ -39738,6 +40613,7 @@ export type UserUpdateWithoutSpaceCouchAlienGuideInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSpaceCouchAlienGuideInput = {
@@ -39889,6 +40765,7 @@ export type UserUncheckedUpdateWithoutSpaceCouchAlienGuideInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutSpaceCouchVoyageSaveInput = {
@@ -40039,6 +40916,7 @@ export type UserCreateWithoutSpaceCouchVoyageSaveInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutSpaceCouchVoyageSaveInput = {
@@ -40190,6 +41068,7 @@ export type UserUncheckedCreateWithoutSpaceCouchVoyageSaveInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutSpaceCouchVoyageSaveInput = {
@@ -40356,6 +41235,7 @@ export type UserUpdateWithoutSpaceCouchVoyageSaveInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSpaceCouchVoyageSaveInput = {
@@ -40507,6 +41387,7 @@ export type UserUncheckedUpdateWithoutSpaceCouchVoyageSaveInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutSlimeCityAccountInput = {
@@ -40657,6 +41538,7 @@ export type UserCreateWithoutSlimeCityAccountInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutSlimeCityAccountInput = {
@@ -40808,6 +41690,7 @@ export type UserUncheckedCreateWithoutSlimeCityAccountInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutSlimeCityAccountInput = {
@@ -40974,6 +41857,7 @@ export type UserUpdateWithoutSlimeCityAccountInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSlimeCityAccountInput = {
@@ -41125,6 +42009,7 @@ export type UserUncheckedUpdateWithoutSlimeCityAccountInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutZuzuGamebookSaveInput = {
@@ -41275,6 +42160,7 @@ export type UserCreateWithoutZuzuGamebookSaveInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutZuzuGamebookSaveInput = {
@@ -41426,6 +42312,7 @@ export type UserUncheckedCreateWithoutZuzuGamebookSaveInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutZuzuGamebookSaveInput = {
@@ -41592,6 +42479,7 @@ export type UserUpdateWithoutZuzuGamebookSaveInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutZuzuGamebookSaveInput = {
@@ -41743,6 +42631,7 @@ export type UserUncheckedUpdateWithoutZuzuGamebookSaveInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutSlimeCityMatchesInput = {
@@ -41893,6 +42782,7 @@ export type UserCreateWithoutSlimeCityMatchesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutSlimeCityMatchesInput = {
@@ -42044,6 +42934,7 @@ export type UserUncheckedCreateWithoutSlimeCityMatchesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutSlimeCityMatchesInput = {
@@ -42210,6 +43101,7 @@ export type UserUpdateWithoutSlimeCityMatchesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSlimeCityMatchesInput = {
@@ -42361,6 +43253,7 @@ export type UserUncheckedUpdateWithoutSlimeCityMatchesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutArcadeCabinetSavesInput = {
@@ -42511,6 +43404,7 @@ export type UserCreateWithoutArcadeCabinetSavesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutArcadeCabinetSavesInput = {
@@ -42662,6 +43556,7 @@ export type UserUncheckedCreateWithoutArcadeCabinetSavesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutArcadeCabinetSavesInput = {
@@ -42828,6 +43723,7 @@ export type UserUpdateWithoutArcadeCabinetSavesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutArcadeCabinetSavesInput = {
@@ -42979,6 +43875,7 @@ export type UserUncheckedUpdateWithoutArcadeCabinetSavesInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutAsyncGameMatchMembersInput = {
@@ -43129,6 +44026,7 @@ export type UserCreateWithoutAsyncGameMatchMembersInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutAsyncGameMatchMembersInput = {
@@ -43280,6 +44178,7 @@ export type UserUncheckedCreateWithoutAsyncGameMatchMembersInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutAsyncGameMatchMembersInput = {
@@ -43446,6 +44345,7 @@ export type UserUpdateWithoutAsyncGameMatchMembersInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAsyncGameMatchMembersInput = {
@@ -43597,6 +44497,7 @@ export type UserUncheckedUpdateWithoutAsyncGameMatchMembersInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutDailyDreamRequestsInput = {
@@ -43747,6 +44648,7 @@ export type UserCreateWithoutDailyDreamRequestsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutDailyDreamRequestsInput = {
@@ -43898,6 +44800,7 @@ export type UserUncheckedCreateWithoutDailyDreamRequestsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutDailyDreamRequestsInput = {
@@ -44064,6 +44967,7 @@ export type UserUpdateWithoutDailyDreamRequestsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDailyDreamRequestsInput = {
@@ -44215,6 +45119,7 @@ export type UserUncheckedUpdateWithoutDailyDreamRequestsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutSerendipityCommandsInput = {
@@ -44365,6 +45270,7 @@ export type UserCreateWithoutSerendipityCommandsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutSerendipityCommandsInput = {
@@ -44516,6 +45422,7 @@ export type UserUncheckedCreateWithoutSerendipityCommandsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutSerendipityCommandsInput = {
@@ -44682,6 +45589,7 @@ export type UserUpdateWithoutSerendipityCommandsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSerendipityCommandsInput = {
@@ -44833,6 +45741,7 @@ export type UserUncheckedUpdateWithoutSerendipityCommandsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutDailyDreamArtSetsInput = {
@@ -44983,6 +45892,7 @@ export type UserCreateWithoutDailyDreamArtSetsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutDailyDreamArtSetsInput = {
@@ -45134,6 +46044,7 @@ export type UserUncheckedCreateWithoutDailyDreamArtSetsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutDailyDreamArtSetsInput = {
@@ -45300,6 +46211,7 @@ export type UserUpdateWithoutDailyDreamArtSetsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDailyDreamArtSetsInput = {
@@ -45451,6 +46363,7 @@ export type UserUncheckedUpdateWithoutDailyDreamArtSetsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutDailyDreamFeedbackInput = {
@@ -45601,6 +46514,7 @@ export type UserCreateWithoutDailyDreamFeedbackInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutDailyDreamFeedbackInput = {
@@ -45752,6 +46666,7 @@ export type UserUncheckedCreateWithoutDailyDreamFeedbackInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutDailyDreamFeedbackInput = {
@@ -45918,6 +46833,7 @@ export type UserUpdateWithoutDailyDreamFeedbackInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDailyDreamFeedbackInput = {
@@ -46069,6 +46985,7 @@ export type UserUncheckedUpdateWithoutDailyDreamFeedbackInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutDailyDreamPitchReactionsInput = {
@@ -46219,6 +47136,7 @@ export type UserCreateWithoutDailyDreamPitchReactionsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutDailyDreamPitchReactionsInput = {
@@ -46370,6 +47288,7 @@ export type UserUncheckedCreateWithoutDailyDreamPitchReactionsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutDailyDreamPitchReactionsInput = {
@@ -46536,6 +47455,7 @@ export type UserUpdateWithoutDailyDreamPitchReactionsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDailyDreamPitchReactionsInput = {
@@ -46687,6 +47607,7 @@ export type UserUncheckedUpdateWithoutDailyDreamPitchReactionsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutDailyDreamCommentsInput = {
@@ -46837,6 +47758,7 @@ export type UserCreateWithoutDailyDreamCommentsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutDailyDreamCommentsInput = {
@@ -46988,6 +47910,7 @@ export type UserUncheckedCreateWithoutDailyDreamCommentsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutDailyDreamCommentsInput = {
@@ -47154,6 +48077,7 @@ export type UserUpdateWithoutDailyDreamCommentsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDailyDreamCommentsInput = {
@@ -47305,6 +48229,7 @@ export type UserUncheckedUpdateWithoutDailyDreamCommentsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutCharacterVoiceSettingsInput = {
@@ -47455,6 +48380,7 @@ export type UserCreateWithoutCharacterVoiceSettingsInput = {
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutCharacterVoiceSettingsInput = {
@@ -47606,6 +48532,7 @@ export type UserUncheckedCreateWithoutCharacterVoiceSettingsInput = {
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutCharacterVoiceSettingsInput = {
@@ -47772,6 +48699,7 @@ export type UserUpdateWithoutCharacterVoiceSettingsInput = {
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCharacterVoiceSettingsInput = {
@@ -47923,6 +48851,7 @@ export type UserUncheckedUpdateWithoutCharacterVoiceSettingsInput = {
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutHolodeckPlayerAvatarInput = {
@@ -48073,6 +49002,7 @@ export type UserCreateWithoutHolodeckPlayerAvatarInput = {
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutHolodeckPlayerAvatarInput = {
@@ -48224,6 +49154,7 @@ export type UserUncheckedCreateWithoutHolodeckPlayerAvatarInput = {
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutHolodeckPlayerAvatarInput = {
@@ -48390,6 +49321,7 @@ export type UserUpdateWithoutHolodeckPlayerAvatarInput = {
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutHolodeckPlayerAvatarInput = {
@@ -48541,6 +49473,7 @@ export type UserUncheckedUpdateWithoutHolodeckPlayerAvatarInput = {
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutHolodeckSisterMakeoversInput = {
@@ -48691,6 +49624,7 @@ export type UserCreateWithoutHolodeckSisterMakeoversInput = {
   SerendipityCommands?: Prisma.SerendipityCommandCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutHolodeckSisterMakeoversInput = {
@@ -48842,6 +49776,7 @@ export type UserUncheckedCreateWithoutHolodeckSisterMakeoversInput = {
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedCreateNestedManyWithoutUserInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutHolodeckSisterMakeoversInput = {
@@ -49008,6 +49943,7 @@ export type UserUpdateWithoutHolodeckSisterMakeoversInput = {
   SerendipityCommands?: Prisma.SerendipityCommandUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutHolodeckSisterMakeoversInput = {
@@ -49159,6 +50095,7 @@ export type UserUncheckedUpdateWithoutHolodeckSisterMakeoversInput = {
   SerendipityCommands?: Prisma.SerendipityCommandUncheckedUpdateManyWithoutUserNestedInput
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutDailyDreamRecipeRunsInput = {
@@ -49309,6 +50246,7 @@ export type UserCreateWithoutDailyDreamRecipeRunsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutDailyDreamRecipeRunsInput = {
@@ -49460,6 +50398,7 @@ export type UserUncheckedCreateWithoutDailyDreamRecipeRunsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutDailyDreamRecipeRunsInput = {
@@ -49626,6 +50565,7 @@ export type UserUpdateWithoutDailyDreamRecipeRunsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDailyDreamRecipeRunsInput = {
@@ -49777,6 +50717,7 @@ export type UserUncheckedUpdateWithoutDailyDreamRecipeRunsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateWithoutTimelineReportsInput = {
@@ -49927,6 +50868,7 @@ export type UserCreateWithoutTimelineReportsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareCreateNestedManyWithoutOwnerInput
 }
 
 export type UserUncheckedCreateWithoutTimelineReportsInput = {
@@ -50078,6 +51020,7 @@ export type UserUncheckedCreateWithoutTimelineReportsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedCreateNestedManyWithoutUserInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedCreateNestedOneWithoutUserInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedCreateNestedManyWithoutUserInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedCreateNestedManyWithoutOwnerInput
 }
 
 export type UserCreateOrConnectWithoutTimelineReportsInput = {
@@ -50244,6 +51187,7 @@ export type UserUpdateWithoutTimelineReportsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTimelineReportsInput = {
@@ -50395,6 +51339,7 @@ export type UserUncheckedUpdateWithoutTimelineReportsInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserCreateManyArtImageInput = {
@@ -50621,6 +51566,7 @@ export type UserUpdateWithoutArtImageInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateWithoutArtImageInput = {
@@ -50772,6 +51718,7 @@ export type UserUncheckedUpdateWithoutArtImageInput = {
   CharacterVoiceSettings?: Prisma.CharacterVoiceSettingUncheckedUpdateManyWithoutUserNestedInput
   HolodeckPlayerAvatar?: Prisma.HolodeckPlayerAvatarUncheckedUpdateOneWithoutUserNestedInput
   HolodeckSisterMakeovers?: Prisma.HolodeckSisterMakeoverUncheckedUpdateManyWithoutUserNestedInput
+  AnimatorSceneShares?: Prisma.AnimatorSceneShareUncheckedUpdateManyWithoutOwnerNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutArtImageInput = {
@@ -50925,6 +51872,7 @@ export type UserCountOutputType = {
   SerendipityCommands: number
   CharacterVoiceSettings: number
   HolodeckSisterMakeovers: number
+  AnimatorSceneShares: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -50997,6 +51945,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   SerendipityCommands?: boolean | UserCountOutputTypeCountSerendipityCommandsArgs
   CharacterVoiceSettings?: boolean | UserCountOutputTypeCountCharacterVoiceSettingsArgs
   HolodeckSisterMakeovers?: boolean | UserCountOutputTypeCountHolodeckSisterMakeoversArgs
+  AnimatorSceneShares?: boolean | UserCountOutputTypeCountAnimatorSceneSharesArgs
 }
 
 /**
@@ -51492,6 +52441,13 @@ export type UserCountOutputTypeCountHolodeckSisterMakeoversArgs<ExtArgs extends 
   where?: Prisma.HolodeckSisterMakeoverWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAnimatorSceneSharesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AnimatorSceneShareWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -51644,6 +52600,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   CharacterVoiceSettings?: boolean | Prisma.User$CharacterVoiceSettingsArgs<ExtArgs>
   HolodeckPlayerAvatar?: boolean | Prisma.User$HolodeckPlayerAvatarArgs<ExtArgs>
   HolodeckSisterMakeovers?: boolean | Prisma.User$HolodeckSisterMakeoversArgs<ExtArgs>
+  AnimatorSceneShares?: boolean | Prisma.User$AnimatorSceneSharesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -51804,6 +52761,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   CharacterVoiceSettings?: boolean | Prisma.User$CharacterVoiceSettingsArgs<ExtArgs>
   HolodeckPlayerAvatar?: boolean | Prisma.User$HolodeckPlayerAvatarArgs<ExtArgs>
   HolodeckSisterMakeovers?: boolean | Prisma.User$HolodeckSisterMakeoversArgs<ExtArgs>
+  AnimatorSceneShares?: boolean | Prisma.User$AnimatorSceneSharesArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -51886,6 +52844,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     CharacterVoiceSettings: Prisma.$CharacterVoiceSettingPayload<ExtArgs>[]
     HolodeckPlayerAvatar: Prisma.$HolodeckPlayerAvatarPayload<ExtArgs> | null
     HolodeckSisterMakeovers: Prisma.$HolodeckSisterMakeoverPayload<ExtArgs>[]
+    AnimatorSceneShares: Prisma.$AnimatorSceneSharePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -52378,6 +53337,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   CharacterVoiceSettings<T extends Prisma.User$CharacterVoiceSettingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$CharacterVoiceSettingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CharacterVoiceSettingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   HolodeckPlayerAvatar<T extends Prisma.User$HolodeckPlayerAvatarArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$HolodeckPlayerAvatarArgs<ExtArgs>>): Prisma.Prisma__HolodeckPlayerAvatarClient<runtime.Types.Result.GetResult<Prisma.$HolodeckPlayerAvatarPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   HolodeckSisterMakeovers<T extends Prisma.User$HolodeckSisterMakeoversArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$HolodeckSisterMakeoversArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$HolodeckSisterMakeoverPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  AnimatorSceneShares<T extends Prisma.User$AnimatorSceneSharesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$AnimatorSceneSharesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AnimatorSceneSharePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -54615,6 +55575,30 @@ export type User$HolodeckSisterMakeoversArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.HolodeckSisterMakeoverScalarFieldEnum | Prisma.HolodeckSisterMakeoverScalarFieldEnum[]
+}
+
+/**
+ * User.AnimatorSceneShares
+ */
+export type User$AnimatorSceneSharesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AnimatorSceneShare
+   */
+  select?: Prisma.AnimatorSceneShareSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AnimatorSceneShare
+   */
+  omit?: Prisma.AnimatorSceneShareOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AnimatorSceneShareInclude<ExtArgs> | null
+  where?: Prisma.AnimatorSceneShareWhereInput
+  orderBy?: Prisma.AnimatorSceneShareOrderByWithRelationInput | Prisma.AnimatorSceneShareOrderByWithRelationInput[]
+  cursor?: Prisma.AnimatorSceneShareWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AnimatorSceneShareScalarFieldEnum | Prisma.AnimatorSceneShareScalarFieldEnum[]
 }
 
 /**

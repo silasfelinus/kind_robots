@@ -94,7 +94,6 @@ export const usePromptStore = defineStore('promptStore', () => {
   const hasLoaded = ref(false)
   const loading = ref(false)
   const isSaving = ref(false)
-  const isGeneratingFields = ref(false)
   const lastError = ref<string | null>(null)
   // True while the list is showing nightly snapshot rows instead of live
   // data (fresh visit with the database unreachable). Cleared by fetchPrompts.
@@ -943,101 +942,41 @@ export const usePromptStore = defineStore('promptStore', () => {
       }
     }
   }
-
-  async function generateFields(fieldsToUpgrade: string[]) {
-    isGeneratingFields.value = true
-
-    try {
-      clearError()
-
-      const response = await performFetch<Partial<Prompt>>(
-        '/api/prompts/generate',
-        {
-          method: 'POST',
-          body: JSON.stringify({
-            prompt: promptForm.value,
-            fieldsToUpgrade,
-          }),
-        },
-      )
-
-      if (!response.success || !response.data) {
-        throw new Error(response.message || 'Failed to generate prompt fields')
-      }
-
-      setPromptForm(response.data as Partial<PromptForm>)
-
-      return {
-        success: true,
-        message: 'Prompt fields generated',
-      }
-    } catch (error) {
-      handleError(error, 'generating prompt fields')
-      setLastError(error, 'Failed to generate prompt fields')
-
-      return {
-        success: false,
-        message:
-          error instanceof Error
-            ? error.message
-            : 'Failed to generate prompt fields',
-      }
-    } finally {
-      isGeneratingFields.value = false
-    }
-  }
-
   async function streamPromptCompletion(inputPrompt: string): Promise<string> {
+    const cleanPrompt = inputPrompt.trim()
+
+    if (!cleanPrompt) {
+      streamedText.value = ''
+      return ''
+    }
+
     isStreaming.value = true
     streamedText.value = ''
 
     try {
       clearError()
 
-      const response = await fetch('/api/prompts/stream', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: inputPrompt }),
-      })
+      const response = await performFetch<{ text?: string }>(
+        '/api/generate/text',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            prompt: cleanPrompt,
+            stream: false,
+          }),
+        },
+        1,
+        60_000,
+      )
 
-      if (!response.ok || !response.body) {
-        throw new Error('Stream failed')
+      if (!response.success) {
+        throw new Error(response.message || 'Text generation failed')
       }
 
-      const reader = response.body.getReader()
-      const decoder = new TextDecoder()
-      let buffer = ''
+      const generatedText =
+        typeof response.data?.text === 'string' ? response.data.text : ''
 
-      while (true) {
-        const { done, value } = await reader.read()
-
-        if (done) break
-
-        buffer += decoder.decode(value, { stream: true })
-
-        let boundary = buffer.indexOf('\n\n')
-
-        while (boundary !== -1) {
-          const chunk = buffer.slice(0, boundary).trim()
-          buffer = buffer.slice(boundary + 2)
-
-          if (chunk && chunk !== '[DONE]') {
-            try {
-              const parsed = JSON.parse(chunk)
-              const content = parsed.choices?.[0]?.delta?.content
-
-              if (content) {
-                streamedText.value += content
-              }
-            } catch (error) {
-              handleError(error, 'parsing streamed prompt chunk')
-            }
-          }
-
-          boundary = buffer.indexOf('\n\n')
-        }
-      }
-
+      streamedText.value = generatedText
       syncToLocalStorage()
 
       return streamedText.value
@@ -1102,7 +1041,6 @@ export const usePromptStore = defineStore('promptStore', () => {
     hasLoaded,
     loading,
     isSaving,
-    isGeneratingFields,
     usingSnapshot,
     lastError,
     /*
@@ -1150,7 +1088,6 @@ export const usePromptStore = defineStore('promptStore', () => {
     promoteToDream,
     generateVariation,
     generatePromptArt,
-    generateFields,
 
     validatePromptString,
     extractPitch,

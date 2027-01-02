@@ -13,9 +13,7 @@ function fixture() {
     asset: { version: '2.0' },
     buffers: [{ byteLength: 36 }],
     bufferViews: [{ buffer: 0, byteLength: 36 }],
-    accessors: [
-      { bufferView: 0, type: 'VEC3', componentType: 5126, count: 3 },
-    ],
+    accessors: [{ bufferView: 0, type: 'VEC3', componentType: 5126, count: 3 }],
     meshes: [{ primitives: [{ attributes: { POSITION: 0 } }] }],
     nodes: [{ mesh: 0 }],
   }

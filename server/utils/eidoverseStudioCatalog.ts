@@ -1,4 +1,5 @@
 import type { StudioCatalogModel } from '../../utils/studioModelCatalog.ts'
+import type { EidoverseGeometryLookup } from './eidoverseGeometryPreviews.ts'
 
 const repository = 'https://github.com/anima-research/eidoverse-video'
 const pathPrefix = 'eidoverse/assets/models/'
@@ -15,6 +16,7 @@ type ModelSource = {
 
 export function readEidoverseStudioModels(
   source: ModelSource,
+  geometry: EidoverseGeometryLookup = () => null,
 ): StudioCatalogModel[] {
   if (source.repository !== repository || !pinnedRef.test(source.treeSha))
     throw new Error('Invalid Eidoverse model provenance.')
@@ -50,6 +52,7 @@ export function readEidoverseStudioModels(
     seen.add(id)
     const name = id.replace(/[_-]+/g, ' ')
     const preview = previewByName.get(id)
+    const local = preview ? null : geometry(id, entry.sha)
     models.push({
       id,
       title: name.charAt(0).toUpperCase() + name.slice(1),
@@ -61,6 +64,7 @@ export function readEidoverseStudioModels(
           '/' +
           preview.path
         : null,
+      ...(local ?? {}),
       sourceUrl: repository + '/blob/' + source.treeSha + '/' + entry.path,
     })
   }

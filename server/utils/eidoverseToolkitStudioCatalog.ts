@@ -1,4 +1,5 @@
 import type { StudioCatalogModel } from '../../utils/studioModelCatalog.ts'
+import type { EidoverseGeometryLookup } from './eidoverseGeometryPreviews.ts'
 
 const repo = 'SkyeShark/eidoverse-video'
 const pathPrefix = 'eidoverse/assets/models/'
@@ -23,6 +24,7 @@ function trustedRef(ref: AssetRef, min: number, max: number) {
 
 export function readEidoverseToolkitModels(
   source: ModelManifest,
+  geometry: EidoverseGeometryLookup = () => null,
 ): StudioCatalogModel[] {
   if (source.repository !== repo || !pinnedRef.test(source.commit))
     throw new Error('Invalid Eidoverse Toolkit source pin.')
@@ -48,6 +50,7 @@ export function readEidoverseToolkitModels(
     if (seen.has(id)) throw new Error('Duplicate Eidoverse Toolkit model ID.')
     seen.add(id)
     const name = parts.at(-1)!.replace(/[_-]+/g, ' ')
+    const local = preview ? null : geometry(id, model.sha)
     models.push({
       id,
       title: name.charAt(0).toUpperCase() + name.slice(1),
@@ -61,6 +64,7 @@ export function readEidoverseToolkitModels(
           '/' +
           preview.path
         : null,
+      ...(local ?? {}),
       sourceUrl:
         'https://github.com/' +
         repo +

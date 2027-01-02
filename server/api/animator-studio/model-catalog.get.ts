@@ -14,7 +14,11 @@ import { readEidoverseStudioModels } from '~/server/utils/eidoverseStudioCatalog
 import { errorHandler } from '~/server/utils/error'
 import toolkitInventory from '~/server/utils/eidoverseToolkitManifest.json'
 import { readEidoverseToolkitModels } from '~/server/utils/eidoverseToolkitStudioCatalog'
+import { createEidoverseGeometryPreviews } from '~/server/utils/eidoverseGeometryPreviews'
+import generated from '~/server/utils/eidoverseGeometryPreviews.json'
 import { getPolyHavenModels } from '~/server/utils/polyHavenStudioCatalog'
+
+const geometry = createEidoverseGeometryPreviews(generated.items)
 
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'private, no-store')
@@ -27,8 +31,8 @@ export default defineEventHandler(async (event) => {
       })
     const source = getQuery(event).source ?? 'poly-haven'
     if (source === 'all') {
-      const worlds = readEidoverseStudioModels(eidoverseInventory)
-      const toolkit = readEidoverseToolkitModels(toolkitInventory)
+      const worlds = readEidoverseStudioModels(eidoverseInventory, geometry)
+      const toolkit = readEidoverseToolkitModels(toolkitInventory, geometry)
       const polyHaven = await getPolyHavenModels().catch(() => null)
       const duplicates = exactEidoverseOverlap(
         eidoverseInventory.entries.filter(
@@ -54,13 +58,17 @@ export default defineEventHandler(async (event) => {
     if (source === 'eidoverse')
       return {
         success: true,
-        data: { models: readEidoverseStudioModels(eidoverseInventory) },
+        data: {
+          models: readEidoverseStudioModels(eidoverseInventory, geometry),
+        },
         statusCode: 200,
       }
     if (source === 'eidoverse-toolkit')
       return {
         success: true,
-        data: { models: readEidoverseToolkitModels(toolkitInventory) },
+        data: {
+          models: readEidoverseToolkitModels(toolkitInventory, geometry),
+        },
         statusCode: 200,
       }
     if (source !== 'poly-haven')

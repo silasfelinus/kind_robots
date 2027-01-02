@@ -4,8 +4,8 @@ import { test } from 'node:test'
 import {
   debbieNativeClips,
   requestDebbieNativeRig,
-} from '../utils/animatorNativeRig.ts'
-import { readPinnedModel } from '../server/utils/pinnedDebbieRig.ts'
+} from '../utils/animatorNativeRig'
+import { readPinnedModel } from '../server/utils/pinnedDebbieRig'
 
 test('Debbie exposes only the native clips reported by the loaded asset', () => {
   assert.deepEqual(

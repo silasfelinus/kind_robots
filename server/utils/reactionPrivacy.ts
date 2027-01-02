@@ -7,6 +7,34 @@ export const REACTION_USER_SELECT = {
   avatarImage: true,
 } as const
 
+export const OWNED_REACTION_TARGETS = [
+  'artImage',
+  'artCollection',
+  'bot',
+  'character',
+  'dream',
+  'facet',
+  'project',
+  'plumberLevel',
+  'prompt',
+  'resource',
+  'reward',
+  'scenario',
+  'theme',
+] as const
+
+export type OwnedReactionTarget = (typeof OWNED_REACTION_TARGETS)[number]
+
+export const PRIVATE_REACTION_TARGETS = new Set<string>(['chat'])
+
+export const SPECIAL_REACTION_TARGETS = new Set<string>(['tzaddikCandidate'])
+
+export const CLASSIFIED_REACTION_TARGETS = new Set<string>([
+  ...OWNED_REACTION_TARGETS,
+  ...PRIVATE_REACTION_TARGETS,
+  ...SPECIAL_REACTION_TARGETS,
+])
+
 export const MATURE_FLAGGED_TARGETS = new Set<string>([
   'artImage',
   'artCollection',

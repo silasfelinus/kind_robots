@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { forbidText, requireText } from './lib/sourceText'
+import { forbidPattern, forbidText, requireText } from './lib/sourceText'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
@@ -27,7 +27,16 @@ requireText(
   'userId: authenticatedUserId',
   'Prompt karma authenticated owner',
 )
-forbidText(createRoute, 'const userId =', 'Prompt payload ownership selection')
+forbidPattern(
+  createRoute,
+  /\b(?:const|let|var)\s+userId\s*=/,
+  'Prompt payload ownership selection',
+)
+forbidPattern(
+  createRoute,
+  /\bpromptData\s*\.\s*userId\b/,
+  'Prompt direct payload userId read',
+)
 forbidText(createRoute, 'isServerKey', 'Prompt server-key ownership selection')
 forbidText(createRoute, 'const isAdmin', 'Prompt admin ownership selection')
 forbidText(createRoute, 'where: { id: userId }', 'Prompt requested-user lookup')
@@ -43,7 +52,6 @@ requireText(
   'Prompt elevated credential coverage',
 )
 
-// Create-path input boundary (audit F-4): unknown fields are rejected.
 requireText(
   createRoute,
   'const promptCreateFields = new Set<string>([',

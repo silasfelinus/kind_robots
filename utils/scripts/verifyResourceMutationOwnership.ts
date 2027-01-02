@@ -1,7 +1,30 @@
+import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { forbidText, requireText } from './lib/sourceText'
+import {
+  assertOwnershipIsUnchanged,
+} from '../../server/api/resources/compatibility'
+import { forbidPattern, forbidText, requireText } from './lib/sourceText'
+
+assertOwnershipIsUnchanged({ name: 'Renamed' }, 7)
+assertOwnershipIsUnchanged({ name: 'Renamed' }, null)
+assertOwnershipIsUnchanged({ userId: 7 }, 7)
+
+for (const [body, existingUserId] of [
+  [{ userId: 9 }, 7],
+  [{ userId: 7 }, null],
+  [{ userId: null }, 7],
+  [{ userId: 'abc' }, 7],
+] as const) {
+  assert.throws(
+    () => assertOwnershipIsUnchanged(body, existingUserId),
+    (error: unknown) =>
+      error instanceof Error &&
+      (error as { statusCode?: number }).statusCode === 400,
+    'assertOwnershipIsUnchanged must reject ownership reassignment',
+  )
+}
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
@@ -48,12 +71,8 @@ requireText(
   'assertOwnershipIsUnchanged(body, existingResource.userId)',
   'Resource patch ownership boundary',
 )
-requireText(
-  patchRoute,
-  'userId: _userId',
-  'Resource patch ownership stripping',
-)
-forbidText(patchRoute, '\n      User:', 'Resource patch ownership relation')
+requireText(patchRoute, 'userId: _userId', 'Resource patch ownership stripping')
+forbidPattern(patchRoute, /\bUser\s*:/, 'Resource patch ownership relation')
 forbidText(
   patchRoute,
   'Only admins can reassign Resource ownership',
@@ -76,7 +95,6 @@ requireText(
   'Resource patch deployed regression',
 )
 
-// Create-path input boundary (audit F-4): unknown fields are rejected.
 requireText(
   createHelper,
   'export const resourceCreateFields = new Set<string>([',

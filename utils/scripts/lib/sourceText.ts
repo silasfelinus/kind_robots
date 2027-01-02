@@ -10,7 +10,7 @@ export function containsCode(text: string, fragment: string): boolean {
 }
 
 export function requireText(source: string, text: string, label: string): void {
-  if (!source.includes(text)) {
+  if (!containsCode(source, text)) {
     throw new Error(`${label}: expected to find ${JSON.stringify(text)}`)
   }
 }
@@ -18,5 +18,15 @@ export function requireText(source: string, text: string, label: string): void {
 export function forbidText(source: string, text: string, label: string): void {
   if (containsCode(source, text)) {
     throw new Error(`${label}: forbidden text found ${JSON.stringify(text)}`)
+  }
+}
+
+export function forbidPattern(
+  source: string,
+  pattern: RegExp,
+  label: string,
+): void {
+  if (pattern.test(stripComments(source))) {
+    throw new Error(`${label}: forbidden pattern matched ${String(pattern)}`)
   }
 }

@@ -1,7 +1,30 @@
+import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { forbidText, requireText } from './lib/sourceText'
+import { forbidPattern, forbidText, requireText } from './lib/sourceText'
+
+process.env.DATABASE_URL ??= 'mysql://user:pass@127.0.0.1:3306/kindrobots'
+
+const { assertOwnershipIsServerManaged } = await import(
+  '../../server/utils/botWriteGuards'
+)
+
+for (const spoofed of [
+  { name: 'Bot', userId: 99 },
+  { name: 'Bot', userId: 1 },
+  { name: 'Bot', userId: null },
+  { name: 'Bot', userId: undefined },
+]) {
+  assert.throws(
+    () => assertOwnershipIsServerManaged(spoofed),
+    (error: unknown) =>
+      error instanceof Error &&
+      (error as { statusCode?: number }).statusCode === 400,
+    'assertOwnershipIsServerManaged must reject any payload with userId',
+  )
+}
+assertOwnershipIsServerManaged({ name: 'Bot' })
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
@@ -35,7 +58,7 @@ requireText(
   'Bot patch ownership rejection',
 )
 forbidText(patchRoute, 'requestedUserId', 'Bot patch ownership reassignment')
-forbidText(patchRoute, '\n      User:', 'Bot patch ownership relation')
+forbidPattern(patchRoute, /\bUser\s*:/, 'Bot patch ownership relation')
 
 requireText(
   batchRoute,
@@ -44,7 +67,7 @@ requireText(
 )
 forbidText(batchRoute, 'requestedUserId', 'Bot batch ownership reassignment')
 forbidText(batchRoute, 'userIds', 'Bot batch ownership lookup')
-forbidText(batchRoute, '\n    User:', 'Bot batch ownership relation')
+forbidPattern(batchRoute, /\bUser\s*:/, 'Bot batch ownership relation')
 
 requireText(
   clientHelper,
@@ -73,8 +96,6 @@ requireText(
   'Bot update deployed regression',
 )
 
-// Relation attach permission: every connect/set target (Server, ArtImage, Dream)
-// must exist and be public-or-owned-or-admin before it can be attached.
 requireText(
   relations,
   'export async function assertBotRelationsAttachable',
@@ -106,8 +127,11 @@ requireText(
   'Bot relation permission deployed regression',
 )
 
-// Create-path input boundary: unknown fields are rejected, not silently dropped.
-requireText(createRoute, 'const botCreateFields = new Set<string>([', 'Bot create allowlist')
+requireText(
+  createRoute,
+  'const botCreateFields = new Set<string>([',
+  'Bot create allowlist',
+)
 requireText(
   createRoute,
   "assertOnlyFields(botData, botCreateFields, 'Bot')",

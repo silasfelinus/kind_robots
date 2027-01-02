@@ -20,7 +20,13 @@ tutorial:
     preference. Looks starts from Serendipity or a clothed adult male or female
     base, then adds hair, gear, and costumes. Insertable objects appear only
     with the adult preference. Animate previews clips, changes playback speed,
-    and downloads the animated GLB.
+    and downloads the animated GLB. Scene puts several characters and props on
+    one stage. Add them, then tap one to select it. Move, Turn and Pose each
+    have handles on the stage and matching controls in the panel. To animate,
+    pick a moment on the timeline, set the pose and press Add key. After the
+    first key, every change at another moment adds its own key. The timeline
+    fills in the movement between keys and can loop, go back and forth, run in
+    reverse or play once.
 ---
 
 Animator Studio brings figure references, 3D modeling and character animation together.

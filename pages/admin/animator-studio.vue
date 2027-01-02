@@ -21,7 +21,10 @@
       v-if="ready && userStore.isAdmin"
       class="mx-3 mt-2 shrink-0 rounded-2xl border border-base-content/15 bg-base-100 p-1.5 text-base-content"
     >
-      <nav aria-label="Studio workflow" class="grid grid-cols-5 gap-1">
+      <nav
+        aria-label="Studio workflow"
+        class="grid grid-cols-3 gap-1 sm:grid-cols-6"
+      >
         <button
           v-for="item in steps"
           :key="item.id"
@@ -72,39 +75,51 @@
       v-else-if="ready && userStore.isAdmin"
       class="flex min-h-0 flex-1 flex-col gap-3 p-3 lg:flex-row"
     >
-      <section
-        class="relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-primary/30 bg-base-300"
-        aria-label="Animation stage"
-      >
-        <animator-stage
-          ref="stage"
-          :src="handoff.previewUrl || store.character.src"
-          :preview-only="Boolean(handoff.previewUrl) || store.previewOnly"
-          :hair="store.character.hair"
-          :makeup="store.character.makeup"
-          :gear="store.look.gear"
-          :insertable="userStore.showMature ? store.look.insertable : ''"
-          :label="`${store.character.label}, animated 3D model`"
-          :clip="store.clip"
-          :speed="store.speed"
-          :face="store.face"
-          :practice-pose="practiceMode && canPractice ? practicePose : null"
-          :inspect-only="
-            pane === 'animate' && rigPickerOpen && store.previewOnly
-          "
-          :push-up-phase="practiceMode && canPractice ? pushUpPhase : null"
-          @lesson-supported="pushUpAvailable = $event"
-          @inspected="inspection = $event"
-          @loaded="handoff.active ? handoff.loaded() : store.loaded($event)"
-          @failed="handoff.active ? handoff.failed() : (store.error = $event)"
-        />
-        <p class="absolute top-0 left-0 p-3 font-bold">
-          {{ handoff.review?.title || store.character.label }}
-        </p>
-      </section>
+      <div class="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
+        <section
+          class="relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-primary/30 bg-base-300"
+          aria-label="Animation stage"
+        >
+          <animator-stage
+            ref="stage"
+            :src="handoff.previewUrl || store.character.src"
+            :preview-only="Boolean(handoff.previewUrl) || store.previewOnly"
+            :hair="store.character.hair"
+            :makeup="store.character.makeup"
+            :gear="store.look.gear"
+            :insertable="userStore.showMature ? store.look.insertable : ''"
+            :label="
+              pane === 'scene'
+                ? 'Scene stage'
+                : `${store.character.label}, animated 3D model`
+            "
+            :clip="store.clip"
+            :speed="store.speed"
+            :face="store.face"
+            :practice-pose="practiceMode && canPractice ? practicePose : null"
+            :inspect-only="
+              pane === 'animate' && rigPickerOpen && store.previewOnly
+            "
+            :scene-mode="pane === 'scene'"
+            :push-up-phase="practiceMode && canPractice ? pushUpPhase : null"
+            @lesson-supported="pushUpAvailable = $event"
+            @inspected="inspection = $event"
+            @loaded="handoff.active ? handoff.loaded() : store.loaded($event)"
+            @failed="handoff.active ? handoff.failed() : (store.error = $event)"
+          />
+          <p
+            v-if="pane !== 'scene'"
+            class="absolute top-0 left-0 p-3 font-bold"
+          >
+            {{ handoff.review?.title || store.character.label }}
+          </p>
+        </section>
+        <animator-scene-timeline v-if="pane === 'scene'" />
+      </div>
 
       <aside
-        class="kr-scroll flex max-h-[48%] shrink-0 flex-col gap-3 overflow-y-auto rounded-2xl border border-base-content/10 bg-base-100 p-3 lg:max-h-none lg:w-96"
+        class="kr-scroll flex shrink-0 flex-col gap-3 overflow-y-auto rounded-2xl border border-base-content/10 bg-base-100 p-3 lg:max-h-none lg:w-96"
+        :class="pane === 'scene' ? 'max-h-[32%] sm:max-h-[40%]' : 'max-h-[48%]'"
       >
         <template v-if="pane === 'owned' && handoff.active">
           <h2 class="text-lg font-bold">Add from Unreal Vault</h2>
@@ -136,6 +151,12 @@
             Back to My models
           </button>
         </template>
+        <animator-scene-panel
+          v-else-if="pane === 'scene'"
+          @frame="stage?.frameScene()"
+          @retry="stage?.retryScene()"
+          @ground="stage?.groundSelected()"
+        />
         <template v-else-if="pane === 'owned'">
           <div class="flex flex-wrap gap-2" aria-label="My models sources">
             <button
@@ -696,6 +717,7 @@ import {
   FACE_PRESETS,
   useAnimatorStudioStore,
 } from '@/stores/animatorStudioStore'
+import { useAnimatorSceneStore } from '@/stores/animatorSceneStore'
 import { useUserStore } from '@/stores/userStore'
 import { useStudioUnrealHandoffStore } from '@/stores/studioUnrealHandoffStore'
 import { studioUnrealSource } from '@/utils/studioUnrealHandoff'
@@ -715,15 +737,17 @@ import {
 const store = useAnimatorStudioStore()
 const userStore = useUserStore()
 const handoff = useStudioUnrealHandoffStore()
+const sceneStore = useAnimatorSceneStore()
 const ready = ref(false)
 const route = useRoute()
 const forge = useFigureForgeStore()
-type Pane = 'references' | 'model' | 'looks' | 'animate' | 'owned'
+type Pane = 'references' | 'model' | 'looks' | 'animate' | 'scene' | 'owned'
 const steps: { id: Pane; label: string }[] = [
   { id: 'references', label: 'References' },
   { id: 'model', label: '3D model' },
   { id: 'looks', label: 'Looks' },
   { id: 'animate', label: 'Animate' },
+  { id: 'scene', label: 'Scene' },
   { id: 'owned', label: 'My models' },
 ]
 const GEAR_LABELS = {
@@ -738,6 +762,7 @@ const pane = ref<Pane>(
   route.query.stage === 'model' ||
     route.query.stage === 'looks' ||
     route.query.stage === 'animate' ||
+    route.query.stage === 'scene' ||
     route.query.stage === 'owned'
     ? route.query.stage
     : 'references',
@@ -852,7 +877,7 @@ watch(
 let forgeOpened = false
 
 function loadSource() {
-  if (pane.value === 'animate') return
+  if (pane.value === 'animate' || pane.value === 'scene') return
   if (pane.value === 'owned') {
     void store.loadOwnedShelf()
     return
@@ -869,6 +894,7 @@ function loadSource() {
 
 function openPane(next: Pane) {
   if (handoff.active) handoff.clear()
+  if (pane.value === 'scene') sceneStore.pause()
   if (
     (pane.value === 'owned' || pane.value === 'animate') &&
     next !== pane.value

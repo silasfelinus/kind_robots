@@ -29,7 +29,7 @@ export function getFocusableElements(
   if (!container) return []
   return Array.from(
     container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-  ).filter(isFocusableVisible)
+  ).filter((element) => element.tabIndex >= 0 && isFocusableVisible(element))
 }
 
 export function focusFirstElement(container: HTMLElement | null): void {
@@ -68,7 +68,7 @@ export function trapFocusKeydown(
     return
   }
 
-  if (event.shiftKey && active === first) {
+  if (event.shiftKey && (active === first || active === container)) {
     event.preventDefault()
     last.focus()
   } else if (!event.shiftKey && active === last) {

@@ -7,7 +7,7 @@
       unifiedMobile ? 'w-full min-w-0' : '',
       isOpen ? 'dropdown-open' : 'dropdown-close',
     ]"
-    @keydown.esc.stop="closeDropdown(true)"
+    @keydown.esc="handleEscape"
     @focusout="handleFocusOut"
   >
     <button
@@ -933,6 +933,12 @@ function toggleChannelMenu(): void {
   }
 
   openChannelMenu()
+}
+
+function handleEscape(event: KeyboardEvent): void {
+  if (!isOpen.value) return
+  event.stopPropagation()
+  closeDropdown(true)
 }
 
 function handlePointerDown(event: PointerEvent): void {

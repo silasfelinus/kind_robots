@@ -63,7 +63,6 @@
         :aria-label="hubLabel"
         :aria-expanded="store.isOpen"
         aria-controls="kr-account-hub-panel"
-        aria-haspopup="true"
         @click.stop="store.toggle"
       >
         <img

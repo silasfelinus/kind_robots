@@ -110,6 +110,42 @@ try {
     assert.notEqual(await preview.locator('svg').innerHTML(), before)
     await page.waitForTimeout(100)
     assert.equal(await preview.getAttribute('data-preview-frame'), paused)
+    await motions
+      .getByRole('combobox', { name: 'Animation source' })
+      .selectOption('quaternius-ual1-standard')
+    await motions.getByText('46 clips', { exact: true }).waitFor()
+    assert.match(
+      await motions
+        .getByRole('link', { name: 'Open the free source pack' })
+        .getAttribute('href'),
+      /opengameart\.org\/content\/universal-animation-library$/,
+    )
+    await motions.getByRole('searchbox').fill('crouch fwd')
+    await motions.getByText('1 clip', { exact: true }).waitFor()
+    await motions
+      .getByRole('button', { name: 'Crouch Fwd Loop', exact: true })
+      .click()
+    const v1Preview = motions.getByRole('img', {
+      name: 'Crouch Fwd Loop, skeletal motion preview',
+    })
+    const v1Before = await v1Preview.locator('svg').innerHTML()
+    await motions.getByRole('button', { name: 'Play preview' }).click()
+    await motions
+      .locator('[data-preview-frame]:not([data-preview-frame="0"])')
+      .waitFor()
+    await motions.getByRole('button', { name: 'Pause preview' }).click()
+    assert.notEqual(await v1Preview.locator('svg').innerHTML(), v1Before)
+    await motions.getByRole('searchbox').fill('pistol aim down')
+    await motions
+      .getByRole('button', { name: 'Pistol Aim Down', exact: true })
+      .click()
+    await motions.getByText('Still pose', { exact: true }).waitFor()
+    assert.equal(
+      await motions
+        .getByRole('button', { name: 'Play preview', exact: true })
+        .isEnabled(),
+      false,
+    )
     await models.click()
     assert.equal(await motions.count(), 0)
   }

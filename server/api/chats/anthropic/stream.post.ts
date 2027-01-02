@@ -13,13 +13,15 @@ import {
   buildCloudProviderAuthHeaders,
   getErrorStatusCode,
   getRuntimeAnthropicKey,
-  readUpstreamErrorDetail,
+  isPrematureDisconnect,
+  relayUpstreamMeteredStream,
   resolveGatedProviderKey,
   resolveOptionalTextServer,
-  sendMeteredStream,
-  setStreamHeaders,
 } from '../../../utils/textProviderService'
-import type { Server } from '~/prisma/generated/prisma/client'
+import {
+  buildGenerationEndpoint,
+  normalizeGenerationMessages,
+} from '../../../utils/textGenerationDispatch'
 
 type AnthropicStreamBody = {
   prompt?: string
@@ -66,8 +68,11 @@ export default defineEventHandler(async (event) => {
       useOwnResource: Boolean(body.useOwnResource || body.userApiKey),
     })
 
-    const messages = normalizeMessages(body)
-    const endpoint = getAnthropicEndpoint(server)
+    const messages = normalizeGenerationMessages(body, 'anthropic')
+    const endpoint = buildGenerationEndpoint(
+      'anthropic',
+      server ? getServerEndpoint(server).trim() || null : null,
+    )
     const apiKey = resolveGatedProviderKey({
       siteKeyAllowed: gate.siteKeyAllowed,
       targetAllowsSiteKey: canSendSiteCloudApiKey(server),
@@ -120,24 +125,14 @@ export default defineEventHandler(async (event) => {
       { signal: abortController.signal },
     )
 
-    if (!upstream.ok || !upstream.body) {
-      const errText = await readUpstreamErrorDetail(upstream, {
-        abortController,
-      })
-
-      throw createError({
-        statusCode: upstream.ok ? 502 : upstream.status,
-        message: `Anthropic stream failed: ${upstream.statusText}. ${errText}`,
-      })
-    }
-
-    setStreamHeaders(event, 'text/event-stream')
-
-    return await sendMeteredStream(
+    return await relayUpstreamMeteredStream({
       event,
-      upstream.body,
-      'anthropic',
-      async () => {
+      upstream,
+      contentType: 'text/event-stream',
+      providerName: 'Anthropic',
+      logLabel: 'anthropic',
+      abortController,
+      commit: async () => {
         const { balance } = await gate.commit(
           buildChatRefId('anthropic', body.chatId),
         )
@@ -148,13 +143,9 @@ export default defineEventHandler(async (event) => {
           free: gate.free,
         }
       },
-      { abortController },
-    )
+    })
   } catch (error) {
-    if (
-      abortController.signal.aborted &&
-      (event.node.res.destroyed || event.node.res.writableEnded)
-    ) {
+    if (isPrematureDisconnect(event, abortController)) {
       return
     }
 
@@ -171,38 +162,3 @@ export default defineEventHandler(async (event) => {
     detachClose()
   }
 })
-
-function normalizeMessages(body: AnthropicStreamBody) {
-  if (body.messages?.length) {
-    return body.messages
-  }
-
-  return [
-    {
-      role: 'user' as const,
-      content: body.prompt ?? '',
-    },
-  ]
-}
-
-function getAnthropicEndpoint(server: Server | null) {
-  if (!server) {
-    return 'https://api.anthropic.com/v1/messages'
-  }
-
-  const endpoint = getServerEndpoint(server).trim()
-
-  if (!endpoint) {
-    return 'https://api.anthropic.com/v1/messages'
-  }
-
-  if (endpoint.endsWith('/messages')) {
-    return endpoint
-  }
-
-  if (endpoint.endsWith('/v1')) {
-    return `${endpoint}/messages`
-  }
-
-  return endpoint
-}

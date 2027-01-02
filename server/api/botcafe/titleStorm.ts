@@ -4,8 +4,12 @@ import { errorHandler } from '../../utils/error'
 import { manaGate } from '../../utils/manaGate'
 import { estimateTextCostUsd } from '../../utils/manaCost'
 import { safeFetch } from '../../utils/safeFetch'
+import { clampInt } from '../../utils/requestValues'
 import {
   attachPrematureCloseAbort,
+  buildChatRefId,
+  buildCloudProviderAuthHeaders,
+  isPrematureDisconnect,
   readJsonWithSizeCap,
   readUpstreamErrorDetail,
 } from '../../utils/textProviderService'
@@ -15,6 +19,7 @@ type TitleStormBody = {
   model?: string
   temperature?: number
   maxTokens?: number
+  max_tokens?: number
   n?: number
   stream?: boolean
   serverId?: number | null
@@ -57,13 +62,22 @@ export default defineEventHandler(async (event) => {
     }
 
     const model = body.model || process.env.OPENAI_TEXT_MODEL || 'gpt-4o-mini'
-    const maxTokens = body.maxTokens || 150
+    const maxTokens = clampInt(
+      body.max_tokens ?? body.maxTokens ?? undefined,
+      150,
+      1,
+      8192,
+    )
+    // Only choices[0] is returned to the caller, so always request and bill a
+    // single completion regardless of caller-supplied n.
+    const n = 1
 
     const gate = await manaGate(event, {
       kind: 'text',
       estCostUsd: estimateTextCostUsd({
         model,
         maxTokens,
+        n,
       }),
       serverId: body.serverId ?? null,
     })
@@ -74,7 +88,7 @@ export default defineEventHandler(async (event) => {
       temperature:
         typeof body.temperature === 'number' ? body.temperature : 0.7,
       max_tokens: maxTokens,
-      n: body.n || 5,
+      n,
       stream: false,
     }
 
@@ -82,10 +96,7 @@ export default defineEventHandler(async (event) => {
       'https://api.openai.com/v1/chat/completions',
       {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${apiKey}`,
-        },
+        headers: buildCloudProviderAuthHeaders('openai', apiKey),
         body: JSON.stringify(titleRequest),
       },
       { connectTimeoutMs: 60_000, signal: abortController.signal },
@@ -110,7 +121,7 @@ export default defineEventHandler(async (event) => {
     const data = rawContent.match(/\|\|(.*?)\|\|/s)?.[1]
 
     const { balance } = await gate.commit(
-      body.chatId ? `chat:${body.chatId}` : `title-storm:${Date.now()}`,
+      buildChatRefId('title-storm', body.chatId),
     )
 
     if (data) {
@@ -137,10 +148,7 @@ export default defineEventHandler(async (event) => {
       },
     }
   } catch (error) {
-    if (
-      abortController.signal.aborted &&
-      (event.node.res.destroyed || event.node.res.writableEnded)
-    ) {
+    if (isPrematureDisconnect(event, abortController)) {
       return
     }
 

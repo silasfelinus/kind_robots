@@ -4,8 +4,12 @@ import { errorHandler } from '../../utils/error'
 import { manaGate } from '../../utils/manaGate'
 import { estimateTextCostUsd } from '../../utils/manaCost'
 import { safeFetch } from '../../utils/safeFetch'
+import { clampInt } from '../../utils/requestValues'
 import {
   attachPrematureCloseAbort,
+  buildChatRefId,
+  buildCloudProviderAuthHeaders,
+  isPrematureDisconnect,
   readJsonWithSizeCap,
   readUpstreamErrorDetail,
 } from '../../utils/textProviderService'
@@ -51,17 +55,6 @@ const fallbackExamples: BrainstormExample[] = [
     pitch: 'Crack one open to ruin your day with prophecies nobody requested.',
   },
 ]
-
-function clampNumber(
-  value: unknown,
-  fallback: number,
-  min: number,
-  max: number,
-) {
-  const parsed = Number(value)
-  if (!Number.isFinite(parsed)) return fallback
-  return Math.min(Math.max(Math.round(parsed), min), max)
-}
 
 function normalizeExamples(value: unknown): BrainstormExample[] {
   if (!Array.isArray(value)) return fallbackExamples
@@ -169,13 +162,15 @@ export default defineEventHandler(async (event) => {
       body.instructions || body.description || '',
     ).trim()
 
-    const n = clampNumber(body.n, 10, 1, 10)
+    const n = clampInt(Math.round(Number(body.n)), 10, 1, 10)
     const temperature = Number.isFinite(Number(body.temperature))
       ? Number(body.temperature)
       : 0.8
 
-    const maxOutputTokens = clampNumber(
-      body.maxOutputTokens ?? body.max_tokens ?? body.maxTokens,
+    const maxOutputTokens = clampInt(
+      Math.round(
+        Number(body.maxOutputTokens ?? body.max_tokens ?? body.maxTokens),
+      ),
       1200,
       300,
       4000,
@@ -264,10 +259,7 @@ export default defineEventHandler(async (event) => {
       'https://api.openai.com/v1/responses',
       {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${apiKey}`,
-        },
+        headers: buildCloudProviderAuthHeaders('openai', apiKey),
         body: JSON.stringify(requestBody),
       },
       { connectTimeoutMs: 60_000, signal: abortController.signal },
@@ -308,7 +300,7 @@ export default defineEventHandler(async (event) => {
     const ideas = normalizeIdeas(parsed)
 
     const { balance } = await gate.commit(
-      body.chatId ? `chat:${body.chatId}` : `brainstorm:${Date.now()}`,
+      buildChatRefId('brainstorm', body.chatId),
     )
 
     return {
@@ -322,10 +314,7 @@ export default defineEventHandler(async (event) => {
       },
     }
   } catch (error) {
-    if (
-      abortController.signal.aborted &&
-      (event.node.res.destroyed || event.node.res.writableEnded)
-    ) {
+    if (isPrematureDisconnect(event, abortController)) {
       return
     }
 

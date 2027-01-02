@@ -14,6 +14,7 @@ import assert from 'node:assert/strict'
 import { Buffer } from 'node:buffer'
 import { EventEmitter } from 'node:events'
 import type { H3Event } from 'h3'
+import { clampInt } from '../../server/utils/requestValues'
 import {
   assertProviderApiKey,
   attachPrematureCloseAbort,
@@ -23,8 +24,12 @@ import {
   getErrorStatusCode,
   getRuntimeAnthropicKey,
   getRuntimeOpenAiKey,
+  isPrematureDisconnect,
+  normalizeBotCafeMessages,
+  normalizeChatMessages,
   readJsonWithSizeCap,
   readUpstreamErrorDetail,
+  relayUpstreamMeteredStream,
   resolveApiKeyPrecedence,
   sendMeteredStream,
 } from '../../server/utils/textProviderService'
@@ -332,9 +337,13 @@ async function checkAsync(
 function createFakeStreamEvent() {
   const resEmitter = new EventEmitter()
   const chunks: string[] = []
+  const headers: Record<string, string> = {}
   const res = Object.assign(resEmitter, {
     writableEnded: false,
     destroyed: false,
+    setHeader(name: string, value: string) {
+      headers[name.toLowerCase()] = value
+    },
     write(chunk: Uint8Array | string) {
       chunks.push(
         typeof chunk === 'string' ? chunk : Buffer.from(chunk).toString('utf8'),
@@ -352,10 +361,58 @@ function createFakeStreamEvent() {
     event: { node: { req: new EventEmitter(), res } } as unknown as H3Event,
     res,
     chunks,
+    headers,
   }
 }
 
-// -- attachPrematureCloseAbort ------------------------------------------------
+// -- clampInt (rounded and truncated callers) ---------------------------------
+
+check('clampInt preserves rounding when callers round before clamping', () => {
+  assert.equal(clampInt(Math.round(Number(2.9)), 10, 1, 10), 3)
+  assert.equal(clampInt(Math.round(Number(undefined)), 10, 1, 10), 10)
+  assert.equal(clampInt(Math.round(Number(999.6)), 1200, 300, 4000), 1000)
+})
+
+// -- normalizeChatMessages / normalizeBotCafeMessages -------------------------
+
+check('normalizeChatMessages keeps only valid role/string messages', () => {
+  assert.deepEqual(
+    normalizeChatMessages([
+      { role: 'system', content: 'be kind' },
+      { role: 'tool', content: 'ignore' },
+      { role: 'user', content: 42 },
+      null,
+      { role: 'assistant', content: 'hello', extra: true },
+    ]),
+    [
+      { role: 'system', content: 'be kind' },
+      { role: 'assistant', content: 'hello' },
+    ],
+  )
+  assert.deepEqual(normalizeChatMessages('not-an-array'), [])
+})
+
+check(
+  'normalizeBotCafeMessages falls back to system/prompt when messages absent',
+  () => {
+    assert.deepEqual(
+      normalizeBotCafeMessages({ system: 'sys', prompt: 'hi' }),
+      [
+        { role: 'system', content: 'sys' },
+        { role: 'user', content: 'hi' },
+      ],
+    )
+    assert.deepEqual(
+      normalizeBotCafeMessages({
+        messages: [{ role: 'invalid', content: 'x' }],
+        prompt: 'ignored-when-messages-non-empty',
+      }),
+      [],
+    )
+  },
+)
+
+// -- attachPrematureCloseAbort / isPrematureDisconnect ------------------------
 
 check('attachPrematureCloseAbort aborts only on premature res close', () => {
   const { event, res } = createFakeStreamEvent()
@@ -365,10 +422,15 @@ check('attachPrematureCloseAbort aborts only on premature res close', () => {
   res.writableEnded = true
   res.emit('close')
   assert.equal(controller.signal.aborted, false)
+  assert.equal(isPrematureDisconnect(event, controller), false)
 
   res.writableEnded = false
   res.emit('close')
   assert.equal(controller.signal.aborted, true)
+  assert.equal(isPrematureDisconnect(event, controller), false)
+
+  res.destroyed = true
+  assert.equal(isPrematureDisconnect(event, controller), true)
 
   detach()
   assert.equal(res.listenerCount('close'), 0)
@@ -496,6 +558,67 @@ async function runAsyncChecks(): Promise<void> {
       assert.equal(
         await readUpstreamErrorDetail(htmlErr),
         '<html>Bad Gateway</html>',
+      )
+    },
+  )
+
+  await checkAsync(
+    'relayUpstreamMeteredStream sets headers and relays successful stream',
+    async () => {
+      const { event, chunks, headers } = createFakeStreamEvent()
+      const abortController = new AbortController()
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode('data: ok\n\n'))
+          controller.close()
+        },
+      })
+      const upstream = new Response(body, { status: 200 })
+
+      await relayUpstreamMeteredStream({
+        event,
+        upstream,
+        contentType: 'text/event-stream',
+        providerName: 'OpenAI',
+        logLabel: 'openai',
+        abortController,
+        commit: async () => ({ balance: 42, charged: 1, free: false }),
+      })
+
+      assert.equal(headers['content-type'], 'text/event-stream')
+      assert.ok(chunks.join('').includes('data: ok'))
+      assert.ok(chunks.join('').includes('event: mana'))
+    },
+  )
+
+  await checkAsync(
+    'relayUpstreamMeteredStream throws provider-labeled error on upstream failure',
+    async () => {
+      const { event } = createFakeStreamEvent()
+      const abortController = new AbortController()
+      const upstream = new Response(
+        JSON.stringify({ error: { message: 'overloaded' } }),
+        { status: 503, statusText: 'Service Unavailable' },
+      )
+
+      await assert.rejects(
+        () =>
+          relayUpstreamMeteredStream({
+            event,
+            upstream,
+            contentType: 'text/event-stream',
+            providerName: 'Anthropic',
+            logLabel: 'anthropic',
+            abortController,
+            commit: async () => ({ balance: 0, charged: 0, free: true }),
+          }),
+        (error: unknown) =>
+          typeof error === 'object' &&
+          error !== null &&
+          (error as { statusCode?: number }).statusCode === 503 &&
+          String((error as { message?: string }).message).includes(
+            'Anthropic stream failed: Service Unavailable. overloaded',
+          ),
       )
     },
   )

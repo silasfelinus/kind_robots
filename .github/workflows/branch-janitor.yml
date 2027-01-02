@@ -52,8 +52,14 @@ jobs:
       - name: Delete merged branches and report stranded work
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+          FORCE_DELETE_BRANCHES: ${{ github.event.inputs.force_delete_branches }}
         run: |
+          ARGS=()
+          if [ "$DRY_RUN" = 'true' ]; then
+            ARGS+=(--dry-run)
+          fi
           python scripts/branch_janitor.py \
-            ${{ (github.event.inputs.dry_run == 'true') && '--dry-run' || '' }} \
-            --force-delete "${{ github.event.inputs.force_delete_branches }}" \
+            "${ARGS[@]}" \
+            --force-delete "$FORCE_DELETE_BRANCHES" \
             | tee -a "$GITHUB_STEP_SUMMARY"

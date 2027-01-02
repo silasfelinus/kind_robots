@@ -44,7 +44,7 @@ jobs:
           cache: npm
 
       - name: Install formatter without project lifecycle scripts
-        run: npm ci --ignore-scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
         env:
           CYPRESS_INSTALL_BINARY: '0'
 

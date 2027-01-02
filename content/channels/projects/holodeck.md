@@ -15,8 +15,8 @@ sort: 60
 tutorial:
   title: Holodeck
   body: >-
-    Open the Play page to enter Holodeck or see its original 3D art. In the
-    gallery, drag a piece to turn it and choose a different piece from the list.
+    Choose Enter Holodeck to explore on a screen or in VR. To look at the
+    original 3D art first, open the gallery and drag a piece to turn it.
 ---
 
 Explore the shared Holodeck world, or get a closer look at the original art being made for it.

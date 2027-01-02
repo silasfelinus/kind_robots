@@ -10,10 +10,13 @@ import {
   buildChatRefId,
   buildTextServerAuthHeaders,
   getErrorStatusCode,
-  readUpstreamErrorDetail,
-  sendMeteredStream,
-  setStreamHeaders,
+  isPrematureDisconnect,
+  relayUpstreamMeteredStream,
 } from '../../../utils/textProviderService'
+import {
+  buildGenerationEndpoint,
+  normalizeGenerationMessages,
+} from '../../../utils/textGenerationDispatch'
 
 type OllamaStreamBody = {
   prompt?: string
@@ -78,7 +81,7 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    const messages = normalizeMessages(body)
+    const messages = normalizeGenerationMessages(body, 'ollama')
 
     const payload = {
       model,
@@ -90,7 +93,7 @@ export default defineEventHandler(async (event) => {
       },
     }
 
-    const endpoint = normalizeOllamaChatEndpoint(baseUrl)
+    const endpoint = buildGenerationEndpoint('ollama', baseUrl)
 
     console.log('[ollama/stream] →', {
       endpoint,
@@ -113,24 +116,14 @@ export default defineEventHandler(async (event) => {
       { signal: abortController.signal, allowLoopback: usingOperatorFallback },
     )
 
-    if (!upstream.ok || !upstream.body) {
-      const errText = await readUpstreamErrorDetail(upstream, {
-        abortController,
-      })
-
-      throw createError({
-        statusCode: upstream.ok ? 502 : upstream.status,
-        message: `Ollama stream failed: ${upstream.statusText}. ${errText}`,
-      })
-    }
-
-    setStreamHeaders(event, 'application/x-ndjson')
-
-    return await sendMeteredStream(
+    return await relayUpstreamMeteredStream({
       event,
-      upstream.body,
-      'ollama',
-      async () => {
+      upstream,
+      contentType: 'application/x-ndjson',
+      providerName: 'Ollama',
+      logLabel: 'ollama',
+      abortController,
+      commit: async () => {
         const { balance } = await gate.commit(
           buildChatRefId('ollama', body.chatId),
         )
@@ -141,13 +134,9 @@ export default defineEventHandler(async (event) => {
           free: gate.free,
         }
       },
-      { abortController },
-    )
+    })
   } catch (error) {
-    if (
-      abortController.signal.aborted &&
-      (event.node.res.destroyed || event.node.res.writableEnded)
-    ) {
+    if (isPrematureDisconnect(event, abortController)) {
       return
     }
 
@@ -164,27 +153,3 @@ export default defineEventHandler(async (event) => {
     detachClose()
   }
 })
-
-function normalizeMessages(body: OllamaStreamBody) {
-  if (body.messages?.length) {
-    return body.messages
-  }
-
-  return [
-    ...(body.system ? [{ role: 'system' as const, content: body.system }] : []),
-    {
-      role: 'user' as const,
-      content: body.prompt ?? '',
-    },
-  ]
-}
-
-function normalizeOllamaChatEndpoint(url: string): string {
-  const cleanUrl = url.trim().replace(/\/+$/, '')
-
-  if (cleanUrl.endsWith('/api/chat')) {
-    return cleanUrl
-  }
-
-  return `${cleanUrl}/api/chat`
-}

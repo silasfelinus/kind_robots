@@ -13,13 +13,15 @@ import {
   buildCloudProviderAuthHeaders,
   getErrorStatusCode,
   getRuntimeOpenAiKey,
-  readUpstreamErrorDetail,
+  isPrematureDisconnect,
+  relayUpstreamMeteredStream,
   resolveGatedProviderKey,
   resolveOptionalTextServer,
-  sendMeteredStream,
-  setStreamHeaders,
 } from '../../../utils/textProviderService'
-import type { Server } from '~/prisma/generated/prisma/client'
+import {
+  buildGenerationEndpoint,
+  normalizeGenerationMessages,
+} from '../../../utils/textGenerationDispatch'
 
 type OpenAiStreamBody = {
   prompt?: string
@@ -68,8 +70,11 @@ export default defineEventHandler(async (event) => {
       useOwnResource: Boolean(body.useOwnResource || body.userApiKey),
     })
 
-    const messages = normalizeMessages(body)
-    const endpoint = getOpenAiCompatibleEndpoint(server)
+    const messages = normalizeGenerationMessages(body, 'openai')
+    const endpoint = buildGenerationEndpoint(
+      'openai',
+      server ? getServerEndpoint(server).trim() || null : null,
+    )
     const apiKey = resolveGatedProviderKey({
       siteKeyAllowed: gate.siteKeyAllowed,
       targetAllowsSiteKey: canSendSiteCloudApiKey(server),
@@ -123,24 +128,14 @@ export default defineEventHandler(async (event) => {
       { signal: abortController.signal },
     )
 
-    if (!upstream.ok || !upstream.body) {
-      const errText = await readUpstreamErrorDetail(upstream, {
-        abortController,
-      })
-
-      throw createError({
-        statusCode: upstream.ok ? 502 : upstream.status,
-        message: `OpenAI stream failed: ${upstream.statusText}. ${errText}`,
-      })
-    }
-
-    setStreamHeaders(event, 'text/event-stream')
-
-    return await sendMeteredStream(
+    return await relayUpstreamMeteredStream({
       event,
-      upstream.body,
-      'openai',
-      async () => {
+      upstream,
+      contentType: 'text/event-stream',
+      providerName: 'OpenAI',
+      logLabel: 'openai',
+      abortController,
+      commit: async () => {
         const { balance } = await gate.commit(
           buildChatRefId('openai', body.chatId),
         )
@@ -151,13 +146,9 @@ export default defineEventHandler(async (event) => {
           free: gate.free,
         }
       },
-      { abortController },
-    )
+    })
   } catch (error) {
-    if (
-      abortController.signal.aborted &&
-      (event.node.res.destroyed || event.node.res.writableEnded)
-    ) {
+    if (isPrematureDisconnect(event, abortController)) {
       return
     }
 
@@ -174,39 +165,3 @@ export default defineEventHandler(async (event) => {
     detachClose()
   }
 })
-
-function normalizeMessages(body: OpenAiStreamBody) {
-  if (body.messages?.length) {
-    return body.messages
-  }
-
-  return [
-    ...(body.system ? [{ role: 'system' as const, content: body.system }] : []),
-    {
-      role: 'user' as const,
-      content: body.prompt ?? '',
-    },
-  ]
-}
-
-function getOpenAiCompatibleEndpoint(server: Server | null) {
-  if (!server) {
-    return 'https://api.openai.com/v1/chat/completions'
-  }
-
-  const endpoint = getServerEndpoint(server).trim()
-
-  if (!endpoint) {
-    return 'https://api.openai.com/v1/chat/completions'
-  }
-
-  if (endpoint.endsWith('/chat/completions')) {
-    return endpoint
-  }
-
-  if (endpoint.endsWith('/v1')) {
-    return `${endpoint}/chat/completions`
-  }
-
-  return endpoint
-}

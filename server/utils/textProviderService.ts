@@ -24,6 +24,7 @@
 import { Buffer } from 'node:buffer'
 import { createError, setHeader, type H3Event } from 'h3'
 import type { Server } from '~/prisma/generated/prisma/client'
+import type { GenerationMessage } from './textGenerationDispatch'
 import {
   DEFAULT_IDLE_TIMEOUT_MS,
   DEFAULT_MAX_RESPONSE_BYTES,
@@ -33,6 +34,47 @@ export type TextStreamManaResult = {
   balance: number
   charged: number
   free: boolean
+}
+
+export function normalizeChatMessages(messages: unknown): GenerationMessage[] {
+  if (!Array.isArray(messages)) return []
+
+  return messages
+    .filter((message): message is GenerationMessage => {
+      if (!message || typeof message !== 'object') return false
+
+      const entry = message as Partial<GenerationMessage>
+
+      return (
+        typeof entry.content === 'string' &&
+        (entry.role === 'system' ||
+          entry.role === 'user' ||
+          entry.role === 'assistant')
+      )
+    })
+    .map((message) => ({
+      role: message.role,
+      content: message.content,
+    }))
+}
+
+export function normalizeBotCafeMessages(input: {
+  messages?: unknown
+  system?: string
+  prompt?: string
+}): GenerationMessage[] {
+  if (Array.isArray(input.messages) && input.messages.length) {
+    return normalizeChatMessages(input.messages)
+  }
+
+  return [
+    ...(input.system
+      ? [{ role: 'system' as const, content: input.system }]
+      : []),
+    ...(input.prompt
+      ? [{ role: 'user' as const, content: input.prompt }]
+      : []),
+  ]
 }
 
 /**
@@ -266,6 +308,53 @@ export function attachPrematureCloseAbort(
   return () => {
     res.off('close', onClose)
   }
+}
+
+export function isPrematureDisconnect(
+  event: H3Event,
+  abortController: AbortController,
+): boolean {
+  return (
+    abortController.signal.aborted &&
+    (event.node.res.destroyed || event.node.res.writableEnded)
+  )
+}
+
+export async function relayUpstreamMeteredStream(options: {
+  event: H3Event
+  upstream: Response
+  contentType: string
+  providerName: string
+  logLabel: string
+  abortController: AbortController
+  commit: () => Promise<TextStreamManaResult>
+}): Promise<void> {
+  const {
+    event,
+    upstream,
+    contentType,
+    providerName,
+    logLabel,
+    abortController,
+    commit,
+  } = options
+
+  if (!upstream.ok || !upstream.body) {
+    const details = await readUpstreamErrorDetail(upstream, {
+      abortController,
+    })
+
+    throw createError({
+      statusCode: upstream.ok ? 502 : upstream.status,
+      message: `${providerName} stream failed: ${upstream.statusText}. ${details}`,
+    })
+  }
+
+  setStreamHeaders(event, contentType)
+
+  return await sendMeteredStream(event, upstream.body, logLabel, commit, {
+    abortController,
+  })
 }
 
 export type SendMeteredStreamOptions = {

@@ -6,9 +6,15 @@ import { errorHandler } from '@/server/utils/error'
 import { manaGate } from '@/server/utils/manaGate'
 import { estimateTextCostUsd } from '@/server/utils/manaCost'
 import { canSendSiteCloudApiKey } from '@/server/utils/siteProviderKeyPolicy'
-import { createTextCompletion } from '@/server/utils/textServer'
 import {
+  createTextCompletion,
+  type ChatMessage,
+} from '@/server/utils/textServer'
+import {
+  assertProviderApiKey,
   attachPrematureCloseAbort,
+  isPrematureDisconnect,
+  normalizeChatMessages,
   readJsonWithSizeCap,
   resolveGatedProviderKey,
   resolveOptionalTextServer,
@@ -19,13 +25,6 @@ import {
   ServerStatus,
   ServerType,
 } from '~/prisma/generated/prisma/client'
-
-type ChatRole = 'system' | 'user' | 'assistant'
-
-type ChatMessage = {
-  role: ChatRole
-  content: string
-}
 
 type BotCafeBody = {
   model?: string
@@ -54,37 +53,6 @@ type TextResponsePayload = {
   }
 }
 
-function looksLikeOpenAiKey(value: string): boolean {
-  return value.startsWith('sk-')
-}
-
-function looksLikeAnthropicKey(value: string): boolean {
-  return value.startsWith('sk-ant-')
-}
-
-function getProviderApiKey(options: {
-  server: Server
-  userApiKey?: string | null
-  siteKeyAllowed: boolean
-}): string {
-  const ownKey = resolveGatedProviderKey({
-    siteKeyAllowed: options.siteKeyAllowed,
-    targetAllowsSiteKey: canSendSiteCloudApiKey(options.server),
-    userApiKey: options.userApiKey,
-    serverApiKey: options.server.apiKey,
-    // Only the true OpenAI cloud server may fall through to the site key.
-    runtimeApiKey:
-      options.server.serverType === 'OPENAI'
-        ? process.env.OPENAI_API_KEY
-        : null,
-    providerLabel: 'OpenAI',
-  })
-
-  if (ownKey) return ownKey
-
-  return ''
-}
-
 function assertProviderKeyMatchesServer(options: {
   server: Server
   apiKey: string
@@ -100,19 +68,17 @@ function assertProviderKeyMatchesServer(options: {
     })
   }
 
-  if (server.serverType === 'OPENAI' && !looksLikeOpenAiKey(apiKey)) {
-    throw createError({
-      statusCode: 500,
-      message:
-        'OpenAI provider key is invalid. Expected an OpenAI key starting with "sk-". The app authorization key is probably being used as the provider key.',
+  if (server.serverType === 'OPENAI') {
+    assertProviderApiKey({
+      apiKey,
+      providerLabel: 'OpenAI',
+      expectedPrefix: 'sk-',
     })
-  }
-
-  if (server.serverType === 'ANTHROPIC' && !looksLikeAnthropicKey(apiKey)) {
-    throw createError({
-      statusCode: 500,
-      message:
-        'Anthropic provider key is invalid. Expected an Anthropic key starting with "sk-ant-".',
+  } else if (server.serverType === 'ANTHROPIC') {
+    assertProviderApiKey({
+      apiKey,
+      providerLabel: 'Anthropic',
+      expectedPrefix: 'sk-ant-',
     })
   }
 }
@@ -155,26 +121,6 @@ function buildDefaultOpenAiServer(): Server {
   }
 }
 
-function normalizeMessages(messages: unknown): ChatMessage[] {
-  if (!Array.isArray(messages)) return []
-
-  return messages
-    .filter((message): message is ChatMessage => {
-      if (!message || typeof message !== 'object') return false
-
-      const entry = message as Partial<ChatMessage>
-
-      return (
-        typeof entry.content === 'string' &&
-        ['system', 'user', 'assistant'].includes(String(entry.role))
-      )
-    })
-    .map((message) => ({
-      role: message.role,
-      content: message.content,
-    }))
-}
-
 export default defineEventHandler(async (event) => {
   const abortController = new AbortController()
   const detachClose = attachPrematureCloseAbort(event, abortController)
@@ -182,7 +128,7 @@ export default defineEventHandler(async (event) => {
   try {
     const auth = await requireApiUser(event)
     const body = await readBody<BotCafeBody>(event)
-    const messages = normalizeMessages(body.messages)
+    const messages = normalizeChatMessages(body.messages)
 
     if (!messages.length) {
       throw createError({
@@ -213,23 +159,21 @@ export default defineEventHandler(async (event) => {
 
     const server = selectedServer ?? buildDefaultOpenAiServer()
 
-    const apiKey = getProviderApiKey({
-      server,
-      userApiKey: body.userApiKey,
+    const apiKey = resolveGatedProviderKey({
       siteKeyAllowed: gate.siteKeyAllowed,
+      targetAllowsSiteKey: canSendSiteCloudApiKey(server),
+      userApiKey: body.userApiKey,
+      serverApiKey: server.apiKey,
+      // Only the true OpenAI cloud server may fall through to the site key.
+      runtimeApiKey:
+        server.serverType === 'OPENAI' ? process.env.OPENAI_API_KEY : null,
+      providerLabel: 'OpenAI',
     })
 
     assertProviderKeyMatchesServer({
       server,
       apiKey,
     })
-
-    if (!apiKey && !server) {
-      throw createError({
-        statusCode: 500,
-        message: 'No text generation API key or text server is configured.',
-      })
-    }
 
     console.info('[botcafe/chat] text server', {
       authUserId: gate.user.id,
@@ -299,10 +243,7 @@ export default defineEventHandler(async (event) => {
       },
     }
   } catch (error) {
-    if (
-      abortController.signal.aborted &&
-      (event.node.res.destroyed || event.node.res.writableEnded)
-    ) {
+    if (isPrematureDisconnect(event, abortController)) {
       return
     }
 

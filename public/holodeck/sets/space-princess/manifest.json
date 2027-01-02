@@ -1,0 +1,223 @@
+{
+  "version": 1,
+  "sets": {
+    "space-princess": [
+      {
+        "file": "arch.glb",
+        "bytes": 246776,
+        "sha256": "fdbc9164a15f85635fe0a37c6f72db80c909c698db49f3ba00c2d544cd7e33f5",
+        "core": true
+      },
+      {
+        "file": "bow.glb",
+        "bytes": 233552,
+        "sha256": "d394e1044ffaa0ebc5b50ca079ec6df78c4d56a7d64e08151ce4c634c9aa05ba",
+        "core": true
+      },
+      {
+        "file": "bridge.glb",
+        "bytes": 711296,
+        "sha256": "b1d515b97328035c1f799331a69050ac4abd4a4df62858e47e0cea1236daa7d5",
+        "core": true
+      },
+      {
+        "file": "buoy.glb",
+        "bytes": 21344,
+        "sha256": "37defdec7061107eeae52edd2803ed8aa645a066a4359f547e87829f3e7a9417",
+        "core": true
+      },
+      {
+        "file": "collar.glb",
+        "bytes": 108348,
+        "sha256": "2002fe01586b39050f2a2d7f84260b5475738d9e25654fd36284de534b6d69fe",
+        "core": true
+      },
+      {
+        "file": "comet-crown.glb",
+        "bytes": 165116,
+        "sha256": "96f8ce8bc496ac0ad95e24eabc33d6a2713826b747dca2aa558068741d940223",
+        "core": true
+      },
+      {
+        "file": "crew-azure.webp",
+        "bytes": 79740,
+        "sha256": "e3c278d3e891333024230dd11f4ee919d4a548db26cf4fa0b195b17c7a5f7e02",
+        "core": true
+      },
+      {
+        "file": "crew-lilt.webp",
+        "bytes": 41816,
+        "sha256": "ee21513dbc90beef6db3bcd5b92c9b4291c0b83e622d62fe8a2ff8e64e547438",
+        "core": true
+      },
+      {
+        "file": "crew-maribel.webp",
+        "bytes": 99216,
+        "sha256": "95325388f5261b335d3433c7baa5b107161748556e814dacecf5ed5350479cc2",
+        "core": true
+      },
+      {
+        "file": "crew-solenne.webp",
+        "bytes": 98530,
+        "sha256": "eb495a8c3ded7eaa08b07dad355eb43e688867c55177dfb24a3a18bfc1710e7b",
+        "core": true
+      },
+      {
+        "file": "crew-vivi.webp",
+        "bytes": 98398,
+        "sha256": "562c0a77815fbf4714aeda0ea2a674ba6db9f90dc7b1dd475a903875687198fb",
+        "core": true
+      },
+      {
+        "file": "deck.glb",
+        "bytes": 223880,
+        "sha256": "005f6d304266f8f17afd85d3c943e7864aba5c0fc5533514bc183377b2b50fb2",
+        "core": true
+      },
+      {
+        "file": "halo-fin.glb",
+        "bytes": 201848,
+        "sha256": "7c67190e2d100536c79323baaa9eec503d285014e3443576c4634b031a500cf5",
+        "core": true
+      },
+      {
+        "file": "harness.glb",
+        "bytes": 60748,
+        "sha256": "dee09e31d4430230acf9bbe198ab708895417850a3afc9cac3696b118ac07d1b",
+        "core": true
+      },
+      {
+        "file": "kelp.glb",
+        "bytes": 53192,
+        "sha256": "946feeb6c3714adef2b8f077dfcc55394594622dced226f7e3ebe0d39234e309",
+        "core": true
+      },
+      {
+        "file": "leviathan.glb",
+        "bytes": 294572,
+        "sha256": "bfb76ea77d356270378df9c601ce198f8570ff7d4daf316731f30eefeae046b4",
+        "core": true
+      },
+      {
+        "file": "moon.glb",
+        "bytes": 88336,
+        "sha256": "49f15f6bf12307727260975077c7594e6fa3c81d35ebd5d89434a0517a86528e",
+        "core": true
+      },
+      {
+        "file": "petal-wing.glb",
+        "bytes": 176852,
+        "sha256": "e32d1c0a1ee286d83a603e3c08bf1621077ba33553c081df38ea421d5406bf99",
+        "core": true
+      },
+      {
+        "file": "picket-far.glb",
+        "bytes": 70616,
+        "sha256": "7069cf7ea937d0c7f335ecfd312ed3a680f5ece41b52565ed6cee4c6d20d4e2a",
+        "core": true
+      },
+      {
+        "file": "picket.glb",
+        "bytes": 234624,
+        "sha256": "f36921fffb77ff585a4b03ac0570e64a8c35d67d2316e8b3a1deec2fba5777b1",
+        "core": true
+      },
+      {
+        "file": "pod.glb",
+        "bytes": 103200,
+        "sha256": "d8332bc611124d5e4a658f6ea71d7e713214a62b24e5c94d419c0481ceef7fbe",
+        "core": true
+      },
+      {
+        "file": "posts.glb",
+        "bytes": 343736,
+        "sha256": "899af1a0e86913f2d7fc7fc8820c5be2133047064e58575ae4e2c8be196b1b1c",
+        "core": true
+      },
+      {
+        "file": "prism-lance.glb",
+        "bytes": 171504,
+        "sha256": "e64772c0bcfb2b292240ff7c5fd215825be2ba5a4065fee198f749ddcf736b0d",
+        "core": true
+      },
+      {
+        "file": "reef-a.glb",
+        "bytes": 99248,
+        "sha256": "c7791254af9541d49a0986075dce33936ece515a376b579191deab36d19476dd",
+        "core": true
+      },
+      {
+        "file": "reef-b.glb",
+        "bytes": 88416,
+        "sha256": "7acd8738f0b0023109c017db548d7987205c83c2ba1d82e0eb47e013f3b33b69",
+        "core": true
+      },
+      {
+        "file": "reef-c.glb",
+        "bytes": 92476,
+        "sha256": "f3c641c29f7f0df8ca0d06eeb74753c710fb58fe246b596e78ac8e40bc6bebbb",
+        "core": true
+      },
+      {
+        "file": "reef-far.glb",
+        "bytes": 40784,
+        "sha256": "8377cabf79d3e02e780544c74c6d4c8326a414dc17397620e59d85a4ec85fc1b",
+        "core": true
+      },
+      {
+        "file": "seahorse-head.glb",
+        "bytes": 294520,
+        "sha256": "f2148d280a7bb9844518168905b3778fe685ac05d049f5593cd5eb898ffc95fa",
+        "core": true
+      },
+      {
+        "file": "seahorse-jaw.glb",
+        "bytes": 53144,
+        "sha256": "300743c2b020d12600d678aab4c7ebe155e9b369e50b8811e32932de25837b99",
+        "core": true
+      },
+      {
+        "file": "seahorse.glb",
+        "bytes": 987092,
+        "sha256": "68aeee1180e9edc7a82e91787b89d0273e39ddcf74adde4198292202a3cdd5e3",
+        "core": true
+      },
+      {
+        "file": "seat.glb",
+        "bytes": 625452,
+        "sha256": "07efbcce11d50f9443ad67fcfa518c1600bf2866ff00f3d3f410883a268945fc",
+        "core": true
+      },
+      {
+        "file": "sky.webp",
+        "bytes": 193412,
+        "sha256": "0e55cbf5263683011234666acdd0bcfb7f64cf241ff4bb975e5b2265fbef5219",
+        "core": true
+      },
+      {
+        "file": "span.glb",
+        "bytes": 287580,
+        "sha256": "b3c8960a301063db8fa7773e19c1a0e08a52f586d860c1505737579a868c0e9e",
+        "core": true
+      },
+      {
+        "file": "stern.glb",
+        "bytes": 270420,
+        "sha256": "b84ec83c23796676d8257b6ccf7a63c1ce680b0fcb83a3700e56c67ea07ecb6c",
+        "core": true
+      },
+      {
+        "file": "tail.glb",
+        "bytes": 92672,
+        "sha256": "177bfd368b408daa65457a74686074def6dddbf08681fa139a007d303305a195",
+        "core": true
+      },
+      {
+        "file": "tower.glb",
+        "bytes": 208464,
+        "sha256": "6a24a0df650bcff496261b00e06d55489d0613c3dabb9d2228b0a7dd8d4b222a",
+        "core": true
+      }
+    ]
+  }
+}

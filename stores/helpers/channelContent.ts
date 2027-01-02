@@ -395,6 +395,10 @@ function resolveTabItem(
   }
 }
 
+function isLegacyHolodeckPlayTab(item: ChannelContentItem): boolean {
+  return text(item.channelKey) === 'arcade' && text(item.tabKey) === 'holodeck'
+}
+
 export function resolveChannels(
   items: ChannelContentItem[],
 ): ResolvedChannel[] {
@@ -402,7 +406,10 @@ export function resolveChannels(
     (item) => item.contentType === 'channel' && item.visible !== false,
   )
   const tabItems = items.filter(
-    (item) => item.contentType === 'tab' && item.visible !== false,
+    (item) =>
+      item.contentType === 'tab' &&
+      item.visible !== false &&
+      !isLegacyHolodeckPlayTab(item),
   )
 
   return channelItems

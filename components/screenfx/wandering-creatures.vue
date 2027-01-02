@@ -131,7 +131,7 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a)
 const randInt = (a: number, b: number) => Math.floor(rand(a, b + 1))
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 const angleDiff = (a: number, b: number) => {
-  let d = ((((b - a) % 360) + 540) % 360) - 180
+  const d = ((((b - a) % 360) + 540) % 360) - 180
   return d
 }
 
@@ -406,9 +406,13 @@ const update = () => {
 
 // ─── RAF loop ─────────────────────────────────────────────────────────────────
 
-onMounted(() => {
+const onResize = () => {
   W = window.innerWidth
   H = window.innerHeight
+}
+
+onMounted(() => {
+  onResize()
   buildCreatures()
 
   const tick = () => {
@@ -417,14 +421,15 @@ onMounted(() => {
   }
   rafId = requestAnimationFrame(tick)
 
-  window.addEventListener('resize', () => {
-    W = window.innerWidth
-    H = window.innerHeight
-  })
+  window.addEventListener('resize', onResize)
 })
 
 onBeforeUnmount(() => {
-  if (rafId) cancelAnimationFrame(rafId)
+  if (rafId !== null) {
+    cancelAnimationFrame(rafId)
+    rafId = null
+  }
+  window.removeEventListener('resize', onResize)
 })
 </script>
 

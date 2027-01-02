@@ -24,8 +24,23 @@
       >
         <div class="flex items-start justify-between gap-2">
           <div class="rounded-xl bg-black/55 px-3 py-2">
-            <p class="bhop-big text-2xl leading-none">Round {{ round }}</p>
-            <p class="text-sm font-bold">{{ score.toLocaleString() }} points</p>
+            <div v-if="lesson" aria-live="polite" aria-atomic="true">
+              <p class="text-sm font-bold">
+                Practice · {{ lessonCard.number }}/4
+              </p>
+              <p class="bhop-big text-xl leading-none">
+                {{ lessonCard.title }}
+              </p>
+              <p class="mt-1 max-w-52 text-xs sm:max-w-64 sm:text-sm">
+                {{ lessonCard.hint }}
+              </p>
+            </div>
+            <template v-else>
+              <p class="bhop-big text-2xl leading-none">Round {{ round }}</p>
+              <p class="text-sm font-bold">
+                {{ score.toLocaleString() }} points
+              </p>
+            </template>
           </div>
           <canvas
             ref="radar"
@@ -61,7 +76,8 @@
       <button
         v-if="screen === 'playing' && touch"
         type="button"
-        class="btn btn-circle btn-sm absolute left-1/2 top-3 -translate-x-1/2"
+        class="btn btn-circle btn-sm absolute"
+        :class="lesson ? 'right-3 top-28' : 'left-1/2 top-3 -translate-x-1/2'"
         aria-label="Pause"
         @click="pause"
       >
@@ -76,9 +92,9 @@
         @click="go"
       >
         <span class="max-w-md rounded-2xl bg-black/70 p-5 text-center">
-          <span class="block text-3xl font-black"
-            >Get to the light in the middle</span
-          >
+          <span class="block text-3xl font-black">{{
+            lesson ? 'Learn to bunny-hop' : 'Get to the light in the middle'
+          }}</span>
           <span
             v-if="run?.grew"
             class="mt-1 block font-bold text-warning"
@@ -86,7 +102,9 @@
           >
             The ring got bigger: {{ run.arena }}m to the middle
           </span>
-          <span class="mt-2 block text-sm">{{ controlsLine }}</span>
+          <span class="mt-2 block text-sm">{{
+            lesson ? lessonCard.hint : controlsLine
+          }}</span>
           <span class="btn btn-primary mt-4">
             {{ touch ? 'Tap to go' : 'Click or press Space to go' }}
           </span>
@@ -106,7 +124,13 @@
           </header>
 
           <form
-            v-if="screen === 'over' && !practice && score > 0 && !submitted"
+            v-if="
+              screen === 'over' &&
+              !practice &&
+              !lesson &&
+              score > 0 &&
+              !submitted
+            "
             class="flex shrink-0 items-center justify-center gap-2"
             @submit.prevent="submit"
           >
@@ -151,7 +175,7 @@
               Continue round {{ store.savedRun.round }}
             </button>
             <button
-              v-if="screen !== 'paused'"
+              v-if="screen !== 'paused' && !lesson"
               type="button"
               class="btn"
               :class="store.savedRun ? 'btn-outline' : 'btn-primary'"
@@ -160,6 +184,16 @@
               @click="newRun"
             >
               {{ !ready ? 'Loading' : practice ? 'Start test' : 'New run' }}
+            </button>
+            <button
+              v-if="(screen === 'title' && !practice) || lesson"
+              type="button"
+              class="btn btn-outline"
+              data-testid="bhop-practice"
+              :disabled="!ready"
+              @click="startPractice"
+            >
+              {{ lesson ? 'Restart practice' : 'Practice controls' }}
             </button>
             <button
               v-if="screen !== 'title'"
@@ -180,6 +214,7 @@
           </div>
 
           <div
+            v-if="!lesson"
             role="tablist"
             aria-label="Bhop Ring pages"
             class="flex shrink-0 flex-wrap justify-center gap-1"
@@ -198,7 +233,7 @@
             </button>
           </div>
 
-          <div class="kr-scroll min-h-0 flex-1 overflow-y-auto">
+          <div v-if="!lesson" class="kr-scroll min-h-0 flex-1 overflow-y-auto">
             <bhop-ring-settings
               v-if="panel === 'settings'"
               :touch="touch"
@@ -337,6 +372,14 @@ import type { GameOptions, Hud, RingGame } from '~/utils/bhopRing/game'
 import { BhopRun, type RunEvent } from '~/utils/bhopRing/run'
 import type { Portraits } from '~/utils/bhopRing/view'
 import { BHOP_GAME } from '~/utils/bhopRing/save'
+import {
+  advancePractice,
+  PRACTICE_HOP_CHAIN,
+  PRACTICE_RUN_SPEED,
+  PRACTICE_STRAFE_SPEED,
+  PracticeRun,
+  type PracticeStep,
+} from '~/utils/bhopRing/practice'
 
 type Screen = 'title' | 'ready' | 'playing' | 'paused' | 'draft' | 'over'
 
@@ -374,6 +417,8 @@ const initials = ref('')
 const ready = ref(false)
 const sending = ref(false)
 const submitted = ref(false)
+const lesson = ref<PracticeStep | null>(null)
+const lessonPassed = ref(false)
 const hud = ref<Hud>({
   speed: 0,
   seconds: 0,
@@ -387,7 +432,10 @@ let madeFullScreen = false
 
 const options = computed<GameOptions>(() => ({
   ...store.settings,
-  easyStrafe: store.settings.easyStrafe ?? touch.value,
+  easyStrafe:
+    lesson.value && touch.value
+      ? true
+      : (store.settings.easyStrafe ?? touch.value),
   calm: store.settings.calm ?? deviceCalm.value,
 }))
 const round = computed(() => run.value?.round ?? 1)
@@ -401,9 +449,47 @@ const controlsLine = computed(() =>
       ? 'W to run, hold Space to hop, swing the mouse left and right to gain speed.'
       : 'W to run, hold Space to hop. In the air: A while turning left, D while turning right.',
 )
+const lessonCard = computed(() => {
+  switch (lesson.value) {
+    case 'hop':
+      return {
+        number: 2,
+        title: 'Chain two hops',
+        hint: touch.value
+          ? `Keep your finger down for ${PRACTICE_HOP_CHAIN} hops in a row.`
+          : `Keep moving and hold Space for ${PRACTICE_HOP_CHAIN} hops in a row.`,
+      }
+    case 'strafe':
+      return {
+        number: 3,
+        title: 'Gain speed in the air',
+        hint: touch.value
+          ? `Keep hopping and drag gently side to side. Reach ${PRACTICE_STRAFE_SPEED} speed.`
+          : options.value.easyStrafe
+            ? `Hold Space and turn gently with ← and →. Reach ${PRACTICE_STRAFE_SPEED} speed.`
+            : `Hold Space. Turn left with A + ←, then right with D + →. Reach ${PRACTICE_STRAFE_SPEED} speed.`,
+      }
+    case 'finish':
+      return {
+        number: 4,
+        title: 'Reach the light',
+        hint: 'Look toward the middle and steer to the light.',
+      }
+    default:
+      return {
+        number: 1,
+        title: 'Build speed',
+        hint: touch.value
+          ? `Hold a finger on the arena to move. Reach ${PRACTICE_RUN_SPEED} speed.`
+          : `Hold W or ↑ to run. Reach ${PRACTICE_RUN_SPEED} speed.`,
+      }
+  }
+})
 const heading = computed(() => {
   if (screen.value === 'paused') return 'Paused'
   if (screen.value === 'title') return 'Bhop Ring'
+  if (lesson.value)
+    return lessonPassed.value ? 'Practice complete' : 'You reached the light'
   return props.practice && run.value?.phase !== 'over' ? 'Cleared' : 'Caught'
 })
 const line = computed(() => {
@@ -411,6 +497,12 @@ const line = computed(() => {
     return props.practice
       ? 'Test round. Nothing is saved or scored.'
       : 'Reach the middle, choose what hunts you.'
+  if (lesson.value) {
+    if (screen.value === 'paused') return lessonCard.value.hint
+    return lessonPassed.value
+      ? 'You chained hops, gained speed in the air, and reached the middle. Nothing was scored or saved.'
+      : 'Try again and complete the speed and hop steps before reaching the middle.'
+  }
   if (screen.value === 'paused') {
     const { blocked } = hud.value
     return blocked
@@ -509,6 +601,13 @@ function show(next: BhopRun) {
   screen.value = next.phase === 'ready' ? 'ready' : 'draft'
 }
 
+function startPractice() {
+  if (props.practice || !ready.value) return
+  lesson.value = 'run'
+  lessonPassed.value = false
+  show(new PracticeRun())
+}
+
 function newRun() {
   const seed = Math.floor(Math.random() * 0xffffffff)
   if (props.practice) {
@@ -547,6 +646,7 @@ function pause() {
 
 function showTitle() {
   leaveFullScreen()
+  lesson.value = null
   screen.value = 'title'
 }
 
@@ -569,7 +669,10 @@ function pick(id: string) {
 function onEvent(event: RunEvent) {
   const current = run.value
   if (!current || (event !== 'clear' && event !== 'over')) return
-  if (props.practice) screen.value = 'over'
+  if (lesson.value) {
+    lessonPassed.value = event === 'clear' && lesson.value === 'finish'
+    screen.value = 'over'
+  } else if (props.practice) screen.value = 'over'
   else if (event === 'clear') {
     store.roundCleared(current)
     screen.value = 'draft'
@@ -582,7 +685,7 @@ function onEvent(event: RunEvent) {
 }
 
 async function submit() {
-  if (!run.value || sending.value) return
+  if (lesson.value || props.practice || !run.value || sending.value) return
   sending.value = true
   try {
     const name = initials.value.toUpperCase()
@@ -636,7 +739,11 @@ onMounted(async () => {
       canvas: canvas.value,
       radar: radar.value,
       options: () => options.value,
-      onHud: (next) => (hud.value = next),
+      onHud: (next) => {
+        hud.value = next
+        if (lesson.value && screen.value === 'playing')
+          lesson.value = advancePractice(lesson.value, next)
+      },
       onEvent,
       onPause: () => (screen.value = 'paused'),
     })

@@ -5,16 +5,25 @@ import { fetchUsers } from '.'
 
 export default defineEventHandler(async (event) => {
   try {
-    // Fetch users with pagination logic
     const fetchResponse = await fetchUsers()
 
-    // Ensure users is an array in the response
+    if (!fetchResponse.success) {
+      const statusCode = fetchResponse.statusCode || 500
+      event.node.res.statusCode = statusCode
+      return {
+        success: false,
+        message: fetchResponse.message || 'Failed to fetch users.',
+        data: [],
+        statusCode,
+      }
+    }
+
     const data = Array.isArray(fetchResponse.users) ? fetchResponse.users : []
 
     return {
-      success: fetchResponse.success,
+      success: true,
       message: fetchResponse.message || 'Users fetched successfully.',
-      data, // Only `users` array is returned
+      data,
       statusCode: 200,
     }
   } catch (error) {

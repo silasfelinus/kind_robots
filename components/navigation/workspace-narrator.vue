@@ -48,6 +48,10 @@
                       type="button"
                       class="kr-btn-ghost-circle-xs"
                       :class="pinOpen ? 'text-primary' : ''"
+                      :aria-label="
+                        pinOpen ? 'Unpin narrator' : 'Pin narrator open'
+                      "
+                      :aria-pressed="pinOpen"
                       :title="
                         pinOpen ? 'Narrator pinned open' : 'Pin narrator open'
                       "
@@ -68,7 +72,7 @@
                 </div>
               </header>
 
-              <main class="flex min-h-0 flex-1 flex-col bg-base-200/35 p-3">
+              <div class="flex min-h-0 flex-1 flex-col bg-base-200/35 p-3">
                 <button
                   type="button"
                   class="group relative flex min-h-0 flex-1 items-stretch justify-stretch overflow-hidden rounded-4xl border border-primary/20 bg-base-100/70 shadow-inner"
@@ -97,7 +101,7 @@
                     <template #back>
                       <img
                         :src="narratorCardBackSrc"
-                        :alt="`Card back ${cardBack}`"
+                        alt=""
                         class="kr-img-cover"
                         loading="lazy"
                       />
@@ -107,6 +111,8 @@
                   <Transition name="narrator-toast">
                     <article
                       v-if="latestMusing"
+                      role="status"
+                      aria-live="polite"
                       class="pointer-events-none absolute inset-x-3 bottom-3 z-20 rounded-2xl border border-primary/25 bg-base-100/95 px-3 py-2 text-left text-sm shadow-2xl backdrop-blur"
                     >
                       <div class="flex items-start gap-2">
@@ -187,7 +193,7 @@
                     </div>
                   </div>
                 </button>
-              </main>
+              </div>
             </section>
 
             <section
@@ -225,6 +231,7 @@
                       class="kr-btn-ghost-circle-xs"
                       :class="showTopics ? 'text-primary' : ''"
                       aria-label="Toggle narrator topics"
+                      :aria-expanded="showTopics"
                       @click="showTopics = !showTopics"
                     >
                       <Icon name="kind-icon:map" class="kr-icon-3-5" />
@@ -262,7 +269,7 @@
                     <template #back>
                       <img
                         :src="narratorCardBackSrc"
-                        :alt="`Card back ${cardBack}`"
+                        alt=""
                         class="kr-img-cover"
                         loading="lazy"
                       />
@@ -400,6 +407,7 @@
               <footer class="shrink-0 kr-panel-footer">
                 <section
                   v-if="statusMessage"
+                  :role="statusTone === 'error' ? 'alert' : 'status'"
                   class="mb-2 rounded-2xl border p-2 text-sm"
                   :class="
                     statusTone === 'error' ? 'kr-note-error' : 'kr-note-success'
@@ -411,6 +419,7 @@
                 <textarea
                   v-model="narratorMessage"
                   class="textarea textarea-bordered min-h-20 resize-none rounded-2xl bg-base-100 text-sm leading-relaxed"
+                  :aria-label="`Message ${narratorName}`"
                   :placeholder="narratorPlaceholder"
                   :disabled="!canUseNarrator || isNarratorResponding"
                   @keydown.ctrl.enter.prevent="sendNarratorMessage"
@@ -431,6 +440,7 @@
                     <button
                       type="button"
                       class="btn btn-secondary btn-sm rounded-2xl"
+                      :aria-expanded="showTopics"
                       @click="showTopics = !showTopics"
                     >
                       <Icon name="kind-icon:map" class="kr-icon-4" />
@@ -466,6 +476,8 @@
       <Transition name="narrator-toast">
         <article
           v-if="latestMusing"
+          role="status"
+          aria-live="polite"
           class="narrator-compact-toast mb-1 rounded-2xl border border-primary/25 bg-base-100/95 px-3 py-2 text-sm shadow-2xl backdrop-blur"
         >
           <div class="flex items-start gap-2">
@@ -523,7 +535,7 @@
           <template #back>
             <img
               :src="narratorCardBackSrc"
-              :alt="`Card back ${cardBack}`"
+              alt=""
               class="kr-img-cover"
               loading="lazy"
             />

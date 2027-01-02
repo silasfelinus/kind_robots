@@ -47,7 +47,7 @@
         </span>
       </label>
 
-      <p v-if="updateError" class="kr-text-error-xs px-1">
+      <p v-if="updateError" role="alert" class="kr-text-error-xs px-1">
         {{ updateError }}
       </p>
     </template>

@@ -104,14 +104,18 @@
     >
       <div
         class="absolute inset-0 bg-base-300/60 backdrop-blur-md"
+        aria-hidden="true"
         @click="close"
       />
 
       <article
+        ref="dialogRef"
         class="tutorial-flyer relative flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-base-300/70 bg-base-100 shadow-2xl ring-1 ring-base-content/5"
         role="dialog"
         :aria-modal="true"
         :aria-label="`${config.title} tutorial`"
+        tabindex="-1"
+        @keydown="onDialogKeydown"
       >
         <header
           class="relative shrink-0 overflow-hidden border-b border-base-300/60 bg-linear-to-br from-primary/10 via-base-200/50 to-secondary/10 px-5 pb-5 pt-6 sm:px-7 sm:pt-7"
@@ -332,7 +336,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useChannelContentStore } from '@/stores/channelContentStore'
 import { useTutorialStore } from '@/stores/tutorialStore'
 import {
@@ -340,6 +344,11 @@ import {
   getTutorialHero,
   isTutorialChannelKey,
 } from '@/stores/helpers/tutorialCards'
+import {
+  focusFirstElement,
+  restoreFocus,
+  trapFocusKeydown,
+} from '@/utils/focusTrap'
 
 const props = withDefaults(
   defineProps<{
@@ -431,8 +440,21 @@ const showNextTime = computed({
   },
 })
 
+const dialogRef = ref<HTMLElement | null>(null)
+let previousFocusedElement: HTMLElement | null = null
+
 function close(): void {
   tutorialStore.close()
+}
+
+function onDialogKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape') {
+    event.stopPropagation()
+    close()
+    return
+  }
+
+  trapFocusKeydown(event, dialogRef.value)
 }
 
 function onKeydown(event: KeyboardEvent): void {
@@ -443,9 +465,19 @@ function onKeydown(event: KeyboardEvent): void {
 
 watch(
   () => visible.value && !props.inline,
-  (isModalOpen) => {
+  async (isModalOpen, wasModalOpen) => {
     if (typeof document === 'undefined') return
     document.body.style.overflow = isModalOpen ? 'hidden' : ''
+
+    if (isModalOpen && !wasModalOpen) {
+      previousFocusedElement = document.activeElement as HTMLElement | null
+      await nextTick()
+      focusFirstElement(dialogRef.value)
+    } else if (!isModalOpen && wasModalOpen) {
+      await nextTick()
+      restoreFocus(previousFocusedElement)
+      previousFocusedElement = null
+    }
   },
 )
 

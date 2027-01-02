@@ -35,15 +35,20 @@
             :aria-expanded="
               hasSubtabs(tab) ? expandedParentKey === tab.tabKey : undefined
             "
+            :aria-controls="hasSubtabs(tab) ? subtabsDomId(tab) : undefined"
+            :aria-current="
+              !hasSubtabs(tab) && isActiveTab(tab) ? 'page' : undefined
+            "
             @click="selectOrToggle(tab)"
           >
             <span
               class="kr-icon-8 relative flex shrink-0 overflow-hidden rounded-lg bg-base-200"
+              aria-hidden="true"
             >
               <img
                 v-if="tab.image && !hasSubtabs(tab)"
                 :src="tab.image"
-                :alt="tab.title || tab.label"
+                alt=""
                 class="kr-img-cover"
               />
               <span
@@ -89,6 +94,7 @@
 
           <ul
             v-if="hasSubtabs(tab) && expandedParentKey === tab.tabKey"
+            :id="subtabsDomId(tab)"
             class="ms-5 mt-1 flex flex-col gap-1 rounded-xl border border-base-300/70 border-s-2 border-s-primary/40 bg-base-200/45 p-1"
             :aria-label="tab.label + ' subtabs'"
           >
@@ -119,15 +125,17 @@
                     ? 'active bg-secondary text-secondary-content'
                     : ''
                 "
+                :aria-current="isActiveTab(subtab) ? 'page' : undefined"
                 @click="emit('select', subtab)"
               >
                 <span
                   class="relative flex h-7 w-7 shrink-0 overflow-hidden rounded-md bg-base-200"
+                  aria-hidden="true"
                 >
                   <img
                     v-if="subtab.image"
                     :src="subtab.image"
-                    :alt="subtab.title || subtab.label"
+                    alt=""
                     class="kr-img-cover"
                   />
                   <span
@@ -217,6 +225,12 @@ function subtabsFor(tab: ResolvedTab): ResolvedTab[] {
 
 function hasSubtabs(tab: ResolvedTab): boolean {
   return subtabsFor(tab).length > 0
+}
+
+function subtabsDomId(tab: ResolvedTab): string {
+  const safeChannel = props.channel.channelKey.replace(/[^\w-]+/g, '-')
+  const safeTab = tab.tabKey.replace(/[^\w-]+/g, '-')
+  return `channel-subtabs-${safeChannel}-${safeTab}`
 }
 
 function isActiveTab(tab: ResolvedTab): boolean {

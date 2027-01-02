@@ -1,13 +1,20 @@
 <template>
-  <div ref="root" class="mana-widget relative">
+  <div ref="root" class="mana-widget relative" @keydown.esc="onKeydown">
     <button
+      ref="triggerRef"
       class="btn btn-sm btn-ghost gap-1 rounded-xl px-2"
-      :class="{ 'animate-pulse': manaStore.refillReady && !manaStore.isFamily }"
+      :class="{
+        'animate-pulse motion-reduce:animate-none':
+          manaStore.refillReady && !manaStore.isFamily,
+      }"
       type="button"
       title="Mana"
+      :aria-label="manaLabel"
+      :aria-expanded="open"
+      :aria-controls="panelId"
       @click="toggle"
     >
-      <span class="mana-icon text-lg leading-none">⚡</span>
+      <span class="mana-icon text-lg leading-none" aria-hidden="true">⚡</span>
       <span class="font-semibold tabular-nums">
         {{ manaStore.isFamily ? '∞' : manaStore.balance }}
       </span>
@@ -16,6 +23,9 @@
     <Transition name="fade">
       <div
         v-if="open"
+        :id="panelId"
+        role="region"
+        aria-label="Mana summary"
         class="absolute right-0 z-50 mt-2 w-72 space-y-3 rounded-2xl border border-base-content/10 bg-base-100 p-4 shadow-xl"
       >
         <div class="flex items-baseline justify-between">
@@ -32,6 +42,7 @@
             class="progress progress-primary w-full"
             :value="manaStore.pct"
             max="100"
+            :aria-label="`Mana level: ${manaStore.balance} of ${manaStore.cap}`"
           />
           <div class="kr-text-dim-xs-60 flex justify-between">
             <span>{{ manaStore.balance }} / {{ manaStore.cap }}</span>
@@ -68,7 +79,7 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useId } from 'vue'
 import { useManaStore } from '@/stores/manaStore'
 import { useUserStore } from '@/stores/userStore'
 
@@ -77,6 +88,14 @@ const userStore = useUserStore()
 
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)
+const triggerRef = ref<HTMLButtonElement | null>(null)
+const panelId = useId()
+
+const manaLabel = computed(() => {
+  if (manaStore.isFamily) return 'Mana: unlimited'
+  const suffix = manaStore.refillReady ? ', refill ready' : ''
+  return `Mana: ${manaStore.balance} of ${manaStore.cap}${suffix}`
+})
 
 function toggle(): void {
   open.value = !open.value
@@ -91,8 +110,10 @@ function onDocumentClick(event: MouseEvent): void {
 }
 
 function onKeydown(event: KeyboardEvent): void {
-  if (event.key === 'Escape') {
+  if (event.key === 'Escape' && open.value) {
+    event.stopPropagation()
     open.value = false
+    triggerRef.value?.focus()
   }
 }
 
@@ -120,5 +141,12 @@ onBeforeUnmount(() => {
 .fade-leave-to {
   opacity: 0;
   transform: translateY(-4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-enter-active,
+  .fade-leave-active {
+    transition: none;
+  }
 }
 </style>

@@ -18,7 +18,11 @@
     <article v-for="request in reviewable" :key="request.id" class="space-y-3">
       <header class="flex flex-wrap items-center gap-2">
         <h3 class="min-w-0 flex-1 truncate font-serif text-xl font-black">
-          {{ request.input.sharedDirection || 'Dream #' + request.id }}
+          {{
+            request.input.title ||
+            request.input.sharedDirection ||
+            'Dream #' + request.id
+          }}
         </h3>
         <span class="text-xs font-semibold opacity-70"
           >{{ chosenCount(request) }}/{{

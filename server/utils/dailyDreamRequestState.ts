@@ -82,9 +82,11 @@ export async function submitDailyDreamRequest(
   if (!existing) {
     throw createError({ statusCode: 404, message: 'Request not found.' })
   }
+  // The queue can advance before a client recovers from a lost receipt.
+  // An older submit for this owned request must not queue it again.
   if (
     existing.submittedAt &&
-    existing.revision === revision + 1 &&
+    existing.revision > revision &&
     existing.status !== 'CANCELLED'
   ) {
     return existing

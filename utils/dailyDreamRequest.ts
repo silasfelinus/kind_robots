@@ -81,6 +81,7 @@ export type DailyDreamRequestInput = {
   version: 1 | 2
   provider: 'agent' | 'local'
   pitchCount: number
+  title?: string
   sharedDirection: string
   sharedFacetIds: number[]
   sharedReferences?: DailyDreamReference[]
@@ -166,6 +167,7 @@ export function normalizeDailyDreamInput(
     'version',
     'provider',
     'pitchCount',
+    'title',
     'sharedDirection',
     'sharedFacetIds',
     'sharedReferences',
@@ -268,10 +270,17 @@ export function normalizeDailyDreamInput(
     48
   )
     throw new Error('Too many ingredients across outputs.')
+  if (
+    input.title !== undefined &&
+    (typeof input.title !== 'string' || [...input.title].length > 80)
+  )
+    throw new Error('Title must be text of at most 80 characters.')
+  const title = typeof input.title === 'string' ? input.title.trim() : ''
   return {
     version: input.version,
     provider: input.provider,
     pitchCount,
+    ...(title ? { title } : {}),
     sharedDirection: direction(input.sharedDirection),
     sharedFacetIds: facetIds(input.sharedFacetIds),
     sharedReferences,

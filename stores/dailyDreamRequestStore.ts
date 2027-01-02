@@ -160,7 +160,10 @@ export const useDailyDreamRequestStore = defineStore(
         },
       )
       if (!result.success || !result.data) {
-        throw new Error(result.message || 'Could not submit request.')
+        throw Object.assign(
+          new Error(result.message || 'Could not submit request.'),
+          { status: result.status },
+        )
       }
       return result.data
     }

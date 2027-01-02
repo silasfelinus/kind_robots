@@ -143,7 +143,13 @@
               data-testid="serendipity-stage-mouth"
             />
             <div
-              v-if="!stagePortrait"
+              v-if="livingStage"
+              class="serendipity-portrait absolute inset-0 isolate"
+            >
+              <living-portrait-player :key="living.who" />
+            </div>
+            <div
+              v-if="!stagePortrait && !livingStage"
               class="grid max-w-48 place-items-center gap-2 rounded-xl bg-base-100/90 p-4 text-center text-xs"
             >
               <Icon name="kind-icon:butterfly" class="size-12 text-primary" />
@@ -167,6 +173,16 @@
           >
             <span>{{ stageName }}</span
             ><span aria-hidden="true">▾</span>
+          </button>
+          <button
+            v-if="livingNote"
+            type="button"
+            class="sr-up-next btn btn-sm"
+            aria-haspopup="dialog"
+            data-testid="serendipity-up-next"
+            @click="openPopup('upnext')"
+          >
+            {{ livingNote }}
           </button>
         </section>
         <div
@@ -1607,6 +1623,10 @@
       <serendipity-forum-bots
         v-else-if="activePanel === 'bots' && user.isAdmin"
       />
+      <living-portrait-studio
+        v-else-if="activePanel === 'portraits' && user.isAdmin"
+        :key="user.user?.id"
+      />
       <command-center-habitats
         v-else-if="activePanel === 'operations' && user.isAdmin"
         class="min-h-0 flex-1"
@@ -1971,6 +1991,10 @@
         >
           <SerendipityVoiceProfiles :key="user.user?.id" />
         </div>
+        <living-portrait-next
+          v-else-if="popup === 'upnext'"
+          class="min-h-0 flex-1 p-3"
+        />
         <SerendipityNewsResearch
           v-else-if="popup === 'research'"
           :key="user.user?.id"
@@ -2076,6 +2100,8 @@ import { useSerendipityMouthArtStore } from '@/stores/serendipityMouthArtStore'
 import { mouthMaskStyle } from '@/utils/serendipityMouthArt'
 import { useSerendipityPortraitPlaybackStore } from '@/stores/serendipityPortraitPlaybackStore'
 import { PORTRAIT_INTERVALS } from '@/utils/serendipityPortraitPlayback'
+import { useLivingPortraitStore } from '@/stores/livingPortraitStore'
+import type { PortraitWho } from '@/utils/livingPortrait/cast'
 import { SERENDIPITY_PORTRAIT } from '@/utils/serendipityPortrait'
 import { newestSerendipityThread } from '@/utils/serendipityPortal'
 import { assistantVoiceSubject } from '@/utils/characterVoiceProfile'
@@ -2230,6 +2256,7 @@ const popupTitles = {
   creative: 'Beliefs and work',
   voices: 'Voice settings',
   effects: 'Effects',
+  upnext: 'What she does next',
   research: 'Search news sources',
 } as const
 type Popup = keyof typeof popupTitles
@@ -2337,6 +2364,31 @@ const mouthFrame = computed(() => {
     : stageArt.images.serendipity
   if (!original || stagePortrait.value !== original) return ''
   return mouthArt.frame(mouth.pose)
+})
+
+const living = useLivingPortraitStore()
+const livingWho = computed<PortraitWho | null>(() => {
+  const partner = friend.active?.partner
+  if (!partner) return isSabrina.value ? 'sabrina' : 'serendipity'
+  if (partner.companion) return partner.companion
+  const name = partner.name.trim().toLowerCase()
+  return name === 'vivienne' || name === 'ruby' ? name : null
+})
+// Until she has a talking clip, the drawn portrait and its mouth shapes speak.
+const livingStage = computed(
+  () =>
+    living.alive &&
+    living.who === livingWho.value &&
+    (!mouth.speaking || living.canTalk),
+)
+const livingNote = computed(() => {
+  if (living.who !== livingWho.value || !living.report) return ''
+  if (living.alive)
+    return living.next ? 'Next: ' + living.next.label : 'Now: ' + living.now
+  if (!user.isAdmin) return ''
+  return living.waitingFirst
+    ? 'Next: ' + living.waitingFirst.label + ' (not made yet)'
+    : 'Choose what she does'
 })
 
 async function pickCompanion(mode: SerendipityChatMode) {
@@ -2907,6 +2959,7 @@ const panels = [
   { key: 'art', label: 'Art drafts' },
   { key: 'operations', label: 'Operations' },
   { key: 'costumes', label: 'Costume catalogue' },
+  { key: 'portraits', label: 'Living portraits' },
   { key: 'ami', label: 'AMI posts' },
   { key: 'films', label: '5 Seconds' },
   { key: 'bots', label: 'Rainbow characters' },
@@ -2914,12 +2967,19 @@ const panels = [
 const adminPanels: readonly string[] = [
   'operations',
   'costumes',
+  'portraits',
   'ami',
   'films',
   'bots',
 ]
 /** Panels a link can open with ?panel=. */
-const linkedPanels: readonly string[] = ['ami', 'films', 'bots', 'connections']
+const linkedPanels: readonly string[] = [
+  'ami',
+  'films',
+  'bots',
+  'connections',
+  'portraits',
+]
 function linkedPanel() {
   const panel = panels.find((entry) => entry.key === route.query.panel)?.key
   return user.isAdmin && panel && linkedPanels.includes(panel) ? panel : null
@@ -3211,6 +3271,32 @@ watch(
   { immediate: true, flush: 'sync' },
 )
 
+watch(
+  () => [
+    user.user?.id,
+    allowed.value,
+    user.showMature,
+    user.isMaturityRestricted,
+    livingWho.value,
+    activePanel.value,
+  ],
+  () => {
+    if (!import.meta.client || activePanel.value === 'portraits') return
+    if (
+      allowed.value &&
+      livingWho.value &&
+      (activePanel.value === 'chat' || activePanel.value === 'settings')
+    )
+      void living.choose(livingWho.value)
+    else living.clear()
+  },
+  { immediate: true, flush: 'post' },
+)
+watch(
+  () => mouth.speaking,
+  (speaking) => living.setSpeaking(speaking),
+)
+
 function syncPortraitPlayback() {
   // Not tied to the chat panel: the admin review grid lives in Settings.
   mouthArt.syncContext(
@@ -3455,6 +3541,7 @@ onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', cancelHiddenReply)
   portable.dispose()
   portraitPlayback.clear()
+  living.clear()
   mouthArt.clear()
   stageArt.clear()
   lastQuestion.value = ''
@@ -3720,6 +3807,24 @@ onBeforeUnmount(() => {
 .sr-partner-picker:focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: -4px;
+}
+.sr-up-next {
+  position: absolute;
+  z-index: 3;
+  inset-block-end: 2.9rem;
+  inset-inline-start: 0.7rem;
+  max-width: calc(100% - 1.4rem);
+  min-height: 2.75rem;
+  justify-content: flex-start;
+  text-align: start;
+  border-color: var(--color-base-300);
+  background: color-mix(in oklch, var(--color-base-100), transparent 8%);
+  color: var(--color-base-content);
+}
+@media (max-height: 500px) and (orientation: portrait) {
+  .sr-up-next {
+    display: none;
+  }
 }
 .sr-workspace-on-art {
   position: absolute;

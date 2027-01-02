@@ -567,9 +567,9 @@
               />
             </label>
             <button
+              v-if="!debbieSelected"
               type="button"
               class="btn btn-outline"
-              v-if="!debbieSelected"
               :disabled="exporting || store.previewOnly || !store.clips.length"
               @click="download"
             >

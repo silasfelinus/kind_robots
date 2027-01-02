@@ -53,11 +53,15 @@
     <p v-if="!store.characters.length && !store.busy" class="text-sm">
       No saved characters yet. They stay private to your account.
     </p>
+    <p v-if="store.characters.length" class="text-sm">
+      Characters stay private to you until you send one to Holodeck. There,
+      people in your household see it in any room where you place it.
+    </p>
     <ul class="flex flex-col gap-2">
       <li
         v-for="card in store.characters"
         :key="card.id"
-        class="flex items-center gap-2 rounded-xl border border-base-content/15 p-2"
+        class="flex flex-wrap items-center gap-2 rounded-xl border border-base-content/15 p-2"
         :class="{ 'border-primary': card.id === store.current?.id }"
       >
         <p class="min-w-0 flex-1 truncate font-semibold">{{ card.name }}</p>
@@ -80,6 +84,31 @@
         >
           <icon name="kind-icon:trash" class="size-4" />
         </button>
+        <div
+          v-if="card.readable"
+          class="flex w-full flex-wrap items-center gap-2 text-sm"
+        >
+          <p class="min-w-0 flex-1">{{ PLACE[card.holodeck].state }}</p>
+          <button
+            v-if="card.holodeck !== 'out'"
+            type="button"
+            class="btn btn-ghost btn-sm"
+            :aria-label="`Take ${card.name} out of Holodeck`"
+            :disabled="store.busy"
+            @click="store.takeOutOfHolodeck(card.id)"
+          >
+            Take out
+          </button>
+          <button
+            v-if="card.holodeck !== 'in'"
+            type="button"
+            class="btn btn-primary btn-sm"
+            :disabled="store.busy"
+            @click="store.sendToHolodeck(card.id)"
+          >
+            {{ PLACE[card.holodeck].action }}
+          </button>
+        </div>
       </li>
     </ul>
   </div>
@@ -94,6 +123,15 @@ import {
 
 type Action = { kind: 'new' } | { kind: 'open' | 'delete'; card: CharacterCard }
 
+const PLACE = {
+  out: { state: 'Not in Holodeck', action: 'Send to Holodeck' },
+  behind: {
+    state: 'Holodeck has an older version',
+    action: 'Update Holodeck',
+  },
+  in: { state: 'In Holodeck', action: '' },
+} satisfies Record<CharacterCard['holodeck'], { state: string; action: string }>
+
 defineProps<{ downloading: boolean }>()
 const emit = defineEmits<{ download: [] }>()
 
@@ -102,7 +140,7 @@ const pending = ref<Action | null>(null)
 const question = computed(() => {
   const action = pending.value
   if (action?.kind === 'delete')
-    return `Delete “${action.card.name}” for good? Scenes that use this character will lose them.`
+    return `Delete “${action.card.name}” for good? Scenes and Holodeck rooms that use this character will lose them.`
   return 'Your unsaved changes will be lost. Continue?'
 })
 

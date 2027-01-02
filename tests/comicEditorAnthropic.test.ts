@@ -263,7 +263,76 @@ test('retries transient timeouts once and maps exhaustion to 504', async () => {
   assert.equal(calls, 2)
 })
 
-test('retry helpers honor x-should-retry and clamp retry-after', () => {
+test('honors retry-after delays above 10s within budget', async () => {
+  let calls = 0
+  const delays: number[] = []
+  const fetchImpl = (async () => {
+    calls += 1
+    if (calls === 1) {
+      return jsonResponse(
+        { error: { message: 'Rate limited' } },
+        { status: 429, headers: { 'retry-after': '30' } },
+      )
+    }
+    return jsonResponse({
+      model: COMIC_EDITOR_MODEL,
+      stop_reason: 'end_turn',
+      content: [{ type: 'text', text: JSON.stringify(VALID_CRITIQUE) }],
+    })
+  }) as unknown as typeof fetch
+
+  const result = await requestComicEditorCritique({
+    apiKey: 'sk-ant-test',
+    request: 'Judge this.',
+    maxRetries: 1,
+    fetchImpl,
+    sleep: async (ms) => {
+      delays.push(ms)
+    },
+  })
+
+  assert.equal(calls, 2)
+  assert.deepEqual(delays, [30_000])
+  assert.equal(result.critique.verdict, 'close')
+})
+
+test('does not retry prematurely when retry-after exceeds budget', async () => {
+  let calls = 0
+  const delays: number[] = []
+  const fetchImpl = (async () => {
+    calls += 1
+    return jsonResponse(
+      { error: { message: 'Rate limit window is 2 minutes' } },
+      { status: 429, headers: { 'retry-after': '120' } },
+    )
+  }) as unknown as typeof fetch
+
+  await assert.rejects(
+    () =>
+      requestComicEditorCritique({
+        apiKey: 'sk-ant-test',
+        request: 'Judge this.',
+        maxRetries: 1,
+        fetchImpl,
+        sleep: async (ms) => {
+          delays.push(ms)
+        },
+      }),
+    (error: unknown) => {
+      assert.equal((error as { statusCode?: number }).statusCode, 429)
+      assert.equal(
+        (error as { message?: string }).message,
+        'Rate limit window is 2 minutes',
+      )
+      return true
+    },
+  )
+
+  assert.equal(calls, 1)
+  assert.deepEqual(delays, [])
+})
+
+test('retry helpers honor x-should-retry and retry-after budget', () => {
   assert.equal(
     shouldRetryAnthropicStatus(500, new Headers({ 'x-should-retry': 'false' })),
     false,
@@ -276,8 +345,13 @@ test('retry helpers honor x-should-retry and clamp retry-after', () => {
   assert.equal(shouldRetryAnthropicStatus(400, new Headers()), false)
 
   assert.equal(retryDelayMs(new Headers({ 'retry-after': '2' })), 2000)
-  assert.equal(retryDelayMs(new Headers({ 'retry-after': '120' })), 10_000)
+  assert.equal(retryDelayMs(new Headers({ 'retry-after': '30' })), 30_000)
+  assert.equal(retryDelayMs(new Headers({ 'retry-after': '120' })), null)
+  assert.equal(retryDelayMs(new Headers({ 'retry-after': '15' }), 10_000), null)
   assert.equal(retryDelayMs(new Headers({ 'retry-after-ms': '75' })), 75)
-  assert.equal(retryDelayMs(new Headers({ 'retry-after-ms': '   ' }), 500), 500)
-  assert.equal(retryDelayMs(new Headers(), 500), 500)
+  assert.equal(
+    retryDelayMs(new Headers({ 'retry-after-ms': '   ' }), 60_000, 500),
+    500,
+  )
+  assert.equal(retryDelayMs(new Headers(), 60_000, 500), 500)
 })

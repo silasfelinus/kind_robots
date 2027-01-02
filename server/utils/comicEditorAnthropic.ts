@@ -19,7 +19,7 @@ const COMIC_EDITOR_MAX_TOKENS = 16_000
 const DEFAULT_EDITOR_TIMEOUT_MS = 180_000
 const DEFAULT_EDITOR_MAX_RETRIES = 1
 const DEFAULT_RETRY_DELAY_MS = 500
-const MAX_RETRY_DELAY_MS = 10_000
+const MAX_RETRY_DELAY_MS = 60_000
 
 type AnthropicContentBlock = {
   type?: unknown
@@ -56,13 +56,16 @@ export function shouldRetryAnthropicStatus(
 
 export function retryDelayMs(
   headers: Pick<Headers, 'get'>,
+  maxDelayMs = MAX_RETRY_DELAY_MS,
   fallbackMs = DEFAULT_RETRY_DELAY_MS,
-): number {
+): number | null {
+  const limit = Math.max(0, maxDelayMs)
   const retryAfterMs = headers.get('retry-after-ms')?.trim()
   if (retryAfterMs) {
     const parsed = Number(retryAfterMs)
     if (Number.isFinite(parsed) && parsed >= 0) {
-      return Math.min(MAX_RETRY_DELAY_MS, Math.round(parsed))
+      const delay = Math.round(parsed)
+      return delay <= limit ? delay : null
     }
   }
 
@@ -70,18 +73,17 @@ export function retryDelayMs(
   if (retryAfter) {
     const seconds = Number(retryAfter)
     if (Number.isFinite(seconds) && seconds >= 0) {
-      return Math.min(MAX_RETRY_DELAY_MS, Math.round(seconds * 1000))
+      const delay = Math.round(seconds * 1000)
+      return delay <= limit ? delay : null
     }
     const targetMs = Date.parse(retryAfter)
     if (Number.isFinite(targetMs)) {
-      return Math.min(
-        MAX_RETRY_DELAY_MS,
-        Math.max(0, Math.round(targetMs - Date.now())),
-      )
+      const delay = Math.max(0, Math.round(targetMs - Date.now()))
+      return delay <= limit ? delay : null
     }
   }
 
-  return fallbackMs
+  return Math.min(fallbackMs, limit)
 }
 
 function isTimeoutError(error: unknown): boolean {
@@ -197,9 +199,15 @@ export async function requestComicEditorCritique(
           attempt < maxRetries &&
           shouldRetryAnthropicStatus(response.status, response.headers)
         ) {
-          await response.body?.cancel().catch(() => {})
-          await sleep(retryDelayMs(response.headers))
-          continue
+          const delayMs = retryDelayMs(
+            response.headers,
+            Math.min(MAX_RETRY_DELAY_MS, timeoutMs),
+          )
+          if (delayMs !== null) {
+            await response.body?.cancel().catch(() => {})
+            await sleep(delayMs)
+            continue
+          }
         }
         const detail = await readUpstreamErrorDetail(response, {
           abortController,

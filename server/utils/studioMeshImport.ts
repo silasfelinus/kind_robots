@@ -45,7 +45,7 @@ export function studioImportCursor(value: unknown) {
 export async function inspectStudioImport(
   row: StudioImportRow,
   userId: number,
-  storage: ImportedMeshStorage,
+  storage: ImportedMeshStorage | null,
   options: {
     query?: string
     runtime?: boolean
@@ -108,6 +108,7 @@ export async function inspectStudioImport(
   }
   const item = importedMeshEntry(row.payload)
   if (
+    !storage ||
     !item ||
     item.approvedBy !== userId ||
     row.attemptFingerprint !== importedMeshFingerprint(item.sourceSha256) ||

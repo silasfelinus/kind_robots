@@ -5,6 +5,7 @@ import {
   importedMeshStorage,
   MESH_IMPORT_PREFIX,
 } from '~/server/utils/meshImportReceipt'
+import { privateStudioStage } from '~/server/utils/studioPrivateStage'
 import { MESH_NOT_DELETED } from '~/server/utils/meshShowcase'
 import {
   inspectStudioImport,
@@ -34,7 +35,8 @@ export default defineEventHandler(async (event) => {
       statusMessage: 'Invalid import filter.',
     })
   const storage = importedMeshStorage()
-  if (!storage)
+  const readPrivate = privateStudioStage()
+  if (!storage && !readPrivate)
     throw createError({
       statusCode: 503,
       statusMessage: 'Import storage unavailable.',
@@ -60,6 +62,7 @@ export default defineEventHandler(async (event) => {
   for (const row of rows.slice(0, PAGE)) {
     const found = await inspectStudioImport(row, auth.user.id, storage, {
       query,
+      readPrivate,
     })
     if (found) items.push(found.item)
   }

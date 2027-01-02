@@ -1,8 +1,51 @@
 import { createError } from 'h3'
-import type { PrismaClient } from '~/prisma/generated/prisma/client'
 import { MESH_IMPORT_PREFIX } from './meshImportReceipt'
 import type { ReadPrivateStudioMaterial } from './privateStudioMeshReceipt'
 import type { StudioPrivateApproval } from './studioMeshApprovalHandler'
+
+type ApprovalRow = {
+  id: number
+  status: string
+  payload: unknown
+  userId: number | null
+}
+
+type ApprovalTx = {
+  $queryRaw<T>(sql: TemplateStringsArray, ...values: unknown[]): PromiseLike<T>
+  artJob: {
+    findMany(input: {
+      where: {
+        projectSlug: 'holodeck'
+        userId: number
+        attemptFingerprint: string
+      }
+      select: { id: true; status: true; payload: true; userId: true }
+      take: 2
+    }): PromiseLike<ApprovalRow[]>
+    create(input: {
+      data: {
+        projectSlug: 'holodeck'
+        engine: 'CUSTOM'
+        status: 'DONE'
+        userId: number
+        attemptFingerprint: string
+        payload: string
+      }
+      select: { id: true }
+    }): PromiseLike<{ id: number }>
+  }
+}
+
+type ApprovalDb = {
+  $transaction<T>(
+    execute: (tx: ApprovalTx) => Promise<T>,
+    options: {
+      isolationLevel: 'ReadCommitted'
+      maxWait: number
+      timeout: number
+    },
+  ): Promise<T>
+}
 
 const unavailable = () =>
   createError({
@@ -10,9 +53,9 @@ const unavailable = () =>
     message: 'Private import owner or receipt changed.',
   })
 
-/** Available to a separately approved producer; the ordinary route installs none. */
+/** Private approval uses the same guarded transaction as the app. */
 export function studioPrivateApprovalDb(
-  prisma: Pick<PrismaClient, '$transaction'>,
+  prisma: ApprovalDb,
   read: ReadPrivateStudioMaterial,
 ): StudioPrivateApproval {
   return {

@@ -5,6 +5,7 @@ import {
   importedMeshStorage,
   MESH_IMPORT_PREFIX,
 } from '~/server/utils/meshImportReceipt'
+import { privateStudioStage } from '~/server/utils/studioPrivateStage'
 import { MESH_NOT_DELETED } from '~/server/utils/meshShowcase'
 import {
   inspectStudioImport,
@@ -22,9 +23,10 @@ export default defineEventHandler(async (event) => {
     })
   const id = studioImportCursor(getRouterParam(event, 'id'))
   const storage = importedMeshStorage()
+  const readPrivate = privateStudioStage()
   const unavailable = () =>
     createError({ statusCode: 404, statusMessage: 'Import not found.' })
-  if (id === null || !storage) throw unavailable()
+  if (id === null || (!storage && !readPrivate)) throw unavailable()
   const row = await prisma.artJob.findFirst({
     where: {
       ...MESH_NOT_DELETED,
@@ -40,7 +42,10 @@ export default defineEventHandler(async (event) => {
   })
   const checked =
     row &&
-    (await inspectStudioImport(row, auth.user.id, storage, { runtime: true }))
+    (await inspectStudioImport(row, auth.user.id, storage, {
+      runtime: true,
+      readPrivate,
+    }))
   if (!checked?.data) throw unavailable()
   setHeader(event, 'Content-Type', 'model/gltf-binary')
   setHeader(event, 'X-Content-Type-Options', 'nosniff')

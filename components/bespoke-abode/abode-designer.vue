@@ -269,10 +269,12 @@
 
 <script setup lang="ts">
 import { useBespokeAbodeStore } from '@/stores/bespokeAbodeStore'
+import { useGameExperienceStore } from '@/stores/gameExperienceStore'
 import { ABODE_ITEM_MAP } from '~/utils/bespokeAbode/catalog'
 import type { AbodeLighting } from '~/utils/bespokeAbode/save'
 
 const abode = useBespokeAbodeStore()
+const experience = useGameExperienceStore()
 const mobilePane = ref<'catalog' | 'panel'>('catalog')
 const now = ref(Date.now())
 let clock: ReturnType<typeof setInterval> | null = null
@@ -312,7 +314,7 @@ function cycleLighting() {
 }
 
 function onKey(event: KeyboardEvent) {
-  if (abode.screen !== 'designer' || abode.sheet) return
+  if (abode.screen !== 'designer' || abode.sheet || experience.guideOpen) return
   const target = event.target as HTMLElement | null
   if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
   const mod = event.ctrlKey || event.metaKey

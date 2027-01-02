@@ -6,6 +6,48 @@ export const BESPOKE_ABODE_EXPERIENCE: GameExperience = {
   routes: ['/play/bespoke-abode'],
   introMode: 'none',
   introVersion: 1,
+  guide: {
+    label: 'How to play Bespoke Abode',
+    steps: [
+      {
+        key: 'home',
+        title: 'Make a home you love',
+        body: 'There is no clock and no way to lose. Press New Home, pick one of six styles and decorate it however you like.',
+        image: '/bespoke-abode/front/splash.webp',
+        imageAlt: 'Six little rooms in a row, one for each decorating style',
+        icon: 'kind-icon:home',
+      },
+      {
+        key: 'place',
+        title: 'Tap a piece, then tap the room',
+        body: 'Choose a piece in the catalog, then tap where it should go. A green marker means it fits. Some pieces hang on a wall or sit on a table, and their catalog cards say so.',
+        image: '/bespoke-abode/front/tutorial.webp',
+        imageAlt: 'An armchair hovering over a green marker in an empty room',
+      },
+      {
+        key: 'style',
+        title: 'Turn it, size it, dye it',
+        body: 'Drag a piece to move it, and press Turn (or R) to face it another way. Tap it to change its size and dyes. With nothing selected, the same panel changes the walls, floor and room size.',
+        image: '/bespoke-abode/front/highlight.webp',
+        imageAlt:
+          'A room that changes from pastel to gothic around a dyed armchair',
+      },
+      {
+        key: 'save',
+        title: 'Save, snap and share',
+        body: 'Save keeps up to three homes. Photo takes a picture for your album. Sign in and Share puts a copy of the room in the gallery, where other decorators can visit and like it.',
+        image: '/bespoke-abode/front/link-preview.webp',
+        imageAlt:
+          'A cutaway house with a differently decorated room on every floor',
+      },
+      {
+        key: 'quests',
+        title: 'Quests pay coins',
+        body: 'Fresh quests arrive every day and every week. Spend the coins in the Boutique on new dyes, bigger rooms and extra rooms. The weekly contest has its own theme to decorate for.',
+        icon: 'kind-icon:trophy',
+      },
+    ],
+  },
   loading: {
     heading: 'Moving into Bespoke Abode...',
     messages: [

@@ -80,6 +80,14 @@
         >
           <Icon name="kind-icon:settings" class="size-4" /> Settings
         </button>
+        <button
+          type="button"
+          class="btn btn-sm btn-outline border-warning/70 text-warning"
+          data-testid="emperor-how-to-play"
+          @click="experience.openGuide(EMPEROR_OF_DUST_EXPERIENCE.key)"
+        >
+          <Icon name="kind-icon:question" class="size-4" /> How to play
+        </button>
         <NuxtLink
           to="/achievements?section=emperor-of-dust"
           class="btn btn-sm btn-outline border-warning/70 text-warning"
@@ -184,9 +192,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { useEmperorFortressStore } from '~/stores/emperorFortressStore'
+import { useGameExperienceStore } from '~/stores/gameExperienceStore'
 import { useGameSaveStore } from '~/stores/gameSaveStore'
 import { LEGACY_FAVORS } from '~/utils/emperorOfDust/fortress/legacy'
 import { customRulerStyle } from '~/utils/emperorOfDust/fortress/ruler'
+import { EMPEROR_OF_DUST_EXPERIENCE } from '~/utils/gameExperience/games/emperorOfDust'
 
 const props = defineProps<{ ready: boolean; hasSave: boolean; day: number }>()
 const emit = defineEmits<{
@@ -197,6 +207,7 @@ const emit = defineEmits<{
 }>()
 
 const court = useEmperorFortressStore()
+const experience = useGameExperienceStore()
 const gameSaves = useGameSaveStore()
 const saveConflict = computed(
   () => gameSaves.statusFor('emperor-of-dust').phase === 'conflict',

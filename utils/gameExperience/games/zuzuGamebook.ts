@@ -6,6 +6,55 @@ export const ZUZU_GAMEBOOK_EXPERIENCE: GameExperience = {
   routes: ['/play/zuzu-gamebook'],
   introMode: 'none',
   introVersion: 1,
+  guide: {
+    label: 'How to play Zuzu Gamebook',
+    steps: [
+      {
+        key: 'page',
+        title: 'Read the page, pick the road',
+        body: 'Each illustrated page deals a hand of choice cards. Tap one to turn the page, or press its number on a keyboard. A locked card tells you what it needs.',
+        image: '/zuzu-gamebook/scenes/dust-road.webp',
+        imageAlt: 'A lone tree above a winding desert road at dawn',
+        icon: 'kind-icon:book-open',
+      },
+      {
+        key: 'dice',
+        title: 'Some roads roll dice',
+        body: 'A card that rolls shows its odds first. Two dice plus Steel, Sense, Shadow or Mercy must reach the target. A miss turns to a different page, and now and then that page is an ending.',
+        image: '/zuzu-gamebook/scenes/zuzu-moon.webp',
+        imageAlt: 'Zuzu standing on a dusty rise against a pale full moon',
+      },
+      {
+        key: 'fight',
+        title: 'Fight one round at a time',
+        body: 'Strike cuts for 3. Guard and Feint can leave the foe open, so your next attack needs 2 less. Quiet Draw costs 2 Resolve and cuts for 5. Run out of Health and the fight is lost.',
+        image: '/zuzu-gamebook/scenes/crocodile.webp',
+        imageAlt: 'A scarred crocodile heaving out of a muddy watering hole',
+      },
+      {
+        key: 'sheet',
+        title: 'Check your Character sheet',
+        body: 'The sheet tracks Health, Resolve, your attributes and a five-slot pack. When the pack is full, you choose what to leave behind. Its journal keeps your deeds, and some later roads ask about them.',
+        image: '/zuzu-gamebook/scenes/zuzu-bandage.webp',
+        imageAlt:
+          'Zuzu resting on a rock with cloth bound around both forearms',
+      },
+      {
+        key: 'ledger',
+        title: 'Keep the Bell Ledger',
+        body: 'The Ledger holds the endings and travelers you have found, your past journeys and your saves. The book saves on this device after every move, and a save code carries the journey to another one.',
+        image: '/zuzu-gamebook/scenes/zuzu-fire.webp',
+        imageAlt: 'Zuzu sitting beside a campfire at night',
+      },
+      {
+        key: 'again',
+        title: 'Walk another road',
+        body: 'New journey starts the book over. The endings and travelers you found stay in the Ledger, and Restore brings back the journey you left.',
+        image: '/zuzu-gamebook/scenes/waterhole.webp',
+        imageAlt: 'Zuzu at the edge of a still desert watering hole at dusk',
+      },
+    ],
+  },
   loading: {
     heading: 'Opening The Bell That Never Rang...',
     messages: [

@@ -6,6 +6,67 @@ export const EMPEROR_OF_DUST_EXPERIENCE: GameExperience = {
   routes: ['/play/emperor-of-dust'],
   introMode: 'none',
   introVersion: 1,
+  guide: {
+    label: 'How to play Emperor of Dust',
+    welcome: {
+      speaker: 'Young Komodo',
+      line: 'Your Majesty. I keep the ledgers and I read the roads. Let me walk you through a day at court, before the doors open.',
+    },
+    steps: [
+      {
+        key: 'reign',
+        title: 'Fifty days on the throne',
+        body: 'Each day is one turn. Hear the court, send your people out, then let the night pass. What you promise and who you lose along the way decide how the reign ends.',
+        image: '/emperor-of-dust/tab-card.webp',
+        imageAlt:
+          'Young Komodo points from a railed balcony at a tower fortress built from salvage',
+        icon: 'kind-icon:crown',
+      },
+      {
+        key: 'briefing',
+        title: 'One report in three is false',
+        body: 'Every morning brings three reports from the roads, and one of them is wrong. You can look into one a day. Catch the false one and the court earns a little brass.',
+        image: '/emperor-of-dust/map/wasteland.webp',
+        imageAlt:
+          'A painted map of the wasteland with the Fortress at its heart',
+      },
+      {
+        key: 'throne',
+        title: 'Hear every petitioner',
+        body: 'In the Throne room, answer with one of the choice cards. An answer can cost brass, please or anger the five fortress factions, or post a quest. On Day 1, petitions are how you gain your first followers.',
+        image: '/emperor-of-dust/rooms/throne.webp',
+        imageAlt: 'A red carpet leading up to the candlelit throne',
+      },
+      {
+        key: 'quests',
+        title: 'Send the right people',
+        body: 'In the Quest room, pick a notice and add ready followers until the party meets its needs. The odds show before anyone leaves. Notices expire, and a quest marked Lethal can cost a life.',
+        image: '/emperor-of-dust/rooms/quests.webp',
+        imageAlt: 'The Quest room table set with candles and a rolled map',
+      },
+      {
+        key: 'followers',
+        title: 'Look after your followers',
+        body: 'Every follower draws wages at dawn. The Barracks shows their stats and what they carry. The Market sells gear and treats the wounded, and its stock changes as the days pass.',
+        image: '/emperor-of-dust/rooms/barracks.webp',
+        imageAlt: 'The lantern-lit Barracks under its timber arches',
+      },
+      {
+        key: 'map',
+        title: 'Keep the regions friendly',
+        body: 'The Map room shows who holds each region and how they feel about the throne. Regions pay taxes at dawn, but wary and hostile ones keep their brass.',
+        image: '/emperor-of-dust/rooms/map.webp',
+        imageAlt: 'The great table of the Map room under stone arches',
+      },
+      {
+        key: 'finish',
+        title: 'Finish the day, or rewind it',
+        body: 'Once every petition is heard, press Finish in the Quest room. The game saves after every order. The Chronicle can return you to an earlier dawn, though a replayed day may not go the same way.',
+        image: '/emperor-of-dust/rooms/chronicle.webp',
+        imageAlt: 'A fire burning in a ruined gateway under a crescent moon',
+      },
+    ],
+  },
   loading: {
     heading: 'Calling the court to order...',
     messages: [

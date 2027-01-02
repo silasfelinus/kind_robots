@@ -1093,6 +1093,7 @@ import {
 } from '~/utils/zuzuGamebook/terms'
 import type { Attribute, Choice } from '~/utils/zuzuGamebook/types'
 import { useZuzuGamebookStore } from '~/stores/zuzuGamebookStore'
+import { useGameExperienceStore } from '~/stores/gameExperienceStore'
 import { useUserStore } from '~/stores/userStore'
 import { usePlaybookKitStore } from '~/stores/playbookKitStore'
 import type { KrHandChoice } from '~/components/narrative/kr-choice-hand.vue'
@@ -1104,6 +1105,7 @@ watch(
   () => void store.syncAccount(),
 )
 const kit = usePlaybookKitStore()
+const experience = useGameExperienceStore()
 const frontOpen = ref(true)
 const showSheet = ref(false)
 // Below lg the sheet is a modal drawer over the story (t-008); from lg up it is a column beside it.
@@ -1504,7 +1506,7 @@ watch(
   },
 )
 function onKey(event: KeyboardEvent) {
-  if (frontOpen.value) return
+  if (frontOpen.value || experience.guideOpen) return
   if (ledgerOpen.value) {
     if (event.key === 'Escape') ledgerOpen.value = false
     return

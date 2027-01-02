@@ -8,6 +8,7 @@ import {
   ADULT_GEAR_SLOTS,
   ADULT_HAIR,
   SISTER_STUDIO_SET,
+  SMOOTH_ARMS,
   gearSrc,
   hairSrc,
 } from '@/utils/adultStudio'
@@ -47,6 +48,8 @@ export const WORKSHOP_LIBRARY = [
     items: [
       { label: 'Serendipity', src: `${SISTER_STUDIO_SET}/serendipity.glb` },
       { label: 'Sabrina', src: `${SISTER_STUDIO_SET}/sabrina.glb` },
+      { label: 'Serendipity, smooth arms', src: SMOOTH_ARMS.serendipity },
+      { label: 'Sabrina, smooth arms', src: SMOOTH_ARMS.sabrina },
       ...Object.values(ADULT_BASES).map(({ label, src }) => ({ label, src })),
     ],
   },

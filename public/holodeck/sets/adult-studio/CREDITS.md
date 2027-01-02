@@ -7,3 +7,5 @@ These files are fully clothed general-audience figures. They are not anatomy mod
 Hero-quality replacements should go through Meshy. These starter bases exist so the studio has a male rig, a female rig, and wearable gear before that pass.
 
 `female-base-front.glb` and `male-base-front.glb` are copies with the face picture turned to the front. `scripts/adult-studio/face_front.py` makes them from the originals, which stay as they were.
+
+The four `*-smooth-arms.glb` files are copies of Serendipity, Sabrina and the two face-forward bases whose skin stays smooth when the arms go up. Only the skin weights under and around the arms differ. `scripts/animator/smooth_arms.py` makes them from the originals, which stay as they were. Serendipity and Sabrina were made for this project with Meshy.

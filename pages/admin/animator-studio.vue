@@ -303,16 +303,16 @@
           </p>
           <div class="grid grid-cols-2 gap-2" aria-label="Studio bases">
             <button
+              v-for="sister in SERENDIPITY_LOOKS"
+              :key="sister.id"
               type="button"
-              class="btn col-span-2"
+              class="btn h-auto min-h-10"
               :class="
-                store.look.base === 'serendipity'
-                  ? 'btn-primary'
-                  : 'btn-outline'
+                store.look.base === sister.id ? 'btn-primary' : 'btn-outline'
               "
-              @click="store.showSerendipity()"
+              @click="store.showSerendipity(sister.id)"
             >
-              Serendipity
+              {{ sister.label }}
             </button>
             <button
               v-for="base in ADULT_BASES"
@@ -769,6 +769,7 @@ import {
   ADULT_GEAR,
   ADULT_GEAR_SLOTS,
   ADULT_HAIR,
+  SERENDIPITY_LOOKS,
   visibleInsertables,
   type AdultHairId,
   type AdultInsertableId,

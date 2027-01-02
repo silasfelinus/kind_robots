@@ -78,6 +78,10 @@ test('adult bases carry the studio skeleton and clothing meshes', () => {
     'public/holodeck/sets/adult-studio/male-base.glb',
     'public/holodeck/sets/adult-studio/female-base-front.glb',
     'public/holodeck/sets/adult-studio/male-base-front.glb',
+    'public/holodeck/sets/adult-studio/female-base-smooth-arms.glb',
+    'public/holodeck/sets/adult-studio/male-base-smooth-arms.glb',
+    'public/holodeck/sets/adult-studio/serendipity-smooth-arms.glb',
+    'public/holodeck/sets/adult-studio/sabrina-smooth-arms.glb',
   ]) {
     const names = glbNodeNames(file)
     for (const bone of REQUIRED_BONES)
@@ -142,5 +146,26 @@ test('a saved look keeps a face-forward base', () => {
   assert.equal(
     parseAdultLook({ base: 'toString' }, false).base,
     DEFAULT_ADULT_LOOK.base,
+  )
+})
+
+test('smooth-arm copies are offered beside the originals', () => {
+  const look = parseAdultLook(
+    { base: 'serendipity-smooth', hair: 'bob' },
+    false,
+  )
+  assert.equal(look.base, 'serendipity-smooth')
+  const smooth = studioBaseCharacter(look)
+  const original = studioBaseCharacter({ ...look, base: 'serendipity' })
+  assert.match(smooth.src, /serendipity-smooth-arms\.glb$/)
+  assert.match(original.src, /sister-studio\/serendipity\.glb$/)
+  assert.deepEqual(
+    [smooth.hair, smooth.makeup],
+    [original.hair, original.makeup],
+  )
+  assert.equal(DEFAULT_ADULT_LOOK.base, 'serendipity')
+  assert.equal(
+    parseAdultLook({ base: 'female-smooth' }, false).base,
+    'female-smooth',
   )
 })

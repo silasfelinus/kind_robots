@@ -28,6 +28,11 @@ import {
   type AdultLook,
 } from '@/utils/adultStudio'
 import { buildInsertable } from '@/utils/adultStudioInsertables'
+import {
+  DEBBIE_NATIVE_RIG,
+  requestDebbieNativeRig,
+} from '@/utils/animatorNativeRig'
+import { useUserStore } from '@/stores/userStore'
 import { createHandstandLesson } from '@/utils/animatorHandstand'
 import { createPushUpLesson } from '@/utils/animatorPushUp'
 import {
@@ -98,6 +103,7 @@ const SINGLE_VIEW = {
 }
 const sceneStore = useAnimatorSceneStore()
 const characterStore = useCharacterBuilderStore()
+const userStore = useUserStore()
 const host = ref<HTMLDivElement | null>(null)
 const ready = ref(false)
 const scene = new THREE.Scene()
@@ -442,23 +448,33 @@ async function load() {
   if (!props.src) return
   try {
     const manager = new THREE.LoadingManager()
-    if (props.previewOnly)
+    const nativeDebbie = props.src === DEBBIE_NATIVE_RIG.src
+    if (props.previewOnly || nativeDebbie)
       manager.setURLModifier((url) => {
         if (url.startsWith('blob:') || url.startsWith('data:')) return url
-        throw new Error('Private previews must not load external files.')
+        throw new Error('Restricted model must not load external files.')
       })
-    const gltf = await new GLTFLoader(manager).loadAsync(props.src)
+    const loader = new GLTFLoader(manager)
+    const gltf = nativeDebbie
+      ? await loader.parseAsync(
+          await requestDebbieNativeRig(
+            userStore.token || userStore.user?.token || '',
+          ),
+          '',
+        )
+      : await loader.loadAsync(props.src)
     if (current !== version) return dispose(gltf.scene)
     const missing = missingBones(gltf.scene)
-    if (missing.length && !props.previewOnly) {
+    if (missing.length && !props.previewOnly && !nativeDebbie) {
       dispose(gltf.scene)
       emit('failed', 'This model has no matching body skeleton yet.')
       return
     }
-    clips = missing.length
-      ? gltf.animations
-      : buildStudioClips(gltf.scene, gltf.animations)
-    await dress(gltf.scene)
+    clips =
+      missing.length || nativeDebbie
+        ? gltf.animations
+        : buildStudioClips(gltf.scene, gltf.animations)
+    if (!nativeDebbie) await dress(gltf.scene)
     if (current !== version) return dispose(gltf.scene)
     model = gltf.scene
     frameModel(model)

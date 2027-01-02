@@ -20,6 +20,9 @@ on:
         type: boolean
         default: true
 
+permissions:
+  contents: read
+
 concurrency:
   group: facet-catalog-maintenance
   cancel-in-progress: false
@@ -51,6 +54,8 @@ jobs:
           fi
 
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -73,13 +78,16 @@ jobs:
           tags: tag:ci
 
       - name: Run serialized Facet catalog maintenance
+        env:
+          RUN_SEED: ${{ inputs.seed }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
-          if [ "${{ inputs.seed }}" = "false" ]; then
-            SEED_FLAG="--skip-seed"
+          if [ "$RUN_SEED" = 'false' ]; then
+            SEED_FLAG='--skip-seed'
           else
-            SEED_FLAG="--seed"
+            SEED_FLAG='--seed'
           fi
           echo "Running with $SEED_FLAG"
           npx tsx scripts/run_facet_catalog_maintenance.ts \
             "$SEED_FLAG" \
-            "--reason=out-of-band ${{ github.event_name }} run"
+            "--reason=out-of-band $EVENT_NAME run"

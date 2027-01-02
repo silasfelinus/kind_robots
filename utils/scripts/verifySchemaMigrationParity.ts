@@ -26,7 +26,7 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { basename, dirname } from 'node:path'
 
-import { checkSchemaMigrationParity } from './schemaMigrationParity'
+import { checkSchemaMigrationParity } from './schemaMigrationParity.ts'
 
 function git(args: string[]): string {
   return execFileSync('git', args, { encoding: 'utf8' })

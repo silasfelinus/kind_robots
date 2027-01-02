@@ -56,6 +56,9 @@ on:
       - 'prisma/schema.prisma'
       - 'prisma.config.ts'
 
+permissions:
+  contents: read
+
 concurrency:
   group: fallback-snapshot
   cancel-in-progress: false
@@ -63,6 +66,7 @@ concurrency:
 jobs:
   snapshot:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: write
     env:
@@ -237,6 +241,7 @@ jobs:
 
   dump:
     runs-on: ubuntu-latest
+    timeout-minutes: 180
     # Serialized after snapshot: when both jobs hit the database at the same
     # time from different runner IPs, the host drops new TCP connections for
     # one of them (anti-flood behavior on the DB host — confirmed by a probe
@@ -259,6 +264,8 @@ jobs:
       - name: Checkout
         if: steps.gate.outputs.enabled == 'true'
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Connect to Tailscale
         if: steps.gate.outputs.enabled == 'true'

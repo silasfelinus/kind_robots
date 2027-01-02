@@ -16,12 +16,22 @@ on:
         required: false
         default: ''
 
+permissions:
+  contents: read
+
+concurrency:
+  group: cleanup-test-users
+  cancel-in-progress: false
+
 jobs:
   cleanup:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -32,8 +42,10 @@ jobs:
         env:
           BASE_API_URL: https://kindrobots.org/api
           ADMIN_TOKEN: ${{ secrets.CYPRESS_BETA_ADMIN_TOKEN }}
+          DELETE_MATCHES: ${{ inputs.delete }}
+          LIMIT_COUNT: ${{ inputs.limit }}
         run: |
-          ARGS=""
-          if [ "${{ inputs.delete }}" = "true" ]; then ARGS="--delete"; fi
-          if [ -n "${{ inputs.limit }}" ]; then ARGS="$ARGS --limit ${{ inputs.limit }}"; fi
-          node scripts/cleanup-test-users.mjs $ARGS
+          ARGS=()
+          if [ "$DELETE_MATCHES" = 'true' ]; then ARGS+=(--delete); fi
+          if [ -n "$LIMIT_COUNT" ]; then ARGS+=(--limit "$LIMIT_COUNT"); fi
+          node scripts/cleanup-test-users.mjs "${ARGS[@]}"

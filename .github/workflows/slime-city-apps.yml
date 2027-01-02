@@ -52,11 +52,13 @@ jobs:
       NODE_OPTIONS: --max-old-space-size=12288
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
           cache: 'npm'
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
       - run: npx tsx utils/scripts/verifySlimeCityAppShell.test.ts
       - run: npm run app:slime-city:web
       - name: Check the bundle
@@ -80,6 +82,8 @@ jobs:
         working-directory: apps/slime-city
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           name: slime-city-web
@@ -91,7 +95,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
       - run: npx cap sync android
       - name: Build debug APK and unsigned release AAB
         working-directory: apps/slime-city/android
@@ -146,6 +150,8 @@ jobs:
         working-directory: apps/slime-city
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           name: slime-city-web
@@ -158,7 +164,7 @@ jobs:
           xcode=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
           sudo xcode-select -s "$xcode"
           xcodebuild -version
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund
       - run: npx cap sync ios
       - name: Build for simulator
         env:
@@ -193,6 +199,8 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           name: slime-city-web

@@ -13,6 +13,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: contract-tests-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
@@ -35,7 +38,7 @@ jobs:
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --no-audit --no-fund
         env:
           CYPRESS_INSTALL_BINARY: '0'
 
@@ -110,10 +113,6 @@ jobs:
       - name: Maturity and privacy generation
         if: ${{ !cancelled() }}
         run: npx tsx utils/scripts/verifyMaturityPrivacyContract.ts
-
-      - name: Optional native dependencies for the login throttle
-        if: ${{ !cancelled() }}
-        run: npm install --include=optional --no-audit --no-fund
 
       - name: Login throttle
         if: ${{ !cancelled() }}

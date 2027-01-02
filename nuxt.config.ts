@@ -1,8 +1,8 @@
 // /nuxt.config.ts
 import { fileURLToPath } from 'node:url'
-import tailwindcss from '@tailwindcss/vite'
 import { DEFAULT_STARTUP_ANIMATION_SRC } from './utils/startupAnimations'
 import { SKIP_STARTUP_COOKIE } from './utils/startupLaunch'
+import { graphReleasingTailwind } from './utils/releaseBuildGraphs'
 import { loadFirstFolderAliases } from './utils/routing/firstFolderAliases'
 import { FRONT_DOOR_ALIASES } from './utils/routing/frontDoorAliases'
 import {
@@ -167,7 +167,7 @@ const websiteConfig = defineNuxtConfig({
   },
 
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [graphReleasingTailwind()],
     vue: {
       template: {
         transformAssetUrls: {

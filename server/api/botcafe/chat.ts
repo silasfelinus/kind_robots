@@ -8,6 +8,8 @@ import { estimateTextCostUsd } from '@/server/utils/manaCost'
 import { canSendSiteCloudApiKey } from '@/server/utils/siteProviderKeyPolicy'
 import { createTextCompletion } from '@/server/utils/textServer'
 import {
+  attachPrematureCloseAbort,
+  readJsonWithSizeCap,
   resolveGatedProviderKey,
   resolveOptionalTextServer,
 } from '@/server/utils/textProviderService'
@@ -174,6 +176,9 @@ function normalizeMessages(messages: unknown): ChatMessage[] {
 }
 
 export default defineEventHandler(async (event) => {
+  const abortController = new AbortController()
+  const detachClose = attachPrematureCloseAbort(event, abortController)
+
   try {
     const auth = await requireApiUser(event)
     const body = await readBody<BotCafeBody>(event)
@@ -250,9 +255,13 @@ export default defineEventHandler(async (event) => {
       temperature: body.temperature ?? 0.7,
       max_tokens: maxTokens,
       stream: false,
+      signal: abortController.signal,
+      abortController,
     })
 
-    const raw = (await response.json()) as TextResponsePayload
+    const raw = (await readJsonWithSizeCap(response, undefined, {
+      abortController,
+    })) as TextResponsePayload
 
     if (!response.ok) {
       throw createError({
@@ -290,11 +299,20 @@ export default defineEventHandler(async (event) => {
       },
     }
   } catch (error) {
+    if (
+      abortController.signal.aborted &&
+      (event.node.res.destroyed || event.node.res.writableEnded)
+    ) {
+      return
+    }
+
     const handled = errorHandler(error)
     event.node.res.statusCode = handled.statusCode || 500
     return {
       ...handled,
       statusCode: event.node.res.statusCode,
     }
+  } finally {
+    detachClose()
   }
 })

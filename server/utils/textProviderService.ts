@@ -250,6 +250,24 @@ export function setStreamHeaders(event: H3Event, contentType: string): void {
   setHeader(event, 'X-Accel-Buffering', 'no')
 }
 
+export function attachPrematureCloseAbort(
+  event: H3Event,
+  abortController: AbortController,
+): () => void {
+  const res = event.node.res
+  const onClose = () => {
+    if (!res.writableEnded) {
+      abortController.abort()
+    }
+  }
+
+  res.on('close', onClose)
+
+  return () => {
+    res.off('close', onClose)
+  }
+}
+
 export type SendMeteredStreamOptions = {
   /** Total bytes relayed before the pump aborts the upstream stream and
    * surfaces an `event: error` frame -- caps how much an upstream server
@@ -264,6 +282,11 @@ export type SendMeteredStreamOptions = {
    * client disconnect) so the upstream connection this controller's signal
    * was given to (see `safeFetch`'s `signal` option) actually tears down
    * instead of continuing to run/bill on the provider side unread. */
+  abortController?: AbortController
+}
+
+export type ReadBodyWithSizeCapOptions = {
+  idleTimeoutMs?: number
   abortController?: AbortController
 }
 
@@ -299,8 +322,8 @@ async function readChunkWithTimeout(
  *
  * Enforces a response-size cap and a per-chunk idle timeout (text-generation
  * /t-005), and tears down the upstream request if the client disconnects
- * mid-stream (`event.node.req`'s `close` event) rather than continuing to
- * relay/bill for a response nobody is reading.
+ * mid-stream (`event.node.res`'s premature `close` event) rather than
+ * continuing to relay/bill for a response nobody is reading.
  */
 export function sendMeteredStream(
   event: H3Event,
@@ -308,19 +331,28 @@ export function sendMeteredStream(
   logLabel: string,
   onComplete: () => Promise<TextStreamManaResult>,
   options: SendMeteredStreamOptions = {},
-): Promise<never> {
+): Promise<void> {
   const reader = body.getReader()
   const res = event.node.res
   const maxBytes = options.maxBytes ?? DEFAULT_MAX_RESPONSE_BYTES
   const idleTimeoutMs = options.idleTimeoutMs ?? DEFAULT_IDLE_TIMEOUT_MS
   let bytesReceived = 0
+  let clientDisconnected = false
+
+  const isDisconnected = () =>
+    clientDisconnected ||
+    Boolean(options.abortController?.signal.aborted) ||
+    res.destroyed ||
+    res.writableEnded
 
   const onClientDisconnect = () => {
+    if (res.writableEnded) return
+    clientDisconnected = true
     options.abortController?.abort()
     reader.cancel().catch(() => {})
   }
 
-  event.node.req.on('close', onClientDisconnect)
+  res.on('close', onClientDisconnect)
 
   const pump = async () => {
     try {
@@ -331,6 +363,11 @@ export function sendMeteredStream(
         )
 
         if (done) break
+
+        if (isDisconnected()) {
+          await reader.cancel().catch(() => {})
+          return
+        }
 
         bytesReceived += value.byteLength
 
@@ -343,75 +380,187 @@ export function sendMeteredStream(
         res.write(value)
       }
 
+      if (isDisconnected()) {
+        return
+      }
+
       const mana = await onComplete()
 
-      res.write(
-        `event: mana\ndata: ${JSON.stringify({
-          mana,
-        })}\n\n`,
-      )
+      if (!res.destroyed && !res.writableEnded) {
+        res.write(
+          `event: mana\ndata: ${JSON.stringify({
+            mana,
+          })}\n\n`,
+        )
+      }
     } catch (err) {
-      console.error(`[${logLabel} stream pump] error:`, err)
       options.abortController?.abort()
-      reader.cancel().catch(() => {})
+      await reader.cancel().catch(() => {})
+
+      if (clientDisconnected || res.destroyed || res.writableEnded) {
+        return
+      }
+
+      const safeMessage =
+        err instanceof Error ? err.message : 'Streaming response failed.'
+      console.error(`[${logLabel} stream pump] error:`, safeMessage)
 
       res.write(
         `event: error\ndata: ${JSON.stringify({
-          message:
-            err instanceof Error ? err.message : 'Streaming response failed.',
+          message: safeMessage,
         })}\n\n`,
       )
     } finally {
-      event.node.req.off('close', onClientDisconnect)
-      res.end()
+      res.off('close', onClientDisconnect)
+      try {
+        reader.releaseLock()
+      } catch {
+        // no-op
+      }
+      if (!res.writableEnded) {
+        try {
+          res.end()
+        } catch {
+          // no-op
+        }
+      }
     }
   }
 
-  pump()
-
-  return new Promise(() => {})
+  return pump()
 }
 
-/**
- * Reads a one-shot (non-streaming) upstream JSON response with the same
- * response-size cap `sendMeteredStream` enforces for streaming responses --
- * `response.json()` alone has no size limit and would happily buffer an
- * unbounded body before parsing.
- */
-export async function readJsonWithSizeCap(
+export async function readTextWithSizeCap(
   response: Response,
   maxBytes: number = DEFAULT_MAX_RESPONSE_BYTES,
-): Promise<unknown> {
+  options: ReadBodyWithSizeCapOptions = {},
+): Promise<string> {
+  const idleTimeoutMs = options.idleTimeoutMs ?? DEFAULT_IDLE_TIMEOUT_MS
+
   if (!response.body) {
-    return response.json()
+    const text = await response.text()
+    if (Buffer.byteLength(text, 'utf-8') > maxBytes) {
+      throw createError({
+        statusCode: 502,
+        message: `Upstream response exceeded ${maxBytes} bytes.`,
+      })
+    }
+    return text
   }
 
   const reader = response.body.getReader()
   const chunks: Uint8Array[] = []
   let total = 0
 
-  while (true) {
-    const { done, value } = await reader.read()
+  try {
+    while (true) {
+      let readResult: ReadableStreamReadResult<Uint8Array>
+      try {
+        readResult = await readChunkWithTimeout(reader, idleTimeoutMs)
+      } catch (error) {
+        options.abortController?.abort()
+        await reader.cancel().catch(() => {})
+        if (
+          error instanceof Error &&
+          error.message.startsWith('Upstream response idle for over ')
+        ) {
+          throw createError({
+            statusCode: 504,
+            message: error.message,
+          })
+        }
+        throw error
+      }
 
-    if (done) break
+      const { done, value } = readResult
+      if (done) break
 
-    total += value.byteLength
+      total += value.byteLength
 
-    if (total > maxBytes) {
-      await reader.cancel().catch(() => {})
+      if (total > maxBytes) {
+        options.abortController?.abort()
+        await reader.cancel().catch(() => {})
 
-      throw createError({
-        statusCode: 502,
-        message: `Upstream response exceeded ${maxBytes} bytes.`,
-      })
+        throw createError({
+          statusCode: 502,
+          message: `Upstream response exceeded ${maxBytes} bytes.`,
+        })
+      }
+
+      chunks.push(value)
     }
-
-    chunks.push(value)
+  } finally {
+    try {
+      reader.releaseLock()
+    } catch {
+      // no-op
+    }
   }
 
-  const combined = Buffer.concat(chunks.map((chunk) => Buffer.from(chunk)))
+  return Buffer.concat(chunks.map((chunk) => Buffer.from(chunk))).toString(
+    'utf-8',
+  )
+}
 
-  return JSON.parse(combined.toString('utf-8'))
+/**
+ * Reads a one-shot (non-streaming) upstream JSON response with the same
+ * response-size cap and idle timeout `sendMeteredStream` enforces for
+ * streaming responses -- `response.json()` alone has no size limit or read
+ * timeout and throws an untyped SyntaxError on non-JSON upstream bodies.
+ */
+export async function readJsonWithSizeCap(
+  response: Response,
+  maxBytes: number = DEFAULT_MAX_RESPONSE_BYTES,
+  options: ReadBodyWithSizeCapOptions = {},
+): Promise<unknown> {
+  const text = await readTextWithSizeCap(response, maxBytes, options)
+
+  try {
+    return JSON.parse(text)
+  } catch {
+    throw createError({
+      statusCode: 502,
+      message: 'Upstream returned invalid JSON.',
+    })
+  }
+}
+
+export async function readUpstreamErrorDetail(
+  response: Response,
+  options: ReadBodyWithSizeCapOptions = {},
+): Promise<string> {
+  const rawText = await readTextWithSizeCap(response, 64 * 1024, {
+    idleTimeoutMs: options.idleTimeoutMs ?? 10_000,
+    abortController: options.abortController,
+  }).catch(() => '')
+
+  const trimmed = rawText.trim()
+  if (!trimmed) return ''
+
+  try {
+    const parsed = JSON.parse(trimmed) as {
+      error?: { message?: unknown } | string
+      message?: unknown
+    }
+    if (
+      typeof parsed.error === 'object' &&
+      parsed.error !== null &&
+      typeof parsed.error.message === 'string' &&
+      parsed.error.message.trim()
+    ) {
+      return parsed.error.message.trim()
+    }
+    if (typeof parsed.error === 'string' && parsed.error.trim()) {
+      return parsed.error.trim()
+    }
+    if (typeof parsed.message === 'string' && parsed.message.trim()) {
+      return parsed.message.trim()
+    }
+  } catch {
+    // Non-JSON error body; fall back to bounded raw text below.
+  }
+
+  return trimmed.slice(0, 500)
 }
 
 export function getErrorStatusCode(error: unknown): number {

@@ -3,6 +3,12 @@ import { createError, defineEventHandler, readBody } from 'h3'
 import { errorHandler } from '../../utils/error'
 import { manaGate } from '../../utils/manaGate'
 import { estimateTextCostUsd } from '../../utils/manaCost'
+import { safeFetch } from '../../utils/safeFetch'
+import {
+  attachPrematureCloseAbort,
+  readJsonWithSizeCap,
+  readUpstreamErrorDetail,
+} from '../../utils/textProviderService'
 
 type BrainstormExample = {
   title?: string
@@ -140,6 +146,9 @@ function extractOutputText(responseData: unknown) {
 }
 
 export default defineEventHandler(async (event) => {
+  const abortController = new AbortController()
+  const detachClose = attachPrematureCloseAbort(event, abortController)
+
   try {
     const body = await readBody<BrainstormBody>(event)
     const apiKey = process.env.OPENAI_API_KEY
@@ -251,25 +260,33 @@ export default defineEventHandler(async (event) => {
       requestBody.temperature = temperature
     }
 
-    const response = await fetch('https://api.openai.com/v1/responses', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
+    const response = await safeFetch(
+      'https://api.openai.com/v1/responses',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify(requestBody),
       },
-      body: JSON.stringify(requestBody),
-    })
+      { connectTimeoutMs: 60_000, signal: abortController.signal },
+    )
 
     if (!response.ok) {
-      const details = await response.text()
+      const details = await readUpstreamErrorDetail(response, {
+        abortController,
+      })
 
       throw createError({
         statusCode: response.status,
-        message: `OpenAI request failed: ${details}`,
+        message: `OpenAI request failed: ${details || response.statusText}`,
       })
     }
 
-    const responseData = await response.json()
+    const responseData = await readJsonWithSizeCap(response, undefined, {
+      abortController,
+    })
     const outputText = extractOutputText(responseData)
 
     if (!outputText) {
@@ -279,7 +296,15 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    const parsed = JSON.parse(outputText) as BrainstormResponse
+    let parsed: BrainstormResponse
+    try {
+      parsed = JSON.parse(outputText) as BrainstormResponse
+    } catch {
+      throw createError({
+        statusCode: 502,
+        message: 'OpenAI returned malformed JSON for brainstorm ideas.',
+      })
+    }
     const ideas = normalizeIdeas(parsed)
 
     const { balance } = await gate.commit(
@@ -297,6 +322,13 @@ export default defineEventHandler(async (event) => {
       },
     }
   } catch (error) {
+    if (
+      abortController.signal.aborted &&
+      (event.node.res.destroyed || event.node.res.writableEnded)
+    ) {
+      return
+    }
+
     const { message, statusCode } = errorHandler(error)
     event.node.res.statusCode = statusCode || 500
 
@@ -305,5 +337,7 @@ export default defineEventHandler(async (event) => {
       message: message || 'Failed to generate brainstorm ideas.',
       data: [],
     }
+  } finally {
+    detachClose()
   }
 })

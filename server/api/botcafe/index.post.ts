@@ -8,7 +8,9 @@ import { safeFetch } from '../../utils/safeFetch'
 import { canSendSiteCloudApiKey } from '../../utils/siteProviderKeyPolicy'
 import { getOpenAiCompatibleEndpoint } from '~/server/utils/openAiCompatible'
 import {
+  attachPrematureCloseAbort,
   readJsonWithSizeCap,
+  readUpstreamErrorDetail,
   resolveGatedProviderKey,
   resolveOptionalTextServer,
 } from '~/server/utils/textProviderService'
@@ -47,6 +49,9 @@ type OpenAIChatResponse = {
 }
 
 export default defineEventHandler(async (event) => {
+  const abortController = new AbortController()
+  const detachClose = attachPrematureCloseAbort(event, abortController)
+
   try {
     const auth = await requireApiUser(event)
     const body = await readBody<BotCafeProxyBody>(event)
@@ -120,19 +125,24 @@ export default defineEventHandler(async (event) => {
           max_tokens: maxTokens,
         }),
       },
-      { connectTimeoutMs: 60_000 },
+      { connectTimeoutMs: 60_000, signal: abortController.signal },
     )
 
-    const data = (await readJsonWithSizeCap(response)) as OpenAIChatResponse
-
     if (!response.ok) {
+      const details = await readUpstreamErrorDetail(response, {
+        abortController,
+      })
       throw createError({
         statusCode: response.status,
         message:
-          data.error?.message ||
+          details ||
           `OpenAI-compatible request failed with status ${response.status}.`,
       })
     }
+
+    const data = (await readJsonWithSizeCap(response, undefined, {
+      abortController,
+    })) as OpenAIChatResponse
 
     const { balance } = await gate.commit(
       body.chatId ? `chat:${body.chatId}` : `botcafe:${Date.now()}`,
@@ -148,6 +158,13 @@ export default defineEventHandler(async (event) => {
       },
     }
   } catch (error) {
+    if (
+      abortController.signal.aborted &&
+      (event.node.res.destroyed || event.node.res.writableEnded)
+    ) {
+      return
+    }
+
     const handled = errorHandler(error)
     event.node.res.statusCode = handled.statusCode || 500
 
@@ -155,6 +172,8 @@ export default defineEventHandler(async (event) => {
       success: false,
       message: handled.message || 'Failed to process BotCafe request.',
     }
+  } finally {
+    detachClose()
   }
 })
 

@@ -11,15 +11,22 @@
 // callers/tests -- this guard is about the mechanics that moved, not
 // re-testing Prisma access.
 import assert from 'node:assert/strict'
+import { Buffer } from 'node:buffer'
+import { EventEmitter } from 'node:events'
+import type { H3Event } from 'h3'
 import {
   assertProviderApiKey,
+  attachPrematureCloseAbort,
   buildChatRefId,
   buildCloudProviderAuthHeaders,
   buildTextServerAuthHeaders,
   getErrorStatusCode,
   getRuntimeAnthropicKey,
   getRuntimeOpenAiKey,
+  readJsonWithSizeCap,
+  readUpstreamErrorDetail,
   resolveApiKeyPrecedence,
+  sendMeteredStream,
 } from '../../server/utils/textProviderService'
 
 let failures = 0
@@ -308,9 +315,200 @@ check('a non-object thrown value defaults to 500', () => {
   assert.equal(getErrorStatusCode('boom'), 500)
 })
 
-if (failures > 0) {
-  console.error(`\n${failures} failure(s).`)
-  process.exitCode = 1
-} else {
-  console.log('\nAll text-provider-service self-tests passed.')
+async function checkAsync(
+  label: string,
+  fn: () => Promise<void>,
+): Promise<void> {
+  try {
+    await fn()
+    console.log(`ok - ${label}`)
+  } catch (error) {
+    failures += 1
+    console.error(`FAIL - ${label}`)
+    console.error(error instanceof Error ? error.message : error)
+  }
 }
+
+function createFakeStreamEvent() {
+  const resEmitter = new EventEmitter()
+  const chunks: string[] = []
+  const res = Object.assign(resEmitter, {
+    writableEnded: false,
+    destroyed: false,
+    write(chunk: Uint8Array | string) {
+      chunks.push(
+        typeof chunk === 'string' ? chunk : Buffer.from(chunk).toString('utf8'),
+      )
+      return true
+    },
+    end() {
+      this.writableEnded = true
+      this.emit('close')
+      return this
+    },
+  })
+
+  return {
+    event: { node: { req: new EventEmitter(), res } } as unknown as H3Event,
+    res,
+    chunks,
+  }
+}
+
+// -- attachPrematureCloseAbort ------------------------------------------------
+
+check('attachPrematureCloseAbort aborts only on premature res close', () => {
+  const { event, res } = createFakeStreamEvent()
+  const controller = new AbortController()
+  const detach = attachPrematureCloseAbort(event, controller)
+
+  res.writableEnded = true
+  res.emit('close')
+  assert.equal(controller.signal.aborted, false)
+
+  res.writableEnded = false
+  res.emit('close')
+  assert.equal(controller.signal.aborted, true)
+
+  detach()
+  assert.equal(res.listenerCount('close'), 0)
+})
+
+// -- sendMeteredStream & readJsonWithSizeCap ----------------------------------
+
+async function runAsyncChecks(): Promise<void> {
+  await checkAsync(
+    'sendMeteredStream relays chunks, commits mana, writes trailer, and settles',
+    async () => {
+      const { event, res, chunks } = createFakeStreamEvent()
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode('data: {"ok":true}\n\n'))
+          controller.close()
+        },
+      })
+      let committed = 0
+
+      await sendMeteredStream(event, body, 'test', async () => {
+        committed += 1
+        return { balance: 99, charged: 1, free: false }
+      })
+
+      assert.equal(committed, 1)
+      assert.equal(res.writableEnded, true)
+      assert.equal(res.listenerCount('close'), 0)
+      assert.ok(chunks.join('').includes('event: mana'))
+    },
+  )
+
+  await checkAsync(
+    'sendMeteredStream skips billing when client disconnects mid-stream',
+    async () => {
+      const { event, res, chunks } = createFakeStreamEvent()
+      const abortController = new AbortController()
+      let committed = 0
+
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode('data: first\n\n'))
+          setTimeout(() => {
+            res.destroyed = true
+            res.emit('close')
+          }, 10)
+        },
+      })
+
+      await sendMeteredStream(
+        event,
+        body,
+        'test',
+        async () => {
+          committed += 1
+          return { balance: 99, charged: 1, free: false }
+        },
+        { abortController, idleTimeoutMs: 500 },
+      )
+
+      assert.equal(abortController.signal.aborted, true)
+      assert.equal(committed, 0)
+      assert.equal(chunks.join('').includes('event: mana'), false)
+      assert.equal(chunks.join('').includes('event: error'), false)
+      assert.equal(res.listenerCount('close'), 0)
+    },
+  )
+
+  await checkAsync(
+    'readJsonWithSizeCap throws 502 on non-JSON upstream body',
+    async () => {
+      const response = new Response('<html>502 Bad Gateway</html>', {
+        status: 200,
+      })
+
+      await assert.rejects(
+        () => readJsonWithSizeCap(response),
+        (error: unknown) =>
+          typeof error === 'object' &&
+          error !== null &&
+          (error as { statusCode?: number }).statusCode === 502,
+      )
+    },
+  )
+
+  await checkAsync(
+    'readJsonWithSizeCap throws 504 when upstream stalls past idleTimeoutMs',
+    async () => {
+      const abortController = new AbortController()
+      const stalledBody = new ReadableStream<Uint8Array>({
+        start() {
+          // Intentionally never enqueues or closes.
+        },
+      })
+      const response = new Response(stalledBody, { status: 200 })
+
+      await assert.rejects(
+        () =>
+          readJsonWithSizeCap(response, 1024, {
+            idleTimeoutMs: 25,
+            abortController,
+          }),
+        (error: unknown) =>
+          typeof error === 'object' &&
+          error !== null &&
+          (error as { statusCode?: number }).statusCode === 504,
+      )
+      assert.equal(abortController.signal.aborted, true)
+    },
+  )
+
+  await checkAsync(
+    'readUpstreamErrorDetail parses JSON errors and falls back on HTML',
+    async () => {
+      const jsonErr = new Response(
+        JSON.stringify({ error: { message: 'rate limit exceeded' } }),
+        { status: 429 },
+      )
+      assert.equal(
+        await readUpstreamErrorDetail(jsonErr),
+        'rate limit exceeded',
+      )
+
+      const htmlErr = new Response('<html>Bad Gateway</html>', { status: 502 })
+      assert.equal(
+        await readUpstreamErrorDetail(htmlErr),
+        '<html>Bad Gateway</html>',
+      )
+    },
+  )
+
+  if (failures > 0) {
+    console.error(`\n${failures} failure(s).`)
+    process.exitCode = 1
+  } else {
+    console.log('\nAll text-provider-service self-tests passed.')
+  }
+}
+
+runAsyncChecks().catch((error) => {
+  console.error(error)
+  process.exitCode = 1
+})

@@ -6,9 +6,11 @@ import { requireApiUser } from '../../../utils/authGuard'
 import { estimateTextCostUsd } from '../../../utils/manaCost'
 import { safeFetch } from '../../../utils/safeFetch'
 import {
+  attachPrematureCloseAbort,
   buildChatRefId,
   buildTextServerAuthHeaders,
   getErrorStatusCode,
+  readUpstreamErrorDetail,
   sendMeteredStream,
   setStreamHeaders,
 } from '../../../utils/textProviderService'
@@ -30,9 +32,8 @@ type OllamaStreamBody = {
 }
 
 export default defineEventHandler(async (event) => {
-  // text-generation/t-005 -- see generate/text.post.ts's identical comment.
   const abortController = new AbortController()
-  event.node.req.on('close', () => abortController.abort())
+  const detachClose = attachPrematureCloseAbort(event, abortController)
 
   try {
     const body = await readBody<OllamaStreamBody>(event)
@@ -113,17 +114,19 @@ export default defineEventHandler(async (event) => {
     )
 
     if (!upstream.ok || !upstream.body) {
-      const errText = await upstream.text().catch(() => '')
+      const errText = await readUpstreamErrorDetail(upstream, {
+        abortController,
+      })
 
       throw createError({
-        statusCode: upstream.status,
+        statusCode: upstream.ok ? 502 : upstream.status,
         message: `Ollama stream failed: ${upstream.statusText}. ${errText}`,
       })
     }
 
     setStreamHeaders(event, 'application/x-ndjson')
 
-    return sendMeteredStream(
+    return await sendMeteredStream(
       event,
       upstream.body,
       'ollama',
@@ -141,6 +144,13 @@ export default defineEventHandler(async (event) => {
       { abortController },
     )
   } catch (error) {
+    if (
+      abortController.signal.aborted &&
+      (event.node.res.destroyed || event.node.res.writableEnded)
+    ) {
+      return
+    }
+
     const statusCode = getErrorStatusCode(error)
     const message = error instanceof Error ? error.message : 'Unknown error'
 
@@ -150,6 +160,8 @@ export default defineEventHandler(async (event) => {
       statusCode,
       message: `Ollama stream error: ${message}`,
     })
+  } finally {
+    detachClose()
   }
 })
 

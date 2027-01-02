@@ -3,6 +3,12 @@ import { createError, defineEventHandler, readBody } from 'h3'
 import { errorHandler } from '../../utils/error'
 import { manaGate } from '../../utils/manaGate'
 import { estimateTextCostUsd } from '../../utils/manaCost'
+import { safeFetch } from '../../utils/safeFetch'
+import {
+  attachPrematureCloseAbort,
+  readJsonWithSizeCap,
+  readUpstreamErrorDetail,
+} from '../../utils/textProviderService'
 
 type TitleStormBody = {
   content?: string
@@ -27,6 +33,9 @@ type OpenAIChatResponse = {
 }
 
 export default defineEventHandler(async (event) => {
+  const abortController = new AbortController()
+  const detachClose = attachPrematureCloseAbort(event, abortController)
+
   try {
     const body = await readBody<TitleStormBody>(event)
     const apiKey = process.env.OPENAI_API_KEY
@@ -69,25 +78,33 @@ export default defineEventHandler(async (event) => {
       stream: false,
     }
 
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
+    const response = await safeFetch(
+      'https://api.openai.com/v1/chat/completions',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify(titleRequest),
       },
-      body: JSON.stringify(titleRequest),
-    })
-
-    const responseData = (await response.json()) as OpenAIChatResponse
+      { connectTimeoutMs: 60_000, signal: abortController.signal },
+    )
 
     if (!response.ok) {
+      const details = await readUpstreamErrorDetail(response, {
+        abortController,
+      })
+
       throw createError({
         statusCode: response.status,
-        message:
-          responseData.error?.message ||
-          `OpenAI request failed: ${response.statusText}.`,
+        message: details || `OpenAI request failed: ${response.statusText}.`,
       })
     }
+
+    const responseData = (await readJsonWithSizeCap(response, undefined, {
+      abortController,
+    })) as OpenAIChatResponse
 
     const rawContent = responseData.choices?.[0]?.message?.content?.trim() || ''
     const data = rawContent.match(/\|\|(.*?)\|\|/s)?.[1]
@@ -120,6 +137,13 @@ export default defineEventHandler(async (event) => {
       },
     }
   } catch (error) {
+    if (
+      abortController.signal.aborted &&
+      (event.node.res.destroyed || event.node.res.writableEnded)
+    ) {
+      return
+    }
+
     const { message, statusCode } = errorHandler(error)
     event.node.res.statusCode = statusCode || 500
 
@@ -128,5 +152,7 @@ export default defineEventHandler(async (event) => {
       message: message || 'Failed to generate title ideas.',
       data: null,
     }
+  } finally {
+    detachClose()
   }
 })

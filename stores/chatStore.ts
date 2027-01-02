@@ -1102,6 +1102,7 @@ export const useChatStore = defineStore('chatStore', () => {
       const trimmed = line.trim()
 
       if (!trimmed) {
+        currentEvent = ''
         return
       }
 
@@ -1130,29 +1131,40 @@ export const useChatStore = defineStore('chatStore', () => {
       onToken(result.token)
     }
 
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) break
+    try {
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
 
-      pending += decoder.decode(value, { stream: true })
-      const lines = pending.split(/\r?\n/)
-      pending = lines.pop() ?? ''
+        pending += decoder.decode(value, { stream: true })
+        const lines = pending.split(/\r?\n/)
+        pending = lines.pop() ?? ''
 
-      for (const line of lines) {
-        processLine(line)
+        for (const line of lines) {
+          processLine(line)
+        }
+      }
+
+      const finalText = decoder.decode()
+      if (finalText) {
+        pending += finalText
+      }
+
+      if (pending.trim()) {
+        processLine(pending)
+      }
+
+      return fullText
+    } catch (error) {
+      await reader.cancel().catch(() => {})
+      throw error
+    } finally {
+      try {
+        reader.releaseLock()
+      } catch {
+        // no-op
       }
     }
-
-    const finalText = decoder.decode()
-    if (finalText) {
-      pending += finalText
-    }
-
-    if (pending.trim()) {
-      processLine(pending)
-    }
-
-    return fullText
   }
 
   function buildMessagesForChat(
@@ -1261,12 +1273,14 @@ export const useChatStore = defineStore('chatStore', () => {
 
       if (!response.ok) {
         let message = `Bot response failed with status ${response.status}.`
-        try {
-          const payload = (await response.json()) as BotCafeResponse
-          message = extractErrorMessage(payload, message)
-        } catch {
-          const text = await response.text()
-          message = text || message
+        const rawText = await response.text().catch(() => '')
+        if (rawText.trim()) {
+          try {
+            const payload = JSON.parse(rawText) as BotCafeResponse
+            message = extractErrorMessage(payload, message)
+          } catch {
+            message = rawText.trim()
+          }
         }
         throw new Error(message)
       }

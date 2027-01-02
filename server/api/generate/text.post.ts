@@ -19,6 +19,7 @@ import { safeFetch } from '../../utils/safeFetch'
 import { canSendSiteCloudApiKey } from '../../utils/siteProviderKeyPolicy'
 import {
   assertProviderApiKey,
+  attachPrematureCloseAbort,
   buildChatRefId,
   buildCloudProviderAuthHeaders,
   buildTextServerAuthHeaders,
@@ -26,6 +27,7 @@ import {
   getRuntimeAnthropicKey,
   getRuntimeOpenAiKey,
   readJsonWithSizeCap,
+  readUpstreamErrorDetail,
   resolveGatedProviderKey,
   sendMeteredStream,
   setStreamHeaders,
@@ -71,11 +73,10 @@ export default defineEventHandler(async (event) => {
   // text-generation/t-005 -- tied to `safeFetch`'s `signal` option so a
   // client that disconnects (navigates away, clicks "stop") tears down the
   // in-flight upstream request instead of running/billing to completion
-  // unread. `sendMeteredStream` also registers its own `close` listener on
-  // this same controller for the streaming branch below; both calling
-  // `.abort()` is harmless (idempotent).
+  // unread. Listening on premature `res` close avoids Node's `req` close event
+  // firing as soon as the POST body is read.
   const abortController = new AbortController()
-  event.node.req.on('close', () => abortController.abort())
+  const detachClose = attachPrematureCloseAbort(event, abortController)
 
   try {
     const body = await readBody<GenerateTextBody>(event)
@@ -165,10 +166,12 @@ export default defineEventHandler(async (event) => {
     )
 
     if (!upstream.ok || (stream && !upstream.body)) {
-      const errText = await upstream.text().catch(() => '')
+      const errText = await readUpstreamErrorDetail(upstream, {
+        abortController,
+      })
 
       throw createError({
-        statusCode: upstream.status,
+        statusCode: upstream.ok ? 502 : upstream.status,
         message: `${provider} generation failed: ${upstream.statusText}. ${errText}`,
       })
     }
@@ -181,7 +184,7 @@ export default defineEventHandler(async (event) => {
         provider === 'ollama' ? 'application/x-ndjson' : 'text/event-stream',
       )
 
-      return sendMeteredStream(
+      return await sendMeteredStream(
         event,
         upstream.body!,
         provider,
@@ -194,7 +197,9 @@ export default defineEventHandler(async (event) => {
       )
     }
 
-    const raw = await readJsonWithSizeCap(upstream)
+    const raw = await readJsonWithSizeCap(upstream, undefined, {
+      abortController,
+    })
     const normalized = parseGenerationResponse(provider, raw)
     const { balance } = await gate.commit(refId)
 
@@ -213,6 +218,13 @@ export default defineEventHandler(async (event) => {
       },
     }
   } catch (error) {
+    if (
+      abortController.signal.aborted &&
+      (event.node.res.destroyed || event.node.res.writableEnded)
+    ) {
+      return
+    }
+
     const statusCode = getErrorStatusCode(error)
     const message = error instanceof Error ? error.message : 'Unknown error'
 
@@ -222,6 +234,8 @@ export default defineEventHandler(async (event) => {
       statusCode,
       message: `Text generation error: ${message}`,
     })
+  } finally {
+    detachClose()
   }
 })
 

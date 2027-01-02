@@ -7,6 +7,12 @@ import { saveImage } from '../../../../utils/saveImage'
 import { offloadArtImageBytes } from '../../../../utils/artImageOffload'
 import { manaGate } from '../../../../utils/manaGate'
 import { estimateArtCostUsd } from '../../../../utils/manaCost'
+import { safeFetch } from '../../../../utils/safeFetch'
+import {
+  attachPrematureCloseAbort,
+  readJsonWithSizeCap,
+  readUpstreamErrorDetail,
+} from '../../../../utils/textProviderService'
 import { resolveMaturityPrivacy } from '~/utils/maturityPrivacy'
 import {
   type RequestData,
@@ -39,6 +45,9 @@ type OpenAiImageResponse = {
 }
 
 export default defineEventHandler(async (event) => {
+  const abortController = new AbortController()
+  const detachClose = attachPrematureCloseAbort(event, abortController)
+
   try {
     const requestData = await readBody<OpenAiImageGenerateRequest>(event)
 
@@ -107,7 +116,7 @@ export default defineEventHandler(async (event) => {
 
     validatedData.designer = validateAndLoadDesignerName(requestData)
 
-    const response = await fetch(
+    const response = await safeFetch(
       'https://api.openai.com/v1/images/generations',
       {
         method: 'POST',
@@ -124,18 +133,26 @@ export default defineEventHandler(async (event) => {
           output_format: requestData.outputFormat || 'png',
         }),
       },
+      { connectTimeoutMs: 120_000, signal: abortController.signal },
     )
 
-    const responseData = (await response.json()) as OpenAiImageResponse
-
     if (!response.ok) {
+      const details = await readUpstreamErrorDetail(response, {
+        abortController,
+      })
+
       throw createError({
         statusCode: response.status,
         message:
-          responseData.error?.message ||
+          details ||
           `OpenAI Images failed: ${response.status} ${response.statusText}`,
       })
     }
+
+    const responseData = (await readJsonWithSizeCap(response, undefined, {
+      idleTimeoutMs: 60_000,
+      abortController,
+    })) as OpenAiImageResponse
 
     const imageBase64 = responseData.data?.[0]?.b64_json
 
@@ -231,6 +248,13 @@ export default defineEventHandler(async (event) => {
       },
     }
   } catch (error: unknown) {
+    if (
+      abortController.signal.aborted &&
+      (event.node.res.destroyed || event.node.res.writableEnded)
+    ) {
+      return
+    }
+
     const handledError = errorHandler(error)
     event.node.res.statusCode = handledError.statusCode || 500
 
@@ -239,6 +263,8 @@ export default defineEventHandler(async (event) => {
       statusCode: handledError.statusCode || 500,
       message: handledError.message || 'Failed to generate OpenAI image.',
     }
+  } finally {
+    detachClose()
   }
 })
 

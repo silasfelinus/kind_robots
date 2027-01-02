@@ -4,6 +4,7 @@ import type { Server } from '~/prisma/generated/prisma/client'
 import { safeFetch } from './safeFetch'
 import { getServerEndpoint } from './serverResolver'
 import { buildServerAuthHeaders } from './serverApi'
+import { readUpstreamErrorDetail } from './textProviderService'
 
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant'
@@ -18,6 +19,8 @@ export interface TextCompletionInput {
   temperature?: number
   max_tokens?: number
   stream?: boolean
+  signal?: AbortSignal
+  abortController?: AbortController
 }
 
 export async function createTextCompletion({
@@ -28,6 +31,8 @@ export async function createTextCompletion({
   temperature,
   max_tokens,
   stream = false,
+  signal,
+  abortController,
 }: TextCompletionInput): Promise<Response> {
   const endpoint = getServerEndpoint(server)
 
@@ -52,18 +57,13 @@ export async function createTextCompletion({
         stream,
       }),
     },
-    { connectTimeoutMs: 60_000 },
+    { connectTimeoutMs: 60_000, signal: signal ?? abortController?.signal },
   )
 
   if (!response.ok) {
-    let details = ''
-
-    try {
-      const errorData = await response.json()
-      details = errorData?.error?.message || JSON.stringify(errorData)
-    } catch {
-      details = response.statusText
-    }
+    const details =
+      (await readUpstreamErrorDetail(response, { abortController })) ||
+      response.statusText
 
     throw createError({
       statusCode: response.status,

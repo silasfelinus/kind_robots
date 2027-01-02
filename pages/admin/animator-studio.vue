@@ -95,7 +95,11 @@
             :hair="store.character.hair"
             :makeup="store.character.makeup"
             :gear="store.look.gear"
-            :insertable="userStore.showMature ? store.look.insertable : ''"
+            :insertable="
+              store.matureLook && !handoff.active && !store.previewOnly
+                ? store.look.insertable
+                : ''
+            "
             :label="
               pane === 'scene'
                 ? 'Scene stage'
@@ -303,9 +307,47 @@
           </button>
         </template>
         <template v-else-if="pane === 'looks'">
-          <p class="text-sm">
-            Start from a clothed adult base, then add hair, gear, and costumes.
-          </p>
+          <fieldset class="space-y-2 rounded-2xl border border-base-300 p-3">
+            <legend class="px-1 text-sm font-semibold">Character look</legend>
+            <maturity-toggle
+              v-if="!store.canUseMatureLook && !userStore.isMaturityRestricted"
+              variant="resource"
+              label="Allow mature content on this account"
+              hidden-text="Off. This is the account setting, not the current look."
+              visible-text="On. Each look still starts in Standard."
+            />
+            <p v-if="!store.canUseMatureLook" class="text-sm">
+              Mature looks require an administrator account with Mature enabled.
+            </p>
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                class="btn btn-sm"
+                :class="!store.matureLook ? 'btn-primary' : 'btn-outline'"
+                :aria-pressed="!store.matureLook"
+                @click="store.setMatureLook(false)"
+              >
+                Standard
+              </button>
+              <button
+                type="button"
+                class="btn btn-sm"
+                :class="store.matureLook ? 'btn-warning' : 'btn-outline'"
+                :aria-pressed="store.matureLook"
+                :disabled="!store.canUseMatureLook"
+                @click="store.setMatureLook(true)"
+              >
+                Mature
+              </button>
+            </div>
+            <p class="text-sm" role="status">
+              {{
+                store.matureLook
+                  ? 'Existing optional parts are available in this private editor. The base rig stays clothed.'
+                  : 'Standard uses clothed bases, hair, gear, and costumes.'
+              }}
+            </p>
+          </fieldset>
           <div class="grid grid-cols-2 gap-2" aria-label="Studio bases">
             <button
               v-for="sister in SERENDIPITY_LOOKS"
@@ -371,11 +413,8 @@
               </option>
             </select>
           </label>
-          <label
-            v-if="userStore.showMature"
-            class="flex flex-col gap-1 text-sm"
-          >
-            <span class="font-semibold">Insertable</span>
+          <label v-if="store.matureLook" class="flex flex-col gap-1 text-sm">
+            <span class="font-semibold">Optional mature part</span>
             <select
               class="select select-bordered w-full"
               :value="store.look.insertable"

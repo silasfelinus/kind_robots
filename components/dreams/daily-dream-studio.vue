@@ -62,134 +62,150 @@
         <div
           class="absolute inset-0 -z-10 bg-linear-to-b from-neutral/40 via-neutral/75 to-neutral"
         />
-        <div class="shrink-0 space-y-2 p-3 sm:p-4">
-          <input
-            v-model="sharedDirection"
-            maxlength="2000"
-            class="w-full border-b border-white/25 bg-transparent pb-1 font-serif text-2xl font-black placeholder:text-neutral-content/45 focus:border-primary focus:outline-none sm:text-3xl"
-            aria-label="Dream direction"
-            placeholder="What should we dream up?"
-          />
-          <div class="flex flex-wrap items-start gap-2 text-base-content">
-            <resource-hybrid-composer :key="viewerKey" />
-            <div class="min-w-48 flex-1">
-              <art-facet-selector
-                v-model="sharedFacetIds"
-                label="Facets for everything"
-                :public-only="visibility === 'public'"
-                :allow-mature="mature"
-                :owner-only-private="true"
-                :allow-artwork-request="false"
-                inspect-on-click
-                compact
-              />
+        <div class="kr-pane-scroll max-h-full min-h-0 flex-1 px-3 pb-3 sm:px-4">
+          <fieldset
+            class="min-w-0 space-y-3 py-3"
+            :disabled="busy || !!submission"
+          >
+            <div class="space-y-2">
+              <label class="block text-sm font-bold">
+                Title
+                <input
+                  v-model="recipeTitle"
+                  maxlength="80"
+                  class="input input-bordered mt-1 w-full bg-base-100 text-base-content"
+                  placeholder="Give this dream a name (optional)"
+                />
+              </label>
+              <label class="block text-sm font-bold">
+                Concept description
+                <textarea
+                  v-model="sharedDirection"
+                  maxlength="2000"
+                  rows="3"
+                  class="textarea textarea-bordered mt-1 w-full bg-base-100 text-base-content"
+                  placeholder="What should we dream up?"
+                />
+              </label>
             </div>
-            <div class="rounded-2xl bg-base-100/90 px-2 py-1.5">
-              <daily-dream-reference-picker
-                v-model="sharedReferences"
+            <div class="flex flex-wrap items-start gap-2 text-base-content">
+              <resource-hybrid-composer :key="viewerKey" />
+              <div class="min-w-48 flex-1">
+                <art-facet-selector
+                  v-model="sharedFacetIds"
+                  label="Facets for everything"
+                  :public-only="visibility === 'public'"
+                  :allow-mature="mature"
+                  :owner-only-private="true"
+                  :allow-artwork-request="false"
+                  inspect-on-click
+                  compact
+                />
+              </div>
+              <div class="rounded-2xl bg-base-100/90 px-2 py-1.5">
+                <daily-dream-reference-picker
+                  v-model="sharedReferences"
+                  :is-public="visibility === 'public'"
+                  :is-mature="mature"
+                  :disabled="busy"
+                  :remaining="remainingReferences"
+                  label="Resources"
+                  fixed-only
+                />
+              </div>
+              <daily-dream-image-model-picker
+                :key="viewerKey + ':shared-model'"
+                v-model="sharedImageModel"
+                label="Recipe image model"
+                default-label="Default · Krea 2"
                 :is-public="visibility === 'public'"
                 :is-mature="mature"
                 :disabled="busy"
-                :remaining="remainingReferences"
-                label="Resources"
-                fixed-only
+              />
+              <daily-dream-recipe-editor
+                v-model="sharedIngredients"
+                label="Shared recipe"
+                :is-public="visibility === 'public'"
+                :is-mature="mature"
+                :disabled="busy"
+                :remaining="remainingIngredients()"
               />
             </div>
-            <daily-dream-image-model-picker
-              :key="viewerKey + ':shared-model'"
-              v-model="sharedImageModel"
-              label="Recipe image model"
-              default-label="Default · Krea 2"
-              :is-public="visibility === 'public'"
-              :is-mature="mature"
-              :disabled="busy"
-            />
-            <daily-dream-recipe-editor
-              v-model="sharedIngredients"
-              label="Shared recipe"
-              :is-public="visibility === 'public'"
-              :is-mature="mature"
-              :disabled="busy"
-              :remaining="remainingIngredients()"
-            />
-          </div>
-        </div>
-
-        <div class="kr-pane-scroll max-h-full min-h-0 flex-1 px-3 pb-3 sm:px-4">
-          <div
-            class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] gap-3"
-          >
-            <button
-              v-for="output in outputs"
-              :key="output.key"
-              type="button"
-              class="group relative aspect-3/4 overflow-hidden rounded-2xl border-2 border-white/15 text-left shadow-lg transition hover:-translate-y-0.5 hover:border-primary"
-              :aria-label="'Edit ' + dailyDreamOutputLabel(output.kind)"
-              @click="editingKey = output.key"
-            >
-              <dream-studio-output-card-art
-                :kind="output.kind"
-                :fallback="heroFailed ? undefined : heroArt"
-              />
-              <div class="absolute inset-x-0 bottom-0 space-y-1 p-3">
-                <p class="font-serif text-xl font-black leading-none">
-                  {{ dailyDreamOutputLabel(output.kind) }}
-                </p>
-                <p class="line-clamp-3 text-xs leading-snug opacity-85">
-                  {{ output.direction || 'Tap to add a detail' }}
-                </p>
-                <p
-                  v-if="
-                    output.facetIds.length ||
-                    output.references?.length ||
-                    output.ingredients?.length
-                  "
-                  class="text-[11px] font-bold text-primary"
-                >
-                  {{
-                    output.facetIds.length
-                      ? output.facetIds.length + ' facets'
-                      : ''
-                  }}
-                  {{
-                    output.references?.length
-                      ? output.references.length + ' resources'
-                      : ''
-                  }}
-                  {{
-                    output.ingredients?.length
-                      ? output.ingredients.length + ' recipe slots'
-                      : ''
-                  }}
-                </p>
-              </div>
-            </button>
             <div
-              v-if="!queuedEdit && outputs.length < DAILY_DREAM_MAX_OUTPUTS"
-              class="grid aspect-3/4 grid-rows-5 gap-1.5"
-              aria-label="Add a creation"
+              class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,9rem),1fr))] gap-3"
             >
               <button
-                v-for="kind in resourceKinds"
-                :key="kind"
+                v-for="output in outputs"
+                :key="output.key"
                 type="button"
-                class="relative overflow-hidden rounded-xl border border-dashed border-white/30 text-sm font-bold hover:border-primary disabled:opacity-40"
-                :disabled="busy"
-                @click="addOutput(kind)"
+                class="group relative aspect-3/4 overflow-hidden rounded-2xl border-2 border-white/15 text-left shadow-lg transition hover:-translate-y-0.5 hover:border-primary"
+                :aria-label="'Edit ' + dailyDreamOutputLabel(output.kind)"
+                @click="editingKey = output.key"
               >
                 <dream-studio-output-card-art
-                  :kind="kind"
+                  :kind="output.kind"
                   :fallback="heroFailed ? undefined : heroArt"
-                  compact
                 />
-                <span class="absolute inset-0 flex items-center pl-2"
-                  ><span class="rounded-full bg-neutral/80 px-2 py-0.5"
-                    >+ {{ dailyDreamOutputLabel(kind) }}</span
-                  ></span
-                >
+                <div class="absolute inset-x-0 bottom-0 space-y-1 p-3">
+                  <p class="font-serif text-xl font-black leading-none">
+                    {{ dailyDreamOutputLabel(output.kind) }}
+                  </p>
+                  <p class="line-clamp-3 text-xs leading-snug opacity-85">
+                    {{ output.direction || 'Tap to add a detail' }}
+                  </p>
+                  <p
+                    v-if="
+                      output.facetIds.length ||
+                      output.references?.length ||
+                      output.ingredients?.length
+                    "
+                    class="text-[11px] font-bold text-primary"
+                  >
+                    {{
+                      output.facetIds.length
+                        ? output.facetIds.length + ' facets'
+                        : ''
+                    }}
+                    {{
+                      output.references?.length
+                        ? output.references.length + ' resources'
+                        : ''
+                    }}
+                    {{
+                      output.ingredients?.length
+                        ? output.ingredients.length + ' recipe slots'
+                        : ''
+                    }}
+                  </p>
+                </div>
               </button>
+              <div
+                v-if="!queuedEdit && outputs.length < DAILY_DREAM_MAX_OUTPUTS"
+                class="grid aspect-3/4 grid-rows-5 gap-1.5"
+                aria-label="Add a creation"
+              >
+                <button
+                  v-for="kind in resourceKinds"
+                  :key="kind"
+                  type="button"
+                  class="relative overflow-hidden rounded-xl border border-dashed border-white/30 text-sm font-bold hover:border-primary disabled:opacity-40"
+                  :disabled="busy"
+                  @click="addOutput(kind)"
+                >
+                  <dream-studio-output-card-art
+                    :kind="kind"
+                    :fallback="heroFailed ? undefined : heroArt"
+                    compact
+                  />
+                  <span class="absolute inset-0 flex items-center pl-2"
+                    ><span class="rounded-full bg-neutral/80 px-2 py-0.5"
+                      >+ {{ dailyDreamOutputLabel(kind) }}</span
+                    ></span
+                  >
+                </button>
+              </div>
             </div>
-          </div>
+          </fieldset>
         </div>
 
         <footer
@@ -212,6 +228,7 @@
                     ? 'bg-primary text-primary-content'
                     : 'opacity-75'
                 "
+                :disabled="busy || !!submission"
                 :aria-pressed="provider === option.id"
                 @click="provider = option.id"
               >
@@ -233,7 +250,7 @@
                     ? 'bg-secondary text-secondary-content'
                     : 'opacity-75'
                 "
-                :disabled="queuedEdit || busy"
+                :disabled="queuedEdit || busy || !!submission"
                 :aria-pressed="pitchCount === count"
                 :aria-label="
                   count
@@ -248,6 +265,7 @@
             <button
               type="button"
               class="flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-bold"
+              :disabled="busy || !!submission"
               :aria-pressed="visibility === 'public'"
               @click="
                 visibility = visibility === 'public' ? 'private' : 'public'
@@ -268,6 +286,7 @@
               :class="
                 mature ? 'bg-warning text-warning-content' : 'bg-white/10'
               "
+              :disabled="busy || !!submission"
               :aria-pressed="mature"
               @click="mature = !mature"
             >
@@ -285,7 +304,7 @@
             <button
               type="button"
               class="btn btn-ghost btn-sm text-neutral-content"
-              :disabled="busy || !outputs.length"
+              :disabled="busy || !!submission || !outputs.length"
               @click="saveDraft(false)"
             >
               {{ queuedEdit ? 'Save changes' : 'Save' }}
@@ -294,26 +313,42 @@
               v-if="!queuedEdit"
               type="button"
               class="btn btn-ghost btn-sm text-neutral-content"
-              :disabled="busy || !outputs.length"
+              :disabled="busy || !!submission || !outputs.length"
               @click="showPresetSave"
             >
               Save preset
             </button>
             <button
-              v-if="!queuedEdit"
+              v-if="!queuedEdit && !submission?.presetSaved"
               type="button"
               class="btn btn-primary btn-sm"
               :disabled="busy || !outputs.length"
               @click="saveDraft(true)"
             >
               <Icon name="kind-icon:sparkles" class="size-4" />
-              {{ busy ? 'Sending…' : 'Dream it' }}
+              {{
+                busy
+                  ? 'Working…'
+                  : submission?.accepted
+                    ? 'Retry preset save'
+                    : submission
+                      ? 'Retry submission'
+                      : 'Dream it'
+              }}
+            </button>
+            <button
+              v-if="submission?.presetSaved"
+              type="button"
+              class="btn btn-primary btn-sm"
+              @click="newDraft"
+            >
+              New recipe
             </button>
           </div>
           <p
             v-if="requestMessage"
-            role="status"
-            class="mt-1 text-xs"
+            :role="requestError ? 'alert' : 'status'"
+            class="mt-1 text-sm"
             :class="requestError ? 'text-error' : 'opacity-75'"
           >
             {{ requestMessage }}
@@ -551,6 +586,7 @@
             <div class="space-y-1 p-2">
               <p class="line-clamp-2 text-sm font-bold leading-tight">
                 {{
+                  draft.input.title ||
                   draft.input.sharedDirection ||
                   draft.input.outputs
                     .map((output) => dailyDreamOutputLabel(output.kind))
@@ -773,7 +809,10 @@ import { useDailyDreamArchiveStore } from '@/stores/dailyDreamArchiveStore'
 import { useUserStore } from '@/stores/userStore'
 import { useDailyDreamPresetStore } from '@/stores/dailyDreamPresetStore'
 import type { DailyDreamImageModelChoice } from '@/utils/dailyDreamImageModel'
-import type { DailyDreamPresetCard } from '@/utils/dailyDreamPresets'
+import type {
+  DailyDreamPresetCard,
+  DailyDreamPresetDraft,
+} from '@/utils/dailyDreamPresets'
 import { useFacetCatalogStore } from '@/stores/facetCatalogStore'
 import {
   useDailyDreamRequestStore,
@@ -807,6 +846,7 @@ const archive = useDailyDreamArchiveStore()
 const requests = useDailyDreamRequestStore()
 const presets = useDailyDreamPresetStore()
 const presetEditing = ref<DailyDreamPresetCard | null>(null)
+const recipeTitle = ref('')
 const presetName = ref('')
 const presetDescription = ref('')
 const presetCoverKey = ref<string | null>(null)
@@ -933,6 +973,15 @@ const busy = ref(false)
 const requestMessage = ref('')
 const requestError = ref(false)
 let requestKey = ''
+type PendingSubmission = {
+  draft: DailyDreamDraft
+  presetKey: string
+  presetRevision?: number
+  preset: DailyDreamPresetDraft
+  accepted?: DailyDreamDraft
+  presetSaved?: boolean
+}
+const submission = ref<PendingSubmission>()
 let accountEpoch = 0
 const viewerKey = computed(() =>
   [userStore.userId, canCreate.value, userStore.showMature].join(':'),
@@ -1015,8 +1064,10 @@ function removeOutput(key: string): void {
 }
 function resetDraft() {
   requestKey = ''
+  submission.value = undefined
   presetEditing.value = null
   presetSaveOpen.value = false
+  recipeTitle.value = ''
   presetName.value = ''
   presetDescription.value = ''
   presetCoverKey.value = null
@@ -1041,11 +1092,13 @@ function resetDraft() {
   requestError.value = false
 }
 function newDraft() {
+  if (busy.value) return
   resetDraft()
   queueOpen.value = false
   view.value = 'create'
 }
 function openDraft(draft: DailyDreamDraft) {
+  if (busy.value) return
   if (draft.status !== 'DRAFT' && !dailyDreamCanEditQueued(draft)) return
   if (
     draft.userId !== userStore.userId ||
@@ -1061,6 +1114,7 @@ function openDraft(draft: DailyDreamDraft) {
     references: [...(output.references ?? [])],
     ingredients: (output.ingredients ?? []).map((slot) => ({ ...slot })),
   }))
+  recipeTitle.value = draft.input.title ?? ''
   sharedDirection.value = draft.input.sharedDirection
   sharedFacetIds.value = [...draft.input.sharedFacetIds]
   sharedReferences.value = [...(draft.input.sharedReferences ?? [])]
@@ -1103,7 +1157,9 @@ function openPreset(card: DailyDreamPresetCard, duplicate = false) {
   visibility.value = card.isPublic ? 'public' : 'private'
   mature.value = card.isMature
   presetEditing.value = card
-  presetName.value = duplicate ? card.name + ' copy' : card.name
+  recipeTitle.value = duplicate
+    ? [...(card.name + ' copy')].slice(0, 80).join('')
+    : card.name
   presetDescription.value = card.description
   presetCoverKey.value = card.coverKey
   presetSaveKey =
@@ -1114,7 +1170,17 @@ function openPreset(card: DailyDreamPresetCard, duplicate = false) {
 }
 
 function showPresetSave() {
-  if (busy.value || queuedEdit.value || !outputs.value.length) return
+  if (
+    busy.value ||
+    submission.value ||
+    queuedEdit.value ||
+    !outputs.value.length
+  )
+    return
+  presetName.value = recipeTitle.value
+  presetDescription.value = sharedDirection.value.trim()
+    ? [...sharedDirection.value.trim()].slice(0, 500).join('')
+    : (presetEditing.value?.description ?? '')
   presetSaveKey ||= crypto.randomUUID()
   presetSaveOpen.value = true
 }
@@ -1131,6 +1197,7 @@ async function savePreset() {
       version: recipeVersion.value,
       provider: provider.value,
       pitchCount: pitchCount.value,
+      title: presetName.value,
       sharedDirection: sharedDirection.value,
       sharedFacetIds: sharedFacetIds.value,
       sharedReferences: sharedReferences.value,
@@ -1177,10 +1244,15 @@ async function saveDraft(submit = false) {
   requestMessage.value = ''
   try {
     requestKey ||= crypto.randomUUID()
+    if (submit && submission.value) {
+      await finishSubmission(submission.value, epoch)
+      return
+    }
     const input = composeDailyDreamRecipeInput({
       version: recipeVersion.value,
       provider: provider.value,
       pitchCount: pitchCount.value,
+      title: recipeTitle.value,
       sharedDirection: sharedDirection.value,
       sharedFacetIds: sharedFacetIds.value,
       sharedReferences: sharedReferences.value,
@@ -1205,41 +1277,120 @@ async function saveDraft(submit = false) {
       },
       editing.value,
     )
-    if (epoch !== accountEpoch || result.userId !== userStore.userId) return
-    if (result.isMature && !userStore.showMature) return
+    if (!ownsRequest(epoch, result)) return
     editing.value = result
     if (submit && result.status === 'DRAFT') {
-      const submitted = await requests.submit(result)
-      if (
-        epoch !== accountEpoch ||
-        submitted.userId !== userStore.userId ||
-        (submitted.isMature && !userStore.showMature)
-      )
-        return
-      resetDraft()
-      requestMessage.value = 'Sent to the dream queue.'
+      submission.value = prepareSubmission(result)
+      await finishSubmission(submission.value, epoch)
     } else {
+      if (result.status !== 'DRAFT') resetDraft()
       requestMessage.value =
         result.status === 'DRAFT'
           ? 'Draft saved. No generation has been scheduled.'
           : 'Queued request updated.'
-      if (result.status !== 'DRAFT') resetDraft()
     }
   } catch (error) {
     if (epoch === accountEpoch) failure(error)
   } finally {
     if (epoch === accountEpoch) {
       busy.value = false
-      void loadDrafts()
+      void loadDrafts(undefined, true)
     }
   }
 }
-async function loadDrafts(before?: number) {
+
+function ownsRequest(epoch: number, draft: DailyDreamDraft): boolean {
+  return (
+    epoch === accountEpoch &&
+    canCreate.value &&
+    draft.userId === userStore.userId &&
+    (!draft.isMature || userStore.showMature)
+  )
+}
+
+function prepareSubmission(draft: DailyDreamDraft): PendingSubmission {
+  const original = presetEditing.value
+  const updatePrivate =
+    original?.sourceKind === 'custom' &&
+    !original.isPublic &&
+    original.presetKey === presetSaveKey
+  const concept = draft.input.sharedDirection
+  return {
+    draft,
+    presetKey: updatePrivate ? original.presetKey : 'dream-request-' + draft.id,
+    presetRevision: updatePrivate ? original.revision : undefined,
+    preset: {
+      input: draft.input,
+      name:
+        draft.input.title ||
+        [...concept.split(/\r?\n/, 1)[0]!].slice(0, 80).join('') ||
+        'Dream #' + draft.id,
+      description: [...concept].slice(0, 500).join(''),
+      coverKey: presetCoverKey.value,
+      isPublic: false,
+      isMature: draft.isMature,
+    },
+  }
+}
+
+async function finishSubmission(attempt: PendingSubmission, epoch: number) {
+  if (attempt.presetSaved || !ownsRequest(epoch, attempt.draft)) return
+  if (!attempt.accepted) {
+    try {
+      // Replay the original draft revision after an ambiguous transport failure.
+      const accepted = await requests.submit(attempt.draft)
+      if (!ownsRequest(epoch, accepted)) return
+      if (!accepted.submittedAt || accepted.status === 'DRAFT')
+        throw new Error('The queue did not return a submission receipt.')
+      attempt.accepted = accepted
+    } catch (error) {
+      if (epoch !== accountEpoch) return
+      failure(error)
+      const status =
+        error instanceof Error && 'status' in error ? error.status : undefined
+      if (
+        status === 400 ||
+        status === 401 ||
+        status === 403 ||
+        status === 422
+      ) {
+        submission.value = undefined
+        requestMessage.value +=
+          ' Your draft is still here; fix the issue and try again.'
+      } else {
+        requestMessage.value +=
+          ' Check My dreams or retry this same submission.'
+      }
+      return
+    }
+  }
+  try {
+    const saved = await presets.save(
+      attempt.presetKey,
+      attempt.preset,
+      attempt.presetRevision,
+    )
+    if (!ownsRequest(epoch, attempt.draft)) return
+    attempt.presetSaved = true
+    requestMessage.value =
+      'Sent to My dreams. Private preset “' + saved.name + '” is in Presets.'
+  } catch (error) {
+    if (epoch !== accountEpoch) return
+    failure(error)
+    requestMessage.value =
+      'Dream sent to My dreams. Preset not confirmed: ' +
+      requestMessage.value +
+      ' Retry preset save without sending another dream.'
+  }
+}
+
+async function loadDrafts(before?: number, preserveNotice = false) {
   if (busy.value || !canCreate.value) return
   const epoch = accountEpoch
   busy.value = true
-  requestMessage.value = ''
-  requestError.value = false
+  // Queue refresh is separate from the last form mutation. Do not erase its
+  // receipt merely because the queue reloaded or the user switched tabs.
+  const keepFormNotice = preserveNotice || !!requestMessage.value
   try {
     const page = await requests.list(before)
     if (epoch !== accountEpoch) return
@@ -1251,7 +1402,7 @@ async function loadDrafts(before?: number) {
     drafts.value = before ? [...drafts.value, ...items] : items
     nextBefore.value = page.nextBefore
   } catch (error) {
-    if (epoch === accountEpoch) failure(error)
+    if (epoch === accountEpoch && !keepFormNotice) failure(error)
   } finally {
     if (epoch === accountEpoch) busy.value = false
   }

@@ -229,11 +229,25 @@ export async function updateDailyDreamPreset(
       revision: { increment: 1 },
     },
   })
-  if (!updated.count) changed()
   const row = await prisma.dailyDreamPreset.findFirst({
     where: { ...presetScope(auth), presetKey, revision: revision + 1 },
   })
-  if (!row) changed()
+  if (
+    !row ||
+    (!updated.count &&
+      !same(
+        normalizeDailyDreamPreset({
+          name: row.name,
+          description: row.description,
+          coverKey: row.coverKey,
+          input: row.input,
+          isPublic: row.isPublic,
+          isMature: row.isMature,
+        }),
+        preset,
+      ))
+  )
+    changed()
   return card(row)
 }
 

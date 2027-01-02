@@ -11,7 +11,7 @@ type ApprovalRow = {
 }
 
 type ApprovalTx = {
-  $queryRaw<T>(query: TemplateStringsArray, ...values: unknown[]): PromiseLike<T>
+  $queryRaw<T>(sql: TemplateStringsArray, ...values: unknown[]): PromiseLike<T>
   artJob: {
     findMany(input: {
       where: {
@@ -53,7 +53,7 @@ const unavailable = () =>
     message: 'Private import owner or receipt changed.',
   })
 
-/** Available to a separately approved producer; the ordinary route installs none. */
+/** Private approval uses the same guarded transaction as the app. */
 export function studioPrivateApprovalDb(
   prisma: ApprovalDb,
   read: ReadPrivateStudioMaterial,

@@ -65,6 +65,17 @@ export const FACE_PRESETS: Record<string, Record<string, number>> = {
 export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
   const userStore = useUserStore()
   const look = ref<AdultLook>({ ...DEFAULT_ADULT_LOOK, gear: {} })
+  const matureLookOptIn = ref(false)
+  const canUseMatureLook = computed(
+    () =>
+      userStore.isLoggedIn &&
+      userStore.isAdmin &&
+      !userStore.isMaturityRestricted &&
+      userStore.showMature,
+  )
+  const matureLook = computed(
+    () => canUseMatureLook.value && matureLookOptIn.value,
+  )
   const character = ref({ ...SERENDIPITY })
   const clip = ref('idle')
   const speed = ref(1)
@@ -115,11 +126,12 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
       () => userStore.user?.id,
       () => userStore.showMature,
       () => userStore.isAdmin,
+      () => userStore.isMaturityRestricted,
     ],
     () => {
       clearShelf()
       clearOwnedPreview()
-      if (!userStore.showMature) look.value = parseAdultLook(look.value, false)
+      setMatureLook(false)
     },
     { flush: 'sync' },
   )
@@ -356,10 +368,15 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
     look.value = { ...look.value, gear }
   }
 
+  function setMatureLook(enabled: boolean) {
+    matureLookOptIn.value = enabled && canUseMatureLook.value
+    if (!matureLookOptIn.value) look.value = parseAdultLook(look.value, false)
+  }
+
   function setInsertable(insertable: AdultInsertableId | '') {
     look.value = {
       ...look.value,
-      insertable: userStore.showMature ? insertable : '',
+      insertable: matureLook.value ? insertable : '',
     }
   }
 
@@ -634,6 +651,7 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
   }
 
   function close() {
+    setMatureLook(false)
     clearShelf()
     clearOwnedPreview()
     stop()
@@ -645,6 +663,9 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
   return {
     character,
     look,
+    matureLook,
+    canUseMatureLook,
+    setMatureLook,
     matureUpload,
     clip,
     speed,

@@ -1,5 +1,16 @@
 <template>
   <main class="kr-surface">
+    <header-page-bar v-if="user.isLoggedIn && user.isAdmin" compact>
+      <div class="flex min-w-0 flex-1 items-center gap-2 text-sm font-bold">
+        <span class="truncate">Zuzu Pinball</span>
+        <NuxtLink
+          to="/admin/zuzu-pinball-workshop"
+          class="btn btn-xs btn-outline ml-auto"
+        >
+          Admin · Workshop
+        </NuxtLink>
+      </div>
+    </header-page-bar>
     <div
       class="mx-auto flex h-full min-h-0 w-full max-w-[1500px] flex-col gap-2 px-2 py-2 sm:px-4"
     >
@@ -19,12 +30,14 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import { useUserStore } from '~/stores/userStore'
 import { canRenderWebGL } from '~/utils/arcade/games'
 
 useSeoMeta(
   gameLinkPreviewMeta('zuzu-pinball', useRuntimeConfig().public.appBaseUrl) ??
     {},
 )
+const user = useUserStore()
 const webglReady = ref(true)
 
 onMounted(() => {

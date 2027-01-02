@@ -1,4 +1,5 @@
 import mariadb from 'mariadb'
+import { stripMatchedQuotes } from './databaseAdapterConfig'
 
 type ConnectorError = Error & {
   code?: string | number
@@ -18,13 +19,19 @@ export type DirectDatabaseProbeResult = {
 }
 
 function readDatabaseSslCa(): string | undefined {
-  const encoded = process.env.DATABASE_SSL_CA_BASE64?.replace(/\s+/g, '')
+  const encodedRaw = process.env.DATABASE_SSL_CA_BASE64
+  const encoded = encodedRaw
+    ? stripMatchedQuotes(encodedRaw).replace(/\s+/g, '')
+    : undefined
   if (encoded) {
     const decoded = Buffer.from(encoded, 'base64').toString('utf8').trim()
     return decoded.includes('BEGIN CERTIFICATE') ? decoded : undefined
   }
 
-  return process.env.DATABASE_SSL_CA?.replace(/\\n/g, '\n').trim() || undefined
+  const plainRaw = process.env.DATABASE_SSL_CA
+  return plainRaw
+    ? stripMatchedQuotes(plainRaw).replace(/\\n/g, '\n').trim() || undefined
+    : undefined
 }
 
 function rejectUnauthorized(): boolean {

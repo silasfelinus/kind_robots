@@ -1,90 +1,104 @@
 // /scripts/prisma-migrate-deploy.mjs
 import { X509Certificate } from 'node:crypto'
+import { realpathSync } from 'node:fs'
 import { writeFile, unlink } from 'node:fs/promises'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import mariadb from 'mariadb'
 import { repairKnownFailedMigrations } from './repair-known-prisma-migrations.mjs'
 import { repairStorybookEndingDeckMigration } from './repair-storybook-ending-deck-migration.mjs'
 import { withConnectionRetry } from './db-connection-retry.mjs'
 
-// Production migration execution must use the explicitly elevated migration
-// credential. DATABASE_URL belongs to the normal application/coding-agent lane
-// and is intentionally not accepted here.
-//
-// Strip surrounding quotes, for the same reason prisma.config.ts strips them
-// from SHADOW_DATABASE_URL: `import 'dotenv/config'` and docker compose's
-// `env_file:` both unquote values as they read them, but `docker run
-// --env-file` does NOT, because it is not a shell parser. So a perfectly
-// ordinary MIGRATION_DATABASE_URL="mysql://..." line in .env reaches this
-// script with the double quote as part of the value, and the failure lands
-// several steps later as an opaque
-//
-//   TypeError [ERR_INVALID_URL]: Invalid URL ... input: '"mysql:/
-//
-// from `new URL(databaseUrl)` further down -- after the CA has already loaded
-// and printed, which makes it read like a certificate problem rather than a
-// quoting one (2026-08-25: this blocked a production migration on Alexandria).
-// The runbook's documented invocation passes the credential from the shell via
-// `-e MIGRATION_DATABASE_URL`, where it is already unquoted; this is the
-// fallback path when it comes from --env-file instead.
-const databaseUrl = process.env.MIGRATION_DATABASE_URL?.trim().replace(
-  /^(["'])(.*)\1$/,
-  '$2',
-)
 const caFilePath = '/tmp/kindrobots-proxysql-ca.pem'
 
-if (!databaseUrl) {
-  throw new Error(
-    'MIGRATION_DATABASE_URL is required for migration execution; DATABASE_URL is intentionally not accepted.',
+function resolveMigrationDatabaseUrl() {
+  // Production migration execution must use the explicitly elevated migration
+  // credential. DATABASE_URL belongs to the normal application/coding-agent lane
+  // and is intentionally not accepted here.
+  //
+  // Strip surrounding quotes, for the same reason prisma.config.ts strips them
+  // from SHADOW_DATABASE_URL: `import 'dotenv/config'` and docker compose's
+  // `env_file:` both unquote values as they read them, but `docker run
+  // --env-file` does NOT, because it is not a shell parser. So a perfectly
+  // ordinary MIGRATION_DATABASE_URL="mysql://..." line in .env reaches this
+  // script with the double quote as part of the value, and the failure lands
+  // several steps later as an opaque
+  //
+  //   TypeError [ERR_INVALID_URL]: Invalid URL ... input: '"mysql:/
+  //
+  // from `new URL(databaseUrl)` further down -- after the CA has already loaded
+  // and printed, which makes it read like a certificate problem rather than a
+  // quoting one (2026-08-25: this blocked a production migration on Alexandria).
+  // The runbook's documented invocation passes the credential from the shell via
+  // `-e MIGRATION_DATABASE_URL`, where it is already unquoted; this is the
+  // fallback path when it comes from --env-file instead.
+  const databaseUrl = process.env.MIGRATION_DATABASE_URL?.trim().replace(
+    /^(["'])(.*)\1$/,
+    '$2',
   )
-}
 
-// The credential boundary has to check the ACCOUNT, not just the variable name.
-//
-// Refusing DATABASE_URL above only stops someone passing the wrong VARIABLE. It
-// does nothing about the wrong VALUE, and on 2026-08-25 that is exactly what
-// production had: .env line 103 defined MIGRATION_DATABASE_URL pointing at
-// `kindrobot`, the ordinary application account, not `kindrobot_migrate`. Every
-// check in this repo passed, because every check looked at the name. The boundary
-// was not merely bypassed, it was inverted -- schema writes would have run as the
-// web process's own user, which is the precise thing the two-lane design exists
-// to prevent.
-//
-// Comparing the two URLs' usernames catches it without hardcoding an account
-// name, so this keeps working if the lanes are ever renamed. DATABASE_URL is
-// normally present here because the migrate container is given --env-file .env
-// (compose passes it too); when it is absent there is nothing to compare and the
-// check is skipped rather than guessed at.
-const appUrlRaw = process.env.DATABASE_URL?.trim().replace(
-  /^(["'])(.*)\1$/,
-  '$2',
-)
-if (appUrlRaw) {
-  let migrateUser
-  let appUser
-  try {
-    migrateUser = new URL(databaseUrl).username
-    appUser = new URL(appUrlRaw).username
-  } catch {
-    // A malformed URL is diagnosed further down with better context; do not
-    // pre-empt it with a confusing message from this check.
-    migrateUser = undefined
-  }
-  if (migrateUser && appUser && migrateUser === appUser) {
+  if (!databaseUrl) {
     throw new Error(
-      `MIGRATION_DATABASE_URL and DATABASE_URL are the same database account ` +
-        `('${migrateUser}'). Schema changes must run as the elevated migration ` +
-        `account, not the application account -- see ` +
-        `docs/runbooks/migration-credential-boundary.md. Regenerate the handoff ` +
-        `file with scripts/provision-migrate-db-lane.sh --apply and source it, ` +
-        `rather than pointing MIGRATION_DATABASE_URL at the app credential.`,
+      'MIGRATION_DATABASE_URL is required for migration execution; DATABASE_URL is intentionally not accepted.',
     )
   }
+
+  // The credential boundary has to check the ACCOUNT, not just the variable name.
+  //
+  // Refusing DATABASE_URL above only stops someone passing the wrong VARIABLE. It
+  // does nothing about the wrong VALUE, and on 2026-08-25 that is exactly what
+  // production had: .env line 103 defined MIGRATION_DATABASE_URL pointing at
+  // `kindrobot`, the ordinary application account, not `kindrobot_migrate`. Every
+  // check in this repo passed, because every check looked at the name. The boundary
+  // was not merely bypassed, it was inverted -- schema writes would have run as the
+  // web process's own user, which is the precise thing the two-lane design exists
+  // to prevent.
+  //
+  // Comparing the two URLs' usernames catches it without hardcoding an account
+  // name, so this keeps working if the lanes are ever renamed. DATABASE_URL is
+  // normally present here because the migrate container is given --env-file .env
+  // (compose passes it too); when it is absent there is nothing to compare and the
+  // check is skipped rather than guessed at.
+  const appUrlRaw = process.env.DATABASE_URL?.trim().replace(
+    /^(["'])(.*)\1$/,
+    '$2',
+  )
+  if (appUrlRaw) {
+    let migrateUser
+    let appUser
+    try {
+      migrateUser = new URL(databaseUrl).username
+      appUser = new URL(appUrlRaw).username
+    } catch {
+      // A malformed URL is diagnosed further down with better context; do not
+      // pre-empt it with a confusing message from this check.
+      migrateUser = undefined
+    }
+    if (migrateUser && appUser && migrateUser === appUser) {
+      throw new Error(
+        `MIGRATION_DATABASE_URL and DATABASE_URL are the same database account ` +
+          `('${migrateUser}'). Schema changes must run as the elevated migration ` +
+          `account, not the application account -- see ` +
+          `docs/runbooks/migration-credential-boundary.md. Regenerate the handoff ` +
+          `file with scripts/provision-migrate-db-lane.sh --apply and source it, ` +
+          `rather than pointing MIGRATION_DATABASE_URL at the app credential.`,
+      )
+    }
+  }
+
+  return databaseUrl
 }
 
-function readDatabaseSslCa() {
-  const encoded = process.env.DATABASE_SSL_CA_BASE64?.replace(/\s+/g, '')
+export function stripMatchedQuotes(value) {
+  return value.trim().replace(/^(["'])([\s\S]*)\1$/, '$2')
+}
+
+export function readDatabaseSslCa() {
+  const encodedRaw = process.env.DATABASE_SSL_CA_BASE64
+  const encoded = encodedRaw
+    ? stripMatchedQuotes(encodedRaw).replace(/\s+/g, '')
+    : undefined
   if (encoded) {
     const decoded = Buffer.from(encoded, 'base64').toString('utf8').trim()
     if (!decoded.includes('BEGIN CERTIFICATE')) {
@@ -95,7 +109,10 @@ function readDatabaseSslCa() {
     return decoded
   }
 
-  const plain = process.env.DATABASE_SSL_CA?.replace(/\\n/g, '\n').trim()
+  const plainRaw = process.env.DATABASE_SSL_CA
+  const plain = plainRaw
+    ? stripMatchedQuotes(plainRaw).replace(/\\n/g, '\n').trim()
+    : undefined
   return plain || undefined
 }
 
@@ -159,6 +176,7 @@ async function createTlsConnection(parsedUrl, sslCa) {
 }
 
 async function main() {
+  const databaseUrl = resolveMigrationDatabaseUrl()
   const sslCa = readDatabaseSslCa()
 
   if (!sslCa) {
@@ -235,4 +253,18 @@ async function main() {
   }
 }
 
-await main()
+function isMainModule() {
+  if (!process.argv[1]) return false
+  try {
+    return (
+      realpathSync(process.argv[1]) ===
+      realpathSync(fileURLToPath(import.meta.url))
+    )
+  } catch {
+    return path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+  }
+}
+
+if (isMainModule()) {
+  await main()
+}

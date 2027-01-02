@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { Mesh, Object3D, SkinnedMesh, Vector3 } from 'three'
+import type { Object3D } from 'three'
+import { Mesh, SkinnedMesh, Vector3 } from 'three'
 import { createHandstandLesson } from '../utils/animatorHandstand'
 import { PRACTICE_RIG } from '../utils/animatorPosePractice'
 import { groundModel } from '../utils/animatorSceneStage'

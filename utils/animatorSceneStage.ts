@@ -7,11 +7,11 @@ import {
   type PoseJoint,
   type PoseRotation,
 } from './animatorPosePractice'
-import {
-  type AnimatorScene,
-  type SceneAssetId,
-  type SceneTransform,
-  type SceneVector,
+import type {
+  AnimatorScene,
+  SceneAssetId,
+  SceneTransform,
+  SceneVector,
 } from './animatorScene'
 import { sampleSceneInstance } from './animatorSceneMotion'
 import {

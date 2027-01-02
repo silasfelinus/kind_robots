@@ -261,9 +261,10 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
       scene.value.timeline,
       frame.value,
     )
-    const next = { ...pose, [part]: angles }
-    if (angles.every((angle) => angle === 0)) delete next[part]
-    edit(id, { pose: next }, part)
+    const next = Object.entries({ ...pose, [part]: angles }).filter(
+      ([name]) => name !== part || angles.some((angle) => angle !== 0),
+    )
+    edit(id, { pose: Object.fromEntries(next) }, part)
   }
 
   function copyPose() {

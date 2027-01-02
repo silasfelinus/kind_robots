@@ -1,5 +1,5 @@
 // prisma/seeds/inspiration-prompts.ts
-// Run: npx ts-node prisma/seeds/inspiration-prompts.ts
+// Run: npx tsx prisma/seeds/inspiration-prompts.ts
 // Or call seedInspirationPrompts() from your main seed script.
 import { PrismaClient } from '../generated/prisma/client'
 import { PrismaMariaDb } from '@prisma/adapter-mariadb'

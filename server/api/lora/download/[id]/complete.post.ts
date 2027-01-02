@@ -2,23 +2,20 @@
 //
 // The import agent reports a claimed download's outcome. On success it has
 // dropped the file into Lora/import (where the watcher catalogs + Resources
-// it); it passes back the resulting resourceId when known. On failure the row
-// is marked FAILED with the error, and — if attempts remain — the claim reaper
-// in claim.post.ts will let it be retried.
-import {
-  createError,
-  defineEventHandler,
-  getRouterParam,
-  readBody,
-} from 'h3'
+// it); it passes back the resulting resourceId when known. On failure, rows
+// with attempts remaining return to PENDING so claim.post.ts retries them
+// unless final: true is set; exhausted rows transition to FAILED.
+import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
 import prisma from '../../../../utils/prisma'
 import { errorHandler } from '../../../../utils/error'
 import { requireMachineUser } from '../../../../utils/authGuard'
+import { completeLoraDownload } from '../../../../utils/loraQueue'
 
 type CompleteBody = {
   success?: boolean
   resourceId?: number | null
   error?: string | null
+  final?: boolean | null
 }
 
 export default defineEventHandler(async (event) => {
@@ -37,18 +34,6 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 400, message: 'Invalid download id.' })
     }
 
-    const existing = await prisma.downloadRequest.findUnique({ where: { id } })
-    if (!existing) {
-      throw createError({ statusCode: 404, message: 'Download not found.' })
-    }
-
-    if (existing.resourceType === 'LANGUAGE_MODEL') {
-      throw createError({
-        statusCode: 409,
-        message: 'Language models require a verified import receipt.',
-      })
-    }
-
     const body = (await readBody<CompleteBody>(event).catch(
       () => null,
     )) as CompleteBody | null
@@ -61,27 +46,22 @@ export default defineEventHandler(async (event) => {
     const errorText =
       typeof body?.error === 'string' ? body.error.slice(0, 4000) : null
 
-    const request = await prisma.downloadRequest.update({
-      where: { id },
-      data: ok
-        ? {
-            status: 'DONE',
-            resourceId,
-            error: null,
-            claimedAt: null,
-          }
-        : {
-            status: 'FAILED',
-            error: errorText || 'Download failed.',
-            claimedAt: null,
-            claimedBy: null,
-          },
+    const result = await completeLoraDownload(prisma, {
+      id,
+      ok,
+      resourceId,
+      errorText,
+      final: body?.final === true,
     })
 
     return {
       success: true,
-      message: ok ? 'Download completed.' : 'Download marked failed.',
-      data: { request },
+      message: ok
+        ? 'Download completed.'
+        : result.requeued
+          ? 'Download returned to queue for retry.'
+          : 'Download marked failed.',
+      data: { request: result.request },
       statusCode: 200,
     }
   } catch (error) {

@@ -5,14 +5,13 @@
 // run out; anything else stops as FAILED with the trainer's own message.
 import { defineEventHandler, getRouterParam, readBody } from 'h3'
 import prisma from '../../../../utils/prisma'
+import { failLoraTraining } from '../../../../utils/loraQueue'
 import {
   findTrainingOr404,
   loraErrorResponse,
   parseTrainingId,
   requireLoraOperator,
 } from '../../../../utils/loraTraining'
-
-const MAX_ATTEMPTS = 3
 
 export default defineEventHandler(async (event) => {
   try {
@@ -28,34 +27,23 @@ export default defineEventHandler(async (event) => {
       body.error || 'Training failed on the render box.',
     ).slice(0, 4000)
 
-    if (row.status !== 'TRAINING') {
-      return {
-        success: true,
-        message: `Training is already ${row.status.toLowerCase()}.`,
-        data: { status: row.status },
-        statusCode: 200,
-      }
-    }
-
-    const retry = body.retryable === true && row.attempts < MAX_ATTEMPTS
-    const updated = await prisma.loraTraining.update({
-      where: { id },
-      data: {
-        status: retry ? 'PENDING' : 'FAILED',
-        error: message,
-        claimedAt: null,
-        claimedBy: null,
-        finishedAt: retry ? null : new Date(),
-        ...(typeof body.logTail === 'string'
-          ? { logTail: body.logTail.slice(-12000) }
-          : {}),
+    const result = await failLoraTraining(prisma, {
+      id,
+      expectedClaim: {
+        status: row.status,
+        claimedAt: row.claimedAt,
+        claimedBy: row.claimedBy,
+        attempts: row.attempts,
       },
+      errorMessage: message,
+      retryable: body.retryable === true,
+      ...(typeof body.logTail === 'string' ? { logTail: body.logTail } : {}),
     })
 
     return {
       success: true,
-      message: retry ? 'Returned to the queue.' : 'Marked failed.',
-      data: { status: updated.status },
+      message: result.retry ? 'Returned to the queue.' : 'Marked failed.',
+      data: { status: result.status },
       statusCode: 200,
     }
   } catch (error) {

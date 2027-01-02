@@ -19,14 +19,22 @@ export default defineEventHandler(async (event) => {
     const row = await findTrainingOr404(id)
 
     if (row.status === 'PENDING' || row.status === 'TRAINING') {
-      await prisma.loraTraining.update({
-        where: { id },
+      const cancelled = await prisma.loraTraining.updateMany({
+        where: { id, status: row.status },
         data: {
           status: 'CANCELLED',
+          claimedAt: null,
+          claimedBy: null,
           finishedAt: new Date(),
           error: 'Cancelled from LoRA Studio.',
         },
       })
+      if (cancelled.count !== 1) {
+        throw createError({
+          statusCode: 409,
+          message: 'Training status changed; refresh before cancelling.',
+        })
+      }
       return {
         success: true,
         message:

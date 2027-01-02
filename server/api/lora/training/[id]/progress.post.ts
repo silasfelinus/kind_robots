@@ -5,6 +5,7 @@
 // LoRA Studio stops the trainer at its next report.
 import { defineEventHandler, getRouterParam, readBody } from 'h3'
 import prisma from '../../../../utils/prisma'
+import { recordLoraTrainingProgress } from '../../../../utils/loraQueue'
 import {
   findTrainingOr404,
   loraErrorResponse,
@@ -48,20 +49,30 @@ export default defineEventHandler(async (event) => {
       at: new Date().toISOString(),
     }
 
-    await prisma.loraTraining.update({
-      where: { id },
-      data: {
-        progress: JSON.stringify(progress),
-        ...(typeof body.logTail === 'string'
-          ? { logTail: body.logTail.slice(-12000) }
-          : {}),
+    const result = await recordLoraTrainingProgress(prisma, {
+      id,
+      expectedClaim: {
+        status: row.status,
+        claimedAt: row.claimedAt,
+        claimedBy: row.claimedBy,
+        attempts: row.attempts,
       },
+      progress: JSON.stringify(progress),
+      ...(typeof body.logTail === 'string' ? { logTail: body.logTail } : {}),
     })
+    if (result.cancelled) {
+      return {
+        success: true,
+        message: `Training is ${result.status.toLowerCase()}; stop.`,
+        data: { cancelled: true, status: result.status },
+        statusCode: 200,
+      }
+    }
 
     return {
       success: true,
       message: 'Progress recorded.',
-      data: { cancelled: false, status: row.status },
+      data: { cancelled: false, status: result.status },
       statusCode: 200,
     }
   } catch (error) {

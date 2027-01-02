@@ -6,6 +6,7 @@ import {
   MESH_IMPORT_PREFIX,
 } from '~/server/utils/meshImportReceipt'
 import { privateStudioStage } from '~/server/utils/studioPrivateStage'
+import { studioUploadRoot } from '~/server/utils/studioPrivateStageWriter'
 import { MESH_NOT_DELETED } from '~/server/utils/meshShowcase'
 import {
   inspectStudioImport,
@@ -68,6 +69,10 @@ export default defineEventHandler(async (event) => {
   }
   return {
     success: true,
-    data: { items, nextCursor: rows.length > PAGE ? rows[PAGE - 1]!.id : null },
+    data: {
+      items,
+      canStagePrivate: Boolean(studioUploadRoot()),
+      nextCursor: rows.length > PAGE ? rows[PAGE - 1]!.id : null,
+    },
   }
 })

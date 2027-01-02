@@ -183,7 +183,7 @@
               :aria-pressed="store.shelfKind === 'unreal'"
               @click="store.chooseShelf('unreal')"
             >
-              Unreal imports
+              {{ importShelfLabel }}
             </button>
           </div>
           <p class="text-sm">
@@ -245,12 +245,16 @@
             </ul>
           </template>
           <template v-else>
+            <animator-private-model-intake
+              v-if="store.canStagePrivate && !userStore.showMature"
+              @added="store.chooseShelf('unreal')"
+            />
             <p class="text-xs">
               Registered imports only. Unregistered Unreal Vault candidates are
               not shown.
             </p>
             <p v-if="!store.shelfLoading && !store.unrealModels.length">
-              No registered Unreal imports on this page.
+              No registered imports on this page.
             </p>
             <ul class="flex flex-col gap-2">
               <li
@@ -262,7 +266,11 @@
                 <button
                   type="button"
                   class="btn btn-outline btn-sm"
-                  :aria-label="`Preview Unreal import: ${asset.title}`"
+                  :aria-label="
+                    asset.producer === 'owner-staged-glb'
+                      ? `Preview private GLB: ${asset.title}`
+                      : `Preview Unreal import: ${asset.title}`
+                  "
                   @click="store.previewOwnedModel(asset.id)"
                 >
                   Preview private import
@@ -420,7 +428,7 @@
             >
               Serendipity · Built-in rig
             </button>
-            <p class="text-sm font-semibold">Registered Unreal imports</p>
+            <p class="text-sm font-semibold">Registered imports</p>
             <p v-if="store.shelfLoading" role="status" class="text-sm">
               Loading your imports…
             </p>
@@ -428,7 +436,7 @@
               v-else-if="!store.unrealModels.length && !store.error"
               class="text-sm"
             >
-              No registered Unreal imports on this page.
+              No registered imports on this page.
             </p>
             <button
               v-for="asset in store.unrealModels"
@@ -817,6 +825,12 @@ const exporting = ref(false)
 const stage = ref<InstanceType<typeof AnimatorStage> | null>(null)
 
 const accountId = computed(() => userStore.user?.id)
+const importShelfLabel = computed(() =>
+  store.canStagePrivate ||
+  store.unrealModels.some((asset) => asset.producer === 'owner-staged-glb')
+    ? 'Imports'
+    : 'Unreal imports',
+)
 const practiceMode = ref(false)
 const lessonsAvailable = ref(false)
 const practiceLesson = ref<PracticeLesson | null>(null)

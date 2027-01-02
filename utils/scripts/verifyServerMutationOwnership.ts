@@ -6,6 +6,10 @@ import type { AuthUser } from '../../server/utils/authUser'
 import { forbidText, requireText } from './lib/sourceText'
 
 process.env.DATABASE_URL ??= 'mysql://user:pass@127.0.0.1:3306/kindrobots'
+const runtimeGlobal = globalThis as typeof globalThis & {
+  useRuntimeConfig?: () => Record<string, unknown>
+}
+runtimeGlobal.useRuntimeConfig ??= () => ({})
 
 const {
   assertServerCreateOwnership,

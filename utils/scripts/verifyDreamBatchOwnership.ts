@@ -4,8 +4,12 @@ import { stripComments } from './lib/sourceText'
 
 process.env.DATABASE_URL ??= 'mysql://user:pass@127.0.0.1:3306/kindrobots'
 
-const { assertDreamMutationInput, dreamBatchCreateFields } =
+type DreamMutationModule = typeof import('../../server/api/dreams/mutation')
+const dreamMutation: DreamMutationModule =
   await import('../../server/api/dreams/mutation')
+const assertDreamMutationInput: DreamMutationModule['assertDreamMutationInput'] =
+  dreamMutation.assertDreamMutationInput
+const { dreamBatchCreateFields } = dreamMutation
 
 assert.equal(
   dreamBatchCreateFields.has('userId'),

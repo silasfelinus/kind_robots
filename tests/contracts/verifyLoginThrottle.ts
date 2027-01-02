@@ -41,7 +41,7 @@ function createIpEvent(ip: string): { event: H3Event; res: MockResponse } {
       return { ...headers }
     },
     removeHeader(name: string) {
-      delete headers[name.toLowerCase()]
+      Reflect.deleteProperty(headers, name.toLowerCase())
     },
   }
   return { event: createEvent(req as never, res as never), res }

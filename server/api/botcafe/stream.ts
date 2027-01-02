@@ -8,6 +8,8 @@ import { safeFetch } from '../../utils/safeFetch'
 import { canSendSiteCloudApiKey } from '../../utils/siteProviderKeyPolicy'
 import { getOpenAiCompatibleEndpoint } from '~/server/utils/openAiCompatible'
 import {
+  attachPrematureCloseAbort,
+  readUpstreamErrorDetail,
   resolveGatedProviderKey,
   resolveOptionalTextServer,
   sendMeteredStream,
@@ -38,9 +40,7 @@ type BotCafeStreamBody = {
 
 export default defineEventHandler(async (event) => {
   const abortController = new AbortController()
-  event.node.res.on('close', () => {
-    if (!event.node.res.writableEnded) abortController.abort()
-  })
+  const detachClose = attachPrematureCloseAbort(event, abortController)
 
   try {
     const auth = await requireApiUser(event)
@@ -117,17 +117,19 @@ export default defineEventHandler(async (event) => {
     )
 
     if (!upstream.ok || !upstream.body) {
-      const details = await upstream.text().catch(() => '')
+      const details = await readUpstreamErrorDetail(upstream, {
+        abortController,
+      })
 
       throw createError({
-        statusCode: upstream.status,
+        statusCode: upstream.ok ? 502 : upstream.status,
         message: `OpenAI-compatible stream failed: ${upstream.statusText}. ${details}`,
       })
     }
 
     setStreamHeaders(event, 'text/event-stream')
 
-    return sendMeteredStream(
+    return await sendMeteredStream(
       event,
       upstream.body,
       'botcafe',
@@ -145,6 +147,13 @@ export default defineEventHandler(async (event) => {
       { abortController },
     )
   } catch (error) {
+    if (
+      abortController.signal.aborted &&
+      (event.node.res.destroyed || event.node.res.writableEnded)
+    ) {
+      return
+    }
+
     const handled = errorHandler(error)
     event.node.res.statusCode = handled.statusCode || 500
 
@@ -152,6 +161,8 @@ export default defineEventHandler(async (event) => {
       success: false,
       message: handled.message || 'Failed to stream BotCafe response.',
     }
+  } finally {
+    detachClose()
   }
 })
 

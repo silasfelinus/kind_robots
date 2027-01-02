@@ -8,10 +8,12 @@ import { safeFetch } from '../../../utils/safeFetch'
 import { canSendSiteCloudApiKey } from '../../../utils/siteProviderKeyPolicy'
 import {
   assertProviderApiKey,
+  attachPrematureCloseAbort,
   buildChatRefId,
   buildCloudProviderAuthHeaders,
   getErrorStatusCode,
   getRuntimeAnthropicKey,
+  readUpstreamErrorDetail,
   resolveGatedProviderKey,
   resolveOptionalTextServer,
   sendMeteredStream,
@@ -37,9 +39,8 @@ type AnthropicStreamBody = {
 }
 
 export default defineEventHandler(async (event) => {
-  // text-generation/t-005 -- see generate/text.post.ts's identical comment.
   const abortController = new AbortController()
-  event.node.req.on('close', () => abortController.abort())
+  const detachClose = attachPrematureCloseAbort(event, abortController)
 
   try {
     const body = await readBody<AnthropicStreamBody>(event)
@@ -120,17 +121,19 @@ export default defineEventHandler(async (event) => {
     )
 
     if (!upstream.ok || !upstream.body) {
-      const errText = await upstream.text().catch(() => '')
+      const errText = await readUpstreamErrorDetail(upstream, {
+        abortController,
+      })
 
       throw createError({
-        statusCode: upstream.status,
+        statusCode: upstream.ok ? 502 : upstream.status,
         message: `Anthropic stream failed: ${upstream.statusText}. ${errText}`,
       })
     }
 
     setStreamHeaders(event, 'text/event-stream')
 
-    return sendMeteredStream(
+    return await sendMeteredStream(
       event,
       upstream.body,
       'anthropic',
@@ -148,6 +151,13 @@ export default defineEventHandler(async (event) => {
       { abortController },
     )
   } catch (error) {
+    if (
+      abortController.signal.aborted &&
+      (event.node.res.destroyed || event.node.res.writableEnded)
+    ) {
+      return
+    }
+
     const statusCode = getErrorStatusCode(error)
     const message = error instanceof Error ? error.message : 'Unknown error'
 
@@ -157,6 +167,8 @@ export default defineEventHandler(async (event) => {
       statusCode,
       message: `Anthropic stream error: ${message}`,
     })
+  } finally {
+    detachClose()
   }
 })
 

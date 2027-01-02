@@ -18,6 +18,11 @@ import {
   type SerendipityLookId,
 } from '@/utils/adultStudio'
 
+import {
+  parseStudioImportClass,
+  type StudioImportClass,
+} from '@/utils/studioImportClassification'
+
 type LibraryImage = { id: number; thumbnailUrl: string; isMature: boolean }
 type StudioMesh = {
   jobId: number
@@ -39,6 +44,7 @@ type OwnImport = {
   bytes: number
   triangles: number
   producer?: 'owner-staged-glb'
+  classification?: StudioImportClass
 }
 type ShelfKind = 'generated' | 'unreal'
 
@@ -103,6 +109,9 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
   const previewOnly = ref(false)
   const matureUpload = ref(false)
   const previewLoading = ref(false)
+  const classifying = ref<number[]>([])
+  const classificationRequests = new Map<number, symbol>()
+  const classificationErrors = ref<Record<number, string>>({})
   let shelfVersion = 0
   let previewRequest: AbortController | null = null
   let ownedUrl = ''
@@ -139,6 +148,9 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
 
   function clearShelf() {
     shelfVersion++
+    classificationRequests.clear()
+    classifying.value = []
+    classificationErrors.value = {}
     ownedModels.value = []
     unrealModels.value = []
     canStagePrivate.value = false
@@ -218,6 +230,54 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
       }
     } finally {
       if (current === shelfVersion) shelfLoading.value = false
+    }
+  }
+
+  async function setImportClassification(id: number, value: string) {
+    const classification = parseStudioImportClass(value)
+    if (
+      !classification ||
+      classifying.value.includes(id) ||
+      !unrealModels.value.some((item) => item.id === id) ||
+      !userStore.isAdmin
+    )
+      return false
+    const owner = userStore.user?.id
+    const current = shelfVersion
+    const request = Symbol()
+    classificationRequests.set(id, request)
+    classifying.value.push(id)
+    delete classificationErrors.value[id]
+    try {
+      const result = await performFetch<{ classification: StudioImportClass }>(
+        `/api/art/meshes/studio-imports/${id}/classification`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ classification }),
+          headers: { 'Content-Type': 'application/json' },
+        },
+        1,
+      )
+      if (current !== shelfVersion || owner !== userStore.user?.id) return false
+      const item = unrealModels.value.find((item) => item.id === id)
+      if (
+        !item ||
+        !result.success ||
+        result.data?.classification !== classification
+      )
+        throw new Error('Classification unavailable.')
+      item.classification = classification
+      return true
+    } catch {
+      if (current === shelfVersion)
+        classificationErrors.value[id] =
+          'Could not save classification. Refresh the import and try again.'
+      return false
+    } finally {
+      if (classificationRequests.get(id) === request) {
+        classificationRequests.delete(id)
+        classifying.value = classifying.value.filter((item) => item !== id)
+      }
     }
   }
 
@@ -707,6 +767,9 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
     shelfKind,
     ownedModels,
     unrealModels,
+    classifying,
+    classificationErrors,
+    setImportClassification,
     canStagePrivate,
     shelfCursor,
     shelfLoading,

@@ -287,6 +287,37 @@
                 class="rounded-xl border border-base-content/15 p-2"
               >
                 <p class="font-semibold">{{ asset.title }}</p>
+                <label class="mt-1 flex flex-wrap items-center gap-2 text-sm">
+                  Model type
+                  <select
+                    class="select select-sm"
+                    :aria-label="'Model type: ' + asset.title"
+                    :disabled="store.classifying.includes(asset.id)"
+                    :value="asset.classification || 'unclassified'"
+                    @change="
+                      chooseImportClass(asset.id, asset.classification, $event)
+                    "
+                  >
+                    <option
+                      v-for="(label, key) in studioImportClasses"
+                      :key="key"
+                      :value="key"
+                    >
+                      {{ label }}
+                    </option>
+                  </select>
+                </label>
+                <p class="my-1 text-xs">
+                  Preview only · no rig or destination is assigned by the model
+                  type.
+                </p>
+                <p
+                  v-if="store.classificationErrors[asset.id]"
+                  role="alert"
+                  class="text-xs text-error"
+                >
+                  {{ store.classificationErrors[asset.id] }}
+                </p>
                 <button
                   type="button"
                   class="btn btn-outline btn-sm"
@@ -832,6 +863,7 @@ import { useAnimatorSceneStore } from '@/stores/animatorSceneStore'
 import { useUserStore } from '@/stores/userStore'
 import type { SceneAssetId } from '@/utils/animatorScene'
 import { useStudioUnrealHandoffStore } from '@/stores/studioUnrealHandoffStore'
+import { studioImportClasses } from '@/utils/studioImportClassification'
 import { studioUnrealSource } from '@/utils/studioUnrealHandoff'
 import { DEBBIE_NATIVE_RIG, debbieNativeClips } from '@/utils/animatorNativeRig'
 import { STUDIO_CLIPS } from '@/utils/animatorClips'
@@ -1061,6 +1093,16 @@ function openPane(next: Pane) {
     store.clearOwnedPreview()
   pane.value = next
   loadSource()
+}
+
+async function chooseImportClass(
+  id: number,
+  previous: string | undefined,
+  event: Event,
+) {
+  const select = event.target as HTMLSelectElement
+  if (!(await store.setImportClassification(id, select.value)))
+    select.value = previous || 'unclassified'
 }
 
 function reviewUnreal(id: string) {

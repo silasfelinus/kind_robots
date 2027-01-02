@@ -11,6 +11,19 @@ import {
   type ReadPrivateStudioMaterial,
 } from './privateStudioMeshReceipt'
 
+import { parseStudioImportClass } from '../../utils/studioImportClassification'
+
+export function studioImportClassification(payload: unknown) {
+  try {
+    const row = typeof payload === 'string' ? JSON.parse(payload) : payload
+    return (
+      parseStudioImportClass(row?.studioDraft?.classification) ?? 'unclassified'
+    )
+  } catch {
+    return 'unclassified' as const
+  }
+}
+
 export function studioRegistrationMatches(
   row: { userId: number | null; payload: unknown },
   userId: number,
@@ -97,6 +110,7 @@ export async function inspectStudioImport(
       item: {
         id: row.id,
         title: item.title,
+        classification: studioImportClassification(row.payload),
         producer: item.producer,
         bytes: item.bytes,
         triangles: item.triangles,
@@ -131,6 +145,7 @@ export async function inspectStudioImport(
     item: {
       id: row.id,
       title: item.title,
+      classification: studioImportClassification(row.payload),
       bytes: item.bytes,
       triangles: item.triangles,
     },

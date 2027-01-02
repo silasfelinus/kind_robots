@@ -74,6 +74,7 @@ try {
   for (const width of [390, 768, 1440]) {
     const page = await browser.newPage({ viewport: { width, height: 850 } })
     const hits = []
+    let classification = 'unclassified'
     const candidate = 'a'.repeat(64)
     let vaultOffline = false
     let registered = false
@@ -156,10 +157,21 @@ try {
         registered = true
         return send({ id: 81 })
       }
+      if (u.pathname === '/api/art/meshes/studio-imports/81/classification') {
+        assert.equal(route.request().method(), 'PATCH')
+        classification = route.request().postDataJSON().classification
+        return send({ classification })
+      }
       if (u.pathname === '/api/art/meshes/studio-imports') {
         return send({
           items: [
-            { id: 81, title: 'Private imported prop', bytes: 40, triangles: 1 },
+            {
+              id: 81,
+              title: 'Private imported prop',
+              bytes: 40,
+              triangles: 1,
+              classification,
+            },
           ],
           nextCursor: null,
         })
@@ -219,6 +231,33 @@ try {
       )
       .waitFor({ state: 'attached' })
     assert.deepEqual(hits, ['original', 'optimized', 'unreal'])
+    const modelClass = page.getByLabel('Model type: Private imported prop')
+    assert.equal(await modelClass.inputValue(), 'unclassified')
+    await modelClass.selectOption('prop')
+    await page.waitForFunction(
+      () =>
+        ![...document.querySelectorAll('select')].find(
+          (s) =>
+            s.getAttribute('aria-label') ===
+            'Model type: Private imported prop',
+        )?.disabled,
+    )
+    assert.equal(await modelClass.inputValue(), 'prop')
+    assert.equal(classification, 'prop')
+    assert.equal(
+      await page
+        .getByText(
+          'Preview only · no rig or destination is assigned by the model type.',
+        )
+        .count(),
+      1,
+    )
+    await page.getByRole('button', { name: 'Generated', exact: true }).click()
+    await page
+      .getByRole('button', { name: 'Unreal imports', exact: true })
+      .click()
+    await modelClass.waitFor()
+    assert.equal(await modelClass.inputValue(), 'prop')
     await page.getByRole('button', { name: 'Load more Vault models' }).click()
     await page
       .getByRole('button', {

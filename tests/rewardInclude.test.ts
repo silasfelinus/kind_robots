@@ -208,6 +208,11 @@ test('rewardInclude bounds relations and exposes _count totals', () => {
   assert.equal(reactionSelect.comment, true)
 })
 
+function requireCaptured(fixture: RewardFixtureState): CapturedRewardQuery {
+  assert.ok(fixture.captured, 'Expected prisma.reward.findUnique to be called')
+  return fixture.captured
+}
+
 test('GET /api/rewards/:id filters relations and _count', async () => {
   const { handler, fixture } = await loadRewardGetHandler()
 
@@ -215,33 +220,30 @@ test('GET /api/rewards/:id filters relations and _count', async () => {
   fixture.captured = null
   const anonRes = await handler(makeEvent(42))
   assert.equal(anonRes.success, true)
-  assert.ok(fixture.captured)
+  const anonQuery = requireCaptured(fixture)
 
   for (const blobField of FORBIDDEN_ART_IMAGE_BLOBS) {
-    assert.equal(fixture.captured.include.ArtImage.select[blobField], undefined)
+    assert.equal(anonQuery.include.ArtImage.select[blobField], undefined)
   }
 
   const expectedAnonWhere = { AND: [{ isPublic: true }, { isMature: false }] }
-  assert.deepEqual(fixture.captured.include.Characters.where, expectedAnonWhere)
+  assert.deepEqual(anonQuery.include.Characters.where, expectedAnonWhere)
   assert.equal(
-    fixture.captured.include.Characters.take,
+    anonQuery.include.Characters.take,
     REWARD_DETAIL_CHARACTER_LIMIT,
   )
   assert.deepEqual(
-    fixture.captured.include._count.select.Characters.where,
+    anonQuery.include._count.select.Characters.where,
     expectedAnonWhere,
   )
-  assert.deepEqual(fixture.captured.include.Dreams.where, expectedAnonWhere)
-  assert.equal(fixture.captured.include.Dreams.take, REWARD_DETAIL_DREAM_LIMIT)
+  assert.deepEqual(anonQuery.include.Dreams.where, expectedAnonWhere)
+  assert.equal(anonQuery.include.Dreams.take, REWARD_DETAIL_DREAM_LIMIT)
   assert.deepEqual(
-    fixture.captured.include._count.select.Dreams.where,
+    anonQuery.include._count.select.Dreams.where,
     expectedAnonWhere,
   )
-  assert.equal(
-    fixture.captured.include.Reactions.take,
-    REWARD_DETAIL_REACTION_LIMIT,
-  )
-  assert.equal(fixture.captured.include._count.select.Reactions, true)
+  assert.equal(anonQuery.include.Reactions.take, REWARD_DETAIL_REACTION_LIMIT)
+  assert.equal(anonQuery.include._count.select.Reactions, true)
 
   fixture.auth = {
     user: { id: 7, Role: 'USER', showMature: true },
@@ -250,15 +252,12 @@ test('GET /api/rewards/:id filters relations and _count', async () => {
   fixture.captured = null
   const adultRes = await handler(makeEvent(42))
   assert.equal(adultRes.success, true)
-  assert.ok(fixture.captured)
+  const adultQuery = requireCaptured(fixture)
 
   const expectedAdultWhere = { OR: [{ isPublic: true }, { userId: 7 }] }
+  assert.deepEqual(adultQuery.include.Characters.where, expectedAdultWhere)
   assert.deepEqual(
-    fixture.captured.include.Characters.where,
-    expectedAdultWhere,
-  )
-  assert.deepEqual(
-    fixture.captured.include._count.select.Characters.where,
+    adultQuery.include._count.select.Characters.where,
     expectedAdultWhere,
   )
 
@@ -274,12 +273,12 @@ test('GET /api/rewards/:id filters relations and _count', async () => {
   fixture.captured = null
   const childAdminRes = await handler(makeEvent(42))
   assert.equal(childAdminRes.success, true)
-  assert.ok(fixture.captured)
+  const childAdminQuery = requireCaptured(fixture)
 
-  assert.deepEqual(fixture.captured.include.Characters.where, {
+  assert.deepEqual(childAdminQuery.include.Characters.where, {
     isMature: false,
   })
-  assert.deepEqual(fixture.captured.include._count.select.Characters.where, {
+  assert.deepEqual(childAdminQuery.include._count.select.Characters.where, {
     isMature: false,
   })
 })

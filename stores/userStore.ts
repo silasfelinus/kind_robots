@@ -790,6 +790,75 @@ export const useUserStore = defineStore('userStore', () => {
     }
   }
 
+  async function completeGoogleLogin() {
+    startLoading(setLoading)
+
+    try {
+      lastError.value = null
+
+      const res = await performFetch<LoginResponseData>(
+        '/api/auth/google/session',
+        {
+          method: 'POST',
+          credentials: 'same-origin',
+        },
+      )
+
+      if (!res.success || !res.data) {
+        const message = res.message || 'Google login failed'
+        handleError(new Error(message), 'completeGoogleLogin')
+        lastError.value = message
+        return { success: false, message }
+      }
+
+      const loginData = normalizeLoginData(res.data)
+
+      if (!loginData.user?.id || loginData.user.id === 10) {
+        const message =
+          loginData.user?.id === 10
+            ? 'Kind Guest is not a login account.'
+            : 'Google login response did not include a valid user.'
+        handleError(new Error(message), 'completeGoogleLogin')
+        lastError.value = message
+        return { success: false, message }
+      }
+
+      if (!loginData.token) {
+        const message = 'Google login response did not include a token.'
+        handleError(new Error(message), 'completeGoogleLogin')
+        lastError.value = message
+        return { success: false, message }
+      }
+
+      await setUser(loginData.user)
+      setGoogleToken(true)
+      setToken(loginData.token)
+
+      const { useLoginManagerStore } = await import('@/stores/loginStore')
+      useLoginManagerStore().captureCurrentSession()
+
+      initialized.value = true
+      lastError.value = null
+
+      return {
+        success: true,
+        message: 'Google login successful.',
+      }
+    } catch (error) {
+      handleError(error, 'completeGoogleLogin')
+      const message =
+        error instanceof Error ? error.message : 'Google login failed'
+      lastError.value = message
+
+      return {
+        success: false,
+        message,
+      }
+    } finally {
+      stopLoading(setLoading)
+    }
+  }
+
   async function register(userData: RegisterUserData) {
     try {
       const res = await performFetch<{ user: User }>('/api/users/register', {
@@ -929,6 +998,7 @@ export const useUserStore = defineStore('userStore', () => {
     trackEarnedKarma,
     initialize,
     login,
+    completeGoogleLogin,
     logout,
     register,
     fetchUsers,

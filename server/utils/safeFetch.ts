@@ -11,10 +11,11 @@
 // misbehaving upstream can't multiply the attacker-controlled stall time by
 // chaining redirects that each take just under the timeout.
 //
-// Response-body size/idle-read enforcement is NOT this module's job: it
-// lives in textProviderService.ts (`sendMeteredStream` for streaming
-// responses, `readJsonWithSizeCap` for one-shot JSON), since those already
-// own the only two places a response body is actually consumed.
+// Streaming SSE/ndjson idle-read enforcement lives in textProviderService.ts
+// (`sendMeteredStream`, `readJsonWithSizeCap`); one-shot binary callers can
+// use `readResponseBytesWithSizeCap` below to enforce a byte cap while
+// reading rather than buffering an unbounded `arrayBuffer()` first.
+import { Buffer } from 'node:buffer'
 import { createError } from 'h3'
 import {
   DEFAULT_MAX_REDIRECTS,
@@ -33,6 +34,17 @@ export type SafeFetchOptions = {
    * `networkSafety.ts`'s module doc for when this is safe to set (an
    * operator-configured endpoint, not a DB-stored/user-settable one). */
   allowLoopback?: boolean
+  /** Restrict the initial URL and every redirect hop to `https:` only. */
+  httpsOnly?: boolean
+  /** Block RFC1918/CGNAT/ULA private ranges on the initial URL and every hop. */
+  blockPrivateRanges?: boolean
+}
+
+export type ReadBytesWithSizeCapOptions = {
+  tooLargeStatusCode?: number
+  tooLargeMessage?: string
+  abortController?: AbortController
+  timeoutMs?: number
 }
 
 /**
@@ -52,7 +64,11 @@ export async function safeFetch(
   const connectTimeoutMs =
     options.connectTimeoutMs ?? DEFAULT_OUTBOUND_CONNECT_TIMEOUT_MS
   const maxRedirects = options.maxRedirects ?? DEFAULT_MAX_REDIRECTS
-  const safetyOptions = { allowLoopback: options.allowLoopback ?? false }
+  const safetyOptions = {
+    allowLoopback: options.allowLoopback ?? false,
+    httpsOnly: options.httpsOnly ?? false,
+    blockPrivateRanges: options.blockPrivateRanges ?? false,
+  }
 
   const validated = await validateOutboundUrl(rawUrl, safetyOptions)
 
@@ -98,6 +114,8 @@ export async function safeFetch(
       if (!isRedirect) {
         return response
       }
+
+      await response.body?.cancel().catch(() => {})
 
       if (redirectsLeft <= 0) {
         throw createError({
@@ -148,4 +166,98 @@ export async function safeFetch(
   } finally {
     clearTimeout(timer)
   }
+}
+
+export async function readResponseBytesWithSizeCap(
+  response: Response,
+  maxBytes: number,
+  options: ReadBytesWithSizeCapOptions = {},
+): Promise<Buffer> {
+  const tooLargeStatusCode = options.tooLargeStatusCode ?? 413
+  const tooLargeMessage =
+    options.tooLargeMessage ?? `Upstream response exceeded ${maxBytes} bytes.`
+
+  const declaredLengthHeader = response.headers.get('content-length')
+  if (declaredLengthHeader) {
+    const declaredLength = Number(declaredLengthHeader)
+    if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+      options.abortController?.abort()
+      await response.body?.cancel().catch(() => {})
+      throw createError({
+        statusCode: tooLargeStatusCode,
+        message: tooLargeMessage,
+      })
+    }
+  }
+
+  if (!response.body) {
+    const bytes = Buffer.from(await response.arrayBuffer())
+    if (bytes.byteLength > maxBytes) {
+      throw createError({
+        statusCode: tooLargeStatusCode,
+        message: tooLargeMessage,
+      })
+    }
+    return bytes
+  }
+
+  const reader = response.body.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+  let timedOut = false
+  let timer: ReturnType<typeof setTimeout> | undefined
+
+  if (options.timeoutMs && options.timeoutMs > 0) {
+    timer = setTimeout(() => {
+      timedOut = true
+      options.abortController?.abort()
+      reader.cancel().catch(() => {})
+    }, options.timeoutMs)
+  }
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+
+      if (done) break
+      if (!value || value.byteLength === 0) continue
+
+      total += value.byteLength
+
+      if (total > maxBytes) {
+        options.abortController?.abort()
+        await reader.cancel().catch(() => {})
+        throw createError({
+          statusCode: tooLargeStatusCode,
+          message: tooLargeMessage,
+        })
+      }
+
+      chunks.push(value)
+    }
+  } catch (error) {
+    if (timedOut) {
+      throw createError({
+        statusCode: 504,
+        message: `Timed out reading upstream response after ${options.timeoutMs}ms.`,
+      })
+    }
+    throw error
+  } finally {
+    if (timer) clearTimeout(timer)
+    try {
+      reader.releaseLock()
+    } catch {
+      // no-op
+    }
+  }
+
+  if (timedOut) {
+    throw createError({
+      statusCode: 504,
+      message: `Timed out reading upstream response after ${options.timeoutMs}ms.`,
+    })
+  }
+
+  return Buffer.concat(chunks, total)
 }

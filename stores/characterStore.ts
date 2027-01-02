@@ -914,7 +914,7 @@ export const useCharacterStore = defineStore('characterStore', () => {
       clearError()
 
       const response = await performFetch<Partial<Character>>(
-        '/api/character/generate',
+        '/api/characters/generate',
         {
           method: 'POST',
           body: JSON.stringify({
@@ -923,12 +923,18 @@ export const useCharacterStore = defineStore('characterStore', () => {
           }),
           headers: { 'Content-Type': 'application/json' },
         },
+        1,
+        60_000,
       )
 
-      if (response.success && response.data) {
-        Object.assign(characterForm.value, response.data)
-        syncToLocalStorage()
+      if (!response.success || !response.data) {
+        throw new Error(
+          response.message || 'Failed to generate character fields',
+        )
       }
+
+      Object.assign(characterForm.value, response.data)
+      syncToLocalStorage()
     } catch (error) {
       handleError(error, 'generating fields')
       setLastError(error, 'Failed to generate character fields')

@@ -8,6 +8,7 @@ subtitle: One daredevil clown, every wall in the room
 summary: Bounce Debbie off the walls and stick the landing. Playtest version.
 description: A circus stunt playground starring Debbie, a daredevil clown. Run, kick off walls, flip, swing and land on something soft, or build a stunt room of your own.
 icon: kind-icon:theater
+image: /arcade/break-a-leg.webp
 route: /play/break-a-leg
 sort: 118
 tutorial:

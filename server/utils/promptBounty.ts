@@ -47,15 +47,15 @@ export async function claimPromptBounty<
   findPrompt: (id: number) => Promise<TPrompt | null>
   runInTransaction: (fn: (tx: TTx) => Promise<TPrompt>) => Promise<TPrompt>
   claimPromptInTx: (
-    tx: TTx,
+    tx: NoInfer<TTx>,
     args: PromptBountyClaimArgs,
   ) => Promise<{ count: number }>
-  findPromptOrThrowInTx: (tx: TTx, id: number) => Promise<TPrompt>
+  findPromptOrThrowInTx: (tx: NoInfer<TTx>, id: number) => Promise<TPrompt>
   awardKarma: (args: {
     userId: number
     reason: 'BOUNTY_CLAIMED'
     refId: string
-    tx: TTx
+    tx: NoInfer<TTx>
   }) => Promise<unknown>
 }): Promise<TPrompt> {
   const prompt = await opts.findPrompt(opts.promptId)
@@ -122,23 +122,23 @@ export async function fulfillPromptBounty<
   findPrompt: (id: number) => Promise<TPrompt | null>
   runInTransaction: (fn: (tx: TTx) => Promise<TPrompt>) => Promise<TPrompt>
   fulfillPromptInTx: (
-    tx: TTx,
+    tx: NoInfer<TTx>,
     args: PromptBountyFulfillArgs,
   ) => Promise<{ count: number }>
-  findPromptOrThrowInTx: (tx: TTx, id: number) => Promise<TPrompt>
+  findPromptOrThrowInTx: (tx: NoInfer<TTx>, id: number) => Promise<TPrompt>
   applyMana: (args: {
     userId: number
     amount: number
     reason: 'BOUNTY_REWARD'
     refId: string
     note: string
-    tx: TTx
+    tx: NoInfer<TTx>
   }) => Promise<unknown>
   awardKarma: (args: {
     userId: number
     reason: 'BOUNTY_FULFILLED'
     refId: string
-    tx: TTx
+    tx: NoInfer<TTx>
   }) => Promise<unknown>
 }): Promise<TPrompt> {
   const prompt = await opts.findPrompt(opts.promptId)

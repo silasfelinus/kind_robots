@@ -36,8 +36,9 @@ export default defineEventHandler(async (event) => {
       findPrompt: (promptId) =>
         prisma.prompt.findUnique({ where: { id: promptId } }),
       runInTransaction,
-      claimPromptInTx: (tx, args) => tx.prompt.updateMany(args),
-      findPromptOrThrowInTx: (tx, promptId) =>
+      claimPromptInTx: (tx: TransactionClient, args) =>
+        tx.prompt.updateMany(args),
+      findPromptOrThrowInTx: (tx: TransactionClient, promptId) =>
         tx.prompt.findUniqueOrThrow({ where: { id: promptId } }),
       awardKarma,
     })

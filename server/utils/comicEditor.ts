@@ -5,17 +5,16 @@
 // Standards, schema and validation live in utils/comicEditor.ts.
 //
 // `useRuntimeConfig` is auto-imported by Nitro (see server/utils/structuredCompletion.ts).
-import Anthropic from '@anthropic-ai/sdk'
 import { createError } from 'h3'
 import prisma from '@/server/utils/prisma'
 import { getRuntimeAnthropicKey } from '@/server/utils/textProviderService'
 import {
-  COMIC_EDITOR_MODEL,
-  COMIC_EDITOR_SCHEMA,
-  COMIC_EDITOR_SYSTEM,
+  parseComicEditorCritique,
+  requestComicEditorCritique,
+} from './comicEditorAnthropic'
+import {
   comicEditorCritiqueText,
   composeComicEditorRequest,
-  normalizeComicEditorCritique,
   type ComicEditorContext,
   type ComicEditorCritique,
   type ComicEditorTarget,
@@ -29,16 +28,8 @@ type CritiqueRow = NonNullable<
   Awaited<ReturnType<typeof prisma.comicCritique.findUnique>>
 >
 
-function parseCritique(raw: string): ComicEditorCritique | null {
-  try {
-    return normalizeComicEditorCritique(JSON.parse(raw))
-  } catch {
-    return null
-  }
-}
-
 export function toComicCritiqueDto(row: CritiqueRow): ComicCritiqueDto {
-  const critique = parseCritique(row.body)
+  const critique = parseComicEditorCritique(row.body)
   return {
     id: row.id,
     createdAt: row.createdAt.toISOString(),
@@ -180,7 +171,7 @@ async function threadFor(parentId: number | null, seriesId: number) {
       where: { id: cursor, seriesId },
     })
     if (!row) break
-    const stored = parseCritique(row.body)
+    const stored = parseComicEditorCritique(row.body)
     turns.unshift({
       role: 'editor',
       text: stored
@@ -203,48 +194,12 @@ async function askEditor(
       message: 'The editor needs ANTHROPIC_API_KEY on the server.',
     })
   }
-  const client = new Anthropic({
+  return requestComicEditorCritique({
     apiKey,
-    timeout: EDITOR_TIMEOUT_MS,
+    request,
+    timeoutMs: EDITOR_TIMEOUT_MS,
     maxRetries: 1,
   })
-  const response = await client.beta.messages.create({
-    model: COMIC_EDITOR_MODEL,
-    max_tokens: 16000,
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
-    thinking: { type: 'adaptive' },
-    output_config: {
-      effort: 'high',
-      format: { type: 'json_schema', schema: COMIC_EDITOR_SCHEMA },
-    },
-    system: [
-      {
-        type: 'text',
-        text: COMIC_EDITOR_SYSTEM,
-        cache_control: { type: 'ephemeral' },
-      },
-    ],
-    messages: [{ role: 'user', content: request }],
-  })
-  if (response.stop_reason === 'refusal') {
-    throw createError({
-      statusCode: 422,
-      message: 'The editor declined to judge this one.',
-    })
-  }
-  const text = response.content
-    .map((block) => (block.type === 'text' ? block.text : ''))
-    .join('')
-    .trim()
-  const critique = parseCritique(text)
-  if (!critique) {
-    throw createError({
-      statusCode: 502,
-      message: 'The editor returned something unreadable. Try again.',
-    })
-  }
-  return { critique, model: response.model }
 }
 
 export async function runComicEditor(input: {

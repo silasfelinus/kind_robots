@@ -7,7 +7,7 @@ import {
   type Instrument,
   nearest,
   RATE,
-  record,
+  recordTape,
   type Recording,
   RECORDINGS,
 } from './instruments'
@@ -189,7 +189,7 @@ export class LabSounds {
         context.sampleRate,
       )
     for (const recording of RECORDINGS)
-      this.tapes.set(recording, keep([yield* record(recording)]))
+      this.tapes.set(recording, keep([yield* recordTape(recording)]))
   }
 
   private work() {

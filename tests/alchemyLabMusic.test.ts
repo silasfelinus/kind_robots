@@ -6,7 +6,7 @@ import {
   hz,
   nearest,
   RATE,
-  record,
+  recordTape,
   RECORDINGS,
 } from '../utils/alchemyLabStage/instruments'
 import {
@@ -31,7 +31,7 @@ function finish<T>(work: Generator<void, T>): T {
 
 test('every recording is in tune, clean and quiet at both ends', () => {
   for (const recording of RECORDINGS) {
-    const tape = finish(record(recording))
+    const tape = finish(recordTape(recording))
     const name = `${recording.instrument} ${recording.root}`
     assert.ok(tape.every(Number.isFinite), name)
     const most = tape.reduce((top, value) => Math.max(top, Math.abs(value)), 0)

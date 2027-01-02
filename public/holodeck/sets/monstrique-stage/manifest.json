@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "sets": {
+    "monstrique-stage": [
+      {
+        "file": "draculina.glb",
+        "bytes": 1728976,
+        "sha256": "0e2c3b9d92ac79ddc3cf7acaf7f3e6da31e361c048436dbaf7f0e2576fedffa6"
+      },
+      {
+        "file": "siobhan.glb",
+        "bytes": 2373256,
+        "sha256": "1acf0186570cb2a5869356f64c758daccdf09cd4fd5a8ad9c0cf9b85986219d6"
+      }
+    ]
+  }
+}

@@ -144,7 +144,7 @@ test('Brevo non-JSON and unsafe-code errors omit body and email', async () => {
 })
 
 test('thrown fetch error redacts emails and API key', async () => {
-  const recipient = 'dana.net@example.com'
+  const recipient = 'dana+alerts@example.com'
   const encodedRecipient = encodeURIComponent(recipient)
   const apiKey = 'xkeysib-super-secret-value'
 
@@ -167,8 +167,12 @@ test('thrown fetch error redacts emails and API key', async () => {
       const combined = `${errors.join('\n')}\n${result.error || ''}`
       assert.equal(combined.includes(recipient), false)
       assert.equal(combined.includes(encodedRecipient), false)
+      assert.equal(combined.includes('dana'), false)
       assert.equal(combined.includes(apiKey), false)
-      assert.match(errors[0] || '', /\[REDACTED_EMAIL\]/)
+      assert.equal(
+        errors[0],
+        '[email] Brevo send threw (Error): request failed for [REDACTED_EMAIL] ([REDACTED_EMAIL]) key=[REDACTED]',
+      )
     },
   )
 })

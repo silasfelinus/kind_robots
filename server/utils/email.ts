@@ -71,7 +71,8 @@ export function appBaseUrl(): string {
 const BREVO_ERROR_CODE_PATTERN = /^[a-z0-9_-]{1,64}$/i
 const HEX_SECRET_PATTERN = /^[a-f0-9]{32,}$/i
 const EMAIL_ADDRESS_PATTERN = /[^\s@<>"'`,;:()[\]]+@[^\s@<>"'`,;:()[\]]+/g
-const ENCODED_EMAIL_ADDRESS_PATTERN = /[A-Z0-9._+-]+%40[A-Z0-9.-]+/gi
+const ENCODED_EMAIL_ADDRESS_PATTERN =
+  /(?:[A-Z0-9._+-]|%(?!20|40|0[9AD]|2[26789C]|3[A-E]|5[BD])[0-9A-F]{2})+%40(?:[A-Z0-9.-]|%2E)+/gi
 
 function extractBrevoErrorCode(body: string): string | null {
   if (!body) return null

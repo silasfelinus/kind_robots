@@ -23,7 +23,7 @@
     >
       <nav
         aria-label="Studio workflow"
-        class="grid grid-cols-4 gap-1 lg:grid-cols-8"
+        class="grid grid-cols-5 gap-1 lg:grid-cols-9"
       >
         <button
           v-for="item in steps"
@@ -70,6 +70,9 @@
       :phase="pane"
       @model="openPane('model')"
       @existing-art="openOriginalArtUpload"
+    />
+    <animator-model-catalog
+      v-else-if="ready && userStore.isAdmin && pane === 'catalog'"
     />
     <mesh-workshop
       v-else-if="ready && userStore.isAdmin && pane === 'repair'"
@@ -797,6 +800,7 @@ type Pane =
   | 'animate'
   | 'scene'
   | 'owned'
+  | 'catalog'
 const steps: { id: Pane; label: string }[] = [
   { id: 'references', label: 'References' },
   { id: 'model', label: '3D model' },
@@ -806,6 +810,7 @@ const steps: { id: Pane; label: string }[] = [
   { id: 'animate', label: 'Animate' },
   { id: 'scene', label: 'Scene' },
   { id: 'owned', label: 'My models' },
+  { id: 'catalog', label: 'Catalog' },
 ]
 const GEAR_LABELS = {
   top: 'Top',
@@ -822,7 +827,8 @@ const pane = ref<Pane>(
     route.query.stage === 'build' ||
     route.query.stage === 'animate' ||
     route.query.stage === 'scene' ||
-    route.query.stage === 'owned'
+    route.query.stage === 'owned' ||
+    route.query.stage === 'catalog'
     ? route.query.stage
     : 'references',
 )

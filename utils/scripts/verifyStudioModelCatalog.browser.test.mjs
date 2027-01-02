@@ -6,16 +6,31 @@ import { parse, compileScript } from '@vue/compiler-sfc'
 import { build } from 'esbuild'
 import { chromium } from 'playwright'
 
+import {
+  combineStudioModelCatalogs,
+  exactEidoverseOverlap,
+} from '../../server/utils/combinedStudioModelCatalog.ts'
+import { readEidoverseStudioModels } from '../../server/utils/eidoverseStudioCatalog.ts'
 import { readEidoverseToolkitModels } from '../../server/utils/eidoverseToolkitStudioCatalog.ts'
 
 const root = process.cwd()
-const toolkit = readEidoverseToolkitModels(
-  JSON.parse(
-    await readFile(
-      path.join(root, 'server/utils/eidoverseToolkitManifest.json'),
-      'utf8',
-    ),
+const upstream = JSON.parse(
+  await readFile(
+    path.join(root, 'server/utils/eidoverseToolkitManifest.json'),
+    'utf8',
   ),
+)
+const production = JSON.parse(
+  await readFile(
+    path.join(root, 'server/utils/eidoverseCostumeSources.json'),
+    'utf8',
+  ),
+)
+const toolkit = readEidoverseToolkitModels(upstream)
+const worlds = readEidoverseStudioModels(production)
+const duplicates = exactEidoverseOverlap(
+  production.entries.filter(({ kind }) => kind === 'glb'),
+  upstream.models,
 )
 const shadow = {
   '@/stores/userStore':
@@ -104,6 +119,7 @@ try {
     },
   ]
   let fail = false
+  let polyUnavailable = false
   await page.route('https://cdn.polyhaven.com/**', (route) =>
     route.fulfill({ status: 404 }),
   )
@@ -113,6 +129,26 @@ try {
       return route.fulfill({
         contentType: 'text/html',
         body: '<main id="app"></main>',
+      })
+    if (fail && uri.pathname === '/api/animator-studio/model-catalog')
+      return route.fulfill({ status: 503, json: { success: false } })
+    if (
+      uri.pathname === '/api/animator-studio/model-catalog' &&
+      uri.searchParams.get('source') === 'all'
+    )
+      return route.fulfill({
+        json: {
+          success: true,
+          data: combineStudioModelCatalogs(
+            {
+              'poly-haven': polyUnavailable ? [] : models,
+              eidoverse: worlds,
+              'eidoverse-toolkit': toolkit,
+            },
+            duplicates,
+            polyUnavailable ? ['poly-haven'] : [],
+          ),
+        },
       })
     if (uri.pathname === '/api/animator-studio/model-catalog')
       return route.fulfill(
@@ -139,6 +175,33 @@ try {
   await page.addScriptTag({ content: bundle.outputFiles[0].text })
   const tab = page.getByRole('button', { name: 'Catalog', exact: true })
   const panel = page.getByRole('region', { name: 'Studio catalog' })
+  const sources = panel.getByRole('combobox', { name: 'Catalog source' })
+  assert.equal(await sources.inputValue(), 'all')
+  await panel.getByText('190 models', { exact: true }).waitFor()
+  assert.ok((await panel.locator('img').count()) <= 24)
+  await panel
+    .getByRole('button', { name: 'Eidoverse Toolkit: 139 (80 additional)' })
+    .waitFor()
+  await panel.getByRole('searchbox', { name: 'Search 3D models' }).fill('basil')
+  await panel
+    .getByRole('link', { name: 'Open Basil on Eidoverse Toolkit (new tab)' })
+    .waitFor()
+  await panel.getByRole('searchbox', { name: 'Search 3D models' }).fill('')
+  await sources.selectOption('poly-haven')
+  polyUnavailable = true
+  await sources.selectOption('all')
+  await panel.getByText('139 models', { exact: true }).waitFor()
+  await panel
+    .getByText('Poly Haven unavailable. Showing the other sources.', {
+      exact: true,
+    })
+    .waitFor()
+  polyUnavailable = false
+  await panel
+    .getByRole('button', { name: 'Retry missing sources', exact: true })
+    .click()
+  await panel.getByText('190 models', { exact: true }).waitFor()
+  await sources.selectOption('poly-haven')
   await panel.getByText('51 models', { exact: true }).waitFor()
   const { descriptor: catalogFile } = parse(
     await readFile(
@@ -305,17 +368,17 @@ try {
     window.account.isAdmin = true
   })
   await panel
-    .getByText('Could not load the Poly Haven catalog. Try again.', {
+    .getByText('Could not load the model catalogs. Try again.', {
       exact: true,
     })
     .waitFor()
   fail = false
   await panel.getByRole('button', { name: 'Retry', exact: true }).click()
-  await panel.getByText('51 models', { exact: true }).waitFor()
+  await panel.getByText('190 models', { exact: true }).waitFor()
   await page.getByRole('button', { name: '3D model', exact: true }).click()
   assert.equal(await panel.count(), 0)
   await tab.click()
-  await panel.getByText('51 models', { exact: true }).waitFor()
+  await panel.getByText('190 models', { exact: true }).waitFor()
   console.log(
     'Animator Studio Catalog direct load, tab navigation, pagination, search, categories, source link, retry and role loss passed.',
   )

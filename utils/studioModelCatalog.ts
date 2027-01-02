@@ -1,7 +1,16 @@
-export type StudioModelCatalogSource =
+export type StudioModelProvider =
   'poly-haven' | 'eidoverse' | 'eidoverse-toolkit'
 
+export type StudioModelCatalogSource = StudioModelProvider | 'all'
+export type StudioModelSourceCount = {
+  provider: StudioModelProvider
+  listed: number
+  included: number
+}
+
 export type StudioCatalogModel = {
+  provider?: StudioModelProvider
+  providers?: StudioModelProvider[]
   id: string
   title: string
   categories: string[]

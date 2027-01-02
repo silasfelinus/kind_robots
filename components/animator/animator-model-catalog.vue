@@ -30,6 +30,7 @@
       <div class="flex shrink-0 flex-wrap items-baseline gap-x-2">
         <h2 class="text-xl font-bold">3D model catalog</h2>
         <a
+          v-if="source !== 'all'"
           class="link studio-catalog-source-link text-base-content"
           :href="sourceInfo.home"
           target="_blank"
@@ -37,12 +38,14 @@
           >{{ sourceInfo.name }}</a
         >
         <a
+          v-if="source !== 'all'"
           class="link studio-catalog-source-link text-sm text-base-content"
           :href="sourceInfo.license"
           target="_blank"
           rel="noopener noreferrer"
           >CC0</a
         >
+        <span v-else class="badge badge-outline">CC0</span>
         <span class="badge badge-outline">Free</span>
       </div>
       <p class="text-sm">
@@ -57,6 +60,7 @@
             aria-label="Catalog source"
             class="select select-bordered"
           >
+            <option value="all">All model sources</option>
             <option value="poly-haven">Poly Haven</option>
             <option value="eidoverse">Eidoverse Worlds</option>
             <option value="eidoverse-toolkit">Eidoverse Toolkit</option>
@@ -96,6 +100,47 @@
         </button>
       </div>
       <template v-else>
+        <ul
+          v-if="source === 'all'"
+          aria-label="Source totals"
+          class="flex shrink-0 flex-wrap gap-2 text-xs"
+        >
+          <li v-for="summary in catalog.counts" :key="summary.provider">
+            <button
+              class="btn btn-xs btn-outline"
+              type="button"
+              @click="source = summary.provider"
+            >
+              {{ sources[summary.provider].name }}:
+              {{
+                catalog.unavailable.includes(summary.provider)
+                  ? 'unavailable'
+                  : summary.listed
+              }}
+              {{
+                summary.listed !== summary.included
+                  ? '(' + summary.included + ' additional)'
+                  : ''
+              }}
+            </button>
+          </li>
+        </ul>
+        <div
+          v-if="catalog.unavailable.length"
+          class="flex shrink-0 flex-wrap items-center gap-2 text-sm"
+        >
+          <p role="status">
+            {{ catalog.unavailable.map((id) => sources[id].name).join(', ') }}
+            unavailable. Showing the other sources.
+          </p>
+          <button
+            type="button"
+            class="btn btn-outline btn-xs"
+            @click="retryMissingSources"
+          >
+            Retry missing sources
+          </button>
+        </div>
         <p role="status" class="shrink-0 text-sm">
           <span class="font-semibold"
             >{{ total }} {{ total === 1 ? 'model' : 'models' }}</span
@@ -115,11 +160,11 @@
             v-else
             class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6"
           >
-            <li v-for="item in visible" :key="item.id">
+            <li v-for="item in visible" :key="keyFor(item)">
               <a
                 :href="item.sourceUrl"
                 :aria-label="
-                  'Open ' + item.title + ' on ' + sourceInfo.name + ' (new tab)'
+                  'Open ' + item.title + ' on ' + nameFor(item) + ' (new tab)'
                 "
                 target="_blank"
                 rel="noopener noreferrer"
@@ -132,20 +177,23 @@
                     >No preview available</span
                   >
                   <img
-                    v-if="item.thumbnail && !failedImages.has(item.id)"
+                    v-if="item.thumbnail && !failedImages.has(keyFor(item))"
                     :src="item.thumbnail"
                     alt=""
                     loading="lazy"
                     decoding="async"
                     referrerpolicy="no-referrer"
                     class="absolute inset-0 h-full w-full object-cover"
-                    @error="failedImages.add(item.id)"
+                    @error="failedImages.add(keyFor(item))"
                   />
                 </div>
                 <div class="p-2">
                   <h3 class="break-words text-sm font-semibold">
                     {{ item.title }}
                   </h3>
+                  <p v-if="source === 'all'" class="text-xs">
+                    {{ providerNames(item) }}
+                  </p>
                   <span class="text-xs underline">Open source asset</span>
                 </div>
               </a>
@@ -190,12 +238,20 @@ import {
   filterStudioCatalog,
   STUDIO_CATALOG_PAGE_SIZE,
   type StudioModelCatalogSource,
+  type StudioCatalogModel,
 } from '@/utils/studioModelCatalog'
 
 const view = ref<'models' | 'motions'>('models')
 const catalog = useStudioModelCatalogStore()
 const user = useUserStore()
 const sources = {
+  all: {
+    name: 'All model sources',
+    home: '',
+    license: '',
+    status:
+      'Free provider catalogs together. Byte-identical Eidoverse models appear once.',
+  },
   'poly-haven': {
     name: 'Poly Haven',
     home: 'https://polyhaven.com/models',
@@ -222,7 +278,7 @@ const sources = {
   StudioModelCatalogSource,
   { name: string; home: string; license: string; status: string }
 >
-const source = ref<StudioModelCatalogSource>('poly-haven')
+const source = ref<StudioModelCatalogSource>('all')
 const sourceInfo = computed(() => sources[source.value])
 const query = ref('')
 const category = ref('')
@@ -243,6 +299,26 @@ const visible = computed(() => {
   const start = (page.value - 1) * STUDIO_CATALOG_PAGE_SIZE
   return filtered.value.slice(start, start + STUDIO_CATALOG_PAGE_SIZE)
 })
+
+function keyFor(item: StudioCatalogModel) {
+  return (item.provider ?? source.value) + ':' + item.id
+}
+
+function nameFor(item: StudioCatalogModel) {
+  return sources[item.provider ?? source.value].name
+}
+
+function providerNames(item: StudioCatalogModel) {
+  return (item.providers ?? (item.provider ? [item.provider] : []))
+    .map((id) => sources[id].name)
+    .join(' · ')
+}
+
+function retryMissingSources() {
+  catalog.reset()
+  gotoPage(1)
+  void catalog.load(source.value)
+}
 
 function gotoPage(next: number) {
   page.value = next

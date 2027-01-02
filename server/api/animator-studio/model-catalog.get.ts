@@ -4,6 +4,10 @@ import {
   getQuery,
   setResponseHeader,
 } from 'h3'
+import {
+  combineStudioModelCatalogs,
+  exactEidoverseOverlap,
+} from '~/server/utils/combinedStudioModelCatalog'
 import { requireAdminApiUser } from '~/server/utils/authGuard'
 import eidoverseInventory from '~/server/utils/eidoverseCostumeSources.json'
 import { readEidoverseStudioModels } from '~/server/utils/eidoverseStudioCatalog'
@@ -22,6 +26,31 @@ export default defineEventHandler(async (event) => {
         message: 'Administrator session required.',
       })
     const source = getQuery(event).source ?? 'poly-haven'
+    if (source === 'all') {
+      const worlds = readEidoverseStudioModels(eidoverseInventory)
+      const toolkit = readEidoverseToolkitModels(toolkitInventory)
+      const polyHaven = await getPolyHavenModels().catch(() => null)
+      const duplicates = exactEidoverseOverlap(
+        eidoverseInventory.entries.filter(
+          ({ kind, status }) =>
+            kind === 'glb' && status === 'curation-candidate',
+        ),
+        toolkitInventory.models,
+      )
+      return {
+        success: true,
+        data: combineStudioModelCatalogs(
+          {
+            'poly-haven': polyHaven ?? [],
+            eidoverse: worlds,
+            'eidoverse-toolkit': toolkit,
+          },
+          duplicates,
+          polyHaven ? [] : ['poly-haven'],
+        ),
+        statusCode: 200,
+      }
+    }
     if (source === 'eidoverse')
       return {
         success: true,

@@ -217,11 +217,7 @@ function matchesWhere(
       const clauses = Array.isArray(expected) ? expected : [expected]
       if (
         !clauses.every((clause) =>
-          matchesWhere(
-            row,
-            clause as Record<string, unknown>,
-            resolveRelation,
-          ),
+          matchesWhere(row, clause as Record<string, unknown>, resolveRelation),
         )
       ) {
         return false
@@ -243,11 +239,7 @@ function matchesWhere(
       const clauses = Array.isArray(expected) ? expected : [expected]
       if (
         clauses.some((clause) =>
-          matchesWhere(
-            row,
-            clause as Record<string, unknown>,
-            resolveRelation,
-          ),
+          matchesWhere(row, clause as Record<string, unknown>, resolveRelation),
         )
       ) {
         return false
@@ -399,9 +391,7 @@ test('unauthenticated requests are rejected with 401', async () => {
   assert.equal(res.body.success, false)
 })
 
-test(
-  'non-owner adult with showMature=false sees only viewable non-mature edges',
-  async () => {
+test('non-owner adult with showMature=false sees only viewable non-mature edges', async () => {
   state.auth = {
     user: { id: 20, Role: 'USER', showMature: false },
     isAdmin: false,
@@ -436,9 +426,7 @@ test(
   )
 })
 
-test(
-  'non-owner adult with showMature=true sees public and pack mature edges',
-  async () => {
+test('non-owner adult with showMature=true sees public and pack mature edges', async () => {
   state.auth = {
     user: { id: 20, Role: 'USER', showMature: true },
     isAdmin: false,
@@ -455,9 +443,7 @@ test(
   assert.deepEqual(privateProbe.body.data, [])
 })
 
-test(
-  'revoked or missing PACK grants do not expose pack-gated dream relations',
-  async () => {
+test('revoked or missing PACK grants do not expose pack-gated dream relations', async () => {
   state.auth = {
     user: { id: 21, Role: 'USER', showMature: true },
     isAdmin: false,
@@ -471,9 +457,7 @@ test(
   )
 })
 
-test(
-  'CHILD accounts never see mature edges even with showMature=true or ADMIN',
-  async () => {
+test('CHILD accounts never see mature edges even with showMature=true or ADMIN', async () => {
   state.auth = {
     user: { id: 30, Role: 'CHILD', showMature: true },
     isAdmin: false,
@@ -507,9 +491,7 @@ test(
   )
 })
 
-test(
-  'adult ADMIN respects showMature preference for others mature dreams',
-  async () => {
+test('adult ADMIN respects showMature preference for others mature dreams', async () => {
   state.auth = {
     user: { id: 1, Role: 'ADMIN', showMature: false },
     isAdmin: true,

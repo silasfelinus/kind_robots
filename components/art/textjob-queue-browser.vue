@@ -502,6 +502,8 @@ watch(
   { flush: 'sync' },
 )
 let timer: ReturnType<typeof setInterval> | null = null
+let copyTimer: ReturnType<typeof setTimeout> | null = null
+let unmounted = false
 
 const lanePaused = computed(() => !!textJobStore.status?.lane?.paused)
 const claimedJobs = computed(() => textJobStore.claimedJobs)
@@ -703,9 +705,12 @@ async function copyResult(job: TextJobView) {
   if (!job.result?.text) return
   try {
     await navigator.clipboard.writeText(job.result.text)
+    if (unmounted) return
     copiedId.value = job.id
-    setTimeout(() => {
+    if (copyTimer) clearTimeout(copyTimer)
+    copyTimer = setTimeout(() => {
       if (copiedId.value === job.id) copiedId.value = null
+      copyTimer = null
     }, 1500)
   } catch {
     textJobStore.error =
@@ -717,6 +722,7 @@ onMounted(async () => {
   hasMounted.value = true
   if (!userStore.isAdmin) return
   await Promise.all([textJobStore.refresh(), textJobStore.fetchModels()])
+  if (unmounted || !userStore.isAdmin) return
   const first = textJobStore.servedModels[0]
   if (first && !draftModelKey.value)
     draftModelKey.value = `${first.provider}:${first.model}`
@@ -727,7 +733,15 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
-  if (timer) clearInterval(timer)
+  unmounted = true
+  if (timer) {
+    clearInterval(timer)
+    timer = null
+  }
+  if (copyTimer) {
+    clearTimeout(copyTimer)
+    copyTimer = null
+  }
 })
 </script>
 

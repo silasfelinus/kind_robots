@@ -143,6 +143,9 @@ export const useArtSlideshowStore = defineStore('artSlideshowStore', () => {
     settings: sanitizeSettings(null),
   })
 
+  let poolGeneration = 0
+  let arrivalGeneration = 0
+
   const poolIds = computed<number[]>(() => state.pool.map((job) => job.id))
 
   const currentJob = computed<ArtJobRecord | null>(
@@ -198,6 +201,7 @@ export const useArtSlideshowStore = defineStore('artSlideshowStore', () => {
 
   async function fetchDoneJobs(
     pageSize: number,
+    generation: number,
   ): Promise<ArtJobRecord[] | null> {
     const params = new URLSearchParams({
       status: 'DONE',
@@ -210,6 +214,7 @@ export const useArtSlideshowStore = defineStore('artSlideshowStore', () => {
     const res = await performFetch<{ jobs: ArtJobRecord[] }>(
       `/api/art/queue?${params.toString()}`,
     )
+    if (generation !== poolGeneration) return null
     if (!res.success || !res.data) {
       state.error = res.message || 'Failed to load finished art.'
       return null
@@ -224,28 +229,31 @@ export const useArtSlideshowStore = defineStore('artSlideshowStore', () => {
    * would queue the entire widened window as cut-to-front slides. Genuinely new
    * renders come from pollArrivals, which watches the head of the queue.
    */
-  async function refreshPool(): Promise<void> {
-    if (state.loadingPool) return
+  async function refreshPool(options: { force?: boolean } = {}): Promise<void> {
+    if (state.loadingPool && !options.force) return
+    const generation = ++poolGeneration
     state.loadingPool = true
     try {
-      const jobs = await fetchDoneJobs(state.settings.depth)
-      if (!jobs) return
+      const jobs = await fetchDoneJobs(state.settings.depth, generation)
+      if (!jobs || generation !== poolGeneration) return
       ingest(jobs, true)
       if (state.currentId === null) advance()
     } finally {
-      state.loadingPool = false
+      if (generation === poolGeneration) state.loadingPool = false
     }
   }
 
   async function pollArrivals(): Promise<void> {
     if (state.pollingArrivals || state.loadingPool) return
+    const poolGen = poolGeneration
+    const arrivalGen = ++arrivalGeneration
     state.pollingArrivals = true
     try {
-      const jobs = await fetchDoneJobs(ARRIVAL_HEAD_SIZE)
-      if (!jobs) return
+      const jobs = await fetchDoneJobs(ARRIVAL_HEAD_SIZE, poolGen)
+      if (!jobs || poolGen !== poolGeneration) return
       ingest(jobs, !state.seenIds.length)
     } finally {
-      state.pollingArrivals = false
+      if (arrivalGen === arrivalGeneration) state.pollingArrivals = false
     }
   }
 
@@ -283,7 +291,7 @@ export const useArtSlideshowStore = defineStore('artSlideshowStore', () => {
     state.settings.depth = next
     persist()
     state.pool = mergeSlideshowPool(state.pool, [], next)
-    await refreshPool()
+    await refreshPool({ force: true })
   }
 
   async function setMaturity(maturity: GalleryMaturityFilter): Promise<void> {
@@ -291,7 +299,7 @@ export const useArtSlideshowStore = defineStore('artSlideshowStore', () => {
     state.settings.maturity = maturity
     persist()
     reset()
-    await refreshPool()
+    await refreshPool({ force: true })
   }
 
   function setIntervalSeconds(seconds: number): void {
@@ -325,11 +333,15 @@ export const useArtSlideshowStore = defineStore('artSlideshowStore', () => {
   }
 
   function reset(): void {
+    poolGeneration += 1
+    arrivalGeneration += 1
     state.pool = []
     state.seenIds = []
     state.freshIds = []
     state.history = []
     state.currentId = null
+    state.loadingPool = false
+    state.pollingArrivals = false
     state.error = null
   }
 

@@ -122,23 +122,40 @@ export const useArtArchiveStore = defineStore('artArchiveStore', () => {
   const pageCount = computed(() => Math.max(1, Math.ceil(total.value / pageSize.value)))
   const selectedCount = computed(() => selectedIds.value.length)
 
+  let entriesGeneration = 0
+  let detailGeneration = 0
+
   async function fetchEntries(resetPage = false) {
+    const generation = ++entriesGeneration
     if (resetPage) page.value = 1
     loading.value = true
     error.value = ''
-    const params = new URLSearchParams({ page: String(page.value), pageSize: String(pageSize.value) })
-    for (const [key, value] of Object.entries(filters.value)) if (value) params.set(key, String(value))
-    const response = await performFetch<ListPayload>(`/api/admin/art-archive/entries?${params}`)
-    if (response.success && response.data) {
-      entries.value = response.data.entries
-      total.value = response.data.total
-      page.value = response.data.page
-      pageSize.value = response.data.pageSize
-      const visibleIds = new Set(entries.value.map((entry) => entry.id))
-      selectedIds.value = selectedIds.value.filter((id) => visibleIds.has(id))
-      void fetchEntryJobs(entries.value.map((entry) => entry.id))
-    } else error.value = response.message || 'Could not load the archive.'
-    loading.value = false
+    try {
+      const params = new URLSearchParams({
+        page: String(page.value),
+        pageSize: String(pageSize.value),
+      })
+      for (const [key, value] of Object.entries(filters.value)) {
+        if (value) params.set(key, String(value))
+      }
+      const response = await performFetch<ListPayload>(
+        `/api/admin/art-archive/entries?${params}`,
+      )
+      if (generation !== entriesGeneration) return
+      if (response.success && response.data) {
+        entries.value = response.data.entries
+        total.value = response.data.total
+        page.value = response.data.page
+        pageSize.value = response.data.pageSize
+        const visibleIds = new Set(entries.value.map((entry) => entry.id))
+        selectedIds.value = selectedIds.value.filter((id) => visibleIds.has(id))
+        void fetchEntryJobs(entries.value.map((entry) => entry.id))
+      } else {
+        error.value = response.message || 'Could not load the archive.'
+      }
+    } finally {
+      if (generation === entriesGeneration) loading.value = false
+    }
   }
 
   /** art-archive/t-028: backfills any recent preset-job history for the
@@ -174,15 +191,28 @@ export const useArtArchiveStore = defineStore('artArchiveStore', () => {
   }
 
   async function selectEntry(id: number) {
+    const generation = ++detailGeneration
     detailLoading.value = true
     error.value = ''
-    const response = await performFetch<ArchiveEntryDetail>(`/api/admin/art-archive/entries/${id}`)
-    if (response.success && response.data) detail.value = response.data
-    else error.value = response.message || 'Could not load archive entry details.'
-    detailLoading.value = false
+    try {
+      const response = await performFetch<ArchiveEntryDetail>(
+        `/api/admin/art-archive/entries/${id}`,
+      )
+      if (generation !== detailGeneration) return
+      if (response.success && response.data) detail.value = response.data
+      else {
+        error.value = response.message || 'Could not load archive entry details.'
+      }
+    } finally {
+      if (generation === detailGeneration) detailLoading.value = false
+    }
   }
 
-  function clearSelection() { detail.value = null }
+  function clearSelection() {
+    detailGeneration += 1
+    detailLoading.value = false
+    detail.value = null
+  }
   function toggleBatchSelection(id: number) {
     selectedIds.value = selectedIds.value.includes(id)
       ? selectedIds.value.filter((selectedId) => selectedId !== id)

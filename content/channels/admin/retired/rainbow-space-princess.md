@@ -3,6 +3,7 @@ contentType: tab
 channelKey: admin
 tabKey: rainbow-space-princess
 parentTabKey: retired
+navigation: false
 label: Rainbow Princess
 title: Rainbow Space Princess guided flight
 subtitle: Private Pinkwake on-rails preview

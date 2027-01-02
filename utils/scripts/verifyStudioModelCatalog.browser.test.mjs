@@ -6,7 +6,17 @@ import { parse, compileScript } from '@vue/compiler-sfc'
 import { build } from 'esbuild'
 import { chromium } from 'playwright'
 
+import { readEidoverseToolkitModels } from '../../server/utils/eidoverseToolkitStudioCatalog.ts'
+
 const root = process.cwd()
+const toolkit = readEidoverseToolkitModels(
+  JSON.parse(
+    await readFile(
+      path.join(root, 'server/utils/eidoverseToolkitManifest.json'),
+      'utf8',
+    ),
+  ),
+)
 const shadow = {
   '@/stores/userStore':
     "import { reactive } from 'vue'; export const user = reactive({user:{id:7},token:7,isAdmin:true,showMature:false,initialize:async()=>{}}); export const useUserStore=()=>user",
@@ -113,7 +123,9 @@ try {
                   models:
                     uri.searchParams.get('source') === 'eidoverse'
                       ? eidoverseFixtures
-                      : models,
+                      : uri.searchParams.get('source') === 'eidoverse-toolkit'
+                        ? toolkit
+                        : models,
                 },
               },
             },
@@ -169,6 +181,20 @@ try {
     await panel.getByRole('combobox', { name: 'Model category' }).count(),
     0,
   )
+  await sourceSelect.selectOption('eidoverse-toolkit')
+  await panel.getByText('139 models', { exact: true }).waitFor()
+  await panel
+    .getByRole('combobox', { name: 'Model category' })
+    .selectOption('houseplants')
+  await panel.getByText('5 models', { exact: true }).waitFor()
+  const basil = panel.getByRole('link', {
+    name: 'Open Basil on Eidoverse Toolkit (new tab)',
+  })
+  assert.match(
+    await basil.getAttribute('href'),
+    /SkyeShark\/eidoverse-video\/blob\/[0-9a-f]{40}\/eidoverse\/assets\/models\/houseplants\/basil\.glb$/,
+  )
+  await basil.getByText('No preview available', { exact: true }).waitFor()
   await sourceSelect.selectOption('poly-haven')
   await panel.getByText('51 models', { exact: true }).waitFor()
   await page.evaluate(() => {

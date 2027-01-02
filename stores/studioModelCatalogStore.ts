@@ -35,7 +35,9 @@ export const useStudioModelCatalogStore = defineStore(
           error.value =
             source === 'poly-haven'
               ? 'Could not load the Poly Haven catalog. Try again.'
-              : 'Could not load the Eidoverse Worlds catalog. Try again.'
+              : source === 'eidoverse'
+                ? 'Could not load the Eidoverse Worlds catalog. Try again.'
+                : 'Could not load the Eidoverse Toolkit catalog. Try again.'
       } finally {
         if (request === requestId) loading.value = false
       }

@@ -3,7 +3,12 @@
   <Teleport to="body">
     <div
       ref="rootElement"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Art slideshow"
+      tabindex="-1"
       class="fixed inset-0 z-[100] flex select-none flex-col bg-base-300"
+      @keydown="onDialogKeydown"
       @mousemove="wakeChrome"
       @touchstart="wakeChrome"
     >
@@ -62,6 +67,7 @@
         <transition name="kr-slideshow-fade">
           <header
             v-if="chromeVisible"
+            ref="headerElement"
             class="absolute inset-x-0 top-0 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-b from-base-300/90 to-transparent p-3"
           >
             <div class="flex flex-wrap items-center gap-2">
@@ -409,7 +415,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  onUnmounted,
+  ref,
+  watch,
+} from 'vue'
 import { useArtJobStore } from '@/stores/artJobStore'
 import { useArtStore } from '@/stores/artStore'
 import { useUserStore } from '@/stores/userStore'
@@ -432,6 +446,11 @@ import {
   artJobVisibility,
   type ArtJobOutputKind,
 } from '@/utils/artJobFields'
+import {
+  focusFirstElement,
+  restoreFocus,
+  trapFocusKeydown,
+} from '@/utils/focusTrap'
 
 const emit = defineEmits<{ close: [] }>()
 
@@ -447,6 +466,7 @@ const artStore = useArtStore()
 const userStore = useUserStore()
 
 const rootElement = ref<HTMLElement | null>(null)
+const headerElement = ref<HTMLElement | null>(null)
 const isPlaying = ref(true)
 const settingsOpen = ref(false)
 const isFullscreen = ref(false)
@@ -455,6 +475,7 @@ const showingArrival = ref(false)
 const elapsedMs = ref(0)
 const intervalInput = ref(slideshowStore.settings.intervalSeconds)
 
+let previousFocusedElement: HTMLElement | null = null
 let tickTimer: ReturnType<typeof setInterval> | null = null
 let arrivalTimer: ReturnType<typeof setInterval> | null = null
 let poolTimer: ReturnType<typeof setInterval> | null = null
@@ -666,7 +687,18 @@ function wakeChrome(): void {
   if (chromeTimer) clearTimeout(chromeTimer)
   chromeTimer = setTimeout(() => {
     if (settingsOpen.value || !isPlaying.value) return
+    const active =
+      typeof document !== 'undefined' &&
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null
+    const activeInsideHeader = Boolean(
+      active && headerElement.value?.contains(active),
+    )
     chromeVisible.value = false
+    if (activeInsideHeader) {
+      rootElement.value?.focus()
+    }
   }, CHROME_IDLE_MS)
 }
 
@@ -694,13 +726,41 @@ function close(): void {
   emit('close')
 }
 
+function handleTabKeydown(event: KeyboardEvent): void {
+  if (!chromeVisible.value) {
+    event.preventDefault()
+    wakeChrome()
+    void nextTick(() => {
+      if (!unmounted) focusFirstElement(rootElement.value)
+    })
+    return
+  }
+
+  trapFocusKeydown(event, rootElement.value)
+  wakeChrome()
+}
+
+function onDialogKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Tab') {
+    handleTabKeydown(event)
+  }
+}
+
 function handleKeydown(event: KeyboardEvent): void {
-  const target = event.target as HTMLElement | null
+  if (event.key === 'Tab') {
+    const targetNode = event.target instanceof Node ? event.target : null
+    if (targetNode && rootElement.value?.contains(targetNode)) return
+    handleTabKeydown(event)
+    return
+  }
+
+  const target = event.target instanceof Element ? event.target : null
   if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
 
   switch (event.key) {
     case ' ':
     case 'Spacebar':
+      if (target?.closest('button, a[href], [role="button"]')) return
       event.preventDefault()
       togglePlaying()
       break
@@ -742,7 +802,20 @@ watch(
 )
 
 watch(settingsOpen, (open) => {
-  if (open) wakeChrome()
+  if (open) {
+    wakeChrome()
+    return
+  }
+  void nextTick(() => {
+    if (unmounted || typeof document === 'undefined') return
+    const active =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null
+    if (!active || !rootElement.value?.contains(active)) {
+      focusFirstElement(rootElement.value)
+    }
+  })
 })
 
 watch(canShowSlide, (viewable) => {
@@ -750,14 +823,30 @@ watch(canShowSlide, (viewable) => {
 })
 
 onMounted(async () => {
+  if (typeof document !== 'undefined') {
+    previousFocusedElement =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null
+  }
   slideshowStore.initialize()
   intervalInput.value = slideshowStore.settings.intervalSeconds
   window.addEventListener('keydown', handleKeydown)
   document.addEventListener('fullscreenchange', syncFullscreen)
 
+  await nextTick()
+  if (unmounted) return
+  focusFirstElement(rootElement.value)
+
   await toggleFullscreen()
   if (unmounted) return
   syncFullscreen()
+  if (
+    typeof document !== 'undefined' &&
+    !rootElement.value?.contains(document.activeElement)
+  ) {
+    focusFirstElement(rootElement.value)
+  }
   wakeChrome()
 
   await slideshowStore.refreshPool()
@@ -789,6 +878,11 @@ onBeforeUnmount(() => {
   if (poolTimer) clearInterval(poolTimer)
   if (chromeTimer) clearTimeout(chromeTimer)
   if (arrivalFlashTimer) clearTimeout(arrivalFlashTimer)
+})
+
+onUnmounted(() => {
+  restoreFocus(previousFocusedElement)
+  previousFocusedElement = null
 })
 </script>
 

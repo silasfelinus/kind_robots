@@ -33,6 +33,8 @@
                   : 'bg-base-100 text-base-content/50 hover:bg-base-200'
               "
               type="button"
+              :aria-label="s.label"
+              :aria-pressed="viewSize === s.value"
               :title="s.label"
               @click="viewSize = s.value"
             >
@@ -57,6 +59,7 @@
             class="kr-btn-xs-lg"
             :class="bulkSelectEnabled ? 'btn-primary' : 'btn-ghost'"
             type="button"
+            :aria-pressed="bulkSelectEnabled"
             @click="toggleBulkSelect"
           >
             <Icon name="kind-icon:checklist" class="kr-icon-3-5" />
@@ -73,6 +76,8 @@
           <button
             class="kr-btn-primary-xs-lg"
             type="button"
+            aria-label="Refresh gallery"
+            title="Refresh gallery"
             :disabled="isLoading"
             @click="refreshGallery"
           >
@@ -84,6 +89,8 @@
             v-if="selectedImageForOverlay"
             class="kr-btn-ghost-xs-lg"
             type="button"
+            aria-label="Close image preview"
+            title="Close image preview"
             @click="clearSelectedImage"
           >
             <Icon name="kind-icon:x" class="kr-icon-3-5" />
@@ -98,11 +105,13 @@
           <icon
             name="kind-icon:search"
             class="h-3.5 w-3.5 shrink-0 text-base-content/40"
+            aria-hidden="true"
           />
           <input
             v-model="searchQuery"
             type="search"
             class="min-w-0 flex-1 bg-transparent"
+            :aria-label="activeGroup ? 'Search images' : 'Search collections'"
             :placeholder="
               activeGroup ? 'Search images…' : 'Search collections…'
             "
@@ -432,6 +441,7 @@
             <select
               v-model.number="batchCollectionId"
               class="select select-bordered select-xs bg-base-200"
+              aria-label="Target collection"
               :disabled="isBatchWorking"
             >
               <option :value="null">Choose collection...</option>
@@ -488,6 +498,7 @@
             <select
               v-model="batchIsPublic"
               class="select select-bordered select-xs bg-base-200"
+              aria-label="Batch image visibility"
               :disabled="isBatchWorking"
             >
               <option value="keep">Visibility: keep</option>
@@ -498,6 +509,7 @@
             <select
               v-model="batchIsMature"
               class="select select-bordered select-xs bg-base-200"
+              aria-label="Batch image maturity"
               :disabled="isBatchWorking"
             >
               <option value="keep">Maturity: keep</option>
@@ -549,6 +561,12 @@
                       : 'border-base-300 bg-base-100/90 text-base-content hover:bg-base-200'
                   "
                   type="button"
+                  :aria-label="
+                    isImageSelected(image.id)
+                      ? 'Deselect image'
+                      : 'Select image'
+                  "
+                  :aria-pressed="isImageSelected(image.id)"
                   :title="
                     isImageSelected(image.id)
                       ? 'Deselect image'

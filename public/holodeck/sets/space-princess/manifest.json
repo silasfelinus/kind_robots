@@ -27,6 +27,12 @@
         "core": true
       },
       {
+        "file": "cats.glb",
+        "bytes": 595112,
+        "sha256": "bbd8be605b0b4c1df9cbab05ace8ec7d84a0d369c3c1c1dbe4dba809771298f9",
+        "core": false
+      },
+      {
         "file": "collar.glb",
         "bytes": 108348,
         "sha256": "2002fe01586b39050f2a2d7f84260b5475738d9e25654fd36284de534b6d69fe",
@@ -121,6 +127,30 @@
         "bytes": 234624,
         "sha256": "f36921fffb77ff585a4b03ac0570e64a8c35d67d2316e8b3a1deec2fba5777b1",
         "core": true
+      },
+      {
+        "file": "pilot-azure.glb",
+        "bytes": 634060,
+        "sha256": "7156406977afc7532cb816a749e4721b7d956e4adc8148f8f51bd8ef829601c1",
+        "core": false
+      },
+      {
+        "file": "pilot-maribel.glb",
+        "bytes": 774888,
+        "sha256": "1c6dcde7919b84ebb7ae81defc658e59a31b5b9bed1b5b1febc40cc1e577d8a1",
+        "core": false
+      },
+      {
+        "file": "pilot-solenne.glb",
+        "bytes": 750816,
+        "sha256": "038a60d3b18e81410b9b825500bf828ba18fb278ffd6170dff4d10b10e121f52",
+        "core": false
+      },
+      {
+        "file": "pilot-vivi.glb",
+        "bytes": 716500,
+        "sha256": "ba82e850cb079133a9a55066af86fe41455dfa110ef21ed76a639000b75fd5aa",
+        "core": false
       },
       {
         "file": "pod.glb",

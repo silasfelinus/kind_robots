@@ -6,6 +6,7 @@
 // private), the training is marked DONE, and the example renders are queued.
 import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
 import prisma from '../../../../utils/prisma'
+import { completeLoraTraining } from '../../../../utils/loraQueue'
 import {
   findTrainingOr404,
   loraErrorResponse,
@@ -31,27 +32,19 @@ export default defineEventHandler(async (event) => {
     if (!Number.isSafeInteger(resourceId) || resourceId <= 0) {
       throw createError({ statusCode: 400, message: 'resourceId is required.' })
     }
-    const resource = await prisma.resource.findUnique({
-      where: { id: resourceId },
-      select: { id: true, resourceType: true },
-    })
-    if (!resource || !['LORA', 'LYCORIS'].includes(resource.resourceType)) {
-      throw createError({
-        statusCode: 404,
-        message: `Resource #${resourceId} is not a registered LoRA.`,
-      })
-    }
-    if (row.status !== 'TRAINING') {
-      throw createError({
-        statusCode: 409,
-        message: `Training is ${row.status.toLowerCase()}, not running.`,
-      })
-    }
 
     const training = serializeLoraTraining(row)
-    await prisma.resource.update({
-      where: { id: resourceId },
-      data: {
+    const done = await completeLoraTraining(prisma, {
+      id,
+      expectedClaim: {
+        status: row.status,
+        claimedAt: row.claimedAt,
+        claimedBy: row.claimedBy,
+        attempts: row.attempts,
+        outputFile: row.outputFile,
+      },
+      resourceId,
+      resourceUpdate: {
         customLabel: `${training.name} v${training.version}`,
         defaultTrigger: training.trigger,
         triggerWords: [training.trigger, training.classWord]
@@ -69,28 +62,10 @@ export default defineEventHandler(async (event) => {
         isPublic: false,
         isActive: true,
       },
-    })
-
-    const done = await prisma.loraTraining.update({
-      where: { id },
-      data: {
-        status: 'DONE',
-        resourceId,
-        outputFile:
-          typeof body.outputFile === 'string'
-            ? body.outputFile.slice(0, 512)
-            : row.outputFile,
-        finishedAt: new Date(),
-        error: null,
-        progress: JSON.stringify({
-          phase: 'done',
-          message: `Registered as Resource #${resourceId}.`,
-          at: new Date().toISOString(),
-        }),
-        ...(typeof body.logTail === 'string'
-          ? { logTail: body.logTail.slice(-12000) }
-          : {}),
-      },
+      ...(typeof body.outputFile === 'string'
+        ? { outputFile: body.outputFile }
+        : {}),
+      ...(typeof body.logTail === 'string' ? { logTail: body.logTail } : {}),
     })
 
     let samples: LoraSampleJob[] = []

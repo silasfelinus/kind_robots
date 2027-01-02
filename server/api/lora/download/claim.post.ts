@@ -8,10 +8,11 @@ import { createError, defineEventHandler, readBody } from 'h3'
 import prisma from '../../../utils/prisma'
 import { errorHandler } from '../../../utils/error'
 import { requireMachineUser } from '../../../utils/authGuard'
+import { LORA_DOWNLOAD_MAX_ATTEMPTS } from '../../../utils/loraQueue'
 import { DOWNLOADABLE_RESOURCE_TYPES } from '~/utils/resourceDownloads'
 
 const STALE_CLAIM_MINUTES = 20
-const MAX_ATTEMPTS = 3
+const MAX_ATTEMPTS = LORA_DOWNLOAD_MAX_ATTEMPTS
 const CLAIM_TRIES = 5
 
 type ClaimBody = {
@@ -82,12 +83,15 @@ export default defineEventHandler(async (event) => {
           resourceType: legacyTypes,
           status: candidate.status,
           claimedAt: candidate.claimedAt,
+          claimedBy: candidate.claimedBy,
+          attempts: candidate.attempts,
         },
         data: {
           status: 'CLAIMED',
           claimedAt: new Date(),
           claimedBy,
           attempts: { increment: 1 },
+          error: null,
         },
       })
 

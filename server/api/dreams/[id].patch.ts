@@ -18,6 +18,7 @@ import {
   boundedScenariosRelationFromPatch,
   dreamPatchFields,
   normalizeBoundedDreamIdArray,
+  normalizeDreamPatchTheme,
 } from './mutation'
 import { dreamMutationSelect } from './selects'
 
@@ -39,7 +40,8 @@ export default defineEventHandler(async (event) => {
   try {
     id = getDreamId(event)
 
-    const { user } = await requireApiUser(event)
+    const auth = await requireApiUser(event)
+    const { user } = auth
     const existingDream = await prisma.dream.findUnique({
       where: { id },
       select: {
@@ -60,6 +62,7 @@ export default defineEventHandler(async (event) => {
       dream: existingDream,
       userId: user.id,
       userRole: user.Role,
+      isAdmin: auth.isAdmin,
       action: 'mutate',
     })
 
@@ -74,7 +77,7 @@ export default defineEventHandler(async (event) => {
     })
 
     const body = rawBody
-    await assertDreamRelationsAttachable(body, user.id, user.Role)
+    await assertDreamRelationsAttachable(body, user.id, user.Role, auth.isAdmin)
 
     const dataInput: Prisma.DreamUpdateInput = {}
 
@@ -133,6 +136,13 @@ export default defineEventHandler(async (event) => {
 
     if (body.icon !== undefined) {
       setTextField(dataInput, 'icon', body.icon)
+    }
+
+    if (body.theme !== undefined) {
+      const normalizedTheme = normalizeDreamPatchTheme(body.theme)
+      if (normalizedTheme !== undefined) {
+        dataInput.theme = normalizedTheme
+      }
     }
 
     if (body.designer !== undefined) {

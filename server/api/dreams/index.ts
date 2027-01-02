@@ -17,6 +17,7 @@ type DreamAccessInput = {
   }
   userId?: number | null
   userRole?: string | null
+  isAdmin?: boolean
   action?: DreamAccessAction
 }
 
@@ -285,10 +286,11 @@ export function assertDreamAccess({
   dream,
   userId,
   userRole,
+  isAdmin: isAdminFlag,
   action = 'view',
 }: DreamAccessInput) {
   const isOwner = Boolean(userId && dream.userId === userId)
-  const isAdmin = userRole === 'ADMIN'
+  const isAdmin = Boolean(isAdminFlag || userRole === 'ADMIN')
 
   if (isOwner || isAdmin) return
 

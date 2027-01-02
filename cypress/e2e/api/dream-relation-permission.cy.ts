@@ -124,6 +124,27 @@ describe('Dream relation permission gate', () => {
     })
   })
 
+  it('forbids attaching another user private Character on Dream batch creation', () => {
+    expect(privateCharacterId).to.exist
+
+    cy.request<ApiResponse>({
+      method: 'POST',
+      url: `${dreamsUrl}/batch`,
+      headers: ownerHeaders(),
+      body: [
+        {
+          title: `PrivateBatchRelationDream-${stamp}`,
+          characterIds: [privateCharacterId],
+        },
+      ],
+      failOnStatusCode: false,
+    }).then((response) => {
+      expect(response.status).to.eq(403)
+      expect(response.body.success).to.eq(false)
+      expect(response.body.message).to.include('permission to attach')
+    })
+  })
+
   it('allows attaching a public Character on Dream creation', () => {
     expect(publicCharacterId).to.exist
 

@@ -1,5 +1,6 @@
 // /server/api/dreams/daily.post.ts
 import { createError, defineEventHandler, readBody } from 'h3'
+import { randomCardTheme } from '@/utils/entityTheme'
 import { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from '~/server/utils/prisma'
 import { errorHandler } from '~/server/utils/error'
@@ -57,7 +58,53 @@ const dailyDreamInclude = {
 export default defineEventHandler(async (event) => {
   try {
     const auth = await requireApiUser(event)
-    const body = (await readBody(event).catch(() => null)) as DailyDreamRequest | null
+    const rawBody = await readBody<unknown>(event).catch(() => null)
+    if (
+      rawBody !== null &&
+      rawBody !== undefined &&
+      (typeof rawBody !== 'object' || Array.isArray(rawBody))
+    ) {
+      throw createError({
+        statusCode: 400,
+        message: 'Daily Dream request body must be a JSON object.',
+      })
+    }
+
+    const body = (rawBody ?? null) as DailyDreamRequest | null
+
+    if (
+      body?.dateKey !== undefined &&
+      body?.dateKey !== null &&
+      typeof body.dateKey !== 'string'
+    ) {
+      throw createError({
+        statusCode: 400,
+        message: 'dateKey must be a string in YYYY-MM-DD format.',
+      })
+    }
+
+    if (
+      body?.isPublic !== undefined &&
+      body?.isPublic !== null &&
+      typeof body.isPublic !== 'boolean'
+    ) {
+      throw createError({
+        statusCode: 400,
+        message: 'isPublic must be a boolean.',
+      })
+    }
+
+    if (
+      body?.isMature !== undefined &&
+      body?.isMature !== null &&
+      typeof body.isMature !== 'boolean'
+    ) {
+      throw createError({
+        statusCode: 400,
+        message: 'isMature must be a boolean.',
+      })
+    }
+
     const dateKey = String(
       body?.dateKey || new Date().toISOString().slice(0, 10),
     ).trim()
@@ -239,6 +286,7 @@ export default defineEventHandler(async (event) => {
             artPrompt: blueprint.artPrompt,
             dreamType: 'PITCH',
             creationSource: 'AI',
+            theme: randomCardTheme(),
             designer: 'Daily Dream Facet Engine',
             userId: auth.user.id,
             isPublic,

@@ -56,13 +56,9 @@ export default defineEventHandler(async (event) => {
       }
     }
 
-    const scope =
-      wantsEveryone && auth.isAdmin
-        ? {}
-        : {
-            userId:
-              requestedUserId && auth.isAdmin ? requestedUserId : auth.user.id,
-          }
+    const ownerId =
+      requestedUserId && auth.isAdmin ? requestedUserId : auth.user.id
+    const scope = wantsEveryone && auth.isAdmin ? {} : { userId: ownerId }
     const matureExclusion = buildMatureReactionExclusionWhere(
       auth.user.id,
       isMaturityRestricted(auth.user),

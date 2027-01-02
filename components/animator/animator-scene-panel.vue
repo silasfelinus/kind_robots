@@ -103,7 +103,11 @@
           @change="rename"
         />
       </label>
-      <div class="grid grid-cols-3 gap-1" role="group" aria-label="Stage tool">
+      <div
+        class="grid grid-cols-2 gap-1 sm:grid-cols-4 lg:grid-cols-2"
+        role="group"
+        aria-label="Stage tool"
+      >
         <button
           v-for="item in tools"
           :key="item.id"
@@ -119,7 +123,12 @@
         </button>
       </div>
 
-      <template v-if="store.tool === 'pose' && isCharacter">
+      <animator-scene-holds
+        v-if="store.tool === 'hold'"
+        @hold="emit('hold', $event)"
+      />
+
+      <template v-else-if="store.tool === 'pose' && isCharacter">
         <label class="grid gap-1 text-sm">
           <span class="font-semibold">Joint</span>
           <select
@@ -137,6 +146,10 @@
             </option>
           </select>
         </label>
+        <p v-if="jointHeld" class="text-sm">
+          A hold places this {{ jointHeld }}. Turning its joints moves the
+          {{ jointHeld === 'arm' ? 'elbow' : 'knee' }}.
+        </p>
         <label
           v-for="(axis, index) in ['Bend', 'Twist', 'Lean']"
           :key="axis"
@@ -201,6 +214,13 @@
           </button>
         </div>
       </template>
+
+      <div v-else-if="store.held.includes('Root')" class="grid gap-2 text-sm">
+        <p>{{ store.selected.name }} is riding along.</p>
+        <button type="button" class="btn btn-outline btn-sm" @click="openRide">
+          Change where
+        </button>
+      </div>
 
       <template v-else-if="store.tool === 'turn'">
         <label
@@ -283,9 +303,18 @@
       <button
         type="button"
         class="btn btn-outline btn-sm"
+        :disabled="store.held.includes('Root')"
         @click="emit('ground')"
       >
         Set on the floor
+      </button>
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm"
+        :disabled="!changed"
+        @click="store.startOver(store.selected.id)"
+      >
+        Clear pose, keys and holds
       </button>
     </template>
     <p v-else-if="store.scene.instances.length" class="text-sm">
@@ -308,15 +337,22 @@ import {
   type SceneAssetId,
   type SceneVector,
 } from '@/utils/animatorScene'
+import { limbOf, type HoldRequest } from '@/utils/animatorSceneContacts'
 import { mirrorScenePose, SCENE_POSES } from '@/utils/animatorSceneMotion'
 
-const emit = defineEmits<{ frame: []; retry: []; ground: [] }>()
+const emit = defineEmits<{
+  frame: []
+  retry: []
+  ground: []
+  hold: [HoldRequest]
+}>()
 const store = useAnimatorSceneStore()
 
 const tools = [
   { id: 'move', label: 'Move', icon: 'kind-icon:move' },
   { id: 'turn', label: 'Turn', icon: 'kind-icon:rotate' },
   { id: 'pose', label: 'Pose', icon: 'kind-icon:person' },
+  { id: 'hold', label: 'Hold', icon: 'kind-icon:link' },
 ] as const
 const assets = (Object.keys(SCENE_ASSETS) as SceneAssetId[]).map((id) => ({
   id,
@@ -333,13 +369,30 @@ const catalog = [
 const isCharacter = computed(
   () => store.selected !== null && store.rigged.includes(store.selected.id),
 )
+const changed = computed(() => {
+  const item = store.selected
+  return Boolean(
+    item &&
+    (item.keys.length || item.contacts.length || Object.keys(item.pose).length),
+  )
+})
 const joint = computed<PoseJoint>(() => store.joint ?? 'Spine')
+const jointHeld = computed(() => {
+  const limb = limbOf(joint.value)
+  if (!limb || !store.held.includes(limb)) return null
+  return limb.endsWith('Hand') ? 'arm' : 'leg'
+})
 const angles = computed<PoseRotation>(
   () => store.selectedState?.pose[joint.value] ?? [0, 0, 0],
 )
 const failedNames = computed(() =>
   store.failed.map((id) => sceneAsset(id).label).join(', '),
 )
+
+function openRide() {
+  store.chosenLimb = 'Root'
+  store.tool = 'hold'
+}
 
 function rename(event: Event) {
   const input = event.target as HTMLInputElement

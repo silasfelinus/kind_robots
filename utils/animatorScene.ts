@@ -1,4 +1,19 @@
 import { POSE_JOINTS, type PracticePose } from './animatorPosePractice'
+import {
+  contactOrder,
+  readContacts,
+  retimedContact,
+  type SceneContact,
+  type SceneLimb,
+} from './animatorSceneContacts'
+import {
+  exactKeys,
+  readVector,
+  record,
+  type SceneVector,
+} from './animatorSceneRead'
+
+export type { SceneVector }
 
 type SceneAsset = {
   label: string
@@ -79,7 +94,6 @@ export const SCENE_ASSETS = {
  */
 export type OwnedAssetId = `mesh:${number}` | `import:${number}`
 export type SceneAssetId = keyof typeof SCENE_ASSETS | OwnedAssetId
-export type SceneVector = [number, number, number]
 export type SceneTransform = {
   position: SceneVector
   rotation: SceneVector
@@ -93,6 +107,7 @@ export type SceneInstance = SceneState & {
   assetId: SceneAssetId
   name: string
   keys: SceneKey[]
+  contacts: SceneContact[]
 }
 export type SceneLoopMode = 'loop' | 'pingpong' | 'reverse' | 'once'
 export type SceneEasing = 'smooth' | 'linear' | 'hold'
@@ -102,7 +117,7 @@ export type SceneTimeline = {
   easing: SceneEasing
 }
 export type AnimatorScene = {
-  version: 2
+  version: 3
   instances: SceneInstance[]
   timeline: SceneTimeline
   selectedId: string | null
@@ -129,7 +144,7 @@ const INSTANCE_NAME = /^[^\p{C}]{1,60}$/u
 
 export function emptyAnimatorScene(): AnimatorScene {
   return {
-    version: 2,
+    version: 3,
     instances: [],
     timeline: { frames: 72, mode: 'loop', easing: 'smooth' },
     selectedId: null,
@@ -162,17 +177,6 @@ export function defaultSceneTransform(): SceneTransform {
   return { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] }
 }
 
-function record(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-}
-
-function exactKeys(value: Record<string, unknown>, keys: string[]) {
-  return (
-    Object.keys(value).length === keys.length &&
-    keys.every((key) => Object.hasOwn(value, key))
-  )
-}
-
 function idValid(value: unknown): value is string {
   return typeof value === 'string' && INSTANCE_ID.test(value)
 }
@@ -184,25 +188,12 @@ function assetValid(value: unknown): value is SceneAssetId {
   )
 }
 
-function vector(value: unknown, min: number, max: number): SceneVector | null {
-  if (
-    !Array.isArray(value) ||
-    value.length !== 3 ||
-    ![...value].every(
-      (n) =>
-        typeof n === 'number' && Number.isFinite(n) && n >= min && n <= max,
-    )
-  )
-    return null
-  return [value[0], value[1], value[2]]
-}
-
 function readTransform(value: unknown): SceneTransform | null {
   if (!record(value) || !exactKeys(value, ['position', 'rotation', 'scale']))
     return null
-  const position = vector(value.position, -100, 100)
-  const rotation = vector(value.rotation, -360, 360)
-  const scale = vector(value.scale, 0.01, 10)
+  const position = readVector(value.position, -100, 100)
+  const rotation = readVector(value.rotation, -360, 360)
+  const scale = readVector(value.scale, 0.01, 10)
   return position && rotation && scale ? { position, rotation, scale } : null
 }
 
@@ -210,18 +201,17 @@ function readPose(value: unknown): ScenePose | null {
   if (!record(value)) return null
   const pose: ScenePose = {}
   for (const [joint, angles] of Object.entries(value)) {
-    const rotation = vector(angles, -180, 180)
+    const rotation = readVector(angles, -180, 180)
     if (!Object.hasOwn(POSE_JOINTS, joint) || !rotation) return null
     pose[joint as keyof ScenePose] = rotation
   }
   return pose
 }
 
-function posable(assetId: SceneAssetId, pose: ScenePose) {
+function jointed(assetId: SceneAssetId) {
   return (
     sceneAsset(assetId).kind === 'character' ||
-    ownedSceneAsset(assetId) !== null ||
-    !Object.keys(pose).length
+    ownedSceneAsset(assetId) !== null
   )
 }
 
@@ -231,7 +221,7 @@ function readState(
 ): SceneState | null {
   const transform = readTransform(value.transform)
   const pose = readPose(value.pose)
-  return transform && pose && posable(assetId, pose)
+  return transform && pose && (jointed(assetId) || !Object.keys(pose).length)
     ? { transform, pose }
     : null
 }
@@ -278,7 +268,15 @@ function readTimeline(value: unknown): SceneTimeline | null {
 function readInstance(value: unknown, frames: number): SceneInstance | null {
   if (
     !record(value) ||
-    !exactKeys(value, ['id', 'assetId', 'name', 'transform', 'pose', 'keys']) ||
+    !exactKeys(value, [
+      'id',
+      'assetId',
+      'name',
+      'transform',
+      'pose',
+      'keys',
+      'contacts',
+    ]) ||
     !idValid(value.id) ||
     !assetValid(value.assetId) ||
     typeof value.name !== 'string' ||
@@ -286,11 +284,28 @@ function readInstance(value: unknown, frames: number): SceneInstance | null {
     value.name !== value.name.trim()
   )
     return null
-  const state = readState(value, value.assetId)
-  const keys = readKeys(value.keys, value.assetId, frames)
-  return state && keys
-    ? { id: value.id, assetId: value.assetId, name: value.name, ...state, keys }
+  const { id, assetId, name } = value
+  const state = readState(value, assetId)
+  const keys = readKeys(value.keys, assetId, frames)
+  const contacts = readContacts(value.contacts, frames)
+  return state &&
+    keys &&
+    contacts?.every(({ limb }) => limb === 'Root' || jointed(assetId))
+    ? { id, assetId, name, ...state, keys, contacts }
     : null
+}
+
+function contactsValid(instances: SceneInstance[]) {
+  const assets = new Map(instances.map((item) => [item.id, item.assetId]))
+  return (
+    contactOrder(instances) !== null &&
+    instances.every(({ contacts }) =>
+      contacts.every(({ to }) => {
+        const asset = to && assets.get(to.id)
+        return !to || (asset && (to.joint === null || jointed(asset)))
+      }),
+    )
+  )
 }
 
 function upgradeVersion1(value: Record<string, unknown>) {
@@ -317,7 +332,32 @@ function upgradeVersion1(value: Record<string, unknown>) {
       keys: [],
     })
   }
-  return { ...emptyAnimatorScene(), instances, selectedId: value.selectedId }
+  return {
+    version: 2,
+    instances,
+    timeline: emptyAnimatorScene().timeline,
+    selectedId: value.selectedId,
+  }
+}
+
+function upgradeVersion2(value: Record<string, unknown>) {
+  if (!Array.isArray(value.instances)) return null
+  if (
+    value.instances.some(
+      (item) => !record(item) || Object.hasOwn(item, 'contacts'),
+    )
+  )
+    return null
+  return {
+    ...value,
+    version: 3,
+    instances: value.instances.map((item) => ({ ...item, contacts: [] })),
+  }
+}
+
+function upgraded(parsed: Record<string, unknown>) {
+  const second = parsed.version === 1 ? upgradeVersion1(parsed) : parsed
+  return second?.version === 2 ? upgradeVersion2(second) : second
 }
 
 export function readAnimatorScene(raw: string): AnimatorScene | null {
@@ -325,12 +365,11 @@ export function readAnimatorScene(raw: string): AnimatorScene | null {
   try {
     const parsed: unknown = JSON.parse(raw)
     if (!record(parsed)) return null
-    const value: Record<string, unknown> | null =
-      parsed.version === 1 ? upgradeVersion1(parsed) : parsed
+    const value: Record<string, unknown> | null = upgraded(parsed)
     if (
       !value ||
       !exactKeys(value, ['version', 'instances', 'timeline', 'selectedId']) ||
-      value.version !== 2 ||
+      value.version !== 3 ||
       !Array.isArray(value.instances) ||
       value.instances.length > MAX_SCENE_INSTANCES
     )
@@ -348,8 +387,10 @@ export function readAnimatorScene(raw: string): AnimatorScene | null {
     const selectedId = value.selectedId
     if (selectedId !== null && (!idValid(selectedId) || !ids.has(selectedId)))
       return null
-    const scene: AnimatorScene = { version: 2, instances, timeline, selectedId }
-    return sceneKeyCount(scene) <= MAX_SCENE_KEYS ? scene : null
+    const scene: AnimatorScene = { version: 3, instances, timeline, selectedId }
+    return sceneKeyCount(scene) <= MAX_SCENE_KEYS && contactsValid(instances)
+      ? scene
+      : null
   } catch {
     return null
   }
@@ -392,6 +433,7 @@ export function addSceneInstance(
     transform,
     pose: {},
     keys: [],
+    contacts: [],
   })
 }
 
@@ -417,6 +459,16 @@ export function duplicateSceneInstance(
       ...key,
       transform: shifted(key.transform, by),
     })),
+    contacts: source.contacts
+      .filter(({ to }) => !to)
+      .map((contact) => ({
+        ...contact,
+        position: [
+          contact.position[0] + by[0],
+          contact.position[1] + by[1],
+          contact.position[2] + by[2],
+        ],
+      })),
   })
 }
 
@@ -432,7 +484,7 @@ export function selectSceneInstance(
 export function updateSceneInstance(
   scene: AnimatorScene,
   id: string,
-  change: Partial<Pick<SceneInstance, 'name' | 'transform' | 'pose' | 'keys'>>,
+  change: Partial<Omit<SceneInstance, 'id' | 'assetId'>>,
 ): AnimatorScene {
   const current = scene.instances.find((item) => item.id === id)
   const next =
@@ -442,7 +494,37 @@ export function updateSceneInstance(
     ...scene,
     instances: scene.instances.map((item) => (item.id === id ? next : item)),
   }
-  return sceneKeyCount(updated) <= MAX_SCENE_KEYS ? updated : scene
+  return sceneKeyCount(updated) <= MAX_SCENE_KEYS &&
+    (!change.contacts || contactsValid(updated.instances))
+    ? updated
+    : scene
+}
+
+export function setSceneContact(
+  scene: AnimatorScene,
+  id: string,
+  contact: SceneContact,
+): AnimatorScene {
+  const current = scene.instances.find((item) => item.id === id)
+  if (!current) return scene
+  return updateSceneInstance(scene, id, {
+    contacts: [
+      ...current.contacts.filter(({ limb }) => limb !== contact.limb),
+      contact,
+    ],
+  })
+}
+
+export function removeSceneContact(
+  scene: AnimatorScene,
+  id: string,
+  limb: SceneLimb,
+): AnimatorScene {
+  const current = scene.instances.find((item) => item.id === id)
+  if (!current?.contacts.some((contact) => contact.limb === limb)) return scene
+  return updateSceneInstance(scene, id, {
+    contacts: current.contacts.filter((contact) => contact.limb !== limb),
+  })
 }
 
 export function setSceneTransform(
@@ -467,7 +549,12 @@ export function removeSceneInstance(
   if (!scene.instances.some((item) => item.id === id)) return scene
   return {
     ...scene,
-    instances: scene.instances.filter((item) => item.id !== id),
+    instances: scene.instances
+      .filter((item) => item.id !== id)
+      .map((item) => ({
+        ...item,
+        contacts: item.contacts.filter(({ to }) => to?.id !== id),
+      })),
     selectedId: scene.selectedId === id ? null : scene.selectedId,
   }
 }
@@ -497,6 +584,9 @@ export function setSceneTimeline(
         : scene.instances.map((item) => ({
             ...item,
             keys: retimed(item.keys, from, timeline.frames),
+            contacts: item.contacts.map((contact) =>
+              retimedContact(contact, from, timeline.frames),
+            ),
           })),
   }
 }

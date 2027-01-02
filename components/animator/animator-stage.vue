@@ -46,6 +46,7 @@ import {
   sceneAsset,
   type SceneAssetId,
 } from '@/utils/animatorScene'
+import type { HoldRequest } from '@/utils/animatorSceneContacts'
 import { createSceneStage } from '@/utils/animatorSceneStage'
 import { useAnimatorSceneStore } from '@/stores/animatorSceneStore'
 
@@ -222,6 +223,7 @@ function showScene() {
     scene: sceneStore.scene,
     frame: sceneStore.frame,
     joint: sceneStore.joint,
+    limb: sceneStore.limb,
     tool: sceneStore.tool,
     playing: sceneStore.playing,
   })
@@ -517,6 +519,7 @@ defineExpose({
   exportGlb,
   frameScene: () => sceneStage?.frameAll(),
   groundSelected: () => sceneStage?.groundSelected(),
+  placeHold: (request: HoldRequest) => sceneStage?.placeHold(request),
   retryScene: () => sceneStage?.retry(),
 })
 
@@ -545,6 +548,8 @@ onMounted(() => {
     onPick: sceneStore.select,
     onMove: sceneStore.transform,
     onTurn: sceneStore.turnJoint,
+    onContact: sceneStore.setContact,
+    onReach: sceneStore.reportReach,
     onStatus: sceneStore.reportStage,
   })
   scene.add(sceneStage.root)
@@ -574,6 +579,7 @@ watch(
     sceneStore.scene,
     sceneStore.frame,
     sceneStore.joint,
+    sceneStore.limb,
     sceneStore.tool,
     sceneStore.playing,
   ],

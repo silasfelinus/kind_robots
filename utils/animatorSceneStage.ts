@@ -11,30 +11,44 @@ import type {
   AnimatorScene,
   SceneAssetId,
   SceneTransform,
-  SceneVector,
 } from './animatorScene'
-import { sampleSceneInstance } from './animatorSceneMotion'
 import {
-  applyScenePose,
-  poseJoints,
-  readJointAngles,
-  type RigJoints,
-} from './animatorSceneRig'
+  contactWeight,
+  limbOf,
+  SCENE_LIMBS,
+  type HoldRequest,
+  type SceneContact,
+  type SceneLimb,
+} from './animatorSceneContacts'
+import {
+  anglesIn,
+  contactFrame,
+  contactGoal,
+  limbPlace,
+  limbTips,
+  offsetIn,
+  reachFor,
+  poseScene,
+  touchPoint,
+  type SceneBody,
+} from './animatorSceneGrip'
+import { sampleSceneInstance } from './animatorSceneMotion'
+import { poseJoints, readJointAngles } from './animatorSceneRig'
 
-export type SceneTool = 'move' | 'turn' | 'pose'
+export type SceneTool = 'move' | 'turn' | 'pose' | 'hold'
 export type SceneView = {
   scene: AnimatorScene
   frame: number
   joint: PoseJoint | null
+  limb: SceneLimb
   tool: SceneTool
   playing: boolean
 }
 
-type Actor = {
+type Actor = SceneBody & {
   assetId: SceneAssetId
   holder: THREE.Group
   model: THREE.Object3D | null
-  joints: RigJoints
   radius: number
 }
 type Options = {
@@ -46,10 +60,13 @@ type Options = {
   onPick: (id: string | null, joint: PoseJoint | null) => void
   onMove: (id: string, transform: SceneTransform) => void
   onTurn: (id: string, joint: PoseJoint, angles: PoseRotation) => void
+  onContact: (id: string, contact: SceneContact) => void
+  onReach: (short: string[]) => void
   onStatus: (loading: number, failed: SceneAssetId[], rigged: string[]) => void
 }
 
 const TAP_PIXELS = 6
+const SHORT = 0.01
 const HANDLE_SIZE = 0.011
 const HANDLE = 0x8ecae6
 const HANDLE_ACTIVE = 0xffb703
@@ -122,7 +139,8 @@ export function createSceneStage(options: Options) {
   }
   const gizmo = new TransformControls(camera, element)
   const helper = gizmo.getHelper()
-  root.add(floor, ring, ...handles.values(), helper)
+  const goal = new THREE.Object3D()
+  root.add(floor, ring, goal, ...handles.values(), helper)
   root.visible = false
   ring.visible = false
   gizmo.setSize(0.8)
@@ -131,6 +149,7 @@ export function createSceneStage(options: Options) {
   let active = false
   let closed = false
   let loading = 0
+  let short = ''
   let press: { x: number; y: number; id: number } | null = null
 
   const selected = () => {
@@ -193,6 +212,7 @@ export function createSceneStage(options: Options) {
       holder: new THREE.Group(),
       model: null,
       joints: new Map(),
+      tips: new Map(),
       radius: 0.3,
     }
     actor.holder.userData.sceneId = id
@@ -214,6 +234,7 @@ export function createSceneStage(options: Options) {
     actor.radius = source.userData.radius
     actor.joints = poseJoints(model)
     actor.holder.add(model)
+    actor.tips = limbTips(model, actor.joints)
     report()
     apply()
     frameAll()
@@ -233,47 +254,68 @@ export function createSceneStage(options: Options) {
 
   function apply() {
     if (!view) return
-    const { scene, frame } = view
-    for (const instance of scene.instances) {
-      const actor = actors.get(instance.id)
-      if (!actor) continue
-      const { transform, pose } = sampleSceneInstance(
-        instance,
-        scene.timeline,
-        frame,
-      )
-      actor.holder.position.set(...transform.position)
-      actor.holder.scale.set(...transform.scale)
-      actor.holder.rotation.set(
-        ...(transform.rotation.map(THREE.MathUtils.degToRad) as SceneVector),
-      )
-      if (actor.joints.size) applyScenePose(actor.joints, pose)
+    const gaps = poseScene(view.scene, actors, view.frame)
+    const missed = [...gaps]
+      .filter(([, gap]) => gap > SHORT)
+      .map(([key]) => key)
+    if (missed.join() !== short) {
+      short = missed.join()
+      options.onReach(missed)
     }
     attach()
+  }
+
+  function bodies() {
+    return new Map([...actors].filter(([, actor]) => actor.model))
+  }
+
+  function held(id: string, limb: SceneLimb) {
+    const contact = view?.scene.instances
+      .find((item) => item.id === id)
+      ?.contacts.find((item) => item.limb === limb)
+    return contact && contactWeight(contact, view!.scene.timeline, view!.frame)
+      ? contact
+      : null
+  }
+
+  function grabbed(id: string, actor: Actor): THREE.Object3D | null {
+    const { tool, joint, limb } = view!
+    if (tool === 'hold') {
+      const contact = held(id, limb)
+      const frame = contact && contactFrame(contact.to, bodies())
+      if (!contact || !frame) return null
+      goal.position.copy(contactGoal(contact, frame))
+      return goal
+    }
+    if (tool !== 'pose') return held(id, 'Root') ? null : actor.holder
+    const bone = joint && actor.joints.get(joint)?.bone
+    const end = joint && limbOf(joint)
+    return bone && !(end && held(id, end)) ? bone : null
   }
 
   function attach() {
     const current = selected()
     const editing = Boolean(active && current && view && !view.playing)
     const posing = editing && view?.tool === 'pose'
-    const bone = view?.joint && current?.actor.joints.get(view.joint)?.bone
-    const target = !editing
-      ? null
-      : posing
-        ? (bone ?? null)
-        : current!.actor.holder
+    const holding = editing && view?.tool === 'hold'
+    const lit = holding ? view!.limb : view?.joint
+    const target = editing ? grabbed(current!.id, current!.actor) : null
     ring.visible = Boolean(active && current)
     for (const [joint, handle] of handles) {
-      handle.visible = Boolean(posing && current!.actor.joints.has(joint))
-      handle.material = handleMaterials[joint === view?.joint ? 1 : 0]!
+      handle.visible = Boolean(
+        (posing || (holding && joint in SCENE_LIMBS)) &&
+        current!.actor.joints.has(joint),
+      )
+      handle.material = handleMaterials[joint === lit ? 1 : 0]!
     }
     if (gizmo.dragging && gizmo.object === target) return
     if (!target) {
       if (gizmo.object) gizmo.detach()
       return
     }
-    gizmo.setMode(view!.tool === 'move' ? 'translate' : 'rotate')
-    gizmo.setSpace(view!.tool === 'move' ? 'world' : 'local')
+    const moves = view!.tool === 'move' || view!.tool === 'hold'
+    gizmo.setMode(moves ? 'translate' : 'rotate')
+    gizmo.setSpace(moves ? 'world' : 'local')
     if (gizmo.object !== target) gizmo.attach(target)
   }
 
@@ -285,6 +327,16 @@ export function createSceneStage(options: Options) {
       const role = view.joint && actor.joints.get(view.joint)
       if (role && gizmo.object === role.bone)
         options.onTurn(id, view.joint!, readJointAngles(role))
+      return
+    }
+    if (view.tool === 'hold') {
+      const contact = held(id, view.limb)
+      const frame = contact && contactFrame(contact.to, bodies())
+      if (contact && frame && gizmo.object === goal)
+        options.onContact(id, {
+          ...contact,
+          position: offsetIn(frame, goal.position),
+        })
       return
     }
     const instance = view.scene.instances.find((item) => item.id === id)
@@ -390,7 +442,7 @@ export function createSceneStage(options: Options) {
     const instance = view?.scene.instances.find(
       (item) => item.id === current?.id,
     )
-    if (!current || !instance || !view) return
+    if (!current || !instance || !view || held(current.id, 'Root')) return
     const { transform } = sampleSceneInstance(
       instance,
       view.scene.timeline,
@@ -404,10 +456,45 @@ export function createSceneStage(options: Options) {
     })
   }
 
+  function placeHold({ to, touch, steady }: HoldRequest) {
+    const current = selected()
+    if (!current || !view) return
+    const { id, actor } = current
+    const { limb, scene } = view
+    const all = bodies()
+    const frame = contactFrame(to, all)
+    const target = to && all.get(to.id)
+    if (!frame || (limb !== 'Root' && !actor.tips.has(limb))) return
+    let { point, rotation } = limbPlace(actor, limb)
+    if (touch && target) {
+      point = touchPoint(limb, point, target, to.joint)
+      if (limb !== 'Root') {
+        reachFor(actor, limb, point, null)
+        rotation = limbPlace(actor, limb).rotation
+      }
+    }
+    const before = scene.instances
+      .find((item) => item.id === id)
+      ?.contacts.find((item) => item.limb === limb)
+    const keeps =
+      steady ??
+      (before ? before.rotation !== null : !to || !limb.endsWith('Hand'))
+    options.onContact(id, {
+      limb,
+      to,
+      position: offsetIn(frame, point),
+      rotation: keeps || limb === 'Root' ? anglesIn(frame, rotation) : null,
+      start: before?.start ?? 0,
+      end: before?.end ?? scene.timeline.frames - 1,
+    })
+    apply()
+  }
+
   return {
     root,
     frameAll,
     groundSelected,
+    placeHold,
     show(next: SceneView) {
       view = next
       const ids = new Set(next.scene.instances.map((item) => item.id))

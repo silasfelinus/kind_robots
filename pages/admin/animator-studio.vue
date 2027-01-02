@@ -163,6 +163,7 @@
             @frame="stage?.frameScene()"
             @retry="stage?.retryScene()"
             @ground="stage?.groundSelected()"
+            @hold="stage?.placeHold($event)"
           />
         </template>
         <template v-else-if="pane === 'owned'">

@@ -118,7 +118,7 @@ test('deserialization is exact, bounded and cannot inject raw paths', () => {
     instances: [{ ...instance, ...change }],
   })
   const invalid = [
-    { ...scene, version: 3 },
+    { ...scene, version: 4 },
     { ...scene, selectedId: 'missing' },
     { ...scene, extra: true },
     { ...scene, timeline: { ...scene.timeline, frames: 72.5 } },
@@ -154,7 +154,7 @@ test('version 1 documents open with names, rest poses and a timeline', () => {
   }
   const scene = read(old)
   assert.ok(scene)
-  assert.equal(scene.version, 2)
+  assert.equal(scene.version, 3)
   assert.deepEqual(
     scene.instances.map(({ name, pose, keys }) => ({ name, pose, keys })),
     [

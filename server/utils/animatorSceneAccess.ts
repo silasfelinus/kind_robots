@@ -8,7 +8,12 @@ import {
 } from './meshShowcase'
 import { privateStudioStage } from './studioPrivateStage'
 import { inspectStudioImport, STUDIO_IMPORT_SELECT } from './studioMeshImport'
-import { isBundledAsset, ownedSceneAsset } from '~/utils/animatorScene'
+import { ownsCharacter } from './animatorCharacters'
+import {
+  builtCharacterId,
+  isBundledAsset,
+  ownedSceneAsset,
+} from '~/utils/animatorScene'
 
 export type SceneViewer = { userId: number; showMature: boolean }
 export type SceneBlock = { ref: string; reason: 'mature' | 'unavailable' }
@@ -57,6 +62,12 @@ async function importBlock(ref: string, id: number, viewer: SceneViewer) {
   return current ? null : ({ ref, reason: 'unavailable' } as const)
 }
 
+async function builtBlock(ref: string, id: string, viewer: SceneViewer) {
+  return (await ownsCharacter(viewer.userId, id))
+    ? null
+    : ({ ref, reason: 'unavailable' } as const)
+}
+
 /**
  * The assets in `refs` this viewer may not use right now. Ownership, deletion,
  * maturity and import entitlement are read fresh on every call, and a
@@ -69,6 +80,8 @@ export async function blockedSceneRefs(
   const blocks = await Promise.all(
     refs.map((ref) => {
       if (isBundledAsset(ref)) return null
+      const built = builtCharacterId(ref)
+      if (built) return builtBlock(ref, built, viewer)
       const owned = ownedSceneAsset(ref)
       if (!owned) return { ref, reason: 'unavailable' } as const
       return owned.source === 'mesh'
@@ -83,7 +96,8 @@ export async function blockedSceneRefs(
  * The assets in `refs` that stop a scene from being shown to anyone else. A
  * generated model passes only while its owner keeps it public, and the picture
  * it was made from still exists and is not mature. An import is never shareable:
- * its licence covers private use. Nothing here changes an asset's own setting.
+ * its licence covers private use, and a built character stays with its owner.
+ * Nothing here changes an asset's own setting.
  */
 export async function unshareableSceneRefs(
   refs: string[],
@@ -91,6 +105,7 @@ export async function unshareableSceneRefs(
   const blocks = await Promise.all(
     refs.map(async (ref): Promise<ShareBlock | null> => {
       if (isBundledAsset(ref)) return null
+      if (builtCharacterId(ref)) return { ref, reason: 'private' }
       const owned = ownedSceneAsset(ref)
       if (!owned) return { ref, reason: 'unavailable' }
       if (owned.source === 'import') return { ref, reason: 'private' }

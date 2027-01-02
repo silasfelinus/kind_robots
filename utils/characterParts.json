@@ -1,0 +1,1223 @@
+{
+  "version": 1,
+  "shapes": [
+    "figure",
+    "muscle",
+    "weight",
+    "height",
+    "bust",
+    "shoulders",
+    "waist",
+    "hips",
+    "belly",
+    "legs",
+    "faceRound",
+    "jaw",
+    "chin",
+    "cheeks",
+    "eyeSize",
+    "eyeOpen",
+    "eyeTilt",
+    "eyeSpacing",
+    "browHeight",
+    "browAngle",
+    "noseSize",
+    "noseWidth",
+    "noseTip",
+    "mouthWidth",
+    "lips",
+    "ears",
+    "earPoint",
+    "age"
+  ],
+  "expressions": [
+    "sil",
+    "aa",
+    "ee",
+    "ih",
+    "oh",
+    "ou",
+    "mbp",
+    "fv",
+    "smile",
+    "grin",
+    "blinkLeft",
+    "blinkRight",
+    "browUp",
+    "browDown"
+  ],
+  "bones": [
+    {
+      "name": "Hips",
+      "parent": null,
+      "at": [0.0, 0.92419, 0.01591],
+      "shapes": {
+        "figure": [0.0, -0.05058, 0.00736],
+        "muscle": [0.0, -0.00097, 0.00507],
+        "weight": [0.0, -0.00147, -0.00181],
+        "height": [0.0, 0.12662, 0.00146],
+        "waist": [0.0, 0.0, -0.01215],
+        "hips": [0.0, 1e-5, 0.0057],
+        "legs": [0.0, -0.00057, 0.0]
+      }
+    },
+    {
+      "name": "Spine02",
+      "parent": "Hips",
+      "at": [0.0, 1.02582, 0.02141],
+      "shapes": {
+        "figure": [0.0, -0.03159, -0.00188],
+        "muscle": [0.0, 0.00463, 0.00815],
+        "weight": [0.0, 0.01357, -0.00869],
+        "height": [0.0, 0.13674, 0.00187],
+        "waist": [0.0, 0.0, -0.0061],
+        "hips": [0.0, 3e-5, -3e-5],
+        "belly": [0.0, 0.00033, -0.00022]
+      }
+    },
+    {
+      "name": "Spine01",
+      "parent": "Spine02",
+      "at": [0.0, 1.12208, 0.00845],
+      "shapes": {
+        "figure": [0.0, -0.03554, 0.00576],
+        "muscle": [0.0, -0.00777, 0.00657],
+        "weight": [0.0, -0.00056, -0.00368],
+        "height": [0.0, 0.14989, 0.00124],
+        "shoulders": [0.0, -0.00053, 0.0],
+        "waist": [0.0, 0.0, -0.0025]
+      }
+    },
+    {
+      "name": "Spine",
+      "parent": "Spine01",
+      "at": [0.0, 1.24179, -0.0187],
+      "shapes": {
+        "figure": [0.0, -0.03704, 0.03145],
+        "muscle": [0.0, -0.0002, 0.0],
+        "height": [0.0, 0.15984, -0.00121]
+      }
+    },
+    {
+      "name": "neck",
+      "parent": "Spine",
+      "at": [0.0, 1.41833, 0.00511],
+      "shapes": {
+        "figure": [0.0, -0.06786, -0.00643],
+        "height": [0.0, 0.17231, 0.00053]
+      }
+    },
+    {
+      "name": "Head",
+      "parent": "neck",
+      "at": [0.0, 1.47297, 0.02086],
+      "shapes": {
+        "figure": [0.0, -0.05714, 0.00306],
+        "muscle": [0.0, 4e-5, -0.0007],
+        "weight": [0.0, 0.00026, 0.00115],
+        "height": [0.0, 0.17615, 0.00173],
+        "jaw": [0.0, -5e-5, -7e-5],
+        "chin": [0.0, -0.00222, -4e-5],
+        "ears": [0.0, -0.00129, -0.0006]
+      }
+    },
+    {
+      "name": "LeftShoulder",
+      "parent": "Spine",
+      "at": [0.06052, 1.38635, 0.01473],
+      "shapes": {
+        "figure": [-0.00361, -0.05964, 0.0011],
+        "muscle": [-0.00087, -0.00085, 0.00207],
+        "weight": [-0.00057, 0.00373, 0.00378],
+        "height": [0.0044, 0.17003, 0.00216],
+        "shoulders": [0.0016, 0.0, 0.0]
+      }
+    },
+    {
+      "name": "LeftArm",
+      "parent": "LeftShoulder",
+      "at": [0.18112, 1.32301, 0.01958],
+      "shapes": {
+        "figure": [-0.02576, -0.05868, 0.00121],
+        "muscle": [0.00091, -0.00018, 0.0],
+        "height": [0.01226, 0.16615, 0.00136],
+        "shoulders": [0.0281, 0.0, 0.0]
+      }
+    },
+    {
+      "name": "LeftForeArm",
+      "parent": "LeftArm",
+      "at": [0.34008, 1.14238, 0.01476],
+      "shapes": {
+        "figure": [-0.02734, -0.05017, 0.00465],
+        "muscle": [0.0003, 0.00056, 2e-5],
+        "height": [0.03363, 0.14169, 0.0032],
+        "shoulders": [0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "LeftHand",
+      "parent": "LeftForeArm",
+      "at": [0.49011, 0.95605, 0.03896],
+      "shapes": {
+        "figure": [-0.04777, -0.03418, -0.01093],
+        "muscle": [-7e-5, 7e-5, -0.00012],
+        "height": [0.0506, 0.11995, 0.00851],
+        "shoulders": [0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "RightShoulder",
+      "parent": "Spine",
+      "at": [-0.06052, 1.38635, 0.01473],
+      "shapes": {
+        "figure": [0.00361, -0.05964, 0.0011],
+        "muscle": [0.00087, -0.00085, 0.00207],
+        "weight": [0.00057, 0.00373, 0.00378],
+        "height": [-0.0044, 0.17003, 0.00216],
+        "shoulders": [-0.0016, 0.0, 0.0]
+      }
+    },
+    {
+      "name": "RightArm",
+      "parent": "RightShoulder",
+      "at": [-0.18112, 1.32301, 0.01958],
+      "shapes": {
+        "figure": [0.02576, -0.05868, 0.00121],
+        "muscle": [-0.00091, -0.00018, 0.0],
+        "height": [-0.01226, 0.16615, 0.00136],
+        "shoulders": [-0.0281, 0.0, 0.0]
+      }
+    },
+    {
+      "name": "RightForeArm",
+      "parent": "RightArm",
+      "at": [-0.34008, 1.14238, 0.01476],
+      "shapes": {
+        "figure": [0.02734, -0.05017, 0.00465],
+        "muscle": [-0.0003, 0.00056, 2e-5],
+        "height": [-0.03363, 0.14169, 0.0032],
+        "shoulders": [-0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "RightHand",
+      "parent": "RightForeArm",
+      "at": [-0.49011, 0.95605, 0.03896],
+      "shapes": {
+        "figure": [0.04777, -0.03418, -0.01093],
+        "muscle": [7e-5, 7e-5, -0.00012],
+        "height": [-0.0506, 0.11995, 0.00851],
+        "shoulders": [-0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "LeftUpLeg",
+      "parent": "Hips",
+      "at": [0.09995, 0.87985, 0.00442],
+      "shapes": {
+        "figure": [-0.00855, -0.04985, 0.01205],
+        "muscle": [-0.0116, 0.00176, 0.0],
+        "height": [0.00757, 0.11958, 0.00053]
+      }
+    },
+    {
+      "name": "LeftLeg",
+      "parent": "LeftUpLeg",
+      "at": [0.11572, 0.48937, 0.03741],
+      "shapes": {
+        "figure": [-0.0058, -0.0221, 0.0105],
+        "muscle": [-0.00013, -0.00071, 0.00012],
+        "weight": [-0.00211, 0.00013, -0.0],
+        "height": [0.00535, 0.03834, 0.00258],
+        "legs": [0.00675, -0.08994, 1e-5]
+      }
+    },
+    {
+      "name": "LeftFoot",
+      "parent": "LeftLeg",
+      "at": [0.12807, 0.0682, 0.02088],
+      "shapes": {
+        "figure": [-0.01659, -0.00157, 0.00559],
+        "muscle": [-0.00013, -0.00071, 1e-5],
+        "height": [0.00667, 0.00626, -0.00214],
+        "legs": [0.00492, -0.15996, 1e-5]
+      }
+    },
+    {
+      "name": "LeftToeBase",
+      "parent": "LeftFoot",
+      "at": [0.13343, 0.00883, 0.1361],
+      "shapes": {
+        "figure": [-0.0153, 0.00228, -0.0047],
+        "muscle": [-0.00013, -0.00071, 1e-5],
+        "height": [0.00698, 9e-5, 0.00985],
+        "legs": [0.00492, -0.15996, 1e-5]
+      }
+    },
+    {
+      "name": "RightUpLeg",
+      "parent": "Hips",
+      "at": [-0.09995, 0.87985, 0.00442],
+      "shapes": {
+        "figure": [0.00855, -0.04985, 0.01205],
+        "muscle": [0.0116, 0.00176, 0.0],
+        "height": [-0.00757, 0.11958, 0.00053]
+      }
+    },
+    {
+      "name": "RightLeg",
+      "parent": "RightUpLeg",
+      "at": [-0.11572, 0.48937, 0.03741],
+      "shapes": {
+        "figure": [0.0058, -0.0221, 0.0105],
+        "muscle": [0.00013, -0.00071, 0.00012],
+        "weight": [0.00211, 0.00013, -0.0],
+        "height": [-0.00535, 0.03834, 0.00258],
+        "legs": [-0.00675, -0.08994, 1e-5]
+      }
+    },
+    {
+      "name": "RightFoot",
+      "parent": "RightLeg",
+      "at": [-0.12807, 0.0682, 0.02088],
+      "shapes": {
+        "figure": [0.01659, -0.00157, 0.00559],
+        "muscle": [0.00013, -0.00071, 1e-5],
+        "height": [-0.00667, 0.00626, -0.00214],
+        "legs": [-0.00492, -0.15996, 1e-5]
+      }
+    },
+    {
+      "name": "RightToeBase",
+      "parent": "RightFoot",
+      "at": [-0.13343, 0.00883, 0.1361],
+      "shapes": {
+        "figure": [0.0153, 0.00228, -0.0047],
+        "muscle": [0.00013, -0.00071, 1e-5],
+        "height": [-0.00698, 9e-5, 0.00985],
+        "legs": [-0.00492, -0.15996, 1e-5]
+      }
+    },
+    {
+      "name": "LeftHandThumb1",
+      "parent": "LeftHand",
+      "at": [0.5068, 0.92574, 0.07242],
+      "shapes": {
+        "figure": [-0.05018, -0.03187, -0.01614],
+        "muscle": [-7e-5, 7e-5, -0.00012],
+        "height": [0.05189, 0.11696, 0.0115],
+        "shoulders": [0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "LeftHandThumb2",
+      "parent": "LeftHandThumb1",
+      "at": [0.49259, 0.90582, 0.09508],
+      "shapes": {
+        "figure": [-0.04897, -0.03026, -0.01943],
+        "muscle": [-7e-5, 7e-5, -0.00012],
+        "height": [0.05089, 0.11506, 0.01344],
+        "shoulders": [0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "LeftHandThumb3",
+      "parent": "LeftHandThumb2",
+      "at": [0.48976, 0.87585, 0.12013],
+      "shapes": {
+        "figure": [-0.04914, -0.02759, -0.02366],
+        "muscle": [-7e-5, 7e-5, -0.00012],
+        "height": [0.05071, 0.11219, 0.01563],
+        "shoulders": [0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "LeftHandIndex1",
+      "parent": "LeftHand",
+      "at": [0.54689, 0.86873, 0.08797],
+      "shapes": {
+        "figure": [-0.05532, -0.0267, -0.02011],
+        "muscle": [-7e-5, 7e-5, -0.00012],
+        "height": [0.05515, 0.11185, 0.01291],
+        "shoulders": [0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "LeftHandIndex2",
+      "parent": "LeftHandIndex1",
+      "at": [0.55546, 0.84367, 0.09681],
+      "shapes": {
+        "figure": [-0.05668, -0.02424, -0.02213],
+        "muscle": [-7e-5, 7e-5, -0.00012],
+        "height": [0.05599, 0.10963, 0.01377],
+        "shoulders": [0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "LeftHandIndex3",
+      "parent": "LeftHandIndex2",
+      "at": [0.5582, 0.81962, 0.10295],
+      "shapes": {
+        "figure": [-0.05751, -0.02169, -0.02385],
+        "muscle": [-7e-5, 7e-5, -0.00012],
+        "height": [0.05635, 0.10747, 0.01439],
+        "shoulders": [0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "LeftHandMiddle1",
+      "parent": "LeftHand",
+      "at": [0.55419, 0.86852, 0.06025],
+      "shapes": {
+        "figure": [-0.05637, -0.02538, -0.01711],
+        "muscle": [-7e-5, 7e-5, -0.00012],
+        "height": [0.05535, 0.11149, 0.01047],
+        "shoulders": [0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "LeftHandMiddle2",
+      "parent": "LeftHandMiddle1",
+      "at": [0.56443, 0.83338, 0.06179],
+      "shapes": {
+        "figure": [-0.05819, -0.0218, -0.01857],
+        "muscle": [-7e-5, 7e-5, -0.00012],
+        "height": [0.05668, 0.10859, 0.01071],
+        "shoulders": [0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "LeftHandMiddle3",
+      "parent": "LeftHandMiddle2",
+      "at": [0.56973, 0.8041, 0.06464],
+      "shapes": {
+        "figure": [-0.05932, -0.0189, -0.01999],
+        "muscle": [-7e-5, 7e-5, -0.00012],
+        "height": [0.05726, 0.10616, 0.01099],
+        "shoulders": [0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "LeftHandRing1",
+      "parent": "LeftHand",
+      "at": [0.55361, 0.87058, 0.03853],
+      "shapes": {
+        "figure": [-0.05642, -0.02511, -0.01441],
+        "muscle": [-7e-5, 7e-5, -0.00012],
+        "height": [0.05544, 0.11184, 0.00849],
+        "shoulders": [0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "LeftHandRing2",
+      "parent": "LeftHandRing1",
+      "at": [0.5637, 0.84033, 0.03443],
+      "shapes": {
+        "figure": [-0.05816, -0.02174, -0.01507],
+        "muscle": [-7e-5, 7e-5, -0.00012],
+        "height": [0.05668, 0.10931, 0.00823],
+        "shoulders": [0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "LeftHandRing3",
+      "parent": "LeftHandRing2",
+      "at": [0.56891, 0.81405, 0.03294],
+      "shapes": {
+        "figure": [-0.05938, -0.01879, -0.01603],
+        "muscle": [-7e-5, 7e-5, -0.00012],
+        "height": [0.05725, 0.107, 0.00816],
+        "shoulders": [0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "LeftHandPinky1",
+      "parent": "LeftHand",
+      "at": [0.54592, 0.87268, 0.01695],
+      "shapes": {
+        "figure": [-0.0554, -0.0245, -0.01165],
+        "muscle": [-7e-5, 7e-5, -0.00012],
+        "height": [0.05513, 0.11227, 0.00654],
+        "shoulders": [0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "LeftHandPinky2",
+      "parent": "LeftHandPinky1",
+      "at": [0.55113, 0.85098, 0.0113],
+      "shapes": {
+        "figure": [-0.05649, -0.02187, -0.012],
+        "muscle": [-7e-5, 7e-5, -0.00012],
+        "height": [0.05572, 0.11023, 0.00619],
+        "shoulders": [0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "LeftHandPinky3",
+      "parent": "LeftHandPinky2",
+      "at": [0.55237, 0.8344, 0.00824],
+      "shapes": {
+        "figure": [-0.05692, -0.01993, -0.01227],
+        "muscle": [-7e-5, 7e-5, -0.00012],
+        "height": [0.05592, 0.10883, 0.00597],
+        "shoulders": [0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "RightHandThumb1",
+      "parent": "RightHand",
+      "at": [-0.5068, 0.92574, 0.07242],
+      "shapes": {
+        "figure": [0.05018, -0.03187, -0.01614],
+        "muscle": [7e-5, 7e-5, -0.00012],
+        "height": [-0.05189, 0.11696, 0.0115],
+        "shoulders": [-0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "RightHandThumb2",
+      "parent": "RightHandThumb1",
+      "at": [-0.49259, 0.90582, 0.09508],
+      "shapes": {
+        "figure": [0.04897, -0.03026, -0.01943],
+        "muscle": [7e-5, 7e-5, -0.00012],
+        "height": [-0.05089, 0.11506, 0.01344],
+        "shoulders": [-0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "RightHandThumb3",
+      "parent": "RightHandThumb2",
+      "at": [-0.48976, 0.87585, 0.12013],
+      "shapes": {
+        "figure": [0.04914, -0.02759, -0.02366],
+        "muscle": [7e-5, 7e-5, -0.00012],
+        "height": [-0.05071, 0.11219, 0.01563],
+        "shoulders": [-0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "RightHandIndex1",
+      "parent": "RightHand",
+      "at": [-0.54689, 0.86873, 0.08797],
+      "shapes": {
+        "figure": [0.05532, -0.0267, -0.02011],
+        "muscle": [7e-5, 7e-5, -0.00012],
+        "height": [-0.05515, 0.11185, 0.01291],
+        "shoulders": [-0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "RightHandIndex2",
+      "parent": "RightHandIndex1",
+      "at": [-0.55546, 0.84367, 0.09681],
+      "shapes": {
+        "figure": [0.05668, -0.02424, -0.02213],
+        "muscle": [7e-5, 7e-5, -0.00012],
+        "height": [-0.05599, 0.10963, 0.01377],
+        "shoulders": [-0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "RightHandIndex3",
+      "parent": "RightHandIndex2",
+      "at": [-0.5582, 0.81962, 0.10295],
+      "shapes": {
+        "figure": [0.05751, -0.02169, -0.02385],
+        "muscle": [7e-5, 7e-5, -0.00012],
+        "height": [-0.05635, 0.10747, 0.01439],
+        "shoulders": [-0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "RightHandMiddle1",
+      "parent": "RightHand",
+      "at": [-0.55419, 0.86852, 0.06025],
+      "shapes": {
+        "figure": [0.05637, -0.02538, -0.01711],
+        "muscle": [7e-5, 7e-5, -0.00012],
+        "height": [-0.05535, 0.11149, 0.01047],
+        "shoulders": [-0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "RightHandMiddle2",
+      "parent": "RightHandMiddle1",
+      "at": [-0.56443, 0.83338, 0.06179],
+      "shapes": {
+        "figure": [0.05819, -0.0218, -0.01857],
+        "muscle": [7e-5, 7e-5, -0.00012],
+        "height": [-0.05668, 0.10859, 0.01071],
+        "shoulders": [-0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "RightHandMiddle3",
+      "parent": "RightHandMiddle2",
+      "at": [-0.56973, 0.8041, 0.06464],
+      "shapes": {
+        "figure": [0.05932, -0.0189, -0.01999],
+        "muscle": [7e-5, 7e-5, -0.00012],
+        "height": [-0.05726, 0.10616, 0.01099],
+        "shoulders": [-0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "RightHandRing1",
+      "parent": "RightHand",
+      "at": [-0.55361, 0.87058, 0.03853],
+      "shapes": {
+        "figure": [0.05642, -0.02511, -0.01441],
+        "muscle": [7e-5, 7e-5, -0.00012],
+        "height": [-0.05544, 0.11184, 0.00849],
+        "shoulders": [-0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "RightHandRing2",
+      "parent": "RightHandRing1",
+      "at": [-0.5637, 0.84033, 0.03443],
+      "shapes": {
+        "figure": [0.05816, -0.02174, -0.01507],
+        "muscle": [7e-5, 7e-5, -0.00012],
+        "height": [-0.05668, 0.10931, 0.00823],
+        "shoulders": [-0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "RightHandRing3",
+      "parent": "RightHandRing2",
+      "at": [-0.56891, 0.81405, 0.03294],
+      "shapes": {
+        "figure": [0.05938, -0.01879, -0.01603],
+        "muscle": [7e-5, 7e-5, -0.00012],
+        "height": [-0.05725, 0.107, 0.00816],
+        "shoulders": [-0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "RightHandPinky1",
+      "parent": "RightHand",
+      "at": [-0.54592, 0.87268, 0.01695],
+      "shapes": {
+        "figure": [0.0554, -0.0245, -0.01165],
+        "muscle": [7e-5, 7e-5, -0.00012],
+        "height": [-0.05513, 0.11227, 0.00654],
+        "shoulders": [-0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "RightHandPinky2",
+      "parent": "RightHandPinky1",
+      "at": [-0.55113, 0.85098, 0.0113],
+      "shapes": {
+        "figure": [0.05649, -0.02187, -0.012],
+        "muscle": [7e-5, 7e-5, -0.00012],
+        "height": [-0.05572, 0.11023, 0.00619],
+        "shoulders": [-0.02818, -0.0, -0.0]
+      }
+    },
+    {
+      "name": "RightHandPinky3",
+      "parent": "RightHandPinky2",
+      "at": [-0.55237, 0.8344, 0.00824],
+      "shapes": {
+        "figure": [0.05692, -0.01993, -0.01227],
+        "muscle": [7e-5, 7e-5, -0.00012],
+        "height": [-0.05592, 0.10883, 0.00597],
+        "shoulders": [-0.02818, -0.0, -0.0]
+      }
+    }
+  ],
+  "parts": [
+    {
+      "id": "tee",
+      "slot": "top",
+      "label": "T-shirt",
+      "triangles": 2898,
+      "colors": ["trim", "main"],
+      "bytes": 159636,
+      "sha256": "fe87f3ff3fd0dbd4e79bad6964b52024e8da5d490434937dfd5ff9f95aa628d2",
+      "hide": {
+        "arm": [0, 0.22]
+      }
+    },
+    {
+      "id": "tank",
+      "slot": "top",
+      "label": "Tank top",
+      "triangles": 2151,
+      "colors": ["main"],
+      "bytes": 121332,
+      "sha256": "be981f56fbbd09262349c4eafc97771f4289841a46deec353b2cc426959c8daf"
+    },
+    {
+      "id": "long-sleeve",
+      "slot": "top",
+      "label": "Long sleeves",
+      "triangles": 3498,
+      "colors": ["trim", "main"],
+      "bytes": 180788,
+      "sha256": "fbe20ed09d2d16ccd90c0faffddcf3a4fb4359f8f41f2f85a592ee71e6ce1e9f",
+      "hide": {
+        "arm": [0, 0.9]
+      }
+    },
+    {
+      "id": "turtleneck",
+      "slot": "top",
+      "label": "Turtleneck",
+      "triangles": 3476,
+      "colors": ["main"],
+      "bytes": 170572,
+      "sha256": "258606b9827d7bcceb2069b10cc4096c2f074eeeb24cb196aa26cabd9f52346e",
+      "hide": {
+        "arm": [0, 0.9]
+      }
+    },
+    {
+      "id": "bell-blouse",
+      "slot": "top",
+      "label": "Bell-sleeve blouse",
+      "triangles": 3688,
+      "colors": ["trim", "main"],
+      "bytes": 194232,
+      "sha256": "b92a598c51652468f2f4e808cfca5ee94633c07b4c83e230cb375a54c89d40c3",
+      "hide": {
+        "arm": [0, 0.62]
+      }
+    },
+    {
+      "id": "crop-top",
+      "slot": "top",
+      "label": "Crop top",
+      "triangles": 2236,
+      "colors": ["trim", "main"],
+      "bytes": 144612,
+      "sha256": "9d17bd45076224da5e728d1839559b1aa073911691393eb96bcde2ed9bcbf1fe"
+    },
+    {
+      "id": "space-jumpsuit",
+      "slot": "onepiece",
+      "label": "Space jumpsuit",
+      "triangles": 4971,
+      "colors": ["trim", "main", "metal"],
+      "bytes": 261220,
+      "sha256": "58e7569b4d24f910669afe7a57300a83a0ef299a9c72bbc112f98e297300b998",
+      "hide": {
+        "leg": [0, 0.72]
+      }
+    },
+    {
+      "id": "mod-dress",
+      "slot": "onepiece",
+      "label": "Mod mini dress",
+      "triangles": 3894,
+      "colors": ["main", "trim"],
+      "bytes": 239536,
+      "sha256": "76fba7025c7b9f6657d3b363c08e690998ad50688c5a052df289fefbdeb28209"
+    },
+    {
+      "id": "evening-gown",
+      "slot": "onepiece",
+      "label": "Evening gown",
+      "triangles": 4198,
+      "colors": ["main", "trim"],
+      "bytes": 254288,
+      "sha256": "3e2d0be0d682799b4c935667abc34606ff56c98ccf35152b81c7f6c642d3bc58"
+    },
+    {
+      "id": "leggings",
+      "slot": "bottom",
+      "label": "Leggings",
+      "triangles": 2408,
+      "colors": ["main"],
+      "bytes": 123376,
+      "sha256": "7c2fd2a5a1eea74eb328d4beeabb3e407e48f79e3e210237d9ffed2c21dddc96",
+      "hide": {
+        "leg": [0, 0.9]
+      }
+    },
+    {
+      "id": "flares",
+      "slot": "bottom",
+      "label": "Flared trousers",
+      "triangles": 3474,
+      "colors": ["trim", "main"],
+      "bytes": 200960,
+      "sha256": "16543a8bc965e1a3941702e5a37347210e118f066403b3887f681dddf758cc2b",
+      "hide": {
+        "leg": [0, 0.72]
+      }
+    },
+    {
+      "id": "trousers",
+      "slot": "bottom",
+      "label": "Straight trousers",
+      "triangles": 2926,
+      "colors": ["main", "trim"],
+      "bytes": 170416,
+      "sha256": "39144fc38db0373147e48978ac17d5caf9844fc3adc997ffde71c8a0ca07204e",
+      "hide": {
+        "leg": [0, 0.85]
+      }
+    },
+    {
+      "id": "shorts",
+      "slot": "bottom",
+      "label": "Shorts",
+      "triangles": 2420,
+      "colors": ["trim", "main"],
+      "bytes": 171432,
+      "sha256": "9fff3ba47bbd6ad295545af424caa4150b12be3f777ab013e1341cfe15b0794c",
+      "hide": {
+        "leg": [0, 0.24]
+      }
+    },
+    {
+      "id": "mini-skirt",
+      "slot": "bottom",
+      "label": "Mini skirt",
+      "triangles": 1922,
+      "colors": ["trim", "main"],
+      "bytes": 148900,
+      "sha256": "786882acbdaff1f46498933a11e58b990aec1c41f5a89b64f32e2ca6caa54759"
+    },
+    {
+      "id": "long-skirt",
+      "slot": "bottom",
+      "label": "Long skirt",
+      "triangles": 2538,
+      "colors": ["trim", "main"],
+      "bytes": 178656,
+      "sha256": "8bd6908ddee0b2cbd307f05764d22ed1e2306282bcc8bce2c26b42cb7c53ca2e"
+    },
+    {
+      "id": "bomber",
+      "slot": "outer",
+      "label": "Bomber jacket",
+      "triangles": 3608,
+      "colors": ["trim", "main"],
+      "bytes": 194464,
+      "sha256": "a919de9413849c513a52ca374aa0964ff2857bf2daac11727c126ae23367e8de",
+      "hide": {
+        "arm": [0, 0.9]
+      }
+    },
+    {
+      "id": "vest",
+      "slot": "outer",
+      "label": "Vest",
+      "triangles": 2431,
+      "colors": ["trim", "main"],
+      "bytes": 160420,
+      "sha256": "1172cc0d01c3883794c6027aa37c9692d999b6fd43cfea211fc11f38eccf49ec"
+    },
+    {
+      "id": "cape",
+      "slot": "outer",
+      "label": "Cape",
+      "triangles": 3074,
+      "colors": ["main", "trim", "metal"],
+      "bytes": 173060,
+      "sha256": "7f8b7847f593bd6a328dd30e4ee18dba155a8765c28d6ed07ce3246552343578"
+    },
+    {
+      "id": "round-belt",
+      "slot": "belt",
+      "label": "Belt with round buckle",
+      "triangles": 776,
+      "colors": ["main", "metal", "trim"],
+      "bytes": 75344,
+      "sha256": "b8d7259fe36953710b3490c751a9ecfe0dade46c92ea9975dab08e94d8f3965c"
+    },
+    {
+      "id": "ankle-boots",
+      "slot": "shoes",
+      "label": "Ankle boots",
+      "triangles": 2818,
+      "colors": ["trim", "main", "sole"],
+      "bytes": 173644,
+      "sha256": "7205e1794a86d930352de2ac7458bea7dc4fa0018a66b550eb27874cf8f70d8d",
+      "hide": {
+        "leg": [0.93, 2]
+      }
+    },
+    {
+      "id": "gogo-boots",
+      "slot": "shoes",
+      "label": "Go-go boots",
+      "triangles": 3249,
+      "colors": ["trim", "main", "sole"],
+      "bytes": 189628,
+      "sha256": "ec39518b4da03f1de895edaa8c871a9063de6d88449d24f15b5c4b91019c2ad8",
+      "hide": {
+        "leg": [0.66, 2]
+      }
+    },
+    {
+      "id": "slip-ons",
+      "slot": "shoes",
+      "label": "Slip-on shoes",
+      "triangles": 1490,
+      "colors": ["main", "sole"],
+      "bytes": 88640,
+      "sha256": "df7d2e26b297decfe4fd060d012e4702544db55cb413defa0ef82ebafba3116a",
+      "hide": {
+        "leg": [1.0, 2]
+      }
+    },
+    {
+      "id": "short-gloves",
+      "slot": "gloves",
+      "label": "Short gloves",
+      "triangles": 7392,
+      "colors": ["trim", "main"],
+      "bytes": 279328,
+      "sha256": "a5c601d75870e33de6e4b55f2b871f3ebc87ff6ca2a29ba18da6cd10f780db70",
+      "hide": {
+        "arm": [0.97, 3]
+      }
+    },
+    {
+      "id": "opera-gloves",
+      "slot": "gloves",
+      "label": "Opera gloves",
+      "triangles": 8372,
+      "colors": ["trim", "main"],
+      "bytes": 317144,
+      "sha256": "30ad3302216f5722e0fed44ffcc0a9053baaa6b9c6f735282bf64b7108fcb1d6",
+      "hide": {
+        "arm": [0.46, 3]
+      }
+    },
+    {
+      "id": "cat-head",
+      "slot": "head",
+      "label": "Cat",
+      "triangles": 5280,
+      "colors": [
+        "skin",
+        "fur2",
+        "mouth",
+        "sclera",
+        "iris",
+        "pupil",
+        "shine",
+        "lid",
+        "brow",
+        "nose"
+      ],
+      "bytes": 400084,
+      "sha256": "c450509121f5f41130efb8dc4f7ee7e7ab107ac038d2a0cc1da4f530b83fcac3",
+      "group": "animal"
+    },
+    {
+      "id": "fox-head",
+      "slot": "head",
+      "label": "Fox",
+      "triangles": 5381,
+      "colors": [
+        "skin",
+        "fur2",
+        "mouth",
+        "sclera",
+        "iris",
+        "pupil",
+        "shine",
+        "lid",
+        "brow",
+        "nose"
+      ],
+      "bytes": 409348,
+      "sha256": "a14d17c8b72d57728d845d32d9d55f516cc70f243d4e61e136b667c13357bf74",
+      "group": "animal"
+    },
+    {
+      "id": "rabbit-head",
+      "slot": "head",
+      "label": "Rabbit",
+      "triangles": 5299,
+      "colors": [
+        "skin",
+        "fur2",
+        "mouth",
+        "sclera",
+        "iris",
+        "pupil",
+        "shine",
+        "lid",
+        "brow",
+        "nose"
+      ],
+      "bytes": 402440,
+      "sha256": "09c299b1b9f6ababa39dd7bc7718c21a679168aa6e53c1c68302266b60617794",
+      "group": "animal"
+    },
+    {
+      "id": "bear-head",
+      "slot": "head",
+      "label": "Bear",
+      "triangles": 5294,
+      "colors": [
+        "skin",
+        "fur2",
+        "mouth",
+        "sclera",
+        "iris",
+        "pupil",
+        "shine",
+        "lid",
+        "brow",
+        "nose"
+      ],
+      "bytes": 398868,
+      "sha256": "1efcbd23077718a7767b26f21e16c76264f35c360ebe50a2c2764166b89c182a",
+      "group": "animal"
+    },
+    {
+      "id": "frog-head",
+      "slot": "head",
+      "label": "Frog",
+      "triangles": 5498,
+      "colors": [
+        "skin",
+        "fur2",
+        "mouth",
+        "sclera",
+        "iris",
+        "pupil",
+        "shine",
+        "lid",
+        "brow",
+        "nose"
+      ],
+      "bytes": 406416,
+      "sha256": "0da31df675a06c462af86747c11b03023be781ae497a24dbe959104af5ed2194",
+      "group": "animal"
+    },
+    {
+      "id": "human-body",
+      "slot": "body",
+      "label": "Person",
+      "triangles": 18426,
+      "colors": ["skin", "base"],
+      "bytes": 721724,
+      "sha256": "ca218b384cb96a8be063d18a7e51c7663065bb3d5165407fd0671a7c64565fa1",
+      "group": "human"
+    },
+    {
+      "id": "robot-body",
+      "slot": "body",
+      "label": "Robot shell",
+      "triangles": 23417,
+      "colors": ["joint", "skin", "lamp", "metal", "trim"],
+      "bytes": 1187744,
+      "sha256": "e71471d9bdd41464c6c3a55159ae3ff0da1a973a8464cfdd7fa0ee39ddd10ec9",
+      "group": "robot"
+    },
+    {
+      "id": "robot-box-head",
+      "slot": "head",
+      "label": "Box robot",
+      "triangles": 4916,
+      "colors": ["skin", "metal", "lamp", "pupil", "joint"],
+      "bytes": 331772,
+      "sha256": "7349674417cadc81a1b99ae39df29fba8876a8e3500a9e9b280f1bc4b5f1b3b7",
+      "group": "robot"
+    },
+    {
+      "id": "robot-visor-head",
+      "slot": "head",
+      "label": "Visor robot",
+      "triangles": 3528,
+      "colors": ["skin", "pupil", "metal", "lamp", "trim", "joint"],
+      "bytes": 265752,
+      "sha256": "1cdc11844960379f762b6c060cdbb9942a2862be1e701218069fe171dfcadc54",
+      "group": "robot"
+    },
+    {
+      "id": "human-head",
+      "slot": "head",
+      "label": "Person",
+      "triangles": 9977,
+      "colors": [
+        "skin",
+        "mouth",
+        "teeth",
+        "sclera",
+        "iris",
+        "pupil",
+        "shine",
+        "lash",
+        "brow"
+      ],
+      "bytes": 584232,
+      "sha256": "448f6630ca1d4a66a62aa90b20b4e55a4f2ff5d282d735932e189852209ae745",
+      "group": "human"
+    },
+    {
+      "id": "buzz",
+      "slot": "hair",
+      "label": "Buzz cut",
+      "triangles": 864,
+      "colors": ["hair"],
+      "bytes": 49648,
+      "sha256": "b34c8896f7568aebe7accd8c82c36a1e416cc3b4ce44b45539a1b09b45fb001b"
+    },
+    {
+      "id": "cat-ears",
+      "slot": "headwear",
+      "label": "Cat ears",
+      "triangles": 452,
+      "colors": ["hair", "trim"],
+      "bytes": 40764,
+      "sha256": "75d4cfd4dd1cf75fee722fea4a0fee2d367584774c262e46e81ee814456b0450"
+    },
+    {
+      "id": "bunny-ears",
+      "slot": "headwear",
+      "label": "Bunny ears",
+      "triangles": 452,
+      "colors": ["hair", "trim"],
+      "bytes": 38800,
+      "sha256": "f6bed264f65d3685da5ce29a4b415f5bcc54121c8654ee0b7acd2416f90b304a"
+    },
+    {
+      "id": "horns",
+      "slot": "headwear",
+      "label": "Horns",
+      "triangles": 440,
+      "colors": ["main"],
+      "bytes": 37412,
+      "sha256": "592f41cc08a2bcf20cca509899ef7b11b7fbe5923b791a3d1cb5e31f89a2b10d"
+    },
+    {
+      "id": "antennae",
+      "slot": "headwear",
+      "label": "Antennae",
+      "triangles": 744,
+      "colors": ["main", "metal"],
+      "bytes": 58504,
+      "sha256": "0399baa6eff1d42dbbefa0dab120dc12e14a51571e3f7804b2fcf0ddb8abb95e"
+    },
+    {
+      "id": "top-hat",
+      "slot": "headwear",
+      "label": "Top hat",
+      "triangles": 616,
+      "colors": ["main", "trim"],
+      "bytes": 50204,
+      "sha256": "5df7e9d43b67363bdaf5b121c43c0a4c0d3accaa022243d2f5fd46f2bb0924b7"
+    },
+    {
+      "id": "beret",
+      "slot": "headwear",
+      "label": "Beret",
+      "triangles": 800,
+      "colors": ["main"],
+      "bytes": 51944,
+      "sha256": "7f2c67766985965acafd8c1a5cca40f785462bbcfb41b65d6baebb924263dfea"
+    },
+    {
+      "id": "headband",
+      "slot": "headwear",
+      "label": "Headband",
+      "triangles": 464,
+      "colors": ["main"],
+      "bytes": 37024,
+      "sha256": "226f9184d36c05f341f62d5112372fb9563a63d21610d8cfc2c54162b61fbd26"
+    },
+    {
+      "id": "crown",
+      "slot": "headwear",
+      "label": "Crown",
+      "triangles": 948,
+      "colors": ["metal", "trim"],
+      "bytes": 76844,
+      "sha256": "4dd9a84a68c2d42bdee3a8354d70d6d7aff1d0788570b0b828bce2809428836c"
+    },
+    {
+      "id": "space-helmet",
+      "slot": "headwear",
+      "label": "Space helmet",
+      "triangles": 1288,
+      "colors": ["glass", "metal"],
+      "bytes": 96964,
+      "sha256": "888f16ec18718de1254ee91aac19b06e34f0989d51e303070ef92df4fe8a3969"
+    },
+    {
+      "id": "round-glasses",
+      "slot": "eyewear",
+      "label": "Round glasses",
+      "triangles": 828,
+      "colors": ["main"],
+      "bytes": 57668,
+      "sha256": "c37cfe43d5b3c2a3a16eba5fa79766658fe1b163158fe0be5a2a2600199526be"
+    },
+    {
+      "id": "star-glasses",
+      "slot": "eyewear",
+      "label": "Star glasses",
+      "triangles": 128,
+      "colors": ["main", "trim"],
+      "bytes": 25676,
+      "sha256": "059d7b5630a6d34df08d2df70ded5d8d2ba0680efd7f68da35cec2227640da38"
+    },
+    {
+      "id": "cat-tail",
+      "slot": "tail",
+      "label": "Cat tail",
+      "triangles": 504,
+      "colors": ["hair", "trim"],
+      "bytes": 36236,
+      "sha256": "b494d0795050a6576d55d78367a0e32f5eac397f08e86080467c6a1c1ea9649a"
+    },
+    {
+      "id": "fox-tail",
+      "slot": "tail",
+      "label": "Fox tail",
+      "triangles": 504,
+      "colors": ["hair", "trim"],
+      "bytes": 36240,
+      "sha256": "d9bf9c011450421c71a9dc21a49dc745bf316aba504e5159d184429633edbba8"
+    },
+    {
+      "id": "bunny-tail",
+      "slot": "tail",
+      "label": "Bunny tail",
+      "triangles": 252,
+      "colors": ["hair"],
+      "bytes": 23292,
+      "sha256": "b3b2b96304b9eb08a4c173061944afe6b704c2cdd7d7ae07d7ee428f45a8ba74"
+    },
+    {
+      "id": "devil-tail",
+      "slot": "tail",
+      "label": "Devil tail",
+      "triangles": 514,
+      "colors": ["hair"],
+      "bytes": 33980,
+      "sha256": "a7967d0f6a88eeeef945b7a3047e200942205bbb417b82cdd5d683f81584ecdb"
+    },
+    {
+      "id": "butterfly-wings",
+      "slot": "wings",
+      "label": "Butterfly wings",
+      "triangles": 4800,
+      "colors": ["trim", "main", "metal"],
+      "bytes": 170280,
+      "sha256": "146913d96828318075d4b62eae7428eeb0f03c862e79bfed75226eceb569d33f"
+    },
+    {
+      "id": "bat-wings",
+      "slot": "wings",
+      "label": "Bat wings",
+      "triangles": 568,
+      "colors": ["main", "trim"],
+      "bytes": 35304,
+      "sha256": "69a921d17700e8c1129277a06fb288652c87d96e6c6e2767997b0f5fd3ac6896"
+    }
+  ]
+}

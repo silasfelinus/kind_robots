@@ -47,7 +47,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from '#app'
 import { useCharacterStore } from '@/stores/characterStore'
 import { useChoiceStore } from '@/stores/choiceStore'
@@ -71,6 +71,9 @@ const serverStore = useServerStore()
 
 const isLoadingManager = ref(false)
 const managerError = ref<string | null>(null)
+let routeSyncReady = false
+let pendingRouteSync = false
+let isUnmounted = false
 
 /** Blank form for a fresh scenario. */
 function blankScenarioForm() {
@@ -188,6 +191,7 @@ async function refreshManagerData() {
  * integer, so 'new' falls through to the add-tab branch untouched.
  */
 async function syncScenarioFromRoute(): Promise<void> {
+  if (isUnmounted) return
   const id = querySelectionId(route.query.scenarioId ?? route.query.scenario)
   if (!id) return
 
@@ -195,8 +199,25 @@ async function syncScenarioFromRoute(): Promise<void> {
   await scenarioStore.selectScenario(id)
 }
 
+watch(
+  () => [route.query.scenarioId, route.query.scenario],
+  () => {
+    if (isUnmounted) return
+    if (!routeSyncReady) {
+      pendingRouteSync = true
+      return
+    }
+    void syncScenarioFromRoute()
+  },
+)
+
+onBeforeUnmount(() => {
+  isUnmounted = true
+})
+
 onMounted(async () => {
   await loadManagerData()
+  if (isUnmounted) return
 
   // Deep-link support: a caller (e.g. the storybook front page's "Start a
   // new scenario" CTA) can land here with ?scenario=new to jump straight to
@@ -207,18 +228,25 @@ onMounted(async () => {
   // and preps the form.
   if (route.query.scenario === 'new') {
     navStore.setDashboardTab(dashboardKey, 'add')
-    const { scenario: _drop, ...restQuery } = route.query
-    router.replace({ query: restQuery })
+    const { scenario: _drop, scenarioId: _dropId, ...restQuery } = route.query
+    pendingRouteSync = false
+    await router.replace({ query: restQuery })
+    if (isUnmounted) return
+    routeSyncReady = true
+    if (pendingRouteSync) {
+      pendingRouteSync = false
+      await syncScenarioFromRoute()
+    }
     return
   }
 
+  pendingRouteSync = false
   await syncScenarioFromRoute()
-
-  watch(
-    () => [route.query.scenarioId, route.query.scenario],
-    () => {
-      void syncScenarioFromRoute()
-    },
-  )
+  if (isUnmounted) return
+  routeSyncReady = true
+  if (pendingRouteSync) {
+    pendingRouteSync = false
+    await syncScenarioFromRoute()
+  }
 })
 </script>

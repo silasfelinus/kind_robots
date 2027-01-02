@@ -130,10 +130,7 @@ test('promptStore routes completions through /api/generate/text and retires gene
   store.promptField = 'tin robot gardening'
   const variation = await store.generateVariation()
   assert.equal(variation.success, true)
-  assert.equal(
-    variation.data,
-    'A luminous clockwork moth perched on a teacup.',
-  )
+  assert.equal(variation.data, 'A luminous clockwork moth perched on a teacup.')
   assert.equal(store.promptField, variation.data)
   assert.equal(calls.length, 2)
   assert.equal(calls[1]!.url, '/api/generate/text')

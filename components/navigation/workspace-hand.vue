@@ -136,11 +136,7 @@
               <div
                 class="relative aspect-2/3 w-full overflow-hidden bg-base-300"
               >
-                <img
-                  :src="cardBackSrc(cardBack)"
-                  alt=""
-                  class="kr-img-cover"
-                />
+                <img :src="cardBackSrc(cardBack)" alt="" class="kr-img-cover" />
               </div>
 
               <!--

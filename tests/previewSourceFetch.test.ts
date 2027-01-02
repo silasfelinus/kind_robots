@@ -15,9 +15,7 @@ function getStatusCode(error: unknown): number | undefined {
     : undefined
 }
 
-test(
-  'networkSafety opt-in httpsOnly and blockPrivateRanges preserve LAN default',
-  () => {
+test('networkSafety opt-in httpsOnly and blockPrivateRanges preserve LAN default', () => {
   assert.equal(validateUrlSyntax('http://192.168.1.10:11434').ok, true)
   assert.equal(validateUrlSyntax('http://100.64.0.5:8188').ok, true)
 
@@ -46,9 +44,7 @@ test(
   }
 })
 
-test(
-  'safeFetch blocks redirects to loopback, link-local, metadata, private, and http targets with 400',
-  async () => {
+test('safeFetch blocks redirects to loopback, link-local, metadata, private, and http targets with 400', async () => {
   const blockedTargets = [
     'http://127.0.0.1:3000/admin',
     'https://127.0.0.1/secret',
@@ -139,9 +135,7 @@ test('safeFetch follows valid public HTTPS redirects', async () => {
   }
 })
 
-test(
-  'readResponseBytesWithSizeCap aborts mid-stream once maxBytes is exceeded',
-  async () => {
+test('readResponseBytesWithSizeCap aborts mid-stream once maxBytes is exceeded', async () => {
   const maxBytes = 1024
   const chunkSize = 512
   const totalChunks = 20
@@ -192,9 +186,7 @@ test(
   )
 })
 
-test(
-  'readResponseBytesWithSizeCap rejects oversized Content-Length before reading body',
-  async () => {
+test('readResponseBytesWithSizeCap rejects oversized Content-Length before reading body', async () => {
   let pullCalled = false
   let streamCancelled = false
   const abortController = new AbortController()
@@ -231,9 +223,7 @@ test(
   assert.equal(abortController.signal.aborted, true)
 })
 
-test(
-  'readResponseBytesWithSizeCap accepts payloads at exact maxBytes and times out stalled streams',
-  async () => {
+test('readResponseBytesWithSizeCap accepts payloads at exact maxBytes and times out stalled streams', async () => {
   const exact = new Uint8Array(1024).fill(7)
   const exactResponse = new Response(exact, {
     status: 200,

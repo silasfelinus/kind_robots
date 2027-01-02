@@ -1,3 +1,4 @@
+import { SMOOTH_ARMS } from './adultStudio'
 import { POSE_JOINTS, type PracticePose } from './animatorPosePractice'
 import {
   contactOrder,
@@ -62,6 +63,30 @@ export const SCENE_ASSETS = {
     label: 'Female base, face forward',
     kind: 'character',
     src: `${BASES}/female-base-front.glb`,
+  },
+  'serendipity-smooth': {
+    label: 'Serendipity, smooth arms',
+    kind: 'character',
+    src: SMOOTH_ARMS.serendipity,
+    hair: `${SISTERS}/hair-curls.glb`,
+    makeup: `${SISTERS}/serendipity-makeup-signature.webp`,
+  },
+  'sabrina-smooth': {
+    label: 'Sabrina, smooth arms',
+    kind: 'character',
+    src: SMOOTH_ARMS.sabrina,
+    hair: `${SISTERS}/hair-wave.glb`,
+    makeup: `${SISTERS}/sabrina-makeup-signature.webp`,
+  },
+  'male-base-smooth': {
+    label: 'Male base, smooth arms',
+    kind: 'character',
+    src: SMOOTH_ARMS.male,
+  },
+  'female-base-smooth': {
+    label: 'Female base, smooth arms',
+    kind: 'character',
+    src: SMOOTH_ARMS.female,
   },
   'top-hat': {
     label: 'Top hat',

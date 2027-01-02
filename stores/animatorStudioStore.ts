@@ -6,6 +6,7 @@ import { MESH3D_REVISION } from '@/utils/mesh3dArtJob'
 import { MESH_RIG_CREDITS, type MeshRigView } from '@/utils/meshRig'
 import {
   DEFAULT_ADULT_LOOK,
+  isSerendipityLook,
   parseAdultLook,
   studioBaseCharacter,
   type AdultBaseId,
@@ -13,6 +14,7 @@ import {
   type AdultHairId,
   type AdultInsertableId,
   type AdultLook,
+  type SerendipityLookId,
 } from '@/utils/adultStudio'
 
 type LibraryImage = { id: number; thumbnailUrl: string; isMature: boolean }
@@ -325,11 +327,11 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
     }
   }
 
-  function showSerendipity() {
+  function showSerendipity(base: SerendipityLookId = 'serendipity') {
     clearOwnedPreview()
     release()
     error.value = ''
-    look.value = { ...DEFAULT_ADULT_LOOK, gear: { ...look.value.gear } }
+    look.value = { ...DEFAULT_ADULT_LOOK, base, gear: { ...look.value.gear } }
     applyLook()
   }
 
@@ -343,7 +345,7 @@ export const useAnimatorStudioStore = defineStore('animatorStudio', () => {
 
   function setHair(hair: AdultHairId) {
     look.value = { ...look.value, hair }
-    if (look.value.base !== 'serendipity' || hair !== 'none') applyLook()
+    if (!isSerendipityLook(look.value.base) || hair !== 'none') applyLook()
     else character.value = { ...character.value, hair: '' }
   }
 

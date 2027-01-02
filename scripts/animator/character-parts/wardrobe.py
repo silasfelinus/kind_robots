@@ -332,7 +332,7 @@ add(
     "flares",
     "bottom",
     "Flared trousers",
-    edge(me, 0.06, legF(0.98), 0.4) + [ring(1.85, 0.16, 0.09, "trim")],
+    edge(me, 0.06, legF(0.98), 0.4) + [ring(1.85, 0.16, 0.072, "trim")],
     hide=dict(leg=[0, 0.72]),
 )
 me = axis_widen(bt(0.95), LEG, lambda u: 0.19 * np.clip(u / 0.22, 0, 1) + 0.07 * u)
@@ -340,7 +340,7 @@ add(
     "trousers",
     "bottom",
     "Straight trousers",
-    [finish(me, 0.06), ring(1.85, 0.14, 0.09, "trim")],
+    [finish(me, 0.06), ring(1.85, 0.14, 0.072, "trim")],
     hide=dict(leg=[0, 0.85]),
 )
 add(
@@ -353,7 +353,7 @@ add(
         legF(0.30),
         0.2,
     )
-    + [ring(1.85, 0.14, 0.09, "trim")],
+    + [ring(1.85, 0.14, 0.072, "trim")],
     hide=dict(leg=[0, 0.24]),
 )
 S_ = tri(SKIRT)

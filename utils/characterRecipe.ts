@@ -138,8 +138,10 @@ export function partConflict(
   part: CharacterPart,
 ): string | null {
   const head = characterPart(recipe.parts.head)
-  return part.slot === 'hair' && head?.group !== 'human'
-    ? 'Hair needs a person’s head.'
+  if (part.slot === 'hair' && head?.group !== 'human')
+    return 'Hair needs a person’s head.'
+  return part.slot === 'eyewear' && head?.id === 'frog-head'
+    ? 'The frog’s eyes are too high up for glasses.'
     : null
 }
 
@@ -379,13 +381,13 @@ export function randomCharacter(
   colors.tail = family === 'animal' ? colors.skin! : hair
   return readCharacterRecipe({
     version: 1,
-    parts: {
+    parts: settled({
       body: pick(bodies).id,
       head: pick(heads).id,
       ...Object.fromEntries(
         Object.entries(worn).filter(([, id]) => id !== undefined),
       ),
-    },
+    }),
     shape,
     colors,
     makeup: Math.round(next() * 100) / 100,

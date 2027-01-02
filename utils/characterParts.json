@@ -746,7 +746,7 @@
       "triangles": 3474,
       "colors": ["trim", "main"],
       "bytes": 200960,
-      "sha256": "66bca70eb5e708b9f336f2dab7e47d319c53d8d541ec794a84033a2af8c53c2d",
+      "sha256": "16543a8bc965e1a3941702e5a37347210e118f066403b3887f681dddf758cc2b",
       "hide": {
         "leg": [0, 0.72]
       }
@@ -757,8 +757,8 @@
       "label": "Straight trousers",
       "triangles": 2926,
       "colors": ["main", "trim"],
-      "bytes": 170412,
-      "sha256": "d54a7478553671a4435c20606254333af38a8097bef431e58590847817b75752",
+      "bytes": 170416,
+      "sha256": "39144fc38db0373147e48978ac17d5caf9844fc3adc997ffde71c8a0ca07204e",
       "hide": {
         "leg": [0, 0.85]
       }
@@ -770,7 +770,7 @@
       "triangles": 2420,
       "colors": ["trim", "main"],
       "bytes": 171432,
-      "sha256": "ba09a00208e557500a6b7dbdd05ad49159bd8c99f591335f042d1fad2ce179e7",
+      "sha256": "9fff3ba47bbd6ad295545af424caa4150b12be3f777ab013e1341cfe15b0794c",
       "hide": {
         "leg": [0, 0.24]
       }
@@ -1053,8 +1053,8 @@
         "lash",
         "brow"
       ],
-      "bytes": 583784,
-      "sha256": "20f233ab95c2cef7d5b8b50d83f55761d478c932bc33df62d4b442b1d4224e91",
+      "bytes": 584232,
+      "sha256": "448f6630ca1d4a66a62aa90b20b4e55a4f2ff5d282d735932e189852209ae745",
       "group": "human"
     },
     {

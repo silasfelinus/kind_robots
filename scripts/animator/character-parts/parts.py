@@ -51,6 +51,7 @@ def part(F, slot, paintit=False):
 bare = (fc[:, 1] > 4.62) | (aw > 0.10) | (lw > 0.13)
 
 
+def cavity():
     near = (np.abs(fc[:, 0]) < 0.5) & (np.abs(fc[:, 1] - 6.8) < 0.6) & (fc[:, 2] < 1.47)
     seed = np.argmin(np.where(near, np.linalg.norm(fc - [0, 6.7, 0.9], axis=1), 9))
     by = {}
@@ -70,6 +71,7 @@ bare = (fc[:, 1] > 4.62) | (aw > 0.10) | (lw > 0.13)
     return r
 
 
+inner = cavity()
 SK = take(BODY, "skin")
 
 
@@ -171,6 +173,11 @@ for s in "lr":
 lashes = [part(faces(f"helper-{s}-eyelashes-2"), "lash") for s in "lr"]
 brows = [brow(s) for s in "lr"]
 teeth = part(np.r_[faces("helper-upper-teeth"), faces("helper-lower-teeth")], "teeth")
+# A grin shows the upper row, not the lower one.
+_y = teeth.X[:, 0, 1]
+_up = _y > (_y.min() + _y.max()) / 2
+_grin = 1 + len(SH) + FC.index("grin")
+teeth.X[:, _grin] += np.where(_up[:, None], [0, -0.1, 0.05], [0, -0.1, -0.05])
 scalpF = BODY[(fc[:, 1] > 6.6) & (np.abs(fc[:, 0]) < 1.05)]
 sc = take(scalpF, "hair")
 p = sc.X[:, 0]

@@ -76,6 +76,8 @@ test('parts that cannot go together replace each other', () => {
   const fox = wearPart(suit, 'fox-head')
   assert.equal(fox.parts.hair, undefined)
   assert.equal(wearPart(fox, 'wig-bob'), fox)
+  const frog = wearPart(wearPart(suit, 'star-glasses'), 'frog-head')
+  assert.equal(frog.parts.eyewear, undefined)
   assert.equal(wearPart(suit, 'no-such-part'), suit)
   assert.equal(removePart(suit, 'head'), suit)
   assert.equal(removePart(suit, 'belt').parts.belt, undefined)

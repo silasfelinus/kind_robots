@@ -47,10 +47,13 @@ const WELD = 1e5
 /** Animal and robot heads are drawn larger and sit lower than a person's. */
 const CARTOON = { size: 1.16, drop: 0.02, neck: -0.175, chin: -0.1 }
 const SKULL = [0, 0.0715, 0.02] as const
+/** The frog's eyes sit on top of its head, and so do its hats. */
+const HAT_LIFT: Record<string, number> = { 'frog-head': 0.05 }
 const ON_HEAD: readonly string[] = ['head', 'headwear', 'eyewear']
 const LASHES_FROM = 0.25
 const HAIR_REACH = 0.07
 const HAIR_GAP = 0.004
+const TEMPLE = 0.04
 const FIXED: Record<string, string> = {
   sclera: '#f7f1e8',
   pupil: '#120d14',
@@ -157,13 +160,17 @@ function bonePlaces({ shape }: CharacterRecipe) {
   })
 }
 
+function skullPlace(recipe: CharacterRecipe) {
+  return bonePlaces(recipe)[HEAD_BONE]!.add(new Vector3(...SKULL))
+}
+
 /** Grows a cartoon head about the skull, easing back to the body's own neck. */
 function enlarge(
   positions: Float32Array,
   expressions: Map<string, Float32Array>,
   recipe: CharacterRecipe,
 ) {
-  const skull = bonePlaces(recipe)[HEAD_BONE]!.add(new Vector3(...SKULL))
+  const skull = skullPlace(recipe)
   const point = new Vector3()
   for (let i = 0; i < positions.length; i += 3) {
     point.fromArray(positions, i).sub(skull)
@@ -219,6 +226,9 @@ function readPiece(
   const { positions, expressions } = readPositions(mesh, recipe)
   if (ON_HEAD.includes(part.slot) && partGroup(recipe) !== 'human')
     enlarge(positions, expressions, recipe)
+  const lift = HAT_LIFT[recipe.parts.head]
+  if (lift && part.slot === 'headwear' && part.id !== 'space-helmet')
+    for (let i = 1; i < positions.length; i += 3) positions[i]! += lift
   const count = positions.length / 3
   const { skinIndex, skinWeight, _paint, _limb } =
     geometry.attributes as Record<string, Attribute | undefined>
@@ -270,22 +280,26 @@ function meshesOf(root: Object3D): Mesh[] {
   return meshes
 }
 
-/** Lays hair that would sink into the shoulders on top of them instead. */
-function drape(hair: BufferGeometry, pieces: Piece[], normals: Float32Array[]) {
+/** Lays hair that would sink into the cheeks or shoulders over them instead. */
+function drape(
+  hair: BufferGeometry,
+  pieces: Piece[],
+  normals: Float32Array[],
+  top: number,
+) {
   const { position } = hair.attributes as { position: BufferAttribute }
   hair.computeBoundingBox()
   const floor = hair.boundingBox!.min.y - HAIR_REACH
   const skin: number[][] = []
-  pieces.forEach(({ talking, positions }, at) => {
-    if (talking) return
+  pieces.forEach(({ finish, positions }, at) => {
+    if (finish !== 'matte') return
     for (let i = 0; i < positions.length; i += 3)
-      if (positions[i + 1]! > floor)
+      if (positions[i + 1]! > floor && positions[i + 1]! < top)
         skin.push([
           ...positions.subarray(i, i + 3),
           ...normals[at]!.subarray(i, i + 3),
         ])
   })
-  const top = Math.max(...skin.map(([, y]) => y!))
   for (let i = 0; i < position.count; i++) {
     const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)]
     if (y > top) continue
@@ -329,6 +343,7 @@ function fitWig(
       box.expandByPoint(point.fromArray(positions, i))
   }
   const width = box.max.x - box.min.x
+  const skull = skullPlace(recipe)
   const place = new Matrix4()
     .makeTranslation(
       (box.min.x + box.max.x) / 2,
@@ -340,7 +355,7 @@ function fitWig(
     const geometry = mesh.geometry
       .clone()
       .applyMatrix4(place.clone().multiply(mesh.matrixWorld))
-    drape(geometry, pieces, normals)
+    drape(geometry, pieces, normals, skull.y + TEMPLE)
     const { count } = geometry.attributes.position!
     const joints = new Uint16Array(count * 4)
     const weights = new Float32Array(count * 4)

@@ -103,7 +103,7 @@ function bounds(object: THREE.Object3D, precise = false) {
   object.updateWorldMatrix(true, false)
   object.updateMatrixWorld(true)
   object.traverse((node) => {
-    if (node instanceof THREE.SkinnedMesh) node.boundingBox = null
+    if (node instanceof THREE.SkinnedMesh) node.computeBoundingBox()
   })
   return new THREE.Box3().setFromObject(object, precise)
 }
@@ -366,7 +366,7 @@ export function createSceneStage(options: Options) {
       return options.onPick(current.id, handle.object.name as PoseJoint)
     for (const { holder } of actors.values())
       holder.traverse((node) => {
-        if (node instanceof THREE.SkinnedMesh) node.boundingSphere = null
+        if (node instanceof THREE.SkinnedMesh) node.computeBoundingSphere()
       })
     const hit = raycaster.intersectObjects(
       [...actors.values()].map((actor) => actor.holder),

@@ -2,13 +2,18 @@
 import { createError } from 'h3'
 import { coerceCardTheme } from '@/utils/entityTheme'
 import {
-  Prisma,
+  type Prisma,
   Rarity,
   RewardType,
   type Reward,
 } from '~/prisma/generated/prisma/client'
 import prisma from '../../utils/prisma'
-import { rewardMutationSelect, type RewardMutationResult } from './selects'
+import {
+  rewardInclude,
+  rewardMutationSelect,
+  type RewardMutationResult,
+  type RewardWithRelations,
+} from './selects'
 import { assertRewardRelationsAttachable } from './mutation'
 
 export type RewardRelationInput = {
@@ -52,22 +57,8 @@ export type RewardBatchError = {
   message: string
 }
 
-export const rewardInclude = {
-  ArtImage: true,
-  Characters: true,
-  Dreams: true,
-  Reactions: true,
-  User: {
-    select: {
-      id: true,
-      username: true,
-    },
-  },
-} satisfies Prisma.RewardInclude
-
-export type RewardWithRelations = Prisma.RewardGetPayload<{
-  include: typeof rewardInclude
-}>
+export { rewardInclude }
+export type { RewardWithRelations }
 
 const validRarities = Object.values(Rarity)
 const validRewardTypes = Object.values(RewardType)

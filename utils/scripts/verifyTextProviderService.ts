@@ -343,7 +343,7 @@ function createFakeStreamEvent() {
     },
     end() {
       this.writableEnded = true
-      this.emit('close')
+      resEmitter.emit('close')
       return this
     },
   })

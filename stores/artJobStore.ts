@@ -285,6 +285,8 @@ export const useArtJobStore = defineStore('artJobStore', () => {
   })
 
   let queueBadgeTimer: ReturnType<typeof setInterval> | null = null
+  let jobsGeneration = 0
+  let runningJobsGeneration = 0
 
   const activeJobCounts = computed(() => {
     const depth = state.stats?.queueDepth ?? {}
@@ -520,6 +522,7 @@ export const useArtJobStore = defineStore('artJobStore', () => {
   }
 
   async function fetchRunningJobs(): Promise<void> {
+    const generation = ++runningJobsGeneration
     const params = new URLSearchParams({
       status: 'RUNNING',
       page: '1',
@@ -531,6 +534,7 @@ export const useArtJobStore = defineStore('artJobStore', () => {
     const res = await performFetch<{ jobs: ArtJobRecord[] }>(
       `/api/art/queue?${params.toString()}`,
     )
+    if (generation !== runningJobsGeneration) return
     if (res.success && res.data) {
       state.runningJobs = res.data.jobs
       cachePublicImageUrls(res.data.jobs)
@@ -611,6 +615,7 @@ export const useArtJobStore = defineStore('artJobStore', () => {
     status: ArtJobStatus | 'ALL' = state.jobStatusFilter,
     page?: number,
   ): Promise<void> {
+    const generation = ++jobsGeneration
     const statusChanged = status !== state.jobStatusFilter
     state.jobStatusFilter = status
     state.jobPage = statusChanged
@@ -619,7 +624,10 @@ export const useArtJobStore = defineStore('artJobStore', () => {
     state.loadingJobs = true
 
     if (state.focusedJobId === null) void fetchRunningJobs()
-    else state.runningJobs = []
+    else {
+      runningJobsGeneration += 1
+      state.runningJobs = []
+    }
 
     try {
       const params = new URLSearchParams({
@@ -637,6 +645,8 @@ export const useArtJobStore = defineStore('artJobStore', () => {
         pagination: ArtJobPagination
       }>(`/api/art/queue?${params.toString()}`)
 
+      if (generation !== jobsGeneration) return
+
       if (res.success && res.data) {
         completedOverwriteIds(res.data.jobs)
         state.jobs = res.data.jobs
@@ -646,7 +656,7 @@ export const useArtJobStore = defineStore('artJobStore', () => {
         state.error = res.message || 'Failed to load jobs.'
       }
     } finally {
-      state.loadingJobs = false
+      if (generation === jobsGeneration) state.loadingJobs = false
     }
   }
 
@@ -717,7 +727,8 @@ export const useArtJobStore = defineStore('artJobStore', () => {
     // Already failed at this exact version: do not ask again. The server's
     // answer is not going to change until the job or the viewer does, and both
     // of those change `version` or clear this entry.
-    if (state.failedImageKeys.includes(`${id}:${version}`)) return false
+    const failureKey = `${id}:${version}:${includeMature ? '1' : '0'}`
+    if (state.failedImageKeys.includes(failureKey)) return false
 
     state.loadingImageIds = [...state.loadingImageIds, id]
     try {
@@ -735,12 +746,12 @@ export const useArtJobStore = defineStore('artJobStore', () => {
         state.imageVersionById[id] = version
         if (info.src) state.imageSrcById[id] = info.src
         state.failedImageKeys = state.failedImageKeys.filter(
-          (key) => key !== `${id}:${version}`,
+          (key) => !key.startsWith(`${id}:${version}:`),
         )
         if (info.src) return true
       }
 
-      state.failedImageKeys = [...state.failedImageKeys, `${id}:${version}`]
+      state.failedImageKeys = [...state.failedImageKeys, failureKey]
       if (!res.success) {
         state.error = res.message || `Failed to load ArtImage ${id}.`
       }

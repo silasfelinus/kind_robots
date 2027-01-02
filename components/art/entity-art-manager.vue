@@ -719,7 +719,16 @@ const message = ref('')
 const messageTone = ref<'info' | 'success' | 'error'>('info')
 let pollTimer: ReturnType<typeof setTimeout> | null = null
 let activeJobId: number | null = null
+let entityFetchGeneration = 0
 let stopped = false
+
+function stopPolling() {
+  activeJobId = null
+  if (pollTimer) {
+    clearTimeout(pollTimer)
+    pollTimer = null
+  }
+}
 
 const carouselIndex = ref(0)
 let swipeStartX: number | null = null
@@ -1169,6 +1178,7 @@ function applyCompactArtPrompt(value: string | null) {
 }
 
 async function fetchEntityArt(force = false) {
+  const generation = ++entityFetchGeneration
   const query = force ? `?refresh=${Date.now()}` : ''
   const response = await performFetch<{
     entity: EntityRecord
@@ -1178,6 +1188,7 @@ async function fetchEntityArt(force = false) {
     `/api/art/entities/${props.entityType}/${props.entity.id}${query}`,
     force ? { cache: 'no-store' } : {},
   )
+  if (stopped || generation !== entityFetchGeneration) return
   if (!response.success || !response.data) {
     throw new Error(response.message || 'Artwork could not be loaded.')
   }
@@ -1276,6 +1287,7 @@ async function uploadReplacement() {
 
 async function queueGeneration() {
   if (prompt.value.trim().length < 3 || submitting.value) return
+  const targetEntityKey = `${props.entityType}:${props.entity.id}`
   submitting.value = true
   message.value = ''
   messageTone.value = 'info'
@@ -1324,12 +1336,17 @@ async function queueGeneration() {
     if (!response.success || !response.data?.jobId) {
       throw new Error(response.message || 'Art generation could not be queued.')
     }
-    activeJobId = Number(response.data.jobId)
-    emit('queued', activeJobId)
+    const jobId = Number(response.data.jobId)
+    emit('queued', jobId)
+    if (stopped || `${props.entityType}:${props.entity.id}` !== targetEntityKey)
+      return
+    activeJobId = jobId
     message.value = `Queued as ArtJob ${activeJobId}. The replacement will attach automatically when generation finishes.`
     messageTone.value = 'info'
     startPolling(activeJobId)
   } catch (error) {
+    if (stopped || `${props.entityType}:${props.entity.id}` !== targetEntityKey)
+      return
     message.value =
       error instanceof Error
         ? error.message
@@ -1341,7 +1358,10 @@ async function queueGeneration() {
 }
 
 function startPolling(jobId: number) {
-  if (pollTimer) clearTimeout(pollTimer)
+  if (pollTimer) {
+    clearTimeout(pollTimer)
+    pollTimer = null
+  }
   const poll = async () => {
     if (stopped || activeJobId !== jobId) return
     try {
@@ -1353,11 +1373,13 @@ function startPolling(jobId: number) {
           error?: string | null
         }
       }>(`/api/art/queue/${jobId}`, { cache: 'no-store' })
+      if (stopped || activeJobId !== jobId) return
       const status = String(response.data?.job?.status || '')
       if (!response.success)
         throw new Error(response.message || 'Queue check failed.')
       if (status === 'DONE') {
         await fetchEntityArt(true)
+        if (stopped || activeJobId !== jobId) return
         message.value = `ArtJob ${jobId} finished and the ${selectedSlot.value.label.toLowerCase()} was replaced.`
         messageTone.value = 'success'
         activeJobId = null
@@ -1376,6 +1398,7 @@ function startPolling(jobId: number) {
       // Completion is durable on the server. A transient polling failure should
       // not convert a valid queued job into a visible failure.
     }
+    if (stopped || activeJobId !== jobId) return
     pollTimer = setTimeout(poll, 5000)
   }
   void poll()
@@ -1417,6 +1440,8 @@ watch(generationEngine, () => {
 watch(
   () => [props.entityType, props.entity.id],
   async () => {
+    stopPolling()
+    entityFetchGeneration += 1
     serverSlots.value = []
     selectedField.value = defaultFieldName()
     failedSrcs.value = []
@@ -1445,7 +1470,8 @@ onMounted(async () => {
 })
 onBeforeUnmount(() => {
   stopped = true
-  if (pollTimer) clearTimeout(pollTimer)
+  entityFetchGeneration += 1
+  stopPolling()
 })
 </script>
 

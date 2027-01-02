@@ -570,6 +570,22 @@ function openLinkedQueuePanel(): void {
   }
 }
 
+let routeSyncReady = false
+let unmounted = false
+
+watch(
+  () => [route.query.lane, route.query.status],
+  () => {
+    if (routeSyncReady) openLinkedQueuePanel()
+  },
+)
+watch(
+  () => [route.query.artId, route.query.art, route.query.collection],
+  () => {
+    if (routeSyncReady) void syncArtFromRoute()
+  },
+)
+
 onMounted(async () => {
   artJobStore.loadQueuePanels()
   openLinkedQueuePanel()
@@ -578,18 +594,15 @@ onMounted(async () => {
   if (shouldLoadManagerData.value) {
     await loadManagerData()
   }
+  if (unmounted) return
   await syncArtFromRoute()
-
-  watch(() => [route.query.lane, route.query.status], openLinkedQueuePanel)
-  watch(
-    () => [route.query.artId, route.query.art, route.query.collection],
-    () => {
-      void syncArtFromRoute()
-    },
-  )
+  if (unmounted) return
+  routeSyncReady = true
 })
 
 onBeforeUnmount(() => {
+  unmounted = true
+  routeSyncReady = false
   stopArtJobLiveRefresh()
   if (import.meta.client) {
     document.removeEventListener('visibilitychange', handleVisibilityChange)

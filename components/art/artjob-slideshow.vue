@@ -460,6 +460,7 @@ let arrivalTimer: ReturnType<typeof setInterval> | null = null
 let poolTimer: ReturnType<typeof setInterval> | null = null
 let chromeTimer: ReturnType<typeof setTimeout> | null = null
 let arrivalFlashTimer: ReturnType<typeof setTimeout> | null = null
+let unmounted = false
 
 const overlayFields: Array<{ key: SlideshowOverlayField; label: string }> = [
   { key: 'title', label: 'Title, project, and engine' },
@@ -580,6 +581,7 @@ function isViewable(job: typeof currentJob.value): boolean {
 }
 
 function markArrival(): void {
+  if (unmounted) return
   showingArrival.value = true
   if (arrivalFlashTimer) clearTimeout(arrivalFlashTimer)
   arrivalFlashTimer = setTimeout(() => {
@@ -659,6 +661,7 @@ async function selectDepth(value: number): Promise<void> {
 }
 
 function wakeChrome(): void {
+  if (unmounted) return
   chromeVisible.value = true
   if (chromeTimer) clearTimeout(chromeTimer)
   chromeTimer = setTimeout(() => {
@@ -753,10 +756,12 @@ onMounted(async () => {
   document.addEventListener('fullscreenchange', syncFullscreen)
 
   await toggleFullscreen()
+  if (unmounted) return
   syncFullscreen()
   wakeChrome()
 
   await slideshowStore.refreshPool()
+  if (unmounted) return
   if (!isViewable(currentJob.value)) advanceSlide()
   void loadProtectedSlide()
 
@@ -776,6 +781,7 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  unmounted = true
   window.removeEventListener('keydown', handleKeydown)
   document.removeEventListener('fullscreenchange', syncFullscreen)
   if (tickTimer) clearInterval(tickTimer)

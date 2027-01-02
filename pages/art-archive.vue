@@ -824,17 +824,23 @@ async function confirmApplyPreset() {
 }
 
 let jobPollTimer: ReturnType<typeof setInterval> | null = null
+let unmounted = false
 
 onMounted(async () => {
   if (!userStore.initialized) await userStore.initialize()
-  if (userStore.isAdmin)
-    await Promise.all([archive.fetchEntries(true), archive.fetchPresets()])
+  if (unmounted || !userStore.isAdmin) return
+  await Promise.all([archive.fetchEntries(true), archive.fetchPresets()])
+  if (unmounted || !userStore.isAdmin) return
   jobPollTimer = setInterval(() => {
     void archive.refreshPendingEntryJobs()
   }, 4000)
 })
 
 onUnmounted(() => {
-  if (jobPollTimer !== null) clearInterval(jobPollTimer)
+  unmounted = true
+  if (jobPollTimer !== null) {
+    clearInterval(jobPollTimer)
+    jobPollTimer = null
+  }
 })
 </script>

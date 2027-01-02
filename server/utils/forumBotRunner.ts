@@ -1052,8 +1052,8 @@ async function startTurns(now: Date): Promise<number> {
       })
       continue
     }
-    const claimable = await confirmTurnClaimable(prisma, schedule, bot)
-    if (claimable === 'busy') {
+    const claimable = await confirmTurnClaimable(prisma, schedule, bot, toOwner)
+    if (claimable.status === 'busy') {
       if (schedule.room !== EVERY_FORUM) {
         busy.mark({
           botId: schedule.botId,
@@ -1063,8 +1063,8 @@ async function startTurns(now: Date): Promise<number> {
       }
       continue
     }
-    if (claimable !== 'ok') {
-      if (claimable === 'bot-unrunnable') botsById.delete(bot.id)
+    if (claimable.status !== 'ok') {
+      if (claimable.status === 'bot-unrunnable') botsById.delete(bot.id)
       else ownersByUserId.delete(bot.userId)
       await prisma.forumBotSchedule.updateMany({
         where: { id: schedule.id, nextRunAt: slotAt },
@@ -1072,21 +1072,70 @@ async function startTurns(now: Date): Promise<number> {
       })
       continue
     }
+    const activeOwner = claimable.owner
+    ownersByUserId.set(bot.userId, activeOwner)
+    let activePlace = place
+    let activeRoom = room
+    let activeOffer = offer
+    if (
+      activeOwner.isAdmin !== owner.isAdmin ||
+      activeOwner.showsMature !== owner.showsMature
+    ) {
+      const refreshedPlace = await placeOf(bot, activeOwner, schedule, now)
+      const refreshedRoom = refreshedPlace?.room
+      if (
+        !refreshedPlace ||
+        !refreshedRoom ||
+        !forumRoomTakes(refreshedRoom, schedule.action as ForumBotAction)
+      ) {
+        await prisma.forumBotSchedule.updateMany({
+          where: { id: schedule.id, nextRunAt: slotAt },
+          data: { nextRunAt: null },
+        })
+        continue
+      }
+      activePlace = refreshedPlace
+      activeRoom = refreshedRoom
+      activeOffer =
+        schedule.action === 'FILM'
+          ? await filmOffer(bot, activeRoom, now)
+          : null
+      if (activeOffer && 'reason' in activeOffer) continue
+      if (
+        schedule.calledTo &&
+        !(await canStillAnswer(bot, activeRoom, schedule, now))
+      ) {
+        await prisma.forumBotSchedule.updateMany({
+          where: { id: schedule.id, nextRunAt: slotAt },
+          data: {
+            nextRunAt: schedule.beatAt ?? now,
+            beatAt: null,
+            calledTo: null,
+          },
+        })
+        continue
+      }
+    }
     // Require a permissible legacy offer, so no extra film is scheduled.
-    if (offer && !('reason' in offer) && !schedule.calledTo && !place.idle) {
+    if (
+      activeOffer &&
+      !('reason' in activeOffer) &&
+      !schedule.calledTo &&
+      !activePlace.idle
+    ) {
       try {
         const official = await nextOfficialFilmIdea(
-          room,
-          offer.ideas.length > 0,
+          activeRoom,
+          activeOffer.ideas.length > 0,
         )
         if (official && !(await spentToday(bot, schedule.action, now))) {
           const prepared = await prepareDirectorFilm({
             bot,
-            ownerIsAdmin: owner.isAdmin,
-            room,
+            ownerIsAdmin: activeOwner.isAdmin,
+            room: activeRoom,
           })
           const booked = await bookOfficialFilm(
-            room,
+            activeRoom,
             official,
             {
               id: schedule.id,
@@ -1137,13 +1186,14 @@ async function startTurns(now: Date): Promise<number> {
       },
     })
     if (won.count !== 1) continue // another poll took this turn
-    const spent = (await spentToday(bot, schedule.action, now)) ?? place.idle
+    const spent =
+      (await spentToday(bot, schedule.action, now)) ?? activePlace.idle
     if (spent) {
       await prisma.forumBotRun.createMany({
         data: [
           {
             botId: bot.id,
-            room: room.slug,
+            room: activeRoom.slug,
             action: schedule.action,
             trigger: 'SLOT',
             scheduleId: schedule.id,
@@ -1157,12 +1207,12 @@ async function startTurns(now: Date): Promise<number> {
       continue
     }
     try {
-      if (offer) {
-        const { ideas } = offer
+      if (activeOffer) {
+        const { ideas } = activeOffer
         await startFilmTurn({
           bot,
-          owner,
-          room,
+          owner: activeOwner,
+          room: activeRoom,
           schedule,
           trigger: 'SLOT',
           slotAt,
@@ -1178,7 +1228,7 @@ async function startTurns(now: Date): Promise<number> {
       }
       await startTurn({
         bot,
-        place,
+        place: activePlace,
         schedule,
         trigger: 'SLOT',
         slotAt,
@@ -1187,13 +1237,16 @@ async function startTurns(now: Date): Promise<number> {
       })
       busy.mark({
         botId: bot.id,
-        room: room.slug,
+        room: activeRoom.slug,
         action: schedule.action,
       })
       free -= 1
       started += 1
     } catch (error) {
-      console.warn(`[forum-bots] turn of bot ${bot.id}:`, failure(room, error))
+      console.warn(
+        `[forum-bots] turn of bot ${bot.id}:`,
+        failure(activeRoom, error),
+      )
     }
   }
   return started

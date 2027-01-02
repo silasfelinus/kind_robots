@@ -175,9 +175,13 @@ test('loadDrawingArtJobsById and loadRunFilmsByRunId batch reads', async () => {
   assert.equal(artQueries, 1)
 
   const filmModel = {
-    findMany: async (args: { where: { botRunId: { in: number[] } } }) => {
+    findMany: async (args: {
+      where: { botRunId: { in: number[] } }
+      orderBy: { id: 'asc' }
+    }) => {
       filmQueries += 1
       assert.deepEqual(args.where.botRunId.in, [7, 8])
+      assert.deepEqual(args.orderBy, { id: 'asc' })
       return [
         {
           botRunId: 7,
@@ -216,6 +220,21 @@ test('loadDrawingArtJobsById and loadRunFilmsByRunId batch reads', async () => {
 
 test('confirmTurnClaimable checks bot, owner, and busy runs', async () => {
   const approvedAt = new Date('2027-01-01T00:00:00.000Z')
+  type FakeUser = {
+    id: number
+    isActive: boolean
+    isRestricted: boolean
+    isAdmin: boolean
+    showsMature: boolean
+  }
+  const resolveOwner = (user: FakeUser | null) =>
+    user && user.isActive && !user.isRestricted
+      ? {
+          id: user.id,
+          isAdmin: user.isAdmin,
+          showsMature: user.showsMature,
+        }
+      : null
   const makeDb = (overrides?: {
     bot?: {
       isActive: boolean
@@ -223,7 +242,7 @@ test('confirmTurnClaimable checks bot, owner, and busy runs', async () => {
       enabled: boolean
       userId: number
     } | null
-    user?: { isActive: boolean; isRestricted: boolean } | null
+    user?: FakeUser | null
     busyCount?: number
     expectRoom?: string | undefined
   }) => ({
@@ -234,10 +253,23 @@ test('confirmTurnClaimable checks bot, owner, and busy runs', async () => {
           : { isActive: true, approvedAt, enabled: true, userId: 7 },
     },
     user: {
-      findUnique: async () =>
-        overrides && 'user' in overrides
+      findUnique: async (args: {
+        where: { id: number }
+        include: { UserRoles: { select: { role: true } } }
+      }) => {
+        assert.deepEqual(args.include, {
+          UserRoles: { select: { role: true } },
+        })
+        return overrides && 'user' in overrides
           ? (overrides.user ?? null)
-          : { isActive: true, isRestricted: false },
+          : {
+              id: 7,
+              isActive: true,
+              isRestricted: false,
+              isAdmin: false,
+              showsMature: true,
+            }
+      },
     },
     forumBotRun: {
       count: async (args: {
@@ -262,38 +294,50 @@ test('confirmTurnClaimable checks bot, owner, and busy runs', async () => {
   const schedule = { botId: 10, room: 'the-collective', action: 'POST' }
   const bot = { id: 10, userId: 7 }
 
-  assert.equal(
+  assert.deepEqual(
     await confirmTurnClaimable(
       makeDb({ expectRoom: 'the-collective' }),
       schedule,
       bot,
+      resolveOwner,
     ),
-    'ok',
+    { status: 'ok', owner: { id: 7, isAdmin: false, showsMature: true } },
   )
-  assert.equal(
+  assert.deepEqual(
     await confirmTurnClaimable(
       makeDb({ busyCount: 1, expectRoom: undefined }),
       { ...schedule, room: EVERY_FORUM },
       bot,
+      resolveOwner,
     ),
-    'busy',
+    { status: 'busy' },
   )
-  assert.equal(
+  assert.deepEqual(
     await confirmTurnClaimable(
       makeDb({
         bot: { isActive: true, approvedAt, enabled: false, userId: 7 },
       }),
       schedule,
       bot,
+      resolveOwner,
     ),
-    'bot-unrunnable',
+    { status: 'bot-unrunnable' },
   )
-  assert.equal(
+  assert.deepEqual(
     await confirmTurnClaimable(
-      makeDb({ user: { isActive: true, isRestricted: true } }),
+      makeDb({
+        user: {
+          id: 7,
+          isActive: true,
+          isRestricted: true,
+          isAdmin: false,
+          showsMature: false,
+        },
+      }),
       schedule,
       bot,
+      resolveOwner,
     ),
-    'owner-unrunnable',
+    { status: 'owner-unrunnable' },
   )
 })

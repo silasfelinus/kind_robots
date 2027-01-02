@@ -80,6 +80,7 @@ export type DrawingArtJobBatchModel = {
 export type RunFilmBatchModel = {
   findMany: (args: {
     where: { botRunId: { in: number[] } }
+    orderBy: { id: 'asc' }
     select: {
       botRunId: true
       status: true
@@ -91,7 +92,7 @@ export type RunFilmBatchModel = {
   }) => PromiseLike<RunFilmSummary[]>
 }
 
-export type TurnClaimCheckDb = {
+export type TurnClaimCheckDb<TUser> = {
   forumBot: {
     findUnique: (args: {
       where: { id: number }
@@ -111,11 +112,8 @@ export type TurnClaimCheckDb = {
   user: {
     findUnique: (args: {
       where: { id: number }
-      select: { isActive: true; isRestricted: true }
-    }) => PromiseLike<{
-      isActive: boolean
-      isRestricted: boolean
-    } | null>
+      include: { UserRoles: { select: { role: true } } }
+    }) => PromiseLike<TUser | null>
   }
   forumBotRun: {
     count: (args: {
@@ -130,11 +128,11 @@ export type TurnClaimCheckDb = {
   }
 }
 
-export type TurnClaimCheckResult =
-  | 'ok'
-  | 'busy'
-  | 'bot-unrunnable'
-  | 'owner-unrunnable'
+export type TurnClaimCheckResult<TOwner> =
+  | { status: 'ok'; owner: TOwner }
+  | { status: 'busy' }
+  | { status: 'bot-unrunnable' }
+  | { status: 'owner-unrunnable' }
 
 export function uniquePositiveIds(
   values: ReadonlyArray<number | null | undefined>,
@@ -244,6 +242,7 @@ export async function loadRunFilmsByRunId(
   if (!runIds.length) return new Map()
   const films = await fifteenSecondsFilm.findMany({
     where: { botRunId: { in: runIds } },
+    orderBy: { id: 'asc' },
     select: {
       botRunId: true,
       status: true,
@@ -262,11 +261,12 @@ export async function loadRunFilmsByRunId(
   return byRunId
 }
 
-export async function confirmTurnClaimable(
-  db: TurnClaimCheckDb,
+export async function confirmTurnClaimable<TUser, TOwner>(
+  db: TurnClaimCheckDb<TUser>,
   schedule: BusyRunKey,
   bot: { id: number; userId: number },
-): Promise<TurnClaimCheckResult> {
+  resolveOwner: (user: TUser | null) => TOwner | null,
+): Promise<TurnClaimCheckResult<TOwner>> {
   const [freshBot, freshUser, busyCount] = await Promise.all([
     db.forumBot.findUnique({
       where: { id: bot.id },
@@ -279,7 +279,7 @@ export async function confirmTurnClaimable(
     }),
     db.user.findUnique({
       where: { id: bot.userId },
-      select: { isActive: true, isRestricted: true },
+      include: { UserRoles: { select: { role: true } } },
     }),
     db.forumBotRun.count({
       where: {
@@ -291,7 +291,7 @@ export async function confirmTurnClaimable(
       },
     }),
   ])
-  if (busyCount > 0) return 'busy'
+  if (busyCount > 0) return { status: 'busy' }
   if (
     !freshBot ||
     !freshBot.isActive ||
@@ -299,10 +299,9 @@ export async function confirmTurnClaimable(
     !freshBot.enabled ||
     freshBot.userId !== bot.userId
   ) {
-    return 'bot-unrunnable'
+    return { status: 'bot-unrunnable' }
   }
-  if (!freshUser?.isActive || freshUser.isRestricted) {
-    return 'owner-unrunnable'
-  }
-  return 'ok'
+  const owner = resolveOwner(freshUser)
+  if (!owner) return { status: 'owner-unrunnable' }
+  return { status: 'ok', owner }
 }

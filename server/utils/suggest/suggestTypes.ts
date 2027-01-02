@@ -67,4 +67,6 @@ export type SuggestProviderOptions = {
   allowLoopback?: boolean
   /** Completion budget; providers fall back to 512 when unset. */
   maxTokens?: number
+  /** Upstream request and body-read timeout in ms; defaults to 60_000. */
+  timeoutMs?: number
 }

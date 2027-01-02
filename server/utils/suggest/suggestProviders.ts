@@ -1,11 +1,22 @@
 // /server/utils/suggest/suggestProviders.ts
 import { createError } from 'h3'
 import { safeFetch } from '../safeFetch'
+import { readJsonWithSizeCap } from '../textProviderService'
 import type {
   SuggestProvider,
   SuggestProviderOptions,
   SuggestServerSnapshot,
 } from './suggestTypes'
+
+export const DEFAULT_SUGGEST_TIMEOUT_MS = 60_000
+
+export function resolveSuggestTimeoutMs(timeoutMs?: number): number {
+  return typeof timeoutMs === 'number' &&
+    Number.isFinite(timeoutMs) &&
+    timeoutMs > 0
+    ? timeoutMs
+    : DEFAULT_SUGGEST_TIMEOUT_MS
+}
 
 export function str(value: unknown, fallback = ''): string {
   if (value == null || value === '') return fallback
@@ -67,23 +78,37 @@ async function callAnthropic(
     })
   }
 
-  const response = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-api-key': options.apiKey,
-      'anthropic-version': '2023-06-01',
+  const timeoutMs = resolveSuggestTimeoutMs(options.timeoutMs)
+  const abortController = new AbortController()
+  const response = await safeFetch(
+    'https://api.anthropic.com/v1/messages',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': options.apiKey,
+        'anthropic-version': '2023-06-01',
+      },
+      body: JSON.stringify({
+        model: options.model,
+        max_tokens: options.maxTokens ?? 512,
+        stream: false,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: userPrompt }],
+      }),
     },
-    body: JSON.stringify({
-      model: options.model,
-      max_tokens: options.maxTokens ?? 512,
-      stream: false,
-      system: systemPrompt,
-      messages: [{ role: 'user', content: userPrompt }],
-    }),
-  })
+    {
+      allowLoopback: false,
+      httpsOnly: true,
+      blockPrivateRanges: true,
+      connectTimeoutMs: timeoutMs,
+      signal: abortController.signal,
+    },
+  )
 
   if (!response.ok) {
+    abortController.abort()
+    void response.body?.cancel().catch(() => {})
     throw createError({
       statusCode: response.status,
       statusMessage: `Anthropic: ${response.statusText}`,
@@ -91,7 +116,10 @@ async function callAnthropic(
   }
 
   type AnthropicResponse = { content: Array<{ type: string; text?: string }> }
-  const data = (await response.json()) as AnthropicResponse
+  const data = (await readJsonWithSizeCap(response, undefined, {
+    abortController,
+    idleTimeoutMs: timeoutMs,
+  })) as AnthropicResponse
 
   return data.content?.[0]?.text?.trim() ?? ''
 }
@@ -124,6 +152,8 @@ async function callOpenAI(
     endpoint = `${baseUrl}${endpointPath}`
   }
 
+  const timeoutMs = resolveSuggestTimeoutMs(options.timeoutMs)
+  const abortController = new AbortController()
   const response = await safeFetch(
     endpoint,
     {
@@ -145,10 +175,19 @@ async function callOpenAI(
         ],
       }),
     },
-    { allowLoopback: false, connectTimeoutMs: 60_000 },
+    {
+      allowLoopback: false,
+      ...(options.provider === 'openai'
+        ? { httpsOnly: true, blockPrivateRanges: true }
+        : {}),
+      connectTimeoutMs: timeoutMs,
+      signal: abortController.signal,
+    },
   )
 
   if (!response.ok) {
+    abortController.abort()
+    void response.body?.cancel().catch(() => {})
     throw createError({
       statusCode: response.status,
       statusMessage: `OpenAI: ${response.statusText}`,
@@ -156,7 +195,10 @@ async function callOpenAI(
   }
 
   type OpenAIResponse = { choices: Array<{ message: { content: string } }> }
-  const data = (await response.json()) as OpenAIResponse
+  const data = (await readJsonWithSizeCap(response, undefined, {
+    abortController,
+    idleTimeoutMs: timeoutMs,
+  })) as OpenAIResponse
 
   return data.choices?.[0]?.message?.content?.trim() ?? ''
 }
@@ -171,6 +213,8 @@ async function callOllama(
     '',
   )
 
+  const timeoutMs = resolveSuggestTimeoutMs(options.timeoutMs)
+  const abortController = new AbortController()
   const response = await safeFetch(
     `${baseUrl}/api/chat`,
     {
@@ -188,11 +232,14 @@ async function callOllama(
     },
     {
       allowLoopback: Boolean(options.allowLoopback),
-      connectTimeoutMs: 60_000,
+      connectTimeoutMs: timeoutMs,
+      signal: abortController.signal,
     },
   )
 
   if (!response.ok) {
+    abortController.abort()
+    void response.body?.cancel().catch(() => {})
     throw createError({
       statusCode: response.status,
       statusMessage: `Ollama: ${response.statusText}`,
@@ -200,7 +247,10 @@ async function callOllama(
   }
 
   type OllamaResponse = { message: { content: string } }
-  const data = (await response.json()) as OllamaResponse
+  const data = (await readJsonWithSizeCap(response, undefined, {
+    abortController,
+    idleTimeoutMs: timeoutMs,
+  })) as OllamaResponse
 
   return data.message?.content?.trim() ?? ''
 }

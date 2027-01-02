@@ -32,7 +32,16 @@
         >
           {{ copyName }}
         </p>
+        <p
+          v-if="drawFailed"
+          class="absolute inset-0 grid place-items-center p-6 text-center"
+          role="alert"
+        >
+          This browser could not draw the model. The checks and copies still
+          work.
+        </p>
         <div
+          v-else
           class="absolute inset-x-0 bottom-0 flex flex-wrap items-center gap-3 p-3"
         >
           <button
@@ -61,7 +70,7 @@
     </section>
 
     <aside
-      class="kr-scroll flex max-h-[52%] shrink-0 flex-col gap-3 overflow-y-auto rounded-2xl border border-base-content/10 bg-base-100 p-3 lg:max-h-none lg:w-96"
+      class="kr-scroll flex max-h-[52%] shrink-0 flex-col gap-3 overflow-y-auto rounded-2xl border border-base-content/10 bg-base-100 p-3 lg:max-h-none lg:w-96 lg:flex-none"
     >
       <label class="flex flex-col gap-1 text-sm">
         <span class="font-semibold">Studio model</span>
@@ -249,15 +258,11 @@
         </table>
       </template>
       <p
-        v-if="workshop.error || studio.error || drawFailed"
+        v-if="workshop.error || studio.error"
         class="text-sm text-error"
         role="alert"
       >
-        {{
-          workshop.error ||
-          studio.error ||
-          'This model could not be drawn here.'
-        }}
+        {{ workshop.error || studio.error }}
       </p>
     </aside>
   </div>

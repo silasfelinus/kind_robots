@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { EVERY_FORUM } from '../utils/forumBots'
 import {
+  confirmTurnClaimable,
   createBusyRunIndex,
   loadDrawingArtJobsById,
   loadRunFilmsByRunId,
@@ -211,4 +212,88 @@ test('loadDrawingArtJobsById and loadRunFilmsByRunId batch reads', async () => {
   assert.equal(films.get(8), undefined)
   assert.equal((await loadRunFilmsByRunId(filmModel, [])).size, 0)
   assert.equal(filmQueries, 1)
+})
+
+test('confirmTurnClaimable checks bot, owner, and busy runs', async () => {
+  const approvedAt = new Date('2027-01-01T00:00:00.000Z')
+  const makeDb = (overrides?: {
+    bot?: {
+      isActive: boolean
+      approvedAt: Date | null
+      enabled: boolean
+      userId: number
+    } | null
+    user?: { isActive: boolean; isRestricted: boolean } | null
+    busyCount?: number
+    expectRoom?: string | undefined
+  }) => ({
+    forumBot: {
+      findUnique: async () =>
+        overrides && 'bot' in overrides
+          ? (overrides.bot ?? null)
+          : { isActive: true, approvedAt, enabled: true, userId: 7 },
+    },
+    user: {
+      findUnique: async () =>
+        overrides && 'user' in overrides
+          ? (overrides.user ?? null)
+          : { isActive: true, isRestricted: false },
+    },
+    forumBotRun: {
+      count: async (args: {
+        where: {
+          botId: number
+          room?: string
+          action: string
+          trigger: { not: 'POOL' }
+          outcome: { in: ['WRITING', 'DRAWING'] }
+        }
+      }) => {
+        if (overrides && 'expectRoom' in overrides) {
+          assert.equal(args.where.room, overrides.expectRoom)
+        }
+        assert.equal(args.where.trigger.not, 'POOL')
+        assert.deepEqual(args.where.outcome.in, ['WRITING', 'DRAWING'])
+        return overrides?.busyCount ?? 0
+      },
+    },
+  })
+
+  const schedule = { botId: 10, room: 'the-collective', action: 'POST' }
+  const bot = { id: 10, userId: 7 }
+
+  assert.equal(
+    await confirmTurnClaimable(
+      makeDb({ expectRoom: 'the-collective' }),
+      schedule,
+      bot,
+    ),
+    'ok',
+  )
+  assert.equal(
+    await confirmTurnClaimable(
+      makeDb({ busyCount: 1, expectRoom: undefined }),
+      { ...schedule, room: EVERY_FORUM },
+      bot,
+    ),
+    'busy',
+  )
+  assert.equal(
+    await confirmTurnClaimable(
+      makeDb({
+        bot: { isActive: true, approvedAt, enabled: false, userId: 7 },
+      }),
+      schedule,
+      bot,
+    ),
+    'bot-unrunnable',
+  )
+  assert.equal(
+    await confirmTurnClaimable(
+      makeDb({ user: { isActive: true, isRestricted: true } }),
+      schedule,
+      bot,
+    ),
+    'owner-unrunnable',
+  )
 })

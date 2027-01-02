@@ -42,6 +42,7 @@ import {
   type StoredCraft,
 } from './forumBotCrafts'
 import {
+  confirmTurnClaimable,
   loadDrawingArtJobsById,
   loadRunFilmsByRunId,
   loadStartTurnBatch,
@@ -1048,6 +1049,26 @@ async function startTurns(now: Date): Promise<number> {
           beatAt: null,
           calledTo: null,
         },
+      })
+      continue
+    }
+    const claimable = await confirmTurnClaimable(prisma, schedule, bot)
+    if (claimable === 'busy') {
+      if (schedule.room !== EVERY_FORUM) {
+        busy.mark({
+          botId: schedule.botId,
+          room: schedule.room,
+          action: schedule.action,
+        })
+      }
+      continue
+    }
+    if (claimable !== 'ok') {
+      if (claimable === 'bot-unrunnable') botsById.delete(bot.id)
+      else ownersByUserId.delete(bot.userId)
+      await prisma.forumBotSchedule.updateMany({
+        where: { id: schedule.id, nextRunAt: slotAt },
+        data: { nextRunAt: null },
       })
       continue
     }

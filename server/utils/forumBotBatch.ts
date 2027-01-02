@@ -91,6 +91,51 @@ export type RunFilmBatchModel = {
   }) => PromiseLike<RunFilmSummary[]>
 }
 
+export type TurnClaimCheckDb = {
+  forumBot: {
+    findUnique: (args: {
+      where: { id: number }
+      select: {
+        isActive: true
+        approvedAt: true
+        enabled: true
+        userId: true
+      }
+    }) => PromiseLike<{
+      isActive: boolean
+      approvedAt: Date | null
+      enabled: boolean
+      userId: number
+    } | null>
+  }
+  user: {
+    findUnique: (args: {
+      where: { id: number }
+      select: { isActive: true; isRestricted: true }
+    }) => PromiseLike<{
+      isActive: boolean
+      isRestricted: boolean
+    } | null>
+  }
+  forumBotRun: {
+    count: (args: {
+      where: {
+        botId: number
+        room?: string
+        action: string
+        trigger: { not: 'POOL' }
+        outcome: { in: ['WRITING', 'DRAWING'] }
+      }
+    }) => PromiseLike<number>
+  }
+}
+
+export type TurnClaimCheckResult =
+  | 'ok'
+  | 'busy'
+  | 'bot-unrunnable'
+  | 'owner-unrunnable'
+
 export function uniquePositiveIds(
   values: ReadonlyArray<number | null | undefined>,
 ): number[] {
@@ -215,4 +260,49 @@ export async function loadRunFilmsByRunId(
     }
   }
   return byRunId
+}
+
+export async function confirmTurnClaimable(
+  db: TurnClaimCheckDb,
+  schedule: BusyRunKey,
+  bot: { id: number; userId: number },
+): Promise<TurnClaimCheckResult> {
+  const [freshBot, freshUser, busyCount] = await Promise.all([
+    db.forumBot.findUnique({
+      where: { id: bot.id },
+      select: {
+        isActive: true,
+        approvedAt: true,
+        enabled: true,
+        userId: true,
+      },
+    }),
+    db.user.findUnique({
+      where: { id: bot.userId },
+      select: { isActive: true, isRestricted: true },
+    }),
+    db.forumBotRun.count({
+      where: {
+        botId: schedule.botId,
+        ...(schedule.room === EVERY_FORUM ? {} : { room: schedule.room }),
+        action: schedule.action,
+        trigger: { not: 'POOL' },
+        outcome: { in: ['WRITING', 'DRAWING'] },
+      },
+    }),
+  ])
+  if (busyCount > 0) return 'busy'
+  if (
+    !freshBot ||
+    !freshBot.isActive ||
+    !freshBot.approvedAt ||
+    !freshBot.enabled ||
+    freshBot.userId !== bot.userId
+  ) {
+    return 'bot-unrunnable'
+  }
+  if (!freshUser?.isActive || freshUser.isRestricted) {
+    return 'owner-unrunnable'
+  }
+  return 'ok'
 }

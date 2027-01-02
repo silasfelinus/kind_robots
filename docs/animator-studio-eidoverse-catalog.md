@@ -11,8 +11,8 @@ part of item identity and do not imply an import or placement permission.
   `eidoverse/assets/models/` in the [original publisher's toolkit][toolkit].
   This is a separate, pinned collection, not Worlds production. It includes the
   same 59 byte-identical models as Worlds and 80 additional models. 98 source
-  JPEGs have exact one-to-one model names; the other 41 remain searchable with
-  no image. A nested path has an ID of the form `subdirectory--stem`.
+  JPEGs have exact one-to-one model names; all 41 missing source images are
+  covered by labeled local geometry renders. A nested path has an ID of the form `subdirectory--stem`.
   The [asset credits][credits] designate the models folder as CC0 and identify
   additional attribution and provenance. Asset-file rights do not grant
   unrelated rights to branding.
@@ -35,3 +35,18 @@ as proof of Holodeck performance, rig compatibility, or placement approval.
 [prod]: https://github.com/anima-research/eidoverse-video/tree/9b41eae3f411198d2c47e909fa311c77592c6f0a/eidoverse/assets/models
 [toolkit]: https://github.com/SkyeShark/eidoverse-video/tree/9247e87a04d47089f12c31a7a995ba2f6d08065b/eidoverse/assets/models
 [credits]: https://github.com/SkyeShark/eidoverse-video/blob/9247e87a04d47089f12c31a7a995ba2f6d08065b/CREDITS.md#assets
+
+## Locally rendered geometry previews
+
+Only the 41 originally missing source images get local previews. Each model's
+published byte count and Git blob SHA were verified at the pinned commit.
+Missing images were rendered offline from actual source geometry, with remote
+dependencies refused, materials and texture references stripped, and verified
+meshopt buffers decoded locally as required. Four complex or spread-out
+source files use a closer detail view, explicitly marked as such, rather than
+a misleading mostly blank frame. These renderings do not show the original
+materials. All originating GLBs were left out of Git.
+
+The receipt pins each WebP's SHA-256 and links it to the precise model blob.
+A receipt can fill the missing image of an identical Worlds model, but never
+replace a published image or silently show a render of a different version.

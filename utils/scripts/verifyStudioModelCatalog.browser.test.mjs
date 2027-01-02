@@ -11,6 +11,7 @@ import {
   exactEidoverseOverlap,
 } from '../../server/utils/combinedStudioModelCatalog.ts'
 import { readEidoverseStudioModels } from '../../server/utils/eidoverseStudioCatalog.ts'
+import { createEidoverseGeometryPreviews } from '../../server/utils/eidoverseGeometryPreviews.ts'
 import { readEidoverseToolkitModels } from '../../server/utils/eidoverseToolkitStudioCatalog.ts'
 
 const root = process.cwd()
@@ -26,7 +27,14 @@ const production = JSON.parse(
     'utf8',
   ),
 )
-const toolkit = readEidoverseToolkitModels(upstream)
+const generated = JSON.parse(
+  await readFile(
+    path.join(root, 'server/utils/eidoverseGeometryPreviews.json'),
+    'utf8',
+  ),
+)
+const geometry = createEidoverseGeometryPreviews(generated.items)
+const toolkit = readEidoverseToolkitModels(upstream, geometry)
 const worlds = readEidoverseStudioModels(production)
 const duplicates = exactEidoverseOverlap(
   production.entries.filter(({ kind }) => kind === 'glb'),
@@ -120,6 +128,21 @@ try {
   ]
   let fail = false
   let polyUnavailable = false
+  await page.route(
+    'https://kindrobots.org/holodeck/catalog/eidoverse-toolkit/**',
+    (route) => {
+      const file = new URL(route.request().url()).pathname.split('/').at(-1)
+      if (!/^[A-Za-z0-9_-]+\.webp$/.test(file)) return route.abort()
+      return route.fulfill({
+        path: path.join(
+          root,
+          'public/holodeck/catalog/eidoverse-toolkit',
+          file,
+        ),
+        contentType: 'image/webp',
+      })
+    },
+  )
   await page.route('https://cdn.polyhaven.com/**', (route) =>
     route.fulfill({ status: 404 }),
   )
@@ -353,7 +376,16 @@ try {
     await basil.getAttribute('href'),
     /SkyeShark\/eidoverse-video\/blob\/[0-9a-f]{40}\/eidoverse\/assets\/models\/houseplants\/basil\.glb$/,
   )
-  await basil.getByText('No preview available', { exact: true }).waitFor()
+  await basil.getByText('Rendered geometry preview', { exact: true }).waitFor()
+  await basil.scrollIntoViewIfNeeded()
+  await page.waitForFunction(() =>
+    [...document.images].some(
+      (img) =>
+        img.src.endsWith('/houseplants--basil.webp') &&
+        img.complete &&
+        img.naturalWidth === 256,
+    ),
+  )
   await sourceSelect.selectOption('poly-haven')
   await panel.getByText('51 models', { exact: true }).waitFor()
   await page.evaluate(() => {

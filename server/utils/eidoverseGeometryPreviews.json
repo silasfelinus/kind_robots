@@ -1,0 +1,375 @@
+{
+  "sourceCommit": "9247e87a04d47089f12c31a7a995ba2f6d08065b",
+  "render": "Blender Workbench source geometry, without external textures",
+  "items": [
+    {
+      "id": "carbine--carbine",
+      "modelBlob": "18a5df61dd70a5c8fb9996f2ce37c321e53eb99c",
+      "previewSha256": "3166dd0d9a96e0a8108f0abc57e4dc5bcfa116376eb21bcac64b8eb1fcb43b6e",
+      "width": 256,
+      "height": 256,
+      "bytes": 1840,
+      "frame": "complete"
+    },
+    {
+      "id": "corn_cob_low",
+      "modelBlob": "ab2606e4cd438712dbc54c396016e72bf350e5b7",
+      "previewSha256": "293a23ba1948cac87f9506bdc03e8d80c1b141d1e022c839d0c800feee857f44",
+      "width": 256,
+      "height": 256,
+      "bytes": 628,
+      "frame": "complete"
+    },
+    {
+      "id": "desert--desert_A",
+      "modelBlob": "01c7872dfe395ed9238b6e72752bbd4af5c1fde4",
+      "previewSha256": "19b03c6fa134dcd6e606af073b64ac4ab182c2b97a1e937f7a821953b84ae25f",
+      "width": 256,
+      "height": 256,
+      "bytes": 1250,
+      "frame": "complete"
+    },
+    {
+      "id": "desert--desert_B",
+      "modelBlob": "4c335c563d1d7b7eb5f97169acdc66a8b8ee73b4",
+      "previewSha256": "1a4bd40f89d96be820bd0404d3c1143bf872f1b593f392f1a4c5227c40217bd7",
+      "width": 256,
+      "height": 256,
+      "bytes": 1540,
+      "frame": "detail"
+    },
+    {
+      "id": "desert--desert_C",
+      "modelBlob": "32942378f1977a7f96910609094a818e3c489d36",
+      "previewSha256": "f97a4681c6a03b0dc49ee0603621a2b00d3a9909c1426a8c2ad5963d035ccbca",
+      "width": 256,
+      "height": 256,
+      "bytes": 1242,
+      "frame": "complete"
+    },
+    {
+      "id": "desert--desert_scrub",
+      "modelBlob": "eb0c1a2316ba55e6189d58d35377e25036740765",
+      "previewSha256": "f98dd84b850606c9e834913628d7dff517d4ae8ccf025dc9d807c9fc88d7dd97",
+      "width": 256,
+      "height": 256,
+      "bytes": 1246,
+      "frame": "detail"
+    },
+    {
+      "id": "helicopter--helicopter",
+      "modelBlob": "cdfc53451a2b8c34950050aded46ce6a1c2d8896",
+      "previewSha256": "717159d78386925fb6d1218728839a3ac5448a1e5778bb13890065fec843ae80",
+      "width": 256,
+      "height": 256,
+      "bytes": 1028,
+      "frame": "detail"
+    },
+    {
+      "id": "houseplants--basil",
+      "modelBlob": "233d5331c11865a28f5513eed5b69cd08459c7e4",
+      "previewSha256": "12731873254033fc96a85868f9d833caf16a4d90c28fa4ded17b3e40dc7c864e",
+      "width": 256,
+      "height": 256,
+      "bytes": 2780,
+      "frame": "complete"
+    },
+    {
+      "id": "houseplants--corn_plant",
+      "modelBlob": "9637a34f04ead1072bcb02772f4e92e5d65a5e44",
+      "previewSha256": "a2bcad6cb47c1ad02f5d4eae75f095fa9f7b745541655539be59e90488f0eefd",
+      "width": 256,
+      "height": 256,
+      "bytes": 2252,
+      "frame": "complete"
+    },
+    {
+      "id": "houseplants--monstera",
+      "modelBlob": "1df8b4a618fe0412acbb48a2540598386a5e96cf",
+      "previewSha256": "e38b7f20e7d8f55c5d47ce51e61056f0fa962f15d615439097fc23063f34ba40",
+      "width": 256,
+      "height": 256,
+      "bytes": 2310,
+      "frame": "complete"
+    },
+    {
+      "id": "houseplants--rubber_plant",
+      "modelBlob": "b9d0a40580ae1c861af30b279a2aa179b2a03d91",
+      "previewSha256": "9287ff40abd69ff34bdd9360e8b3dde0d6c82c6e4405f9abfbe9f31dfeed98fb",
+      "width": 256,
+      "height": 256,
+      "bytes": 2074,
+      "frame": "complete"
+    },
+    {
+      "id": "houseplants--watering_can",
+      "modelBlob": "3541755669ea93aa22d5c34ae94c6dd40721f622",
+      "previewSha256": "9606e1e9fc24c098c933abd4e7040ee691800dada9599656d936cefcdc2bc636",
+      "width": 256,
+      "height": 256,
+      "bytes": 1106,
+      "frame": "complete"
+    },
+    {
+      "id": "same_seed_desk_computer",
+      "modelBlob": "0801d0959915577c516b9e7977e50c190a2b063f",
+      "previewSha256": "1449a0d54a770c672db3c3a5c0b382e96d9c910cc8330ea2e1b05059f93211b7",
+      "width": 256,
+      "height": 256,
+      "bytes": 1470,
+      "frame": "complete"
+    },
+    {
+      "id": "same_seed_desk_desk",
+      "modelBlob": "9734adecb3512759fcbfa9959de88af30da2c5fe",
+      "previewSha256": "4a0d2a970744166f5c3fc3cf50ddb9b3647b425a1a234859e55bc0ab95faeba4",
+      "width": 256,
+      "height": 256,
+      "bytes": 1018,
+      "frame": "complete"
+    },
+    {
+      "id": "same_seed_desk_door",
+      "modelBlob": "33214236a76d1a1e9997e4e1f56cdb2cb67faafe",
+      "previewSha256": "c9cf72509638edd8a01e1dbd93f8ddbe3f6ea3d4d7c33ad1540f03e395c94e44",
+      "width": 256,
+      "height": 256,
+      "bytes": 668,
+      "frame": "complete"
+    },
+    {
+      "id": "same_seed_desk_guitar",
+      "modelBlob": "c54117214bb04f0bbbc8461fd7c670a901617718",
+      "previewSha256": "a230c0e61c261a2cd36276293b7e435039f77527cfdd895b53078762aeea88af",
+      "width": 256,
+      "height": 256,
+      "bytes": 1128,
+      "frame": "complete"
+    },
+    {
+      "id": "same_seed_desk_radiator",
+      "modelBlob": "687eaf8f6d78e195ef0db6ce4a98505202d293d8",
+      "previewSha256": "2ee82c680e16f1ab3520234c9aabaedfd6d346e83af9edfa52d010be8aba4f49",
+      "width": 256,
+      "height": 256,
+      "bytes": 1748,
+      "frame": "complete"
+    },
+    {
+      "id": "same_seed_desk_rest",
+      "modelBlob": "6e2983220ce716778b6dc4ec8aab2a275c072d03",
+      "previewSha256": "4a6a00bf752040d1f3e201baa51971cc43e2a1e0b642fc92c1e90e795f5e02b3",
+      "width": 256,
+      "height": 256,
+      "bytes": 1210,
+      "frame": "complete"
+    },
+    {
+      "id": "same_seed_desk_window",
+      "modelBlob": "a477b31ed7a0f9eee19a47314b980482b6aa5762",
+      "previewSha256": "f0c54d7c1c47c5bb09925adce3129a062804ee3a39c0ab1dc6886870c2309f0e",
+      "width": 256,
+      "height": 256,
+      "bytes": 1702,
+      "frame": "complete"
+    },
+    {
+      "id": "same_seed_kitchen_fridge",
+      "modelBlob": "afa2033c687dae897f8c8d12d2cca762f210fa5e",
+      "previewSha256": "2128c24a4c9e228718eda8763a55e443925be5a20d8d562cd5500f3b9d4ed40a",
+      "width": 256,
+      "height": 256,
+      "bytes": 964,
+      "frame": "complete"
+    },
+    {
+      "id": "same_seed_kitchen_fronts",
+      "modelBlob": "884bba6a97c14cf08d5a11b6c231a8522d7bcf28",
+      "previewSha256": "f8d5d6111419006ec208a88ec80c76dae2f1dd52e20c7cb3adae847a47f68b89",
+      "width": 256,
+      "height": 256,
+      "bytes": 1226,
+      "frame": "complete"
+    },
+    {
+      "id": "same_seed_kitchen_rest",
+      "modelBlob": "359a8397fed200004372cda5147d280fdfe3fe54",
+      "previewSha256": "079232d68391b13c7427f2725876d91995bd687c5c87925d4d556da27d81551f",
+      "width": 256,
+      "height": 256,
+      "bytes": 1040,
+      "frame": "complete"
+    },
+    {
+      "id": "same_seed_kitchen_table",
+      "modelBlob": "e1e19ca5ac2e1f55cf140e07065b75f6cebe346d",
+      "previewSha256": "01689ab86b0d82eb1e573e6b8f82d690f1dd2f2839e2ff97f4f6516c5b7d8e73",
+      "width": 256,
+      "height": 256,
+      "bytes": 1342,
+      "frame": "complete"
+    },
+    {
+      "id": "same_seed_lab_bench",
+      "modelBlob": "302555b038b95b2deaad1e2f2bccd57845ec84e5",
+      "previewSha256": "0774127ab3e02c1e4acfd843d8dd077948b2b3883b0670c1276d4693e8d28044",
+      "width": 256,
+      "height": 256,
+      "bytes": 1634,
+      "frame": "complete"
+    },
+    {
+      "id": "same_seed_lab_chair",
+      "modelBlob": "345750301fb4c1abfda924298a97d9c1133437d8",
+      "previewSha256": "81d72c31b25950cfb227028024f839fc9cb8a568b8a299ad71df8f3025c13db0",
+      "width": 256,
+      "height": 256,
+      "bytes": 1626,
+      "frame": "complete"
+    },
+    {
+      "id": "same_seed_lab_radiators",
+      "modelBlob": "dcbc1c05206a326932784874b29ea70405296fa7",
+      "previewSha256": "e0086df7f9cec19db3d64269bdb45d8f173cb744124e75421c820253dcf5a6e0",
+      "width": 256,
+      "height": 256,
+      "bytes": 718,
+      "frame": "complete"
+    },
+    {
+      "id": "same_seed_lab_rest",
+      "modelBlob": "adcc4447b9a1acb2235f7149b78fa449d9868750",
+      "previewSha256": "9fdf61c6039c6ff9634d3c9ee3c2d5aaf5d44bbb05653e333445bac17514f7b4",
+      "width": 256,
+      "height": 256,
+      "bytes": 1448,
+      "frame": "complete"
+    },
+    {
+      "id": "same_seed_sealed_room_bench",
+      "modelBlob": "58919ef1dffa6f755c075d3373b5587dac42a3b0",
+      "previewSha256": "854b6f496833dc96199b8f37eca194e9c547ea83c17efb6f09be0ee7c0fb3b72",
+      "width": 256,
+      "height": 256,
+      "bytes": 1906,
+      "frame": "complete"
+    },
+    {
+      "id": "same_seed_sealed_room_door",
+      "modelBlob": "62c71805bff40cf05ce168ce85a6ec781e8e1a26",
+      "previewSha256": "2c4e75223c024fd9ab3edf0d346ea3b9e381bfa7302e333b42c9789168ed1568",
+      "width": 256,
+      "height": 256,
+      "bytes": 862,
+      "frame": "complete"
+    },
+    {
+      "id": "same_seed_sealed_room_fixtures",
+      "modelBlob": "6820bd42f8a1d4baead393e818cac342313999af",
+      "previewSha256": "4df4f7e3749045892448523eec165bfab74f1d99b1901dcc66bdaf10c01b098b",
+      "width": 256,
+      "height": 256,
+      "bytes": 3848,
+      "frame": "detail"
+    },
+    {
+      "id": "same_seed_sealed_room_plates",
+      "modelBlob": "86daa8bb3733df9567af5fe543591a02673a4eb5",
+      "previewSha256": "226ac55f324c65f319dde95a7a4a89f522ce11c92c44dd0a84565239d2ccb423",
+      "width": 256,
+      "height": 256,
+      "bytes": 902,
+      "frame": "complete"
+    },
+    {
+      "id": "same_seed_sealed_room_rest",
+      "modelBlob": "f352c9732404f044851a1d152b1528126c17f3f2",
+      "previewSha256": "f7cb84804a8c03fe18420e05e9f81da4ea77b6b786e590c64cef07fd77c61081",
+      "width": 256,
+      "height": 256,
+      "bytes": 1588,
+      "frame": "complete"
+    },
+    {
+      "id": "tandem_1896--tandem",
+      "modelBlob": "4c1549eae75f43378b24a6ed2f72f8a75ef07c24",
+      "previewSha256": "31129a2fb6b4ef621bb4a7053a7a58126726ae57bfa09a0fee58f38fe7498ede",
+      "width": 256,
+      "height": 256,
+      "bytes": 2682,
+      "frame": "complete"
+    },
+    {
+      "id": "voice_machines--c64",
+      "modelBlob": "da9606330f3531f6b4fd1cda0cbae2aff2cff32f",
+      "previewSha256": "92a4ab8b070b2f3733fd3e385df7f522fcafdba5a307c7f42673365decd2ef8a",
+      "width": 256,
+      "height": 256,
+      "bytes": 2580,
+      "frame": "complete"
+    },
+    {
+      "id": "voice_machines--dectalk",
+      "modelBlob": "3042941476cbdf7c046658bc5a14dfb44e7d065e",
+      "previewSha256": "007940b490f2227b49ed7dfdd23412e18f1e19715d9334d0587740335ffb850e",
+      "width": 256,
+      "height": 256,
+      "bytes": 1488,
+      "frame": "complete"
+    },
+    {
+      "id": "voice_machines--desktop2001",
+      "modelBlob": "288f0ad9f5c34983fc3caf7ea6330b1b3a880e08",
+      "previewSha256": "fee3f59010fcfae2d1457917748942bcfc46abb16e19c0d7f3b489c83b3fe5de",
+      "width": 256,
+      "height": 256,
+      "bytes": 1716,
+      "frame": "complete"
+    },
+    {
+      "id": "voice_machines--mac1984",
+      "modelBlob": "e2674c2350cc3bbe91c0d6fe8f0ac3965cd8c5a0",
+      "previewSha256": "5e19402865c61fba43aa68ea9b0bb199d91b6ee382f94d9dd0b0bf2d321af2eb",
+      "width": 256,
+      "height": 256,
+      "bytes": 2320,
+      "frame": "complete"
+    },
+    {
+      "id": "voice_machines--mainframe",
+      "modelBlob": "f8ec694b83007f433b34a270b4eff542f543e858",
+      "previewSha256": "23a00cd3bf741019112d35be63688668db3f9edb34a5f0e814a97d961e88514d",
+      "width": 256,
+      "height": 256,
+      "bytes": 2064,
+      "frame": "complete"
+    },
+    {
+      "id": "voice_machines--speakspell",
+      "modelBlob": "e70019a24169438ded305231491b9eb6aa74225f",
+      "previewSha256": "78465daf751e20704c7378b0795a463c55e9f30b3ac7e6baa69921b4f00042d6",
+      "width": 256,
+      "height": 256,
+      "bytes": 2032,
+      "frame": "complete"
+    },
+    {
+      "id": "voice_machines--teletype",
+      "modelBlob": "18e1e321e517bd145e721d9fc7456c82e3a1347d",
+      "previewSha256": "2c7a7a9e1a570e9ad658afcc0c264fe4f519a27bfd8661232a15b4bc5092d280",
+      "width": 256,
+      "height": 256,
+      "bytes": 1758,
+      "frame": "complete"
+    },
+    {
+      "id": "voice_machines--voder",
+      "modelBlob": "e0b470f278b0b8d3e5f19c227b62c54dae6243b8",
+      "previewSha256": "ccb4d307a6860db9d28ff25133c2c74de8da2ce61c5d7324dfd67c35cdf2688f",
+      "width": 256,
+      "height": 256,
+      "bytes": 2528,
+      "frame": "complete"
+    }
+  ]
+}

@@ -173,9 +173,11 @@
                 <div
                   class="relative grid aspect-square place-items-center bg-base-300"
                 >
-                  <span class="px-2 text-center text-sm"
-                    >No preview available</span
-                  >
+                  <span class="px-2 text-center text-sm">{{
+                    item.thumbnail && failedImages.has(keyFor(item))
+                      ? 'Preview failed to load'
+                      : 'No preview available'
+                  }}</span>
                   <img
                     v-if="item.thumbnail && !failedImages.has(keyFor(item))"
                     :src="item.thumbnail"
@@ -193,6 +195,13 @@
                   </h3>
                   <p v-if="source === 'all'" class="text-xs">
                     {{ providerNames(item) }}
+                  </p>
+                  <p v-if="item.previewKind" class="text-xs">
+                    {{
+                      item.previewKind === 'geometry-detail'
+                        ? 'Geometry detail preview'
+                        : 'Rendered geometry preview'
+                    }}
                   </p>
                   <span class="text-xs underline">Open source asset</span>
                 </div>
@@ -272,7 +281,7 @@ const sources = {
     license:
       'https://github.com/SkyeShark/eidoverse-video/blob/9247e87a04d47089f12c31a7a995ba2f6d08065b/CREDITS.md#assets',
     status:
-      'All published models from the pinned original toolkit’s model folder. Some have no source image. Separate from the Worlds production library.',
+      'All published models from the pinned original toolkit’s model folder. Source images where available; labeled geometry renders fill the gaps. Separate from Worlds production.',
   },
 } satisfies Record<
   StudioModelCatalogSource,

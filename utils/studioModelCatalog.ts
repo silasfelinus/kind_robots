@@ -16,6 +16,7 @@ export type StudioCatalogModel = {
   categories: string[]
   tags: string[]
   thumbnail: string | null
+  previewKind?: 'geometry' | 'geometry-detail'
   sourceUrl: string
 }
 

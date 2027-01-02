@@ -69,6 +69,8 @@
             v-if="chromeVisible"
             ref="headerElement"
             class="absolute inset-x-0 top-0 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-b from-base-300/90 to-transparent p-3"
+            @focusin="wakeChrome"
+            @focusout="handleHeaderFocusOut"
           >
             <div class="flex flex-wrap items-center gap-2">
               <span class="kr-text-black-sm tracking-wide">Art slideshow</span>
@@ -681,6 +683,13 @@ async function selectDepth(value: number): Promise<void> {
   await slideshowStore.setDepth(value)
 }
 
+function handleHeaderFocusOut(event: FocusEvent): void {
+  const nextTarget =
+    event.relatedTarget instanceof Node ? event.relatedTarget : null
+  if (nextTarget && headerElement.value?.contains(nextTarget)) return
+  wakeChrome()
+}
+
 function wakeChrome(): void {
   if (unmounted) return
   chromeVisible.value = true
@@ -692,13 +701,8 @@ function wakeChrome(): void {
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null
-    const activeInsideHeader = Boolean(
-      active && headerElement.value?.contains(active),
-    )
+    if (active && headerElement.value?.contains(active)) return
     chromeVisible.value = false
-    if (activeInsideHeader) {
-      rootElement.value?.focus()
-    }
   }, CHROME_IDLE_MS)
 }
 

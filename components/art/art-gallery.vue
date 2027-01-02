@@ -561,11 +561,7 @@
                       : 'border-base-300 bg-base-100/90 text-base-content hover:bg-base-200'
                   "
                   type="button"
-                  :aria-label="
-                    isImageSelected(image.id)
-                      ? 'Deselect image'
-                      : 'Select image'
-                  "
+                  aria-label="Select image"
                   :aria-pressed="isImageSelected(image.id)"
                   :title="
                     isImageSelected(image.id)

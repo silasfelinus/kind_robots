@@ -1,6 +1,12 @@
 import { createError } from 'h3'
+import { safeFetch } from '../safeFetch'
+import {
+  readJsonWithSizeCap,
+  readUpstreamErrorDetail,
+} from '../textProviderService'
 import {
   callSuggestProvider,
+  resolveSuggestTimeoutMs,
   str,
 } from '../suggest/suggestProviders'
 import type {
@@ -49,39 +55,58 @@ async function callOfficialOpenAI(
     })
   }
 
-  const response = await fetch('https://api.openai.com/v1/responses', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${options.apiKey}`,
-    },
-    body: JSON.stringify({
-      model: options.model,
-      input: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt },
-      ],
-      max_output_tokens: options.maxTokens ?? 1200,
-      text: {
-        format: {
-          type: 'json_schema',
-          name: 'brainstorm_candidates',
-          strict: true,
-          schema: brainstormJsonSchema(options.count),
-        },
+  const timeoutMs = resolveSuggestTimeoutMs(options.timeoutMs)
+  const abortController = new AbortController()
+  const response = await safeFetch(
+    'https://api.openai.com/v1/responses',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${options.apiKey}`,
       },
-    }),
-  })
+      body: JSON.stringify({
+        model: options.model,
+        input: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt },
+        ],
+        max_output_tokens: options.maxTokens ?? 1200,
+        text: {
+          format: {
+            type: 'json_schema',
+            name: 'brainstorm_candidates',
+            strict: true,
+            schema: brainstormJsonSchema(options.count),
+          },
+        },
+      }),
+    },
+    {
+      allowLoopback: false,
+      httpsOnly: true,
+      blockPrivateRanges: true,
+      connectTimeoutMs: timeoutMs,
+      signal: abortController.signal,
+    },
+  )
 
   if (!response.ok) {
-    const details = (await response.text()).slice(0, 1200)
+    const details = await readUpstreamErrorDetail(response, {
+      abortController,
+      idleTimeoutMs: Math.min(timeoutMs, 10_000),
+    })
     throw createError({
       statusCode: response.status,
       message: `OpenAI Brainstorm request failed: ${details || response.statusText}`,
     })
   }
 
-  return extractOpenAIResponseText(await response.json())
+  const responseData = await readJsonWithSizeCap(response, undefined, {
+    abortController,
+    idleTimeoutMs: timeoutMs,
+  })
+  return extractOpenAIResponseText(responseData)
 }
 
 export async function callBrainstormProvider(
@@ -100,6 +125,7 @@ export async function callBrainstormProvider(
     apiKey: options.apiKey,
     baseUrl: options.baseUrl,
     endpointPath: options.endpointPath,
+    timeoutMs: options.timeoutMs,
   })
 }
 

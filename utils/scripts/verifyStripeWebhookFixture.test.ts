@@ -57,6 +57,7 @@ import {
 import {
   PATRON_MONTHLY_TOKENS,
   PATRON_MONTHLY_PRICE_CENTS,
+  checkoutHasPaidPayment,
   checkoutHasPaidSubscription,
   isNineDollarMonthlyPatronPrice,
   paidPatronInvoiceSubscriptionId,
@@ -356,6 +357,25 @@ assert.equal(
 )
 assert.equal(
   checkoutHasPaidSubscription({ mode: 'payment', payment_status: 'paid' }),
+  false,
+)
+assert.equal(
+  checkoutHasPaidPayment({ mode: 'payment', payment_status: 'paid' }),
+  true,
+)
+assert.equal(
+  checkoutHasPaidPayment({ mode: 'payment', payment_status: 'unpaid' }),
+  false,
+)
+assert.equal(
+  checkoutHasPaidPayment({
+    mode: 'payment',
+    payment_status: 'no_payment_required',
+  }),
+  false,
+)
+assert.equal(
+  checkoutHasPaidPayment({ mode: 'subscription', payment_status: 'paid' }),
   false,
 )
 assert.equal(

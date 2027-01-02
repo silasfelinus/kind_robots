@@ -1,5 +1,6 @@
 // /server/utils/karma.ts
 // KARMA_LIVE enabled 2026-07-04 — amounts approved by Silas as tunable defaults.
+import { createError } from 'h3'
 import prisma from './prisma'
 import type { KarmaReason } from '~/prisma/generated/prisma/client'
 
@@ -42,13 +43,30 @@ export async function awardKarma(opts: {
 
   const amount = opts.amount ?? KARMA_AMOUNTS[opts.reason]
   if (amount === 0) return null
+  if (!Number.isInteger(amount)) {
+    throw createError({
+      statusCode: 400,
+      message: 'Karma amount must be an integer.',
+    })
+  }
 
   const run = async (tx: TransactionClient) => {
-    const user = await tx.user.findUniqueOrThrow({
-      where: { id: opts.userId },
-      select: { karma: true },
-    })
-    const next = user.karma + amount
+    const locked = await tx.$queryRaw<
+      Array<{ id: number; karma: number | bigint }>
+    >`
+      SELECT id, karma
+      FROM \`User\`
+      WHERE id = ${opts.userId}
+      FOR UPDATE
+    `
+    const user = locked[0]
+    if (!user) {
+      throw createError({
+        statusCode: 404,
+        message: 'User not found.',
+      })
+    }
+    const next = Number(user.karma) + amount
     await tx.user.update({ where: { id: opts.userId }, data: { karma: next } })
     const txn = await tx.karmaTransaction.create({
       data: {

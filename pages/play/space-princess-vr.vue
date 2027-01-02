@@ -32,7 +32,7 @@
               aria-label="Space Princess preview"
             >
               <a
-                class="btn btn-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+                class="btn btn-neutral focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
                 href="#style-studies"
                 >Browse Pinkwake styles</a
               >

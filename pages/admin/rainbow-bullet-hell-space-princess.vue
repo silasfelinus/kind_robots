@@ -18,7 +18,7 @@
         >
           <NuxtLink
             to="/play/space-princess-vr#style-studies"
-            class="btn btn-primary btn-sm"
+            class="btn btn-neutral btn-sm"
           >
             Public Pinkwake sample
           </NuxtLink>

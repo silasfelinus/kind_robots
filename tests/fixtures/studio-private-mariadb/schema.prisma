@@ -1,0 +1,28 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../../../prisma/generated/studio-private-fixture"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id Int @id
+}
+
+model ArtJob {
+  id                 Int     @id @default(autoincrement())
+  userId             Int
+  status             String
+  engine             String
+  projectSlug        String
+  attemptFingerprint String? @db.VarChar(64)
+  payload            String  @db.LongText
+
+  @@index([userId, attemptFingerprint])
+}
+
+model StudioApprovalProofMarker {
+  id Int @id
+}

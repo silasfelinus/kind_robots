@@ -40,7 +40,7 @@ type PrivateTransaction = {
     }
   }): Promise<{ id: number }>
 }
-type PrivateApproval = {
+export type StudioPrivateApproval = {
   read: ReadPrivateStudioMaterial
   // The adapter must keep this identity exclusive until commit or rollback,
   // not release a connection lock just before the transaction commits.
@@ -78,7 +78,7 @@ export function createStudioMeshApprovalHandler(deps: {
     body: StudioImportApprovalRequest | null | undefined,
   ): Promise<unknown>
   error(error: unknown): { statusCode?: number }
-  privateApproval?: PrivateApproval
+  privateApproval?: StudioPrivateApproval
 }) {
   return defineEventHandler(async (event) => {
     setHeader(event, 'Cache-Control', 'private, no-store')

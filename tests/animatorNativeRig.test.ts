@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { test } from 'node:test'
-import { debbieNativeClips } from '../utils/animatorNativeRig.ts'
+import {
+  debbieNativeClips,
+  requestDebbieNativeRig,
+} from '../utils/animatorNativeRig.ts'
 import { readPinnedModel } from '../server/utils/pinnedDebbieRig.ts'
 
 test('Debbie exposes only the native clips reported by the loaded asset', () => {
@@ -37,6 +40,32 @@ test('the same-origin asset relay accepts the exact bounded pinned response only
   )
   await assert.rejects(
     readPinnedModel(new Response(null, { status: 404 }), expected),
+    /unavailable/,
+  )
+})
+
+test('admin credentials go only to the exact same-origin route with redirects refused', async () => {
+  const request: typeof fetch = async (url, options) => {
+    assert.equal(url, '/api/art/meshes/built-in/debbie-v1.glb')
+    assert.equal(options?.redirect, 'error')
+    assert.equal(
+      new Headers(options?.headers).get('Authorization'),
+      'Bearer sample',
+    )
+    return new Response('buffer', {
+      headers: { 'Content-Type': 'model/gltf-binary' },
+    })
+  }
+  assert.equal(
+    Buffer.from(await requestDebbieNativeRig('sample', request)).toString(),
+    'buffer',
+  )
+  await assert.rejects(
+    requestDebbieNativeRig('', request),
+    /administrator session/,
+  )
+  await assert.rejects(
+    requestDebbieNativeRig('sample', async () => new Response('HTML')),
     /unavailable/,
   )
 })

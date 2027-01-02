@@ -22,3 +22,23 @@ export function debbieNativeClips(clips: readonly string[]) {
     ([name, label]) => ({ name, label }),
   )
 }
+
+/** Authorization is sent only to the fixed same-origin admin route, never to the model loader. */
+export async function requestDebbieNativeRig(
+  token: string,
+  request: typeof fetch = fetch,
+) {
+  if (!token) throw new Error('An administrator session is required')
+  const response = await request(DEBBIE_NATIVE_RIG.src, {
+    headers: { Authorization: `Bearer ${token}` },
+    redirect: 'error',
+    cache: 'no-store',
+    signal: AbortSignal.timeout(25_000),
+  })
+  if (
+    !response.ok ||
+    !response.headers.get('content-type')?.startsWith('model/gltf-binary')
+  )
+    throw new Error('Approved Debbie game rig is unavailable')
+  return await response.arrayBuffer()
+}

@@ -8,11 +8,18 @@ import { validateApiKey } from '../../../../utils/validateKey'
 import { userIsAdmin } from '../../../../utils/authUser'
 import { awardKarma } from '../../../../utils/karma'
 import { applyMana } from '../../../../utils/mana'
-import { BountyStatus } from '~/prisma/generated/prisma/client'
+import {
+  fulfillPromptBounty,
+  type PromptBountyFulfillArgs,
+} from '../../../../utils/promptBounty'
 
-// Approved by Silas 2026-07-04 (tunable defaults)
-const BOUNTY_MANA_FULFILLER = 50  // mana to the person who delivered
-const BOUNTY_MANA_POSTER = 25     // mana returned to the bounty poster as a thank-you from the house
+type TransactionClient = Parameters<
+  Parameters<typeof prisma.$transaction>[0]
+>[0]
+
+const runInTransaction = <TResult>(
+  fn: (tx: TransactionClient) => Promise<TResult>,
+) => prisma.$transaction(fn)
 
 export default defineEventHandler(async (event) => {
   try {
@@ -23,67 +30,28 @@ export default defineEventHandler(async (event) => {
 
     const { isValid, user } = await validateApiKey(event)
     if (!isValid || !user) {
-      throw createError({ statusCode: 401, message: 'Invalid or expired token.' })
-    }
-
-    const prompt = await prisma.prompt.findUnique({ where: { id } })
-    if (!prompt) {
-      throw createError({ statusCode: 404, message: 'Prompt not found.' })
-    }
-    if (!prompt.isBounty) {
-      throw createError({ statusCode: 400, message: 'Prompt is not a bounty.' })
-    }
-    if (
-      prompt.bountyStatus !== BountyStatus.CLAIMED &&
-      prompt.bountyStatus !== BountyStatus.OPEN
-    ) {
       throw createError({
-        statusCode: 409,
-        message: `Bounty cannot be fulfilled (status: ${prompt.bountyStatus}).`,
+        statusCode: 401,
+        message: 'Invalid or expired token.',
       })
     }
 
-    // Claimer, original poster, or admin may fulfill
-    const isAuthorized =
-      user.id === prompt.claimerId ||
-      user.id === prompt.userId ||
-      userIsAdmin(user)
-    if (!isAuthorized) {
-      throw createError({
-        statusCode: 403,
-        message: 'Only the claimer, poster, or an admin may fulfill this bounty.',
-      })
-    }
-
-    const fulfillerId = prompt.claimerId ?? user.id
-    const posterId = prompt.userId
-    const refId = String(id)
-
-    const updated = await prisma.prompt.update({
-      where: { id },
-      data: { bountyStatus: BountyStatus.FULFILLED },
+    const updated = await fulfillPromptBounty({
+      promptId: id,
+      userId: user.id,
+      isAdmin: userIsAdmin(user),
+      findPrompt: (promptId: number) =>
+        prisma.prompt.findUnique({ where: { id: promptId } }),
+      runInTransaction,
+      fulfillPromptInTx: (
+        tx: TransactionClient,
+        args: PromptBountyFulfillArgs,
+      ) => tx.prompt.updateMany(args),
+      findPromptOrThrowInTx: (tx: TransactionClient, promptId: number) =>
+        tx.prompt.findUniqueOrThrow({ where: { id: promptId } }),
+      applyMana,
+      awardKarma,
     })
-
-    // Award mana + karma to fulfiller (fire-and-forget; gated by KARMA_LIVE)
-    applyMana({
-      userId: fulfillerId,
-      amount: BOUNTY_MANA_FULFILLER,
-      reason: 'BOUNTY_REWARD',
-      refId,
-      note: 'bounty fulfilled — house award',
-    }).catch(() => {})
-    awardKarma({ userId: fulfillerId, reason: 'BOUNTY_FULFILLED', refId }).catch(() => {})
-
-    // Return mana to poster as house reward for posting a helpful bounty
-    if (posterId && posterId !== fulfillerId) {
-      applyMana({
-        userId: posterId,
-        amount: BOUNTY_MANA_POSTER,
-        reason: 'BOUNTY_REWARD',
-        refId,
-        note: 'bounty poster reward — house award',
-      }).catch(() => {})
-    }
 
     event.node.res.statusCode = 200
     return { success: true, message: 'Bounty fulfilled.', data: updated }

@@ -71,9 +71,26 @@
       @model="openPane('model')"
       @existing-art="openOriginalArtUpload"
     />
-    <animator-model-catalog
-      v-else-if="ready && userStore.isAdmin && pane === 'catalog'"
-    />
+    <template v-else-if="ready && userStore.isAdmin && pane === 'catalog'">
+      <div v-if="store.canUseMatureLook" class="flex shrink-0 gap-2 px-3 pt-2">
+        <button
+          type="button"
+          class="btn btn-sm"
+          :aria-pressed="restrictedShelfOpen"
+          @click="restrictedShelfOpen = !restrictedShelfOpen"
+        >
+          {{
+            restrictedShelfOpen
+              ? 'Back to standard catalog'
+              : 'Open private mature models'
+          }}
+        </button>
+      </div>
+      <animator-restricted-shelf
+        v-if="restrictedShelfOpen && store.canUseMatureLook"
+      />
+      <animator-model-catalog v-else />
+    </template>
     <mesh-workshop
       v-else-if="ready && userStore.isAdmin && pane === 'repair'"
     />
@@ -890,6 +907,18 @@ const userStore = useUserStore()
 const handoff = useStudioUnrealHandoffStore()
 const sceneStore = useAnimatorSceneStore()
 const ready = ref(false)
+const restrictedShelfOpen = ref(false)
+watch(
+  [
+    () => store.canUseMatureLook,
+    () => userStore.user?.id,
+    () => userStore.token || userStore.user?.token,
+  ],
+  () => {
+    restrictedShelfOpen.value = false
+  },
+  { flush: 'sync' },
+)
 const route = useRoute()
 const forge = useFigureForgeStore()
 type Pane =
@@ -1084,6 +1113,7 @@ function addToScene(id: SceneAssetId, title: string) {
 }
 
 function openPane(next: Pane) {
+  if (next !== 'catalog') restrictedShelfOpen.value = false
   if (handoff.active) handoff.clear()
   if (pane.value === 'scene') sceneStore.pause()
   if (

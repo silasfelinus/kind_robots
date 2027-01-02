@@ -68,7 +68,7 @@ const source = {
     const g=globalThis.studioLegacyFixture
     export default {artJob:{
       findUnique:async({where})=>g.rows.find(row=>row.id===where.id&&(!where.userId||where.userId===row.userId)),
-      findMany:async({where})=>g.rows.filter(row=>where.OR
+      findMany:async({where})=>g.rows.filter(row=>where.userId ? row.userId===where.userId && row.payload.save.isMature === true : where.OR
         ? !row.payload.save.isMature || row.userId===where.OR[1].userId
         : !row.payload.save.isMature)
     }}
@@ -105,6 +105,10 @@ const source = {
 const router = createRouter()
 for (const [url, file] of [
   ['/api/art/queue/mesh-showcase', 'mesh-showcase.get.ts'],
+  [
+    '/api/art/queue/studio-restricted-models',
+    'studio-restricted-models.get.ts',
+  ],
   ['/api/art/queue/:id/mesh', '[id]/mesh.get.ts'],
   ['/api/art/queue/:id/mesh-runtime', '[id]/mesh-runtime.get.ts'],
   ['/api/art/queue/:id/rig', '[id]/rig.get.ts'],
@@ -167,6 +171,27 @@ try {
     assert.equal(response.headers.get('cache-control'), 'private, no-store')
     return (await response.json()).data.map((row) => row.jobId)
   }
+  async function privateShelf(principal) {
+    const response = await get('studio-restricted-models', principal)
+    assert.equal(response.headers.get('cache-control'), 'private, no-store')
+    assert.equal(response.status, 200)
+    return (await response.json()).data
+  }
+  assert.deepEqual(
+    (await privateShelf(7)).items.map((row) => row.jobId),
+    [3],
+  )
+  assert.deepEqual(
+    (await privateShelf(8)).items.map((row) => row.jobId),
+    [2],
+  )
+  assert.equal((await get('studio-restricted-models', 'guest')).status, 403)
+  assert.equal((await get('studio-restricted-models', 'server')).status, 404)
+  g.auth[7].user.showMature = false
+  const off = await get('studio-restricted-models', 7)
+  assert.equal(off.status, 404)
+  assert.equal((await off.json()).data, undefined)
+  g.auth[7].user.showMature = true
   assert.deepEqual(await list(7), [4, 3, 1])
   assert.deepEqual(await list(8), [4, 2, 1])
   assert.deepEqual(await list('server'), [4, 1])

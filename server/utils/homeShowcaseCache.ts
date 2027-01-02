@@ -140,7 +140,7 @@ export function createHomeShowcaseHandler(
           0,
           Math.floor((now() - entry.cachedAt) / 1000),
         )
-        setHeader(event, 'age', String(ageSeconds))
+        setHeader(event, 'age', ageSeconds)
       }
       event.node.res.statusCode = 200
 

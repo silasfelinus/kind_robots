@@ -75,20 +75,20 @@
           or create one below and we'll take you straight there.
         </div>
 
-        <div
-          v-if="store.loading"
-          role="status"
-          aria-live="polite"
-          class="mb-5 flex flex-col items-center gap-3 rounded-2xl border border-info/30 bg-info/10 px-4 py-6 text-info"
-        >
-          <Icon
-            name="kind-icon:bubble-loading"
-            class="text-3xl animate-spin motion-reduce:animate-none"
-            aria-hidden="true"
-          />
-          <span class="kr-text-bold-sm tracking-wide">
-            Authenticating the human...
-          </span>
+        <div role="status" aria-live="polite">
+          <div
+            v-if="store.loading"
+            class="mb-5 flex flex-col items-center gap-3 rounded-2xl border border-info/30 bg-info/10 px-4 py-6 text-info"
+          >
+            <Icon
+              name="kind-icon:bubble-loading"
+              class="text-3xl animate-spin motion-reduce:animate-none"
+              aria-hidden="true"
+            />
+            <span class="kr-text-bold-sm tracking-wide">
+              Authenticating the human...
+            </span>
+          </div>
         </div>
 
         <form

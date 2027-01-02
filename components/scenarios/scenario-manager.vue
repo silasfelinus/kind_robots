@@ -228,7 +228,7 @@ onMounted(async () => {
   // and preps the form.
   if (route.query.scenario === 'new') {
     navStore.setDashboardTab(dashboardKey, 'add')
-    const { scenario: _drop, ...restQuery } = route.query
+    const { scenario: _drop, scenarioId: _dropId, ...restQuery } = route.query
     pendingRouteSync = false
     await router.replace({ query: restQuery })
     if (isUnmounted) return

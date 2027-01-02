@@ -452,3 +452,8 @@ export function setSceneTimeline(
           })),
   }
 }
+
+/** Every asset a scene points at. Anything that saves or shares reads this. */
+export function sceneAssetRefs(scene: AnimatorScene): string[] {
+  return [...new Set(scene.instances.map((item) => item.assetId))]
+}

@@ -167,6 +167,7 @@ export const useAnimatorSavedSceneStore = defineStore(
     }
 
     return {
+      owner,
       scenes,
       current,
       withheld,

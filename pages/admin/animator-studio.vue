@@ -154,12 +154,17 @@
             Back to My models
           </button>
         </template>
-        <animator-scene-panel
-          v-else-if="pane === 'scene'"
-          @frame="stage?.frameScene()"
-          @retry="stage?.retryScene()"
-          @ground="stage?.groundSelected()"
-        />
+        <template v-else-if="pane === 'scene'">
+          <details class="rounded-xl border border-base-content/15 p-2">
+            <summary class="cursor-pointer font-semibold">Saved scenes</summary>
+            <animator-saved-scenes class="mt-2" />
+          </details>
+          <animator-scene-panel
+            @frame="stage?.frameScene()"
+            @retry="stage?.retryScene()"
+            @ground="stage?.groundSelected()"
+          />
+        </template>
         <template v-else-if="pane === 'owned'">
           <div class="flex flex-wrap gap-2" aria-label="My models sources">
             <button
@@ -223,6 +228,16 @@
                   >
                     Preview optimized
                   </button>
+                  <button
+                    v-if="!model.isMature"
+                    type="button"
+                    class="btn btn-ghost btn-sm"
+                    :aria-label="`Add to scene: ${model.title}`"
+                    :disabled="!sceneStore.canAdd"
+                    @click="addToScene(`mesh:${model.jobId}`, model.title)"
+                  >
+                    Add to scene
+                  </button>
                 </div>
               </li>
             </ul>
@@ -249,6 +264,15 @@
                   @click="store.previewOwnedModel(asset.id)"
                 >
                   Preview private import
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-ghost btn-sm"
+                  :aria-label="`Add to scene: ${asset.title}`"
+                  :disabled="!sceneStore.canAdd"
+                  @click="addToScene(`import:${asset.id}`, asset.title)"
+                >
+                  Add to scene
                 </button>
               </li>
             </ul>
@@ -723,6 +747,7 @@ import {
 } from '@/stores/animatorStudioStore'
 import { useAnimatorSceneStore } from '@/stores/animatorSceneStore'
 import { useUserStore } from '@/stores/userStore'
+import type { OwnedAssetId } from '@/utils/animatorScene'
 import { useStudioUnrealHandoffStore } from '@/stores/studioUnrealHandoffStore'
 import { studioUnrealSource } from '@/utils/studioUnrealHandoff'
 import { STUDIO_CLIPS } from '@/utils/animatorClips'
@@ -897,6 +922,11 @@ function loadSource() {
   } else if (pane.value === 'model' || !store.images.length) {
     void store.openLibrary()
   }
+}
+
+function addToScene(id: OwnedAssetId, title: string) {
+  sceneStore.add(id, title)
+  openPane('scene')
 }
 
 function openPane(next: Pane) {

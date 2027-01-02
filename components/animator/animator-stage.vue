@@ -39,7 +39,11 @@ import {
   type PoseJoint,
   type PracticePose,
 } from '@/utils/animatorPosePractice'
-import { sceneAsset, type SceneAssetId } from '@/utils/animatorScene'
+import {
+  ownedSceneAsset,
+  sceneAsset,
+  type SceneAssetId,
+} from '@/utils/animatorScene'
 import { createSceneStage } from '@/utils/animatorSceneStage'
 import { useAnimatorSceneStore } from '@/stores/animatorSceneStore'
 
@@ -68,6 +72,7 @@ const emit = defineEmits<{
 
 const CURLS = { scale: 1.6, lift: 0.5, forward: -0.3, color: 0x17131c }
 const EYELID = 0x8a63a8
+const GENERATED_SIZE = 1.5
 const SINGLE_VIEW = {
   position: new THREE.Vector3(0.9, 1.25, 3.9),
   target: new THREE.Vector3(0, 0.88, 0),
@@ -153,9 +158,25 @@ function showSingleView() {
   controls?.update()
 }
 
+async function loadOwnedAsset(id: SceneAssetId) {
+  const bytes = await sceneStore.ownedModel(id)
+  const { scene: root } = await new GLTFLoader().parseAsync(bytes, '')
+  if (ownedSceneAsset(id)?.source === 'mesh') {
+    const size = new THREE.Box3()
+      .setFromObject(root)
+      .getSize(new THREE.Vector3())
+    root.scale.multiplyScalar(
+      GENERATED_SIZE / (Math.max(size.x, size.y, size.z) || 1),
+    )
+  }
+  return root
+}
+
 async function loadSceneAsset(id: SceneAssetId) {
   const asset = sceneAsset(id)
-  const { scene: root } = await new GLTFLoader().loadAsync(asset.src)
+  const root = asset.src
+    ? (await new GLTFLoader().loadAsync(asset.src)).scene
+    : await loadOwnedAsset(id)
   try {
     if (asset.kind === 'character' && missingBones(root).length)
       throw new Error('This character has no matching body skeleton.')

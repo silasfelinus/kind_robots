@@ -8,6 +8,7 @@ import {
   emptyAnimatorScene,
   MAX_SCENE_INSTANCES,
   MAX_SCENE_KEYS,
+  ownedSceneAsset,
   readAnimatorScene,
   removeSceneInstance,
   sceneKeyCount,
@@ -152,14 +153,37 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
     }
   }
 
-  function add(assetId: SceneAssetId) {
+  function add(assetId: SceneAssetId, name = '') {
     pause()
-    if (
-      commit(
-        addSceneInstance(scene.value, assetId, crypto.randomUUID(), freeSpot()),
-      )
-    )
+    const id = crypto.randomUUID()
+    const added = addSceneInstance(scene.value, assetId, id, freeSpot())
+    const label = name.slice(0, 60).trim()
+    if (commit(label ? updateSceneInstance(added, id, { name: label }) : added))
       joint.value = null
+  }
+
+  async function ownedModel(assetId: SceneAssetId): Promise<ArrayBuffer> {
+    const asset = ownedSceneAsset(assetId)
+    const token = userStore.token || userStore.user?.token
+    if (!asset || owner.value === null || !token)
+      throw new Error('This model cannot be opened.')
+    const response = await fetch(
+      asset.source === 'mesh'
+        ? `/api/art/queue/${asset.id}/mesh?review=owned`
+        : `/api/art/meshes/studio-imports/${asset.id}/model`,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+        redirect: 'error',
+        cache: 'no-store',
+        signal: AbortSignal.timeout(90_000),
+      },
+    )
+    if (
+      !response.ok ||
+      !response.headers.get('content-type')?.startsWith('model/gltf-binary')
+    )
+      throw new Error('This model cannot be opened.')
+    return response.arrayBuffer()
   }
 
   function duplicate(id: string) {
@@ -327,6 +351,7 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
     canAdd,
     canKey,
     add,
+    ownedModel,
     duplicate,
     select,
     reportStage,

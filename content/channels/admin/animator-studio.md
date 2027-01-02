@@ -26,7 +26,9 @@ tutorial:
     pick a moment on the timeline, set the pose and press Add key. After the
     first key, every change at another moment adds its own key. The timeline
     fills in the movement between keys and can loop, go back and forth, run in
-    reverse or play once.
+    reverse or play once. Saved scenes keeps named scenes in your account,
+    where only you can open them. In My models, Add to scene puts one of your
+    own models on the stage.
 ---
 
 Animator Studio brings figure references, 3D modeling and character animation together.

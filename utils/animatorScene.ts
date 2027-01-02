@@ -3,7 +3,7 @@ import { POSE_JOINTS, type PracticePose } from './animatorPosePractice'
 type SceneAsset = {
   label: string
   kind: 'character' | 'prop'
-  src: string
+  src: string | null
   hair?: string
   makeup?: string
   tints?: Record<string, number>
@@ -63,7 +63,12 @@ export const SCENE_ASSETS = {
   },
 } as const satisfies Record<string, SceneAsset>
 
-export type SceneAssetId = keyof typeof SCENE_ASSETS
+/**
+ * One of the owner's own models, by job id. Its bytes come only from the
+ * owner-checked routes, so a scene never holds an address.
+ */
+export type OwnedAssetId = `mesh:${number}` | `import:${number}`
+export type SceneAssetId = keyof typeof SCENE_ASSETS | OwnedAssetId
 export type SceneVector = [number, number, number]
 export type SceneTransform = {
   position: SceneVector
@@ -107,6 +112,8 @@ export const SCENE_LOOP_MODES: SceneLoopMode[] = [
 ]
 export const SCENE_EASINGS: SceneEasing[] = ['smooth', 'linear', 'hold']
 
+const OWNED_ASSET = /^(mesh|import):([1-9]\d{0,9})$/
+const MAX_OWNED_ID = 2_147_483_647
 const INSTANCE_ID = /^[a-zA-Z0-9_-]{1,64}$/
 const INSTANCE_NAME = /^[^\p{C}]{1,60}$/u
 
@@ -119,8 +126,22 @@ export function emptyAnimatorScene(): AnimatorScene {
   }
 }
 
+export function isBundledAsset(id: string): id is keyof typeof SCENE_ASSETS {
+  return Object.hasOwn(SCENE_ASSETS, id)
+}
+
+export function ownedSceneAsset(ref: string) {
+  const match = OWNED_ASSET.exec(ref)
+  const id = Number(match?.[2])
+  return match && id <= MAX_OWNED_ID
+    ? { source: match[1] as 'mesh' | 'import', id }
+    : null
+}
+
 export function sceneAsset(id: SceneAssetId): SceneAsset {
-  return SCENE_ASSETS[id]
+  return isBundledAsset(id)
+    ? SCENE_ASSETS[id]
+    : { label: 'My model', kind: 'prop', src: null }
 }
 
 export function sceneKeyCount(scene: AnimatorScene): number {
@@ -147,7 +168,10 @@ function idValid(value: unknown): value is string {
 }
 
 function assetValid(value: unknown): value is SceneAssetId {
-  return typeof value === 'string' && Object.hasOwn(SCENE_ASSETS, value)
+  return (
+    typeof value === 'string' &&
+    (isBundledAsset(value) || ownedSceneAsset(value) !== null)
+  )
 }
 
 function vector(value: unknown, min: number, max: number): SceneVector | null {
@@ -184,7 +208,7 @@ function readPose(value: unknown): ScenePose | null {
 }
 
 function posable(assetId: SceneAssetId, pose: ScenePose) {
-  return SCENE_ASSETS[assetId].kind === 'character' || !Object.keys(pose).length
+  return sceneAsset(assetId).kind === 'character' || !Object.keys(pose).length
 }
 
 function readState(
@@ -272,7 +296,7 @@ function upgradeVersion1(value: Record<string, unknown>) {
     instances.push({
       ...item,
       name: uniqueName(
-        SCENE_ASSETS[item.assetId].label,
+        sceneAsset(item.assetId).label,
         instances as SceneInstance[],
       ),
       pose: {},
@@ -350,7 +374,7 @@ export function addSceneInstance(
   return append(scene, {
     id,
     assetId,
-    name: uniqueName(SCENE_ASSETS[assetId].label, scene.instances),
+    name: uniqueName(sceneAsset(assetId).label, scene.instances),
     transform,
     pose: {},
     keys: [],
@@ -373,7 +397,7 @@ export function duplicateSceneInstance(
   return append(scene, {
     ...source,
     id: newId,
-    name: uniqueName(SCENE_ASSETS[source.assetId].label, scene.instances),
+    name: uniqueName(sceneAsset(source.assetId).label, scene.instances),
     transform: shifted(source.transform, by),
     keys: source.keys.map((key) => ({
       ...key,

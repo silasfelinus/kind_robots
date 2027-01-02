@@ -931,7 +931,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useStageStore } from '@/stores/stageStore'
 import { useCharacterStore } from '@/stores/characterStore'
 import { useBotStore } from '@/stores/botStore'
@@ -1119,7 +1119,7 @@ function performersForRole(roleKey: string): StagePerformer[] {
 
 function resolveImage(artImageId: number | null): string | null {
   if (!artImageId) return null
-  return `/api/art/image/${artImageId}/thumb`
+  return `/api/art/image/${artImageId}/thumbnail`
 }
 
 function assignPerformer(slotId: string, performerId: string): void {
@@ -1246,6 +1246,10 @@ onMounted(() => {
   maybeInit(serverStore)
   updateBreakpoint()
   window.addEventListener('resize', updateBreakpoint)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', updateBreakpoint)
 })
 </script>
 

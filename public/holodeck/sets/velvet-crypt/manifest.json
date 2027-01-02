@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "sets": {
+    "velvet-crypt": [
+      {
+        "file": "crypt.glb",
+        "bytes": 2394760,
+        "sha256": "ef59241ce80c72fee0144c95a63dab0f8246b4b5d267776764e2a9e80aaebfd9"
+      }
+    ]
+  }
+}

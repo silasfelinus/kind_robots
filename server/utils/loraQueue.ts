@@ -300,8 +300,7 @@ export async function failLoraTraining(
   }
 
   const retry =
-    input.retryable &&
-    input.expectedClaim.attempts < LORA_TRAINING_MAX_ATTEMPTS
+    input.retryable && input.expectedClaim.attempts < LORA_TRAINING_MAX_ATTEMPTS
   const nextStatus = retry ? 'PENDING' : 'FAILED'
   const won = await db.loraTraining.updateMany({
     where: {

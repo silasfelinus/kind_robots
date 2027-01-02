@@ -714,12 +714,15 @@ test('completeLoraDownload enforces CAS and retries retryable failures until MAX
   ])
   await assert.rejects(
     () =>
-      completeLoraDownload(doneFixture.db as unknown as LoraDownloadCompleteDb, {
-        id: 10,
-        ok: false,
-        resourceId: null,
-        errorText: 'duplicate failure',
-      }),
+      completeLoraDownload(
+        doneFixture.db as unknown as LoraDownloadCompleteDb,
+        {
+          id: 10,
+          ok: false,
+          resourceId: null,
+          errorText: 'duplicate failure',
+        },
+      ),
     (error: unknown) => (error as { statusCode?: number }).statusCode === 409,
   )
   assert.equal(doneFixture.rows[0]!.status, 'DONE')

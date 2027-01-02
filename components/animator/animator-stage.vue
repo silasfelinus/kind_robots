@@ -41,7 +41,10 @@ import {
   type PracticeLesson,
   type PracticePose,
 } from '@/utils/animatorPosePractice'
+import { assembleCharacter } from '@/utils/characterAssembler'
+import { loadCharacterPart } from '@/utils/characterPartLoader'
 import {
+  builtCharacterId,
   ownedSceneAsset,
   sceneAsset,
   type AnimatorScene,
@@ -51,6 +54,7 @@ import type { HoldRequest } from '@/utils/animatorSceneContacts'
 import { exportScene } from '@/utils/animatorSceneExport'
 import { createSceneStage } from '@/utils/animatorSceneStage'
 import { useAnimatorSceneStore } from '@/stores/animatorSceneStore'
+import { useCharacterBuilderStore } from '@/stores/characterBuilderStore'
 
 const props = defineProps<{
   src: string
@@ -93,6 +97,7 @@ const SINGLE_VIEW = {
   target: new THREE.Vector3(0, 0.88, 0),
 }
 const sceneStore = useAnimatorSceneStore()
+const characterStore = useCharacterBuilderStore()
 const host = ref<HTMLDivElement | null>(null)
 const ready = ref(false)
 const scene = new THREE.Scene()
@@ -178,6 +183,12 @@ function showSingleView() {
 }
 
 async function loadOwnedAsset(id: SceneAssetId) {
+  const built = builtCharacterId(id)
+  if (built)
+    return assembleCharacter(
+      await characterStore.savedRecipe(built),
+      loadCharacterPart,
+    )
   const bytes = await sceneStore.ownedModel(id)
   const { scene: root } = await new GLTFLoader().parseAsync(bytes, '')
   if (ownedSceneAsset(id)?.source === 'mesh') {

@@ -118,7 +118,10 @@ export const SCENE_ASSETS = {
  * owner-checked routes, so a scene never holds an address.
  */
 export type OwnedAssetId = `mesh:${number}` | `import:${number}`
-export type SceneAssetId = keyof typeof SCENE_ASSETS | OwnedAssetId
+/** A character its owner put together from the studio's parts. */
+export type BuiltAssetId = `built:${string}`
+export type SceneAssetId =
+  keyof typeof SCENE_ASSETS | OwnedAssetId | BuiltAssetId
 export type SceneTransform = {
   position: SceneVector
   rotation: SceneVector
@@ -163,6 +166,7 @@ export const SCENE_LOOP_MODES: SceneLoopMode[] = [
 export const SCENE_EASINGS: SceneEasing[] = ['smooth', 'linear', 'hold']
 
 const OWNED_ASSET = /^(mesh|import):([1-9]\d{0,9})$/
+const BUILT_ASSET = /^built:([a-f0-9]{16})$/
 const MAX_OWNED_ID = 2_147_483_647
 const INSTANCE_ID = /^[a-zA-Z0-9_-]{1,64}$/
 const INSTANCE_NAME = /^[^\p{C}]{1,60}$/u
@@ -188,9 +192,14 @@ export function ownedSceneAsset(ref: string) {
     : null
 }
 
+export function builtCharacterId(ref: string): string | null {
+  return BUILT_ASSET.exec(ref)?.[1] ?? null
+}
+
 export function sceneAsset(id: SceneAssetId): SceneAsset {
-  return isBundledAsset(id)
-    ? SCENE_ASSETS[id]
+  if (isBundledAsset(id)) return SCENE_ASSETS[id]
+  return builtCharacterId(id)
+    ? { label: 'My character', kind: 'character', src: null }
     : { label: 'My model', kind: 'prop', src: null }
 }
 
@@ -209,7 +218,9 @@ function idValid(value: unknown): value is string {
 function assetValid(value: unknown): value is SceneAssetId {
   return (
     typeof value === 'string' &&
-    (isBundledAsset(value) || ownedSceneAsset(value) !== null)
+    (isBundledAsset(value) ||
+      ownedSceneAsset(value) !== null ||
+      builtCharacterId(value) !== null)
   )
 }
 

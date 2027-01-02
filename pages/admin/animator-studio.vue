@@ -23,7 +23,7 @@
     >
       <nav
         aria-label="Studio workflow"
-        class="grid grid-cols-4 gap-1 sm:grid-cols-7"
+        class="grid grid-cols-4 gap-1 lg:grid-cols-8"
       >
         <button
           v-for="item in steps"
@@ -73,6 +73,11 @@
     />
     <mesh-workshop
       v-else-if="ready && userStore.isAdmin && pane === 'repair'"
+    />
+    <character-builder
+      v-else-if="ready && userStore.isAdmin && pane === 'build'"
+      @scene="addToScene"
+      @file="saveFile"
     />
     <div
       v-else-if="ready && userStore.isAdmin"
@@ -744,6 +749,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AnimatorStage from '@/components/animator/animator-stage.vue'
+import CharacterBuilder from '@/components/animator/character-builder.vue'
 import FigureForgePanel from '@/components/animator/figure-forge-panel.vue'
 import MeshWorkshop from '@/components/animator/mesh-workshop.vue'
 import { useFigureForgeStore } from '@/stores/figureForgeStore'
@@ -753,7 +759,7 @@ import {
 } from '@/stores/animatorStudioStore'
 import { useAnimatorSceneStore } from '@/stores/animatorSceneStore'
 import { useUserStore } from '@/stores/userStore'
-import type { OwnedAssetId } from '@/utils/animatorScene'
+import type { SceneAssetId } from '@/utils/animatorScene'
 import { useStudioUnrealHandoffStore } from '@/stores/studioUnrealHandoffStore'
 import { studioUnrealSource } from '@/utils/studioUnrealHandoff'
 import { STUDIO_CLIPS } from '@/utils/animatorClips'
@@ -783,12 +789,20 @@ const ready = ref(false)
 const route = useRoute()
 const forge = useFigureForgeStore()
 type Pane =
-  'references' | 'model' | 'repair' | 'looks' | 'animate' | 'scene' | 'owned'
+  | 'references'
+  | 'model'
+  | 'repair'
+  | 'looks'
+  | 'build'
+  | 'animate'
+  | 'scene'
+  | 'owned'
 const steps: { id: Pane; label: string }[] = [
   { id: 'references', label: 'References' },
   { id: 'model', label: '3D model' },
   { id: 'repair', label: 'Repair' },
   { id: 'looks', label: 'Looks' },
+  { id: 'build', label: 'Build' },
   { id: 'animate', label: 'Animate' },
   { id: 'scene', label: 'Scene' },
   { id: 'owned', label: 'My models' },
@@ -805,6 +819,7 @@ const pane = ref<Pane>(
   route.query.stage === 'model' ||
     route.query.stage === 'repair' ||
     route.query.stage === 'looks' ||
+    route.query.stage === 'build' ||
     route.query.stage === 'animate' ||
     route.query.stage === 'scene' ||
     route.query.stage === 'owned'
@@ -927,7 +942,7 @@ watch(
 let forgeOpened = false
 
 function loadSource() {
-  if (['animate', 'scene', 'repair'].includes(pane.value)) return
+  if (['build', 'animate', 'scene', 'repair'].includes(pane.value)) return
   if (pane.value === 'owned') {
     void store.loadOwnedShelf()
     return
@@ -942,7 +957,7 @@ function loadSource() {
   }
 }
 
-function addToScene(id: OwnedAssetId, title: string) {
+function addToScene(id: SceneAssetId, title: string) {
   sceneStore.add(id, title)
   openPane('scene')
 }

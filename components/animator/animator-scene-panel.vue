@@ -109,6 +109,27 @@
       </button>
     </div>
 
+    <div
+      v-if="cast.length"
+      role="group"
+      aria-label="Add your characters"
+      class="grid grid-cols-2 gap-1"
+    >
+      <p class="col-span-2 text-sm font-semibold">Add your characters</p>
+      <button
+        v-for="card in cast"
+        :key="card.id"
+        type="button"
+        class="btn btn-sm justify-start"
+        :aria-label="`Add ${card.name}`"
+        :disabled="!store.canAdd"
+        @click="store.add(`built:${card.id}`, card.name)"
+      >
+        <icon name="kind-icon:plus" class="size-4 shrink-0" />
+        <span class="truncate">{{ card.name }}</span>
+      </button>
+    </div>
+
     <template v-if="store.selected && store.selectedState">
       <label class="grid gap-1 border-t border-base-content/15 pt-3 text-sm">
         <span class="font-semibold">Name</span>
@@ -358,8 +379,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useAnimatorSceneStore } from '@/stores/animatorSceneStore'
+import { useCharacterBuilderStore } from '@/stores/characterBuilderStore'
 import {
   POSE_JOINTS,
   type PoseJoint,
@@ -382,6 +404,11 @@ const emit = defineEmits<{
   download: []
 }>()
 const store = useAnimatorSceneStore()
+const characters = useCharacterBuilderStore()
+const cast = computed(() =>
+  characters.characters.filter(({ readable }) => readable),
+)
+onMounted(() => characters.load())
 
 const tools = [
   { id: 'move', label: 'Move', icon: 'kind-icon:move' },

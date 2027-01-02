@@ -7,6 +7,7 @@ import {
   setSceneTransform,
   type AnimatorScene,
 } from '../utils/animatorScene'
+import { defaultCharacter, randomCharacter } from '../utils/characterRecipe'
 import { loadModule, serveRoutes } from './helpers/animatorSceneServer'
 
 type Save = {
@@ -202,6 +203,7 @@ const stubs = {
 }
 
 const API = 'server/api/animator-scenes'
+const CAST = 'server/api/animator-characters'
 let server: Awaited<ReturnType<typeof serveRoutes>>
 
 before(async () => {
@@ -216,6 +218,11 @@ before(async () => {
       ['put', '/:id/share', `${API}/[id]/share.put.ts`],
       ['delete', '/:id/share', `${API}/[id]/share.delete.ts`],
       ['get', '/shared/:share', `${API}/shared/[share].get.ts`],
+      ['get', '/cast', `${CAST}/index.get.ts`],
+      ['post', '/cast', `${CAST}/index.post.ts`],
+      ['get', '/cast/:id', `${CAST}/[id].get.ts`],
+      ['put', '/cast/:id', `${CAST}/[id].put.ts`],
+      ['delete', '/cast/:id', `${CAST}/[id].delete.ts`],
     ],
     stubs,
   )
@@ -543,4 +550,87 @@ test('later edits stay private, and a model made private closes the copy', async
   assert.equal(head.share.live, false)
   state.jobs[0] = mesh(4, OWNER, { isPublic: true })
   assert.equal(await open('nobody', made.id), 200)
+})
+
+test('a built character opens, changes and goes only for its owner', async () => {
+  const recipe = randomCharacter(7, 'animal')
+  const made = await call('owner', 'POST', '/cast', { name: ' Moss ', recipe })
+  assert.equal(made.status, 200)
+  const path = `/cast/${made.data.id}`
+  const opened = await call('owner', 'GET', path)
+  assert.deepEqual(opened.data, {
+    id: made.data.id,
+    name: 'Moss',
+    revision: 0,
+    recipe,
+  })
+  assert.equal(opened.cache, 'private, no-store')
+
+  const change = {
+    name: 'Moss two',
+    recipe: defaultCharacter(),
+    expectedRevision: 0,
+  }
+  for (const who of ['other', 'member', 'key', 'nobody']) {
+    assert.ok((await call(who, 'GET', path)).status >= 401)
+    assert.ok((await call(who, 'PUT', path, change)).status >= 401)
+    assert.ok((await call(who, 'DELETE', path)).status >= 401)
+  }
+  assert.deepEqual((await call('other', 'GET', '/cast')).data, [])
+
+  assert.equal((await call('owner', 'PUT', path, change)).data.revision, 1)
+  assert.equal((await call('owner', 'PUT', path, change)).status, 409)
+  assert.deepEqual((await call('owner', 'GET', '/cast')).data, [
+    { id: made.data.id, name: 'Moss two', readable: true },
+  ])
+  assert.deepEqual((await call('owner', 'GET', '/')).data, [])
+  assert.equal((await call('owner', 'DELETE', path)).status, 200)
+  assert.equal((await call('owner', 'GET', path)).status, 404)
+})
+
+test('only a whole, known recipe is stored', async () => {
+  const recipe = defaultCharacter()
+  for (const body of [
+    { name: '', recipe },
+    { name: 'x'.repeat(61), recipe },
+    { name: 'Odd', recipe: { ...recipe, script: 'x' } },
+    {
+      name: 'Odd',
+      recipe: { ...recipe, parts: { ...recipe.parts, hair: '../../x' } },
+    },
+    { name: 'Odd', recipe: { ...recipe, colors: { skin: 'url(x)' } } },
+  ])
+    assert.equal((await call('owner', 'POST', '/cast', body)).status, 400)
+  assert.equal(state.saves.length, 0)
+})
+
+test('a scene casts its owner’s characters and is never shared with them', async () => {
+  const { id } = (
+    await call('owner', 'POST', '/cast', {
+      name: 'Dot',
+      recipe: defaultCharacter(),
+    })
+  ).data
+  const scene = withAsset(`built:${id}`)
+  assert.equal(
+    (await call('other', 'POST', '/', { name: 'Not mine', scene })).status,
+    403,
+  )
+  const saved = await call('owner', 'POST', '/', { name: 'Cast', scene })
+  assert.equal(saved.status, 200)
+  assert.deepEqual(saved.data.blockers, [
+    { ref: `built:${id}`, reason: 'private' },
+  ])
+  const share = await call('owner', 'PUT', `/${saved.data.id}/share`, {
+    visibility: 'SHARED',
+    expectedRevision: 0,
+  })
+  assert.ok(share.status >= 400)
+  assert.equal(state.shares.length, 0)
+
+  await call('owner', 'DELETE', `/cast/${id}`)
+  const opened = await call('owner', 'GET', `/${saved.data.id}`)
+  assert.deepEqual(opened.data.withheld, [
+    { ref: `built:${id}`, reason: 'unavailable' },
+  ])
 })

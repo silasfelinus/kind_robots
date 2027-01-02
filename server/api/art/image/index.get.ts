@@ -6,6 +6,7 @@ import {
   buildArtImageSelect,
   buildArtImageWhere,
   getArtImageAccessContext,
+  readArtImagePageWindow,
   type QueryValue,
 } from '~/server/utils/artImageAccess'
 import { attachGalleryArchiveMediaPaths } from '~/server/utils/artGalleryArchiveMedia'
@@ -16,11 +17,14 @@ export default defineEventHandler(async (event) => {
     const access = await getArtImageAccessContext(event)
     const where = buildArtImageWhere(access)
     const select = buildArtImageSelect(query)
+    const { take, skip } = readArtImagePageWindow(query)
 
     const data = await prisma.artImage.findMany({
       where,
       select,
       orderBy: { createdAt: 'desc' },
+      take,
+      skip,
     })
 
     // An archive-backed row's `path` points inside the private archive root

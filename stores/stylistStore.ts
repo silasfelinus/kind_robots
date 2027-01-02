@@ -392,7 +392,7 @@ export const useStylistStore = defineStore('stylistStore', () => {
     historyError.value = ''
     try {
       const response = await performFetch<{ art: ArtImage[] }>(
-        `/api/art/user/${userId}`,
+        `/api/art/user/${userId}?designerPrefix=stylist`,
         { method: 'GET' },
         2,
         20000,

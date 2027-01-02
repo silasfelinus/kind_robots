@@ -7,6 +7,7 @@ import {
 } from 'h3'
 import prisma from '~/server/utils/prisma'
 import { errorHandler } from '~/server/utils/error'
+import { loadArtImageData } from '~/server/utils/artImageAccess'
 import { resolveArtImageThumbnail } from '~/server/utils/artImageThumbnail'
 import {
   verifyChaosWorkspaceMedia,
@@ -32,7 +33,6 @@ export default defineEventHandler(async (event) => {
         imagePath: true,
         path: true,
         fileName: true,
-        imageData: true,
       },
     })
     if (!row || row.designer === 'art-archive')
@@ -40,6 +40,7 @@ export default defineEventHandler(async (event) => {
     const image = await resolveArtImageThumbnail(
       row,
       CHAOS_WORKSPACE_DIMENSIONS[variant],
+      () => loadArtImageData(row.id),
     )
     if (image.kind !== 'bytes')
       throw createError({ statusCode: 404, message: 'Artwork unavailable' })

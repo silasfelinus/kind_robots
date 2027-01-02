@@ -11,16 +11,20 @@ import { realpath } from 'node:fs/promises'
 import {
   createError,
   defineEventHandler,
+  getHeader,
   getQuery,
   getRouterParam,
   sendRedirect,
   setHeader,
+  setResponseStatus,
 } from 'h3'
 import prisma from '~/server/utils/prisma'
 import { errorHandler } from '~/server/utils/error'
 import {
   buildArtImageWhere,
   getArtImageAccessContext,
+  loadArtImageData,
+  matchesIfNoneMatch,
 } from '~/server/utils/artImageAccess'
 import {
   verifyGalleryThumbnail,
@@ -37,13 +41,9 @@ const SOURCE_SELECT = {
   imagePath: true,
   path: true,
   fileName: true,
-  imageData: true,
 } as const
 
-async function archiveThumbnail(
-  artImageId: number,
-  recycled: boolean,
-): Promise<Buffer> {
+async function loadArchiveEntry(artImageId: number, recycled: boolean) {
   const entry = await prisma.archiveEntry.findFirst({
     where: { artImageId, isActive: !recycled },
     select: { id: true, relativePath: true, fileMtime: true },
@@ -51,12 +51,7 @@ async function archiveThumbnail(
   if (!entry) {
     throw createError({ statusCode: 404, message: 'Archive image not found.' })
   }
-  return ensureArchiveThumbnail(
-    await realpath(getArtArchiveRoot()),
-    entry.id,
-    entry.relativePath,
-    entry.fileMtime ? entry.fileMtime.getTime() : null,
-  )
+  return entry
 }
 
 export default defineEventHandler(async (event) => {
@@ -95,18 +90,51 @@ export default defineEventHandler(async (event) => {
       throw createError({ statusCode: 404, message: 'Art image not found.' })
     }
 
-    const thumbnail =
-      row.designer === 'art-archive'
-        ? {
-            kind: 'bytes' as const,
-            buffer: await archiveThumbnail(row.id, recycled),
-          }
-        : await resolveArtImageThumbnail(row)
+    const ifNoneMatch = getHeader(event, 'if-none-match')
+
+    if (row.designer === 'art-archive') {
+      const entry = await loadArchiveEntry(row.id, recycled)
+      const mtimeMs = entry.fileMtime ? entry.fileMtime.getTime() : 0
+      const etag = `"art-thumb-archive-${entry.id}-${mtimeMs}"`
+      if (matchesIfNoneMatch(ifNoneMatch, etag)) {
+        setHeader(event, 'Cache-Control', 'private, max-age=3600')
+        setHeader(event, 'ETag', etag)
+        setHeader(event, 'X-Content-Type-Options', 'nosniff')
+        setResponseStatus(event, 304)
+        return ''
+      }
+      const buffer = await ensureArchiveThumbnail(
+        await realpath(getArtArchiveRoot()),
+        entry.id,
+        entry.relativePath,
+        entry.fileMtime ? entry.fileMtime.getTime() : null,
+      )
+      setHeader(event, 'Cache-Control', 'private, max-age=3600')
+      setHeader(event, 'ETag', etag)
+      setHeader(event, 'X-Content-Type-Options', 'nosniff')
+      setHeader(event, 'Content-Type', 'image/webp')
+      return buffer
+    }
+
+    const updatedMs = row.updatedAt ? row.updatedAt.getTime() : 0
+    const etag = `"art-thumb-${row.id}-${updatedMs}"`
+    if (matchesIfNoneMatch(ifNoneMatch, etag)) {
+      setHeader(event, 'Cache-Control', 'private, max-age=3600')
+      setHeader(event, 'ETag', etag)
+      setHeader(event, 'X-Content-Type-Options', 'nosniff')
+      setResponseStatus(event, 304)
+      return ''
+    }
+
+    const thumbnail = await resolveArtImageThumbnail(row, undefined, () =>
+      loadArtImageData(row.id),
+    )
     if (thumbnail.kind === 'redirect') {
       return sendRedirect(event, thumbnail.url, 302)
     }
 
     setHeader(event, 'Cache-Control', 'private, max-age=3600')
+    setHeader(event, 'ETag', etag)
     setHeader(event, 'X-Content-Type-Options', 'nosniff')
     setHeader(event, 'Content-Type', 'image/webp')
     return thumbnail.buffer

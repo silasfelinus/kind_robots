@@ -8,6 +8,7 @@ import {
 import prisma from '@/server/utils/prisma'
 import { requireVoiceSettingUser } from '@/server/utils/characterVoiceSettings'
 import { viewerShowsMature } from '@/server/utils/contentAccess'
+import { loadArtImageData } from '@/server/utils/artImageAccess'
 import { resolveArtImageThumbnail } from '@/server/utils/artImageThumbnail'
 import { mouthArtJob } from '@/server/utils/serendipityMouthArt'
 import { SERENDIPITY_STAGE_ART } from '@/server/utils/serendipityStageArt'
@@ -68,11 +69,14 @@ export default defineEventHandler(async (event) => {
         imagePath: true,
         path: true,
         fileName: true,
-        imageData: true,
       },
     })
     if (!image) throw notFound()
-    const media = await resolveArtImageThumbnail(image, portrait.dimensions)
+    const media = await resolveArtImageThumbnail(
+      image,
+      portrait.dimensions,
+      () => loadArtImageData(image.id),
+    )
     if (media.kind !== 'bytes') throw notFound()
     setResponseHeader(event, 'Content-Type', 'image/webp')
     return media.buffer

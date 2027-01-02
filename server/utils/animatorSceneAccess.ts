@@ -7,13 +7,10 @@ import {
   meshShowcaseItem,
 } from './meshShowcase'
 import { inspectStudioImport, STUDIO_IMPORT_SELECT } from './studioMeshImport'
-import { SCENE_ASSETS } from '~/utils/animatorScene'
+import { isBundledAsset, ownedSceneAsset } from '~/utils/animatorScene'
 
 export type SceneViewer = { userId: number; showMature: boolean }
 export type SceneBlock = { ref: string; reason: 'mature' | 'unavailable' }
-
-const OWNED_REF = /^(mesh|import):([1-9]\d{0,9})$/
-const MAX_ID = 2_147_483_647
 
 async function meshBlock(ref: string, id: number, viewer: SceneViewer) {
   const row = await prisma.artJob.findFirst({
@@ -59,13 +56,12 @@ export async function blockedSceneRefs(
 ): Promise<SceneBlock[]> {
   const blocks = await Promise.all(
     refs.map((ref) => {
-      if (Object.hasOwn(SCENE_ASSETS, ref)) return null
-      const match = OWNED_REF.exec(ref)
-      const id = Number(match?.[2])
-      if (!match || id > MAX_ID) return { ref, reason: 'unavailable' } as const
-      return match[1] === 'mesh'
-        ? meshBlock(ref, id, viewer)
-        : importBlock(ref, id, viewer)
+      if (isBundledAsset(ref)) return null
+      const owned = ownedSceneAsset(ref)
+      if (!owned) return { ref, reason: 'unavailable' } as const
+      return owned.source === 'mesh'
+        ? meshBlock(ref, owned.id, viewer)
+        : importBlock(ref, owned.id, viewer)
     }),
   )
   return blocks.filter((block) => block !== null)

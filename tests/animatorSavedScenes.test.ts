@@ -340,3 +340,26 @@ test('each model reference is rechecked for owner, deletion, maturity and licenc
   state.jobs[0] = { ...mesh(1, OWNER), payload: '{"meshDeleted":true}' }
   assert.equal(await reasons('mesh:1'), 'unavailable')
 })
+
+test('a withdrawn model is left out on opening but never lost from the save', async () => {
+  state.jobs = [mesh(1, OWNER)]
+  const scene = withAsset('mesh:1')
+  const { id } = (await call('owner', 'POST', '/', { name: 'Mine', scene }))
+    .data
+  assert.deepEqual((await call('owner', 'GET', `/${id}`)).data.scene, scene)
+  assert.equal(
+    (await call('other', 'POST', '/', { name: 'Theirs', scene })).status,
+    403,
+  )
+
+  const kept = state.jobs[0]!.payload
+  state.jobs[0]!.payload = '{"meshDeleted":true}'
+  const partial = (await call('owner', 'GET', `/${id}`)).data
+  assert.deepEqual(partial.withheld, [{ ref: 'mesh:1', reason: 'unavailable' }])
+  assert.equal(partial.scene.instances.length, 3)
+  const change = { name: 'Mine', scene, expectedRevision: 0 }
+  assert.equal((await call('owner', 'PUT', `/${id}`, change)).status, 403)
+
+  state.jobs[0]!.payload = kept
+  assert.deepEqual((await call('owner', 'GET', `/${id}`)).data.scene, scene)
+})

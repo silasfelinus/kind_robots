@@ -51,7 +51,9 @@ const entries: ChannelContentItem[] = [
 test('stale Play hero is not shown; other Play and Holodeck links remain', () => {
   const channels = resolveChannels(entries)
   const play = channels.find((channel) => channel.channelKey === 'arcade')!
-  const projects = channels.find((channel) => channel.channelKey === 'projects')!
+  const projects = channels.find(
+    (channel) => channel.channelKey === 'projects',
+  )!
   const tabs = (channel: typeof play) =>
     launcherSections(channel).flatMap((section) => section.tabs)
   assert.deepEqual(
@@ -75,10 +77,7 @@ test('placement fallback and authored Project tab keep the public Holodeck route
     tabKey: 'holodeck',
     route: '/play/holodeck',
   })
-  const content = readFileSync(
-    'content/channels/projects/holodeck.md',
-    'utf8',
-  )
+  const content = readFileSync('content/channels/projects/holodeck.md', 'utf8')
   assert.match(content, /^channelKey: projects$/m)
   assert.match(content, /^route: \/play\/holodeck$/m)
   assert.match(

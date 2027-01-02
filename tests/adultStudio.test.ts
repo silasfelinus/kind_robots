@@ -76,6 +76,8 @@ test('adult bases carry the studio skeleton and clothing meshes', () => {
   for (const file of [
     'public/holodeck/sets/adult-studio/female-base.glb',
     'public/holodeck/sets/adult-studio/male-base.glb',
+    'public/holodeck/sets/adult-studio/female-base-front.glb',
+    'public/holodeck/sets/adult-studio/male-base-front.glb',
   ]) {
     const names = glbNodeNames(file)
     for (const bone of REQUIRED_BONES)
@@ -87,4 +89,58 @@ test('adult bases carry the studio skeleton and clothing meshes', () => {
     assert.ok(
       glbNodeNames(`public/holodeck/sets/adult-studio/gear/${piece}.glb`).size,
     )
+})
+
+test('face-forward copies differ from the originals only in the face picture', () => {
+  for (const kind of ['female', 'male'] as const) {
+    const source = readFileSync(`public${ADULT_BASES[kind].src}`)
+    const copy = readFileSync(`public${ADULT_BASES[`${kind}-front`].src}`)
+    assert.equal(copy.length, source.length)
+    const jsonLength = source.readUInt32LE(12)
+    const gltf = JSON.parse(source.subarray(20, 20 + jsonLength).toString())
+    const { mesh } = gltf.nodes.find(
+      ({ name }: { name?: string }) => name === 'face',
+    )
+    const { attributes } = gltf.meshes[mesh].primitives[0]
+    const startOf = (index: number) => {
+      const { bufferView, byteOffset = 0 } = gltf.accessors[index]
+      return (
+        28 + jsonLength + gltf.bufferViews[bufferView].byteOffset + byteOffset
+      )
+    }
+    const points = startOf(attributes.POSITION)
+    const picture = startOf(attributes.TEXCOORD_0)
+    const { count } = gltf.accessors[attributes.TEXCOORD_0]
+    const end = picture + count * 8
+    assert.ok(copy.subarray(0, picture).equals(source.subarray(0, picture)))
+    assert.ok(copy.subarray(end).equals(source.subarray(end)))
+
+    const middleOfFace = (file: Buffer) => {
+      let best = { off: Infinity, x: 0, z: 0 }
+      for (let vertex = 0; vertex < count; vertex++) {
+        const off = Math.hypot(
+          file.readFloatLE(picture + vertex * 8) - 0.5,
+          file.readFloatLE(picture + vertex * 8 + 4) - 0.5,
+        )
+        if (off < best.off)
+          best = {
+            off,
+            x: file.readFloatLE(points + vertex * 12),
+            z: file.readFloatLE(points + vertex * 12 + 8),
+          }
+      }
+      return best
+    }
+    assert.ok(middleOfFace(source).x > 0.1)
+    const front = middleOfFace(copy)
+    assert.ok(Math.abs(front.x) < 0.001 && front.z > 0.1)
+  }
+})
+
+test('a saved look keeps a face-forward base', () => {
+  assert.equal(parseAdultLook({ base: 'male-front' }, false).base, 'male-front')
+  assert.equal(
+    parseAdultLook({ base: 'toString' }, false).base,
+    DEFAULT_ADULT_LOOK.base,
+  )
 })

@@ -291,10 +291,10 @@
           <p class="text-sm">
             Start from a clothed adult base, then add hair, gear, and costumes.
           </p>
-          <div class="grid grid-cols-3 gap-2" aria-label="Studio bases">
+          <div class="grid grid-cols-2 gap-2" aria-label="Studio bases">
             <button
               type="button"
-              class="btn"
+              class="btn col-span-2"
               :class="
                 store.look.base === 'serendipity'
                   ? 'btn-primary'
@@ -305,24 +305,16 @@
               Serendipity
             </button>
             <button
+              v-for="base in ADULT_BASES"
+              :key="base.id"
               type="button"
-              class="btn"
+              class="btn h-auto min-h-10"
               :class="
-                store.look.base === 'female' ? 'btn-primary' : 'btn-outline'
+                store.look.base === base.id ? 'btn-primary' : 'btn-outline'
               "
-              @click="store.showAdultBase('female')"
+              @click="store.showAdultBase(base.id)"
             >
-              Female base
-            </button>
-            <button
-              type="button"
-              class="btn"
-              :class="
-                store.look.base === 'male' ? 'btn-primary' : 'btn-outline'
-              "
-              @click="store.showAdultBase('male')"
-            >
-              Male base
+              {{ base.shortLabel }}
             </button>
           </div>
           <label class="flex flex-col gap-1 text-sm">
@@ -763,6 +755,7 @@ import {
 import { rigReadiness, type RigInspection } from '@/utils/animatorRigInspection'
 import { MESH_RIG_CREDITS } from '@/utils/meshRig'
 import {
+  ADULT_BASES,
   ADULT_GEAR,
   ADULT_GEAR_SLOTS,
   ADULT_HAIR,

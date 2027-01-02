@@ -68,13 +68,53 @@ export function appBaseUrl(): string {
   return brevoConfig().baseUrl
 }
 
+const BREVO_ERROR_CODE_PATTERN = /^[a-z0-9_-]{1,64}$/i
+const HEX_SECRET_PATTERN = /^[a-f0-9]{32,}$/i
+const EMAIL_ADDRESS_PATTERN = /[^\s@<>"'`,;:()[\]]+@[^\s@<>"'`,;:()[\]]+/g
+const ENCODED_EMAIL_ADDRESS_PATTERN =
+  /(?:[A-Z0-9._+-]|%(?!20|40|0[9AD]|2[26789C]|3[A-E]|5[BD])[0-9A-F]{2})+%40(?:[A-Z0-9.-]|%2E)+/gi
+
+function extractBrevoErrorCode(body: string): string | null {
+  if (!body) return null
+  try {
+    const parsed: unknown = JSON.parse(body)
+    if (
+      parsed &&
+      typeof parsed === 'object' &&
+      'code' in parsed &&
+      typeof parsed.code === 'string'
+    ) {
+      const code = parsed.code.trim()
+      if (
+        BREVO_ERROR_CODE_PATTERN.test(code) &&
+        !HEX_SECRET_PATTERN.test(code)
+      ) {
+        return code
+      }
+    }
+  } catch {
+    return null
+  }
+  return null
+}
+
+function redactEmailLogs(value: string, apiKey: string): string {
+  const withoutEmails = value
+    .replace(EMAIL_ADDRESS_PATTERN, '[REDACTED_EMAIL]')
+    .replace(ENCODED_EMAIL_ADDRESS_PATTERN, '[REDACTED_EMAIL]')
+  const trimmedKey = apiKey.trim()
+  return trimmedKey.length >= 8
+    ? withoutEmails.replaceAll(trimmedKey, '[REDACTED]')
+    : withoutEmails
+}
+
 export async function sendTransactionalEmail(
   input: SendEmailInput,
 ): Promise<SendEmailResult> {
   const { apiKey, senderEmail, senderName } = brevoConfig()
 
   if (!apiKey) {
-    console.warn('[email] BREVO_API_KEY not set, skipping send to', input.to)
+    console.warn('[email] BREVO_API_KEY not set, skipping transactional send')
     return { sent: false, skipped: true }
   }
 
@@ -97,14 +137,27 @@ export async function sendTransactionalEmail(
 
     if (!res.ok) {
       const body = await res.text().catch(() => '')
-      console.error(`[email] Brevo send failed (${res.status}):`, body)
+      const code = extractBrevoErrorCode(body)
+      if (code) {
+        console.error(`[email] Brevo send failed (${res.status}): ${code}`)
+      } else {
+        console.error(`[email] Brevo send failed (${res.status})`)
+      }
       return { sent: false, error: `brevo ${res.status}` }
     }
 
     return { sent: true }
   } catch (err) {
-    console.error('[email] Brevo send threw:', err)
-    return { sent: false, error: (err as Error)?.message || 'unknown' }
+    const rawMessage =
+      err instanceof Error
+        ? err.message
+        : typeof err === 'string'
+          ? err
+          : 'unknown'
+    const safeMessage = redactEmailLogs(rawMessage, apiKey) || 'unknown'
+    const name = err instanceof Error ? err.name : typeof err
+    console.error(`[email] Brevo send threw (${name}): ${safeMessage}`)
+    return { sent: false, error: safeMessage }
   }
 }
 

@@ -21,7 +21,10 @@
       v-if="ready && userStore.isAdmin"
       class="mx-3 mt-2 shrink-0 rounded-2xl border border-base-content/15 bg-base-100 p-1.5 text-base-content"
     >
-      <nav aria-label="Studio workflow" class="grid grid-cols-5 gap-1">
+      <nav
+        aria-label="Studio workflow"
+        class="grid grid-cols-3 gap-1 sm:grid-cols-6"
+      >
         <button
           v-for="item in steps"
           :key="item.id"
@@ -67,6 +70,9 @@
       :phase="pane"
       @model="openPane('model')"
       @existing-art="openOriginalArtUpload"
+    />
+    <mesh-workshop
+      v-else-if="ready && userStore.isAdmin && pane === 'repair'"
     />
     <div
       v-else-if="ready && userStore.isAdmin"
@@ -691,6 +697,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AnimatorStage from '@/components/animator/animator-stage.vue'
 import FigureForgePanel from '@/components/animator/figure-forge-panel.vue'
+import MeshWorkshop from '@/components/animator/mesh-workshop.vue'
 import { useFigureForgeStore } from '@/stores/figureForgeStore'
 import {
   FACE_PRESETS,
@@ -718,10 +725,11 @@ const handoff = useStudioUnrealHandoffStore()
 const ready = ref(false)
 const route = useRoute()
 const forge = useFigureForgeStore()
-type Pane = 'references' | 'model' | 'looks' | 'animate' | 'owned'
+type Pane = 'references' | 'model' | 'repair' | 'looks' | 'animate' | 'owned'
 const steps: { id: Pane; label: string }[] = [
   { id: 'references', label: 'References' },
   { id: 'model', label: '3D model' },
+  { id: 'repair', label: 'Repair' },
   { id: 'looks', label: 'Looks' },
   { id: 'animate', label: 'Animate' },
   { id: 'owned', label: 'My models' },
@@ -736,6 +744,7 @@ const GEAR_LABELS = {
 }
 const pane = ref<Pane>(
   route.query.stage === 'model' ||
+    route.query.stage === 'repair' ||
     route.query.stage === 'looks' ||
     route.query.stage === 'animate' ||
     route.query.stage === 'owned'
@@ -852,7 +861,7 @@ watch(
 let forgeOpened = false
 
 function loadSource() {
-  if (pane.value === 'animate') return
+  if (pane.value === 'animate' || pane.value === 'repair') return
   if (pane.value === 'owned') {
     void store.loadOwnedShelf()
     return

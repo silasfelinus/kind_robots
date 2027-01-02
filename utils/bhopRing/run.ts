@@ -62,7 +62,7 @@ export const arenaRadius = (round: number) =>
     FIRST_ARENA + Math.floor((round - 1) / GROW_EVERY) * GROW_METRES,
   )
 export const parSeconds = (round: number) =>
-  Math.round(arenaRadius(round) * 1.5) / 10
+  Math.round(arenaRadius(round) / 1.6) / 10
 
 export type RoundResult = {
   round: number

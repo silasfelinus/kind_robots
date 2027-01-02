@@ -47,10 +47,10 @@ export async function claimPromptBounty<
   findPrompt: (id: number) => Promise<TPrompt | null>
   runInTransaction: (fn: (tx: TTx) => Promise<TPrompt>) => Promise<TPrompt>
   claimPromptInTx: (
-    tx: NoInfer<TTx>,
+    tx: TTx,
     args: PromptBountyClaimArgs,
   ) => Promise<{ count: number }>
-  findPromptOrThrowInTx: (tx: NoInfer<TTx>, id: number) => Promise<TPrompt>
+  findPromptOrThrowInTx: (tx: TTx, id: number) => Promise<TPrompt>
   awardKarma: (args: {
     userId: number
     reason: 'BOUNTY_CLAIMED'
@@ -122,10 +122,10 @@ export async function fulfillPromptBounty<
   findPrompt: (id: number) => Promise<TPrompt | null>
   runInTransaction: (fn: (tx: TTx) => Promise<TPrompt>) => Promise<TPrompt>
   fulfillPromptInTx: (
-    tx: NoInfer<TTx>,
+    tx: TTx,
     args: PromptBountyFulfillArgs,
   ) => Promise<{ count: number }>
-  findPromptOrThrowInTx: (tx: NoInfer<TTx>, id: number) => Promise<TPrompt>
+  findPromptOrThrowInTx: (tx: TTx, id: number) => Promise<TPrompt>
   applyMana: (args: {
     userId: number
     amount: number

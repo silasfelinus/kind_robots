@@ -5,7 +5,10 @@ import prisma from '../../../../utils/prisma'
 import { errorHandler } from '../../../../utils/error'
 import { validateApiKey } from '../../../../utils/validateKey'
 import { awardKarma } from '../../../../utils/karma'
-import { claimPromptBounty } from '../../../../utils/promptBounty'
+import {
+  claimPromptBounty,
+  type PromptBountyClaimArgs,
+} from '../../../../utils/promptBounty'
 
 type TransactionClient = Parameters<
   Parameters<typeof prisma.$transaction>[0]
@@ -33,12 +36,12 @@ export default defineEventHandler(async (event) => {
     const updated = await claimPromptBounty({
       promptId: id,
       userId: user.id,
-      findPrompt: (promptId) =>
+      findPrompt: (promptId: number) =>
         prisma.prompt.findUnique({ where: { id: promptId } }),
       runInTransaction,
-      claimPromptInTx: (tx: TransactionClient, args) =>
+      claimPromptInTx: (tx: TransactionClient, args: PromptBountyClaimArgs) =>
         tx.prompt.updateMany(args),
-      findPromptOrThrowInTx: (tx: TransactionClient, promptId) =>
+      findPromptOrThrowInTx: (tx: TransactionClient, promptId: number) =>
         tx.prompt.findUniqueOrThrow({ where: { id: promptId } }),
       awardKarma,
     })

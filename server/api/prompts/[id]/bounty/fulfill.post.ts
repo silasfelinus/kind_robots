@@ -8,7 +8,10 @@ import { validateApiKey } from '../../../../utils/validateKey'
 import { userIsAdmin } from '../../../../utils/authUser'
 import { awardKarma } from '../../../../utils/karma'
 import { applyMana } from '../../../../utils/mana'
-import { fulfillPromptBounty } from '../../../../utils/promptBounty'
+import {
+  fulfillPromptBounty,
+  type PromptBountyFulfillArgs,
+} from '../../../../utils/promptBounty'
 
 type TransactionClient = Parameters<
   Parameters<typeof prisma.$transaction>[0]
@@ -37,12 +40,14 @@ export default defineEventHandler(async (event) => {
       promptId: id,
       userId: user.id,
       isAdmin: userIsAdmin(user),
-      findPrompt: (promptId) =>
+      findPrompt: (promptId: number) =>
         prisma.prompt.findUnique({ where: { id: promptId } }),
       runInTransaction,
-      fulfillPromptInTx: (tx: TransactionClient, args) =>
-        tx.prompt.updateMany(args),
-      findPromptOrThrowInTx: (tx: TransactionClient, promptId) =>
+      fulfillPromptInTx: (
+        tx: TransactionClient,
+        args: PromptBountyFulfillArgs,
+      ) => tx.prompt.updateMany(args),
+      findPromptOrThrowInTx: (tx: TransactionClient, promptId: number) =>
         tx.prompt.findUniqueOrThrow({ where: { id: promptId } }),
       applyMana,
       awardKarma,

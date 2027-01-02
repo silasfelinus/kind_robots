@@ -8,6 +8,8 @@ import { requireAdminApiUser } from '~/server/utils/authGuard'
 import eidoverseInventory from '~/server/utils/eidoverseCostumeSources.json'
 import { readEidoverseStudioModels } from '~/server/utils/eidoverseStudioCatalog'
 import { errorHandler } from '~/server/utils/error'
+import toolkitInventory from '~/server/utils/eidoverseToolkitManifest.json'
+import { readEidoverseToolkitModels } from '~/server/utils/eidoverseToolkitStudioCatalog'
 import { getPolyHavenModels } from '~/server/utils/polyHavenStudioCatalog'
 
 export default defineEventHandler(async (event) => {
@@ -24,6 +26,12 @@ export default defineEventHandler(async (event) => {
       return {
         success: true,
         data: { models: readEidoverseStudioModels(eidoverseInventory) },
+        statusCode: 200,
+      }
+    if (source === 'eidoverse-toolkit')
+      return {
+        success: true,
+        data: { models: readEidoverseToolkitModels(toolkitInventory) },
         statusCode: 200,
       }
     if (source !== 'poly-haven')

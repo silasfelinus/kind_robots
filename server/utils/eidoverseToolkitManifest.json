@@ -1,0 +1,1232 @@
+{
+  "repository": "SkyeShark/eidoverse-video",
+  "commit": "9247e87a04d47089f12c31a7a995ba2f6d08065b",
+  "models": [
+    {
+      "path": "eidoverse/assets/models/apocalyptic_destroyed_rubble_debris_concrete_rebar_chunk.glb",
+      "sha": "a5cf83d9015e8e5b66b729e8e4551116dc328497",
+      "bytes": 7579452,
+      "preview": {
+        "path": "eidoverse/assets/models/apocalyptic_destroyed_rubble_debris_concrete_rebar_chunk_preview.jpg",
+        "sha": "067b9d8f0a5ffb00f5612b754d8354afae2fce87",
+        "bytes": 20600
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/apocalyptic_destroyed_rubble_debris_pile_building_collapse.glb",
+      "sha": "39d6dbe70ebe4c24404d3041e4a1da5f80ee7c36",
+      "bytes": 16595132,
+      "preview": {
+        "path": "eidoverse/assets/models/apocalyptic_destroyed_rubble_debris_pile_building_collapse_preview.jpg",
+        "sha": "e14db6ca804d182c4e169fff22c1f882fb33e185",
+        "bytes": 21608
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/apocalyptic_destroyed_rubble_debris_pile_ruins.glb",
+      "sha": "012b4ec06046242c112202a4af4cda25e4f5773f",
+      "bytes": 24796616,
+      "preview": {
+        "path": "eidoverse/assets/models/apocalyptic_destroyed_rubble_debris_pile_ruins_preview.jpg",
+        "sha": "ec83a60944fc8ee7d5dbc3a8d55b2cc00ad71777",
+        "bytes": 25269
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/apocalyptic_destroyed_rubble_debris_streetlight_lamp_light_street.glb",
+      "sha": "ab968df38a1b4c507c2843a430295298c7160325",
+      "bytes": 10615500,
+      "preview": {
+        "path": "eidoverse/assets/models/apocalyptic_destroyed_rubble_debris_streetlight_lamp_light_street_preview.jpg",
+        "sha": "3dc0204a2dbc09a00af4f48a979b7cd2a4dac450",
+        "bytes": 19149
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/apocalyptic_scifi_cyberpunk_destroyed_rubble_debris_pile.glb",
+      "sha": "e372905cc95a759e79448106e6a2bdc46b4a1b81",
+      "bytes": 12594560,
+      "preview": {
+        "path": "eidoverse/assets/models/apocalyptic_scifi_cyberpunk_destroyed_rubble_debris_pile_preview.jpg",
+        "sha": "b1e8fc5702482216abb3097ffebf9cae748045ac",
+        "bytes": 23172
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/bagger_288_bucketwheel_excavator_mining_extraction.glb",
+      "sha": "17bf24f95790a21b398bd820bd7a643ce2dee6c3",
+      "bytes": 26475984,
+      "preview": {
+        "path": "eidoverse/assets/models/bagger_288_bucketwheel_excavator_mining_extraction_preview.jpg",
+        "sha": "aac25bfcb7012ad9d32ec5790b0ecb2052d38c48",
+        "bytes": 26706
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/cactus_wren_bird_animated_desert_songbird_calling_hopping_walking.glb",
+      "sha": "4409730a3d863c26f946a3baaf1e87516eef6fe7",
+      "bytes": 12167256,
+      "preview": {
+        "path": "eidoverse/assets/models/cactus_wren_bird_animated_desert_songbird_calling_hopping_walking_preview.jpg",
+        "sha": "0bce374c641bfd5da67768372ca1e51f2c765aa2",
+        "bytes": 24048
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/carbine/carbine.glb",
+      "sha": "18a5df61dd70a5c8fb9996f2ce37c321e53eb99c",
+      "bytes": 1204052,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/computer_servers_rack_with_fans_on_back_row_of_four_4_columns.glb",
+      "sha": "0c919e395a99a5cd9472833485abbfb489657bc8",
+      "bytes": 93821508,
+      "preview": {
+        "path": "eidoverse/assets/models/computer_servers_rack_with_fans_on_back_row_of_four_4_columns_preview.jpg",
+        "sha": "13d1b0a6c7f26f4a82299cf634ce71e578a43fab",
+        "bytes": 20185
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/computer_servers_rack_with_fans_on_back_single_column.glb",
+      "sha": "b06c022093602c9754b1953fa191822e6db93dcc",
+      "bytes": 56491092,
+      "preview": {
+        "path": "eidoverse/assets/models/computer_servers_rack_with_fans_on_back_single_column_preview.jpg",
+        "sha": "87cf535f33a622202d6c8243caa0e9655c61853a",
+        "bytes": 18243
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/corn_cob_low.glb",
+      "sha": "ab2606e4cd438712dbc54c396016e72bf350e5b7",
+      "bytes": 7956,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/corner_books.glb",
+      "sha": "7c66358a26eeedfcf3d12d7fab2b139effbf430f",
+      "bytes": 4793480,
+      "preview": {
+        "path": "eidoverse/assets/models/corner_books_preview.jpg",
+        "sha": "440210223a8d65137b84361b86a59c5d62fabf83",
+        "bytes": 21474
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/corner_camp_bench.glb",
+      "sha": "59195e52f20d7777dd9df46ddac1d7beb7a33624",
+      "bytes": 7109620,
+      "preview": {
+        "path": "eidoverse/assets/models/corner_camp_bench_preview.jpg",
+        "sha": "f2db69b8a4939440948696bfe1d1ae9dac1c046b",
+        "bytes": 20126
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/corner_camp_bulb.glb",
+      "sha": "979defa5d322aecfc6bc17011b25098eb1816fdd",
+      "bytes": 617364,
+      "preview": {
+        "path": "eidoverse/assets/models/corner_camp_bulb_preview.jpg",
+        "sha": "a64a80bb319c7a5b4ca959715cc9df140fb3220c",
+        "bytes": 16776
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/corner_camp_fire.glb",
+      "sha": "956f7ff3901859a435c1d40f1850527b9ad39151",
+      "bytes": 16244816,
+      "preview": {
+        "path": "eidoverse/assets/models/corner_camp_fire_preview.jpg",
+        "sha": "aff66f6f0df48d0bd76a64bf5b172f9709492e37",
+        "bytes": 20365
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/corner_camp_marchers.glb",
+      "sha": "13122df01d3961e60cc0c1fd07fea780b9c6eb9f",
+      "bytes": 5752168,
+      "preview": {
+        "path": "eidoverse/assets/models/corner_camp_marchers_preview.jpg",
+        "sha": "12e6391db2dc837e3508144fb6ef7b0515297313",
+        "bytes": 17676
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/corner_camp_pole.glb",
+      "sha": "a7934706a22744b5a3ce18e4b9a101a6c7314db4",
+      "bytes": 3459616,
+      "preview": {
+        "path": "eidoverse/assets/models/corner_camp_pole_preview.jpg",
+        "sha": "3e9b97c9041e547f7d6d22a010e0b6dcebd9b9cf",
+        "bytes": 16953
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/corner_camp_sign.glb",
+      "sha": "74f782c17683e1ac013d0565651454145e0f306f",
+      "bytes": 1376904,
+      "preview": {
+        "path": "eidoverse/assets/models/corner_camp_sign_preview.jpg",
+        "sha": "a5f6ae40eba6f08d8179067c6e73d634e4383cd6",
+        "bytes": 16697
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/corner_camp_tent_dome_green.glb",
+      "sha": "11ebe7474cd2b9121cf42abc8ab11b2369112783",
+      "bytes": 3043236,
+      "preview": {
+        "path": "eidoverse/assets/models/corner_camp_tent_dome_green_preview.jpg",
+        "sha": "085bce15182048aa7a8a9969180874eb9dc4dfb9",
+        "bytes": 21270
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/corner_camp_tent_dome_mustard.glb",
+      "sha": "685f9ae7d315815b56f01c61096c5245f773cd4b",
+      "bytes": 3143160,
+      "preview": {
+        "path": "eidoverse/assets/models/corner_camp_tent_dome_mustard_preview.jpg",
+        "sha": "edb179704a214da19615092f3b791ffb055afd30",
+        "bytes": 22106
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/corner_camp_tent_dome_orange.glb",
+      "sha": "c95add3c806f97503d09f7a18441082884a5c12f",
+      "bytes": 3108044,
+      "preview": {
+        "path": "eidoverse/assets/models/corner_camp_tent_dome_orange_preview.jpg",
+        "sha": "5272615808effc317520a58899e30c79a6395fac",
+        "bytes": 22000
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/corner_chair.glb",
+      "sha": "a5269ea2c00b1c321a4c825c632ef742fa54e3a8",
+      "bytes": 3736420,
+      "preview": {
+        "path": "eidoverse/assets/models/corner_chair_preview.jpg",
+        "sha": "bcc0c310c74ba249a5edd86d1cdd54985110d238",
+        "bytes": 19910
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/corner_clock.glb",
+      "sha": "6dc6138eb44e68d90f8c6a02eba3790621939da9",
+      "bytes": 2290504,
+      "preview": {
+        "path": "eidoverse/assets/models/corner_clock_preview.jpg",
+        "sha": "b77a4acb23d8f6608cdd7b6bb1b6db0ec03048f5",
+        "bytes": 19703
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/corner_curtain.glb",
+      "sha": "b21e938ff64b9f0f1245d2f27b59c5e9476a34a7",
+      "bytes": 4457024,
+      "preview": {
+        "path": "eidoverse/assets/models/corner_curtain_preview.jpg",
+        "sha": "c059bc76625d7e619ff13fecacb989665daa23bb",
+        "bytes": 18569
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/corner_desk.glb",
+      "sha": "4a051d05952c8600faac5a9b70891e8e8a393dfa",
+      "bytes": 2499816,
+      "preview": {
+        "path": "eidoverse/assets/models/corner_desk_preview.jpg",
+        "sha": "604ec9ee2287ad14ad70111f1f80e4e9cb7c8022",
+        "bytes": 21951
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/corner_lamp.glb",
+      "sha": "3653989ccb2f98e966487fbf8874fcf77ee30d6e",
+      "bytes": 6064732,
+      "preview": {
+        "path": "eidoverse/assets/models/corner_lamp_preview.jpg",
+        "sha": "c08ebcf31eca63ec7694910580c079b5491a3530",
+        "bytes": 19546
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/corner_laptop.glb",
+      "sha": "279efe765941741289bca3980218aabd32844012",
+      "bytes": 2601524,
+      "preview": {
+        "path": "eidoverse/assets/models/corner_laptop_preview.jpg",
+        "sha": "48573f9b3645483247acfb78f17762529f3f9aa3",
+        "bytes": 20303
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/corner_mug.glb",
+      "sha": "c916705cdaf7f3f2ea72b449b2212e30a2143b76",
+      "bytes": 522156,
+      "preview": {
+        "path": "eidoverse/assets/models/corner_mug_preview.jpg",
+        "sha": "1cedff50db1e4f426d0fbec33b42a27500df0665",
+        "bytes": 19477
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/corner_notebook.glb",
+      "sha": "236a0c94058b030a2c4b6cd558c1608c515e9ffb",
+      "bytes": 3615876,
+      "preview": {
+        "path": "eidoverse/assets/models/corner_notebook_preview.jpg",
+        "sha": "df1923012bed4e3f0cd4506a676a77aa5e17e01e",
+        "bytes": 18708
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/corner_pages.glb",
+      "sha": "3a8a70d40ec61807c9a225f6a14780fa4bcccfbe",
+      "bytes": 2713816,
+      "preview": {
+        "path": "eidoverse/assets/models/corner_pages_preview.jpg",
+        "sha": "69d31fea758a0fb0e127d91a7921f95cc41825ba",
+        "bytes": 20008
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/corner_pen.glb",
+      "sha": "136d2fc5c495a1c837be50f4101cd7fa9128aabb",
+      "bytes": 752036,
+      "preview": {
+        "path": "eidoverse/assets/models/corner_pen_preview.jpg",
+        "sha": "9e23c422af823c997706e46c8e9aa5c48ac4592a",
+        "bytes": 16832
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/corner_rug.glb",
+      "sha": "1f40a2e52fb7921200d7a0b54d61fec6d0fe7555",
+      "bytes": 8309920,
+      "preview": {
+        "path": "eidoverse/assets/models/corner_rug_preview.jpg",
+        "sha": "b30fbac3eb543ce300b6c5f3c3cbc2a31628f5cc",
+        "bytes": 24160
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/corner_window.glb",
+      "sha": "db41ab21a18665b583a59064ee25a9dd5c39687c",
+      "bytes": 2438932,
+      "preview": {
+        "path": "eidoverse/assets/models/corner_window_preview.jpg",
+        "sha": "63f6b946ddb07dae890e74834baa0b56d16da80b",
+        "bytes": 21624
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/crate_large_blue.glb",
+      "sha": "a7656d382483526a6164156cd616f65ac2c7b801",
+      "bytes": 7399928,
+      "preview": {
+        "path": "eidoverse/assets/models/crate_large_blue_preview.jpg",
+        "sha": "7d5730db391faccd333980a7d16af9218123d348",
+        "bytes": 20829
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/crate_large_green.glb",
+      "sha": "ffa3ca2f374a5cd428143571dc24ec6687be2cbf",
+      "bytes": 7440940,
+      "preview": {
+        "path": "eidoverse/assets/models/crate_large_green_preview.jpg",
+        "sha": "ea02705348e30f226ee03ea3ca54367311bfb0bc",
+        "bytes": 24752
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/crate_large_red.glb",
+      "sha": "3475f4c946b0d319411755755a4c13f137c8abc2",
+      "bytes": 7444404,
+      "preview": {
+        "path": "eidoverse/assets/models/crate_large_red_preview.jpg",
+        "sha": "731c75ed0be49a3b48e64c4d51f73c1837042642",
+        "bytes": 21305
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/crate_large_yellow.glb",
+      "sha": "25f5c0b1c0192ad2bee00fc19b97543c1e00dbbe",
+      "bytes": 7404344,
+      "preview": {
+        "path": "eidoverse/assets/models/crate_large_yellow_preview.jpg",
+        "sha": "f75a65284d67895b404219a540c85f2c768986fd",
+        "bytes": 24869
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/crow_bird_animated_corvid_raven_black_cawing_flying_walking.glb",
+      "sha": "66a9bb5814c855a907c999db90999268d018d7bb",
+      "bytes": 2949752,
+      "preview": {
+        "path": "eidoverse/assets/models/crow_bird_animated_corvid_raven_black_cawing_flying_walking_preview.jpg",
+        "sha": "055d925272ce6ee1ca1a1093440d5110e3544095",
+        "bytes": 21219
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/cult_shoes_nike_sneakers_heavens_gate_creepy_footwear_cultism_dark_sad.glb",
+      "sha": "878ea31d1a15a73361ed83f4d89fcee2485e148e",
+      "bytes": 12499572,
+      "preview": {
+        "path": "eidoverse/assets/models/cult_shoes_nike_sneakers_heavens_gate_creepy_footwear_cultism_dark_sad_preview.jpg",
+        "sha": "799a7d5ec51c80b6e51497b75927789972fba530",
+        "bytes": 22175
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/cyberpunk_scifi_apocalyptic_burnt_destroyed_damaged_car.glb",
+      "sha": "a2be3aca5b359ee1db36e8312c98b451171f6788",
+      "bytes": 16608348,
+      "preview": {
+        "path": "eidoverse/assets/models/cyberpunk_scifi_apocalyptic_burnt_destroyed_damaged_car_preview.jpg",
+        "sha": "a6b8a658253e48e6233a277c038ac347ad7fc4ee",
+        "bytes": 24683
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/cyborg_brain_cybernetic_implant_neuralink_cyberbrain_organ.glb",
+      "sha": "2635f6d8e1a04601c888f506a96c837911df060c",
+      "bytes": 49890344,
+      "preview": {
+        "path": "eidoverse/assets/models/cyborg_brain_cybernetic_implant_neuralink_cyberbrain_organ_preview.jpg",
+        "sha": "677d84ba177c075a46eadf38ae0ce4dcc28929c6",
+        "bytes": 25200
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/cyborg_heart_cybernetic_implant_cyberheart_organ.glb",
+      "sha": "d1910529b26267bd2d2fcefb058aa2b6024ab8c5",
+      "bytes": 46520376,
+      "preview": {
+        "path": "eidoverse/assets/models/cyborg_heart_cybernetic_implant_cyberheart_organ_preview.jpg",
+        "sha": "8f1f6201aaecc08aac5f7835b8795ce7d8df2bee",
+        "bytes": 22955
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/desert/desert_A.glb",
+      "sha": "01c7872dfe395ed9238b6e72752bbd4af5c1fde4",
+      "bytes": 2707700,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/desert/desert_B.glb",
+      "sha": "4c335c563d1d7b7eb5f97169acdc66a8b8ee73b4",
+      "bytes": 12543884,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/desert/desert_C.glb",
+      "sha": "32942378f1977a7f96910609094a818e3c489d36",
+      "bytes": 873428,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/desert/desert_scrub.glb",
+      "sha": "eb0c1a2316ba55e6189d58d35377e25036740765",
+      "bytes": 199932,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/destroyed_apocalptic_burnt_derelict_damaged_car.glb",
+      "sha": "cdfac21ff9eef8e75e17a82163c69aadb71b8f99",
+      "bytes": 17212456,
+      "preview": {
+        "path": "eidoverse/assets/models/destroyed_apocalptic_burnt_derelict_damaged_car_preview.jpg",
+        "sha": "50c2f61d23ec7357564d547b0d3c9c34ba6a1700",
+        "bytes": 23276
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/funeral_bridge.glb",
+      "sha": "6e0d786d145ed665e62d24fb2a3a7c8ddd47930f",
+      "bytes": 7528476,
+      "preview": {
+        "path": "eidoverse/assets/models/funeral_bridge_preview.jpg",
+        "sha": "7ba94f590d4939ad768bc76190148fd7f10e9306",
+        "bytes": 23771
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/funeral_crowd.glb",
+      "sha": "3709935580062d376aa48740ecff42d4ebb3bc7d",
+      "bytes": 296432,
+      "preview": {
+        "path": "eidoverse/assets/models/funeral_crowd_preview.jpg",
+        "sha": "73cdf1085d4ca7e9ba03c1db2044c516d132b151",
+        "bytes": 17264
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/funeral_props.glb",
+      "sha": "b51cf6baf762600de15cb831dd7f17dcdca8562e",
+      "bytes": 3207640,
+      "preview": {
+        "path": "eidoverse/assets/models/funeral_props_preview.jpg",
+        "sha": "00cf2fa7286cd324946a9b02b01085c6ca62bb9b",
+        "bytes": 20164
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/funeral_warehouse.glb",
+      "sha": "061301387a3c78cc7bc52052b4d6c1f29207aad3",
+      "bytes": 6199860,
+      "preview": {
+        "path": "eidoverse/assets/models/funeral_warehouse_preview.jpg",
+        "sha": "cb03a91b71f1df1e8d9411b2838de206a3322d1f",
+        "bytes": 21258
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/helicopter/helicopter.glb",
+      "sha": "cdfc53451a2b8c34950050aded46ce6a1c2d8896",
+      "bytes": 19813072,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/houseplants/basil.glb",
+      "sha": "233d5331c11865a28f5513eed5b69cd08459c7e4",
+      "bytes": 586504,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/houseplants/corn_plant.glb",
+      "sha": "9637a34f04ead1072bcb02772f4e92e5d65a5e44",
+      "bytes": 1823356,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/houseplants/monstera.glb",
+      "sha": "1df8b4a618fe0412acbb48a2540598386a5e96cf",
+      "bytes": 2012420,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/houseplants/rubber_plant.glb",
+      "sha": "b9d0a40580ae1c861af30b279a2aa179b2a03d91",
+      "bytes": 1309172,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/houseplants/watering_can.glb",
+      "sha": "3541755669ea93aa22d5c34ae94c6dd40721f622",
+      "bytes": 61436,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/inanna_tech_cyber_scifi_sphere_orb.glb",
+      "sha": "906e9f499abcec331e0d854840aa7937742a59bc",
+      "bytes": 4596764,
+      "preview": {
+        "path": "eidoverse/assets/models/inanna_tech_cyber_scifi_sphere_orb_preview.jpg",
+        "sha": "c2f656cc0e11a13b262aee8aba226209e0c5efa1",
+        "bytes": 20548
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/inanna_tech_cyber_scifi_sumerian_retrofuturist_vehicle_car_dark.glb",
+      "sha": "4db2db5d9a1fea568e6b9a9d575f5f30ad7689a2",
+      "bytes": 33047592,
+      "preview": {
+        "path": "eidoverse/assets/models/inanna_tech_cyber_scifi_sumerian_retrofuturist_vehicle_car_dark_preview.jpg",
+        "sha": "eede324ba8bdf83b05a7523a9774454a576fcc49",
+        "bytes": 22519
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/inanna_tech_cyber_scifi_sumerian_retrofuturist_vehicle_car_light.glb",
+      "sha": "d6c70d707cba1951ccb566f5547a1b782e87de34",
+      "bytes": 34564896,
+      "preview": {
+        "path": "eidoverse/assets/models/inanna_tech_cyber_scifi_sumerian_retrofuturist_vehicle_car_light_preview.jpg",
+        "sha": "f55b83d1e84e931c2399212ad88cc77f982823b6",
+        "bytes": 23648
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/modern_sedan_car_blue_vehicle_generic.glb",
+      "sha": "d70ff8341ab0d30e9162645a57f0f0f09c1d96e2",
+      "bytes": 8505256,
+      "preview": {
+        "path": "eidoverse/assets/models/modern_sedan_car_blue_vehicle_generic_preview.jpg",
+        "sha": "9398784b03aa9007d43bd0922d163f206676f9ff",
+        "bytes": 22585
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/modern_sedan_car_green_vehicle_generic.glb",
+      "sha": "077bb39b06193c7ad9a864f78fbabccc1bae0f9f",
+      "bytes": 8314844,
+      "preview": {
+        "path": "eidoverse/assets/models/modern_sedan_car_green_vehicle_generic_preview.jpg",
+        "sha": "fb9ca6c7a1a5e333c63a872eccc57ad75629a27e",
+        "bytes": 20766
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/modern_sedan_car_grey_vehicle_generic.glb",
+      "sha": "d6b40e742b225117e1078b83f74a62f6c66830b3",
+      "bytes": 8527516,
+      "preview": {
+        "path": "eidoverse/assets/models/modern_sedan_car_grey_vehicle_generic_preview.jpg",
+        "sha": "7c8cca11fcc97be4c8f57cf0e9f0865458d60e78",
+        "bytes": 21744
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/modern_sedan_car_red_vehicle_generic.glb",
+      "sha": "45b16d2e09794010821b10ab63ad6d70d6aad350",
+      "bytes": 7880464,
+      "preview": {
+        "path": "eidoverse/assets/models/modern_sedan_car_red_vehicle_generic_preview.jpg",
+        "sha": "6d4f250a0b724e59b8b935765d280532169bd09f",
+        "bytes": 21986
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/ocean_house.glb",
+      "sha": "b1347b79403a84d3e36bd0ab699e2d2bc57fa0b0",
+      "bytes": 21802304,
+      "preview": {
+        "path": "eidoverse/assets/models/ocean_house_preview.jpg",
+        "sha": "819237c523298640a6679a386dd6f84b98f26ce0",
+        "bytes": 23618
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/ocean_human.glb",
+      "sha": "8cea3828eb5e19123652eba5df06ba90cb768943",
+      "bytes": 1718356,
+      "preview": {
+        "path": "eidoverse/assets/models/ocean_human_preview.jpg",
+        "sha": "cd5605e8eb7318517128cebbe2ed75fa553491fa",
+        "bytes": 19380
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/ocean_pages.glb",
+      "sha": "ec3b7fc2a123113b2d693334d17e588f1d23f62d",
+      "bytes": 7494772,
+      "preview": {
+        "path": "eidoverse/assets/models/ocean_pages_preview.jpg",
+        "sha": "8b59d5a71e810e3d0e7649a7da384381bc63708b",
+        "bytes": 16710
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/ocean_robot.glb",
+      "sha": "f31aeeb50f6b1081ff1db9da2dd230e1dd81c5c9",
+      "bytes": 13519460,
+      "preview": {
+        "path": "eidoverse/assets/models/ocean_robot_preview.jpg",
+        "sha": "3d41695bea02eaa8085d162dbc99f2f097414694",
+        "bytes": 19218
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/oil_fluid_drilling_rig_excavator_mining_extraction_industrial_platform.glb",
+      "sha": "cda64163c30d8d6f43d0ac01a60d4e3ae157b8b2",
+      "bytes": 55052284,
+      "preview": {
+        "path": "eidoverse/assets/models/oil_fluid_drilling_rig_excavator_mining_extraction_industrial_platform_preview.jpg",
+        "sha": "24f0b49037f9671f43c031c900e3efb285c8067a",
+        "bytes": 23138
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/palm_date_tree_tropical_deseert_oasis_plant.glb",
+      "sha": "53a905e31f176cdf0676c1a3509187ebbf5acd06",
+      "bytes": 10412516,
+      "preview": {
+        "path": "eidoverse/assets/models/palm_date_tree_tropical_deseert_oasis_plant_preview.jpg",
+        "sha": "9ed2f132e1aeeab657e9196b07f58671f159360e",
+        "bytes": 23701
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/parking_meter_electronic_street_blade_runner_cyberpunk.glb",
+      "sha": "15fde9447ef3d13ceca96ec5f2eded0ed98247d6",
+      "bytes": 5539736,
+      "preview": {
+        "path": "eidoverse/assets/models/parking_meter_electronic_street_blade_runner_cyberpunk_preview.jpg",
+        "sha": "50f2d49886e87967600c31dff46e98433e840f97",
+        "bytes": 21703
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/same_seed_desk_computer.glb",
+      "sha": "0801d0959915577c516b9e7977e50c190a2b063f",
+      "bytes": 1844652,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/same_seed_desk_desk.glb",
+      "sha": "9734adecb3512759fcbfa9959de88af30da2c5fe",
+      "bytes": 1172528,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/same_seed_desk_door.glb",
+      "sha": "33214236a76d1a1e9997e4e1f56cdb2cb67faafe",
+      "bytes": 718628,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/same_seed_desk_guitar.glb",
+      "sha": "c54117214bb04f0bbbc8461fd7c670a901617718",
+      "bytes": 1313068,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/same_seed_desk_radiator.glb",
+      "sha": "687eaf8f6d78e195ef0db6ce4a98505202d293d8",
+      "bytes": 1252128,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/same_seed_desk_rest.glb",
+      "sha": "6e2983220ce716778b6dc4ec8aab2a275c072d03",
+      "bytes": 5422452,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/same_seed_desk_window.glb",
+      "sha": "a477b31ed7a0f9eee19a47314b980482b6aa5762",
+      "bytes": 1102112,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/same_seed_kitchen_fridge.glb",
+      "sha": "afa2033c687dae897f8c8d12d2cca762f210fa5e",
+      "bytes": 1830312,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/same_seed_kitchen_fronts.glb",
+      "sha": "884bba6a97c14cf08d5a11b6c231a8522d7bcf28",
+      "bytes": 4902624,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/same_seed_kitchen_rest.glb",
+      "sha": "359a8397fed200004372cda5147d280fdfe3fe54",
+      "bytes": 4494344,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/same_seed_kitchen_table.glb",
+      "sha": "e1e19ca5ac2e1f55cf140e07065b75f6cebe346d",
+      "bytes": 5218496,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/same_seed_lab_bench.glb",
+      "sha": "302555b038b95b2deaad1e2f2bccd57845ec84e5",
+      "bytes": 3427208,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/same_seed_lab_chair.glb",
+      "sha": "345750301fb4c1abfda924298a97d9c1133437d8",
+      "bytes": 1943128,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/same_seed_lab_radiators.glb",
+      "sha": "dcbc1c05206a326932784874b29ea70405296fa7",
+      "bytes": 1844492,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/same_seed_lab_rest.glb",
+      "sha": "adcc4447b9a1acb2235f7149b78fa449d9868750",
+      "bytes": 21713444,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/same_seed_sealed_room_bench.glb",
+      "sha": "58919ef1dffa6f755c075d3373b5587dac42a3b0",
+      "bytes": 4748816,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/same_seed_sealed_room_door.glb",
+      "sha": "62c71805bff40cf05ce168ce85a6ec781e8e1a26",
+      "bytes": 876308,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/same_seed_sealed_room_fixtures.glb",
+      "sha": "6820bd42f8a1d4baead393e818cac342313999af",
+      "bytes": 1770940,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/same_seed_sealed_room_plates.glb",
+      "sha": "86daa8bb3733df9567af5fe543591a02673a4eb5",
+      "bytes": 1174304,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/same_seed_sealed_room_rest.glb",
+      "sha": "f352c9732404f044851a1d152b1528126c17f3f2",
+      "bytes": 48240,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/scif_cyberpunk_crt_retro_computer_monitor_screen_keyboard_tower.glb",
+      "sha": "482ffe197f4803cc7fd6265641be5b1d0f810403",
+      "bytes": 40291124,
+      "preview": {
+        "path": "eidoverse/assets/models/scif_cyberpunk_crt_retro_computer_monitor_screen_keyboard_tower_preview.jpg",
+        "sha": "736881959f1e7087ddfabd106724f50b152d3a90",
+        "bytes": 23737
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_art_deco_office_desk.glb",
+      "sha": "04b512f14b2f576d85f21ba9dc8c87e8adc0c8be",
+      "bytes": 15113400,
+      "preview": {
+        "path": "eidoverse/assets/models/scifi_art_deco_office_desk_preview.jpg",
+        "sha": "ca051646a6258448c9a00b1113e9957175a91d77",
+        "bytes": 19673
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_barrels_group_of_four.glb",
+      "sha": "da261c5b8e8ffa1e1946dee811b6f64c58937e60",
+      "bytes": 10076704,
+      "preview": {
+        "path": "eidoverse/assets/models/scifi_barrels_group_of_four_preview.jpg",
+        "sha": "6092bddfc76398b9c911cab1eaf31d4af4c5abb1",
+        "bytes": 24686
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_barrels_single.glb",
+      "sha": "dc80e261da58806f4397200c8dccaa0c11be0177",
+      "bytes": 9674536,
+      "preview": {
+        "path": "eidoverse/assets/models/scifi_barrels_single_preview.jpg",
+        "sha": "f4379fa3e3b9eeda7b2491d9c142b590fab06c5e",
+        "bytes": 24338
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_barrels_strapped_to_scifi_pallet.glb",
+      "sha": "5ca91437bd96fc93087b4e9f7aacd05e156fa20d",
+      "bytes": 10183816,
+      "preview": {
+        "path": "eidoverse/assets/models/scifi_barrels_strapped_to_scifi_pallet_preview.jpg",
+        "sha": "8e0b83044500363638ef670674aae917fbdd7765",
+        "bytes": 25118
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_barrels_strapped_to_scifi_pallet_with_plastic_wrap_on_top.glb",
+      "sha": "ff0c7bd75685e44ff62bdd93aced0038281ec591",
+      "bytes": 11387636,
+      "preview": {
+        "path": "eidoverse/assets/models/scifi_barrels_strapped_to_scifi_pallet_with_plastic_wrap_on_top_preview.jpg",
+        "sha": "301b47db05b4101acb56f6f420d2f533190e5173",
+        "bytes": 26094
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_cyberpunk_intermodal_shipping_container_crate_blue.glb",
+      "sha": "fee80463bff0b061b6738fb9b07d5b6b1b5d7362",
+      "bytes": 5372516,
+      "preview": {
+        "path": "eidoverse/assets/models/scifi_cyberpunk_intermodal_shipping_container_crate_blue_preview.jpg",
+        "sha": "01da88b1e6fddb7787e437cb824806642df1a28f",
+        "bytes": 21429
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_cyberpunk_tank_military_artillery_apc_gun_weapon_animated.glb",
+      "sha": "76b9c5865312dca56a3892849d81028febf92c4a",
+      "bytes": 48753620,
+      "preview": {
+        "path": "eidoverse/assets/models/scifi_cyberpunk_tank_military_artillery_apc_gun_weapon_animated_preview.jpg",
+        "sha": "f807ffb01293ac3a9d66e00948571cac2dec600a",
+        "bytes": 21930
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_perimeter_wall_gate.glb",
+      "sha": "aa9e015b10cd6fcb49470dacaa72bc3d3f70c8db",
+      "bytes": 11661860,
+      "preview": {
+        "path": "eidoverse/assets/models/scifi_perimeter_wall_gate_preview.jpg",
+        "sha": "5e7b7fce964f37af69114e0e79a717762da6921e",
+        "bytes": 18604
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_perimeter_wall_middle_use_between_two_pillars.glb",
+      "sha": "720ab163c20fcf3578203385ac1aa24d4166ee1e",
+      "bytes": 11627392,
+      "preview": {
+        "path": "eidoverse/assets/models/scifi_perimeter_wall_middle_use_between_two_pillars_preview.jpg",
+        "sha": "698b6f30e1738552d3445523f7e9c8081c7f18cb",
+        "bytes": 22166
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_perimeter_wall_pillar.glb",
+      "sha": "2af507a28631fc7ce5b1e8ef55c4cc8201a9123c",
+      "bytes": 11608592,
+      "preview": {
+        "path": "eidoverse/assets/models/scifi_perimeter_wall_pillar_preview.jpg",
+        "sha": "0f3ecbdf85b0271581f48b3fc50a9502c7a89b3b",
+        "bytes": 17818
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_perimeter_watchtower_standalone_or_with_wall_middle_four_way.glb",
+      "sha": "9c8c8fb4c557fc71f111ed96e77320928da58af5",
+      "bytes": 11654068,
+      "preview": {
+        "path": "eidoverse/assets/models/scifi_perimeter_watchtower_standalone_or_with_wall_middle_four_way_preview.jpg",
+        "sha": "2d6aec526a6ca4c08674af825972f8b4b7201645",
+        "bytes": 20619
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_quad_small_drone_blue.glb",
+      "sha": "b394db8e1e0ded92f7f49d80b6fb360eeda7c11b",
+      "bytes": 10346520,
+      "preview": {
+        "path": "eidoverse/assets/models/scifi_quad_small_drone_blue_preview.jpg",
+        "sha": "578c284dcf11aa79b09ab4ffc68114cfb48e033d",
+        "bytes": 23492
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_quad_small_drone_green.glb",
+      "sha": "da838990c11e9e8d90a264db20bd5e9405ab45b4",
+      "bytes": 10356216,
+      "preview": {
+        "path": "eidoverse/assets/models/scifi_quad_small_drone_green_preview.jpg",
+        "sha": "7e28cfa503b04884b3045d786586c9a8486808f7",
+        "bytes": 23780
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_quad_small_drone_orange.glb",
+      "sha": "e39d235e799d8eed40bffe2cebd983b31b6790d0",
+      "bytes": 10358956,
+      "preview": {
+        "path": "eidoverse/assets/models/scifi_quad_small_drone_orange_preview.jpg",
+        "sha": "7a87b9faf57d46e6ea46157f649637d4e3b21716",
+        "bytes": 24155
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_quad_small_drone_purple.glb",
+      "sha": "73325acfa5ca33d561af572fa358b8bea69859bf",
+      "bytes": 10358120,
+      "preview": {
+        "path": "eidoverse/assets/models/scifi_quad_small_drone_purple_preview.jpg",
+        "sha": "6ad56ac9fa889a6476400313997efaef69dea36d",
+        "bytes": 25621
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_quad_small_drone_red.glb",
+      "sha": "a5d2c8f1dff114c55b235ef3e997aa015109dff7",
+      "bytes": 10356076,
+      "preview": {
+        "path": "eidoverse/assets/models/scifi_quad_small_drone_red_preview.jpg",
+        "sha": "b9fa5a67b2a02b047f2112061cda3037326a9a20",
+        "bytes": 26023
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_single_pallet.glb",
+      "sha": "dad80e59bc3415514cd8bdd0de8030ef0442b975",
+      "bytes": 9599780,
+      "preview": {
+        "path": "eidoverse/assets/models/scifi_single_pallet_preview.jpg",
+        "sha": "4a0c1a183aa9da37abd5e2725c3ec47760c08554",
+        "bytes": 17384
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_stack_of_pallets.glb",
+      "sha": "27c8425a44e452fb397cd2b76bde8a919692cc4f",
+      "bytes": 10054808,
+      "preview": {
+        "path": "eidoverse/assets/models/scifi_stack_of_pallets_preview.jpg",
+        "sha": "f6d53e45c2a9d1f0cbffb5457b7783cad6a38d76",
+        "bytes": 19431
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_stack_of_pallets_with_one_leaning_on_side.glb",
+      "sha": "208cc76e4ff88cb19a2c0b262e8f85757d70c1a2",
+      "bytes": 10123764,
+      "preview": {
+        "path": "eidoverse/assets/models/scifi_stack_of_pallets_with_one_leaning_on_side_preview.jpg",
+        "sha": "20f3c693d8c5f2daf7e273bdf07d9d52cff4ba7d",
+        "bytes": 21362
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/scifihovercar_lambo_blue_no_interior.glb",
+      "sha": "9dd971dacd27af19058a6be853193d922e28f015",
+      "bytes": 20172116,
+      "preview": {
+        "path": "eidoverse/assets/models/scifihovercar_lambo_blue_no_interior_preview.jpg",
+        "sha": "4324d7e26830f0f3145520c96608acf35b27de38",
+        "bytes": 23507
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/scifihovercar_lambo_green_no_interior.glb",
+      "sha": "e9d0f334d747786ec2c8667a6dad204cb77a7262",
+      "bytes": 20106888,
+      "preview": {
+        "path": "eidoverse/assets/models/scifihovercar_lambo_green_no_interior_preview.jpg",
+        "sha": "cdd3da03783099f8c2e165644641a1aa6ea9ef16",
+        "bytes": 22803
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/scifihovercar_lambo_purple_no_interior.glb",
+      "sha": "8d17c57b0ec33aa1713ceb9831d285c286fc4efd",
+      "bytes": 20134204,
+      "preview": {
+        "path": "eidoverse/assets/models/scifihovercar_lambo_purple_no_interior_preview.jpg",
+        "sha": "b833dadab76847d5b2013dc7c4cc58e2aac225eb",
+        "bytes": 23486
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/scifihovercar_lambo_red.glb",
+      "sha": "60c6f32106194daa520cd1dbec795ac27d4a2df7",
+      "bytes": 20197748,
+      "preview": {
+        "path": "eidoverse/assets/models/scifihovercar_lambo_red_preview.jpg",
+        "sha": "987ec3086fef5e26a096eaa5481445f800251415",
+        "bytes": 22082
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/scifihovercar_lambo_yellow_no_interior.glb",
+      "sha": "484bae87bfa23d5bfaad767f0450ff9a623b2714",
+      "bytes": 20045240,
+      "preview": {
+        "path": "eidoverse/assets/models/scifihovercar_lambo_yellow_no_interior_preview.jpg",
+        "sha": "6031eadff76a3d26cd32edd5fbc7ded8142e92ee",
+        "bytes": 23103
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/simulacra_and_simulators_book_janus_repligate_crimson_bookcloth_hardcover_readable_pages.glb",
+      "sha": "707e825aae97792c71d2af933a9d7620852af61e",
+      "bytes": 11753188,
+      "preview": {
+        "path": "eidoverse/assets/models/simulacra_and_simulators_book_janus_repligate_crimson_bookcloth_hardcover_readable_pages_preview.jpg",
+        "sha": "58adbf406c7057f688e71ae32bec707c96e690d9",
+        "bytes": 20293
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/single_loose_computer_server.glb",
+      "sha": "66ca9c9ff45082880d9b1c287e7ceabe3f8e5b05",
+      "bytes": 4339352,
+      "preview": {
+        "path": "eidoverse/assets/models/single_loose_computer_server_preview.jpg",
+        "sha": "065740c9ab6c1f02d0db2e92cd799908ee88e2b4",
+        "bytes": 19500
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/ska_amps.glb",
+      "sha": "72a7789767189384300bdb9e95f5d3d79cc9a02c",
+      "bytes": 10643708,
+      "preview": {
+        "path": "eidoverse/assets/models/ska_amps_preview.jpg",
+        "sha": "4b0708d72ef9e19f0e7bae7af9f0cca659f51663",
+        "bytes": 19032
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/ska_bass.glb",
+      "sha": "1d3d7039cd1c37b0b2bcdae01dc82de8f8432637",
+      "bytes": 3859428,
+      "preview": {
+        "path": "eidoverse/assets/models/ska_bass_preview.jpg",
+        "sha": "10db2c8d76f7a408ec4a14b3066532d671ea734d",
+        "bytes": 20523
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/ska_drums.glb",
+      "sha": "db917848d06f9621b22a6d7f3b0633956478a1c5",
+      "bytes": 8827660,
+      "preview": {
+        "path": "eidoverse/assets/models/ska_drums_preview.jpg",
+        "sha": "58a4d30f57b163c98d659d9fc8863272f8a16722",
+        "bytes": 23177
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/ska_guitar.glb",
+      "sha": "400bd30b750c9f93da6f828a04c1f557298159c9",
+      "bytes": 4166456,
+      "preview": {
+        "path": "eidoverse/assets/models/ska_guitar_preview.jpg",
+        "sha": "6386b0d4d568db6462468fcc32f8225c52ede20e",
+        "bytes": 20739
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/ska_organ.glb",
+      "sha": "1bbfe55ac316dbb71950798c94703fe73402cfdf",
+      "bytes": 4921952,
+      "preview": {
+        "path": "eidoverse/assets/models/ska_organ_preview.jpg",
+        "sha": "ca17e974f25fecad7af7d704995ca50eb66f9888",
+        "bytes": 22139
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/ska_props.glb",
+      "sha": "cfd3dc94b4115138d4cce448ce831af33db0de5f",
+      "bytes": 2015392,
+      "preview": {
+        "path": "eidoverse/assets/models/ska_props_preview.jpg",
+        "sha": "69ae955d5675b42b9ef245e606d53cecf4ef9418",
+        "bytes": 18123
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/ska_sax.glb",
+      "sha": "1b85aa0cb6e38c4cc9246cfe0529fd465044365f",
+      "bytes": 6568012,
+      "preview": {
+        "path": "eidoverse/assets/models/ska_sax_preview.jpg",
+        "sha": "0bc723de6052eda6b812e678e706f8fa1d03060c",
+        "bytes": 20839
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/ska_trombone.glb",
+      "sha": "f1542061fc078a8b886be45f614dd08e298fe9f1",
+      "bytes": 4134128,
+      "preview": {
+        "path": "eidoverse/assets/models/ska_trombone_preview.jpg",
+        "sha": "a32ae05daa5c9e0d1693bef9f5ea3739c8d0cc1a",
+        "bytes": 21222
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/ska_trumpet.glb",
+      "sha": "f24670177c2f86b7c575e230cb806ac4044dedec",
+      "bytes": 5335060,
+      "preview": {
+        "path": "eidoverse/assets/models/ska_trumpet_preview.jpg",
+        "sha": "7bf234f7378073a543b715271e3638659023a29e",
+        "bytes": 22641
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/streetlight_lamp_light_street_blade_runner_cyberpunk.glb",
+      "sha": "1dd3bb2af59e849c8cd93f4feeccf56af163e297",
+      "bytes": 6726644,
+      "preview": {
+        "path": "eidoverse/assets/models/streetlight_lamp_light_street_blade_runner_cyberpunk_preview.jpg",
+        "sha": "f4afa8eac57026ec666ca6ece31741ac29c6540e",
+        "bytes": 20414
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/stylized_yucca_joshua_tree_desert_cactus_plant.glb",
+      "sha": "ba66f4915ed5257ccc3bb6652a3383ebb6f0f5bc",
+      "bytes": 19370112,
+      "preview": {
+        "path": "eidoverse/assets/models/stylized_yucca_joshua_tree_desert_cactus_plant_preview.jpg",
+        "sha": "8d2af295254d11c43ee2409a70a8eb88eddf6092",
+        "bytes": 22987
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/tandem_1896/tandem.glb",
+      "sha": "4c1549eae75f43378b24a6ed2f72f8a75ef07c24",
+      "bytes": 19289228,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/tiger_shark_swimming_animated_ocean_sea_predator_fish.glb",
+      "sha": "a20447abc2a95483e07a246106f90810858f01c1",
+      "bytes": 12834468,
+      "preview": {
+        "path": "eidoverse/assets/models/tiger_shark_swimming_animated_ocean_sea_predator_fish_preview.jpg",
+        "sha": "3f929e7413126729d503f3c73815e9bf733a4f27",
+        "bytes": 6549
+      }
+    },
+    {
+      "path": "eidoverse/assets/models/voice_machines/c64.glb",
+      "sha": "da9606330f3531f6b4fd1cda0cbae2aff2cff32f",
+      "bytes": 10847800,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/voice_machines/dectalk.glb",
+      "sha": "3042941476cbdf7c046658bc5a14dfb44e7d065e",
+      "bytes": 3331340,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/voice_machines/desktop2001.glb",
+      "sha": "288f0ad9f5c34983fc3caf7ea6330b1b3a880e08",
+      "bytes": 11928736,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/voice_machines/mac1984.glb",
+      "sha": "e2674c2350cc3bbe91c0d6fe8f0ac3965cd8c5a0",
+      "bytes": 8313232,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/voice_machines/mainframe.glb",
+      "sha": "f8ec694b83007f433b34a270b4eff542f543e858",
+      "bytes": 6621476,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/voice_machines/speakspell.glb",
+      "sha": "e70019a24169438ded305231491b9eb6aa74225f",
+      "bytes": 7213288,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/voice_machines/teletype.glb",
+      "sha": "18e1e321e517bd145e721d9fc7456c82e3a1347d",
+      "bytes": 752216,
+      "preview": null
+    },
+    {
+      "path": "eidoverse/assets/models/voice_machines/voder.glb",
+      "sha": "e0b470f278b0b8d3e5f19c227b62c54dae6243b8",
+      "bytes": 3503104,
+      "preview": null
+    }
+  ]
+}

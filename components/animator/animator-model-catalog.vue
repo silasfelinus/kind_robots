@@ -54,6 +54,7 @@
         >
           <option value="poly-haven">Poly Haven</option>
           <option value="eidoverse">Eidoverse Worlds</option>
+          <option value="eidoverse-toolkit">Eidoverse Toolkit</option>
         </select>
         <input
           v-model="query"
@@ -195,7 +196,15 @@ const sources = {
     license:
       'https://github.com/anima-research/eidoverse-video/blob/8b37f0fee406f545b06b6cbeb54d78b4f8ac18e5/CREDITS.md#assets',
     status:
-      'Pinned source collection. These models have not been approved for room placement.',
+      'All bundled prop models in the audited Worlds production source, not approved for room placement.',
+  },
+  'eidoverse-toolkit': {
+    name: 'Eidoverse Toolkit',
+    home: 'https://github.com/SkyeShark/eidoverse-video',
+    license:
+      'https://github.com/SkyeShark/eidoverse-video/blob/9247e87a04d47089f12c31a7a995ba2f6d08065b/CREDITS.md#assets',
+    status:
+      'All published models from the pinned original toolkit’s model folder. Some have no source image. Separate from the Worlds production library.',
   },
 } satisfies Record<
   StudioModelCatalogSource,

@@ -909,6 +909,9 @@ export const CAST_PORTRAITS: Partial<
   nyx: {
     neutral: { src: PORTRAITS + 'nyx-neutral.webp', alt: 'Nyx' },
   },
+  roxie: {
+    neutral: { src: PORTRAITS + 'roxie-neutral.webp', alt: 'Roxie' },
+  },
   albina: {
     neutral: {
       src: PORTRAITS + 'albina-neutral.webp',

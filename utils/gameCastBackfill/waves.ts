@@ -7,7 +7,7 @@ import { COMET_CITY_CAST_WAVE } from './cometCity'
 import { CRYSTAL_STREET_CAST_WAVE } from './crystalStreet'
 import { DEEPHEART_CAST_WAVE } from './deepheart'
 import { ECOTONE_LOCALS_CAST_WAVE } from './ecotoneLocals'
-import { MONSTRIQUE_CAST_WAVE } from './monstrique'
+import { MONSTRIQUE_CAST_WAVE, MONSTRIQUE_ROXIE_CAST_WAVE } from './monstrique'
 import { RAINBOW_CAST_WAVE } from './rainbow'
 import { RULER_HOOKED_CAST_WAVE } from './rulerHooked'
 import { SAVE_PLUMBER_CAST_WAVE } from './savePlumber'
@@ -29,6 +29,7 @@ export const CAST_WAVES: readonly CastWave[] = [
   DEEPHEART_CAST_WAVE,
   RULER_HOOKED_CAST_WAVE,
   ECOTONE_LOCALS_CAST_WAVE,
+  MONSTRIQUE_ROXIE_CAST_WAVE,
 ]
 
 /** Migration folder that carries each wave's SQL. */
@@ -45,4 +46,5 @@ export const CAST_WAVE_MIGRATIONS: Readonly<Record<string, string>> = {
   deepheart: '20261214010400_game_cast_backfill_deepheart',
   'ruler-hooked': '20261214010500_game_cast_backfill_ruler_hooked',
   'ecotone-locals': '20261214010600_game_cast_backfill_ecotone_locals',
+  'monstrique-roxie': '20270102110000_game_cast_backfill_monstrique_roxie',
 }

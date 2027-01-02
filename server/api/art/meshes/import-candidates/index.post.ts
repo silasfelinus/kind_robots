@@ -1,4 +1,4 @@
-import { createError, defineEventHandler, readBody, setHeader } from 'h3'
+import { createError } from 'h3'
 import prisma from '~/server/utils/prisma'
 import { requireAdminApiUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
@@ -12,24 +12,14 @@ import {
   sameImportedReview,
 } from '~/server/utils/meshImportReceipt'
 import { studioRegistrationMatches } from '~/server/utils/studioMeshImport'
+import { createStudioMeshApprovalHandler } from '~/server/utils/studioMeshApprovalHandler'
 
 type LockRow = { acquired?: number | bigint | string | null }
 
-export default defineEventHandler(async (event) => {
-  setHeader(event, 'Cache-Control', 'private, no-store')
-  try {
-    const auth = await requireAdminApiUser(event)
-    const body = await readBody<{
-      sourceSha256?: unknown
-      runtimeSha256?: unknown
-      title?: unknown
-      studio?: unknown
-    }>(event)
-    if (body?.studio === true && auth.kind !== 'jwt')
-      throw createError({
-        statusCode: 403,
-        message: 'Studio sign-in required.',
-      })
+export default createStudioMeshApprovalHandler({
+  authorize: requireAdminApiUser,
+  error: errorHandler,
+  legacy: async (event, auth, body) => {
     const title = typeof body?.title === 'string' ? body.title.trim() : ''
     if (
       !meshDigest(body?.sourceSha256) ||
@@ -126,9 +116,5 @@ export default defineEventHandler(async (event) => {
       data: { id: job.id, reused: job.reused },
       statusCode,
     }
-  } catch (error: unknown) {
-    const handled = errorHandler(error)
-    event.node.res.statusCode = handled.statusCode || 500
-    return handled
-  }
+  },
 })

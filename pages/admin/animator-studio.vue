@@ -23,7 +23,7 @@
     >
       <nav
         aria-label="Studio workflow"
-        class="grid grid-cols-3 gap-1 sm:grid-cols-6"
+        class="grid grid-cols-4 gap-1 sm:grid-cols-7"
       >
         <button
           v-for="item in steps"
@@ -70,6 +70,9 @@
       :phase="pane"
       @model="openPane('model')"
       @existing-art="openOriginalArtUpload"
+    />
+    <mesh-workshop
+      v-else-if="ready && userStore.isAdmin && pane === 'repair'"
     />
     <div
       v-else-if="ready && userStore.isAdmin"
@@ -712,6 +715,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AnimatorStage from '@/components/animator/animator-stage.vue'
 import FigureForgePanel from '@/components/animator/figure-forge-panel.vue'
+import MeshWorkshop from '@/components/animator/mesh-workshop.vue'
 import { useFigureForgeStore } from '@/stores/figureForgeStore'
 import {
   FACE_PRESETS,
@@ -741,10 +745,12 @@ const sceneStore = useAnimatorSceneStore()
 const ready = ref(false)
 const route = useRoute()
 const forge = useFigureForgeStore()
-type Pane = 'references' | 'model' | 'looks' | 'animate' | 'scene' | 'owned'
+type Pane =
+  'references' | 'model' | 'repair' | 'looks' | 'animate' | 'scene' | 'owned'
 const steps: { id: Pane; label: string }[] = [
   { id: 'references', label: 'References' },
   { id: 'model', label: '3D model' },
+  { id: 'repair', label: 'Repair' },
   { id: 'looks', label: 'Looks' },
   { id: 'animate', label: 'Animate' },
   { id: 'scene', label: 'Scene' },
@@ -760,6 +766,7 @@ const GEAR_LABELS = {
 }
 const pane = ref<Pane>(
   route.query.stage === 'model' ||
+    route.query.stage === 'repair' ||
     route.query.stage === 'looks' ||
     route.query.stage === 'animate' ||
     route.query.stage === 'scene' ||
@@ -877,7 +884,7 @@ watch(
 let forgeOpened = false
 
 function loadSource() {
-  if (pane.value === 'animate' || pane.value === 'scene') return
+  if (['animate', 'scene', 'repair'].includes(pane.value)) return
   if (pane.value === 'owned') {
     void store.loadOwnedShelf()
     return

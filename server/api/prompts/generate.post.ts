@@ -21,17 +21,17 @@ export default defineEventHandler(async (event) => {
   try {
     const { isValid, user, kind } = await validateApiKey(event)
     if (!isValid || !user) {
-      throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
+      throw createError({ statusCode: 401, message: 'Unauthorized' })
     }
 
     const body = await readBody<{ promptId: number; serverId?: number }>(event)
     if (!body?.promptId || !Number.isInteger(body.promptId) || body.promptId <= 0) {
-      throw createError({ statusCode: 400, statusMessage: 'promptId is required' })
+      throw createError({ statusCode: 400, message: 'promptId is required' })
     }
 
     const prompt = await prisma.prompt.findUnique({ where: { id: body.promptId } })
     if (!prompt) {
-      throw createError({ statusCode: 404, statusMessage: 'Prompt not found' })
+      throw createError({ statusCode: 404, message: 'Prompt not found' })
     }
 
     // Only the prompt owner, an admin, or the render relay (server key) may drive
@@ -41,8 +41,7 @@ export default defineEventHandler(async (event) => {
     if (!isAdmin && !isServerKey && prompt.userId !== user.id) {
       throw createError({
         statusCode: 403,
-        statusMessage:
-          'You do not have permission to generate art for this prompt.',
+        message: 'You do not have permission to generate art for this prompt.',
       })
     }
 
@@ -99,7 +98,7 @@ export default defineEventHandler(async (event) => {
         data: { artStatus: 'FAILED', errorMessage: errMsg, completedAt: new Date() },
       })
       event.node.res.statusCode = 502
-      return { success: false, error: errMsg, statusCode: 502 }
+      return { success: false, message: errMsg, statusCode: 502 }
     }
 
     if (!base64Image) {
@@ -109,7 +108,7 @@ export default defineEventHandler(async (event) => {
         data: { artStatus: 'FAILED', errorMessage: errMsg, completedAt: new Date() },
       })
       event.node.res.statusCode = 502
-      return { success: false, error: errMsg, statusCode: 502 }
+      return { success: false, message: errMsg, statusCode: 502 }
     }
 
     const artImage = await prisma.artImage.create({
@@ -160,6 +159,10 @@ export default defineEventHandler(async (event) => {
   } catch (error: unknown) {
     const { message, statusCode } = errorHandler(error)
     event.node.res.statusCode = statusCode || 500
-    return { success: false, error: message, statusCode: event.node.res.statusCode }
+    return {
+      success: false,
+      message,
+      statusCode: event.node.res.statusCode,
+    }
   }
 })

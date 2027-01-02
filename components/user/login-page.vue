@@ -28,7 +28,7 @@
         🦋 tiny robot sanctuary
       </div>
 
-      <main
+      <div
         class="relative z-10 flex w-full max-w-md flex-col rounded-4xl border border-white/45 bg-base-100/88 p-4 shadow-[0_24px_80px_rgba(20,25,70,0.34)] backdrop-blur-xl sm:p-6 lg:max-w-lg"
       >
         <div
@@ -51,11 +51,11 @@
             />
           </div>
 
-          <p
+          <h1
             class="kr-text-black-primary font-display text-4xl leading-none tracking-tight drop-shadow-sm sm:text-5xl"
           >
             Kind Robots
-          </p>
+          </h1>
 
           <p class="mt-3 text-lg font-extrabold text-secondary sm:text-xl">
             Welcome back, friend 💜
@@ -75,14 +75,20 @@
           or create one below and we'll take you straight there.
         </div>
 
-        <div
-          v-if="store.loading"
-          class="mb-5 flex flex-col items-center gap-3 rounded-2xl border border-info/30 bg-info/10 px-4 py-6 text-info"
-        >
-          <Icon name="kind-icon:bubble-loading" class="text-3xl animate-spin" />
-          <span class="kr-text-bold-sm tracking-wide">
-            Authenticating the human...
-          </span>
+        <div role="status" aria-live="polite">
+          <div
+            v-if="store.loading"
+            class="mb-5 flex flex-col items-center gap-3 rounded-2xl border border-info/30 bg-info/10 px-4 py-6 text-info"
+          >
+            <Icon
+              name="kind-icon:bubble-loading"
+              class="text-3xl animate-spin motion-reduce:animate-none"
+              aria-hidden="true"
+            />
+            <span class="kr-text-bold-sm tracking-wide">
+              Authenticating the human...
+            </span>
+          </div>
         </div>
 
         <form
@@ -219,13 +225,14 @@
         </div>
 
         <transition
-          enter-active-class="transition-all duration-200 ease-out"
+          enter-active-class="transition-all duration-200 ease-out motion-reduce:transition-none"
           enter-from-class="opacity-0 translate-y-2 scale-95"
-          leave-active-class="transition-all duration-150 ease-in"
+          leave-active-class="transition-all duration-150 ease-in motion-reduce:transition-none"
           leave-to-class="opacity-0 translate-y-2 scale-95"
         >
           <div
             v-if="errorMessage"
+            role="alert"
             class="mt-5 flex items-start gap-3 rounded-2xl border border-warning/35 bg-warning/15 p-4 shadow-sm"
           >
             <div
@@ -263,7 +270,7 @@
             </div>
           </div>
         </transition>
-      </main>
+      </div>
     </div>
   </section>
 </template>
@@ -447,5 +454,13 @@ function handleRetryLogin(): void {
 
 .animate-float {
   animation: gentle-float 4.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-dot-1,
+  .animate-dot-3,
+  .animate-float {
+    animation: none;
+  }
 }
 </style>

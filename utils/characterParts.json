@@ -638,7 +638,7 @@
       "triangles": 2898,
       "colors": ["trim", "main"],
       "bytes": 159636,
-      "sha256": "fe87f3ff3fd0dbd4e79bad6964b52024e8da5d490434937dfd5ff9f95aa628d2",
+      "sha256": "cc72a6c9858b9ee67f070184ef563c031aee0e67edea0edc86fbf81d4e0135fe",
       "hide": {
         "arm": [0, 0.22]
       }
@@ -650,7 +650,7 @@
       "triangles": 2151,
       "colors": ["main"],
       "bytes": 121332,
-      "sha256": "be981f56fbbd09262349c4eafc97771f4289841a46deec353b2cc426959c8daf"
+      "sha256": "4239bd049718172cb6efabf48b4f9a0b8b874e9a3f6abe1e24e4ac325d1cf12b"
     },
     {
       "id": "long-sleeve",
@@ -659,7 +659,7 @@
       "triangles": 3498,
       "colors": ["trim", "main"],
       "bytes": 180788,
-      "sha256": "fbe20ed09d2d16ccd90c0faffddcf3a4fb4359f8f41f2f85a592ee71e6ce1e9f",
+      "sha256": "674a7b96ab1fab1b2b993e37f69a372c18b8feb03e09c07e9db4df443ad10cfb",
       "hide": {
         "arm": [0, 0.9]
       }
@@ -671,7 +671,7 @@
       "triangles": 3476,
       "colors": ["main"],
       "bytes": 170572,
-      "sha256": "258606b9827d7bcceb2069b10cc4096c2f074eeeb24cb196aa26cabd9f52346e",
+      "sha256": "de08b453b8428323f62f3264249a10523ac72e22f8fd57bc4dc2bf4e0972fdde",
       "hide": {
         "arm": [0, 0.9]
       }
@@ -683,7 +683,7 @@
       "triangles": 3688,
       "colors": ["trim", "main"],
       "bytes": 194232,
-      "sha256": "b92a598c51652468f2f4e808cfca5ee94633c07b4c83e230cb375a54c89d40c3",
+      "sha256": "cd220da384da7175c08c8017b70196cf0d79e8f4d4f6ac68c224d2500eee4ea6",
       "hide": {
         "arm": [0, 0.62]
       }
@@ -695,7 +695,7 @@
       "triangles": 2236,
       "colors": ["trim", "main"],
       "bytes": 144612,
-      "sha256": "9d17bd45076224da5e728d1839559b1aa073911691393eb96bcde2ed9bcbf1fe"
+      "sha256": "add8c19ce59251a5469132ba2ee65b06b31fbafa4f892a70a4b84fb09fb98363"
     },
     {
       "id": "space-jumpsuit",
@@ -704,7 +704,7 @@
       "triangles": 4971,
       "colors": ["trim", "main", "metal"],
       "bytes": 261220,
-      "sha256": "58e7569b4d24f910669afe7a57300a83a0ef299a9c72bbc112f98e297300b998",
+      "sha256": "3ca509cf44542472783f7dc4d1a2a2a90d95870bd4ee55c4c53be3a9450a21d7",
       "hide": {
         "leg": [0, 0.72]
       }
@@ -716,7 +716,7 @@
       "triangles": 3894,
       "colors": ["main", "trim"],
       "bytes": 239536,
-      "sha256": "76fba7025c7b9f6657d3b363c08e690998ad50688c5a052df289fefbdeb28209"
+      "sha256": "0f42b78b9204f0425d88eedc84bde605ffedd6cea8037208aa9897c2f6c61bde"
     },
     {
       "id": "evening-gown",
@@ -725,7 +725,7 @@
       "triangles": 4198,
       "colors": ["main", "trim"],
       "bytes": 254288,
-      "sha256": "3e2d0be0d682799b4c935667abc34606ff56c98ccf35152b81c7f6c642d3bc58"
+      "sha256": "eb471fde94fe72fb4c9705fe5a10d40454bafdd4980c7336abf79d33bf55e925"
     },
     {
       "id": "leggings",
@@ -800,7 +800,7 @@
       "triangles": 3608,
       "colors": ["trim", "main"],
       "bytes": 194464,
-      "sha256": "a919de9413849c513a52ca374aa0964ff2857bf2daac11727c126ae23367e8de",
+      "sha256": "61386f371a88bab7fb952fae0a31dc2df9bf88ab042e9c47015290ed85a4ab2e",
       "hide": {
         "arm": [0, 0.9]
       }
@@ -812,7 +812,7 @@
       "triangles": 2431,
       "colors": ["trim", "main"],
       "bytes": 160420,
-      "sha256": "1172cc0d01c3883794c6027aa37c9692d999b6fd43cfea211fc11f38eccf49ec"
+      "sha256": "01f8554c5b2cf62fac0f8507a0250dd11d4a4dc59a46206d5efb026fcf831296"
     },
     {
       "id": "cape",
@@ -821,7 +821,7 @@
       "triangles": 3074,
       "colors": ["main", "trim", "metal"],
       "bytes": 173060,
-      "sha256": "7f8b7847f593bd6a328dd30e4ee18dba155a8765c28d6ed07ce3246552343578"
+      "sha256": "76162e5df2195a29861001122fb9ae0029b3d4c89e6143f30f22521b60e87c75"
     },
     {
       "id": "round-belt",
@@ -1004,7 +1004,7 @@
       "triangles": 18426,
       "colors": ["skin", "base"],
       "bytes": 721724,
-      "sha256": "ca218b384cb96a8be063d18a7e51c7663065bb3d5165407fd0671a7c64565fa1",
+      "sha256": "ff0ce7816b234061ff5698afab9f15020514c467084fe1b8eba0d034132e13ef",
       "group": "human"
     },
     {
@@ -1014,7 +1014,7 @@
       "triangles": 23417,
       "colors": ["joint", "skin", "lamp", "metal", "trim"],
       "bytes": 1187744,
-      "sha256": "e71471d9bdd41464c6c3a55159ae3ff0da1a973a8464cfdd7fa0ee39ddd10ec9",
+      "sha256": "83ac15a9f6a66b18b0b55b0cc1a50ae5c9d5987053fe34250c7e4d1a451ad559",
       "group": "robot"
     },
     {

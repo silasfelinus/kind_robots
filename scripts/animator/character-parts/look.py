@@ -2,6 +2,7 @@
 
 from core import *
 from geo import *
+from scipy.spatial import cKDTree
 
 SH = list(SHAPES)
 FC = list(FACE)
@@ -247,6 +248,24 @@ legU = (J[BI["LeftUpLeg"], 0, 1] - P[:, 1]) / (
 )
 armU = np.where(armW > 0.5, np.maximum(armU, 0.0), -0.06)
 A = {"armU": armU[:, None], "legU": legU[:, None], "armW": armW[:, None]}
+
+
+def ease_shoulders(reach=1.5, spread=0.42):
+    """Shares shoulder weights between neighbours, so raised arms fold gently."""
+    tree = cKDTree(P[:13380])
+    eased = W.copy()
+    for s in ("Left", "Right"):
+        far = np.linalg.norm(P - J[BI[s + "Arm"], 0], axis=1)
+        near = np.nonzero(far < reach)[0]
+        gap, at = tree.query(P[near], k=90)
+        pull = np.exp(-((gap / spread) ** 2))
+        mean = (W[at] * pull[..., None]).sum(1) / pull.sum(1)[:, None]
+        mix = np.clip((reach - far[near]) / (reach * 0.5), 0, 1)[:, None]
+        eased[near] = W[near] * (1 - mix) + mean * mix
+    return eased / eased.sum(1, keepdims=True)
+
+
+W = ease_shoulders()
 faces = lambda grp: np.array([[c[0] for c in f] for f in m.faces[grp]])
 
 
@@ -288,7 +307,6 @@ T0.A["n"] = normals(T0.X[:, 0], T0.F)
 TIGHTS = T0
 SKIRT = take(faces("helper-skirt"), "main")
 SKIRT.A["n"] = normals(SKIRT.X[:, 0], SKIRT.F)
-from scipy.spatial import cKDTree
 
 _ids = [1 + SH.index(s) for s in ("weight", "muscle", "hips", "belly", "waist")]
 _t = cKDTree(TIGHTS.X[TIGHTS.A["armW"][:, 0] < 0.5][:, 0] * [1, 0.8, 1])

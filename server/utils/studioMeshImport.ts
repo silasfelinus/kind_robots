@@ -97,6 +97,7 @@ export async function inspectStudioImport(
       item: {
         id: row.id,
         title: item.title,
+        producer: item.producer,
         bytes: item.bytes,
         triangles: item.triangles,
         skinned: item.skinned,

@@ -5,7 +5,15 @@ import prisma from '../../../../utils/prisma'
 import { errorHandler } from '../../../../utils/error'
 import { validateApiKey } from '../../../../utils/validateKey'
 import { awardKarma } from '../../../../utils/karma'
-import { BountyStatus } from '~/prisma/generated/prisma/client'
+import { claimPromptBounty } from '../../../../utils/promptBounty'
+
+type TransactionClient = Parameters<
+  Parameters<typeof prisma.$transaction>[0]
+>[0]
+
+const runInTransaction = <TResult>(
+  fn: (tx: TransactionClient) => Promise<TResult>,
+) => prisma.$transaction(fn)
 
 export default defineEventHandler(async (event) => {
   try {
@@ -16,33 +24,23 @@ export default defineEventHandler(async (event) => {
 
     const { isValid, user } = await validateApiKey(event)
     if (!isValid || !user) {
-      throw createError({ statusCode: 401, message: 'Invalid or expired token.' })
+      throw createError({
+        statusCode: 401,
+        message: 'Invalid or expired token.',
+      })
     }
 
-    const prompt = await prisma.prompt.findUnique({ where: { id } })
-    if (!prompt) {
-      throw createError({ statusCode: 404, message: 'Prompt not found.' })
-    }
-    if (!prompt.isBounty) {
-      throw createError({ statusCode: 400, message: 'Prompt is not a bounty.' })
-    }
-    if (prompt.bountyStatus !== BountyStatus.OPEN) {
-      throw createError({ statusCode: 409, message: `Bounty is not open (status: ${prompt.bountyStatus}).` })
-    }
-    if (prompt.userId === user.id) {
-      throw createError({ statusCode: 400, message: 'Cannot claim your own bounty.' })
-    }
-
-    const updated = await prisma.prompt.update({
-      where: { id },
-      data: {
-        bountyStatus: BountyStatus.CLAIMED,
-        claimerId: user.id,
-      },
+    const updated = await claimPromptBounty({
+      promptId: id,
+      userId: user.id,
+      findPrompt: (promptId) =>
+        prisma.prompt.findUnique({ where: { id: promptId } }),
+      runInTransaction,
+      claimPromptInTx: (tx, args) => tx.prompt.updateMany(args),
+      findPromptOrThrowInTx: (tx, promptId) =>
+        tx.prompt.findUniqueOrThrow({ where: { id: promptId } }),
+      awardKarma,
     })
-
-    // Award karma to claimer — amounts approved by Silas 2026-07-04; KARMA_LIVE enabled
-    awardKarma({ userId: user.id, reason: 'BOUNTY_CLAIMED', refId: String(id) }).catch(() => {})
 
     event.node.res.statusCode = 200
     return { success: true, message: 'Bounty claimed.', data: updated }

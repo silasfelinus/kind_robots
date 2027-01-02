@@ -96,27 +96,29 @@
         :aria-label="track.name"
       >
         <span
-          class="pointer-events-none absolute inset-y-0 left-2 max-w-[60%] truncate text-xs leading-6 opacity-60"
+          class="pointer-events-none absolute inset-y-0 left-6 max-w-[60%] truncate text-xs leading-6 opacity-60"
           >{{ track.name }}</span
         >
-        <button
-          v-for="key in track.keys"
-          :key="key.frame"
-          type="button"
-          class="absolute top-0 grid h-6 w-6 -translate-x-1/2 place-items-center"
-          :style="{ left: `${(key.frame / (timeline.frames - 1)) * 100}%` }"
-          :aria-label="`${track.name}, key at ${seconds(key.frame)} seconds`"
-          @click="openKey(track.id, key.frame)"
-        >
-          <span
-            class="size-3 rotate-45 rounded-[2px] border border-base-content"
-            :class="
-              key.frame === playhead && track.id === store.scene.selectedId
-                ? 'bg-primary'
-                : 'bg-base-100'
-            "
-          />
-        </button>
+        <span class="absolute inset-x-2 inset-y-0">
+          <button
+            v-for="key in track.keys"
+            :key="key.frame"
+            type="button"
+            class="absolute top-0 grid h-6 w-6 -translate-x-1/2 place-items-center"
+            :style="{ left: `${(key.frame / (timeline.frames - 1)) * 100}%` }"
+            :aria-label="`${track.name}, key at ${seconds(key.frame)} seconds`"
+            @click="openKey(track.id, key.frame)"
+          >
+            <span
+              class="size-3 rotate-45 rounded-[2px] border border-base-content"
+              :class="
+                key.frame === playhead && track.id === store.scene.selectedId
+                  ? 'bg-primary'
+                  : 'bg-base-100'
+              "
+            />
+          </button>
+        </span>
       </li>
     </ul>
 

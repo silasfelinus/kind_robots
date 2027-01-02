@@ -28,6 +28,7 @@ test('a name and an animation are not evidence of a bound skin', () => {
     skinnedPrimitives: 0,
     boundJoints: 0,
     nativeClips: 1,
+    humanoid: false,
   })
   assert.equal(rigReadiness(report, true), 'Preview only')
 })
@@ -56,6 +57,7 @@ test('physical skin binding supports inspection but needs a verified rig mapping
     skinnedPrimitives: 1,
     boundJoints: 1,
     nativeClips: 0,
+    humanoid: false,
   })
   assert.equal(rigReadiness(report, false), 'Needs mapping')
   assert.equal(rigReadiness(report, true), 'Ready to animate')

@@ -28,7 +28,7 @@
         >
           <icon
             :name="
-              sceneAsset(item.assetId).kind === 'character'
+              store.rigged.includes(item.id)
                 ? 'kind-icon:person'
                 : 'kind-icon:cube'
             "
@@ -331,9 +331,7 @@ const catalog = [
 ]
 
 const isCharacter = computed(
-  () =>
-    store.selected !== null &&
-    sceneAsset(store.selected.assetId).kind === 'character',
+  () => store.selected !== null && store.rigged.includes(store.selected.id),
 )
 const joint = computed<PoseJoint>(() => store.joint ?? 'Spine')
 const angles = computed<PoseRotation>(

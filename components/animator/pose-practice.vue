@@ -7,18 +7,34 @@
       </button>
     </div>
     <p class="text-sm">Serendipity · Browser draft, not synced or exported</p>
-    <button
-      v-if="pushUpAvailable"
-      type="button"
-      class="btn btn-outline btn-sm"
-      :aria-pressed="lesson"
-      @click="toggleLesson"
+    <div
+      v-if="lessonsAvailable"
+      class="grid grid-cols-2 gap-2"
+      role="group"
+      aria-label="Lessons"
     >
-      {{ lesson ? 'Back to my pose' : 'Push-up lesson' }}
-    </button>
+      <button
+        v-if="lesson"
+        type="button"
+        class="btn btn-outline btn-sm col-span-2"
+        @click="leaveLesson"
+      >
+        Back to my pose
+      </button>
+      <template v-else>
+        <button
+          v-for="(item, name) in LESSONS"
+          :key="name"
+          type="button"
+          class="btn btn-outline btn-sm"
+          @click="startLesson(name)"
+        >
+          {{ item.label }}
+        </button>
+      </template>
+    </div>
     <p v-if="lesson" class="text-sm">
-      Compare frame 1 with frame 5. Hips and shoulders come down together while
-      the wrist and toe supports stay put. Your draft is unchanged.
+      {{ LESSONS[lesson].watch }} Your draft is unchanged.
     </p>
 
     <label v-if="!lesson" class="grid gap-1 text-sm">
@@ -122,6 +138,11 @@
         Bend it at frame 12, then copy frame 1 to frame 24. Play the timeline to
         see how keyframes and interpolation form a loop.
       </p>
+      <p class="pt-2">
+        For planted hands, add a Bone Constraint of type Inverse Kinematics to
+        each forearm, set its chain length to 2 and target an empty on the
+        floor. The hands now stay put while you turn and move the hips.
+      </p>
     </details>
   </section>
 </template>
@@ -138,22 +159,38 @@ import {
   type PoseJoint,
   type PoseKey,
   type PoseRotation,
+  type PracticeLesson,
   type PracticePose,
 } from '@/utils/animatorPosePractice'
 
-const props = defineProps<{ accountId: number; pushUpAvailable?: boolean }>()
+const props = defineProps<{ accountId: number; lessonsAvailable?: boolean }>()
 const emit = defineEmits<{
   pose: [PracticePose | null]
-  lesson: [number | null]
+  lesson: [PracticeLesson | null]
   close: []
 }>()
+const LESSONS: Record<
+  PracticeLesson['name'],
+  { label: string; watch: string }
+> = {
+  pushUp: {
+    label: 'Push-up lesson',
+    watch:
+      'Compare frame 1 with frame 5. Hips and shoulders come down together while the wrist and toe supports stay put.',
+  },
+  handstand: {
+    label: 'Handstand lesson',
+    watch:
+      'Compare frame 1 with frame 5. The palms stay planted under the shoulders while the legs close into one straight line.',
+  },
+}
 const axes = ['X', 'Y', 'Z'] as const
 const joint = ref<PoseJoint>('RightForeArm')
 const keys = ref<PoseKey[]>([])
 const frame = ref(0)
 const pose = ref<PracticePose>({})
 const playing = ref(false)
-const lesson = ref(false)
+const lesson = ref<PracticeLesson['name'] | null>(null)
 let draftFrame = 0
 const notice = ref('Capture two different frames to preview a loop.')
 const angles = computed<PoseRotation>(
@@ -176,22 +213,25 @@ function capture() {
 
 function selectFrame(slot: number) {
   frame.value = slot
-  if (lesson.value) emit('lesson', slot / POSE_FRAMES)
+  if (lesson.value)
+    emit('lesson', { name: lesson.value, phase: slot / POSE_FRAMES })
   else pose.value = samplePoseLoop(keys.value, slot)
 }
 
-function toggleLesson() {
+function startLesson(name: PracticeLesson['name']) {
   cancelAnimationFrame(token)
   playing.value = false
-  if (lesson.value) {
-    lesson.value = false
-    frame.value = draftFrame
-    emit('lesson', null)
-  } else {
-    draftFrame = frame.value
-    lesson.value = true
-    selectFrame(0)
-  }
+  draftFrame = frame.value
+  lesson.value = name
+  selectFrame(0)
+}
+
+function leaveLesson() {
+  cancelAnimationFrame(token)
+  playing.value = false
+  lesson.value = null
+  frame.value = draftFrame
+  emit('lesson', null)
 }
 
 function togglePlayback() {
@@ -205,7 +245,11 @@ function togglePlayback() {
   const start = performance.now()
   function animate(now: number) {
     const playhead = frame.value + (now - start) / 400
-    if (lesson.value) emit('lesson', (playhead % POSE_FRAMES) / POSE_FRAMES)
+    if (lesson.value)
+      emit('lesson', {
+        name: lesson.value,
+        phase: (playhead % POSE_FRAMES) / POSE_FRAMES,
+      })
     else pose.value = samplePoseLoop(keys.value, playhead)
     token = requestAnimationFrame(animate)
   }

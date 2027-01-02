@@ -53,6 +53,7 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
   const tool = ref<SceneTool>('move')
   const loading = ref(0)
   const failed = ref<SceneAssetId[]>([])
+  const rigged = ref<string[]>([])
   const copiedPose = shallowRef<ScenePose | null>(null)
   let lastEdit = { tag: '', at: 0 }
   let token = 0
@@ -212,9 +213,14 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
     if (part) tool.value = 'pose'
   }
 
-  function reportStage(pending: number, missing: SceneAssetId[]) {
+  function reportStage(
+    pending: number,
+    missing: SceneAssetId[],
+    posable: string[],
+  ) {
     loading.value = pending
     failed.value = missing
+    rigged.value = posable
   }
 
   function rename(id: string, name: string) {
@@ -343,6 +349,7 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
     tool,
     loading,
     failed,
+    rigged,
     copiedPose,
     selected,
     selectedState,

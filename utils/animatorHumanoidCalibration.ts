@@ -1,4 +1,5 @@
-import { Bone, Quaternion, SkinnedMesh, type Object3D } from 'three'
+import { Bone, Quaternion, SkinnedMesh, Vector3, type Object3D } from 'three'
+import type { PoseJoint } from './animatorPosePractice'
 
 export const HUMANOID_ROLES = [
   'pelvis',
@@ -28,7 +29,7 @@ export type RestRole = {
 }
 export type HumanoidRest = Readonly<Record<Role, RestRole>>
 
-const bodyNames: Record<Role, string> = {
+export const HUMANOID_JOINTS: Record<Role, PoseJoint> = {
   pelvis: 'Hips',
   chest: 'Spine',
   neck: 'neck',
@@ -48,8 +49,8 @@ const bodyNames: Record<Role, string> = {
 }
 
 const names: Record<HumanoidProfile, Record<Role, string>> = {
-  'serendipity-v1': bodyNames,
-  'mixamo-humanoid-v1': { ...bodyNames, chest: 'Spine2', neck: 'Neck' },
+  'serendipity-v1': HUMANOID_JOINTS,
+  'mixamo-humanoid-v1': { ...HUMANOID_JOINTS, chest: 'Spine2', neck: 'Neck' },
 }
 
 const chains: Role[][] = [
@@ -116,6 +117,32 @@ export function captureHumanoidRest(
         return null
 
   return rest
+}
+
+function standsUpright(root: Object3D, rest: HumanoidRest) {
+  const points = (from: Role, to: Role, axis: 'x' | 'y') => {
+    const line = root
+      .worldToLocal(rest[to].bone.getWorldPosition(new Vector3()))
+      .sub(root.worldToLocal(rest[from].bone.getWorldPosition(new Vector3())))
+      .normalize()
+    return line[axis] > 0.8
+  }
+  return (
+    points('pelvis', 'chest', 'y') &&
+    points('chest', 'head', 'y') &&
+    points('leftAnkle', 'leftThigh', 'y') &&
+    points('rightAnkle', 'rightThigh', 'y') &&
+    points('rightUpperArm', 'leftUpperArm', 'x') &&
+    points('rightThigh', 'leftThigh', 'x')
+  )
+}
+
+export function findHumanoidRest(root: Object3D): HumanoidRest | null {
+  for (const profile of Object.keys(names) as HumanoidProfile[]) {
+    const rest = captureHumanoidRest(root, profile)
+    if (rest && standsUpright(root, rest)) return rest
+  }
+  return null
 }
 
 export function calibratedLocalRotation(

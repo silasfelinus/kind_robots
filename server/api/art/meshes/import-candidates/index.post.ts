@@ -14,11 +14,19 @@ import {
 import { studioRegistrationMatches } from '~/server/utils/studioMeshImport'
 import { createStudioMeshApprovalHandler } from '~/server/utils/studioMeshApprovalHandler'
 
+import { privateStudioStage } from '~/server/utils/studioPrivateStage'
+import { studioPrivateApprovalDb } from '~/server/utils/studioPrivateApprovalDb'
+
+const readPrivate = privateStudioStage()
+
 type LockRow = { acquired?: number | bigint | string | null }
 
 export default createStudioMeshApprovalHandler({
   authorize: requireAdminApiUser,
   error: errorHandler,
+  privateApproval: readPrivate
+    ? studioPrivateApprovalDb(prisma, readPrivate)
+    : undefined,
   legacy: async (event, auth, body) => {
     const title = typeof body?.title === 'string' ? body.title.trim() : ''
     if (

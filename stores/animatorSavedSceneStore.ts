@@ -11,11 +11,19 @@ export type SavedSceneCard = {
   objects: number
   updatedAt: string
 }
+export type SceneVisibility = 'PRIVATE' | 'SHARED' | 'PUBLIC'
 type SavedSceneHead = {
   id: string
   name: string
   revision: number
   hasPrevious: boolean
+  blockers: { ref: string; reason: 'private' | 'mature' | 'unavailable' }[]
+  share: {
+    id: number
+    visibility: 'SHARED' | 'PUBLIC'
+    outdated: boolean
+    live: boolean
+  } | null
 }
 type OpenedScene = SavedSceneHead & {
   scene: AnimatorScene
@@ -126,8 +134,7 @@ export const useAnimatorSavedSceneStore = defineStore(
       withheld.value = 0
       savedContents.value = sent
       await load()
-      if (!error.value)
-        notice.value = `Saved “${saved.name}”. Only you can open it.`
+      if (!error.value) notice.value = `Saved “${saved.name}”.`
       return true
     }
 
@@ -146,6 +153,22 @@ export const useAnimatorSavedSceneStore = defineStore(
       )
       if (!opened || !show(opened)) return false
       notice.value = 'The earlier version is back.'
+      return true
+    }
+
+    async function setVisibility(visibility: SceneVisibility) {
+      const target = current.value
+      if (!target) return false
+      const url = `${API}/${target.id}/share`
+      const head =
+        visibility === 'PRIVATE'
+          ? await request<SavedSceneHead>(url, { method: 'DELETE' })
+          : await send<SavedSceneHead>(url, 'PUT', {
+              visibility,
+              expectedRevision: target.revision,
+            })
+      if (!head) return false
+      current.value = head
       return true
     }
 
@@ -179,6 +202,7 @@ export const useAnimatorSavedSceneStore = defineStore(
       save,
       open,
       restorePrevious,
+      setVisibility,
       remove,
       startNew,
     }

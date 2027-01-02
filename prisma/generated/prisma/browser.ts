@@ -118,6 +118,14 @@ export type AgentSocialAccount = Prisma.AgentSocialAccountModel
  */
 export type AtprotoOAuthStore = Prisma.AtprotoOAuthStoreModel
 /**
+ * Model AnimatorSceneShare
+ * The copy of a saved scene its owner chose to let others open. The scene
+ * itself stays in ArcadeCabinetSave; later edits reach nobody until the owner
+ * shares again. SHARED is read through Grant rows (subjectType
+ * ANIMATOR_SCENE, subjectId = id). Withdrawing deletes the row.
+ */
+export type AnimatorSceneShare = Prisma.AnimatorSceneShareModel
+/**
  * Model ArcadeScore
  * 
  */

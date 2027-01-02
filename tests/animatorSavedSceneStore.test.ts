@@ -59,7 +59,14 @@ async function openStudio() {
   }
 }
 
-const head = { id: 'a1', name: 'Duet', revision: 0, hasPrevious: false }
+const head = {
+  id: 'a1',
+  name: 'Duet',
+  revision: 0,
+  hasPrevious: false,
+  blockers: [],
+  share: null,
+}
 
 test('saving, editing and copying track what is stored', async () => {
   const { stage, saved, calls } = await openStudio()

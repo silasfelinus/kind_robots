@@ -202,6 +202,23 @@ export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedStringNullableFilter<$PrismaModel>
 }
 
+export type EnumAnimatorSceneVisibilityFilter<$PrismaModel = never> = {
+  equals?: $Enums.AnimatorSceneVisibility | Prisma.EnumAnimatorSceneVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.AnimatorSceneVisibility[]
+  notIn?: $Enums.AnimatorSceneVisibility[]
+  not?: Prisma.NestedEnumAnimatorSceneVisibilityFilter<$PrismaModel> | $Enums.AnimatorSceneVisibility
+}
+
+export type EnumAnimatorSceneVisibilityWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AnimatorSceneVisibility | Prisma.EnumAnimatorSceneVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.AnimatorSceneVisibility[]
+  notIn?: $Enums.AnimatorSceneVisibility[]
+  not?: Prisma.NestedEnumAnimatorSceneVisibilityWithAggregatesFilter<$PrismaModel> | $Enums.AnimatorSceneVisibility
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAnimatorSceneVisibilityFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAnimatorSceneVisibilityFilter<$PrismaModel>
+}
+
 export type EnumArchiveEntryProcessStateFilter<$PrismaModel = never> = {
   equals?: $Enums.ArchiveEntryProcessState | Prisma.EnumArchiveEntryProcessStateFieldRefInput<$PrismaModel>
   in?: $Enums.ArchiveEntryProcessState[]
@@ -1978,6 +1995,23 @@ export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedStringNullableFilter<$PrismaModel>
   _max?: Prisma.NestedStringNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumAnimatorSceneVisibilityFilter<$PrismaModel = never> = {
+  equals?: $Enums.AnimatorSceneVisibility | Prisma.EnumAnimatorSceneVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.AnimatorSceneVisibility[]
+  notIn?: $Enums.AnimatorSceneVisibility[]
+  not?: Prisma.NestedEnumAnimatorSceneVisibilityFilter<$PrismaModel> | $Enums.AnimatorSceneVisibility
+}
+
+export type NestedEnumAnimatorSceneVisibilityWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.AnimatorSceneVisibility | Prisma.EnumAnimatorSceneVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.AnimatorSceneVisibility[]
+  notIn?: $Enums.AnimatorSceneVisibility[]
+  not?: Prisma.NestedEnumAnimatorSceneVisibilityWithAggregatesFilter<$PrismaModel> | $Enums.AnimatorSceneVisibility
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumAnimatorSceneVisibilityFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumAnimatorSceneVisibilityFilter<$PrismaModel>
 }
 
 export type NestedEnumArchiveEntryProcessStateFilter<$PrismaModel = never> = {

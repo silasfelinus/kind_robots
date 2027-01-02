@@ -5,9 +5,11 @@ import {
   sceneRoute,
   sceneSlug,
 } from '~/server/utils/animatorSavedScenes'
+import { withdrawScene } from '~/server/utils/animatorSceneSharing'
 
 export default sceneRoute(async (event, owner) => {
   const id = routeSceneId(event)
+  await withdrawScene(owner.userId, id)
   const { count } = await prisma.arcadeCabinetSave.deleteMany({
     where: { userId: owner.userId, gameSlug: sceneSlug(id) },
   })

@@ -82,6 +82,8 @@
       </div>
     </div>
 
+    <animator-scene-sharing />
+
     <p v-if="!saved.scenes.length && !saved.busy" class="text-sm">
       No saved scenes yet.
     </p>
@@ -95,7 +97,7 @@
         <div class="min-w-0 flex-1">
           <p class="truncate font-semibold">{{ scene.name }}</p>
           <p class="text-xs">
-            Private · {{ scene.objects }}
+            {{ scene.objects }}
             {{ scene.objects === 1 ? 'object' : 'objects' }}
           </p>
         </div>

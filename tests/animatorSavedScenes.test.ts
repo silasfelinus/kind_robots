@@ -28,10 +28,27 @@ type Where = {
   userId_gameSlug?: { userId: number; gameSlug: string }
 }
 
+type Share = {
+  id: number
+  ownerUserId: number
+  sceneId: string
+  sceneRevision: number
+  visibility: string
+  name: string
+  payload: string
+}
+type GrantRow = {
+  granteeId: number
+  subjectType: string
+  subjectId: number
+  status: string
+  expiresAt: Date | null
+}
+
 const OWNER = 7
 const OTHER = 8
 const accounts: Record<string, unknown> = {
-  owner: { kind: 'jwt', isAdmin: true, user: { id: OWNER, showMature: false } },
+  owner: { kind: 'jwt', isAdmin: true, user: { id: OWNER, showMature: true } },
   other: { kind: 'jwt', isAdmin: true, user: { id: OTHER } },
   member: { kind: 'jwt', isAdmin: false, user: { id: OWNER } },
   key: { kind: 'user-api-key', isAdmin: true, user: { id: OWNER } },
@@ -42,6 +59,9 @@ const state = {
   jobs: [] as Job[],
   entitled: true,
   accounts,
+  shares: [] as Share[],
+  grants: [] as GrantRow[],
+  pictures: [{ id: 5, isMature: false }],
 }
 
 const matches = (row: Save, where: Where) => {
@@ -56,7 +76,64 @@ const matches = (row: Save, where: Where) => {
   )
 }
 
+type ShareKey = {
+  id?: number
+  ownerUserId_sceneId?: { ownerUserId: number; sceneId: string }
+}
+const findShare = ({ id, ownerUserId_sceneId: at }: ShareKey) =>
+  state.shares.find((row) =>
+    at
+      ? row.ownerUserId === at.ownerUserId && row.sceneId === at.sceneId
+      : row.id === id,
+  ) ?? null
+let nextShare = 100
+
 const prisma = {
+  $transaction: (run: (tx: unknown) => Promise<unknown>) => run(prisma),
+  animatorSceneShare: {
+    findUnique: async ({ where }: { where: ShareKey }) => findShare(where),
+    upsert: async (args: {
+      where: ShareKey
+      create: Omit<Share, 'id'>
+      update: Partial<Share>
+    }) => {
+      const row = findShare(args.where)
+      if (row) Object.assign(row, args.update)
+      else state.shares.push({ id: nextShare++, ...args.create })
+    },
+    delete: async ({ where }: { where: ShareKey }) => {
+      state.shares = state.shares.filter((row) => row.id !== where.id)
+    },
+  },
+  grant: {
+    findFirst: async ({ where }: { where: Partial<GrantRow> }) =>
+      state.grants.find(
+        (row) =>
+          row.granteeId === where.granteeId &&
+          row.subjectType === where.subjectType &&
+          row.subjectId === where.subjectId &&
+          row.status === where.status &&
+          (!row.expiresAt || row.expiresAt > new Date()),
+      ) ?? null,
+    updateMany: async ({
+      where,
+      data,
+    }: {
+      where: Partial<GrantRow>
+      data: Partial<GrantRow>
+    }) => {
+      for (const row of state.grants)
+        if (
+          row.subjectType === where.subjectType &&
+          row.subjectId === where.subjectId
+        )
+          Object.assign(row, data)
+    },
+  },
+  artImage: {
+    findUnique: async ({ where }: { where: { id: number } }) =>
+      state.pictures.find((row) => row.id === where.id) ?? null,
+  },
   arcadeCabinetSave: {
     findUnique: async ({ where }: { where: Where }) =>
       state.saves.find((row) => matches(row, where)) ?? null,
@@ -109,7 +186,9 @@ const stubs = {
       const who = globalThis.sceneFixture.state.accounts[getHeader(event, 'x-who')]
       if (!who) throw createError({ statusCode: 401, message: 'Invalid or expired token.' })
       return who
-    }`,
+    }
+    export const getOptionalApiUser = async (event) =>
+      globalThis.sceneFixture.state.accounts[getHeader(event, 'x-who')] ?? null`,
   chatMeshAvailability: 'export async function requireChatMeshAdmin() {}',
   studioMeshImport: `
     export const STUDIO_IMPORT_SELECT = {}
@@ -134,6 +213,9 @@ before(async () => {
       ['put', '/:id', `${API}/[id].put.ts`],
       ['delete', '/:id', `${API}/[id].delete.ts`],
       ['post', '/:id/restore', `${API}/[id]/restore.post.ts`],
+      ['put', '/:id/share', `${API}/[id]/share.put.ts`],
+      ['delete', '/:id/share', `${API}/[id]/share.delete.ts`],
+      ['get', '/shared/:share', `${API}/shared/[share].get.ts`],
     ],
     stubs,
   )
@@ -143,6 +225,9 @@ beforeEach(() => {
   state.saves = []
   state.entitled = true
   state.jobs = []
+  state.shares = []
+  state.grants = []
+  state.pictures = [{ id: 5, isMature: false }]
 })
 
 function mesh(
@@ -362,4 +447,100 @@ test('a withdrawn model is left out on opening but never lost from the save', as
 
   state.jobs[0]!.payload = kept
   assert.deepEqual((await call('owner', 'GET', `/${id}`)).data.scene, scene)
+})
+
+async function save(scene: AnimatorScene | ReturnType<typeof withAsset>) {
+  return (await call('owner', 'POST', '/', { name: 'Show', scene })).data
+}
+const share = (id: string, visibility: string, expectedRevision = 0) =>
+  call('owner', 'PUT', `/${id}/share`, { visibility, expectedRevision })
+const open = async (who: string, id: number) =>
+  (await call(who, 'GET', `/shared/${id}`)).status
+const give = (subjectId: number, granteeId: number, expiresAt?: Date) =>
+  state.grants.push({
+    granteeId,
+    subjectType: 'ANIMATOR_SCENE',
+    subjectId,
+    status: 'ACTIVE',
+    expiresAt: expiresAt ?? null,
+  })
+
+test('sharing is refused while anything in the scene is private', async () => {
+  state.jobs = [
+    mesh(1, OWNER),
+    mesh(2, OWNER, { isPublic: true, isMature: true }),
+    { ...mesh(3, OWNER), attemptFingerprint: 'meshimport:3' },
+    mesh(4, OWNER, { isPublic: true }),
+  ]
+  for (const [ref, reason] of [
+    ['mesh:1', 'private'],
+    ['mesh:2', 'mature'],
+    ['import:3', 'private'],
+  ] as const) {
+    const scene = await save(withAsset(ref))
+    assert.deepEqual(scene.blockers, [{ ref, reason }])
+    for (const visibility of ['SHARED', 'PUBLIC'])
+      assert.equal((await share(scene.id, visibility)).status, 409)
+  }
+  const nested = await save(withAsset('mesh:4'))
+  state.pictures[0]!.isMature = true
+  assert.equal((await share(nested.id, 'PUBLIC')).status, 409)
+  state.pictures = []
+  assert.equal((await share(nested.id, 'PUBLIC')).status, 409)
+  assert.deepEqual(state.shares, [])
+  assert.ok(!state.jobs[0]!.payload.includes('"isPublic":true'))
+})
+
+test('only the people picked can open a shared scene, until it is withdrawn', async () => {
+  const { id } = await save(duo())
+  assert.equal((await share(id, 'EVERYONE')).status, 400)
+  assert.equal((await share(id, 'SHARED', 3)).status, 409)
+  const shared = (await share(id, 'SHARED')).data.share
+  assert.equal(shared.visibility, 'SHARED')
+  assert.equal(await open('owner', shared.id), 200)
+  for (const who of ['other', 'nobody'])
+    assert.equal(await open(who, shared.id), 404)
+  give(shared.id, OTHER, new Date(Date.now() - 1000))
+  assert.equal(await open('other', shared.id), 404)
+  give(shared.id, OTHER)
+  assert.equal(await open('other', shared.id), 200)
+  assert.equal((await call('other', 'GET', `/${id}`)).status, 404)
+  assert.equal((await call('other', 'DELETE', `/${id}/share`)).status, 404)
+  assert.equal(await open('other', shared.id), 200)
+
+  const withdrawn = await call('owner', 'DELETE', `/${id}/share`)
+  assert.equal(withdrawn.data.share, null)
+  assert.equal(await open('other', shared.id), 404)
+  const again = (await share(id, 'SHARED')).data.share
+  assert.equal(await open('other', again.id), 404)
+  assert.equal((await call('owner', 'DELETE', `/${id}`)).status, 200)
+  assert.equal(await open('owner', again.id), 404)
+})
+
+test('later edits stay private, and a model made private closes the copy', async () => {
+  state.jobs = [mesh(4, OWNER, { isPublic: true }), mesh(1, OWNER)]
+  const first = withAsset('mesh:4')
+  const { id } = await save(first)
+  const { share: made } = (await share(id, 'PUBLIC')).data
+  const change = {
+    name: 'Secret draft',
+    scene: withAsset('mesh:1'),
+    expectedRevision: 0,
+  }
+  const edited = (await call('owner', 'PUT', `/${id}`, change)).data
+  assert.equal(edited.share.outdated, true)
+  assert.equal(edited.share.live, true)
+  const seen = (await call('nobody', 'GET', `/shared/${made.id}`)).data
+  assert.equal(seen.name, 'Show')
+  assert.deepEqual(seen.scene, first)
+  assert.equal((await share(id, 'PUBLIC', 1)).status, 409)
+  assert.equal(await open('nobody', made.id), 200)
+
+  state.jobs[0] = mesh(4, OWNER)
+  assert.equal(await open('nobody', made.id), 404)
+  assert.equal(await open('owner', made.id), 404)
+  const head = (await call('owner', 'GET', `/${id}`)).data
+  assert.equal(head.share.live, false)
+  state.jobs[0] = mesh(4, OWNER, { isPublic: true })
+  assert.equal(await open('nobody', made.id), 200)
 })

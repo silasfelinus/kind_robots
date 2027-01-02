@@ -1,0 +1,25 @@
+/// Who besides the owner may open a saved Animator Studio scene. Private has
+/// no row at all, so a scene nobody shared cannot be found here.
+enum AnimatorSceneVisibility {
+  SHARED
+  PUBLIC
+}
+
+/// The copy of a saved scene its owner chose to let others open. The scene
+/// itself stays in ArcadeCabinetSave; later edits reach nobody until the owner
+/// shares again. SHARED is read through Grant rows (subjectType
+/// ANIMATOR_SCENE, subjectId = id). Withdrawing deletes the row.
+model AnimatorSceneShare {
+  id            Int                     @id @default(autoincrement())
+  createdAt     DateTime                @default(now())
+  updatedAt     DateTime                @updatedAt
+  ownerUserId   Int
+  sceneId       String                  @db.VarChar(16)
+  sceneRevision Int
+  visibility    AnimatorSceneVisibility
+  name          String                  @db.VarChar(80)
+  payload       String                  @db.MediumText
+  Owner         User                    @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerUserId, sceneId])
+}

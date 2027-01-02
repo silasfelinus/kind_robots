@@ -799,7 +799,9 @@ export async function createStoryRun(userId: number, board: StoryBoardInput) {
     })
   } catch (error) {
     narrationError =
-      error instanceof Error ? error.message : 'The opening scene slipped away.'
+      error instanceof Error && error.message
+        ? error.message
+        : 'The opening scene slipped away.'
   }
 
   return {
@@ -1070,6 +1072,7 @@ function buildReplayedTurnResult(params: {
         : run.currentChapter > turnBudget) ||
       (questDone && run.currentChapter > minTurns),
     replayed: true,
+    narrated: false,
     quest: publicQuest(quest),
     // Same shape as the fresh-turn response below, so a caller that reads
     // .stats/.quest off every submitStoryTurn result doesn't need a branch
@@ -1204,6 +1207,7 @@ export async function submitStoryTurn(
         isFinalTurn: true,
         readyToResolve: true,
         replayed: false,
+        narrated: false,
         quest: publicQuest(quest),
         stats: deck.ownerKind === 'LIFE' ? statsSoFar : undefined,
         narratedWordBounds: PROSE_BOUNDS_BY_MODE[mode],
@@ -1239,6 +1243,7 @@ export async function submitStoryTurn(
           : run.currentChapter > turnBudget) ||
         (questDone(quest) && run.currentChapter > minTurns),
       replayed: false,
+      narrated: true,
       quest: publicQuest(quest),
       stats: deck.ownerKind === 'LIFE' ? statsSoFar : undefined,
       narratedWordBounds: PROSE_BOUNDS_BY_MODE[mode],
@@ -1447,6 +1452,7 @@ export async function submitStoryTurn(
       (isEndless ? nextTurnIndex > minTurns : isFinalTurn) ||
       (questDone(quest) && nextTurnIndex > minTurns),
     replayed: false,
+    narrated: true,
     quest: publicQuest(quest),
     // Only the life shape has ever shown its axis values to the reader.
     stats: deck.ownerKind === 'LIFE' ? statsSoFar : undefined,

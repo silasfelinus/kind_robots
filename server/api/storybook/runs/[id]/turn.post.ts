@@ -17,6 +17,7 @@ import { errorHandler } from '../../../../utils/error'
 import { requireApiUser } from '../../../../utils/authGuard'
 import { manaGate } from '../../../../utils/manaGate'
 import { estimateTextCostUsd } from '../../../../utils/manaCost'
+import { storybookTurnManaRef } from '../../../../utils/storybookMana'
 import { submitStoryTurn } from '../../../../utils/storybookRuns'
 import {
   NARRATION_MAX_TOKENS,
@@ -47,7 +48,7 @@ export default defineEventHandler(async (event) => {
       } | null
     } | null
 
-    await manaGate(event, {
+    const gate = await manaGate(event, {
       kind: 'text',
       estCostUsd: estimateTextCostUsd({
         model: NARRATION_MODEL,
@@ -69,6 +70,11 @@ export default defineEventHandler(async (event) => {
       turnIndex: Number(body?.turnIndex),
       move,
     })
+
+    const manaRef = storybookTurnManaRef(runId, result)
+    if (manaRef) {
+      await gate.commit(manaRef)
+    }
 
     response = {
       success: true,

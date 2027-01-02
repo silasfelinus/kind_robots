@@ -3,6 +3,7 @@ import { createError, defineEventHandler, getQuery } from 'h3'
 import Stripe from 'stripe'
 import { errorHandler } from '~/server/utils/error'
 import { requireApiUser } from '~/server/utils/authGuard'
+import { resolveCheckoutStatusKind } from '~/server/utils/giftshopCheckout'
 
 let stripe: Stripe | null = null
 
@@ -36,9 +37,10 @@ export default defineEventHandler(async (event) => {
 
     const session = await getStripeClient().checkout.sessions.retrieve(sessionId)
     const sessionUserId = Number(session.metadata?.userId)
+    const checkoutKind = resolveCheckoutStatusKind(session.metadata)
 
     if (
-      session.metadata?.kind !== 'giftshop_checkout' ||
+      !checkoutKind ||
       !Number.isInteger(sessionUserId) ||
       sessionUserId !== user.id
     ) {
@@ -54,6 +56,7 @@ export default defineEventHandler(async (event) => {
       success: true,
       data: {
         sessionId: session.id,
+        kind: checkoutKind,
         status: session.status,
         paymentStatus: session.payment_status,
         paid: session.payment_status === 'paid',

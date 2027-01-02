@@ -83,6 +83,22 @@ export function resolveStripeReturnBaseUrl(
   return parsed
 }
 
+export type VerifiedCheckoutKind = 'giftshop_checkout' | 'pod_checkout'
+
+export function resolveCheckoutStatusKind(
+  metadata: Record<string, string> | null | undefined,
+): VerifiedCheckoutKind | null {
+  if (!metadata) return null
+  if (metadata.kind === 'giftshop_checkout') return 'giftshop_checkout'
+  if (
+    typeof metadata.productSlug === 'string' &&
+    metadata.productSlug.startsWith('pod-')
+  ) {
+    return 'pod_checkout'
+  }
+  return null
+}
+
 export function resolveStripeProductImages(
   imagePath: string | undefined,
   baseUrl: URL,

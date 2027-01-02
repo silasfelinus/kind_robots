@@ -5,6 +5,7 @@ import {
   assertGiftshopCartItemsFulfillable,
   assertPodCatalogItemFulfillable,
   isPodCatalogItemFulfillable,
+  resolveCheckoutStatusKind,
   resolveStripeProductImages,
   resolveStripeReturnBaseUrl,
 } from '../../server/utils/giftshopCheckout'
@@ -126,5 +127,23 @@ assert.equal(isPhysicalCartItemUnavailable('donation'), false)
 for (const physical of ['print', 'shirt', 'sticker', 'mug', 'book']) {
   assert.equal(isPhysicalCartItemUnavailable(physical), true)
 }
+
+assert.equal(
+  resolveCheckoutStatusKind({ kind: 'giftshop_checkout', userId: '7' }),
+  'giftshop_checkout',
+)
+assert.equal(
+  resolveCheckoutStatusKind({ productSlug: 'pod-print-art42', userId: '7' }),
+  'pod_checkout',
+)
+assert.equal(
+  resolveCheckoutStatusKind({
+    productSlug: 'mermaids-of-venice-pdf',
+    userId: '7',
+  }),
+  null,
+)
+assert.equal(resolveCheckoutStatusKind({}), null)
+assert.equal(resolveCheckoutStatusKind(null), null)
 
 console.log('✅ verifyGiftshopCheckout: all assertions passed')

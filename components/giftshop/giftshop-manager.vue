@@ -75,10 +75,20 @@
             </div>
             <div
               v-if="billingNotice"
-              class="kr-note-success rounded-xl border p-3 text-center text-sm font-medium"
+              class="rounded-xl border p-3 text-center text-sm font-medium"
+              :class="
+                billingNotice === 'refreshed'
+                  ? 'kr-note-success'
+                  : 'kr-note-warning'
+              "
             >
-              Returned from Stripe Billing — your subscription details are
-              refreshed below.
+              {{
+                billingNotice === 'refreshed'
+                  ? 'Returned from Stripe Billing — your subscription details are refreshed below.'
+                  : billingNotice === 'expired'
+                    ? 'Returned from Stripe Billing, but your session needs sign-in again to refresh subscription details.'
+                    : 'Returned from Stripe Billing, but we could not refresh your subscription details right now. Try Refresh in a moment.'
+              }}
             </div>
             <mana-wallet />
             <credit-purchase />
@@ -132,7 +142,7 @@ const isLoadingManager = ref(false)
 const managerError = ref<string | null>(null)
 const manaTopupNotice = ref<'success' | 'cancelled' | null>(null)
 const subscriptionNotice = ref<'success' | 'cancelled' | null>(null)
-const billingNotice = ref(false)
+const billingNotice = ref<'refreshed' | 'expired' | 'unavailable' | null>(null)
 
 const dashboardKey = computed(() => {
   return navStore.dashboardShell.dashboardKey || defaultDashboardKey
@@ -161,17 +171,6 @@ const managerSummary = computed(() => {
 onMounted(async () => {
   await refreshManagerData()
 
-  // The 'mermaids' tab routes to its own page (/mermaids) rather than
-  // rendering in-place here, but navStore's persisted dashboard tab can still
-  // land on 'mermaids' (e.g. a stale selection from a prior visit) when this
-  // component mounts on /sanctuary directly. Without this, activeTab falls
-  // through the template's catch-all "misplaced tab" warning instead of
-  // reaching the real content. Send the visitor where the tab itself points.
-  if (storedTab.value === 'mermaids') {
-    await router.replace('/mermaids')
-    return
-  }
-
   const topupQuery = route.query.manaTopup
   if (topupQuery === 'success' || topupQuery === 'cancelled') {
     manaTopupNotice.value = topupQuery
@@ -194,11 +193,21 @@ onMounted(async () => {
   }
 
   if (route.query.billing === 'returned') {
-    billingNotice.value = true
     setTab('mana')
-    await userStore.validateAndFetchUserData()
+    const validation = await userStore.validateAndFetchUserData()
+    billingNotice.value =
+      validation === 'valid'
+        ? 'refreshed'
+        : validation === 'invalid'
+          ? 'expired'
+          : 'unavailable'
     const { billing: _drop, ...restQuery } = route.query
     router.replace({ query: restQuery })
+    return
+  }
+
+  if (storedTab.value === 'mermaids') {
+    await router.replace('/mermaids')
     return
   }
 

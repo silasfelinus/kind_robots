@@ -27,17 +27,34 @@ export default defineEventHandler(async (event) => {
     const body = await readBody<GrantCreateBody>(event)
 
     const unknownFields = Object.keys(body ?? {}).filter(
-      (field) => !['granteeId', 'subjectType', 'subjectId', 'level', 'expiresAt'].includes(field),
+      (field) =>
+        ![
+          'granteeId',
+          'subjectType',
+          'subjectId',
+          'level',
+          'expiresAt',
+        ].includes(field),
     )
     if (unknownFields.length) {
-      throw createError({ statusCode: 400, message: `Unsupported grant fields: ${unknownFields.join(', ')}.` })
+      throw createError({
+        statusCode: 400,
+        message: `Unsupported grant fields: ${unknownFields.join(', ')}.`,
+      })
     }
 
     if (!isPositiveInt(body?.granteeId) || !isPositiveInt(body?.subjectId)) {
-      throw createError({ statusCode: 400, message: 'granteeId and subjectId must be positive integers.' })
+      throw createError({
+        statusCode: 400,
+        message: 'granteeId and subjectId must be positive integers.',
+      })
     }
 
-    if (!Object.values(GrantSubject).includes(body.subjectType as GrantSubjectValue)) {
+    if (
+      !Object.values(GrantSubject).includes(
+        body.subjectType as GrantSubjectValue,
+      )
+    ) {
       throw createError({ statusCode: 400, message: 'Invalid subjectType.' })
     }
     if (!Object.values(GrantLevel).includes(body.level as GrantLevelValue)) {
@@ -46,10 +63,22 @@ export default defineEventHandler(async (event) => {
 
     const subjectType = body.subjectType as GrantSubjectValue
     const level = body.level as GrantLevelValue
+    if (subjectType === 'ANIMATOR_SCENE' && level !== 'VIEW') {
+      throw createError({
+        statusCode: 400,
+        message: 'A shared scene can only be viewed.',
+      })
+    }
     let expiresAt: Date | null = null
     if (body.expiresAt != null) {
-      if (typeof body.expiresAt !== 'string' || Number.isNaN(Date.parse(body.expiresAt))) {
-        throw createError({ statusCode: 400, message: 'expiresAt must be an ISO date string or null.' })
+      if (
+        typeof body.expiresAt !== 'string' ||
+        Number.isNaN(Date.parse(body.expiresAt))
+      ) {
+        throw createError({
+          statusCode: 400,
+          message: 'expiresAt must be an ISO date string or null.',
+        })
       }
       expiresAt = new Date(body.expiresAt)
     }
@@ -60,8 +89,12 @@ export default defineEventHandler(async (event) => {
       body.subjectId,
     )
 
-    const grantee = await prisma.user.findUnique({ where: { id: body.granteeId }, select: { id: true } })
-    if (!grantee) throw createError({ statusCode: 404, message: 'Grantee user not found.' })
+    const grantee = await prisma.user.findUnique({
+      where: { id: body.granteeId },
+      select: { id: true },
+    })
+    if (!grantee)
+      throw createError({ statusCode: 404, message: 'Grantee user not found.' })
 
     const grant = await prisma.grant.create({
       data: {
@@ -80,6 +113,11 @@ export default defineEventHandler(async (event) => {
   } catch (error) {
     const handled = errorHandler(error)
     event.node.res.statusCode = handled.statusCode || 500
-    return { success: false, message: handled.message || 'Failed to create grant.', data: null, statusCode: event.node.res.statusCode }
+    return {
+      success: false,
+      message: handled.message || 'Failed to create grant.',
+      data: null,
+      statusCode: event.node.res.statusCode,
+    }
   }
 })

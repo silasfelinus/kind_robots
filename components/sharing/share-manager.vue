@@ -61,6 +61,7 @@
           }}</span>
           <div class="flex shrink-0 items-center gap-1.5">
             <select
+              v-if="!viewOnly"
               v-model="level"
               class="select select-bordered select-xs rounded-lg"
             >
@@ -101,6 +102,7 @@ const props = defineProps<{
   subjectType: GrantSubject
   subjectId: number
   title?: string
+  viewOnly?: boolean
 }>()
 
 const grants = useGrantStore()

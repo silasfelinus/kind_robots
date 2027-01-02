@@ -53,6 +53,7 @@ function subjectKey(grant: Grant): string {
 function subjectKindLabel(subjectType: Grant['subjectType']): string {
   if (subjectType === 'PROJECT') return 'Project'
   if (subjectType === 'RESOURCE') return 'Resource'
+  if (subjectType === 'ANIMATOR_SCENE') return 'Animation scene'
   return 'Pack'
 }
 
@@ -91,6 +92,13 @@ async function resolveSubjectTitles() {
             key,
             res.data.customLabel || res.data.name || key,
           )
+        }
+      } else if (grant.subjectType === 'ANIMATOR_SCENE') {
+        const res = await performFetch<{ name?: string }>(
+          `/api/animator-scenes/shared/${grant.subjectId}`,
+        )
+        if (res.success && res.data?.name) {
+          subjectTitles.value.set(key, res.data.name)
         }
       }
     }),

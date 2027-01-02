@@ -16,6 +16,7 @@ import {
   type SceneBlock,
   type SceneViewer,
 } from './animatorSceneAccess'
+import { sceneSharing } from './animatorSceneSharing'
 import {
   readAnimatorScene,
   removeSceneInstance,
@@ -102,6 +103,22 @@ export function routeSceneId(event: H3Event): string {
   if (!SCENE_ID.test(id))
     throw createError({ statusCode: 404, message: 'Scene not found.' })
   return id
+}
+
+/** What the studio keeps beside an open scene. */
+export async function sceneHead(
+  owner: SceneViewer,
+  id: string,
+  revision: number,
+  saved: SavedScene,
+) {
+  return {
+    id,
+    name: saved.name,
+    revision,
+    hasPrevious: saved.previous !== null,
+    ...(await sceneSharing(owner.userId, id, revision, saved.scene)),
+  }
 }
 
 export async function readSceneBody(event: H3Event) {

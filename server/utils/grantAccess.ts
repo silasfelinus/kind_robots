@@ -35,6 +35,14 @@ export async function assertCanManageGrantSubject(
         select: { ownerId: true },
       })
     )?.ownerId
+  } else if (subjectType === 'ANIMATOR_SCENE') {
+    ownerId = (
+      await prisma.animatorSceneShare.findUnique({
+        where: { id: subjectId },
+        select: { ownerUserId: true },
+      })
+    )?.ownerUserId
+    if (ownerId !== actor.id) ownerId = undefined
   } else {
     throw createError({
       statusCode: 400,

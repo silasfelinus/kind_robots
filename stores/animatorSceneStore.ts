@@ -1,79 +1,339 @@
 import { defineStore } from 'pinia'
-import { computed, ref, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { useUserStore } from '@/stores/userStore'
 import {
   addSceneInstance,
+  defaultSceneTransform,
   duplicateSceneInstance,
   emptyAnimatorScene,
+  MAX_SCENE_INSTANCES,
+  MAX_SCENE_KEYS,
   readAnimatorScene,
   removeSceneInstance,
-  resetSceneTransform,
+  sceneKeyCount,
   selectSceneInstance,
-  setSceneTransform,
+  setSceneTimeline,
+  updateSceneInstance,
   type AnimatorScene,
   type SceneAssetId,
+  type ScenePose,
+  type SceneState,
+  type SceneTimeline,
   type SceneTransform,
 } from '@/utils/animatorScene'
+import {
+  clearSceneKeys,
+  editSceneState,
+  removeSceneKey,
+  sampleSceneInstance,
+  setSceneKey,
+  timelineFrame,
+  timelineSeconds,
+} from '@/utils/animatorSceneMotion'
+import type { PoseJoint, PoseRotation } from '@/utils/animatorPosePractice'
+
+const HISTORY = 60
+const MERGE_MS = 700
+const SPACING = 1.1
+const SLOTS = [0, 1, -1, 2, -2, 3, -3, 4, -4]
 
 export const useAnimatorSceneStore = defineStore('animatorScene', () => {
   const userStore = useUserStore()
   const owner = computed(() =>
     userStore.isAdmin ? (userStore.user?.id ?? null) : null,
   )
-  const scene = ref<AnimatorScene>(emptyAnimatorScene())
+  const scene = shallowRef<AnimatorScene>(emptyAnimatorScene())
+  const past = shallowRef<AnimatorScene[]>([])
+  const future = shallowRef<AnimatorScene[]>([])
+  const frame = ref(0)
+  const playing = ref(false)
+  const joint = ref<PoseJoint | null>(null)
+  const copiedPose = shallowRef<ScenePose | null>(null)
+  let lastEdit = { tag: '', at: 0 }
+  let token = 0
+
+  const selected = computed(
+    () =>
+      scene.value.instances.find(
+        (item) => item.id === scene.value.selectedId,
+      ) ?? null,
+  )
+  const selectedState = computed<SceneState | null>(() =>
+    selected.value
+      ? sampleSceneInstance(selected.value, scene.value.timeline, frame.value)
+      : null,
+  )
+  const canUndo = computed(() => past.value.length > 0)
+  const canRedo = computed(() => future.value.length > 0)
+  const canAdd = computed(
+    () => scene.value.instances.length < MAX_SCENE_INSTANCES,
+  )
+  const canKey = computed(() => sceneKeyCount(scene.value) < MAX_SCENE_KEYS)
+
+  function pause() {
+    if (!playing.value) return
+    cancelAnimationFrame(token)
+    playing.value = false
+    frame.value = Math.round(frame.value) % scene.value.timeline.frames
+  }
+
+  function forget() {
+    past.value = []
+    future.value = []
+    lastEdit = { tag: '', at: 0 }
+  }
+
+  function open(next: AnimatorScene) {
+    pause()
+    forget()
+    frame.value = 0
+    joint.value = null
+    scene.value = next
+  }
 
   function clear() {
-    scene.value = emptyAnimatorScene()
+    open(emptyAnimatorScene())
+    copiedPose.value = null
   }
 
   watch(owner, clear, { flush: 'sync' })
 
+  function commit(next: AnimatorScene, tag = '') {
+    if (owner.value === null || next === scene.value) return false
+    const now = Date.now()
+    const merges =
+      tag !== '' && tag === lastEdit.tag && now - lastEdit.at < MERGE_MS
+    if (!merges) past.value = [...past.value, scene.value].slice(-HISTORY)
+    future.value = []
+    lastEdit = { tag, at: now }
+    scene.value = next
+    return true
+  }
+
+  function step(source: typeof past, target: typeof past) {
+    const next = source.value.at(-1)
+    if (owner.value === null || !next) return
+    pause()
+    source.value = source.value.slice(0, -1)
+    target.value = [...target.value, scene.value]
+    lastEdit = { tag: '', at: 0 }
+    scene.value = next
+    frame.value = Math.min(frame.value, next.timeline.frames - 1)
+    if (!selected.value) joint.value = null
+  }
+
+  function undo() {
+    step(past, future)
+  }
+
+  function redo() {
+    step(future, past)
+  }
+
+  function freeSpot(): SceneTransform {
+    const taken = scene.value.instances.map(
+      (item) =>
+        sampleSceneInstance(item, scene.value.timeline, frame.value).transform
+          .position,
+    )
+    const spots = [0, 1, 2].flatMap((row) =>
+      SLOTS.map((slot) => [slot * SPACING, 0, row * -SPACING] as const),
+    )
+    const spot = spots.find(([x, , z]) =>
+      taken.every((at) => Math.hypot(at[0] - x, at[2] - z) > SPACING * 0.6),
+    )
+    return {
+      ...defaultSceneTransform(),
+      position: spot ? [...spot] : [0, 0, 0],
+    }
+  }
+
   function add(assetId: SceneAssetId) {
-    if (owner.value === null) return
-    scene.value = addSceneInstance(scene.value, assetId, crypto.randomUUID())
+    pause()
+    if (
+      commit(
+        addSceneInstance(scene.value, assetId, crypto.randomUUID(), freeSpot()),
+      )
+    )
+      joint.value = null
   }
 
   function duplicate(id: string) {
-    if (owner.value === null) return
-    scene.value = duplicateSceneInstance(scene.value, id, crypto.randomUUID())
+    const source = scene.value.instances.find((item) => item.id === id)
+    if (!source) return
+    pause()
+    const from = sampleSceneInstance(source, scene.value.timeline, frame.value)
+      .transform.position
+    const to = freeSpot().position
+    if (
+      commit(
+        duplicateSceneInstance(scene.value, id, crypto.randomUUID(), [
+          to[0] - from[0],
+          0,
+          to[2] - from[2],
+        ]),
+      )
+    )
+      joint.value = null
   }
 
-  function select(id: string | null) {
+  function select(id: string | null, part: PoseJoint | null = null) {
     if (owner.value === null) return
     scene.value = selectSceneInstance(scene.value, id)
+    joint.value = id ? part : null
   }
 
-  function transform(id: string, next: SceneTransform) {
-    if (owner.value === null) return
-    scene.value = setSceneTransform(scene.value, id, next)
-  }
-
-  function reset(id: string) {
-    if (owner.value === null) return
-    scene.value = resetSceneTransform(scene.value, id)
+  function rename(id: string, name: string) {
+    commit(updateSceneInstance(scene.value, id, { name: name.trim() }))
   }
 
   function remove(id: string) {
-    if (owner.value === null) return
-    scene.value = removeSceneInstance(scene.value, id)
+    pause()
+    commit(removeSceneInstance(scene.value, id))
+    if (!selected.value) joint.value = null
+  }
+
+  function edit(id: string, change: Partial<SceneState>, tag: string) {
+    pause()
+    commit(
+      editSceneState(scene.value, id, frame.value, change),
+      `${id}:${frame.value}:${tag}`,
+    )
+  }
+
+  function transform(id: string, next: SceneTransform) {
+    edit(id, { transform: next }, 'transform')
+  }
+
+  function reset(id: string) {
+    edit(id, { transform: defaultSceneTransform() }, '')
+  }
+
+  function setPose(id: string, pose: ScenePose) {
+    edit(id, { pose }, '')
+  }
+
+  function turnJoint(id: string, part: PoseJoint, angles: PoseRotation) {
+    const instance = scene.value.instances.find((item) => item.id === id)
+    if (!instance) return
+    const { pose } = sampleSceneInstance(
+      instance,
+      scene.value.timeline,
+      frame.value,
+    )
+    const next = { ...pose, [part]: angles }
+    if (angles.every((angle) => angle === 0)) delete next[part]
+    edit(id, { pose: next }, part)
+  }
+
+  function copyPose() {
+    if (selectedState.value) copiedPose.value = { ...selectedState.value.pose }
+  }
+
+  function addKey(id: string) {
+    pause()
+    commit(setSceneKey(scene.value, id, frame.value))
+  }
+
+  function addKeys() {
+    pause()
+    commit(
+      scene.value.instances.reduce(
+        (next, item) => setSceneKey(next, item.id, frame.value),
+        scene.value,
+      ),
+    )
+  }
+
+  function removeKey(id: string, at: number) {
+    pause()
+    commit(removeSceneKey(scene.value, id, at))
+  }
+
+  function clearKeys(id: string) {
+    pause()
+    commit(clearSceneKeys(scene.value, id, frame.value))
+  }
+
+  function setTimeline(change: Partial<SceneTimeline>) {
+    pause()
+    const at = frame.value / scene.value.timeline.frames
+    if (!commit(setSceneTimeline(scene.value, change), 'timeline')) return
+    const { frames } = scene.value.timeline
+    frame.value = Math.min(frames - 1, Math.round(at * frames))
+  }
+
+  function scrub(next: number) {
+    pause()
+    frame.value = Math.min(
+      scene.value.timeline.frames - 1,
+      Math.max(0, Math.round(next)),
+    )
+  }
+
+  function play() {
+    if (owner.value === null || playing.value) return
+    const { timeline } = scene.value
+    if (timeline.mode === 'once' && frame.value >= timeline.frames - 1)
+      frame.value = 0
+    const start =
+      performance.now() - timelineSeconds(timeline, frame.value) * 1000
+    playing.value = true
+    const tick = (now: number) => {
+      if (!playing.value) return
+      frame.value = timelineFrame(timeline, (now - start) / 1000)
+      if (timeline.mode === 'once' && frame.value >= timeline.frames - 1)
+        return pause()
+      token = requestAnimationFrame(tick)
+    }
+    token = requestAnimationFrame(tick)
+  }
+
+  function serialize() {
+    return JSON.stringify(scene.value)
   }
 
   function restore(raw: string) {
     if (owner.value === null) return false
     const next = readAnimatorScene(raw)
     if (!next) return false
-    scene.value = next
+    open(next)
     return true
   }
 
   return {
     scene,
+    frame,
+    playing,
+    joint,
+    copiedPose,
+    selected,
+    selectedState,
+    canUndo,
+    canRedo,
+    canAdd,
+    canKey,
     add,
     duplicate,
     select,
+    rename,
     transform,
     reset,
     remove,
+    setPose,
+    turnJoint,
+    copyPose,
+    addKey,
+    addKeys,
+    removeKey,
+    clearKeys,
+    setTimeline,
+    scrub,
+    play,
+    pause,
+    undo,
+    redo,
+    serialize,
     restore,
     clear,
   }

@@ -35,7 +35,20 @@ import { listTextWorkers } from './textWorkerRegistry'
 import { userIsAdmin } from './authUser'
 import { openTextJobRequest, openTextJobResult } from './sealedJob'
 import { findForumRoom, roomPosts, type ForumRoomInfo } from './forumRooms'
-import { forumBotAs } from './forumBotCrafts'
+import {
+  applyForumBotCraft,
+  forumBotAs,
+  forumBotCrafts,
+  type StoredCraft,
+} from './forumBotCrafts'
+import {
+  confirmTurnClaimable,
+  loadDrawingArtJobsById,
+  loadRunFilmsByRunId,
+  loadStartTurnBatch,
+  loadWritingJobsById,
+  uniquePositiveIds,
+} from './forumBotBatch'
 import {
   forumBotPlace,
   givenUp,
@@ -199,18 +212,17 @@ type Owner = {
   showsMature: boolean
 }
 
-/** The bot's owner while the bot may run: approved, on, and not blocked. */
-async function runnableOwner(
-  bot: BotRow,
-  needsEnabled = true,
-): Promise<Owner | null> {
-  if (!bot.isActive || !bot.approvedAt || (needsEnabled && !bot.enabled)) {
-    return null
-  }
-  const user = await prisma.user.findUnique({
-    where: { id: bot.userId },
-    include: { UserRoles: { select: { role: true } } },
-  })
+type OwnerUserRow = Prisma.UserGetPayload<{
+  include: { UserRoles: { select: { role: true } } }
+}>
+
+function isBotRunnable(bot: BotRow, needsEnabled = true): boolean {
+  return Boolean(
+    bot.isActive && bot.approvedAt && (!needsEnabled || bot.enabled),
+  )
+}
+
+function toOwner(user: OwnerUserRow | null): Owner | null {
   if (!user?.isActive || user.isRestricted) return null
   return {
     id: user.id,
@@ -218,6 +230,41 @@ async function runnableOwner(
     isAdmin: userIsAdmin(user),
     showsMature: effectiveShowMature(user),
   }
+}
+
+/** The bot's owner while the bot may run: approved, on, and not blocked. */
+async function runnableOwner(
+  bot: BotRow,
+  needsEnabled = true,
+): Promise<Owner | null> {
+  if (!isBotRunnable(bot, needsEnabled)) return null
+  const user = await prisma.user.findUnique({
+    where: { id: bot.userId },
+    include: { UserRoles: { select: { role: true } } },
+  })
+  return toOwner(user)
+}
+
+async function runnableOwners(
+  bots: readonly BotRow[],
+  needsEnabled = true,
+): Promise<Map<number, Owner>> {
+  const userIds = uniquePositiveIds(
+    bots
+      .filter((bot) => isBotRunnable(bot, needsEnabled))
+      .map((bot) => bot.userId),
+  )
+  if (!userIds.length) return new Map()
+  const users = await prisma.user.findMany({
+    where: { id: { in: userIds } },
+    include: { UserRoles: { select: { role: true } } },
+  })
+  const owners = new Map<number, Owner>()
+  for (const user of users) {
+    const owner = toOwner(user)
+    if (owner) owners.set(user.id, owner)
+  }
+  return owners
 }
 
 /** The forum a bot may work in now, or null once it lost its place there. */
@@ -933,25 +980,44 @@ async function startTurns(now: Date): Promise<number> {
   let free =
     MAX_WRITING -
     (await prisma.forumBotRun.count({ where: { outcome: 'WRITING' } }))
+  if (free <= 0) return 0
+  const { rawBots, busy, pending } = await loadStartTurnBatch(prisma, due)
+  if (!pending.length) return 0
+  const pendingBotIds = new Set(pending.map((schedule) => schedule.botId))
+  const syncedBots = await asTheyAre(
+    rawBots.filter((bot) => pendingBotIds.has(bot.id)),
+  )
+  const botsById = new Map(syncedBots.map((bot) => [bot.id, bot]))
+  const craftBotIds = new Set<number>()
+  for (const schedule of pending) {
+    const row = botsById.get(schedule.botId)
+    const kind = forumBotCraftFor(schedule.action)
+    if (row && kind && kind !== row.kind) craftBotIds.add(row.id)
+  }
+  const craftBots = [...craftBotIds].map((id) => botsById.get(id)!)
+  const [craftsByBotId, ownersByUserId] = await Promise.all([
+    craftBots.length
+      ? forumBotCrafts(craftBots)
+      : Promise.resolve(new Map<number, StoredCraft[]>()),
+    runnableOwners(syncedBots),
+  ])
   let started = 0
-  for (const schedule of due) {
+  for (const schedule of pending) {
     if (free <= 0) break
-    const row = await prisma.forumBot.findUnique({
-      where: { id: schedule.botId },
-    })
-    const bot = row && (await atWork(row, schedule.action))
-    const owner = bot && (await runnableOwner(bot))
     // Its last turn here is not done yet, so this one waits for it.
-    const busy = await prisma.forumBotRun.count({
-      where: {
-        botId: schedule.botId,
-        ...(schedule.room === EVERY_FORUM ? {} : { room: schedule.room }),
-        action: schedule.action,
-        trigger: { not: 'POOL' },
-        outcome: { in: ['WRITING', 'DRAWING'] },
-      },
-    })
-    if (busy) continue
+    if (busy.has(schedule)) continue
+    const row = botsById.get(schedule.botId) ?? null
+    const bot =
+      row &&
+      applyForumBotCraft(
+        row,
+        forumBotCraftFor(schedule.action),
+        craftsByBotId.get(row.id),
+      )
+    const owner =
+      bot && isBotRunnable(bot, true)
+        ? (ownersByUserId.get(bot.userId) ?? null)
+        : null
     const place = bot && owner ? await placeOf(bot, owner, schedule, now) : null
     const room = place?.room
     if (
@@ -986,21 +1052,90 @@ async function startTurns(now: Date): Promise<number> {
       })
       continue
     }
+    const claimable = await confirmTurnClaimable(prisma, schedule, bot, toOwner)
+    if (claimable.status === 'busy') {
+      if (schedule.room !== EVERY_FORUM) {
+        busy.mark({
+          botId: schedule.botId,
+          room: schedule.room,
+          action: schedule.action,
+        })
+      }
+      continue
+    }
+    if (claimable.status !== 'ok') {
+      if (claimable.status === 'bot-unrunnable') botsById.delete(bot.id)
+      else ownersByUserId.delete(bot.userId)
+      await prisma.forumBotSchedule.updateMany({
+        where: { id: schedule.id, nextRunAt: slotAt },
+        data: { nextRunAt: null },
+      })
+      continue
+    }
+    const activeOwner = claimable.owner
+    ownersByUserId.set(bot.userId, activeOwner)
+    let activePlace = place
+    let activeRoom = room
+    let activeOffer = offer
+    if (
+      activeOwner.isAdmin !== owner.isAdmin ||
+      activeOwner.showsMature !== owner.showsMature
+    ) {
+      const refreshedPlace = await placeOf(bot, activeOwner, schedule, now)
+      const refreshedRoom = refreshedPlace?.room
+      if (
+        !refreshedPlace ||
+        !refreshedRoom ||
+        !forumRoomTakes(refreshedRoom, schedule.action as ForumBotAction)
+      ) {
+        await prisma.forumBotSchedule.updateMany({
+          where: { id: schedule.id, nextRunAt: slotAt },
+          data: { nextRunAt: null },
+        })
+        continue
+      }
+      activePlace = refreshedPlace
+      activeRoom = refreshedRoom
+      activeOffer =
+        schedule.action === 'FILM'
+          ? await filmOffer(bot, activeRoom, now)
+          : null
+      if (activeOffer && 'reason' in activeOffer) continue
+      if (
+        schedule.calledTo &&
+        !(await canStillAnswer(bot, activeRoom, schedule, now))
+      ) {
+        await prisma.forumBotSchedule.updateMany({
+          where: { id: schedule.id, nextRunAt: slotAt },
+          data: {
+            nextRunAt: schedule.beatAt ?? now,
+            beatAt: null,
+            calledTo: null,
+          },
+        })
+        continue
+      }
+    }
     // Require a permissible legacy offer, so no extra film is scheduled.
-    if (offer && !('reason' in offer) && !schedule.calledTo && !place.idle) {
+    if (
+      activeOffer &&
+      !('reason' in activeOffer) &&
+      !schedule.calledTo &&
+      !activePlace.idle
+    ) {
       try {
         const official = await nextOfficialFilmIdea(
-          room,
-          offer.ideas.length > 0,
+          activeRoom,
+          activeOffer.ideas.length > 0,
         )
         if (official && !(await spentToday(bot, schedule.action, now))) {
           const prepared = await prepareDirectorFilm({
             bot,
-            ownerIsAdmin: owner.isAdmin,
-            room,
+            ownerIsAdmin: activeOwner.isAdmin,
+            room: activeRoom,
           })
           const booked = await bookOfficialFilm(
-            room,
+            activeRoom,
             official,
             {
               id: schedule.id,
@@ -1017,6 +1152,11 @@ async function startTurns(now: Date): Promise<number> {
               ),
           )
           if (booked === 'started') {
+            busy.mark({
+              botId: schedule.botId,
+              room: schedule.room,
+              action: 'FILM',
+            })
             started += 1
             continue
           }
@@ -1046,13 +1186,14 @@ async function startTurns(now: Date): Promise<number> {
       },
     })
     if (won.count !== 1) continue // another poll took this turn
-    const spent = (await spentToday(bot, schedule.action, now)) ?? place.idle
+    const spent =
+      (await spentToday(bot, schedule.action, now)) ?? activePlace.idle
     if (spent) {
       await prisma.forumBotRun.createMany({
         data: [
           {
             botId: bot.id,
-            room: room.slug,
+            room: activeRoom.slug,
             action: schedule.action,
             trigger: 'SLOT',
             scheduleId: schedule.id,
@@ -1066,33 +1207,46 @@ async function startTurns(now: Date): Promise<number> {
       continue
     }
     try {
-      if (offer) {
-        const { ideas } = offer
+      if (activeOffer) {
+        const { ideas } = activeOffer
         await startFilmTurn({
           bot,
-          owner,
-          room,
+          owner: activeOwner,
+          room: activeRoom,
           schedule,
           trigger: 'SLOT',
           slotAt,
           ideas,
+        })
+        busy.mark({
+          botId: bot.id,
+          room: schedule.room,
+          action: 'FILM',
         })
         started += 1
         continue
       }
       await startTurn({
         bot,
-        place,
+        place: activePlace,
         schedule,
         trigger: 'SLOT',
         slotAt,
         model,
         now,
       })
+      busy.mark({
+        botId: bot.id,
+        room: activeRoom.slug,
+        action: schedule.action,
+      })
       free -= 1
       started += 1
     } catch (error) {
-      console.warn(`[forum-bots] turn of bot ${bot.id}:`, failure(room, error))
+      console.warn(
+        `[forum-bots] turn of bot ${bot.id}:`,
+        failure(activeRoom, error),
+      )
     }
   }
   return started
@@ -1206,22 +1360,11 @@ async function finishWriting(now: Date): Promise<number> {
     orderBy: { id: 'asc' },
     take: 20,
   })
+  if (!runs.length) return 0
+  const jobsById = await loadWritingJobsById(prisma.textJob, runs)
   let finished = 0
   for (const run of runs) {
-    const job = run.textJobId
-      ? await prisma.textJob.findUnique({
-          where: { id: run.textJobId },
-          select: {
-            status: true,
-            provider: true,
-            model: true,
-            priority: true,
-            idempotencyKey: true,
-            request: true,
-            result: true,
-          },
-        })
-      : null
+    const job = run.textJobId ? (jobsById.get(run.textJobId) ?? null) : null
     if (!job) {
       // The row is written just before its job, so give it a moment.
       if (now.getTime() - run.createdAt.getTime() > 10 * 60_000) {
@@ -1887,13 +2030,10 @@ export async function finishForumBotPictures(
       orderBy: { id: 'asc' },
       take: 40,
     })
+    if (!runs.length) return 0
+    const jobsById = await loadDrawingArtJobsById(prisma.artJob, runs)
     for (const run of runs) {
-      const job = run.artJobId
-        ? await prisma.artJob.findUnique({
-            where: { id: run.artJobId },
-            select: { status: true },
-          })
-        : null
+      const job = run.artJobId ? (jobsById.get(run.artJobId) ?? null) : null
       if (job?.status === 'PENDING' || job?.status === 'RUNNING') continue
       if (await finishPicture(run, job?.status === 'DONE')) published += 1
     }
@@ -1967,17 +2107,12 @@ async function finishFilms(now: Date): Promise<number> {
     orderBy: { id: 'asc' },
     take: 20,
   })
+  const filmsByRunId = await loadRunFilmsByRunId(
+    prisma.fifteenSecondsFilm,
+    runs,
+  )
   for (const run of runs) {
-    const film = await prisma.fifteenSecondsFilm.findFirst({
-      where: { botRunId: run.id },
-      select: {
-        status: true,
-        error: true,
-        isPublic: true,
-        roomId: true,
-        title: true,
-      },
-    })
+    const film = filmsByRunId.get(run.id) ?? null
     if (!film) {
       if (now.getTime() - run.createdAt.getTime() > 10 * 60_000) {
         await settle(run, { outcome: 'FAILED', detail: 'Its film is gone.' })

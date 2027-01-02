@@ -12,6 +12,11 @@ import {
   seedBotsHelper,
   fetchAllBots,
 } from './helpers/botHelper'
+import {
+  buildBotFieldGenerationPrompt,
+  normalizeBotGenerationFields,
+  parseBotFieldGenerationResponse,
+} from './helpers/botFieldGeneration'
 import { performFetch, handleError } from './utils'
 import { loadSnapshot, markSnapshotActive } from './helpers/snapshotLoader'
 import { mergeDefinedRecord, reconcileRecordsById } from './helpers/recordMerge'
@@ -301,28 +306,56 @@ export const useBotStore = defineStore('botStore', () => {
     try {
       clearError()
 
-      const response = await performFetch<Partial<Bot>>('/api/bots/generate', {
-        method: 'POST',
-        body: JSON.stringify({
-          bot: botForm.value,
-          fieldsToUpgrade,
-        }),
-        headers: { 'Content-Type': 'application/json' },
-      })
+      const validFields = normalizeBotGenerationFields(fieldsToUpgrade)
 
-      if (response.success && response.data) {
-        setBotForm(response.data)
-
-        return {
-          success: true,
-          message: `Updated ${fieldsToUpgrade.length} bot field${
-            fieldsToUpgrade.length === 1 ? '' : 's'
-          }.`,
-          data: response.data,
-        }
+      if (validFields.length === 0) {
+        throw new Error('Select at least one text field to update.')
       }
 
-      throw new Error(response.message || 'Failed to generate bot fields')
+      const { system, prompt } = buildBotFieldGenerationPrompt(
+        botForm.value as Record<string, unknown>,
+        validFields,
+      )
+
+      const response = await performFetch<{ text?: string }>(
+        '/api/generate/text',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            system,
+            prompt,
+            temperature: 0.7,
+            maxTokens: 1000,
+            stream: false,
+          }),
+          headers: { 'Content-Type': 'application/json' },
+        },
+        1,
+        60_000,
+      )
+
+      if (!response.success) {
+        throw new Error(response.message || 'Failed to generate bot fields')
+      }
+
+      const rawText =
+        typeof response.data?.text === 'string' ? response.data.text : ''
+      const updates = parseBotFieldGenerationResponse(rawText, validFields)
+      const updatedCount = Object.keys(updates).length
+
+      if (updatedCount === 0) {
+        throw new Error('AI response did not include any requested bot fields.')
+      }
+
+      setBotForm(updates)
+
+      return {
+        success: true,
+        message: `Updated ${updatedCount} bot field${
+          updatedCount === 1 ? '' : 's'
+        }.`,
+        data: updates as Partial<Bot>,
+      }
     } catch (error: unknown) {
       handleError(error, 'generating bot fields')
       setLastError(error, 'Failed to generate bot fields')

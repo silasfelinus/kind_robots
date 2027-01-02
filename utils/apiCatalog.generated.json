@@ -3995,13 +3995,13 @@
       "file": "server/api/characters/batch.post.ts"
     },
     {
-      "method": "ANY",
+      "method": "POST",
       "path": "/api/characters/generate",
       "group": "characters",
       "section": "stories",
       "auth": "user",
-      "summary": "Handle characters generate.",
-      "file": "server/api/characters/generate.ts"
+      "summary": "Generate (characters).",
+      "file": "server/api/characters/generate.post.ts"
     },
     {
       "method": "POST",

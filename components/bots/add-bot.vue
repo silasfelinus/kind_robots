@@ -666,18 +666,12 @@ const aiFields: Array<{
     description: 'Refresh example output.',
     icon: 'kind-icon:chat',
   },
-  {
-    key: 'avatarImage',
-    label: 'Avatar',
-    description: 'Protect or refresh avatar path.',
-    icon: 'kind-icon:image',
-  },
 ]
 
 const fieldsToUpgrade = computed(() => {
   return aiFields
     .filter((field) => {
-      return Boolean(useGenerated[field.key]) && !Boolean(keepField[field.key])
+      return Boolean(useGenerated[field.key]) && !keepField[field.key]
     })
     .map((field) => field.key)
 })

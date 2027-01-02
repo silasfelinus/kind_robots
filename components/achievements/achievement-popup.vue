@@ -160,7 +160,7 @@ async function handleDialogOpen(label: string): Promise<void> {
   }
 
   await nextTick()
-  if (!isOpen.value) return
+  if (!isOpen.value || !isDialogActive || !dialogRef.value) return
   focusFirstElement(dialogRef.value)
   triggerConfetti(label)
 }

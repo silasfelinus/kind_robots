@@ -1,6 +1,6 @@
 ---
 contentType: tab
-channelKey: admin
+channelKey: projects
 tabKey: timeline-of-everything
 label: Timeline of Everything
 title: A Timeline of Everything

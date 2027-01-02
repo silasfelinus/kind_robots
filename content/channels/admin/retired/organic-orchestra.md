@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: organic-orchestra
+parentTabKey: retired
 label: Squish Workshop
 title: Squish Workshop
 subtitle: Play, tune and judge the sounds of Alien Midwife

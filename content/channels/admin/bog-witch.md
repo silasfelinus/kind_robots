@@ -2,7 +2,8 @@
 contentType: tab
 channelKey: admin
 tabKey: bog-witch-art
-label: Bog Witch
+navigation: false
+label: Bog Witch Art Room
 title: Bog Witch Art Room
 subtitle: Every picture painted for the bog so far
 summary: Look through every picture in Bog Witch.

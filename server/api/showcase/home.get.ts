@@ -16,10 +16,10 @@
 // admin's private work never leaks onto the front page by accident. Anything
 // personal (your drafts, your queue) belongs on /dashboard, not here.
 
-import { defineEventHandler, setHeader } from 'h3'
 import type { Prisma } from '~/prisma/generated/prisma/client'
 import prisma from '@/server/utils/prisma'
 import { errorHandler } from '@/server/utils/error'
+import { createHomeShowcaseHandler } from '@/server/utils/homeShowcaseCache'
 import { AUDIO_FILE_TYPES } from '@/utils/artImageSource'
 import { PROJECT_PLACEMENTS, placementLiveUrl } from '@/utils/projectPlacements'
 import { readConductorProjection } from '@/server/utils/conductorProjectionDb'
@@ -988,10 +988,34 @@ async function loadProjects(): Promise<ShowcaseCard[]> {
   )
 }
 
-export default defineEventHandler(async (event) => {
-  try {
-    const [
-      hero,
+async function loadHomeShowcase(): Promise<HomeShowcase> {
+  const [
+    hero,
+    art,
+    animations,
+    dreams,
+    characters,
+    bots,
+    rewards,
+    scenarios,
+    facets,
+    projects,
+  ] = await Promise.all([
+    loadHero(),
+    loadArtRail(),
+    loadAnimationRail(),
+    loadDreamRail(),
+    loadCharacterRail(),
+    loadBotRail(),
+    loadRewardRail(),
+    loadScenarioRail(),
+    loadFacetRail(),
+    loadProjects(),
+  ])
+
+  return {
+    hero,
+    rails: {
       art,
       animations,
       dreams,
@@ -1000,65 +1024,19 @@ export default defineEventHandler(async (event) => {
       rewards,
       scenarios,
       facets,
-      projects,
-    ] = await Promise.all([
-      loadHero(),
-      loadArtRail(),
-      loadAnimationRail(),
-      loadDreamRail(),
-      loadCharacterRail(),
-      loadBotRail(),
-      loadRewardRail(),
-      loadScenarioRail(),
-      loadFacetRail(),
-      loadProjects(),
-    ])
-
-    const data: HomeShowcase = {
-      hero,
-      rails: {
-        art,
-        animations,
-        dreams,
-        characters,
-        bots,
-        rewards,
-        scenarios,
-        facets,
-      },
-      projects,
-      generatedAt: new Date().toISOString(),
-    }
-
-    /*
-     * The payload is entirely public and changes only as fast as the queue
-     * lands new work, so a shared minute of caching absorbs a burst of first
-     * visits without ever showing one user another user's content.
-     */
-    setHeader(event, 'cache-control', 'public, max-age=60, s-maxage=60')
-    event.node.res.statusCode = 200
-
-    return {
-      success: true,
-      message: 'Home showcase loaded successfully.',
-      data,
-    }
-  } catch (error: unknown) {
-    /*
-     * A FIXED message, unlike most routes in this repo, which forward
-     * `handled.message`. This one is unauthenticated and its failures render
-     * inside a visible note on the front page, so a database error would put a
-     * full Prisma query dump in front of every stranger who happens to visit
-     * during an outage. errorHandler has already logged the real cause with its
-     * detail intact, which is where it is useful.
-     */
-    const handled = errorHandler(error)
-    event.node.res.statusCode = handled.statusCode || 500
-
-    return {
-      success: false,
-      message: "The showcase couldn't be loaded just now.",
-      data: null,
-    }
+    },
+    projects,
+    generatedAt: new Date().toISOString(),
   }
+}
+
+/*
+ * The payload is entirely public and changes only as fast as the queue lands
+ * new work, so a 60-second single-flight server cache + shared Cache-Control
+ * absorbs cold visitor bursts without running the 10-loader fan-out per visit
+ * or caching failed responses. Error responses keep a FIXED message so a
+ * database outage never surfaces raw Prisma details on the front page.
+ */
+export default createHomeShowcaseHandler(loadHomeShowcase, {
+  onError: errorHandler,
 })

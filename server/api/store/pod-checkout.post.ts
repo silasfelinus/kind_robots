@@ -28,6 +28,10 @@ import { requireApiUser } from '~/server/utils/authGuard'
 import { ensureStripeCustomerId } from '~/server/utils/stripeCustomer'
 import { checkPrintEligibility } from '../art/utils/printEligibility'
 import { POD_CATALOG } from './podCatalog'
+import {
+  assertPodCatalogItemFulfillable,
+  resolveStripeReturnBaseUrl,
+} from '~/server/utils/giftshopCheckout'
 
 let stripe: Stripe | null = null
 
@@ -94,6 +98,8 @@ export default defineEventHandler(async (event) => {
     const { printType, catalogEntry, artImageId, quantity } = parseBody(
       await readBody<unknown>(event),
     )
+    assertPodCatalogItemFulfillable(printType)
+    const baseUrl = resolveStripeReturnBaseUrl()
 
     const image = await prisma.artImage.findUnique({
       where: { id: artImageId },
@@ -163,8 +169,11 @@ export default defineEventHandler(async (event) => {
         productSlug: product.slug,
         userId: String(user.id),
       },
-      success_url: `${process.env.BASE_URL}/shop/success`,
-      cancel_url: `${process.env.BASE_URL}/shop/cancel`,
+      success_url: new URL(
+        '/shop/success?session_id={CHECKOUT_SESSION_ID}',
+        baseUrl,
+      ).toString(),
+      cancel_url: new URL('/shop/cancel', baseUrl).toString(),
     })
 
     event.node.res.statusCode = 200

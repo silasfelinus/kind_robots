@@ -7,6 +7,11 @@ import { requireApiUser } from '~/server/utils/authGuard'
 import { ensureStripeCustomerId } from '~/server/utils/stripeCustomer'
 import { cartItems } from '@/stores/seeds/cartItems'
 import { checkPrintEligibility } from '../art/utils/printEligibility'
+import {
+  assertGiftshopCartItemsFulfillable,
+  resolveStripeProductImages,
+  resolveStripeReturnBaseUrl,
+} from '~/server/utils/giftshopCheckout'
 
 let stripe: Stripe | null = null
 
@@ -164,6 +169,8 @@ export default defineEventHandler(async (event) => {
   try {
     const { user, isAdmin } = await requireApiUser(event)
     const cart = parseCart(await readBody<unknown>(event))
+    assertGiftshopCartItemsFulfillable(cart)
+    const baseUrl = resolveStripeReturnBaseUrl()
     const stripeClient = getStripeClient()
 
     // Re-check print eligibility server-side for every art-requiring line
@@ -223,12 +230,14 @@ export default defineEventHandler(async (event) => {
         })
       }
 
+      const images = resolveStripeProductImages(item.image, baseUrl)
+
       return {
         price_data: {
           currency: 'usd',
           product_data: {
             name: item.label,
-            images: [item.image],
+            ...(images ? { images } : {}),
             description: item.description,
           },
           unit_amount: Math.round(item.price * 100),
@@ -256,8 +265,11 @@ export default defineEventHandler(async (event) => {
         kind: 'giftshop_checkout',
         userId: String(user.id),
       },
-      success_url: `${process.env.BASE_URL}/shop/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${process.env.BASE_URL}/shop/cancel`,
+      success_url: new URL(
+        '/shop/success?session_id={CHECKOUT_SESSION_ID}',
+        baseUrl,
+      ).toString(),
+      cancel_url: new URL('/shop/cancel', baseUrl).toString(),
     })
 
     event.node.res.statusCode = 200

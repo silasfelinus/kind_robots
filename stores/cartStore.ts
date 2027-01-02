@@ -7,6 +7,7 @@ import {
   safeRemoveLocalStorage,
   safeSetLocalStorage,
 } from '@/stores/helpers/safeStorage'
+import { DEFAULT_CART_ITEM_IMAGE } from '@/stores/seeds/cartItems'
 
 export interface CartItem {
   id: string
@@ -60,6 +61,14 @@ function normalizePrice(price: number): number {
   return Math.max(0, Number(price.toFixed(2)))
 }
 
+function normalizeImageUrl(imageUrl: string): string {
+  const trimmed = imageUrl.trim()
+  if (!trimmed || trimmed.startsWith('/img/products/')) {
+    return DEFAULT_CART_ITEM_IMAGE
+  }
+  return trimmed
+}
+
 export const useCartStore = defineStore('cartStore', () => {
   const items = ref<CartItem[]>([])
   const isOpen = ref(false)
@@ -101,6 +110,7 @@ export const useCartStore = defineStore('cartStore', () => {
     return {
       ...newItem,
       id: `${newItem.type}-${newItem.artImageId}`,
+      imageUrl: normalizeImageUrl(newItem.imageUrl),
       quantity: normalizeQuantity(newItem.quantity),
       price: normalizePrice(newItem.price),
     }
@@ -210,6 +220,7 @@ export const useCartStore = defineStore('cartStore', () => {
         .filter((item): item is CartItem => isCartItem(item))
         .map((item) => ({
           ...item,
+          imageUrl: normalizeImageUrl(item.imageUrl),
           quantity: normalizeQuantity(item.quantity),
           price: normalizePrice(item.price),
         }))

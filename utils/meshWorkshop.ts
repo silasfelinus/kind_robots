@@ -61,7 +61,7 @@ export type MeshProof = {
 }
 
 export type MeshRepair = {
-  bytes: Uint8Array | null
+  bytes: Uint8Array<ArrayBuffer> | null
   changes: MeshChanges
   proof: MeshProof | null
 }

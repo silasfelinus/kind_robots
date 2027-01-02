@@ -133,7 +133,10 @@ function count(value: unknown): value is number {
   return Number.isSafeInteger(value) && (value as number) >= 0
 }
 
-export function buildGlb(doc: GlbDocument, bin: Uint8Array): Uint8Array {
+export function buildGlb(
+  doc: GlbDocument,
+  bin: Uint8Array,
+): Uint8Array<ArrayBuffer> {
   const json = new TextEncoder().encode(JSON.stringify(doc))
   const jsonBytes = align(json.byteLength)
   const binBytes = align(bin.byteLength)

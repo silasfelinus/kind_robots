@@ -8,10 +8,21 @@
       <div class="flex min-w-0 flex-1 items-center gap-2 text-sm font-bold">
         <Icon name="kind-icon:music" class="size-4 shrink-0 text-primary" />
         <span class="truncate">Kind Band</span>
+        <NuxtLink
+          v-if="show === 'nam' && userStore.initialized && userStore.isAdmin"
+          to="/admin/nam-edition"
+          class="btn btn-outline btn-xs ml-auto shrink-0"
+        >
+          NAM Edition Voices
+        </NuxtLink>
         <button
           v-if="canFill"
           type="button"
-          class="btn btn-outline btn-xs ml-auto shrink-0"
+          class="btn btn-outline btn-xs shrink-0"
+          :class="{
+            'ml-auto':
+              show !== 'nam' || !userStore.initialized || !userStore.isAdmin,
+          }"
           @click="fill"
         >
           Full screen
@@ -30,12 +41,14 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { useUserStore } from '~/stores/userStore'
 import { HERO_INSTRUMENTS } from '~/utils/kindBand/hero/instruments'
 import type { HeroInstrumentId } from '~/utils/kindBand/hero/instruments'
 import type { KindBandShow } from '~/utils/kindBand/game'
 
 const hall = ref<HTMLElement | null>(null)
 const canFill = ref(false)
+const userStore = useUserStore()
 const route = useRoute()
 const asked = computed(() => {
   const id = String(route.query.hero ?? '') as HeroInstrumentId

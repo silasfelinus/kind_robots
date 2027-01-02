@@ -2,6 +2,7 @@
 contentType: tab
 channelKey: admin
 tabKey: command-center
+parentTabKey: retired
 label: Command Center
 title: Command Center
 titleArt: /title-art/admin-command-center.webp

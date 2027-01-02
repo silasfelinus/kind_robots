@@ -16,6 +16,8 @@ import {
   type GlbDocument,
   type GlbPrimitive,
 } from '@/utils/meshGlb'
+import { patchHoles } from '@/utils/meshHoles'
+import { slimPart } from '@/utils/meshSlim'
 
 export { MeshRefusal }
 
@@ -54,6 +56,7 @@ export type MeshChanges = {
 export type MeshProof = {
   trianglesChecked: number
   trianglesRemoved: number
+  trianglesAdded: number
   normalsRebuilt: number
   joints: number
   animations: number
@@ -66,7 +69,19 @@ export type MeshRepair = {
   proof: MeshProof | null
 }
 
+export type MeshFill = {
+  bytes: Uint8Array<ArrayBuffer> | null
+  holesFilled: number
+  openingsLeft: number
+  trianglesAdded: number
+}
+
+export type MeshSlim = { bytes: Uint8Array<ArrayBuffer>; drift: number }
+
 export const MAX_WORKSHOP_TRIANGLES = 500_000
+const MAX_SLIM_DRIFT = 0.003
+const LAYER_GAP = 0.004
+const FAILED_CHECK = 'The repaired copy failed its own check.'
 
 const REWRITABLE_EXTENSIONS =
   /^(KHR_materials_\w+|KHR_texture_\w+|KHR_lights_punctual|KHR_mesh_quantization|EXT_texture_(webp|avif)|VRM|VRMC_(vrm|springBone|materials_mtoon|node_constraint)\w*)$/
@@ -81,6 +96,8 @@ type Cluster = {
   normals: Float64Array | null
   canMove: boolean
 }
+
+type RestPart = { primitive: GlbPrimitive; points: Float64Array }
 
 type Corners = { indices: Uint32Array; blended: boolean }
 
@@ -342,7 +359,7 @@ function openEdges(cluster: Cluster, parts: Corners[]) {
   return open
 }
 
-function restSize(glb: Glb): [number, number, number] {
+function restParts(glb: Glb): RestPart[] {
   const { doc } = glb
   const nodes = doc.nodes ?? []
   const world: Matrix4[] = []
@@ -363,8 +380,7 @@ function restSize(glb: Glb): [number, number, number] {
   }
   const scene = doc.scenes?.[doc.scene ?? 0]
   for (const root of scene?.nodes ?? []) place(root, new Matrix4(), 0)
-  const low = new Vector3(Infinity, Infinity, Infinity)
-  const high = low.clone().negate()
+  const parts: RestPart[] = []
   const point = new Vector3()
   const moved = new Vector3()
   nodes.forEach((node, index) => {
@@ -390,6 +406,8 @@ function restSize(glb: Glb): [number, number, number] {
         joints && primitive.attributes.WEIGHTS_0 !== undefined
           ? readNumbers(glb, primitive.attributes.WEIGHTS_0)
           : null
+      const points = new Float64Array(positions.length)
+      parts.push({ primitive, points })
       for (let at = 0; at < positions.length; at += 3) {
         point.fromArray(positions as unknown as number[], at)
         if (joints && weights) {
@@ -402,16 +420,25 @@ function restSize(glb: Glb): [number, number, number] {
             total += weight
             sum.addScaledVector(moved.copy(point).applyMatrix4(bone), weight)
           }
-          if (!total) continue
-          point.copy(sum.divideScalar(total))
+          if (total) point.copy(sum.divideScalar(total))
         } else point.applyMatrix4(world[index]!)
-        low.min(point)
-        high.max(point)
+        point.toArray(points, at)
       }
     }
   })
-  const size = high.sub(low)
-  return Number.isFinite(size.x) ? [size.x, size.y, size.z] : [0, 0, 0]
+  return parts
+}
+
+function restSize(glb: Glb): [number, number, number] {
+  const low = [Infinity, Infinity, Infinity]
+  const high = [-Infinity, -Infinity, -Infinity]
+  for (const { points } of restParts(glb))
+    points.forEach((value, at) => {
+      low[at % 3] = Math.min(low[at % 3]!, value)
+      high[at % 3] = Math.max(high[at % 3]!, value)
+    })
+  const [x, y, z] = high.map((value, axis) => value - low[axis]!)
+  return Number.isFinite(x) ? [x!, y!, z!] : [0, 0, 0]
 }
 
 function assertRewritable(doc: GlbDocument) {
@@ -437,85 +464,44 @@ function assertRewritable(doc: GlbDocument) {
     )
 }
 
-export function repairMesh(source: Uint8Array): MeshRepair {
-  const glb = parseGlb(source)
-  inspectGlb(glb)
+type Edit = (
+  cluster: Cluster,
+  corners: Corners[],
+) => { streams: Stream[]; lists: number[][] } | null
+
+function rewrite(glb: Glb, edit: Edit): Uint8Array<ArrayBuffer> | null {
   assertRewritable(glb.doc)
   const doc = structuredClone(glb.doc)
-  const changes: MeshChanges = {
-    repeatedVertices: 0,
-    unusedVertices: 0,
-    repeatedTriangles: 0,
-    flatTriangles: 0,
-    rebuiltNormals: 0,
-    flatTrianglesKept: 0,
-    brokenNormalsKept: 0,
-  }
   const fresh = new Map<number, Uint8Array>()
   const clusters = clustersOf(glb)
   const targets = clustersOf({ doc, bin: glb.bin })
   const readers = countReaders(glb.doc, clusters)
+  const write = (index: number, bytes: Uint8Array, count: number) => {
+    if (readers.get(index)!.size > 1)
+      throw new MeshRefusal(
+        'Two parts of this model share the same data, so a repair could damage one.',
+      )
+    fresh.set(index, bytes)
+    const accessor = doc.accessors![index]!
+    accessor.count = count
+    if (accessor.min || accessor.max)
+      Object.assign(accessor, limits(accessor, bytes))
+  }
 
   clusters.forEach((cluster, slot) => {
-    const parts = cluster.primitives.map((primitive) =>
-      cornersOf(glb, cluster, primitive),
-    )
-    if (parts.some((part) => part === null)) return
-    const corners = parts.filter((part) => part !== null)
-    const normals = rebuildNormals(glb, cluster, corners)
-    changes.brokenNormalsKept += normals.kept
-    const streams = cluster.streams.map((stream) =>
-      stream.key === 'NORMAL' && normals.bytes
-        ? { ...stream, bytes: normals.bytes }
-        : stream,
-    )
-    const { plans } = survey(cluster, corners)
-    const same = firstMatches(cluster.vertices, streams)
-    const removed = plans.map(
-      (plan) => new Set([...plan.closed, ...plan.repeated]),
-    )
-    const used = new Uint8Array(cluster.vertices)
-    for (const part of corners)
-      for (const index of part.indices) used[index] = 1
-    const before = used.reduce((total, flag) => total + flag, 0)
-    const order = new Map<number, number>()
-    const lists = corners.map((part, index) => {
-      const list: number[] = []
-      for (let at = 0; at < part.indices.length; at += 3)
-        if (!removed[index]!.has(at))
-          for (let side = 0; side < 3; side++)
-            list.push(same[part.indices[at + side]!]!)
-      if (!list.length)
-        throw new MeshRefusal('A repair would empty one part of this model.')
-      return list
-    })
-    const kept = [...new Set(lists.flat())].sort((a, b) => a - b)
-    kept.forEach((vertex, position) => order.set(vertex, position))
-
-    for (const plan of plans) {
-      changes.flatTriangles += plan.closed.length
-      changes.flatTrianglesKept += plan.flat.length - plan.closed.length
-      changes.repeatedTriangles += plan.repeated.length
-    }
-    changes.rebuiltNormals += normals.rebuilt
-    const unused = cluster.vertices - before
-    const merged = cluster.vertices - unused - kept.length
-    changes.unusedVertices += unused
-    changes.repeatedVertices += merged
-    const trimmed = removed.some((triangles) => triangles.size)
-    if (!trimmed && !normals.rebuilt && kept.length === cluster.vertices) return
-
-    const write = (index: number, bytes: Uint8Array, count: number) => {
-      if (readers.get(index)!.size > 1)
-        throw new MeshRefusal(
-          'Two parts of this model share the same data, so a repair could damage one.',
-        )
-      fresh.set(index, bytes)
-      const accessor = doc.accessors![index]!
-      accessor.count = count
-      if (accessor.min || accessor.max)
-        Object.assign(accessor, limits(accessor, bytes))
-    }
+    const corners = cluster.primitives
+      .map((primitive) => cornersOf(glb, cluster, primitive))
+      .filter((part) => part !== null)
+    if (corners.length < cluster.primitives.length) return
+    const change = edit(cluster, corners)
+    if (!change) return
+    const { streams, lists } = change
+    if (lists.some((list) => !list.length))
+      throw new MeshRefusal('A repair would empty one part of this model.')
+    const used = new Set<number>()
+    for (const list of lists) for (const vertex of list) used.add(vertex)
+    const kept = [...used].sort((a, b) => a - b)
+    const order = new Map(kept.map((vertex, position) => [vertex, position]))
     for (const { index, size, bytes } of streams) {
       const packed = new Uint8Array(kept.length * size)
       kept.forEach((vertex, position) =>
@@ -549,17 +535,229 @@ export function repairMesh(source: Uint8Array): MeshRepair {
       write(primitive.indices, bytes, mapped.length)
     })
   })
+  return fresh.size ? pack(glb, doc, fresh) : null
+}
 
-  if (!fresh.size) return { bytes: null, changes, proof: null }
-  const bytes = pack(glb, doc, fresh)
+export function repairMesh(source: Uint8Array): MeshRepair {
+  const glb = parseGlb(source)
+  inspectGlb(glb)
+  const changes: MeshChanges = {
+    repeatedVertices: 0,
+    unusedVertices: 0,
+    repeatedTriangles: 0,
+    flatTriangles: 0,
+    rebuiltNormals: 0,
+    flatTrianglesKept: 0,
+    brokenNormalsKept: 0,
+  }
+  const bytes = rewrite(glb, (cluster, corners) => {
+    const normals = rebuildNormals(glb, cluster, corners)
+    const streams = cluster.streams.map((stream) =>
+      stream.key === 'NORMAL' && normals.bytes
+        ? { ...stream, bytes: normals.bytes }
+        : stream,
+    )
+    const { plans } = survey(cluster, corners)
+    const same = firstMatches(cluster.vertices, streams)
+    const used = new Set<number>()
+    const kept = new Set<number>()
+    const lists = corners.map(({ indices }, part) => {
+      const { closed, repeated, flat } = plans[part]!
+      const removed = new Set([...closed, ...repeated])
+      changes.flatTriangles += closed.length
+      changes.flatTrianglesKept += flat.length - closed.length
+      changes.repeatedTriangles += repeated.length
+      const list: number[] = []
+      indices.forEach((index, corner) => {
+        used.add(index)
+        if (removed.has(corner - (corner % 3))) return
+        list.push(same[index]!)
+        kept.add(same[index]!)
+      })
+      return list
+    })
+    changes.brokenNormalsKept += normals.kept
+    changes.rebuiltNormals += normals.rebuilt
+    changes.unusedVertices += cluster.vertices - used.size
+    changes.repeatedVertices += used.size - kept.size
+    const trimmed = plans.some(
+      ({ closed, repeated }) => closed.length || repeated.length,
+    )
+    return trimmed || normals.rebuilt || kept.size < cluster.vertices
+      ? { streams, lists }
+      : null
+  })
+  if (!bytes) return { bytes, changes, proof: null }
   const proof = proveRepair(source, bytes)
   const removed = changes.flatTriangles + changes.repeatedTriangles
   if (
     proof.trianglesRemoved !== removed ||
     proof.normalsRebuilt > changes.rebuiltNormals
   )
-    throw new MeshRefusal('The repaired copy failed its own check.')
+    throw new MeshRefusal(FAILED_CHECK)
   return { bytes, changes, proof }
+}
+
+export function fillMeshHoles(source: Uint8Array): MeshFill {
+  const glb = parseGlb(source)
+  inspectGlb(glb)
+  const clusters = clustersOf(glb)
+  const placed = restParts(glb)
+  const parts = placed.flatMap(({ primitive, points }, slot) => {
+    const cluster = clusters.find(({ primitives }) =>
+      primitives.includes(primitive),
+    )!
+    const corners = cornersOf(glb, cluster, primitive)
+    if (!corners) return []
+    return [
+      {
+        points,
+        triangles: corners.indices,
+        look: firstMatches(
+          cluster.vertices,
+          cluster.streams.filter(({ key }) => !/NORMAL$|TANGENT$/.test(key)),
+        ),
+        fillable:
+          !corners.blended &&
+          placed.findIndex((other) => other.primitive === primitive) === slot,
+        primitive,
+      },
+    ]
+  })
+  const { patches, filled, left } = patchHoles(parts)
+  const added = patches.reduce((total, patch) => total + patch.length / 3, 0)
+  const bytes = rewrite(glb, (cluster, corners) => {
+    const extra = cluster.primitives.map(
+      (primitive) =>
+        patches[parts.findIndex((part) => part.primitive === primitive)] ?? [],
+    )
+    if (!extra.some((patch) => patch.length)) return null
+    return {
+      streams: cluster.streams,
+      lists: corners.map(({ indices }, part) => [...indices, ...extra[part]!]),
+    }
+  })
+  if (bytes && proveRepair(source, bytes, added).trianglesAdded !== added)
+    throw new MeshRefusal(FAILED_CHECK)
+  return {
+    bytes,
+    holesFilled: filled,
+    openingsLeft: left,
+    trianglesAdded: added,
+  }
+}
+
+export async function slimMesh(
+  source: Uint8Array,
+  share: number,
+): Promise<MeshSlim> {
+  const glb = parseGlb(source)
+  const before = inspectGlb(glb)
+  const size = Math.hypot(...before.size)
+  const reach = size * MAX_SLIM_DRIFT
+  const clusters = clustersOf(glb)
+  const crowded = crowdedPlaces(glb, clusters, size * LAYER_GAP)
+  const scales = partScales(glb)
+  const lists = new Map<GlbPrimitive, number[]>()
+  let drift = 0
+  for (const [slot, cluster] of clusters.entries()) {
+    const numbers = new Map(
+      cluster.streams.map(({ key, index }) => [key, readNumbers(glb, index)]),
+    )
+    const same = firstMatches(cluster.vertices, cluster.streams)
+    for (const primitive of cluster.primitives) {
+      const corners = cornersOf(glb, cluster, primitive)
+      if (!corners) continue
+      const scale = scales.get(primitive) ?? 1
+      const slimmed = await slimPart({
+        triangles: corners.indices.map((index) => same[index]!),
+        vertices: cluster.vertices,
+        numbers,
+        pinned: crowded[slot]!,
+        share,
+        reach: reach / scale,
+      })
+      lists.set(primitive, slimmed.triangles)
+      drift = Math.max(drift, slimmed.drift * scale)
+    }
+  }
+  const bytes = rewrite(glb, (cluster) => ({
+    streams: cluster.streams,
+    lists: cluster.primitives.map((primitive) => lists.get(primitive)!),
+  }))
+  if (!bytes) throw new MeshRefusal(FAILED_CHECK)
+  const after = proveSlim(source, bytes)
+  if (after.triangles > before.triangles * 0.95)
+    throw new MeshRefusal(
+      'This model cannot be slimmed further without changing its shape.',
+    )
+  return { bytes, drift: drift / size }
+}
+
+function partScales(glb: Glb) {
+  const scales = new Map<GlbPrimitive, number>()
+  for (const { primitive, points } of restParts(glb)) {
+    const local = spread(readNumbers(glb, primitive.attributes.POSITION!))
+    if (!scales.has(primitive))
+      scales.set(primitive, local ? spread(points) / local || 1 : 1)
+  }
+  return scales
+}
+
+function spread(points: Float64Array) {
+  const low = [Infinity, Infinity, Infinity]
+  const high = [-Infinity, -Infinity, -Infinity]
+  points.forEach((value, at) => {
+    low[at % 3] = Math.min(low[at % 3]!, value)
+    high[at % 3] = Math.max(high[at % 3]!, value)
+  })
+  return Math.hypot(...high.map((value, axis) => value - low[axis]!))
+}
+
+function crowdedPlaces(
+  glb: Glb,
+  clusters: Cluster[],
+  reach: number,
+): Uint8Array[] {
+  const crowded = clusters.map(({ vertices }) => new Uint8Array(vertices))
+  const cells = new Map<
+    string,
+    { slot: number; vertex: number; part: number }[]
+  >()
+  const points: { at: number[]; slot: number; vertex: number; part: number }[] =
+    []
+  restParts(glb).forEach(({ primitive, points: placed }, part) => {
+    const slot = clusters.findIndex(({ primitives }) =>
+      primitives.includes(primitive),
+    )
+    const corners = cornersOf(glb, clusters[slot]!, primitive)
+    for (const vertex of new Set(corners?.indices ?? []))
+      points.push({
+        at: [...placed.subarray(vertex * 3, vertex * 3 + 3)],
+        slot,
+        vertex,
+        part,
+      })
+  })
+  for (const { at, ...owner } of points) {
+    const cell = at.map((value) => Math.floor(value / reach)).join()
+    const known = cells.get(cell)
+    if (known) known.push(owner)
+    else cells.set(cell, [owner])
+  }
+  for (const { at, slot, vertex, part } of points) {
+    const [x, y, z] = at.map((value) => Math.floor(value / reach))
+    for (let dx = -1; dx <= 1 && !crowded[slot]![vertex]; dx++)
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dz = -1; dz <= 1; dz++)
+          if (
+            cells
+              .get(`${x! + dx},${y! + dy},${z! + dz}`)
+              ?.some((other) => other.part !== part)
+          )
+            crowded[slot]![vertex] = 1
+  }
+  return crowded
 }
 
 function countReaders(doc: GlbDocument, clusters: Cluster[]) {
@@ -733,15 +931,11 @@ function frame(doc: GlbDocument) {
   ])
 }
 
-export function proveRepair(
-  sourceBytes: Uint8Array,
-  copyBytes: Uint8Array,
-): MeshProof {
-  const fail = (): never => {
-    throw new MeshRefusal('The repaired copy failed its own check.')
-  }
-  const source = parseGlb(sourceBytes)
-  const copy = parseGlb(copyBytes)
+function fail(): never {
+  throw new MeshRefusal(FAILED_CHECK)
+}
+
+function proveSurroundings(source: Glb, copy: Glb) {
   if (frame(source.doc) !== frame(copy.doc)) fail()
   source.doc.images?.forEach((image, index) => {
     const other = copy.doc.images![index]!
@@ -768,10 +962,82 @@ export function proveRepair(
         !equal(readAccessor(source, index), readAccessor(copy, index)))
     )
       fail()
+}
 
+function knownVertices(source: Cluster, copy: Cluster): boolean[] {
+  const both = source.streams.map((stream, place) => {
+    const bytes = new Uint8Array(
+      stream.bytes.length + copy.streams[place]!.bytes.length,
+    )
+    bytes.set(stream.bytes)
+    bytes.set(copy.streams[place]!.bytes, stream.bytes.length)
+    return { ...stream, bytes }
+  })
+  const first = firstMatches(source.vertices + copy.vertices, both)
+  return [...first.subarray(source.vertices)].map(
+    (vertex) => vertex < source.vertices,
+  )
+}
+
+function jointsInUse(glb: Glb): string {
+  const inUse = clustersOf(glb).map(({ primitives }) => {
+    const { attributes } = primitives[0]!
+    const used = new Set<number>()
+    for (const [name, index] of Object.entries(attributes)) {
+      if (!name.startsWith('WEIGHTS_')) continue
+      const joints = readNumbers(
+        glb,
+        attributes[name.replace('WEIGHTS', 'JOINTS')]!,
+      )
+      readNumbers(glb, index).forEach(
+        (weight, slot) => weight > 0 && used.add(joints[slot]!),
+      )
+    }
+    return [...used].sort((a, b) => a - b)
+  })
+  return JSON.stringify(inUse)
+}
+
+function proveSlim(sourceBytes: Uint8Array, copyBytes: Uint8Array): MeshReport {
+  const source = parseGlb(sourceBytes)
+  const copy = parseGlb(copyBytes)
+  proveSurroundings(source, copy)
+  const after = clustersOf(copy)
+  clustersOf(source).forEach((cluster, slot) => {
+    const other = after[slot]!
+    if (
+      cluster.streams.some(
+        ({ index }, place) =>
+          layout(source, index) !== layout(copy, other.streams[place]!.index),
+      ) ||
+      knownVertices(cluster, other).includes(false)
+    )
+      fail()
+  })
+  if (jointsInUse(source) !== jointsInUse(copy))
+    throw new MeshRefusal(
+      'Slimming would leave a joint with nothing to move, so it was refused.',
+    )
+  const report = inspectGlb(copy)
+  const before = restSize(source)
+  const limit = Math.hypot(...before) * MAX_SLIM_DRIFT * 2
+  if (report.size.some((side, axis) => Math.abs(side - before[axis]!) > limit))
+    throw new MeshRefusal('Slimming would change this model’s size.')
+  return report
+}
+
+export function proveRepair(
+  sourceBytes: Uint8Array,
+  copyBytes: Uint8Array,
+  patched = 0,
+): MeshProof {
+  const source = parseGlb(sourceBytes)
+  const copy = parseGlb(copyBytes)
+  proveSurroundings(source, copy)
   const proof: MeshProof = {
     trianglesChecked: 0,
     trianglesRemoved: 0,
+    trianglesAdded: 0,
     normalsRebuilt: 0,
     joints: new Set((source.doc.skins ?? []).flatMap((skin) => skin.joints))
       .size,
@@ -839,7 +1105,13 @@ export function proveRepair(
         } else if (removable.has(at)) proof.trianglesRemoved++
         else fail()
       }
-      if (next !== copied.indices.length) fail()
+      if (next === copied.indices.length) return
+      if (!patched) fail()
+      const known = knownVertices(cluster, other)
+      for (; next < copied.indices.length; next++)
+        if (!known[copied.indices[next]!]) fail()
+      proof.trianglesAdded +=
+        (copied.indices.length - original.indices.length) / 3
     })
     proof.normalsRebuilt += rebuilt.size
   })

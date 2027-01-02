@@ -13,9 +13,12 @@ import {
 } from '@/utils/adultStudio'
 import {
   MeshRefusal,
+  fillMeshHoles,
   inspectMesh,
   repairMesh,
+  slimMesh,
   type MeshChanges,
+  type MeshFill,
   type MeshProof,
   type MeshReport,
 } from '@/utils/meshWorkshop'
@@ -34,6 +37,8 @@ type WorkshopCopy = WorkshopModel & {
   kind: 'repaired' | 'optimized'
   changes: MeshChanges | null
   proof: MeshProof | null
+  fill: MeshFill | null
+  drift: number | null
 }
 
 export const WORKSHOP_LIBRARY = [
@@ -196,31 +201,55 @@ export const useMeshWorkshopStore = defineStore('meshWorkshop', () => {
         notice.value = 'The optimized copy is the same file as the original.'
         return
       }
-      copy.value = { ...model, kind: 'optimized', changes: null, proof: null }
+      copy.value = {
+        ...model,
+        kind: 'optimized',
+        changes: null,
+        proof: null,
+        fill: null,
+        drift: null,
+      }
     })
   }
 
-  function repair() {
+  function repair({ fillHoles = false, share = 1 } = {}) {
     const original = source.value
     if (!original || working.value) return
     copy.value = null
     return run(async (isCurrent) => {
       await new Promise((resolve) => setTimeout(resolve))
-      const { bytes, changes, proof } = repairMesh(original.bytes)
+      const { bytes: repaired, changes, proof } = repairMesh(original.bytes)
+      let bytes = repaired
+      const fill = fillHoles ? fillMeshHoles(bytes ?? original.bytes) : null
+      bytes = fill?.bytes ?? bytes
+      const slim =
+        share < 1 ? await slimMesh(bytes ?? original.bytes, share) : null
+      bytes = slim?.bytes ?? bytes
       if ((await digestOf(original.bytes)) !== original.digest)
         throw new MeshRefusal('The original changed, so the copy was dropped.')
       if (!bytes) {
-        if (isCurrent())
-          notice.value =
-            changes.flatTrianglesKept || changes.brokenNormalsKept
-              ? 'Nothing here can be repaired without risking the model.'
-              : 'This model is already clean. Nothing needs repairing.'
+        if (isCurrent()) notice.value = nothingToDo(changes, fill)
         return
       }
       const model = await measure(original.label, bytes)
       if (isCurrent())
-        copy.value = { ...model, kind: 'repaired', changes, proof }
+        copy.value = {
+          ...model,
+          kind: 'repaired',
+          changes,
+          proof,
+          fill,
+          drift: slim?.drift ?? null,
+        }
     })
+  }
+
+  function nothingToDo(changes: MeshChanges, fill: MeshFill | null) {
+    if (fill?.openingsLeft)
+      return 'No hole here is safe to fill. The openings look like hems, sleeves or edges.'
+    return changes.flatTrianglesKept || changes.brokenNormalsKept
+      ? 'Nothing here can be repaired without risking the model.'
+      : 'This model is already clean. Nothing needs repairing.'
   }
 
   function discard() {

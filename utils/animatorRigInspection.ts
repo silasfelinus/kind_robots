@@ -1,9 +1,11 @@
 import { Bone, SkinnedMesh, type AnimationClip, type Object3D } from 'three'
+import { findHumanoidRest } from './animatorHumanoidCalibration'
 
 export type RigInspection = {
   skinnedPrimitives: number
   boundJoints: number
   nativeClips: number
+  humanoid: boolean
 }
 
 export function inspectAnimationRig(
@@ -33,6 +35,7 @@ export function inspectAnimationRig(
         clip.duration > 0 &&
         clip.tracks.length > 0,
     ).length,
+    humanoid: findHumanoidRest(root) !== null,
   }
 }
 
@@ -42,5 +45,7 @@ export function rigReadiness(
 ): 'Ready to animate' | 'Needs mapping' | 'Preview only' {
   if (!inspection.skinnedPrimitives || !inspection.boundJoints)
     return 'Preview only'
-  return verifiedPracticeRig ? 'Ready to animate' : 'Needs mapping'
+  return verifiedPracticeRig || inspection.humanoid
+    ? 'Ready to animate'
+    : 'Needs mapping'
 }

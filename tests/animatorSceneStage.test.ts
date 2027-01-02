@@ -1,43 +1,20 @@
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
-import { fileURLToPath } from 'node:url'
-import { Box3, Euler, MathUtils, Vector3, type Object3D } from 'three'
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { Bone, Box3, Euler, MathUtils, Vector3, type Object3D } from 'three'
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import { POSE_JOINTS, type PoseJoint } from '../utils/animatorPosePractice'
+import {
+  inspectAnimationRig,
+  rigReadiness,
+} from '../utils/animatorRigInspection'
 import { SCENE_ASSETS, type ScenePose } from '../utils/animatorScene'
 import {
   applyScenePose,
-  groundModel,
   poseJoints,
   readJointAngles,
-} from '../utils/animatorSceneStage'
-
-async function loadRig(src: string) {
-  const file = await readFile(
-    fileURLToPath(new URL(`../public${src}`, import.meta.url)),
-  )
-  const jsonEnd = 20 + file.readUInt32LE(12)
-  const document = JSON.parse(file.toString('utf8', 20, jsonEnd))
-  delete document.images
-  delete document.textures
-  delete document.materials
-  for (const mesh of document.meshes)
-    for (const primitive of mesh.primitives) delete primitive.material
-  const json = Buffer.from(JSON.stringify(document))
-  const padded = Buffer.concat([
-    json,
-    Buffer.alloc((4 - (json.length % 4)) % 4, ' '),
-  ])
-  const header = Buffer.from(file.subarray(0, 20))
-  header.writeUInt32LE(padded.length, 12)
-  header.writeUInt32LE(20 + padded.length + file.length - jsonEnd, 8)
-  const glb = Uint8Array.from(
-    Buffer.concat([header, padded, file.subarray(jsonEnd)]),
-  )
-  return (await new GLTFLoader().parseAsync(glb.buffer, '')).scene
-}
+} from '../utils/animatorSceneRig'
+import { groundModel } from '../utils/animatorSceneStage'
+import { loadRig } from './helpers/loadRig'
 
 const at = (model: Object3D, joint: PoseJoint) => {
   model.updateMatrixWorld(true)
@@ -94,4 +71,45 @@ test('models stand on the floor at the center of their own spot', async () => {
     assert.ok(Math.abs(box.min.y) < 1e-4)
     assert.ok(Math.hypot(center.x, center.z) < 1e-4)
   }
+})
+
+test('an imported rig is posable only when its skeleton proves a standing body', async () => {
+  const mixamo: Record<string, string> = {
+    Spine02: 'Spine',
+    Spine01: 'Spine1',
+    Spine: 'Spine2',
+    neck: 'Neck',
+  }
+  const imported = async () => {
+    const model = await loadRig(SCENE_ASSETS['male-base'].src)
+    model.traverse((node) => {
+      if (node instanceof Bone)
+        node.name = `mixamorig${mixamo[node.name] ?? node.name}`
+    })
+    return model
+  }
+  const model = await imported()
+  const joints = poseJoints(model)
+  assert.equal(joints.size, Object.keys(POSE_JOINTS).length)
+  const hand = () => {
+    model.updateMatrixWorld(true)
+    return joints.get('LeftHand')!.bone.getWorldPosition(new Vector3())
+  }
+  const before = hand()
+  applyScenePose(joints, { LeftArm: [0, 0, 60] })
+  assert.ok(hand().y > before.y + 0.25)
+  const report = inspectAnimationRig(await imported(), [])
+  assert.equal(rigReadiness(report, false), 'Ready to animate')
+
+  const lying = await imported()
+  lying.children.forEach((child) => child.rotateX(Math.PI / 2))
+  assert.equal(poseJoints(lying).size, 0)
+  const unknown = await imported()
+  unknown.getObjectByName('mixamorigLeftArm')!.name = 'wing'
+  assert.equal(poseJoints(unknown).size, 0)
+  assert.equal(
+    rigReadiness(inspectAnimationRig(unknown, []), false),
+    'Needs mapping',
+  )
+  assert.equal(poseJoints(await loadRig(SCENE_ASSETS.kettledrum.src)).size, 0)
 })

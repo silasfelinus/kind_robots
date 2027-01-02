@@ -126,12 +126,37 @@
       </details>
 
       <template v-if="workshop.source">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+          <label class="flex items-center gap-2 font-semibold">
+            <input
+              v-model="fillHoles"
+              type="checkbox"
+              class="checkbox checkbox-sm"
+            />
+            Fill small holes
+          </label>
+          <label class="flex flex-1 items-center gap-2 font-semibold">
+            Triangles
+            <select
+              v-model.number="share"
+              class="select select-bordered select-sm min-w-32 flex-1"
+            >
+              <option
+                v-for="choice in SHARES"
+                :key="choice.share"
+                :value="choice.share"
+              >
+                {{ choice.label }}
+              </option>
+            </select>
+          </label>
+        </div>
         <div class="flex flex-wrap gap-2">
           <button
             type="button"
             class="btn btn-primary btn-sm"
             :disabled="workshop.working"
-            @click="workshop.repair()"
+            @click="workshop.repair({ fillHoles, share })"
           >
             {{ workshop.working ? 'Working…' : 'Make a repaired copy' }}
           </button>
@@ -156,7 +181,11 @@
         <p v-if="workshop.notice" role="status" class="text-sm">
           {{ workshop.notice }}
         </p>
-        <div v-if="workshop.copy?.proof" role="status" class="text-sm">
+        <div
+          v-if="workshop.copy?.kind === 'repaired'"
+          role="status"
+          class="text-sm"
+        >
           <p class="font-semibold">{{ changeSummary }}</p>
           <p>{{ proofSummary }}</p>
           <p v-if="workshop.copy.changes?.flatTrianglesKept">
@@ -164,6 +193,10 @@
               amount(workshop.copy.changes.flatTrianglesKept, 'flat triangle')
             }}
             kept, because a bend in the rig can open them.
+          </p>
+          <p v-if="openingsLeft">
+            {{ amount(openingsLeft, 'opening') }} left alone, because they look
+            like hems, sleeves or edges.
           </p>
         </div>
         <button
@@ -245,6 +278,13 @@ const SHELVES = [
   { id: 'unreal', label: 'Unreal imports' },
 ] as const
 
+const SHARES = [
+  { share: 1, label: 'Keep all' },
+  { share: 0.75, label: 'Three quarters' },
+  { share: 0.5, label: 'Half' },
+  { share: 0.25, label: 'A quarter' },
+]
+
 const CHECKS: { label: string; value: (report: MeshReport) => string }[] = [
   { label: 'Triangles', value: ({ triangles }) => count(triangles) },
   { label: 'Points', value: ({ vertices }) => count(vertices) },
@@ -288,6 +328,8 @@ const studio = useAnimatorStudioStore()
 const librarySrc = ref('')
 const wireframe = ref(false)
 const bend = ref(0)
+const fillHoles = ref(false)
+const share = ref(1)
 const drawFailed = ref(false)
 
 const copyName = computed(() =>
@@ -314,33 +356,43 @@ const rows = computed(() => {
   }))
 })
 const changeSummary = computed(() => {
-  const changes = workshop.copy?.changes
-  if (!changes) return ''
+  const copy = workshop.copy
+  const before = workshop.source?.report
+  if (!copy?.changes || !before) return ''
+  const { changes, fill, drift } = copy
   const parts = [
     [changes.repeatedVertices, 'repeated point', 'merged'],
     [changes.unusedVertices, 'unused point', 'removed'],
     [changes.repeatedTriangles, 'repeated triangle', 'removed'],
     [changes.flatTriangles, 'flat triangle', 'removed'],
     [changes.rebuiltNormals, 'broken normal', 'rebuilt'],
+    [fill?.holesFilled ?? 0, 'hole', 'filled'],
   ] as const
-  return `${listed(
-    parts
-      .filter(([total]) => total)
-      .map(([total, name, done]) => `${amount(total, name)} ${done}`),
-  )}.`
+  const done = parts
+    .filter(([total]) => total)
+    .map(([total, name, verb]) => `${amount(total, name)} ${verb}`)
+  if (drift !== null)
+    done.push(
+      `slimmed from ${count(before.triangles)} to ${count(copy.report.triangles)} triangles`,
+    )
+  return `${listed(done)}.`.replace(/^./, (letter) => letter.toUpperCase())
 })
 const proofSummary = computed(() => {
-  const proof = workshop.copy?.proof
-  if (!proof) return ''
-  const kept = [
-    ...(proof.joints ? ['rig', 'weights'] : []),
-    ...(proof.animations ? ['animations'] : []),
-    ...(proof.textures ? ['textures'] : []),
-  ]
-  const except = proof.normalsRebuilt ? ', apart from the rebuilt normals' : ''
-  const rest = kept.length ? ` Nothing changed in the ${listed(kept)}.` : ''
-  return `All ${count(proof.trianglesChecked)} remaining triangles match the original exactly${except}.${rest}`
+  const copy = workshop.copy
+  if (!copy) return ''
+  const { report, proof, drift } = copy
+  const kept = listed([
+    ...(report.joints ? ['rig', 'weights'] : []),
+    ...(report.animations ? ['animations'] : []),
+    ...(report.textures ? ['textures'] : []),
+  ])
+  const rest = kept ? ` Nothing changed in the ${kept}.` : ''
+  const except = proof?.normalsRebuilt ? ', apart from the rebuilt normals' : ''
+  return drift === null
+    ? `Every triangle kept from the original matches it exactly${except}.${rest}`
+    : `Every point left is one of the original’s own${except}, and the surface moved about ${(drift * 100).toFixed(1)}% of its size.${rest}`
 })
+const openingsLeft = computed(() => workshop.copy?.fill?.openingsLeft ?? 0)
 
 watch(
   () => [workshop.source, workshop.copy],

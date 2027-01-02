@@ -43,9 +43,7 @@ async function readHealthBody(response: Response): Promise<unknown> {
             break
           }
           const slice =
-            value.byteLength > remaining
-              ? value.subarray(0, remaining)
-              : value
+            value.byteLength > remaining ? value.subarray(0, remaining) : value
           chunks.push(slice)
           total += slice.byteLength
           if (total >= MAX_HEALTH_BODY_BYTES) {

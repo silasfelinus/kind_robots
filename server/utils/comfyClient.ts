@@ -210,9 +210,7 @@ export function createComfyClient(options: ComfyClientOptions = {}) {
       headers.Accept = `application/json, ${accept}, */*`
     }
 
-    const token = sendProxyToken
-      ? process.env.ART_SERVER_PROXY_TOKEN || ''
-      : ''
+    const token = sendProxyToken ? process.env.ART_SERVER_PROXY_TOKEN || '' : ''
 
     if (token) {
       headers['X-Kindrobots-Server-Token'] = token
@@ -360,12 +358,7 @@ export function createComfyClient(options: ComfyClientOptions = {}) {
     mimeType: string,
     sendProxyToken = false,
   ): Promise<string> {
-    const { base64 } = await fetchComfyFile(
-      baseUrl,
-      file,
-      what,
-      sendProxyToken,
-    )
+    const { base64 } = await fetchComfyFile(baseUrl, file, what, sendProxyToken)
 
     return `data:${mimeType};base64,${base64}`
   }

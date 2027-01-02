@@ -13,6 +13,7 @@ image: /kind-band/kind-triangle-highlight.webp
 route: /admin/nam-edition
 sort: 13
 requiredRole: ADMIN
+navigation: false
 tutorial:
   image: /kind-band/kind-triangle-highlight.webp
   title: Recording the voices

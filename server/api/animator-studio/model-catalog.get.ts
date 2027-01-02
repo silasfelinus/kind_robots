@@ -3,47 +3,47 @@ import {
   defineEventHandler,
   getQuery,
   setResponseHeader,
-} from "h3";
-import { requireAdminApiUser } from "~/server/utils/authGuard";
-import eidoverseInventory from "~/server/utils/eidoverseCostumeSources.json";
-import { readEidoverseStudioModels } from "~/server/utils/eidoverseStudioCatalog";
-import { errorHandler } from "~/server/utils/error";
-import { getPolyHavenModels } from "~/server/utils/polyHavenStudioCatalog";
+} from 'h3'
+import { requireAdminApiUser } from '~/server/utils/authGuard'
+import eidoverseInventory from '~/server/utils/eidoverseCostumeSources.json'
+import { readEidoverseStudioModels } from '~/server/utils/eidoverseStudioCatalog'
+import { errorHandler } from '~/server/utils/error'
+import { getPolyHavenModels } from '~/server/utils/polyHavenStudioCatalog'
 
 export default defineEventHandler(async (event) => {
-  setResponseHeader(event, "Cache-Control", "private, no-store");
+  setResponseHeader(event, 'Cache-Control', 'private, no-store')
   try {
-    const auth = await requireAdminApiUser(event);
-    if (auth.kind !== "jwt" || auth.user.isGuest || auth.user.isRestricted)
+    const auth = await requireAdminApiUser(event)
+    if (auth.kind !== 'jwt' || auth.user.isGuest || auth.user.isRestricted)
       throw createError({
         statusCode: 403,
-        message: "Administrator session required.",
-      });
-    const source = getQuery(event).source ?? "poly-haven";
-    if (source === "eidoverse")
+        message: 'Administrator session required.',
+      })
+    const source = getQuery(event).source ?? 'poly-haven'
+    if (source === 'eidoverse')
       return {
         success: true,
         data: { models: readEidoverseStudioModels(eidoverseInventory) },
         statusCode: 200,
-      };
-    if (source !== "poly-haven")
+      }
+    if (source !== 'poly-haven')
       throw createError({
         statusCode: 400,
-        message: "Unknown model catalog source.",
-      });
-    let models;
+        message: 'Unknown model catalog source.',
+      })
+    let models
     try {
-      models = await getPolyHavenModels();
+      models = await getPolyHavenModels()
     } catch {
       throw createError({
         statusCode: 503,
-        message: "Poly Haven is temporarily unavailable.",
-      });
+        message: 'Poly Haven is temporarily unavailable.',
+      })
     }
-    return { success: true, data: { models }, statusCode: 200 };
+    return { success: true, data: { models }, statusCode: 200 }
   } catch (error: unknown) {
-    const handled = errorHandler(error);
-    event.node.res.statusCode = handled.statusCode || 500;
-    return handled;
+    const handled = errorHandler(error)
+    event.node.res.statusCode = handled.statusCode || 500
+    return handled
   }
-});
+})

@@ -67,7 +67,7 @@
     </div>
     <template v-else>
       <p role="status" class="text-sm">
-        {{ total }} {{ total === 1 ? "model" : "models" }}
+        {{ total }} {{ total === 1 ? 'model' : 'models' }}
       </p>
       <div
         ref="results"
@@ -144,77 +144,77 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, reactive, ref, watch } from "vue";
-import { useStudioModelCatalogStore } from "@/stores/studioModelCatalogStore";
-import { useUserStore } from "@/stores/userStore";
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+import { useStudioModelCatalogStore } from '@/stores/studioModelCatalogStore'
+import { useUserStore } from '@/stores/userStore'
 import {
   filterStudioCatalog,
   STUDIO_CATALOG_PAGE_SIZE,
   type StudioModelCatalogSource,
-} from "@/utils/studioModelCatalog";
+} from '@/utils/studioModelCatalog'
 
-const catalog = useStudioModelCatalogStore();
-const user = useUserStore();
+const catalog = useStudioModelCatalogStore()
+const user = useUserStore()
 const sources = {
-  "poly-haven": {
-    name: "Poly Haven",
-    home: "https://polyhaven.com/models",
-    license: "https://polyhaven.com/license",
-    status: "Browse and open a model at the source.",
+  'poly-haven': {
+    name: 'Poly Haven',
+    home: 'https://polyhaven.com/models',
+    license: 'https://polyhaven.com/license',
+    status: 'Browse and open a model at the source.',
   },
   eidoverse: {
-    name: "Eidoverse Worlds",
-    home: "https://github.com/anima-research/eidoverse-video",
+    name: 'Eidoverse Worlds',
+    home: 'https://github.com/anima-research/eidoverse-video',
     license:
-      "https://github.com/anima-research/eidoverse-video/blob/8b37f0fee406f545b06b6cbeb54d78b4f8ac18e5/CREDITS.md#assets",
+      'https://github.com/anima-research/eidoverse-video/blob/8b37f0fee406f545b06b6cbeb54d78b4f8ac18e5/CREDITS.md#assets',
     status:
-      "Pinned source collection. These models have not been approved for room placement.",
+      'Pinned source collection. These models have not been approved for room placement.',
   },
 } satisfies Record<
   StudioModelCatalogSource,
   { name: string; home: string; license: string; status: string }
->;
-const source = ref<StudioModelCatalogSource>("poly-haven");
-const sourceInfo = computed(() => sources[source.value]);
-const query = ref("");
-const category = ref("");
-const page = ref(1);
-const results = ref<HTMLElement>();
-const failedImages = reactive(new Set<string>());
+>
+const source = ref<StudioModelCatalogSource>('poly-haven')
+const sourceInfo = computed(() => sources[source.value])
+const query = ref('')
+const category = ref('')
+const page = ref(1)
+const results = ref<HTMLElement>()
+const failedImages = reactive(new Set<string>())
 const categories = computed(() =>
   [...new Set(catalog.models.flatMap((model) => model.categories))].sort(),
-);
+)
 const filtered = computed(() =>
   filterStudioCatalog(catalog.models, query.value, category.value),
-);
-const total = computed(() => filtered.value.length);
+)
+const total = computed(() => filtered.value.length)
 const pages = computed(() =>
   Math.max(1, Math.ceil(total.value / STUDIO_CATALOG_PAGE_SIZE)),
-);
+)
 const visible = computed(() => {
-  const start = (page.value - 1) * STUDIO_CATALOG_PAGE_SIZE;
-  return filtered.value.slice(start, start + STUDIO_CATALOG_PAGE_SIZE);
-});
+  const start = (page.value - 1) * STUDIO_CATALOG_PAGE_SIZE
+  return filtered.value.slice(start, start + STUDIO_CATALOG_PAGE_SIZE)
+})
 
 function gotoPage(next: number) {
-  page.value = next;
-  if (results.value) results.value.scrollTop = 0;
+  page.value = next
+  if (results.value) results.value.scrollTop = 0
 }
 
-watch([query, category], () => gotoPage(1));
+watch([query, category], () => gotoPage(1))
 watch(
   [() => user.user?.id, () => user.isAdmin, source],
   () => {
-    catalog.reset();
-    category.value = "";
-    failedImages.clear();
-    gotoPage(1);
-    if (user.isAdmin) void catalog.load(source.value);
+    catalog.reset()
+    category.value = ''
+    failedImages.clear()
+    gotoPage(1)
+    if (user.isAdmin) void catalog.load(source.value)
   },
-  { flush: "sync" },
-);
+  { flush: 'sync' },
+)
 onMounted(() => {
-  if (user.isAdmin) void catalog.load(source.value);
-});
-onUnmounted(() => catalog.reset());
+  if (user.isAdmin) void catalog.load(source.value)
+})
+onUnmounted(() => catalog.reset())
 </script>

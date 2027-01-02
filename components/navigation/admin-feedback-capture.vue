@@ -18,10 +18,13 @@
       @click.self="feedback.close()"
     >
       <section
+        ref="dialogRef"
         role="dialog"
         aria-modal="true"
         aria-labelledby="site-feedback-heading"
+        tabindex="-1"
         class="flex max-h-[95dvh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100 text-base-content shadow-2xl"
+        @keydown="onDialogKeydown"
       >
         <div
           class="flex shrink-0 items-center justify-between gap-2 border-b border-base-300 p-3"
@@ -198,13 +201,20 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useSiteFeedbackStore } from '~/stores/siteFeedbackStore'
+import {
+  focusFirstElement,
+  restoreFocus,
+  trapFocusKeydown,
+} from '@/utils/focusTrap'
 
 const emit = defineEmits<{ begin: [] }>()
 const feedback = useSiteFeedbackStore()
 const consent = ref(false)
 const fileInput = ref<HTMLInputElement | null>(null)
+const dialogRef = ref<HTMLElement | null>(null)
+let previousFocusedElement: HTMLElement | null = null
 
 function begin(): void {
   consent.value = false
@@ -221,4 +231,49 @@ function fileSelected(event: Event): void {
   feedback.setScreenshot(input.files?.[0] || null)
   input.value = ''
 }
+
+function onDialogKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape') {
+    event.stopPropagation()
+    feedback.close()
+    return
+  }
+
+  trapFocusKeydown(event, dialogRef.value)
+}
+
+function onWindowKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Escape' && feedback.open) {
+    event.stopPropagation()
+    feedback.close()
+  }
+}
+
+watch(
+  () => feedback.open,
+  async (isOpen, wasOpen) => {
+    if (typeof document === 'undefined') return
+    if (isOpen && !wasOpen) {
+      previousFocusedElement = document.activeElement as HTMLElement | null
+      await nextTick()
+      focusFirstElement(dialogRef.value)
+    } else if (!isOpen && wasOpen) {
+      await nextTick()
+      restoreFocus(previousFocusedElement)
+      previousFocusedElement = null
+    }
+  },
+)
+
+onMounted(() => {
+  if (typeof window !== 'undefined') {
+    window.addEventListener('keydown', onWindowKeydown)
+  }
+})
+
+onBeforeUnmount(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('keydown', onWindowKeydown)
+  }
+})
 </script>

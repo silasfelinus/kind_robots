@@ -50,13 +50,14 @@
           v-for="(card, index) in handCards"
           :key="card.key"
           type="button"
-          class="group pointer-events-auto relative flex shrink-0 flex-col overflow-visible rounded-2xl border transition-all duration-200 hover:z-40 hover:-translate-y-2 hover:scale-[2.1]"
+          class="group pointer-events-auto relative flex shrink-0 flex-col overflow-visible rounded-2xl border transition-all duration-200 hover:z-40 hover:-translate-y-2 hover:scale-[2.1] focus-visible:z-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           :class="[
             thumbClass(card.key),
             originClass(index),
             flippingCardKey === card.key ? 'is-flipping' : '',
           ]"
           :style="{ width: 'var(--workspace-card-rest-w)' }"
+          :aria-current="activeCardKey === card.key ? 'page' : undefined"
           @click="handleCardClick(card)"
         >
           <div class="card-flip relative w-full">
@@ -69,7 +70,7 @@
                 <img
                   v-if="cardImage(card)"
                   :src="cardImage(card)"
-                  :alt="card.label"
+                  alt=""
                   class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                   @error="chaosArt.fail"
                 />
@@ -91,7 +92,9 @@
                   <Icon
                     name="kind-icon:check"
                     class="h-6 w-6 rounded-full bg-success p-1 text-success-content"
+                    aria-hidden="true"
                   />
+                  <span class="sr-only">Completed</span>
                 </div>
               </div>
 
@@ -128,15 +131,12 @@
 
             <div
               class="card-face card-back absolute inset-0 flex w-full flex-col overflow-hidden rounded-2xl bg-base-100 shadow-lg"
+              aria-hidden="true"
             >
               <div
                 class="relative aspect-2/3 w-full overflow-hidden bg-base-300"
               >
-                <img
-                  :src="cardBackSrc(cardBack)"
-                  :alt="`Card back ${cardBack}`"
-                  class="kr-img-cover"
-                />
+                <img :src="cardBackSrc(cardBack)" alt="" class="kr-img-cover" />
               </div>
 
               <!--

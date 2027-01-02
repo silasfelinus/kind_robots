@@ -16,7 +16,11 @@
       <span v-if="buttonLabel">{{ buttonLabel }}</span>
     </button>
 
-    <dialog ref="selectorDialog" class="modal modal-bottom sm:modal-middle">
+    <dialog
+      ref="selectorDialog"
+      class="modal modal-bottom sm:modal-middle"
+      :aria-labelledby="headingId"
+    >
       <div
         class="modal-box flex h-[92dvh] max-h-[92dvh] w-full max-w-none flex-col overflow-hidden rounded-t-2xl border border-base-300 bg-base-100 p-0 sm:h-auto sm:max-h-[90vh] sm:w-11/12 sm:max-w-3xl sm:rounded-2xl"
       >
@@ -24,7 +28,10 @@
           class="sticky top-0 z-10 flex shrink-0 items-start justify-between gap-3 border-b border-base-300 bg-base-100/95 p-4 backdrop-blur"
         >
           <div class="min-w-0">
-            <h2 class="kr-text-black-lg truncate text-primary sm:text-xl">
+            <h2
+              :id="headingId"
+              class="kr-text-black-lg truncate text-primary sm:text-xl"
+            >
               Server Connections
             </h2>
             <p class="kr-text-dim-xs-60 mt-1 leading-snug sm:text-sm">
@@ -47,6 +54,7 @@
             v-if="statusMessage"
             class="kr-note"
             :class="statusTone === 'success' ? 'kr-note-success' : 'kr-note-error'"
+            :role="statusTone === 'error' ? 'alert' : 'status'"
           >
             {{ statusMessage }}
           </div>
@@ -107,6 +115,7 @@
               <button
                 class="btn btn-sm btn-secondary w-full rounded-xl sm:w-auto"
                 type="button"
+                :aria-expanded="showAddLocal"
                 @click="showAddLocal = !showAddLocal"
               >
                 <Icon name="kind-icon:plus" class="kr-icon-4" />
@@ -155,6 +164,7 @@
                     class="kr-input-rounded-xl min-w-0"
                     type="password"
                     name="openai-api-key"
+                    aria-label="OpenAI API key"
                     autocomplete="new-password"
                     :placeholder="openAiTextServer || openAiArtServer ? '••••••••••••••••' : 'OpenAI API key'"
                   />
@@ -205,6 +215,7 @@
                     class="kr-input-rounded-xl min-w-0"
                     type="password"
                     name="anthropic-api-key"
+                    aria-label="Anthropic API key"
                     autocomplete="new-password"
                     :placeholder="anthropicServer ? '••••••••••••••••' : 'Anthropic API key'"
                   />
@@ -452,7 +463,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, useId } from 'vue'
 import { useServerStore } from '@/stores/serverStore'
 import type { Server } from '~/prisma/generated/prisma/client'
 
@@ -482,6 +493,7 @@ interface LocalServerEdit {
 
 const serverStore = useServerStore()
 const selectorDialog = ref<HTMLDialogElement | null>(null)
+const headingId = useId()
 
 const selectedArtServerId = ref<number | null>(null)
 const selectedTextServerId = ref<number | null>(null)

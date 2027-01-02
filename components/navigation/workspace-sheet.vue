@@ -1,6 +1,6 @@
 <!-- /components/navigation/workspace-sheet.vue -->
 <template>
-  <aside class="flex min-h-0 flex-col gap-4 overflow-y-auto p-1">
+  <div class="flex min-h-0 flex-col gap-4 overflow-y-auto p-1">
     <button
       v-if="navStore.pageHelpLabel"
       type="button"
@@ -349,7 +349,14 @@
           </p>
         </div>
 
-        <div class="h-2.5 overflow-hidden rounded-full bg-base-300">
+        <div
+          class="h-2.5 overflow-hidden rounded-full bg-base-300"
+          role="progressbar"
+          :aria-valuenow="progressPct"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          :aria-label="`Builder progress: ${completedCount} of ${requiredCount}`"
+        >
           <div
             class="h-full rounded-full bg-primary transition-all duration-500"
             :style="{ width: `${progressPct}%` }"
@@ -383,6 +390,8 @@
             <button
               type="button"
               class="btn btn-sm btn-circle absolute right-3 top-3 border-none bg-base-100/80 text-error shadow-sm backdrop-blur hover:bg-base-100"
+              :aria-label="`Remove ${card.label}`"
+              :title="`Remove ${card.label}`"
               @click="builderStore.removeSection(card.key)"
             >
               <Icon name="kind-icon:trash" class="kr-icon-4" />
@@ -455,6 +464,7 @@
                 v-if="field.imagePath"
                 type="button"
                 class="group/field relative aspect-video overflow-hidden rounded-2xl border border-base-300/60 bg-base-300 text-left"
+                :aria-expanded="isFieldOpen(card.key, field.key)"
                 @click="toggleFieldDetails(card.key, field.key)"
               >
                 <img
@@ -507,6 +517,7 @@
                 v-else
                 type="button"
                 class="rounded-2xl border border-base-300/60 bg-base-200/80 px-3 py-2.5 text-left transition hover:border-primary/40 hover:bg-base-200"
+                :aria-expanded="isFieldOpen(card.key, field.key)"
                 @click="toggleFieldDetails(card.key, field.key)"
               >
                 <div class="flex items-start justify-between gap-3">
@@ -561,7 +572,7 @@
         </p>
       </div>
     </template>
-  </aside>
+  </div>
 </template>
 
 <script setup lang="ts">

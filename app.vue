@@ -8,6 +8,12 @@
     :data-theme="consoleTheme || undefined"
     :data-kr-console="consoleTheme ? '' : undefined"
   >
+    <a
+      href="#kr-main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-120 focus:rounded-xl focus:border focus:border-primary focus:bg-base-100 focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-base-content focus:shadow-xl focus:outline-2 focus:outline-offset-2 focus:outline-primary"
+    >
+      Skip to main content
+    </a>
     <!--
       ai-art-academy/t-062+t-063: @vite-pwa/nuxt does not inject the
       <link rel="manifest"> tag automatically -- it only ships one via this
@@ -88,7 +94,12 @@
         <Transition name="kr-sheet-slide">
           <aside
             v-if="workspaceSheetOpen"
+            id="kr-workspace-sheet"
+            ref="workspaceSheetRef"
             class="absolute inset-y-0 right-0 z-30 flex h-full min-h-0 w-full flex-col overflow-hidden kr-panel-flat shadow-xl md:w-(--sheet-w)"
+            aria-label="Workspace tutorial"
+            tabindex="-1"
+            @keydown.esc.stop="closeWorkspaceSheet"
           >
             <fx-region region="sheet" />
 
@@ -102,10 +113,11 @@
               </p>
 
               <button
+                ref="workspaceSheetCloseButtonRef"
                 type="button"
                 class="btn btn-ghost btn-xs btn-square"
                 aria-label="Close tutorial"
-                @click="setWorkspaceSheetOpen(false)"
+                @click="closeWorkspaceSheet"
               >
                 <Icon name="kind-icon:close" class="kr-icon-4" />
               </button>
@@ -150,7 +162,9 @@
           had.
         -->
         <main
-          class="kr-main relative z-10 h-full min-h-0 overflow-hidden rounded-2xl transition-[padding] duration-300 ease-out"
+          id="kr-main-content"
+          tabindex="-1"
+          class="kr-main relative z-10 h-full min-h-0 overflow-hidden rounded-2xl transition-[padding] duration-300 ease-out focus:outline-none"
           :class="workspaceSheetOpen ? 'hidden md:block' : 'block'"
         >
           <fx-region region="page" />
@@ -224,7 +238,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { CSSProperties } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRoute } from 'vue-router'
@@ -234,6 +248,7 @@ import { useUserStore } from '@/stores/userStore'
 import { useIntroStore } from '@/stores/introStore'
 import { useStartupAnimationStore } from '@/stores/startupAnimationStore'
 import { useGameExperienceStore } from '@/stores/gameExperienceStore'
+import { restoreFocus } from '@/utils/focusTrap'
 import { retireBootCover } from '@/utils/startupLaunch'
 import { watchLayoutViewportHeight } from '@/utils/layoutViewport'
 import {
@@ -479,9 +494,38 @@ const footerVars = computed<CSSProperties>(() => {
   } as CSSProperties
 })
 
+const workspaceSheetRef = ref<HTMLElement | null>(null)
+const workspaceSheetCloseButtonRef = ref<HTMLButtonElement | null>(null)
+const navReady = ref(false)
+let sheetReturnFocus: HTMLElement | null = null
+let shouldRestoreSheetFocus = false
+
 function setWorkspaceSheetOpen(value: boolean): void {
   navStore.setWorkspaceSheetOpen(value)
 }
+
+function closeWorkspaceSheet(): void {
+  shouldRestoreSheetFocus = true
+  setWorkspaceSheetOpen(false)
+}
+
+watch(workspaceSheetOpen, async (open, wasOpen) => {
+  if (!navReady.value || !import.meta.client) return
+  if (open && !wasOpen) {
+    sheetReturnFocus = document.activeElement as HTMLElement | null
+    shouldRestoreSheetFocus = false
+    await nextTick()
+    ;(workspaceSheetCloseButtonRef.value ?? workspaceSheetRef.value)?.focus()
+  } else if (!open && wasOpen) {
+    const returnTarget = shouldRestoreSheetFocus ? sheetReturnFocus : null
+    shouldRestoreSheetFocus = false
+    sheetReturnFocus = null
+    if (returnTarget) {
+      await nextTick()
+      restoreFocus(returnTarget)
+    }
+  }
+})
 
 watch(
   () => route.fullPath,
@@ -631,6 +675,7 @@ onMounted(async () => {
   stopLayoutViewport = watchLayoutViewportHeight(window)
   pageStore.initialize()
   await navStore.initialize()
+  navReady.value = true
 
   mdMedia = window.matchMedia('(min-width: 768px)')
   xlMedia = window.matchMedia('(min-width: 1280px)')

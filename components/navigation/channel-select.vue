@@ -3,10 +3,15 @@
   <div
     ref="dropdownRoot"
     class="dropdown"
-    :class="unifiedMobile ? 'w-full min-w-0' : ''"
+    :class="[
+      unifiedMobile ? 'w-full min-w-0' : '',
+      isOpen ? 'dropdown-open' : 'dropdown-close',
+    ]"
+    @keydown.esc="handleEscape"
+    @focusout="handleFocusOut"
   >
     <button
-      tabindex="0"
+      ref="triggerRef"
       type="button"
       class="flex h-full min-h-10 w-full min-w-0 items-center gap-2 overflow-hidden px-2 transition-all xl:gap-2.5 xl:px-3"
       :class="
@@ -16,9 +21,9 @@
       "
       :title="`Navigate workspace — ${currentPageTitle}`"
       :aria-label="`Navigate workspace — ${currentPageTitle}`"
-      aria-haspopup="menu"
-      @click="openChannelMenu"
-      @focus="scheduleChannelMenuViewportUpdate"
+      :aria-expanded="isOpen"
+      :aria-controls="menuId"
+      @click="toggleChannelMenu"
     >
       <span v-if="titleArt" class="flex h-full min-w-0 flex-1 items-center">
         <img
@@ -60,10 +65,10 @@
     </button>
 
     <div
-      tabindex="0"
+      v-show="isOpen"
+      :id="menuId"
       class="dropdown-content z-110 mt-2 kr-anchor-panes"
       @focusin="scheduleChannelMenuViewportUpdate"
-      @keydown.esc="closeDropdown"
     >
       <div
         ref="channelMenu"
@@ -408,7 +413,8 @@
                       <img
                         v-if="imageFor(tab.image, block.channel)"
                         :src="imageFor(tab.image, block.channel)"
-                        :alt="tab.title || tab.label"
+                        alt=""
+                        aria-hidden="true"
                         loading="lazy"
                         class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                         @error="markBroken(imageFor(tab.image, block.channel))"
@@ -466,7 +472,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type {
   ResolvedChannel,
@@ -547,8 +553,11 @@ const showMatureAdminOptIn = computed(
 )
 const mobileSubtabsResetToken = ref(0)
 const dropdownRoot = ref<HTMLElement | null>(null)
+const triggerRef = ref<HTMLButtonElement | null>(null)
 const channelMenu = ref<HTMLElement | null>(null)
 const channelFlyout = ref<HTMLElement | null>(null)
+const isOpen = ref(false)
+const menuId = useId()
 const channelMenuMaxHeight = ref(320)
 const channelFlyoutMaxHeight = ref(320)
 const launcherWidth = ref(960)
@@ -904,6 +913,7 @@ function updateChannelMenuViewport(): void {
 }
 
 function openChannelMenu(): void {
+  isOpen.value = true
   mobileSubtabsResetToken.value += 1
   previewedChannelKey.value = activeChannel.value.channelKey
   spotlightTabKey.value = ''
@@ -916,8 +926,39 @@ function openChannelMenu(): void {
   scheduleChannelMenuViewportUpdate()
 }
 
+function toggleChannelMenu(): void {
+  if (isOpen.value) {
+    closeDropdown()
+    return
+  }
+
+  openChannelMenu()
+}
+
+function handleEscape(event: KeyboardEvent): void {
+  if (!isOpen.value) return
+  event.stopPropagation()
+  closeDropdown(true)
+}
+
+function handlePointerDown(event: PointerEvent): void {
+  if (!isOpen.value) return
+  const target = event.target as Node | null
+  if (!dropdownRoot.value?.contains(target)) {
+    closeDropdown()
+  }
+}
+
+function handleFocusOut(event: FocusEvent): void {
+  if (!isOpen.value) return
+  const nextTarget = event.relatedTarget as Node | null
+  if (nextTarget && !dropdownRoot.value?.contains(nextTarget)) {
+    closeDropdown()
+  }
+}
+
 function scheduleChannelMenuViewportUpdate(): void {
-  if (typeof window === 'undefined') return
+  if (typeof window === 'undefined' || !isOpen.value) return
 
   void nextTick(() => {
     window.requestAnimationFrame(updateChannelMenuViewport)
@@ -925,6 +966,7 @@ function scheduleChannelMenuViewportUpdate(): void {
 }
 
 onMounted(() => {
+  document.addEventListener('pointerdown', handlePointerDown)
   window.addEventListener('resize', scheduleChannelMenuViewportUpdate)
   window.visualViewport?.addEventListener(
     'resize',
@@ -937,6 +979,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', handlePointerDown)
   window.removeEventListener('resize', scheduleChannelMenuViewportUpdate)
   window.visualViewport?.removeEventListener(
     'resize',
@@ -987,13 +1030,13 @@ function selectTab(channel: ResolvedChannel, tab: ResolvedTab): void {
   closeDropdown()
 }
 
-function closeDropdown(): void {
+function closeDropdown(restoreFocus = false): void {
+  isOpen.value = false
   spotlightTabKey.value = ''
   spotlightChannelKey.value = ''
-  if (typeof document === 'undefined') return
-
-  const element = document.activeElement as HTMLElement | null
-  element?.blur()
+  if (restoreFocus) {
+    triggerRef.value?.focus()
+  }
 }
 </script>
 

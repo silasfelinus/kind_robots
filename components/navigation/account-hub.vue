@@ -51,15 +51,18 @@
   <div
     ref="menuRef"
     class="account-hub static flex min-w-0 justify-center sm:relative"
+    @keydown.esc="handleEscape"
   >
     <div class="relative">
       <button
+        ref="triggerRef"
         type="button"
         class="account-hub-avatar btn btn-ghost relative shrink-0 overflow-hidden rounded-full border border-base-300 bg-base-100 p-0"
         :class="store.isOpen ? 'ring-2 ring-primary' : ''"
         :title="hubLabel"
         :aria-label="hubLabel"
         :aria-expanded="store.isOpen"
+        aria-controls="kr-account-hub-panel"
         @click.stop="store.toggle"
       >
         <img
@@ -71,6 +74,7 @@
         <span
           v-if="!unreadCount && userStore.isLoggedIn"
           class="kr-icon-3 absolute bottom-0 right-0 rounded-full border border-base-100 bg-success"
+          aria-hidden="true"
         />
       </button>
 
@@ -110,7 +114,9 @@
     -->
     <section
       v-show="store.isOpen"
+      id="kr-account-hub-panel"
       class="absolute left-2 right-2 top-full z-50 mt-2 flex max-h-[min(80vh,44rem)] w-auto flex-col gap-3 overflow-y-auto overscroll-contain kr-panel-flat p-3 shadow-2xl sm:left-auto sm:right-0 sm:w-80 sm:max-w-[calc(100vw-1rem)]"
+      aria-label="Account and settings"
     >
       <!-- 1. WHO YOU ARE, and the door to the account menu. The full width is
               its own now, so the name and role stop truncating. -->
@@ -169,6 +175,7 @@
           <div
             v-if="store.lastError"
             class="kr-text-bold-xs kr-note kr-note-error rounded-xl border-error/30 p-2"
+            role="alert"
           >
             {{ store.lastError }}
           </div>
@@ -461,7 +468,9 @@
               <span
                 v-if="!n.isRead"
                 class="h-2 w-2 shrink-0 rounded-full bg-primary"
+                aria-hidden="true"
               />
+              <span v-if="!n.isRead" class="sr-only">Unread: </span>
               {{ n.title }}
             </span>
             <span v-if="n.body" class="kr-text-dim-xs-60 line-clamp-2 pl-4">
@@ -515,6 +524,7 @@ const maturityPreferenceStore = useMaturityPreferenceStore()
 const navStore = useNavStore()
 const serendipityIcon = useSerendipityHeaderIconStore()
 const menuRef = ref<HTMLElement | null>(null)
+const triggerRef = ref<HTMLButtonElement | null>(null)
 const fallbackAvatar = '/images/kindart.webp'
 
 const personalLinks = computed(() => [
@@ -619,6 +629,17 @@ const hubLabel = computed(() => {
     ? `${base} — ${unreadCount.value} unread notification${unreadCount.value === 1 ? '' : 's'}`
     : base
 })
+
+function handleEscape(event: KeyboardEvent): void {
+  if (!store.isOpen) return
+
+  const target = event.target as Node | null
+  if (target instanceof Element && target.closest('dialog')) return
+
+  event.stopPropagation()
+  store.close()
+  triggerRef.value?.focus()
+}
 
 function handlePointerDown(event: PointerEvent) {
   if (!store.isOpen) {

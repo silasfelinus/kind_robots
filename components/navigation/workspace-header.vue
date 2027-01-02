@@ -218,6 +218,7 @@
           :aria-label="workspaceToggleLabel"
           :title="workspaceToggleLabel"
           :aria-expanded="workspaceSheetOpen"
+          aria-controls="kr-workspace-sheet"
           @click="navStore.toggleWorkspaceSheet()"
         >
           <span class="indicator">

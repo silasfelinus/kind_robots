@@ -1,18 +1,25 @@
 <template>
-  <div ref="root" class="karma-widget relative">
+  <div ref="root" class="karma-widget relative" @keydown.esc="onKeydown">
     <button
+      ref="triggerRef"
       class="btn btn-sm btn-ghost gap-1 rounded-xl px-2"
       type="button"
       title="Karma"
+      :aria-label="`Karma: ${karmaStore.balance}`"
+      :aria-expanded="open"
+      :aria-controls="panelId"
       @click="toggle"
     >
-      <span class="karma-icon text-lg leading-none">✨</span>
+      <span class="karma-icon text-lg leading-none" aria-hidden="true">✨</span>
       <span class="font-semibold tabular-nums">{{ karmaStore.balance }}</span>
     </button>
 
     <Transition name="fade">
       <div
         v-if="open"
+        :id="panelId"
+        role="region"
+        aria-label="Karma summary"
         class="absolute right-0 z-50 mt-2 w-72 space-y-3 rounded-2xl border border-base-content/10 bg-base-100 p-4 shadow-xl"
       >
         <div class="flex items-baseline justify-between">
@@ -61,7 +68,7 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, useId } from 'vue'
 import { useKarmaStore } from '@/stores/karmaStore'
 import { useUserStore } from '@/stores/userStore'
 
@@ -70,6 +77,8 @@ const userStore = useUserStore()
 
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)
+const triggerRef = ref<HTMLButtonElement | null>(null)
+const panelId = useId()
 
 function toggle(): void {
   open.value = !open.value
@@ -92,8 +101,10 @@ function onDocumentClick(event: MouseEvent): void {
 }
 
 function onKeydown(event: KeyboardEvent): void {
-  if (event.key === 'Escape') {
+  if (event.key === 'Escape' && open.value) {
+    event.stopPropagation()
     open.value = false
+    triggerRef.value?.focus()
   }
 }
 
@@ -121,5 +132,12 @@ onBeforeUnmount(() => {
 .fade-leave-to {
   opacity: 0;
   transform: translateY(-4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-enter-active,
+  .fade-leave-active {
+    transition: none;
+  }
 }
 </style>

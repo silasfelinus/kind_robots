@@ -113,6 +113,7 @@ export function isPrivateOrReservedIpv4(
   }
 
   const [a, b] = parts
+  if (a === undefined || b === undefined) return false
 
   if (a === 0) return true // "this network" / unspecified, 0.0.0.0/8
   if (a === 169 && b === 254) return true // link-local incl. cloud metadata, 169.254.0.0/16

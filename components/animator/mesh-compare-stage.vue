@@ -129,6 +129,7 @@ function frameTogether(roots: THREE.Object3D[]) {
 async function load() {
   const current = ++version
   clear()
+  if (!renderer) return emit('failed')
   const files = [props.before, props.after].filter((file) => file !== null)
   const roots: THREE.Object3D[] = []
   try {
@@ -185,7 +186,12 @@ function animate() {
 onMounted(() => {
   const element = host.value
   if (!element) return
-  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+  } catch {
+    emit('failed')
+    return
+  }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
   renderer.domElement.className = 'size-full'
   element.appendChild(renderer.domElement)

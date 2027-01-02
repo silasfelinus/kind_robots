@@ -17,8 +17,8 @@ import { createError } from 'h3'
 // docs/model-installs.md. Conductor's main branch says which bytes may come
 // in, by hash; kr-download takes them home and this copy is deleted.
 
-// Opening this on the live site is Silas's decision.
-export const MODEL_INSTALLS_OPEN = false
+// Silas opened this on the live site on 2027-01-02.
+export const MODEL_INSTALLS_OPEN = true
 
 export const MODEL_INSTALL_BYTES = 64 * 1024 * 1024
 const MAX_WAITING = 24

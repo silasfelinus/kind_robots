@@ -1,8 +1,14 @@
-import { defineEventHandler, getQuery, getRouterParam, setHeader } from 'h3'
+import {
+  createError,
+  defineEventHandler,
+  getQuery,
+  getRouterParam,
+  setHeader,
+} from 'h3'
 import { requireAdminApiUser } from '~/server/utils/authGuard'
 import { errorHandler } from '~/server/utils/error'
 import {
-  findMeshShowcaseItem,
+  findAdminMeshShowcaseItem,
   findOwnedMeshShowcaseItem,
 } from '~/server/utils/meshShowcase'
 import { readMeshRuntimeCandidate } from '~/server/utils/meshRuntime'
@@ -10,20 +16,33 @@ import { readMeshRuntimeCandidate } from '~/server/utils/meshRuntime'
 // Admin review of an unrecorded or recorded headset-budget candidate.
 // ?receipt=1 returns its verified metrics instead of the GLB bytes.
 export default defineEventHandler(async (event) => {
+  setHeader(event, 'Cache-Control', 'private, no-store')
   try {
     const id = Number(getRouterParam(event, 'id'))
     const ownedReview = getQuery(event).review === 'owned'
-    if (ownedReview) setHeader(event, 'Cache-Control', 'private, no-store')
-    else await requireAdminApiUser(event)
-    const { item } = ownedReview
-      ? await findOwnedMeshShowcaseItem(event, id)
-      : await findMeshShowcaseItem(id)
+    const review = () =>
+      ownedReview
+        ? findOwnedMeshShowcaseItem(event, id)
+        : requireAdminApiUser(event).then((auth) =>
+            findAdminMeshShowcaseItem(auth, id),
+          )
+    const { item } = await review()
     const candidate = await readMeshRuntimeCandidate({
       jobId: item.jobId,
       attempt: item.attempt,
       sourceSha256: item.sha256,
     })
-    setHeader(event, 'Cache-Control', 'private, no-store')
+    if (ownedReview || item.isMature) {
+      const latest = (await review()).item
+      if (
+        latest.sha256 !== item.sha256 ||
+        latest.deliveryReceiptSha256 !== item.deliveryReceiptSha256
+      )
+        throw createError({
+          statusCode: 404,
+          message: 'No delivered mesh for this job.',
+        })
+    }
     if (getQuery(event).receipt) {
       return {
         success: true,

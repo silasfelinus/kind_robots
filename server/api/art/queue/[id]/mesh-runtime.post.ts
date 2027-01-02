@@ -8,7 +8,7 @@ import {
 } from '~/server/utils/artJobPayload'
 import { meshDigest } from '~/server/utils/meshDeliveryReceipt'
 import {
-  findMeshShowcaseItem,
+  findAdminMeshShowcaseItem,
   readShowcaseMeshBytes,
 } from '~/server/utils/meshShowcase'
 import {
@@ -27,7 +27,8 @@ export default defineEventHandler(async (event) => {
         statusCode: 400,
         message: 'The reviewed candidate sha256 is required.',
       })
-    const { job, item } = await findMeshShowcaseItem(
+    const { job, item } = await findAdminMeshShowcaseItem(
+      auth,
       Number(getRouterParam(event, 'id')),
     )
     if (!item.catalog)
@@ -47,6 +48,11 @@ export default defineEventHandler(async (event) => {
         message: 'The stored candidate is not the one reviewed.',
       })
 
+    if (item.isMature)
+      await findAdminMeshShowcaseItem(
+        await requireAdminApiUser(event),
+        item.jobId,
+      )
     const runtime = recordedMeshRuntime(candidate, item.sha256, auth.user.id)
     const updated = await prisma.artJob.updateMany({
       where: { id: job.id, status: 'DONE', payload: job.payload },

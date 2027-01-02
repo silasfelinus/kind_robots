@@ -12,7 +12,7 @@ import {
   readMeshRuntimeCandidate,
 } from '~/server/utils/meshRuntime'
 import {
-  findMeshShowcaseItem,
+  findAdminMeshShowcaseItem,
   MESH_TITLE_MAX,
   readShowcaseMeshBytes,
   type MeshCatalogEntry,
@@ -44,7 +44,8 @@ export default defineEventHandler(async (event) => {
         message: 'The reviewed headset copy is not identified.',
       })
 
-    const { job, item } = await findMeshShowcaseItem(
+    const { job, item } = await findAdminMeshShowcaseItem(
+      auth,
       Number(getRouterParam(event, 'id')),
     )
     if (body.isPublic && item.isMature)
@@ -70,6 +71,11 @@ export default defineEventHandler(async (event) => {
       ? recordedMeshRuntime(candidate, item.sha256, auth.user.id)
       : item.runtime
 
+    if (item.isMature)
+      await findAdminMeshShowcaseItem(
+        await requireAdminApiUser(event),
+        item.jobId,
+      )
     const catalog: MeshCatalogEntry = {
       schemaVersion: 1,
       status: 'approved',

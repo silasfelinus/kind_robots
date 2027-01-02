@@ -137,7 +137,14 @@ export async function deleteBrevoContact(
     )
     if (result.skipped) return { deleted: false }
     if (result.ok) return { deleted: true }
-    if (result.status !== 404) return { deleted: false }
+    if (result.status !== 404) {
+      if (result.status > 0) {
+        console.warn(
+          `[brevoContacts] delete failed with status ${result.status}`,
+        )
+      }
+      return { deleted: false }
+    }
   }
 
   return { deleted: false }

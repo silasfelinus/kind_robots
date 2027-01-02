@@ -543,6 +543,31 @@ test('deleteBrevoContact removes by contact id, falls back to encoded email on 4
   )
   assert.deepEqual(outageResult, { deleted: false })
 
+  const warnings: unknown[][] = []
+  const originalWarn = console.warn
+  console.warn = (...args: unknown[]) => {
+    warnings.push(args)
+  }
+  const serverErrorUrls: string[] = []
+  try {
+    const serverErrorResult = await deleteBrevoContact(
+      { brevoContactId: '42', email: 'alice@example.com' },
+      {
+        apiKey: 'test-key',
+        fetchFn: (async (input: string | URL | Request) => {
+          serverErrorUrls.push(String(input))
+          return new Response(null, { status: 503 })
+        }) as typeof fetch,
+      },
+    )
+    assert.deepEqual(serverErrorResult, { deleted: false })
+  } finally {
+    console.warn = originalWarn
+  }
+  assert.deepEqual(serverErrorUrls, ['https://api.brevo.com/v3/contacts/42'])
+  assert.equal(warnings.length, 1)
+  assert.match(String(warnings[0]?.[0] ?? ''), /503/)
+
   let skippedFetchCalled = false
   const noKeyResult = await deleteBrevoContact(
     { email: 'alice@example.com' },

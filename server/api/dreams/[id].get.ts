@@ -2,7 +2,7 @@
 import { defineEventHandler, createError } from 'h3'
 import prisma from '@/server/utils/prisma'
 import { errorHandler } from '@/server/utils/error'
-import { validateApiKey } from '@/server/utils/validateKey'
+import { getOptionalApiUser } from '@/server/utils/authGuard'
 import {
   existsActiveGrant,
   viewerShowsMature,
@@ -16,9 +16,11 @@ export default defineEventHandler(async (event) => {
   try {
     id = getDreamId(event)
 
-    const { isValid, user } = await validateApiKey(event)
-    const userId = isValid && user ? user.id : null
-    const userRole = isValid && user ? user.Role : null
+    const auth = await getOptionalApiUser(event)
+    const user = auth?.user ?? null
+    const userId = user?.id ?? null
+    const userRole = user?.Role ?? null
+    const isAdmin = auth?.isAdmin ?? false
 
     const data = await prisma.dream.findUnique({
       where: { id },
@@ -37,6 +39,7 @@ export default defineEventHandler(async (event) => {
         dream: data,
         userId,
         userRole,
+        isAdmin,
         action: 'view',
       })
     } catch (accessError) {

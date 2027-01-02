@@ -23,6 +23,7 @@ export default defineEventHandler(async (event) => {
         authKind: auth.kind,
         avatarImage: user.avatarImage,
         artImageId: user.artImageId,
+        preferredArtServerId: user.preferredArtServerId,
         isActive: user.isActive,
         introDismissedAt: user.introDismissedAt,
         createdAt: user.createdAt,

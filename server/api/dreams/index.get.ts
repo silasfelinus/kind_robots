@@ -1,15 +1,11 @@
 // /server/api/dreams/index.get.ts
-import {
-  createError,
-  defineEventHandler,
-  getHeader,
-  getQuery,
-  setHeader,
-} from 'h3'
+import { createError, defineEventHandler, getQuery, setHeader } from 'h3'
 import prisma from '@/server/utils/prisma'
 import { errorHandler } from '@/server/utils/error'
-import { validateApiKey } from '@/server/utils/validateKey'
-import { requireAdminApiUser } from '@/server/utils/authGuard'
+import {
+  getOptionalApiUser,
+  requireAdminApiUser,
+} from '@/server/utils/authGuard'
 import {
   viewerShowsMature,
   viewablePackIds,
@@ -217,13 +213,14 @@ export default defineEventHandler(async (event) => {
     const query = getQuery<DreamListQuery>(event)
     const holodeckCatalog = normalizeBoolean(query.holodeckCatalog)
     if (holodeckCatalog) setHeader(event, 'Cache-Control', 'private, no-store')
-    const authorization = getHeader(event, 'authorization')
 
     let userId: number | null = null
-    let userRole: string | null = null
+    let isAdmin = false
     // The whole row, not just id/Role: the maturity rule reads `showMature`
     // off the account now, so the two scalars are no longer enough.
-    let viewer: Awaited<ReturnType<typeof validateApiKey>>['user']
+    let viewer:
+      | NonNullable<Awaited<ReturnType<typeof getOptionalApiUser>>>['user']
+      | undefined
 
     if (holodeckCatalog) {
       const auth = await requireAdminApiUser(event)
@@ -236,24 +233,23 @@ export default defineEventHandler(async (event) => {
       // Use the canonical administrator guard, including secondary roles.
       // The catalog is deliberately limited to active non-mature locations.
       userId = auth.user.id
-      userRole = 'ADMIN'
-    } else if (authorization?.startsWith('Bearer ')) {
+      isAdmin = true
+    } else {
       try {
-        const { isValid, user } = await validateApiKey(event)
+        const auth = await getOptionalApiUser(event)
 
-        if (isValid && user?.id) {
-          userId = user.id
-          userRole = user.Role ?? null
-          viewer = user
+        if (auth?.user?.id) {
+          userId = auth.user.id
+          isAdmin = auth.isAdmin
+          viewer = auth.user
         }
       } catch {
         userId = null
-        userRole = null
+        isAdmin = false
         viewer = undefined
       }
     }
 
-    const isAdmin = userRole === 'ADMIN'
     const packIds = userId && !isAdmin ? await viewablePackIds(userId) : []
     const take = holodeckCatalog ? undefined : normalizeLimit(query.take)
     const skip = holodeckCatalog ? 0 : normalizeSkip(query.skip)

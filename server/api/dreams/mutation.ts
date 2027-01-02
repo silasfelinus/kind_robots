@@ -1,4 +1,5 @@
 import { createError } from 'h3'
+import { DAISY_CARD_THEMES } from '@/utils/entityTheme'
 import type {
   CreationSource,
   DreamType,
@@ -20,10 +21,9 @@ const persistedMutationFields = [
   'examples',
   'artPrompt',
   'imagePath',
-  'cardPath',
-  'heroPath',
   'highlightImage',
   'icon',
+  'theme',
   'designer',
   'allowReviews',
   'artImageId',
@@ -70,10 +70,9 @@ export type DreamMutationBody = Record<string, unknown> & {
   examples?: string | null
   artPrompt?: string | null
   imagePath?: string | null
-  cardPath?: string | null
-  heroPath?: string | null
   highlightImage?: string | null
   icon?: string | null
+  theme?: string | null
   designer?: string | null
   allowReviews?: boolean
   artImageId?: number | null
@@ -107,10 +106,9 @@ const optionalTextFields = [
   'examples',
   'artPrompt',
   'imagePath',
-  'cardPath',
-  'heroPath',
   'highlightImage',
   'icon',
+  'theme',
   'designer',
 ] as const
 
@@ -247,6 +245,31 @@ function assertOptionalText(body: DreamMutationBody, field: string): void {
       message: `Dream field "${field}" must be a string or null.`,
     })
   }
+}
+
+export function normalizeDreamPatchTheme(
+  value: unknown,
+): string | null | undefined {
+  if (value === undefined) return undefined
+  if (value === null) return null
+  if (typeof value !== 'string') {
+    throw createError({
+      statusCode: 400,
+      message: 'Dream field "theme" must be a supported DaisyUI theme or null.',
+    })
+  }
+
+  const normalized = value.trim().toLowerCase()
+  if (!normalized) return null
+
+  if (!(DAISY_CARD_THEMES as readonly string[]).includes(normalized)) {
+    throw createError({
+      statusCode: 400,
+      message: 'Dream field "theme" must be a supported DaisyUI theme or null.',
+    })
+  }
+
+  return normalized
 }
 
 export function assertDreamMutationInput(
@@ -401,8 +424,9 @@ export async function assertDreamRelationsAttachable(
   body: DreamMutationBody,
   userId: number,
   userRole: string,
+  isAdmin = false,
 ): Promise<void> {
-  if (userRole === 'ADMIN') return
+  if (isAdmin || userRole === 'ADMIN') return
 
   const artImageIds = uniqueIds([
     ...idsFromNullable(body.artImageId, 'artImageId'),

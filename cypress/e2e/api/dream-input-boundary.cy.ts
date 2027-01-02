@@ -9,6 +9,7 @@ type DreamRow = {
   id: number
   title: string
   userId: number
+  theme?: string | null
 }
 
 type ApiResponse<T = unknown> = {
@@ -238,6 +239,60 @@ describe('Dream mutation input boundary', () => {
       expect(response.status).to.eq(400)
       expect(response.body.success).to.eq(false)
       expect(response.body.message).to.include('at most 100 entries')
+    })
+  })
+
+  it('persists supported theme updates, rejects unsupported fields, and sets HTTP error statuses on facets GET', () => {
+    expect(dreamId).to.be.a('number').and.greaterThan(0)
+
+    cy.request<ApiResponse<DreamRow>>({
+      method: 'PATCH',
+      url: `${dreamsUrl()}/${dreamId}`,
+      headers: headers(),
+      body: {
+        theme: 'synthwave',
+      },
+    }).then((response) => {
+      expect(response.status, JSON.stringify(response.body)).to.eq(200)
+      expect(response.body.success).to.eq(true)
+      expect(response.body.data?.theme).to.eq('synthwave')
+    })
+
+    cy.request<ApiResponse>({
+      method: 'PATCH',
+      url: `${dreamsUrl()}/${dreamId}`,
+      headers: headers(),
+      body: {
+        theme: 'not-a-daisy-theme',
+      },
+      failOnStatusCode: false,
+    }).then((response) => {
+      expect(response.status).to.eq(400)
+      expect(response.body.success).to.eq(false)
+    })
+
+    cy.request<ApiResponse>({
+      method: 'PATCH',
+      url: `${dreamsUrl()}/${dreamId}`,
+      headers: headers(),
+      body: {
+        cardPath: '/images/phantom.webp',
+      },
+      failOnStatusCode: false,
+    }).then((response) => {
+      expect(response.status).to.eq(400)
+      expect(response.body.success).to.eq(false)
+      expect(response.body.message).to.include('Unsupported Dream fields')
+    })
+
+    cy.request<ApiResponse>({
+      method: 'GET',
+      url: `${dreamsUrl()}/not-a-number/facets`,
+      headers: headers(),
+      failOnStatusCode: false,
+    }).then((response) => {
+      expect(response.status).to.eq(400)
+      expect(response.body.success).to.eq(false)
     })
   })
 })

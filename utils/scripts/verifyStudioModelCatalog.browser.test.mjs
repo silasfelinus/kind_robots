@@ -27,9 +27,11 @@ const entry = [
   "import { createApp, h } from 'vue'; import { createPinia } from 'pinia';",
   "import Page from './pages/admin/animator-studio.vue';",
   "import Catalog from './components/animator/animator-model-catalog.vue';",
+  "import MotionCatalog from './components/animator/animator-motion-catalog.vue';",
+  "import MotionPose from './components/animator/animator-motion-pose.vue';",
   "import { user } from '@/stores/userStore';",
   'window.account = user; window.useRoute = () => ({ query: {stage:"catalog"} });',
-  'const app = createApp(Page); app.use(createPinia()); app.component("AnimatorModelCatalog", Catalog);',
+  'const app = createApp(Page); app.use(createPinia()); app.component("AnimatorModelCatalog", Catalog); app.component("LazyAnimatorMotionCatalog", MotionCatalog); app.component("AnimatorMotionPose", MotionPose);',
   "for (const name of ['HeaderPageBar','NuxtLink']) app.component(name,{setup(_,ctx){return ()=>h('div',ctx.slots.default?.())}});",
   "app.mount('#app');",
 ].join('\n')
@@ -138,6 +140,100 @@ try {
   const tab = page.getByRole('button', { name: 'Catalog', exact: true })
   const panel = page.getByRole('region', { name: 'Studio catalog' })
   await panel.getByText('51 models', { exact: true }).waitFor()
+  const { descriptor: catalogFile } = parse(
+    await readFile(
+      path.join(root, 'components/animator/animator-model-catalog.vue'),
+      'utf8',
+    ),
+  )
+  const styleText = await readFile(
+    path.join(root, 'assets/css/tailwind.css'),
+    'utf8',
+  )
+  const sourceCss = (theme) => {
+    const rule = styleText.match(
+      new RegExp("name: '" + theme + "';([\\s\\S]+?)(?=\\n})"),
+    )?.[1]
+    assert.ok(rule, theme)
+    const tokens = rule.match(/--color-base-(?:100|content):\s*[^;]+;/g)
+    assert.equal(tokens.length, 2, theme)
+    return tokens.join('\n')
+  }
+  await page.addStyleTag({
+    content: [
+      'body { background: repeating-linear-gradient(45deg, #1e28df, #f81df0 11px, #ff9300 22px); }',
+      ':root[data-theme="storybook"] {' + sourceCss('storybook') + '}',
+      ':root[data-theme="storybook-dark"] {' +
+        sourceCss('storybook-dark') +
+        '}',
+      ...catalogFile.styles.map((style) => style.content),
+    ].join('\n'),
+  })
+  const workbench = page.getByTestId('studio-catalog-workbench')
+  const assertReadable = async () => {
+    const proof = await workbench.evaluate((node) => {
+      const ctx = document.createElement('canvas').getContext('2d')
+      const rgba = (color) => {
+        ctx.clearRect(0, 0, 1, 1)
+        ctx.fillStyle = color
+        ctx.fillRect(0, 0, 1, 1)
+        return [...ctx.getImageData(0, 0, 1, 1).data]
+      }
+      const relativeLuminance = (rgb) =>
+        rgb
+          .slice(0, 3)
+          .map((c) => {
+            const s = c / 255
+            return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+          })
+          .reduce((l, c, i) => l + c * [0.2126, 0.7152, 0.0722][i], 0)
+      const bg = rgba(getComputedStyle(node).backgroundColor)
+      const contrast = (element) => {
+        const values = [
+          relativeLuminance(bg),
+          relativeLuminance(rgba(getComputedStyle(element).color)),
+        ]
+        return (Math.max(...values) + 0.05) / (Math.min(...values) + 0.05)
+      }
+      return {
+        alpha: bg[3],
+        ratios: [
+          ...node.querySelectorAll(
+            'h2, p, .studio-catalog-source-link, [role="status"]',
+          ),
+        ]
+          .filter((e) => e.getClientRects().length)
+          .map(contrast),
+      }
+    })
+    assert.equal(proof.alpha, 255)
+    assert.ok(proof.ratios.length >= 3)
+    assert.ok(
+      proof.ratios.every((ratio) => ratio >= 4.5),
+      proof.ratios.join(', '),
+    )
+  }
+  for (const theme of ['storybook', 'storybook-dark']) {
+    await page.evaluate((value) => {
+      document.documentElement.dataset.theme = value
+    }, theme)
+    for (const width of [390, 820, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 844 })
+      await assertReadable()
+      await workbench
+        .getByRole('button', { name: 'Animations', exact: true })
+        .click()
+      await workbench
+        .getByRole('region', { name: 'Animation starter library' })
+        .waitFor()
+      await assertReadable()
+      await workbench
+        .getByRole('button', { name: '3D models', exact: true })
+        .click()
+      await panel.getByText('51 models', { exact: true }).waitFor()
+    }
+  }
+
   assert.equal(await tab.getAttribute('aria-pressed'), 'true')
   for (const width of [390, 768, 1440]) {
     await page.setViewportSize({ width, height: 844 })

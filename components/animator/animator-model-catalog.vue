@@ -1,5 +1,8 @@
 <template>
-  <div class="flex min-h-0 flex-1 flex-col">
+  <div
+    class="studio-catalog-workbench m-3 flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-base-content/20 bg-base-100 text-base-content"
+    data-testid="studio-catalog-workbench"
+  >
     <nav aria-label="Catalog collections" class="flex shrink-0 gap-2 px-3 pt-3">
       <button
         type="button"
@@ -27,14 +30,14 @@
       <div class="flex shrink-0 flex-wrap items-baseline gap-x-2">
         <h2 class="text-xl font-bold">3D model catalog</h2>
         <a
-          class="link link-primary"
+          class="link studio-catalog-source-link text-base-content"
           :href="sourceInfo.home"
           target="_blank"
           rel="noopener noreferrer"
           >{{ sourceInfo.name }}</a
         >
         <a
-          class="link text-sm"
+          class="link studio-catalog-source-link text-sm text-base-content"
           :href="sourceInfo.license"
           target="_blank"
           rel="noopener noreferrer"
@@ -47,15 +50,18 @@
         One-click model import isn't connected here yet.
       </p>
       <div class="flex shrink-0 flex-wrap gap-2">
-        <select
-          v-model="source"
-          aria-label="Catalog source"
-          class="select select-bordered"
-        >
-          <option value="poly-haven">Poly Haven</option>
-          <option value="eidoverse">Eidoverse Worlds</option>
-          <option value="eidoverse-toolkit">Eidoverse Toolkit</option>
-        </select>
+        <label class="flex shrink-0 items-center gap-2 text-sm font-semibold">
+          <span>Source</span>
+          <select
+            v-model="source"
+            aria-label="Catalog source"
+            class="select select-bordered"
+          >
+            <option value="poly-haven">Poly Haven</option>
+            <option value="eidoverse">Eidoverse Worlds</option>
+            <option value="eidoverse-toolkit">Eidoverse Toolkit</option>
+          </select>
+        </label>
         <input
           v-model="query"
           type="search"
@@ -90,8 +96,14 @@
         </button>
       </div>
       <template v-else>
-        <p role="status" class="text-sm">
-          {{ total }} {{ total === 1 ? 'model' : 'models' }}
+        <p role="status" class="shrink-0 text-sm">
+          <span class="font-semibold"
+            >{{ total }} {{ total === 1 ? 'model' : 'models' }}</span
+          >
+          <span v-if="total !== catalog.models.length">
+            · {{ catalog.models.length }} in {{ sourceInfo.name }}</span
+          >
+          <span v-else> · {{ sourceInfo.name }}</span>
         </p>
         <div
           ref="results"
@@ -254,3 +266,19 @@ onMounted(() => {
 })
 onUnmounted(() => catalog.reset())
 </script>
+
+<style>
+.studio-catalog-workbench {
+  background-color: var(--color-base-100, #fff);
+  color: var(--color-base-content, #17131c);
+}
+
+.studio-catalog-workbench .studio-catalog-source-link {
+  color: inherit;
+}
+
+.studio-catalog-workbench .studio-catalog-source-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+</style>

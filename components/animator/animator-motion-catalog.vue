@@ -27,7 +27,7 @@
       original {{ pack.jointCount }}-joint humanoid rig. No rig mapping or
       import is applied in Studio.
       <a
-        class="link link-primary whitespace-nowrap"
+        class="link studio-catalog-source-link whitespace-nowrap text-base-content"
         :href="pack.sourceUrl"
         target="_blank"
         rel="noopener noreferrer"

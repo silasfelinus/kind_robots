@@ -254,13 +254,25 @@
               v-if="store.canStagePrivate && !userStore.showMature"
               @added="store.chooseShelf('unreal')"
             />
-            <p class="text-xs">
-              Registered imports only. Unregistered Unreal Vault candidates are
-              not shown.
-            </p>
-            <p v-if="!store.shelfLoading && !store.unrealModels.length">
+            <animator-unreal-vault-browser @review="reviewUnreal" />
+            <h3 class="font-bold">Registered private imports</h3>
+            <p
+              v-if="
+                !store.shelfLoading &&
+                !store.error &&
+                !store.unrealModels.length
+              "
+            >
               No registered imports on this page.
             </p>
+            <button
+              v-if="!store.shelfLoading && store.error"
+              type="button"
+              class="btn btn-outline btn-sm self-start"
+              @click="store.loadOwnedShelf()"
+            >
+              Retry registered imports
+            </button>
             <ul class="flex flex-col gap-2">
               <li
                 v-for="asset in store.unrealModels"
@@ -972,6 +984,11 @@ function openPane(next: Pane) {
     store.clearOwnedPreview()
   pane.value = next
   loadSource()
+}
+
+function reviewUnreal(id: string) {
+  store.clearOwnedPreview()
+  void handoff.open(`#unreal-import=${id}`)
 }
 
 async function addUnreal() {

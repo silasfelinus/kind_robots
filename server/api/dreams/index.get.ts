@@ -218,9 +218,9 @@ export default defineEventHandler(async (event) => {
     let isAdmin = false
     // The whole row, not just id/Role: the maturity rule reads `showMature`
     // off the account now, so the two scalars are no longer enough.
-    let viewer: NonNullable<
-      Awaited<ReturnType<typeof getOptionalApiUser>>
-    >['user'] | undefined
+    let viewer:
+      | NonNullable<Awaited<ReturnType<typeof getOptionalApiUser>>>['user']
+      | undefined
 
     if (holodeckCatalog) {
       const auth = await requireAdminApiUser(event)

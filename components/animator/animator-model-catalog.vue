@@ -7,14 +7,14 @@
       <h2 class="text-xl font-bold">3D model catalog</h2>
       <a
         class="link link-primary"
-        href="https://polyhaven.com/models"
+        :href="sourceInfo.home"
         target="_blank"
         rel="noopener noreferrer"
-        >Poly Haven</a
+        >{{ sourceInfo.name }}</a
       >
       <a
         class="link text-sm"
-        href="https://polyhaven.com/license"
+        :href="sourceInfo.license"
         target="_blank"
         rel="noopener noreferrer"
         >CC0</a
@@ -22,10 +22,18 @@
       <span class="badge badge-outline">Free</span>
     </div>
     <p class="text-sm">
-      Browse and open a model at the source. One-click import, Eidoverse Worlds
-      and animation clips aren't connected here yet.
+      {{ sourceInfo.status }}
+      One-click import and animation clips aren't connected here yet.
     </p>
     <div class="flex shrink-0 flex-wrap gap-2">
+      <select
+        v-model="source"
+        aria-label="Catalog source"
+        class="select select-bordered"
+      >
+        <option value="poly-haven">Poly Haven</option>
+        <option value="eidoverse">Eidoverse Worlds</option>
+      </select>
       <input
         v-model="query"
         type="search"
@@ -35,6 +43,7 @@
         maxlength="120"
       />
       <select
+        v-if="categories.length"
         v-model="category"
         aria-label="Model category"
         class="select select-bordered"
@@ -44,14 +53,14 @@
       </select>
     </div>
     <p v-if="catalog.loading" role="status" class="py-3">
-      Loading Poly Haven models…
+      Loading {{ sourceInfo.name }} models…
     </p>
     <div v-else-if="catalog.error" class="flex flex-wrap items-center gap-2">
       <p role="alert">{{ catalog.error }}</p>
       <button
         type="button"
         class="btn btn-outline btn-sm"
-        @click="catalog.load()"
+        @click="catalog.load(source)"
       >
         Retry
       </button>
@@ -73,7 +82,9 @@
           <li v-for="item in visible" :key="item.id">
             <a
               :href="item.sourceUrl"
-              :aria-label="'Open ' + item.title + ' on Poly Haven (new tab)'"
+              :aria-label="
+                'Open ' + item.title + ' on ' + sourceInfo.name + ' (new tab)'
+              "
               target="_blank"
               rel="noopener noreferrer"
               class="block h-full overflow-hidden rounded-xl border border-base-content/20 bg-base-100 hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
@@ -139,10 +150,32 @@ import { useUserStore } from '@/stores/userStore'
 import {
   filterStudioCatalog,
   STUDIO_CATALOG_PAGE_SIZE,
+  type StudioModelCatalogSource,
 } from '@/utils/studioModelCatalog'
 
 const catalog = useStudioModelCatalogStore()
 const user = useUserStore()
+const sources = {
+  'poly-haven': {
+    name: 'Poly Haven',
+    home: 'https://polyhaven.com/models',
+    license: 'https://polyhaven.com/license',
+    status: 'Browse and open a model at the source.',
+  },
+  eidoverse: {
+    name: 'Eidoverse Worlds',
+    home: 'https://github.com/anima-research/eidoverse-video',
+    license:
+      'https://github.com/anima-research/eidoverse-video/blob/8b37f0fee406f545b06b6cbeb54d78b4f8ac18e5/CREDITS.md#assets',
+    status:
+      'Pinned source collection. These models have not been approved for room placement.',
+  },
+} satisfies Record<
+  StudioModelCatalogSource,
+  { name: string; home: string; license: string; status: string }
+>
+const source = ref<StudioModelCatalogSource>('poly-haven')
+const sourceInfo = computed(() => sources[source.value])
 const query = ref('')
 const category = ref('')
 const page = ref(1)
@@ -170,17 +203,18 @@ function gotoPage(next: number) {
 
 watch([query, category], () => gotoPage(1))
 watch(
-  [() => user.user?.id, () => user.isAdmin],
+  [() => user.user?.id, () => user.isAdmin, source],
   () => {
     catalog.reset()
+    category.value = ''
     failedImages.clear()
     gotoPage(1)
-    if (user.isAdmin) void catalog.load()
+    if (user.isAdmin) void catalog.load(source.value)
   },
   { flush: 'sync' },
 )
 onMounted(() => {
-  if (user.isAdmin) void catalog.load()
+  if (user.isAdmin) void catalog.load(source.value)
 })
 onUnmounted(() => catalog.reset())
 </script>

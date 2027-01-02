@@ -1,5 +1,12 @@
-import { createError, defineEventHandler, setResponseHeader } from 'h3'
+import {
+  createError,
+  defineEventHandler,
+  getQuery,
+  setResponseHeader,
+} from 'h3'
 import { requireAdminApiUser } from '~/server/utils/authGuard'
+import eidoverseInventory from '~/server/utils/eidoverseCostumeSources.json'
+import { readEidoverseStudioModels } from '~/server/utils/eidoverseStudioCatalog'
 import { errorHandler } from '~/server/utils/error'
 import { getPolyHavenModels } from '~/server/utils/polyHavenStudioCatalog'
 
@@ -11,6 +18,18 @@ export default defineEventHandler(async (event) => {
       throw createError({
         statusCode: 403,
         message: 'Administrator session required.',
+      })
+    const source = getQuery(event).source ?? 'poly-haven'
+    if (source === 'eidoverse')
+      return {
+        success: true,
+        data: { models: readEidoverseStudioModels(eidoverseInventory) },
+        statusCode: 200,
+      }
+    if (source !== 'poly-haven')
+      throw createError({
+        statusCode: 400,
+        message: 'Unknown model catalog source.',
       })
     let models
     try {

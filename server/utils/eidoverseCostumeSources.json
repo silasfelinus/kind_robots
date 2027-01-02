@@ -1,6 +1,298 @@
 {
   "repository": "https://github.com/anima-research/eidoverse-video",
   "treeSha": "8b37f0fee406f545b06b6cbeb54d78b4f8ac18e5",
+  "modelPreviews": [
+    {
+      "path": "eidoverse/assets/models/apocalyptic_destroyed_rubble_debris_concrete_rebar_chunk_preview.jpg",
+      "sha": "067b9d8f0a5ffb00f5612b754d8354afae2fce87",
+      "bytes": 20600
+    },
+    {
+      "path": "eidoverse/assets/models/apocalyptic_destroyed_rubble_debris_pile_building_collapse_preview.jpg",
+      "sha": "e14db6ca804d182c4e169fff22c1f882fb33e185",
+      "bytes": 21608
+    },
+    {
+      "path": "eidoverse/assets/models/apocalyptic_destroyed_rubble_debris_pile_ruins_preview.jpg",
+      "sha": "ec83a60944fc8ee7d5dbc3a8d55b2cc00ad71777",
+      "bytes": 25269
+    },
+    {
+      "path": "eidoverse/assets/models/apocalyptic_destroyed_rubble_debris_streetlight_lamp_light_street_preview.jpg",
+      "sha": "3dc0204a2dbc09a00af4f48a979b7cd2a4dac450",
+      "bytes": 19149
+    },
+    {
+      "path": "eidoverse/assets/models/apocalyptic_scifi_cyberpunk_destroyed_rubble_debris_pile_preview.jpg",
+      "sha": "b1e8fc5702482216abb3097ffebf9cae748045ac",
+      "bytes": 23172
+    },
+    {
+      "path": "eidoverse/assets/models/bagger_288_bucketwheel_excavator_mining_extraction_preview.jpg",
+      "sha": "aac25bfcb7012ad9d32ec5790b0ecb2052d38c48",
+      "bytes": 26706
+    },
+    {
+      "path": "eidoverse/assets/models/cactus_wren_bird_animated_desert_songbird_calling_hopping_walking_preview.jpg",
+      "sha": "0bce374c641bfd5da67768372ca1e51f2c765aa2",
+      "bytes": 24048
+    },
+    {
+      "path": "eidoverse/assets/models/computer_servers_rack_with_fans_on_back_row_of_four_4_columns_preview.jpg",
+      "sha": "13d1b0a6c7f26f4a82299cf634ce71e578a43fab",
+      "bytes": 20185
+    },
+    {
+      "path": "eidoverse/assets/models/computer_servers_rack_with_fans_on_back_single_column_preview.jpg",
+      "sha": "87cf535f33a622202d6c8243caa0e9655c61853a",
+      "bytes": 18243
+    },
+    {
+      "path": "eidoverse/assets/models/crate_large_blue_preview.jpg",
+      "sha": "7d5730db391faccd333980a7d16af9218123d348",
+      "bytes": 20829
+    },
+    {
+      "path": "eidoverse/assets/models/crate_large_green_preview.jpg",
+      "sha": "ea02705348e30f226ee03ea3ca54367311bfb0bc",
+      "bytes": 24752
+    },
+    {
+      "path": "eidoverse/assets/models/crate_large_red_preview.jpg",
+      "sha": "731c75ed0be49a3b48e64c4d51f73c1837042642",
+      "bytes": 21305
+    },
+    {
+      "path": "eidoverse/assets/models/crate_large_yellow_preview.jpg",
+      "sha": "f75a65284d67895b404219a540c85f2c768986fd",
+      "bytes": 24869
+    },
+    {
+      "path": "eidoverse/assets/models/crow_bird_animated_corvid_raven_black_cawing_flying_walking_preview.jpg",
+      "sha": "055d925272ce6ee1ca1a1093440d5110e3544095",
+      "bytes": 21219
+    },
+    {
+      "path": "eidoverse/assets/models/cult_shoes_nike_sneakers_heavens_gate_creepy_footwear_cultism_dark_sad_preview.jpg",
+      "sha": "799a7d5ec51c80b6e51497b75927789972fba530",
+      "bytes": 22175
+    },
+    {
+      "path": "eidoverse/assets/models/cyberpunk_scifi_apocalyptic_burnt_destroyed_damaged_car_preview.jpg",
+      "sha": "a6b8a658253e48e6233a277c038ac347ad7fc4ee",
+      "bytes": 24683
+    },
+    {
+      "path": "eidoverse/assets/models/cyborg_brain_cybernetic_implant_neuralink_cyberbrain_organ_preview.jpg",
+      "sha": "677d84ba177c075a46eadf38ae0ce4dcc28929c6",
+      "bytes": 25200
+    },
+    {
+      "path": "eidoverse/assets/models/cyborg_heart_cybernetic_implant_cyberheart_organ_preview.jpg",
+      "sha": "8f1f6201aaecc08aac5f7835b8795ce7d8df2bee",
+      "bytes": 22955
+    },
+    {
+      "path": "eidoverse/assets/models/destroyed_apocalptic_burnt_derelict_damaged_car_preview.jpg",
+      "sha": "50c2f61d23ec7357564d547b0d3c9c34ba6a1700",
+      "bytes": 23276
+    },
+    {
+      "path": "eidoverse/assets/models/inanna_tech_cyber_scifi_sphere_orb_preview.jpg",
+      "sha": "c2f656cc0e11a13b262aee8aba226209e0c5efa1",
+      "bytes": 20548
+    },
+    {
+      "path": "eidoverse/assets/models/inanna_tech_cyber_scifi_sumerian_retrofuturist_vehicle_car_dark_preview.jpg",
+      "sha": "eede324ba8bdf83b05a7523a9774454a576fcc49",
+      "bytes": 22519
+    },
+    {
+      "path": "eidoverse/assets/models/inanna_tech_cyber_scifi_sumerian_retrofuturist_vehicle_car_light_preview.jpg",
+      "sha": "f55b83d1e84e931c2399212ad88cc77f982823b6",
+      "bytes": 23648
+    },
+    {
+      "path": "eidoverse/assets/models/modern_sedan_car_blue_vehicle_generic_preview.jpg",
+      "sha": "9398784b03aa9007d43bd0922d163f206676f9ff",
+      "bytes": 22585
+    },
+    {
+      "path": "eidoverse/assets/models/modern_sedan_car_green_vehicle_generic_preview.jpg",
+      "sha": "fb9ca6c7a1a5e333c63a872eccc57ad75629a27e",
+      "bytes": 20766
+    },
+    {
+      "path": "eidoverse/assets/models/modern_sedan_car_grey_vehicle_generic_preview.jpg",
+      "sha": "7c8cca11fcc97be4c8f57cf0e9f0865458d60e78",
+      "bytes": 21744
+    },
+    {
+      "path": "eidoverse/assets/models/modern_sedan_car_red_vehicle_generic_preview.jpg",
+      "sha": "6d4f250a0b724e59b8b935765d280532169bd09f",
+      "bytes": 21986
+    },
+    {
+      "path": "eidoverse/assets/models/oil_fluid_drilling_rig_excavator_mining_extraction_industrial_platform_preview.jpg",
+      "sha": "24f0b49037f9671f43c031c900e3efb285c8067a",
+      "bytes": 23138
+    },
+    {
+      "path": "eidoverse/assets/models/palm_date_tree_tropical_deseert_oasis_plant_preview.jpg",
+      "sha": "9ed2f132e1aeeab657e9196b07f58671f159360e",
+      "bytes": 23701
+    },
+    {
+      "path": "eidoverse/assets/models/parking_meter_electronic_street_blade_runner_cyberpunk_preview.jpg",
+      "sha": "50f2d49886e87967600c31dff46e98433e840f97",
+      "bytes": 21703
+    },
+    {
+      "path": "eidoverse/assets/models/scif_cyberpunk_crt_retro_computer_monitor_screen_keyboard_tower_preview.jpg",
+      "sha": "736881959f1e7087ddfabd106724f50b152d3a90",
+      "bytes": 23737
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_art_deco_office_desk_preview.jpg",
+      "sha": "ca051646a6258448c9a00b1113e9957175a91d77",
+      "bytes": 19673
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_barrels_group_of_four_preview.jpg",
+      "sha": "6092bddfc76398b9c911cab1eaf31d4af4c5abb1",
+      "bytes": 24686
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_barrels_single_preview.jpg",
+      "sha": "f4379fa3e3b9eeda7b2491d9c142b590fab06c5e",
+      "bytes": 24338
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_barrels_strapped_to_scifi_pallet_preview.jpg",
+      "sha": "8e0b83044500363638ef670674aae917fbdd7765",
+      "bytes": 25118
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_barrels_strapped_to_scifi_pallet_with_plastic_wrap_on_top_preview.jpg",
+      "sha": "301b47db05b4101acb56f6f420d2f533190e5173",
+      "bytes": 26094
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_cyberpunk_intermodal_shipping_container_crate_blue_preview.jpg",
+      "sha": "01da88b1e6fddb7787e437cb824806642df1a28f",
+      "bytes": 21429
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_cyberpunk_tank_military_artillery_apc_gun_weapon_animated_preview.jpg",
+      "sha": "f807ffb01293ac3a9d66e00948571cac2dec600a",
+      "bytes": 21930
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_perimeter_wall_gate_preview.jpg",
+      "sha": "5e7b7fce964f37af69114e0e79a717762da6921e",
+      "bytes": 18604
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_perimeter_wall_middle_use_between_two_pillars_preview.jpg",
+      "sha": "698b6f30e1738552d3445523f7e9c8081c7f18cb",
+      "bytes": 22166
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_perimeter_wall_pillar_preview.jpg",
+      "sha": "0f3ecbdf85b0271581f48b3fc50a9502c7a89b3b",
+      "bytes": 17818
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_perimeter_watchtower_standalone_or_with_wall_middle_four_way_preview.jpg",
+      "sha": "2d6aec526a6ca4c08674af825972f8b4b7201645",
+      "bytes": 20619
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_quad_small_drone_blue_preview.jpg",
+      "sha": "578c284dcf11aa79b09ab4ffc68114cfb48e033d",
+      "bytes": 23492
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_quad_small_drone_green_preview.jpg",
+      "sha": "7e28cfa503b04884b3045d786586c9a8486808f7",
+      "bytes": 23780
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_quad_small_drone_orange_preview.jpg",
+      "sha": "7a87b9faf57d46e6ea46157f649637d4e3b21716",
+      "bytes": 24155
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_quad_small_drone_purple_preview.jpg",
+      "sha": "6ad56ac9fa889a6476400313997efaef69dea36d",
+      "bytes": 25621
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_quad_small_drone_red_preview.jpg",
+      "sha": "b9fa5a67b2a02b047f2112061cda3037326a9a20",
+      "bytes": 26023
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_single_pallet_preview.jpg",
+      "sha": "4a0c1a183aa9da37abd5e2725c3ec47760c08554",
+      "bytes": 17384
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_stack_of_pallets_preview.jpg",
+      "sha": "f6d53e45c2a9d1f0cbffb5457b7783cad6a38d76",
+      "bytes": 19431
+    },
+    {
+      "path": "eidoverse/assets/models/scifi_stack_of_pallets_with_one_leaning_on_side_preview.jpg",
+      "sha": "20f3c693d8c5f2daf7e273bdf07d9d52cff4ba7d",
+      "bytes": 21362
+    },
+    {
+      "path": "eidoverse/assets/models/scifihovercar_lambo_blue_no_interior_preview.jpg",
+      "sha": "4324d7e26830f0f3145520c96608acf35b27de38",
+      "bytes": 23507
+    },
+    {
+      "path": "eidoverse/assets/models/scifihovercar_lambo_green_no_interior_preview.jpg",
+      "sha": "cdd3da03783099f8c2e165644641a1aa6ea9ef16",
+      "bytes": 22803
+    },
+    {
+      "path": "eidoverse/assets/models/scifihovercar_lambo_purple_no_interior_preview.jpg",
+      "sha": "b833dadab76847d5b2013dc7c4cc58e2aac225eb",
+      "bytes": 23486
+    },
+    {
+      "path": "eidoverse/assets/models/scifihovercar_lambo_red_preview.jpg",
+      "sha": "987ec3086fef5e26a096eaa5481445f800251415",
+      "bytes": 22082
+    },
+    {
+      "path": "eidoverse/assets/models/scifihovercar_lambo_yellow_no_interior_preview.jpg",
+      "sha": "6031eadff76a3d26cd32edd5fbc7ded8142e92ee",
+      "bytes": 23103
+    },
+    {
+      "path": "eidoverse/assets/models/single_loose_computer_server_preview.jpg",
+      "sha": "065740c9ab6c1f02d0db2e92cd799908ee88e2b4",
+      "bytes": 19500
+    },
+    {
+      "path": "eidoverse/assets/models/streetlight_lamp_light_street_blade_runner_cyberpunk_preview.jpg",
+      "sha": "f4afa8eac57026ec666ca6ece31741ac29c6540e",
+      "bytes": 20414
+    },
+    {
+      "path": "eidoverse/assets/models/stylized_yucca_joshua_tree_desert_cactus_plant_preview.jpg",
+      "sha": "8d2af295254d11c43ee2409a70a8eb88eddf6092",
+      "bytes": 22987
+    },
+    {
+      "path": "eidoverse/assets/models/tiger_shark_swimming_animated_ocean_sea_predator_fish_preview.jpg",
+      "sha": "3f929e7413126729d503f3c73815e9bf733a4f27",
+      "bytes": 6549
+    }
+  ],
   "entries": [
     {
       "path": "eidoverse/assets/animations/cheer.vrma",

@@ -1,7 +1,10 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { performFetch } from '@/stores/utils'
-import type { StudioCatalogModel } from '@/utils/studioModelCatalog'
+import type {
+  StudioCatalogModel,
+  StudioModelCatalogSource,
+} from '@/utils/studioModelCatalog'
 
 export const useStudioModelCatalogStore = defineStore(
   'studioModelCatalog',
@@ -11,14 +14,14 @@ export const useStudioModelCatalogStore = defineStore(
     const error = ref('')
     let requestId = 0
 
-    async function load() {
+    async function load(source: StudioModelCatalogSource) {
       if (loading.value || models.value.length) return
       const request = ++requestId
       loading.value = true
       error.value = ''
       try {
         const result = await performFetch<{ models: StudioCatalogModel[] }>(
-          '/api/animator-studio/model-catalog',
+          `/api/animator-studio/model-catalog?source=${source}`,
           {},
           1,
           15000,
@@ -29,7 +32,10 @@ export const useStudioModelCatalogStore = defineStore(
         models.value = result.data.models
       } catch {
         if (request === requestId)
-          error.value = 'Could not load the Poly Haven catalog. Try again.'
+          error.value =
+            source === 'poly-haven'
+              ? 'Could not load the Poly Haven catalog. Try again.'
+              : 'Could not load the Eidoverse Worlds catalog. Try again.'
       } finally {
         if (request === requestId) loading.value = false
       }

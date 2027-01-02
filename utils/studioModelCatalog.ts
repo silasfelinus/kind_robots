@@ -1,3 +1,5 @@
+export type StudioModelCatalogSource = 'poly-haven' | 'eidoverse'
+
 export type StudioCatalogModel = {
   id: string
   title: string

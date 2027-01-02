@@ -81,6 +81,16 @@ try {
     thumbnail: `https://cdn.polyhaven.com/asset_img/thumbs/sample_${index}.png`,
     sourceUrl: `https://polyhaven.com/a/sample_${index}`,
   }))
+  const eidoverseFixtures = [
+    {
+      ...models[0],
+      title: 'Eidoverse sculpture',
+      categories: [],
+      thumbnail: null,
+      sourceUrl:
+        'https://github.com/anima-research/eidoverse-video/blob/test/sculpture.glb',
+    },
+  ]
   let fail = false
   await page.route('https://cdn.polyhaven.com/**', (route) =>
     route.fulfill({ status: 404 }),
@@ -96,7 +106,17 @@ try {
       return route.fulfill(
         fail
           ? { status: 503, json: { success: false } }
-          : { json: { success: true, data: { models } } },
+          : {
+              json: {
+                success: true,
+                data: {
+                  models:
+                    uri.searchParams.get('source') === 'eidoverse'
+                      ? eidoverseFixtures
+                      : models,
+                },
+              },
+            },
       )
     return route.fulfill({ status: 404 })
   })
@@ -136,6 +156,21 @@ try {
       .getByRole('combobox', { name: 'Model category' })
       .selectOption('')
   }
+  const sourceSelect = panel.getByRole('combobox', { name: 'Catalog source' })
+  await sourceSelect.selectOption('eidoverse')
+  await panel
+    .getByRole('link', {
+      name: 'Open Eidoverse sculpture on Eidoverse Worlds (new tab)',
+    })
+    .waitFor()
+  await panel.getByText('No preview available', { exact: true }).waitFor()
+  await panel.getByText('1 model', { exact: true }).waitFor()
+  assert.equal(
+    await panel.getByRole('combobox', { name: 'Model category' }).count(),
+    0,
+  )
+  await sourceSelect.selectOption('poly-haven')
+  await panel.getByText('51 models', { exact: true }).waitFor()
   await page.evaluate(() => {
     window.account.isAdmin = false
   })

@@ -372,7 +372,7 @@ const MAKERS: Record<
 }
 
 /** Works one recording out a little at a time, so that nothing else waits. */
-export function* record({
+export function* recordTape({
   instrument,
   root,
   seconds,

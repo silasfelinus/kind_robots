@@ -1,4 +1,9 @@
-# Current connection-capacity investigation
+# Historical connection-capacity investigation (2026-08-04)
+
+> **Historical record.** Vercel has since been retired and production runs on
+> Alexandria/Unraid. See
+> [ProxySQL connection capacity](./proxysql-connection-capacity.md) for current
+> topology, diagnostics, and steady-state operations.
 
 ## Root cause established on 2026-08-04
 

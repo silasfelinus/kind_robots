@@ -44,10 +44,11 @@ config.betaAdminToken ||
 
 `betaAdminToken`/`adminToken` are **not** declared in `nuxt.config.ts`'s
 `runtimeConfig`, so those two branches are always empty in practice and only the
-two `process.env` names are live. `server/utils/validateKey.ts` reads the same
-pair in the opposite order. Either variable name works; set **one** and keep it
-that way, because two disagreeing values are silently resolved by precedence
-rather than reported as a conflict.
+two `process.env` names are live. `server/utils/validateKey.ts` checks
+`process.env` before `runtimeConfig` (still preferring `BETA_ADMIN_TOKEN` over
+`ADMIN_TOKEN`). Either variable name works; set **one** and keep it that way,
+because two disagreeing values are silently resolved by precedence rather than
+reported as a conflict.
 
 Facts that shape the rotation:
 

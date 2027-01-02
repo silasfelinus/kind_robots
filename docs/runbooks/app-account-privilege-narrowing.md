@@ -125,23 +125,58 @@ process. The dedicated `kindrobot_migrate` identity is the schema-changing lane.
 
 ## 5. Verify immediately
 
-From the repository checkout, with the production `DATABASE_URL` available to
-the process running the command:
+First, connect through the application lane (using the same `DATABASE_URL`
+account the running app uses) and confirm the matched account identity and
+selected database:
 
-```bash
-npm run test:app-account-privileges
+```sql
+SELECT CURRENT_USER() AS effective_account, DATABASE() AS active_db;
 ```
 
-The verifier:
+Confirm `effective_account` is `'kindrobot'@'%'` (not a narrower host-specific
+account) and `active_db` is `kindblank_fresh`.
 
-- asks MariaDB what the connected identity actually holds;
-- allows only global `USAGE`;
-- allows only `SELECT`, `INSERT`, `UPDATE`, `DELETE`;
-- requires those DML privileges to be database-wide on the database the app is
-  actually connected to;
-- rejects `ALL PRIVILEGES`, `GRANT OPTION`, server-wide privileges, grants on
-  another database, and bespoke table-level grants;
-- redacts credential material from all output.
+Next, from the admin MariaDB session, verify all direct and role-inherited
+privileges for that exact user and host using metadata tables that do not store
+password hashes or authentication strings (so the queries cannot print a
+secret):
+
+```sql
+SELECT GRANTEE, PRIVILEGE_TYPE, IS_GRANTABLE
+FROM information_schema.USER_PRIVILEGES
+WHERE GRANTEE = '''kindrobot''@''%''';
+
+SELECT GRANTEE, TABLE_SCHEMA, PRIVILEGE_TYPE, IS_GRANTABLE
+FROM information_schema.SCHEMA_PRIVILEGES
+WHERE GRANTEE = '''kindrobot''@''%'''
+ORDER BY TABLE_SCHEMA, PRIVILEGE_TYPE;
+
+SELECT GRANTEE, TABLE_SCHEMA, TABLE_NAME, PRIVILEGE_TYPE
+FROM information_schema.TABLE_PRIVILEGES
+WHERE GRANTEE = '''kindrobot''@''%''';
+
+SELECT GRANTEE, TABLE_SCHEMA, TABLE_NAME, COLUMN_NAME, PRIVILEGE_TYPE
+FROM information_schema.COLUMN_PRIVILEGES
+WHERE GRANTEE = '''kindrobot''@''%''';
+
+SELECT Host, User, Role, Admin_option
+FROM mysql.roles_mapping
+WHERE User = 'kindrobot' AND Host = '%';
+
+SELECT Host, Db, User, Routine_name, Routine_type, Proc_priv
+FROM mysql.procs_priv
+WHERE User = 'kindrobot' AND Host = '%';
+```
+
+Verify that the results contain **only**:
+
+- `USER_PRIVILEGES`: one row — `USAGE` with `IS_GRANTABLE = 'NO'`
+- `SCHEMA_PRIVILEGES`: four rows on `kindblank_fresh` — `DELETE`, `INSERT`,
+  `SELECT`, `UPDATE`, all with `IS_GRANTABLE = 'NO'` (and zero rows on
+  `kindrobots`, `kindblank`, or `kindblank_shadow`)
+- `TABLE_PRIVILEGES`, `COLUMN_PRIVILEGES`, `mysql.roles_mapping`, and
+  `mysql.procs_priv`: zero rows (no bespoke table, column, role, or routine
+  grants)
 
 Then exercise the production app through normal application paths, including at
 least one read and one write. The art queue is a useful smoke path because it
@@ -153,12 +188,12 @@ state as a troubleshooting shortcut.
 
 ---
 
-## 6. Keep the boundary testable
+## 6. Keep the boundary clean
 
 The long-term failure mode is configuration drift: a wide grant gets handed out
-during an incident and survives after the incident is over. Keep the verifier as
-a cheap explicit check whenever database credentials or ProxySQL/MariaDB routing
-are changed.
+during an incident and survives after the incident is over. Re-run the
+identity check and privilege queries above whenever database credentials or
+ProxySQL/MariaDB routing are changed.
 
 Two adjacent hardening items remain separate from this grant cleanup:
 

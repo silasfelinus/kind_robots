@@ -18,6 +18,7 @@ export const POSE_JOINTS = {
   RightFoot: 'Right ankle',
 } as const
 export type PoseJoint = keyof typeof POSE_JOINTS
+export type PracticeLesson = { name: 'pushUp' | 'handstand'; phase: number }
 export type PoseRotation = [number, number, number]
 export type PracticePose = Partial<Record<PoseJoint, PoseRotation>>
 export type PoseKey = { frame: number; pose: PracticePose }

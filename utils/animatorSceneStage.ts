@@ -3,27 +3,23 @@ import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js'
 import { clone as cloneRig } from 'three/examples/jsm/utils/SkeletonUtils.js'
 import {
-  captureHumanoidRest,
-  type RestRole,
-} from './animatorHumanoidCalibration'
-import {
   POSE_JOINTS,
   type PoseJoint,
   type PoseRotation,
 } from './animatorPosePractice'
-import {
-  sceneAsset,
-  type AnimatorScene,
-  type SceneAssetId,
-  type ScenePose,
-  type SceneTransform,
-  type SceneVector,
+import type {
+  AnimatorScene,
+  SceneAssetId,
+  SceneTransform,
+  SceneVector,
 } from './animatorScene'
+import { sampleSceneInstance } from './animatorSceneMotion'
 import {
-  poseAngles,
-  poseQuaternion,
-  sampleSceneInstance,
-} from './animatorSceneMotion'
+  applyScenePose,
+  poseJoints,
+  readJointAngles,
+  type RigJoints,
+} from './animatorSceneRig'
 
 export type SceneTool = 'move' | 'turn' | 'pose'
 export type SceneView = {
@@ -34,12 +30,11 @@ export type SceneView = {
   playing: boolean
 }
 
-type Joints = Map<PoseJoint, RestRole>
 type Actor = {
   assetId: SceneAssetId
   holder: THREE.Group
   model: THREE.Object3D | null
-  joints: Joints
+  joints: RigJoints
   radius: number
 }
 type Options = {
@@ -51,7 +46,7 @@ type Options = {
   onPick: (id: string | null, joint: PoseJoint | null) => void
   onMove: (id: string, transform: SceneTransform) => void
   onTurn: (id: string, joint: PoseJoint, angles: PoseRotation) => void
-  onStatus: (loading: number, failed: SceneAssetId[]) => void
+  onStatus: (loading: number, failed: SceneAssetId[], rigged: string[]) => void
 }
 
 const TAP_PIXELS = 6
@@ -59,45 +54,7 @@ const HANDLE_SIZE = 0.011
 const HANDLE = 0x8ecae6
 const HANDLE_ACTIVE = 0xffb703
 
-const offset = new THREE.Quaternion()
-const inverse = new THREE.Quaternion()
 const point = new THREE.Vector3()
-
-export function poseJoints(model: THREE.Object3D): Joints {
-  const rest = captureHumanoidRest(model, 'serendipity-v1')
-  return new Map(
-    rest
-      ? Object.values(rest).map((role) => [role.bone.name as PoseJoint, role])
-      : [],
-  )
-}
-
-export function applyScenePose(joints: Joints, pose: ScenePose) {
-  for (const [joint, { bone, localRest, modelRest }] of joints) {
-    poseQuaternion(pose[joint], offset)
-    bone.quaternion
-      .copy(localRest)
-      .multiply(inverse.copy(modelRest).invert())
-      .multiply(offset)
-      .multiply(modelRest)
-      .normalize()
-  }
-}
-
-export function readJointAngles({
-  bone,
-  localRest,
-  modelRest,
-}: RestRole): PoseRotation {
-  return poseAngles(
-    offset
-      .copy(modelRest)
-      .multiply(inverse.copy(localRest).invert())
-      .multiply(bone.quaternion)
-      .multiply(inverse.copy(modelRest).invert())
-      .normalize(),
-  )
-}
 
 function bounds(object: THREE.Object3D, precise = false) {
   object.updateWorldMatrix(true, false)
@@ -183,7 +140,13 @@ export function createSceneStage(options: Options) {
   }
 
   function report() {
-    if (!closed) options.onStatus(loading, [...failed])
+    if (closed) return
+    const rigged = [...actors].filter(([, actor]) => actor.joints.size)
+    options.onStatus(
+      loading,
+      [...failed],
+      rigged.map(([id]) => id),
+    )
   }
 
   function template(id: SceneAssetId) {
@@ -249,9 +212,9 @@ export function createSceneStage(options: Options) {
     const model = cloneRig(source)
     actor.model = model
     actor.radius = source.userData.radius
-    if (sceneAsset(actor.assetId).kind === 'character')
-      actor.joints = poseJoints(model)
+    actor.joints = poseJoints(model)
     actor.holder.add(model)
+    report()
     apply()
     frameAll()
   }

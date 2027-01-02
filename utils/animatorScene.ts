@@ -208,7 +208,11 @@ function readPose(value: unknown): ScenePose | null {
 }
 
 function posable(assetId: SceneAssetId, pose: ScenePose) {
-  return sceneAsset(assetId).kind === 'character' || !Object.keys(pose).length
+  return (
+    sceneAsset(assetId).kind === 'character' ||
+    ownedSceneAsset(assetId) !== null ||
+    !Object.keys(pose).length
+  )
 }
 
 function readState(

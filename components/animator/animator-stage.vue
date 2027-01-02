@@ -28,6 +28,7 @@ import {
   type AdultLook,
 } from '@/utils/adultStudio'
 import { buildInsertable } from '@/utils/adultStudioInsertables'
+import { createHandstandLesson } from '@/utils/animatorHandstand'
 import { createPushUpLesson } from '@/utils/animatorPushUp'
 import {
   inspectAnimationRig,
@@ -37,6 +38,7 @@ import {
   POSE_JOINTS,
   PRACTICE_RIG,
   type PoseJoint,
+  type PracticeLesson,
   type PracticePose,
 } from '@/utils/animatorPosePractice'
 import {
@@ -60,7 +62,7 @@ const props = defineProps<{
   face: Record<string, number>
   practicePose?: PracticePose | null
   inspectOnly?: boolean
-  pushUpPhase?: number | null
+  lesson?: PracticeLesson | null
   sceneMode?: boolean
 }>()
 const emit = defineEmits<{
@@ -73,6 +75,16 @@ const emit = defineEmits<{
 const CURLS = { scale: 1.6, lift: 0.5, forward: -0.3, color: 0x17131c }
 const EYELID = 0x8a63a8
 const GENERATED_SIZE = 1.5
+const LESSON_VIEWS = {
+  pushUp: {
+    position: new THREE.Vector3(2.52, 1.07, 1.47),
+    target: new THREE.Vector3(0, 0.26, -0.04),
+  },
+  handstand: {
+    position: new THREE.Vector3(2.7, 1.3, -3.6),
+    target: new THREE.Vector3(0, 1, 0),
+  },
+}
 const SINGLE_VIEW = {
   position: new THREE.Vector3(0.9, 1.25, 3.9),
   target: new THREE.Vector3(0, 0.88, 0),
@@ -95,7 +107,11 @@ let version = 0
 let practicing = false
 let sceneStage: ReturnType<typeof createSceneStage> | null = null
 let singleView = { ...SINGLE_VIEW }
-let pushUp: ReturnType<typeof createPushUpLesson> = null
+let lessons: Record<
+  PracticeLesson['name'],
+  ReturnType<typeof createPushUpLesson>
+> = { pushUp: null, handstand: null }
+let lessonShown: PracticeLesson['name'] | null = null
 const lessonFloor = new THREE.GridHelper(2.2, 14, 0xa293c6, 0x5d5274)
 let savedView: { camera: THREE.Vector3; target?: THREE.Vector3 } | null = null
 lessonFloor.visible = false
@@ -126,7 +142,7 @@ function clearModel() {
   action = null
   clips = []
   exitLesson()
-  pushUp = null
+  lessons = { pushUp: null, handstand: null }
   emit('lessonSupported', false)
   restJoints.clear()
   practicing = false
@@ -321,8 +337,9 @@ function play(name: string) {
 }
 
 function exitLesson() {
+  if (lessonShown) lessons[lessonShown]?.reset()
+  lessonShown = null
   if (!savedView) return
-  pushUp?.reset()
   lessonFloor.visible = false
   camera.position.copy(savedView.camera)
   if (savedView.target) controls?.target.copy(savedView.target)
@@ -341,18 +358,22 @@ function applyPracticePose() {
       action = null
       practicing = true
     }
-    if (pushUp && typeof props.pushUpPhase === 'number') {
-      if (!savedView) {
+    const lesson = props.lesson && lessons[props.lesson.name]
+    if (props.lesson && lesson) {
+      if (lessonShown !== props.lesson.name) {
+        exitLesson()
+        lessonShown = props.lesson.name
         savedView = {
           camera: camera.position.clone(),
           target: controls?.target.clone(),
         }
-        camera.position.set(2.52, 1.07, 1.47)
-        controls?.target.set(0, 0.26, -0.04)
+        const view = LESSON_VIEWS[props.lesson.name]
+        camera.position.copy(view.position)
+        controls?.target.copy(view.target)
         controls?.update()
         lessonFloor.visible = true
       }
-      pushUp.sample(props.pushUpPhase)
+      lesson.sample(props.lesson.phase)
       return
     }
     exitLesson()
@@ -431,8 +452,11 @@ async function load() {
     scene.add(model)
     mixer = new THREE.AnimationMixer(model)
     if (props.src === PRACTICE_RIG && !props.previewOnly) {
-      pushUp = createPushUpLesson(model)
-      emit('lessonSupported', Boolean(pushUp))
+      lessons = {
+        pushUp: createPushUpLesson(model),
+        handstand: createHandstandLesson(model),
+      }
+      emit('lessonSupported', Boolean(lessons.pushUp && lessons.handstand))
       for (const name of Object.keys(POSE_JOINTS) as PoseJoint[]) {
         const bone = model.getObjectByName(name)
         if (bone instanceof THREE.Bone)
@@ -537,7 +561,7 @@ onMounted(() => {
 
 watch(() => props.src, load)
 watch(() => props.clip, play)
-watch(() => [props.practicePose, props.pushUpPhase], applyPracticePose)
+watch(() => [props.practicePose, props.lesson], applyPracticePose)
 watch(
   () => props.sceneMode,
   (on) => {

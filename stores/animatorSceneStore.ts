@@ -53,6 +53,7 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
   const tool = ref<SceneTool>('move')
   const loading = ref(0)
   const failed = ref<SceneAssetId[]>([])
+  const rigged = ref<string[]>([])
   const copiedPose = shallowRef<ScenePose | null>(null)
   let lastEdit = { tag: '', at: 0 }
   let token = 0
@@ -212,9 +213,14 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
     if (part) tool.value = 'pose'
   }
 
-  function reportStage(pending: number, missing: SceneAssetId[]) {
+  function reportStage(
+    pending: number,
+    missing: SceneAssetId[],
+    posable: string[],
+  ) {
     loading.value = pending
     failed.value = missing
+    rigged.value = posable
   }
 
   function rename(id: string, name: string) {
@@ -255,9 +261,10 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
       scene.value.timeline,
       frame.value,
     )
-    const next = { ...pose, [part]: angles }
-    if (angles.every((angle) => angle === 0)) delete next[part]
-    edit(id, { pose: next }, part)
+    const next = Object.entries({ ...pose, [part]: angles }).filter(
+      ([name]) => name !== part || angles.some((angle) => angle !== 0),
+    )
+    edit(id, { pose: Object.fromEntries(next) }, part)
   }
 
   function copyPose() {
@@ -343,6 +350,7 @@ export const useAnimatorSceneStore = defineStore('animatorScene', () => {
     tool,
     loading,
     failed,
+    rigged,
     copiedPose,
     selected,
     selectedState,

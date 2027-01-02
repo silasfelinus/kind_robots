@@ -104,8 +104,8 @@
               pane === 'animate' && rigPickerOpen && store.previewOnly
             "
             :scene-mode="pane === 'scene'"
-            :push-up-phase="practiceMode && canPractice ? pushUpPhase : null"
-            @lesson-supported="pushUpAvailable = $event"
+            :lesson="practiceMode && canPractice ? practiceLesson : null"
+            @lesson-supported="lessonsAvailable = $event"
             @inspected="inspection = $event"
             @loaded="handoff.active ? handoff.loaded() : store.loaded($event)"
             @failed="handoff.active ? handoff.failed() : (store.error = $event)"
@@ -396,8 +396,8 @@
           "
           :key="accountId"
           :account-id="accountId"
-          :push-up-available="pushUpAvailable"
-          @lesson="pushUpPhase = $event"
+          :lessons-available="lessonsAvailable"
+          @lesson="practiceLesson = $event"
           @pose="practicePose = $event"
           @close="practiceMode = false"
         />
@@ -472,6 +472,10 @@
               <p v-if="inspectionStatus === 'Needs mapping'">
                 Private inspection only. A skeleton does not establish rig
                 compatibility.
+              </p>
+              <p v-else-if="store.previewOnly && inspection.humanoid">
+                Its skeleton is a standing body. Use Add to scene in My models
+                to pose it.
               </p>
             </div>
           </section>
@@ -751,7 +755,11 @@ import type { OwnedAssetId } from '@/utils/animatorScene'
 import { useStudioUnrealHandoffStore } from '@/stores/studioUnrealHandoffStore'
 import { studioUnrealSource } from '@/utils/studioUnrealHandoff'
 import { STUDIO_CLIPS } from '@/utils/animatorClips'
-import { PRACTICE_RIG, type PracticePose } from '@/utils/animatorPosePractice'
+import {
+  PRACTICE_RIG,
+  type PracticeLesson,
+  type PracticePose,
+} from '@/utils/animatorPosePractice'
 import { rigReadiness, type RigInspection } from '@/utils/animatorRigInspection'
 import { MESH_RIG_CREDITS } from '@/utils/meshRig'
 import {
@@ -815,8 +823,8 @@ const stage = ref<InstanceType<typeof AnimatorStage> | null>(null)
 
 const accountId = computed(() => userStore.user?.id)
 const practiceMode = ref(false)
-const pushUpAvailable = ref(false)
-const pushUpPhase = ref<number | null>(null)
+const lessonsAvailable = ref(false)
+const practiceLesson = ref<PracticeLesson | null>(null)
 const rigPickerOpen = ref(false)
 const inspection = ref<RigInspection | null>(null)
 const canPickRig = computed(
@@ -886,7 +894,7 @@ watch(
   () => {
     practiceMode.value = false
     practicePose.value = null
-    pushUpPhase.value = null
+    practiceLesson.value = null
   },
   { flush: 'sync' },
 )

@@ -28,7 +28,9 @@ tutorial:
     fills in the movement between keys and can loop, go back and forth, run in
     reverse or play once. Saved scenes keeps named scenes in your account,
     where only you can open them. In My models, Add to scene puts one of your
-    own models on the stage.
+    own models on the stage. Imported models that stand upright on a common
+    human skeleton can be posed there too. In Animate, practice poses includes
+    push-up and handstand lessons you can scrub through.
 ---
 
 Animator Studio brings figure references, 3D modeling and character animation together.

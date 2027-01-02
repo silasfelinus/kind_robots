@@ -2,15 +2,18 @@
 //
 // "We Gave AI 5 Seconds" (rainbow-butterflies): the pure half of film making.
 // Films lasted fifteen seconds until 2026-12-29, and the names in the code, the
-// database and the web addresses still say so. A film is one surprise: a shot
-// that sets it up and a shot where it happens.
-// A director reads an idea from the forum and answers with a short shot list;
-// each shot becomes a still, then a clip, and utils/filmJoin.ts joins them
-// behind the opening card. Everything a model writes is checked here before a
-// picture is queued, because the films are public and ETHICS.md (conductor,
-// projects/rainbow-butterflies) allows no suffering or guilt imagery, no claims
-// about the fundraiser and no real people. A private film board has the rules
-// of its forum instead: in a mature one everyone is an adult and nobody real.
+// database and the web addresses still say so. A film is one surprise, seen
+// happening in one unbroken shot. Until 2027-01-02 the setup and the surprise
+// were two shots, and the cut between them hid the surprise.
+// A director reads an idea from the forum and answers with how the shot opens,
+// what happens and how it ends. The opening is painted, the ending is painted
+// over it so that the place stays the same, and one clip goes from the first to
+// the last. utils/filmJoin.ts puts it behind the opening card. Everything a
+// model writes is checked here before a picture is queued, because the films
+// are public and ETHICS.md (conductor, projects/rainbow-butterflies) allows no
+// suffering or guilt imagery, no claims about the fundraiser and no real
+// people. A private film board has the rules of its forum instead: in a mature
+// one everyone is an adult and nobody real.
 import { pickAgentAutoPostModel } from './agentAutoPostRules'
 import { forumAdultProblem } from './forumAdultCheck'
 import { checkScenePrompt } from './musicVideoScenes'
@@ -24,9 +27,12 @@ export const FIFTEEN_SECONDS_PROJECT = 'fifteen-seconds'
 export const FIFTEEN_SECONDS_LINE =
   'We gave AI five seconds to get your attention, this is what it made:'
 
-/** The setup and the surprise. */
-export const FILM_SHOT_CHOICES = [2] as const
-export const FILM_DEFAULT_SHOTS = 2
+/** The setup and the surprise share one shot. */
+export const FILM_SHOT_CHOICES = [1] as const
+export const FILM_DEFAULT_SHOTS = 1
+/** Both pictures of a shot. Kontext repaints at one of its own sizes, and from
+ * any other size the ending comes back a few percent larger than the opening. */
+export const FILM_STILL_SIZE = { width: 752, height: 1392 } as const
 export const FILM_DAILY_LIMIT_CHOICES = [1, 2, 3, 4, 6] as const
 export const FILM_SETTINGS_DEFAULTS = {
   enabled: true,
@@ -98,6 +104,14 @@ export type FilmShot = {
   dropped: boolean
   /** The clip could not be made; the still stands in for it. */
   clipLost: boolean
+  /** What the surprise has changed by the last moment, and its picture, painted
+   * over the still. Films from before 2027-01-02 have none. */
+  ending?: string
+  endJobId?: number | null
+  endTries?: number
+  endArtImageId?: number | null
+  /** That picture could not be made; the clip goes by its motion alone. */
+  endLost?: boolean
 }
 
 /** A forum post a director may film. */
@@ -179,7 +193,11 @@ export function parseFilmDoc(raw: string): FilmDoc {
 /** Every render a film asked for. */
 export function filmJobIds(doc: FilmDoc): number[] {
   return [
-    ...doc.shots.flatMap((shot) => [shot.stillJobId, shot.clipJobId]),
+    ...doc.shots.flatMap((shot) => [
+      shot.stillJobId,
+      shot.endJobId ?? null,
+      shot.clipJobId,
+    ]),
     doc.music?.jobId ?? null,
   ].filter((jobId): jobId is number => jobId !== null)
 }
@@ -299,7 +317,7 @@ export type FilmScript = {
   title: string
   logline: string
   music: string
-  shots: Array<{ picture: string; motion: string }>
+  shots: Array<{ picture: string; motion: string; ending: string }>
 }
 
 export type FilmScriptVerdict =
@@ -309,7 +327,8 @@ const FILM_FIELDS: Record<string, readonly string[]> = {
   title: ['title', 'name'],
   shots: ['shots', 'scenes'],
   picture: ['picture', 'image', 'visual', 'description'],
-  motion: ['motion', 'movement', 'camera'],
+  motion: ['motion', 'action', 'movement'],
+  ending: ['surprise', 'ending', 'end'],
 }
 
 /** A small model changes the capitals or picks a word of its own. */
@@ -322,17 +341,21 @@ function filmField(record: Record<string, unknown>, field: string): unknown {
   return undefined
 }
 
-/** The object with the shots, which a model may wrap in one of its own, like
+const holdsShot = (record: Record<string, unknown>) =>
+  Array.isArray(filmField(record, 'shots')) ||
+  typeof filmField(record, 'picture') === 'string'
+
+/** The object with the shot, which a model may wrap in one of its own, like
  * {"film": {...}}. Fields left outside it still count. */
 function filmRecord(
   record: Record<string, unknown>,
   depth = 2,
 ): Record<string, unknown> {
-  if (Array.isArray(filmField(record, 'shots')) || depth === 0) return record
+  if (holdsShot(record) || depth === 0) return record
   for (const value of Object.values(record)) {
     if (!value || typeof value !== 'object' || Array.isArray(value)) continue
     const inner = filmRecord(value as Record<string, unknown>, depth - 1)
-    if (Array.isArray(filmField(inner, 'shots'))) return { ...record, ...inner }
+    if (holdsShot(inner)) return { ...record, ...inner }
   }
   return record
 }
@@ -345,7 +368,7 @@ export function readFilmScript(
   options: {
     /** What the ideas are called, for a script that forgot its title. */
     titles?: readonly string[]
-    /** A film with a few good shots is better than no film. */
+    /** A film without a painted ending is better than no film. */
     lastTry?: boolean
   } = {},
 ): FilmScriptVerdict {
@@ -371,44 +394,43 @@ export function readFilmScript(
       ? oneLine(options.titles?.[pick] ?? options.titles?.[0], 90)
       : named
   const logline = oneLine(record.logline, 300)
+  // Without a list the whole answer is the shot. A model that still tells it as
+  // two shots means how it opens and how it ends.
   const told = filmField(record, 'shots')
-  const listed: unknown[] = Array.isArray(told) ? told : []
-  // Every shot is painted on its own, so each picture carries the star's looks
-  // and the place in the same words.
-  const same = [record.star, record.place]
-    .map((part) => tidyPicture(oneLine(part, 260)))
-    .filter(Boolean)
-  const shots = listed
-    .slice(0, look.shots)
-    .map((entry) => {
-      const shot = (
-        typeof entry === 'string' ? { picture: entry } : (entry ?? {})
-      ) as Record<string, unknown>
-      const seen = tidyPicture(oneLine(filmField(shot, 'picture'), 600))
-      return {
-        picture:
-          seen.length < 20
-            ? ''
-            : [seen, ...same.filter((part) => !seen.includes(part))]
-                .map((part) => part.replace(/[.\s]+$/, ''))
-                .join('. '),
-        motion: oneLine(filmField(shot, 'motion'), 300),
-      }
-    })
-    .filter((shot) => shot.picture)
-  if (shots.length < (options.lastTry ? Math.min(2, look.shots) : look.shots)) {
-    return {
-      ok: false,
-      reason: `Only ${shots.length} of ${look.shots} shots can be painted.`,
-    }
+  const listed: unknown[] = Array.isArray(told) ? told : [record]
+  const asShot = (entry: unknown) =>
+    (typeof entry === 'string' ? { picture: entry } : (entry ?? {})) as Record<
+      string,
+      unknown
+    >
+  const painted = (shot: Record<string, unknown>, field: string) => {
+    const seen = tidyPicture(oneLine(filmField(shot, field), 600))
+    return seen.length < 20 ? '' : seen.replace(/[.\s]+$/, '')
   }
+  const [first, second] = [asShot(listed[0]), asShot(listed[1])]
+  const opening = painted(first, 'picture')
+  const ending = painted(first, 'ending') || painted(second, 'picture')
+  if (!opening) return { ok: false, reason: 'The shot cannot be painted.' }
+  if (!ending && !options.lastTry) {
+    return { ok: false, reason: 'The script does not say how the shot ends.' }
+  }
+  const same = [record.star, record.place]
+    .map((part) => tidyPicture(oneLine(part, 260)).replace(/[.\s]+$/, ''))
+    .filter((part) => part && !opening.includes(part))
+  const shots = [
+    {
+      picture: [opening, ...same].join('. '),
+      motion: oneLine(filmField(first, 'motion'), 300),
+      ending,
+    },
+  ]
   if (title.length < 3) return { ok: false, reason: 'The film has no title.' }
   const music = oneLine(record.music, 200) || look.music
   const everything = [
     title,
     logline,
     music,
-    ...shots.flatMap((shot) => [shot.picture, shot.motion]),
+    ...shots.flatMap((shot) => [shot.picture, shot.motion, shot.ending]),
   ].join('\n')
   const problem = filmTextProblem(
     everything,
@@ -456,6 +478,10 @@ export function applyFilmScript(doc: FilmDoc, script: FilmScript): FilmDoc {
       clipArtImageId: null,
       dropped: false,
       clipLost: false,
+      endJobId: null,
+      endTries: 0,
+      endArtImageId: null,
+      endLost: !shot.ending,
     })),
     music: {
       prompt: [script.music, doc.look.music]
@@ -528,9 +554,9 @@ export function filmDirectorPrompt(
   const quote = (text: string) => text.replace(/===/g, '--')
   const example = [
     `{${ideas.length ? '"idea": "A", ' : ''}"title": "...", "logline": "one sentence",`,
-    '"place": "where it all happens, and the light",',
     '"music": "mood and instruments",',
-    '"shots": [{"picture": "...", "motion": "..."}, {"picture": "...", "motion": "..."}]}',
+    '"place": "where it all happens, and the light",',
+    '"picture": "...", "motion": "...", "surprise": "..."}',
   ].join(' ')
   return [
     ...(community
@@ -565,14 +591,14 @@ export function filmDirectorPrompt(
     look.style
       ? `Stage it so that it could only be one of your films. They always look like this: ${oneLine(look.style, 400)}.`
       : '',
-    'The film has exactly two shots:',
-    'Shot 1, the setup: one thing everybody knows, seen big and clear, already moving. Whoever the surprise happens to is already there. It gives nothing away.',
-    'Shot 2, the surprise: it has just happened, and it fills the whole picture. Show the funniest or most wonderful moment of it. Nobody is hurt, and somebody is delighted.',
-    'Each shot is painted on its own by somebody who has not seen the other one. So each picture names everybody and everything in it and says exactly how they look: size, shape, colours, faces. Whoever is in both shots looks the same in both.',
-    'The motion says what happens, from the first moment to the last: who does what, how fast, what flies where. Big, quick and simple. Nobody turns up in a motion who is not already in its picture. Leave the place out of the pictures, because it is added to each one for you.',
-    'Keep each picture under 45 words and each motion under 25 words.',
+    'The film is one single shot. The camera stands still and never cuts away, and everything happens in front of it, so we watch the surprise happen.',
+    '"picture" is the first moment: one thing everybody knows, seen big and clear, with room around it for what is coming. Whoever the surprise happens to is already there. It gives nothing away. Name everybody and everything in it and say exactly how they look: size, shape, colours, faces.',
+    '"motion" is what we watch: who does what, how fast, what comes out of where. It begins at once and stops at the height of the surprise, so leave out anything the idea has vanish or fly away afterwards. Big, quick and simple.',
+    '"surprise" is what we see when the film stops, at the very height of it, from the same spot. Whoever burst out, grew or came alive is right there in full view, big and close, in the middle of doing it. Nobody has left, flown off or vanished yet. Say who they are, how many, how big, exactly how they look and what they are doing, and who is delighted. The thing from the first moment is still there too: say what became of it. Nobody is hurt.',
+    'Anything new comes out of something we already see, or comes in from the side, in the motion. Leave the place out of the picture and the surprise, because it is added for you.',
+    'Keep the picture and the surprise under 45 words each and the motion under 30 words.',
     previousProblem ? `Your last try was refused: ${previousProblem}` : '',
-    'Answer only with JSON in this form, with two entries in "shots":',
+    'Answer only with JSON in this form:',
     example,
   ]
     .filter(Boolean)
@@ -592,11 +618,8 @@ export function filmStillPrompt(
 
 /** A motion is a whole sentence with its own full stop. Joined to the picture
  * with another one it read ".." and the queue refused every clip. */
-export function filmClipPrompt(
-  doc: FilmDoc,
-  shot: Pick<FilmShot, 'picture' | 'motion'>,
-): string {
-  return [shot.motion || 'gentle movement', shot.picture, doc.look.style]
+function sentences(parts: readonly string[]): string {
+  return parts
     .map((part) =>
       plainArtCopy(part)
         .trim()
@@ -604,6 +627,27 @@ export function filmClipPrompt(
     )
     .filter(Boolean)
     .join('. ')
+}
+
+export function filmClipPrompt(
+  doc: FilmDoc,
+  shot: Pick<FilmShot, 'picture' | 'motion' | 'ending'>,
+): string {
+  return sentences([
+    shot.motion || 'gentle movement',
+    shot.ending ? 'One continuous take from a camera that stands still' : '',
+    shot.picture,
+    doc.look.style,
+  ])
+}
+
+/** The ending is painted over the finished still. What it does not name has to
+ * stay where it is, or the clip drifts instead of showing the surprise. */
+export function filmEndPrompt(shot: Pick<FilmShot, 'ending'>): string {
+  return sentences([
+    `The same scene a moment later: ${shot.ending ?? ''}`,
+    'Keep the same place, the same camera angle and distance, the same light and the same art style. Everything else stays exactly where it is',
+  ])
 }
 
 /** Ideas no director may take any more: filmed, being filmed, or failed
@@ -637,7 +681,8 @@ const SCRIPT_TROUBLE = [
   'The script was not readable',
   'The script was not a film',
   'The film has no title',
-  String.raw`Only \d of \d shots can be painted`,
+  'The shot cannot be painted',
+  'The script does not say how the shot ends',
   '"[a-z ]{2,24}" (?:is not something these films show|would speak for the fundraiser|may point at a real person)',
 ].join('|')
 const OWN_WORDS = new RegExp(

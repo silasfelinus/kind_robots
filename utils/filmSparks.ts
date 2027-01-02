@@ -64,7 +64,7 @@ const TURNS: readonly string[] = [
   'it bursts open, and what tumbles out is alive and delighted',
   'something far, far bigger leans into the picture',
   'the hunter gets caught by the last one you would expect',
-  'the camera pulls back, and it was only a small part of something enormous',
+  'what it was standing on wakes up, and it is something enormous',
   'the tiniest one in the picture turns out to be the strong one',
   'it stands up and walks off, because it was an animal all along',
   'everybody else in the picture turns out to be in on it',
@@ -73,7 +73,7 @@ const TURNS: readonly string[] = [
   'the danger arrives and only wants to join in',
   'it swallows somebody whole, and they come out the other side in fancy dress',
   'a hundred more of them arrive',
-  'the two of them have swapped places',
+  'a puff of glitter, and the two of them have swapped places',
   'the background was the real animal',
 ]
 
@@ -103,6 +103,7 @@ export function filmPitchAsk(seed: number): string {
     'Pitch one film that lasts five seconds. Five seconds is one surprise you can see, in two halves:',
     'First half: something everybody recognises at once, already moving.',
     'Second half: the last thing anybody expected happens to it, big, sudden and funny or wonderful.',
+    'Both halves happen on the same spot, in front of a camera that stands still and never cuts away.',
     'Two that worked, so they are taken: "Children whack a piñata. It bursts, and real baby pandas tumble out and join the party." and "A Venus flytrap snaps at a fly. A spider as big as a dog leans in and eats the flytrap."',
     `Start from one of these: ${things.join('; ')}. For the turn, try one of these: ${turns.join('; or ')}. Or beat them with something better.`,
     'If a stranger could guess the second half from the first, throw it away and think again.',

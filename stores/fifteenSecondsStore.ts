@@ -108,7 +108,7 @@ export const useFifteenSecondsStore = defineStore('fifteenSeconds', () => {
       '/api/fifteen-seconds/films',
       'POST',
       { ...from, directorId },
-      'The director is writing the shots.',
+      'The director is writing the script.',
     )
   }
 

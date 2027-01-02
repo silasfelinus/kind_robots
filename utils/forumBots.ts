@@ -353,7 +353,7 @@ export function forumBotCraftTwins(
 
 function filmPart(value: unknown): Checked<ForumBotFilm> {
   const raw = (value ?? {}) as Record<string, unknown>
-  // Every film has two shots now. Characters made before that ask for more.
+  // Every film is one shot now. Characters made before that ask for more.
   const shots = filmShotCount(raw.shots)
   const music = field(raw.music, 'The music', 0, 300)
   if (!music.ok) return music

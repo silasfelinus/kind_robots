@@ -429,6 +429,9 @@ export async function listChatPartners(
   const maturity =
     options.mode === 'standard' ? [{ isMature: false as const }] : []
   const named = query ? [{ name: { contains: query } }] : []
+  const namedOrFrom = query
+    ? [{ OR: [...named, { genre: { startsWith: query } }] }]
+    : []
   if (!query && (!source || source === 'bot')) await ensureChatPresets()
   const characterVisible = await characterWhere(auth)
   const botVisible = await botWhere(auth)
@@ -468,7 +471,12 @@ export async function listChatPartners(
     !source || source === 'character'
       ? prisma.character.findMany({
           where: {
-            AND: [characterVisible, { isActive: true }, ...maturity, ...named],
+            AND: [
+              characterVisible,
+              { isActive: true },
+              ...maturity,
+              ...namedOrFrom,
+            ],
           },
           select: characterSelect,
           orderBy: [{ name: 'asc' }, { id: 'asc' }],

@@ -1,4 +1,5 @@
 // GET /api/chat-threads/partners?q=&source=&mode= — partners to text.
+// q finds a name, and for Characters also where they are from ("Monstrique").
 // With no source: preset bots and Characters. source=character, bot, companion,
 // narrator or rainbow (Rainbow Butterflies' bots) lists that shelf. mode=standard (Serendipity) keeps to all-ages
 // partners; mode=mature (Sabrina) also lists mature ones the viewer may see.

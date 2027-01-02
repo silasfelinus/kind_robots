@@ -5,6 +5,11 @@ import {
   readImportedMesh,
   sameImportedReview,
 } from './meshImportReceipt'
+import {
+  authorizePrivateStudioImport,
+  privateStudioMeshEntry,
+  type ReadPrivateStudioMaterial,
+} from './privateStudioMeshReceipt'
 
 export function studioRegistrationMatches(
   row: { userId: number | null; payload: unknown },
@@ -41,10 +46,66 @@ export async function inspectStudioImport(
   row: StudioImportRow,
   userId: number,
   storage: ImportedMeshStorage,
-  options: { query?: string; runtime?: boolean } = {},
+  options: {
+    query?: string
+    runtime?: boolean
+    readPrivate?: ReadPrivateStudioMaterial
+  } = {},
   read = readImportedMesh,
 ) {
   if (row.userId !== userId) return null
+  const local = privateStudioMeshEntry(row.payload)
+  if (local) {
+    if (
+      !options.readPrivate ||
+      local.ownerId !== userId ||
+      local.approvedBy !== userId ||
+      local.isPublic !== false ||
+      local.isMature !== false ||
+      local.visibility !== 'private' ||
+      typeof local.title !== 'string' ||
+      typeof local.sourceSha256 !== 'string' ||
+      (options.query && !local.title.toLowerCase().includes(options.query))
+    )
+      return null
+    const source = await options
+      .readPrivate(userId, local.sourceSha256)
+      .catch(() => null)
+    const current =
+      source &&
+      authorizePrivateStudioImport(
+        userId,
+        local.sourceSha256,
+        local.title,
+        source,
+      )
+    if (!current || row.attemptFingerprint !== current.attemptFingerprint)
+      return null
+    const item = current.payload.meshImport
+    if (
+      local.rightsId !== item.rightsId ||
+      local.license !== item.license ||
+      local.runtimeSha256 !== item.runtimeSha256 ||
+      local.bytes !== item.bytes ||
+      local.skinned !== item.skinned ||
+      local.joints !== item.joints ||
+      local.clips !== item.clips ||
+      local.triangles !== item.triangles
+    )
+      return null
+    return {
+      item: {
+        id: row.id,
+        title: item.title,
+        bytes: item.bytes,
+        triangles: item.triangles,
+        skinned: item.skinned,
+        joints: item.joints,
+        clips: item.clips,
+      },
+      data: options.runtime ? source!.bytes : undefined,
+    }
+  }
   const item = importedMeshEntry(row.payload)
   if (
     !item ||

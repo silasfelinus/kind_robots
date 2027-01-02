@@ -29,11 +29,12 @@
       </button>
       <button
         type="button"
-        class="btn btn-ghost btn-sm"
+        class="btn btn-ghost btn-square btn-sm"
+        aria-label="Delete key"
         :disabled="!selectedKey"
         @click="store.selected && store.removeKey(store.selected.id, playhead)"
       >
-        Delete key
+        <icon name="kind-icon:trash" class="size-4" />
       </button>
       <span class="ml-auto flex gap-1">
         <button

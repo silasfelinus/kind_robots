@@ -195,6 +195,20 @@ export async function forumBotCrafts(
   )
 }
 
+/** Apply one already-fetched craft to a bot, or return null when unknown. */
+export function applyForumBotCraft(
+  bot: BotRow,
+  kind: string | null,
+  crafts?: readonly StoredCraft[],
+): BotRow | null {
+  if (!isForumBotKind(kind)) return null
+  if (kind === bot.kind) return bot
+  const craft = crafts?.find((entry) => entry.kind === kind)
+  if (!craft) return null
+  const { isSuggested: _suggested, statement, ...parts } = craft
+  return { ...bot, ...parts, statement: statement || bot.statement }
+}
+
 /** The bot at one craft, or null when there is no such craft. What it says
  * about its work holds for every craft without words of its own. */
 export async function forumBotAs(
@@ -203,10 +217,6 @@ export async function forumBotAs(
 ): Promise<BotRow | null> {
   if (!isForumBotKind(kind)) return null
   if (kind === bot.kind) return bot
-  const craft = (await forumBotCrafts([bot]))
-    .get(bot.id)
-    ?.find((entry) => entry.kind === kind)
-  if (!craft) return null
-  const { isSuggested: _suggested, statement, ...parts } = craft
-  return { ...bot, ...parts, statement: statement || bot.statement }
+  const crafts = (await forumBotCrafts([bot])).get(bot.id)
+  return applyForumBotCraft(bot, kind, crafts)
 }

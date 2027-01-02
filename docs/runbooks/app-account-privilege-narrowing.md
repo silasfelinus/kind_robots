@@ -125,23 +125,23 @@ process. The dedicated `kindrobot_migrate` identity is the schema-changing lane.
 
 ## 5. Verify immediately
 
-From the repository checkout, with the production `DATABASE_URL` available to
-the process running the command:
+Confirm the effective grants directly in MariaDB (redacting any
+`IDENTIFIED BY PASSWORD` hash before saving or sharing output):
 
-```bash
-npm run test:app-account-privileges
+```sql
+SHOW GRANTS FOR 'kindrobot'@'%';
 ```
 
-The verifier:
+Verify that the result contains **only**:
 
-- asks MariaDB what the connected identity actually holds;
-- allows only global `USAGE`;
-- allows only `SELECT`, `INSERT`, `UPDATE`, `DELETE`;
-- requires those DML privileges to be database-wide on the database the app is
-  actually connected to;
-- rejects `ALL PRIVILEGES`, `GRANT OPTION`, server-wide privileges, grants on
-  another database, and bespoke table-level grants;
-- redacts credential material from all output.
+```text
+GRANT USAGE ON *.* TO `kindrobot`@`%` IDENTIFIED BY PASSWORD '<redacted>'
+GRANT SELECT, INSERT, UPDATE, DELETE ON `kindblank_fresh`.* TO `kindrobot`@`%`
+```
+
+Confirm there are no remaining `ALL PRIVILEGES`, `GRANT OPTION`, server-wide
+privileges, grants on `kindrobots` / `kindblank` / `kindblank_shadow`, or
+bespoke table-level grants.
 
 Then exercise the production app through normal application paths, including at
 least one read and one write. The art queue is a useful smoke path because it
@@ -153,12 +153,12 @@ state as a troubleshooting shortcut.
 
 ---
 
-## 6. Keep the boundary testable
+## 6. Keep the boundary clean
 
 The long-term failure mode is configuration drift: a wide grant gets handed out
-during an incident and survives after the incident is over. Keep the verifier as
-a cheap explicit check whenever database credentials or ProxySQL/MariaDB routing
-are changed.
+during an incident and survives after the incident is over. Re-run the
+redacted `SHOW GRANTS FOR 'kindrobot'@'%';` check whenever database credentials
+or ProxySQL/MariaDB routing are changed.
 
 Two adjacent hardening items remain separate from this grant cleanup:
 

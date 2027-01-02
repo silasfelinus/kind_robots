@@ -1,18 +1,24 @@
 # Payment environment configuration
 
-kind_robots deploys as a self-hosted Docker Compose stack, not a PaaS.
-`docker-compose.yml` gives both the `migrate` and `kind-robots` services
-`env_file: ${KIND_ROBOTS_ENV_FILE:-.env}`, so every runtime secret — payment
-secrets included — comes from a single `.env` file that lives beside
-`docker-compose.yml` on the host. `.env*` is gitignored; nothing in it ever
-reaches the repo. A committed template with placeholder values lives at
-[`.env.example`](../../.env.example) — copy it to `.env` on the host and fill
-in real values.
+Kind Robots is self-hosted, not a PaaS. Production runs on the Alexandria Unraid
+host as the template-managed `KindRobots` DockerMan container — it does **not**
+load `/mnt/user/appdata/kind_robots/.env` into the running app container (see
+[admin-token-rotation.md](./admin-token-rotation.md)). Routine production
+deploys run through the guarded Unraid User Script
+(`scripts/unraid-user-script.sh` → `scripts/deploy-unraid.sh`, documented in
+[unraid-auto-deploy.md](./unraid-auto-deploy.md)), **not** the Unraid Force
+Update button and **not** `docker compose`. When you change a payment variable
+in production, update it in the Unraid DockerMan template for `KindRobots` (and
+recreate the container so the new env takes effect), and keep
+`/mnt/user/appdata/kind_robots/.env` in step for host scripts.
 
-Deploying is `docker compose pull && docker compose up -d` (or, on the
-production host, the two-step Force-Update path documented in
-[migration-credential-boundary.md](./migration-credential-boundary.md) —
-either way, both paths read the same `.env`).
+For local or reference Docker Compose deployments, `docker-compose.yml` gives
+both the `migrate` and `kind-robots` services
+`env_file: ${KIND_ROBOTS_ENV_FILE:-.env}`, so runtime secrets come from `.env`
+beside `docker-compose.yml` (deployed via
+`docker compose pull && docker compose up -d`). `.env*` is gitignored; nothing
+in it ever reaches the repo. A committed template with placeholder values lives
+at [`.env.example`](../../.env.example).
 
 ## An inconsistency worth knowing about
 
@@ -47,6 +53,7 @@ out of scope here.
   - `server/api/stripe/webhook.post.ts`
   - `server/api/stripe/checkout-status.get.ts`
   - `server/api/stripe/cancel-subscription.post.ts`
+  - `server/api/stripe/billing-portal.post.ts`
   - `server/api/stripe/topup.post.ts`
   - `server/api/store/pod-checkout.post.ts` (orphaned/unreachable route, see
     its file header — kept for a possible future POD SKU flow)
@@ -58,8 +65,9 @@ out of scope here.
   - `subscribe.post.ts` throws a plain `Error` with a `.statusCode = 500`
     property attached.
   - Every other route (`checkout.post.ts`, `webhook.post.ts`,
-    `checkout-status.get.ts`, `cancel-subscription.post.ts`, `topup.post.ts`,
-    `pod-checkout.post.ts`, `product-checkout.post.ts`) throws h3's
+    `checkout-status.get.ts`, `cancel-subscription.post.ts`,
+    `billing-portal.post.ts`, `topup.post.ts`, `pod-checkout.post.ts`,
+    `product-checkout.post.ts`) throws h3's
     `createError({ statusCode: 500, message: 'Stripe secret key is not
 configured' })`.
 
@@ -96,15 +104,18 @@ secret is not configured' })`, caught by the route's own `try/catch` and
   Migrate any existing $5 subscriptions deliberately in Stripe (including
   proration/customer notices), rather than assuming the environment variable
   changes their charges.
-- **Read by:** `server/api/stripe/subscribe.post.ts` only, via a
-  `getSubscriptionPriceId()` helper.
-- **Missing-value behavior:** guarded and fails closed the same way as
-  `STRIPE_SECRET_KEY` above (`Error` with `.statusCode = 500`, structured
-  response). This guard is itself the digital-storefront/t-039 fix — the
-  route used to pass a bare `process.env.STRIPE_PRICE_ID!` straight into
-  `line_items`, which let an unset value fall through as the literal string
-  `"undefined"` to Stripe's API and come back as an opaque `No such price:
-'undefined'` error instead of the app's own structured 500. No further gap.
+- **Read by:**
+  - `server/api/stripe/subscribe.post.ts` (via `getSubscriptionPriceId()`).
+  - `server/api/stripe/cancel-subscription.post.ts` (to compute the paid-through
+    period end for the Patron subscription).
+  - `server/api/stripe/webhook.post.ts` (to verify Patron checkout sessions,
+    grant 1,000 paid tokens on paid Patron invoices, and read subscription
+    period-end dates).
+- **Missing-value behavior:** `subscribe.post.ts`, `cancel-subscription.post.ts`,
+  and `webhook.post.ts`'s paid-invoice handler all fail closed with a structured
+  500 error when unset, and checkout-session activation skips activating Patron
+  membership if `STRIPE_PRICE_ID` is absent or does not match the subscription
+  item price.
 
 ### `PRINTFUL_API_KEY`
 
@@ -135,27 +146,29 @@ secret is not configured' })`, caught by the route's own `try/catch` and
 
 ## Related, non-payment-secret variable worth flagging: `BASE_URL`
 
-Every Stripe route that creates a Checkout Session builds its
+`server/api/stripe/subscribe.post.ts` and
+`server/api/stripe/billing-portal.post.ts` prefer `process.env.APP_BASE_URL` and
+fall back to `process.env.BASE_URL`, validating that the return URL is a valid
+HTTPS URL (or `localhost` / `127.0.0.1` in local dev) and failing closed with a
+structured 500 when missing or invalid.
+
+The remaining Checkout-Session routes — `server/api/stripe/checkout.post.ts`,
+`server/api/stripe/topup.post.ts`, `server/api/store/pod-checkout.post.ts`, and
+`server/api/store/product-checkout.post.ts` — still build their
 `success_url`/`cancel_url` from `process.env.BASE_URL` directly (e.g.
-`` `${process.env.BASE_URL}/sanctuary?subscription=success` ``) — see
-`checkout.post.ts`, `subscribe.post.ts`, `topup.post.ts`,
-`pod-checkout.post.ts`, `product-checkout.post.ts`. This is a **different**
-env var from `APP_BASE_URL`, which is the one wired through
-`runtimeConfig.public.appBaseUrl` and used everywhere else in the app
-(email links, narrator/export scripts, etc. — see
-`utils/scripts/verifyAppBaseUrl.ts`). `BASE_URL` has no guard and no
-`runtimeConfig` entry: if unset, the redirect URLs Stripe receives become the
-literal string `"undefined/sanctuary?subscription=success"`, which Stripe's
-API will reject as an invalid URL, surfacing as a generic Stripe SDK error
-caught by the route's existing `try/catch` rather than the codebase's own
-structured "not configured" guard. It is included in `.env.example` for that
-reason, but reconciling it with `APP_BASE_URL` (either by reusing
-`APP_BASE_URL` in the Stripe routes or by giving `BASE_URL` its own explicit
-guard) is left for a future task — out of scope here.
+`` `${process.env.BASE_URL}/sanctuary?manaTopup=success` ``). This is a
+**different** env var from `APP_BASE_URL`, which is wired through
+`runtimeConfig.public.appBaseUrl` and used across the rest of the app. On those
+four routes `BASE_URL` has no explicit guard: if unset, the redirect URLs Stripe
+receives start with `"undefined/..."`, which Stripe's API rejects as an invalid
+URL. Both `APP_BASE_URL` and `BASE_URL` therefore remain in `.env.example` until
+those remaining routes are unified onto `APP_BASE_URL`.
 
 ## Where the values themselves come from
 
 Real values are Silas's — Stripe dashboard (API keys, webhook signing
 secret, price id) and, once provisioned, a Printful account. No real value
-for any of the above has ever been in this repo; do not add one. Set them in
-the `.env` file on the deploy host only.
+for any of the above has ever been in this repo; do not add one. On Alexandria
+production, set them in the `KindRobots` Unraid DockerMan template (and keep
+`.env` in step for host scripts); on Docker Compose or local dev hosts, set them
+in the untracked `.env` file only.

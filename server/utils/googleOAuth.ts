@@ -267,10 +267,17 @@ export async function resolveGoogleUser<TUser extends GoogleUserRecord>(
     return user
   }
 
-  if (user.isActive === false) {
+  if (user.id === 10 || user.isActive === false) {
     throw createError({
       statusCode: 403,
       message: 'The Kind Robots account is unavailable.',
+    })
+  }
+
+  if (user.googleId && user.googleId !== profile.googleId) {
+    throw createError({
+      statusCode: 403,
+      message: 'This email is already linked to a different Google account.',
     })
   }
 

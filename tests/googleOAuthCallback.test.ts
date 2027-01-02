@@ -424,6 +424,83 @@ test('Google OAuth callback refuses inactive users with 403 and mints no session
   )
 })
 
+test('Google OAuth callback refuses Kind Guest (id 10) and mismatched googleId bindings with 403', async () => {
+  clearPendingGoogleHandoffsForTests()
+
+  const guestUser = makeUser({
+    id: 10,
+    username: 'Kind Guest',
+    email: 'guest@example.com',
+  })
+  const boundUser = makeUser({
+    id: 66,
+    username: 'bound-user',
+    email: 'bound@example.com',
+    googleId: 'original-google-sub',
+  })
+
+  for (const scenario of [
+    {
+      label: 'Kind Guest account',
+      users: [guestUser],
+      profile: {
+        sub: 'guest-sub',
+        email: 'guest@example.com',
+        email_verified: true,
+      },
+    },
+    {
+      label: 'different Google sub for already-linked account',
+      users: [boundUser],
+      profile: {
+        sub: 'other-google-sub',
+        email: 'bound@example.com',
+        email_verified: true,
+      },
+    },
+  ]) {
+    const { repo, updated } = createFakeUserRepository(scenario.users)
+    const googleFetch = createGoogleFetchMock(scenario.profile)
+    let tokenMinted = false
+
+    const state = 'bound-check-state-1234567890abcdef'
+    const { event, res } = createMockEvent({
+      url: `/api/auth/google/callback?code=auth-code&state=${state}`,
+      cookie: `${GOOGLE_OAUTH_STATE_COOKIE}=${state}`,
+    })
+
+    await assert.rejects(
+      () =>
+        handleGoogleAuthCallback(event, {
+          users: repo,
+          createToken: async () => {
+            tokenMinted = true
+            return 'should-not-mint.jwt.token'
+          },
+          fetchFn: googleFetch.fetchFn,
+          clientId: 'cid',
+          clientSecret: 'csec',
+          redirectUri: 'https://kindrobots.org/api/auth/google/callback',
+        }),
+      (error: unknown) => (error as { statusCode?: number }).statusCode === 403,
+      scenario.label,
+    )
+
+    assert.equal(tokenMinted, false, scenario.label)
+    assert.equal(updated.length, 0, scenario.label)
+    assert.equal(
+      findSetCookie(getSetCookies(res), KIND_SESSION_COOKIE),
+      undefined,
+      scenario.label,
+    )
+    assert.equal(
+      findSetCookie(getSetCookies(res), GOOGLE_OAUTH_HANDOFF_COOKIE),
+      undefined,
+      scenario.label,
+    )
+  }
+})
+
 test('Google OAuth callback redirects to /auth/google without JWT in query string and exchanges single-use HttpOnly handoff once', async () => {
   clearPendingGoogleHandoffsForTests()
 

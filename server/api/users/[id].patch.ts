@@ -2,6 +2,7 @@
 import { defineEventHandler, createError, readBody } from 'h3'
 import prisma from '../../utils/prisma'
 import { errorHandler } from '../../utils/error'
+import { toSessionUser } from '../../utils/sessionUser'
 import { validateApiKey } from '../../utils/validateKey'
 
 function toBooleanLike(v: unknown): boolean | undefined {
@@ -231,10 +232,13 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    const data = await prisma.user.update({
+    const row = await prisma.user.update({
       where: { id: userId },
       data: updateData,
+      include: { UserRoles: { select: { role: true } } },
     })
+
+    const data = toSessionUser(row)
 
     event.node.res.statusCode = 200
     return { success: true, message: 'User updated.', data }

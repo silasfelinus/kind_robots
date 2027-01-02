@@ -29,6 +29,7 @@ export const useAnimatorRestrictedShelfStore = defineStore(
     const loading = ref(false)
     const opening = ref(false)
     const error = ref('')
+    const accessConfirmed = ref(false)
     let isOpen = false
     let epoch = 0
     let request: AbortController | undefined
@@ -42,6 +43,7 @@ export const useAnimatorRestrictedShelfStore = defineStore(
     }
     function close() {
       isOpen = false
+      accessConfirmed.value = false
       epoch++
       clearPreview()
       items.value = []
@@ -73,7 +75,8 @@ export const useAnimatorRestrictedShelfStore = defineStore(
           0,
         )
         if (epoch !== version || !eligible.value) return
-        if (!result.success || !result.data) {
+        if (!result.success || !Array.isArray(result.data?.items)) {
+          accessConfirmed.value = false
           if (
             result.status === 401 ||
             result.status === 403 ||
@@ -83,6 +86,7 @@ export const useAnimatorRestrictedShelfStore = defineStore(
           error.value = 'Private models are unavailable.'
           return
         }
+        accessConfirmed.value = true
         items.value = more
           ? [...items.value, ...result.data.items]
           : result.data.items
@@ -151,6 +155,7 @@ export const useAnimatorRestrictedShelfStore = defineStore(
 
     return {
       eligible,
+      accessConfirmed,
       items,
       next,
       preview,

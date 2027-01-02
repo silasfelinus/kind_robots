@@ -5,16 +5,38 @@
     aria-label="Private mature models"
   >
     <div class="flex flex-wrap items-baseline gap-2">
-      <h2 class="text-xl font-bold">Private mature models</h2>
+      <h2 class="text-xl font-bold">Private mature catalog</h2>
       <span class="badge badge-outline">Preview only</span>
     </div>
     <p class="text-sm">
-      Your registered private models. No publishing, purchases, or room
-      placement.
+      Private previews only. No publishing, purchases, or room placement.
     </p>
     <p v-if="shelf.loading" role="status">Loading private models…</p>
     <p v-if="shelf.error" role="alert" class="text-error">{{ shelf.error }}</p>
     <div class="kr-scroll min-h-0 flex-1 space-y-3 overflow-y-auto">
+      <section
+        v-if="shelf.accessConfirmed"
+        aria-labelledby="studio-external-marketplaces"
+        class="space-y-2 rounded-xl border border-base-content/15 p-3"
+      >
+        <h3 id="studio-external-marketplaces" class="font-semibold">
+          External marketplaces
+        </h3>
+        <p class="text-sm">
+          Renderosity’s Adult filter is controlled on its site. Studio does not
+          import or display marketplace listings.
+        </p>
+        <a
+          class="btn btn-outline btn-sm"
+          href="https://www.renderosity.com/marketplace"
+          target="_blank"
+          rel="noopener noreferrer"
+          referrerpolicy="no-referrer"
+        >
+          Open Renderosity (new tab)
+        </a>
+      </section>
+      <h3 class="font-semibold">My mature models</h3>
       <div
         v-if="shelf.preview"
         class="relative h-56 overflow-hidden rounded-2xl border border-base-content/15 bg-base-200 sm:h-72"

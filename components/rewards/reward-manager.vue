@@ -41,7 +41,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from '#app'
 import { useNavStore } from '@/stores/navStore'
 import { useRewardStore } from '@/stores/rewardStore'
@@ -59,6 +59,8 @@ const route = useRoute()
 const isLoadingManager = ref(false)
 const managerError = ref<string | null>(null)
 const rewardFacetIds = ref<number[]>([])
+let routeSyncReady = false
+let isUnmounted = false
 
 async function loadManagerData(force = false) {
   isLoadingManager.value = true
@@ -131,6 +133,7 @@ async function handleRewardSaved() {
  * looked clickable landed on an unfiltered gallery.
  */
 async function syncRewardFromRoute(): Promise<void> {
+  if (isUnmounted) return
   const id = querySelectionId(route.query.rewardId ?? route.query.reward)
   if (!id) return
 
@@ -138,15 +141,23 @@ async function syncRewardFromRoute(): Promise<void> {
   await rewardStore.selectReward(id)
 }
 
+watch(
+  () => [route.query.rewardId, route.query.reward],
+  () => {
+    if (!routeSyncReady || isUnmounted) return
+    void syncRewardFromRoute()
+  },
+)
+
+onBeforeUnmount(() => {
+  isUnmounted = true
+})
+
 onMounted(async () => {
   await loadManagerData()
+  if (isUnmounted) return
   await syncRewardFromRoute()
-
-  watch(
-    () => [route.query.rewardId, route.query.reward],
-    () => {
-      void syncRewardFromRoute()
-    },
-  )
+  if (isUnmounted) return
+  routeSyncReady = true
 })
 </script>

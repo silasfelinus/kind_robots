@@ -47,7 +47,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from '#app'
 import { useCharacterStore } from '@/stores/characterStore'
 import { useNavStore } from '@/stores/navStore'
@@ -62,6 +62,8 @@ const navStore = useNavStore()
 
 const isLoadingManager = ref(false)
 const managerError = ref<string | null>(null)
+let routeSyncReady = false
+let isUnmounted = false
 
 const managerSummary = computed(() => {
   const count = characterStore.browseCharacters.length
@@ -88,6 +90,7 @@ async function loadManagerData(force = false) {
 }
 
 async function syncCharacterFromRoute(): Promise<void> {
+  if (isUnmounted) return
   const id = querySelectionId(route.query.characterId ?? route.query.character)
   if (!id) return
 
@@ -112,15 +115,23 @@ async function refreshManagerData() {
   await syncCharacterFromRoute()
 }
 
+watch(
+  () => [route.query.characterId, route.query.character],
+  () => {
+    if (!routeSyncReady || isUnmounted) return
+    void syncCharacterFromRoute()
+  },
+)
+
+onBeforeUnmount(() => {
+  isUnmounted = true
+})
+
 onMounted(async () => {
   await loadManagerData()
+  if (isUnmounted) return
   await syncCharacterFromRoute()
-
-  watch(
-    () => [route.query.characterId, route.query.character],
-    () => {
-      void syncCharacterFromRoute()
-    },
-  )
+  if (isUnmounted) return
+  routeSyncReady = true
 })
 </script>

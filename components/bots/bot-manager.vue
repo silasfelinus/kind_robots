@@ -32,7 +32,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from '#app'
 import { useBotStore } from '@/stores/botStore'
 import { useNavStore } from '@/stores/navStore'
@@ -47,6 +47,8 @@ const navStore = useNavStore()
 
 const isLoadingManager = ref(false)
 const managerError = ref<string | null>(null)
+let routeSyncReady = false
+let isUnmounted = false
 
 const botFormMode = computed<'add' | 'edit'>(() => {
   return botStore.currentBot ? 'edit' : 'add'
@@ -72,6 +74,7 @@ async function loadManagerData(force = false) {
 }
 
 async function syncBotFromRoute(): Promise<void> {
+  if (isUnmounted) return
   const id = querySelectionId(route.query.botId ?? route.query.bot)
   if (!id) return
 
@@ -99,15 +102,23 @@ async function handleBotSaved() {
   goToBots()
 }
 
+watch(
+  () => [route.query.botId, route.query.bot],
+  () => {
+    if (!routeSyncReady || isUnmounted) return
+    void syncBotFromRoute()
+  },
+)
+
+onBeforeUnmount(() => {
+  isUnmounted = true
+})
+
 onMounted(async () => {
   await loadManagerData()
+  if (isUnmounted) return
   await syncBotFromRoute()
-
-  watch(
-    () => [route.query.botId, route.query.bot],
-    () => {
-      void syncBotFromRoute()
-    },
-  )
+  if (isUnmounted) return
+  routeSyncReady = true
 })
 </script>

@@ -42,7 +42,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  onUnmounted,
+  ref,
+  watch,
+} from 'vue'
 import { useRoute } from '#app'
 import { useArtStore } from '@/stores/artStore'
 import { useCollectionStore } from '@/stores/collectionStore'
@@ -70,6 +77,8 @@ const dashboardKey = 'dream'
 
 const isLoadingManager = ref(false)
 const managerError = ref<string | null>(null)
+let routeSyncReady = false
+let isUnmounted = false
 
 const managerSummary = computed(() => {
   const selected = dreamStore.selectedDream?.title || 'no Dream selected'
@@ -129,6 +138,7 @@ function resolveSavedDreamId(value?: number | number[] | DreamWithRelations) {
 }
 
 function setupUploadTarget() {
+  if (isUnmounted) return
   const dream = dreamStore.selectedDream
   if (!dream) return
 
@@ -212,6 +222,7 @@ watch(
  * both accepted for the same reason those two accept a pair.
  */
 async function syncDreamFromRoute(): Promise<void> {
+  if (isUnmounted) return
   const id = querySelectionId(route.query.dreamId ?? route.query.dream)
   if (!id) return
 
@@ -219,16 +230,24 @@ async function syncDreamFromRoute(): Promise<void> {
   await dreamStore.selectDreamById(id)
 }
 
+watch(
+  () => [route.query.dreamId, route.query.dream],
+  () => {
+    if (!routeSyncReady || isUnmounted) return
+    void syncDreamFromRoute()
+  },
+)
+
+onBeforeUnmount(() => {
+  isUnmounted = true
+})
+
 onMounted(async () => {
   await loadManagerData()
+  if (isUnmounted) return
   await syncDreamFromRoute()
-
-  watch(
-    () => [route.query.dreamId, route.query.dream],
-    () => {
-      void syncDreamFromRoute()
-    },
-  )
+  if (isUnmounted) return
+  routeSyncReady = true
 })
 
 onUnmounted(() => {

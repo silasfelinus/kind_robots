@@ -17,7 +17,11 @@ import { createError, defineEventHandler, getQuery } from 'h3'
 import { errorHandler } from '../../utils/error'
 import prisma from '../../utils/prisma'
 import { requireApiUser } from '../../utils/authGuard'
-import { isMaturityRestricted } from '../../utils/contentAccess'
+import {
+  isMaturityRestricted,
+  viewerShowsMature,
+} from '../../utils/contentAccess'
+import { buildMatureReactionExclusionWhere } from '../../utils/reactionPrivacy'
 
 const MAX_TAKE = 200
 
@@ -29,9 +33,12 @@ function toPositiveInt(value: unknown): number | null {
 export default defineEventHandler(async (event) => {
   try {
     const auth = await requireApiUser(event)
-    const query = getQuery<{ userId?: string; all?: string; take?: string; skip?: string }>(
-      event,
-    )
+    const query = getQuery<{
+      userId?: string
+      all?: string
+      take?: string
+      skip?: string
+    }>(event)
 
     const requestedUserId = toPositiveInt(query.userId)
     const wantsEveryone = query.all === 'true' || query.all === '1'
@@ -52,20 +59,18 @@ export default defineEventHandler(async (event) => {
     const scope =
       wantsEveryone && auth.isAdmin
         ? {}
-        : { userId: requestedUserId && auth.isAdmin ? requestedUserId : auth.user.id }
-    const where = isMaturityRestricted(auth.user)
+        : {
+            userId:
+              requestedUserId && auth.isAdmin ? requestedUserId : auth.user.id,
+          }
+    const matureExclusion = buildMatureReactionExclusionWhere(
+      auth.user.id,
+      isMaturityRestricted(auth.user),
+      viewerShowsMature(auth.user),
+    )
+    const where = matureExclusion
       ? {
-          AND: [
-            scope,
-            {
-              NOT: {
-                OR: [
-                  { ArtImage: { isMature: true } },
-                  { ArtCollection: { isMature: true } },
-                ],
-              },
-            },
-          ],
+          AND: [scope, matureExclusion],
         }
       : scope
 

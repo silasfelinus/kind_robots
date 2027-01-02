@@ -2,15 +2,21 @@
 import { createError, defineEventHandler, readBody } from 'h3'
 import { errorHandler } from '../../utils/error'
 import prisma from '../../utils/prisma'
-import { validateApiKey } from '../../utils/validateKey'
+import { requireApiUser } from '../../utils/authGuard'
 import { awardKarma } from '../../utils/karma'
 import {
   ReactionType,
   Reaction_reactionCategory,
   type Prisma,
 } from '~/prisma/generated/prisma/client'
-import { userIsAdmin } from '../../utils/authUser'
-import { isMaturityRestricted } from '../../utils/contentAccess'
+import {
+  isMaturityRestricted,
+  viewerShowsMature,
+} from '../../utils/contentAccess'
+import {
+  MATURE_FLAGGED_TARGET_FIELDS,
+  isMatureTargetHiddenFromViewer,
+} from '../../utils/reactionPrivacy'
 import { toPositiveId } from '~/server/utils/requestValues'
 
 type ReactionBody = Record<string, unknown> & {
@@ -383,7 +389,7 @@ const REVIEWABLE_TARGETS = new Set([
   'scenarioId',
 ])
 
-const MATURE_FLAGGED_TARGETS = new Set(['artImageId', 'artCollectionId'])
+const MATURE_FLAGGED_TARGETS = MATURE_FLAGGED_TARGET_FIELDS
 
 function contentTargetModel(field: string) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -431,6 +437,7 @@ async function assertReactionTargetAccessible(
   userId: number,
   isAdmin: boolean,
   maturityRestricted: boolean,
+  showMature: boolean,
 ) {
   const expectedField = getExpectedTargetField(category)
   if (!expectedField || expectedField === TARGETLESS) return
@@ -438,12 +445,27 @@ async function assertReactionTargetAccessible(
   const targetId = targets[expectedField]
   if (!targetId) return
 
+  const viewer = { userId, isAdmin, maturityRestricted, showMature }
+
   if (expectedField === 'chatId') {
     const chat = await prisma.chat.findUnique({
       where: { id: targetId },
-      select: { id: true, userId: true, recipientId: true, isPublic: true },
+      select: {
+        id: true,
+        userId: true,
+        recipientId: true,
+        isPublic: true,
+        isMature: true,
+        isActive: true,
+      },
     })
-    if (!chat) throw reactionTargetNotFound(expectedField, targetId)
+    if (
+      !chat ||
+      chat.isActive === false ||
+      isMatureTargetHiddenFromViewer(chat, viewer, true)
+    ) {
+      throw reactionTargetNotFound(expectedField, targetId)
+    }
 
     if (
       isAdmin ||
@@ -512,7 +534,7 @@ async function assertReactionTargetAccessible(
     allowReviews?: boolean | null
   } | null
 
-  if (!row || (maturityRestricted && row.isMature === true)) {
+  if (!row || isMatureTargetHiddenFromViewer(row, viewer)) {
     throw reactionTargetNotFound(expectedField, targetId)
   }
 
@@ -537,14 +559,7 @@ async function assertReactionTargetAccessible(
 
 export default defineEventHandler(async (event) => {
   try {
-    const { isValid, user } = await validateApiKey(event)
-
-    if (!isValid || !user) {
-      throw createError({
-        statusCode: 401,
-        message: 'Invalid or expired token.',
-      })
-    }
+    const { user, isAdmin } = await requireApiUser(event)
 
     const body = await readBody<ReactionBody>(event)
 
@@ -563,24 +578,26 @@ export default defineEventHandler(async (event) => {
     if (reactionCategory === Reaction_reactionCategory.PLUMBER_LEVEL) {
       throw createError({
         statusCode: 400,
-        message: 'Use /api/plumber-levels/reviews to submit a verified course rating.',
+        message:
+          'Use /api/plumber-levels/reviews to submit a verified course rating.',
       })
     }
     if (reactionCategory === Reaction_reactionCategory.BRAINSTORM_LINE) {
       throw createError({
         statusCode: 400,
-        message: 'Use /api/brainstorm/lines/[id]/react to react to a Brainstorm line.',
+        message:
+          'Use /api/brainstorm/lines/[id]/react to react to a Brainstorm line.',
       })
     }
     const targetWhere = buildTargetWhere(reactionCategory, targets)
 
-    const isAdmin = userIsAdmin(user)
     await assertReactionTargetAccessible(
       reactionCategory,
       targets,
       user.id,
       isAdmin,
       isMaturityRestricted(user),
+      viewerShowsMature(user),
     )
 
     const existingReaction = await prisma.reaction.findFirst({

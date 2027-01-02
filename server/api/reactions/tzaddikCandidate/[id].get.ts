@@ -11,8 +11,11 @@ import { createError, defineEventHandler } from 'h3'
 import { errorHandler } from '../../../utils/error'
 import prisma from '../../../utils/prisma'
 import { getOptionalApiUser } from '../../../utils/authGuard'
-import { canViewReactionsOn } from '../../../utils/reactionVisibility'
-import { isMaturityRestricted } from '../../../utils/contentAccess'
+import {
+  REACTION_USER_SELECT,
+  buildReactionViewer,
+  canViewReactionsOn,
+} from '../../../utils/reactionVisibility'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -26,11 +29,7 @@ export default defineEventHandler(async (event) => {
     }
 
     const auth = await getOptionalApiUser(event)
-    const viewer = {
-      userId: auth?.user.id ?? null,
-      isAdmin: auth?.isAdmin ?? false,
-      maturityRestricted: isMaturityRestricted(auth?.user),
-    }
+    const viewer = buildReactionViewer(auth)
 
     if (!(await canViewReactionsOn('tzaddikCandidate', targetId, viewer))) {
       throw createError({
@@ -43,7 +42,7 @@ export default defineEventHandler(async (event) => {
     const reactions = await prisma.reaction.findMany({
       where: { tzaddikCandidateId: targetId },
       include: {
-        User: { select: { id: true, username: true, avatarImage: true } },
+        User: { select: REACTION_USER_SELECT },
       },
       orderBy: { updatedAt: 'desc' },
     })

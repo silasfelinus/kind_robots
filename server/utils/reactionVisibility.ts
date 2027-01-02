@@ -15,39 +15,103 @@
 import { createError } from 'h3'
 import prisma from './prisma'
 import {
+  isMaturityRestricted,
+  viewerShowsMature,
+  type MaturityUser,
+} from './contentAccess'
+import {
+  MATURE_FLAGGED_TARGETS,
+  REACTION_USER_SELECT,
+  canViewChatRowReactions,
+  isMatureTargetHiddenFromViewer,
+  type ReactionPrivacyViewer,
+} from './reactionPrivacy'
+import {
   KARMA_REF_TARGET_COLUMNS,
   type KarmaRefType,
 } from '~/utils/karmaRefTypes'
 
-export type ReactionViewer = {
-  userId: number | null
-  isAdmin: boolean
-  /** Anonymous or CHILD. Required so a caller cannot forget to say. */
-  maturityRestricted: boolean
+export { REACTION_USER_SELECT, MATURE_FLAGGED_TARGETS }
+
+export type ReactionViewer = ReactionPrivacyViewer
+
+export function buildReactionViewer(
+  auth: {
+    user: MaturityUser & { id: number }
+    isAdmin: boolean
+  } | null,
+): ReactionViewer {
+  return {
+    userId: auth?.user.id ?? null,
+    isAdmin: auth?.isAdmin ?? false,
+    maturityRestricted: isMaturityRestricted(auth?.user),
+    showMature: viewerShowsMature(auth?.user),
+  }
 }
 
-const MATURE_FLAGGED_TARGETS = new Set<string>(['artImage', 'artCollection'])
-
 /**
- * A restricted viewer must not learn that a mature image or collection exists,
- * through its comments any more than through its pixels. Admin does not lift it.
+ * A restricted or non-opted-in viewer must not learn that another user's mature
+ * object exists, through its comments any more than through its own read route.
+ * Admin does not lift the maturity barrier.
  */
 async function matureBarrierHides(
   target: KarmaRefType | string,
   targetId: number,
   viewer: ReactionViewer,
 ): Promise<boolean> {
-  if (!viewer.maturityRestricted || !MATURE_FLAGGED_TARGETS.has(target)) {
+  if (!MATURE_FLAGGED_TARGETS.has(target)) {
     return false
   }
-  const model = prisma[target as 'artImage' | 'artCollection'] as unknown as {
+  if (!viewer.maturityRestricted && viewer.showMature !== false) {
+    return false
+  }
+  const model = prisma[
+    target as
+      | 'artImage'
+      | 'artCollection'
+      | 'bot'
+      | 'character'
+      | 'chat'
+      | 'dream'
+      | 'facet'
+      | 'project'
+      | 'prompt'
+      | 'resource'
+      | 'reward'
+      | 'scenario'
+  ] as unknown as {
     findUnique: (args: unknown) => Promise<unknown>
   }
+  const isChat = target === 'chat'
   const row = (await model.findUnique({
     where: { id: targetId },
-    select: { isMature: true },
-  })) as { isMature?: boolean | null } | null
-  return row?.isMature === true
+    select: isChat
+      ? { isMature: true, userId: true, recipientId: true }
+      : { isMature: true, userId: true },
+  })) as {
+    isMature?: boolean | null
+    userId?: number | null
+    recipientId?: number | null
+  } | null
+  return isMatureTargetHiddenFromViewer(row, viewer, isChat)
+}
+
+export async function canViewChatReactions(
+  chatId: number,
+  viewer: ReactionViewer,
+): Promise<boolean> {
+  const chat = await prisma.chat.findUnique({
+    where: { id: chatId },
+    select: {
+      id: true,
+      userId: true,
+      recipientId: true,
+      isPublic: true,
+      isMature: true,
+      isActive: true,
+    },
+  })
+  return canViewChatRowReactions(chat, viewer)
 }
 
 /**

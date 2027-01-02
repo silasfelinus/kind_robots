@@ -2,14 +2,17 @@
 import { defineEventHandler, createError, readBody } from 'h3'
 import prisma from '../../../utils/prisma'
 import { errorHandler } from '../../../utils/error'
-import { validateApiKey } from '../../../utils/validateKey'
+import { requireApiUser } from '../../../utils/authGuard'
+import {
+  isMaturityRestricted,
+  viewerShowsMature,
+} from '../../../utils/contentAccess'
 import { assertReactionContentTargetAccessible } from '../access'
 import {
   ReactionType,
   Reaction_reactionCategory,
   type Prisma,
 } from '~/prisma/generated/prisma/client'
-import { userIsAdmin } from '../../../utils/authUser'
 
 type DreamReactionPatchBody = {
   reactionType?: unknown
@@ -68,29 +71,23 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    const { isValid, user } = await validateApiKey(event)
-
-    if (!isValid || !user) {
-      throw createError({
-        statusCode: 401,
-        message: 'Invalid or expired token.',
-      })
-    }
+    const { user, isAdmin } = await requireApiUser(event)
 
     // The target Dream must exist and be public or owned by the reacting user
     // (admins bypass), matching POST /api/reactions (audit F-2 residual).
-    const isAdmin = userIsAdmin(user)
     const targetDreamId: number = dreamId
     await assertReactionContentTargetAccessible({
       find: () =>
         prisma.dream.findUnique({
           where: { id: targetDreamId },
-          select: { userId: true, isPublic: true },
+          select: { userId: true, isPublic: true, isMature: true },
         }),
       label: 'Dream',
       targetId: targetDreamId,
       userId: user.id,
       isAdmin,
+      maturityRestricted: isMaturityRestricted(user),
+      showMature: viewerShowsMature(user),
     })
 
     const body = await readBody<DreamReactionPatchBody>(event)

@@ -4,7 +4,10 @@ import prisma from '../../../utils/prisma'
 import { errorHandler } from '../../../utils/error'
 import { requireApiUser } from '../../../utils/authGuard'
 import { assertReactionContentTargetAccessible } from '../access'
-import { isMaturityRestricted } from '../../../utils/contentAccess'
+import {
+  isMaturityRestricted,
+  viewerShowsMature,
+} from '../../../utils/contentAccess'
 
 export default defineEventHandler(async (event) => {
   let artImageId: number | null = null
@@ -46,6 +49,7 @@ export default defineEventHandler(async (event) => {
       userId,
       isAdmin,
       maturityRestricted: isMaturityRestricted(user),
+      showMature: viewerShowsMature(user),
     })
 
     const existingReaction = await prisma.reaction.findFirst({
